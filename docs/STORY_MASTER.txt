@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 3cc6a6e on 2026-11-28. 2039 in-game lines carry an ID.
+into the game. Built from commit c271f7f on 2026-11-28. 2061 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2039 lines.
+line says which file it goes back into. 2061 lines.
 
 
 
@@ -2840,6 +2840,28 @@ line says which file it goes back into. 2039 lines.
   MAIN-0523 | She is hull down and gone. You let her go.
   MAIN-0524 | She had struck her colours, Captain.
 
+### MAIN / ADDED 2026-11-28
+  MAIN-0525 | The book lies open at a page in a hand you know. Mara picks it up before you can, and reads it out, slowly, like a list of stores. ${conductReading(state).join(' ')}
+
+### MAIN / ADDED 2026-11-28
+  MAIN-0526 | "Parcels: the line is empty."
+  MAIN-0527 | "Ships that struck to us: ${say(r.spared + r.hunted)}. ${cap(say(r.hunted))} run down." Beside each of those, a small line, all the same length.
+  MAIN-0528 | "Ships that struck to us: ${say(r.spared)}. Every one let go." There is nothing drawn beside them.
+  MAIN-0529 | "Ships that came at us and went down: ${say(r.fought)}."
+  MAIN-0530 | "The family on the patched sloop: robbed." Mara stops, reads it again, and goes on.
+  MAIN-0531 | "The family on the patched sloop: helped."
+  MAIN-0532 | "Haven Hesk: the lights back on."
+  MAIN-0533 | "Haven Hesk: a note under a lamp."
+  MAIN-0534 | "Stories seen to the end, in other people's harbours: ${say(r.stories)}."
+  MAIN-0535 | "Hands who walked down the gangplank: ${say(r.left)}."
+  MAIN-0536 | "The rest of the page is clean," Mara says. "She has not written anything else."
+  MAIN-0537 | "There is more," Mara says, and does not read it.
+  MAIN-0538 | A docker looks at your guns, then at you. "You are the one who runs them down after they strike." He does not say it unkindly. He does not say anything else.
+  MAIN-0539 | Someone on the quay says the Patience came through, and what they said about a ship like yours. Nobody else joins in.
+  MAIN-0540 | A woman with a bundle asks if you are the ferry captain. Everybody says you set people down where they ask.
+  MAIN-0541 | An old salt nods at your flag. "They say you let them go when they strike. They say it in the Reef, too."
+  MAIN-0542 | They know the Gull here before she ties up. Somebody has kept a place for you at the tavern.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -3177,6 +3199,12 @@ line says which file it goes back into. 2039 lines.
 ### TBL / ADDED 2026-11-28
   TBL-0051 | Logged: a middling throw. The lamps along the quay were lit early that night. Nobody remembers lighting them.
   TBL-0052 | She puts the pen down. The sea goes very flat, all the way out.
+
+### TBL / ADDED 2026-11-28
+  TBL-0053 | Logged: nothing. The page was left clean, and the book was closed on it.
+  TBL-0054 | Logged, in our own hand: a ship in our colours, lower in the water, run down.
+  TBL-0055 | She reads the page twice and closes the book on it. The die stays where it lies. In the morning the table is only a table, and nobody can say who set it.
+  TBL-0056 | She turns the book round to you and does not take it back. Out past the candles a ship in your colours strikes hers and runs. The guns are run out already. Nobody aboard asks you.
 
 ### TBL / RETIRED (the text is no longer in the game; these IDs are never used again)
     was TBL-0001 | She closes the book. For the first time she looks up, and it is only an old woman, very tired.

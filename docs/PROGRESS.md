@@ -2963,3 +2963,11 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   crew's spirits down, Mara once: "She had struck her colours, Captain."). The named crews keep their own ways (raiders.js).
 - `state.story.deeds` is the start of the voyage's record of deeds for a reckoning at the Table (owner to choose the design).
 - Checked headless: struck and fled with the flag down; got clear, spared 1; a second one sunk after striking, hunted 1, 29 gold.
+
+## The judgement at the Table (2026-11-28)
+- `systems/conduct.js`: a record of deeds (parcels and commissions, passengers, raiders spared or run down after they struck, ships fought, the Patience helped or robbed, Haven Hesk restored or lost, patrons' and residents' stories finished, hands who walked off, salt) scored as mercy and harm, never shown as numbers.
+- At the Table Mara reads the page aloud first (main.js openTable, card THE BOOK), one line per kind of deed, worded by count.
+- Conduct adds -2..2 to the book's weight on the last throw (total still within 3).
+- Two new endings: **The Clean Page** (offered when no harm and mercy 30+) and **Lower in the Water** (forced, the only choice, when hunted 3+ or harm 20+; closes the voyage). Drafts.
+- Harbours now and then say what is said of you after the first throw (`pierWord`, once per harbour). Hands who walk off are counted (`deeds.left`).
+- Tested headless: both readings, both option sets, both ending cards; Lower in the Water sets `story.over` and shows the closed-voyage buttons.

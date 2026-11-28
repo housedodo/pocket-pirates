@@ -95,6 +95,7 @@ import { renderYard, initShipyard } from './ui/shipyard.js';
 import { hailShip, renderShipTrade, initShipTrade, hailTick } from './ui/shiptrade.js';
 import { renderHarbour, lettersAt, PETS, companions, petOffer, takePet, tabOpened, showGreeting, greetAdvance, buyUpgrade, initHarbour } from './ui/harbour.js';
 import { playerHit, dangerTick, followerTick, setStandingMark } from './systems/danger.js';
+import { reading as conductReading } from './systems/conduct.js';
 import { mark as standingMarkFn } from './systems/standing.js';
 import { charterTick, onRoad, charterDebug } from './systems/charter.js';
 import { HUT_NOTES, perrinNote, hutNod, revealHut, showDemoEnd, fogLost, WHITE_MIST, seamTick, clueTick, seaGate, seaTick, oilOn, freeCaysNow, oilTick, SAIL_LIMIT, sailTick, toggleLamp, buyOil, tackTick, hurtPlayer, onHitEnemy, initStoryBeats } from './systems/storybeats.js';
@@ -1034,7 +1035,13 @@ function taleAt(d) {
 
 // ---------------------------------------------------------------- the Table by the Water: the end of a voyage (table.js)
 function openTable(arrive = false) {
-  if (arrive) snapshotTable();   // the voyage as it is now, kept aside: a closed ending can come back here (systems/endgame.js)
+  if (arrive) snapshotTable();
+  if (!rt.bookRead && window.__BUILD !== 'demo') {   // before anything else, Mara reads the page aloud (systems/conduct.js; owner 2026-11-28: "she reads the book aloud")
+    rt.bookRead = true; rt.cardBusy = false; openModal('card'); audio.play('card'); rt.tableCard = true;
+    renderCard({ icon: 'pip', art: paintStill('table', `table|${tableGctx().edge}`), title: 'THE BOOK', dark: true, text: `The book lies open at a page in a hand you know. Mara picks it up before you can, and reads it out, slowly, like a list of stores. ${conductReading(state).join(' ')}`,
+      choices: [{ label: 'Go on', id: 'read' }] }, () => { closeModal(true); openTable(); });
+    return;
+  }   // the voyage as it is now, kept aside: a closed ending can come back here (systems/endgame.js)
   const opts = tableOptions(state), memory = (state.story.maraMem || 0) >= 4, again = tableAgain();
   const ask = tableGctx().edge === 'out' && !state.story.edgeAsk ? EDGE_ASK : ''; if (ask) state.story.edgeAsk = 1;   // the questions are said, once (table.js)
   rt.cardBusy = false; openModal('card'); audio.play('card'); rt.tableCard = true;   // closeModal clears it

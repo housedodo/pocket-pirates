@@ -22,6 +22,7 @@ import { DAY_LENGTH, tod } from '../daynight.js';
 import { toast } from '../ui/dom.js';
 import { angleDiff, clamp } from '../util.js';
 import { handLeaves, handLater } from './hands.js';
+import { pierWord } from './conduct.js';
 import { sellable } from '../jobs.js';
 
 const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
@@ -75,11 +76,11 @@ export function voyageDock(d) {
   if (V.dockDay !== state.dayN || V.dockAt !== d.id) { V.dockDay = state.dayN; V.dockAt = d.id; bump(MOOD.dock); }
   { const was = sick(); state.story.fresh = nowD(); state.story.lostSick = false; if (was) G.refreshMods(); }   // fresh food ashore
   if (mood() < LEAVE_AT && state.crew && state.crew.length) {
-    const c = state.crew.pop();
+    const c = state.crew.pop(); const D = state.story.deeds || (state.story.deeds = {}); D.left = (D.left || 0) + 1;   // kept (systems/conduct.js)
     return `${c.name} picks up a bag and goes down the gangplank without a word. Nobody tries to stop them.`;
   }
   if (mood() < LEAVE_AT) return handLeaves(d);   // then a specialist (systems/hands.js)
-  return handLater();   // or a hand's one later word (systems/hands.js)
+  return handLater() || pierWord(d);   // or a hand's one later word (systems/hands.js), or what is said of you here (systems/conduct.js)
 }
 /** the market's row (ui/harbour.js): how many days are missing, and what filling them costs here */
 export const storesNeed = (cap = STORE_MAX) => { const S = stores(); return { food: Math.max(0, cap - S.food), water: Math.max(0, cap - S.water) }; };   // cap: what this harbour can spare (systems/harbours.js FEEL)

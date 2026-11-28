@@ -127,6 +127,7 @@ Nothing here is ever said to the player in these words.
 | 2026-11-28 | **Late game** (owner: "do 1 and 3"): Haven Hesk's great works (a stone quay, glass for the light, a bell) make it the Gull's home port; the Captain's Charter (four charters, Ambrose Teague the charter master, the Charter Road of lit buoys to the Sunken Street). **Cosmetics are found, never bought.** **The Drowned are built in the marble of a lost civilisation** (temples, stoa, tholos, broken columns); who built it is not said. |
 | 2026-11-28 | **Patrons and the follower** (owner: "do it how you see fit"): every harbour of the four waters and Tama has one named patron with a three-step story ending in a find; far out in the deep dread something follows under the water and strikes a ship that lies still or sails dark (never seen, never named). The Crown's almanac counts the nights to low water; the Guild's blue lamp warns of the follower. Four passengers remember you. |
 | 2026-11-28 | **Mercy** (owner): a beaten raider strikes her colours and runs; letting her go or running her down is the captain's choice, made with the ordinary controls, and running her down counts against the captain (the record of deeds, `state.story.deeds`). |
+| 2026-11-28 | **The judgement** (owner: "think of Undertale", "she reads the book aloud", the two new endings "should be added"): the Table judges what you did beside what you understood. Before anything else Mara reads the page aloud (parcels, passengers, ships that struck and what you did to them, the Patience, Haven Hesk, stories seen through, hands who walked off), never as a number. Conduct is added to the book's weight, not a replacement for the clues. Two endings at the ends of the scale: The Clean Page and Lower in the Water. Harbours now and then say what is said of you. Ending texts are drafts. `systems/conduct.js`. |
 | earlier | The title is HOIST. The Lady never speaks. Dread follows where you are, never time. The demo has no dread. |
 
 ## 4. The seven questions (the whole mystery)
@@ -161,9 +162,11 @@ A question is understood when sources from two or three different regions agree.
 | The Tune Is Kept | Hum the tune | the Two Players heard | **the only gentle, happy one** |
 | Your Seat | Sit in the other chair | question 3 fully understood | dark |
 | The Unseen Throw | Go back to the boat, or Sail on from the Table (2026-11-19) | set the die down once, or never threw after the first; Sail on always | uneasy |
+| The Clean Page | Let her close the book (2026-11-28) | a record of deeds with no harm at all and a long list of mercy | eerie, gentle; not happy (the tune stays the only happy one) |
+| Lower in the Water | Take the book she turns round to you; the only choice offered (2026-11-28) | heavy harm: three raiders run down after they struck, or harm 20 | dark; closes the voyage |
 
 The book weighs the last throw: each earlier high throw lifts, each low one weighs, at most 3 either way; the Kestrel's lamp
-halves a bad weight; a natural 1 or 20 stands. A captain who saw nothing still has the die and the open sea; the Table needs a way through the walls (owner, 2026-11-19).
+halves a bad weight; what the captain did adds its own weight, at most 2 either way, and the total stays within 3 (2026-11-28); a natural 1 or 20 stands. A captain who saw nothing still has the die and the open sea; the Table needs a way through the walls (owner, 2026-11-19).
 "The Eye awakens" after lingering at full dread is not an ending: you wake off Tama.
 
 ## 7. People
