@@ -25,7 +25,7 @@ import { RELIGHT_OIL, RELIGHT_PAY, SALVAGE_MUL, lampDead, laneArrival, regionAt 
 import { sectorAt } from '../sectors.js';
 import { TREASURE_TIERS, rollCheck } from '../tabletop.js';
 import { boatStatus } from '../traffic.js';
-import { $, harbourEl, promptFill, toast } from '../ui/dom.js';
+import { $, harbourEl, promptFill, toast, aside, talkative } from '../ui/dom.js';
 import { shipwrightLine } from '../upgrades.js';
 import { angleDiff, hash2, mulberry32 } from '../util.js';
 import { isFestival, isLanternNight, isMarketDay, nightKey, waterAt } from './calendar.js';
@@ -234,7 +234,7 @@ function doInteract(tg) {
     rt.hbShipLine = shipwrightLine(rng, idx);
     G.threads.onDock(d);
     guitarDock(d);   // after the tune is kept, something waits on Tama's quay (systems/endgame.js)
-    { const vl = voyageDock(d); if (vl) setTimeout(() => toast(vl, false, 7000), 3200); }   // the crew's spirits (voyage.js)
+    { const vl = voyageDock(d); if (vl) setTimeout(() => aside(vl, false, 7000), 3200); }   // flavour: on the quota (ui/dom.js)   // the crew's spirits (voyage.js)
     { const gl = gearDock(d); if (gl) setTimeout(() => toast(gl, false, 7000), 1800); }   // where the boat came ashore after a storm parted its line (gearplay.js)
     // someone on the pier may speak first: always on a first visit or a story beat, otherwise rarely
     let say = null;
@@ -252,23 +252,23 @@ function doInteract(tg) {
     if (!say && window.__BUILD !== 'demo') say = letterRumour(state, G.objectives.pending ? null : G.objectives.current, d, state.time * 24);   // asking around for Perrin's letter (systems/perrin.js)
     const cold = window.__BUILD !== 'demo' && state.hut && state.hut.rolls && state.hut.rolls.length && friendLevel(rep) < 1 && refuseAt(d) != null;   // (a dying harbour talks to anyone)   // after the first throw, low standing: nobody tells you anything
     if (!say && free && window.__BUILD !== 'demo' && !cold) say = placeRumour(state, d, state.time * 24);
-    if (cold && !handOn('gobetween') && free && (state.story.coldDay !== state.dayN)) { state.story.coldDay = state.dayN; setTimeout(() => toast('Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.', false, 6000), 3400); }
+    if (cold && !handOn('gobetween') && free && (state.story.coldDay !== state.dayN)) { state.story.coldDay = state.dayN; setTimeout(() => aside('Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.', false, 6000), 3400); }
     if (handOn('gobetween') && window.__BUILD !== 'demo') { const h = placeRumour(state, d, state.time * 24, true); if (h) setTimeout(() => toast(`Ines comes back from the quay: "${h.text}"`, false, 8000), 4200); }   // the go-between (systems/hands.js)
     if (!say && free && window.__BUILD !== 'demo') say = pilotSaying(d);
     if (!say && free && window.__BUILD !== 'demo') say = rGreeting(d);   // lore connection C: when R. came through (rletters.js)   // how a way through is heard of (systems/passes.js, T4)   // asking around never runs out (T6 c, systems/perrin.js)
     if (!say && free && G.laterOK()) say = renamedGreeting(state, d, Math.random);   // a place that was not always called that (D3)
     if (!say && free && G.laterOK() && window.__BUILD !== 'demo' && !state.story.lullRumour && sectorAt(d.x, d.z, state.seed).faction.id === 'free') { state.story.lullRumour = 1; say = { speaker: 'oldsalt', text: 'In the Cays they say the dark keeps quiet while somebody plays.', story: true }; }   // points at the Two Players (the gentle ending)
     if (!say && free && !state.story.tellGreet && G.lateTell() && Math.random() < 0.5) { state.story.tellGreet = 1; say = { speaker: 'harbourmaster', text: 'Captain. Just yourself again? I will put you down as one.', story: true }; }   // a tell: they greet only you
-    if (!say && free && G.laterOK() && isOpen(state, 'tab', 'tavern') && Math.random() < 0.6) say = life.gossipAt(state, d);
+    if (!say && free && G.laterOK() && isOpen(state, 'tab', 'tavern') && Math.random() < 0.6 * talkative()) say = life.gossipAt(state, d);
     const hr = state.time * 24, cx = { region: regionAt(d.x, d.z, state.seed), hour: hr, night: hr >= 19 || hr < 5, dusk: hr >= 17 && hr < 20, evening: hr >= 17 || hr < 2, storm: G.weather.storm > 0.5, still: G.weather.storm < 0.3, fog: G.weather.fog > 0.4, lane: !!(rt.lane && rt.tNow - rt.lane.t < 90), job: !!state.job, dread: rt.dread, visits: rep.visits };
-    if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < 0.35) say = customLine(state, d, cx);   // a regional custom (customs.js, the lore bible)
-    { const mr = G.laterOK() ? maraAt(state, d, cx) : null; if (mr) setTimeout(() => { if (!G.objectives.mate.busy) G.objectives.mate.say(mr); }, 2600); }   // Mara, once per region, while the water is light (L-34)
-    if (!say && free && G.laterOK() && rt.dread < 0.6) say = G.taleAt(d);
+    if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < 0.35 * talkative()) say = customLine(state, d, cx);   // a regional custom (customs.js, the lore bible)
+    { const mr = G.laterOK() ? maraAt(state, d, cx) : null; if (mr) setTimeout(() => G.objectives.mate.aside(mr), 2600); }   // Mara, once per region, while the water is light (L-34)
+    if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < talkative()) say = G.taleAt(d);
     if (!say && free && G.laterOK()) say = tradeRumour(d);
     if (!say && free && G.laterOK() && window.__BUILD !== 'demo') say = wreckRumour(G.world, d);   // a wreck in its water (wrecks.js)   // where a good price is this week (trade.js)
-    if (!say && free && G.laterOK() && (g.day[d.id] == null || Math.random() < 0.3)) say = pickGreeting({ hour: state.time * 24, weather: G.weather.label, dread: rt.dread, rnd: Math.random, custom: d.custom, event: isFestival(d) ? 'festival' : isMarketDay() ? 'market' : isLanternNight() ? 'lantern' : null, boat: (() => { const b = boatStatus(d, state.dayN, rt.dread, state.seed); return b.today === 'stayed' ? 'stayed' : b.yesterday === 'lost' ? 'lost' : null; })() });
+    if (!say && free && G.laterOK() && (g.day[d.id] == null || Math.random() < 0.3 * talkative())) say = pickGreeting({ hour: state.time * 24, weather: G.weather.label, dread: rt.dread, rnd: Math.random, custom: d.custom, event: isFestival(d) ? 'festival' : isMarketDay() ? 'market' : isLanternNight() ? 'lantern' : null, boat: (() => { const b = boatStatus(d, state.dayN, rt.dread, state.seed); return b.today === 'stayed' ? 'stayed' : b.yesterday === 'lost' ? 'lost' : null; })() });
     if (!say && free && window.__BUILD !== 'demo') { const tl = G.threads.harbourLine(d); if (tl) say = { speaker: 'fisher', text: tl, dark: true, story: true }; }
-    if (laneArrival(state, d, rt.lane && rt.tNow - rt.lane.t < 90 ? rt.lane : null)) setTimeout(() => toast('In by the buoys. The harbourmaster ticks a line in the book.', false, 4500), 1400);   // the Crown's record (regions.js)
+    if (laneArrival(state, d, rt.lane && rt.tNow - rt.lane.t < 90 ? rt.lane : null)) setTimeout(() => aside('In by the buoys. The harbourmaster ticks a line in the book.', false, 4500), 1400);   // the Crown's record (regions.js)
     if (d.region === 'reef' && state.story.bounty) { const b = state.story.bounty; state.gold += b; state.story.bounty = 0; setTimeout(() => toast(`The Brotherhood pays the bounty: +${b} gold. "${BOUNTY_DEBT}"`, false, 6000), 1600); }   // raiders sunk in Reef waters (regions.js)
     rt.harbourIsl = tg.isl; rt.hbTab = 'board'; G.frameVillage(d); G.autosave();
     G.ship.speed = 0; G.ship.vel = null; G.ship.trim = 0; rt.heave = null;   // laid alongside: she leaves the harbour at rest, sails in (G-09)

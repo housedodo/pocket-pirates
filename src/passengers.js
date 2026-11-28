@@ -106,14 +106,14 @@ export function passengerTalk(pass, dt, ctx) {   // ctx: { mate, world, ship, st
   if (pass.timer > 0) return;
   pass.timer = 28 + Math.random() * 22;
   const p = PEOPLE.find((x) => x.name === pass.name) || PEOPLE[0];
-  const say = (t, dk) => ctx.mate.say(t, dk, pass.name);
+  const say = (t, dk) => ctx.mate.say(t, dk, pass.name), chat = (t) => ctx.mate.aside(t, false, pass.name);   // chat: on the quota (ui/dom.js)
   if (!pass.arcSaid && ctx.state && ctx.state.story) {   // the first line of a voyage: someone who has sailed with you before carries on
     pass.arcSaid = true; const seen = ctx.state.story.pax || (ctx.state.story.pax = {}), n = seen[pass.name] || 0; seen[pass.name] = n + 1;
     const arc = ARC[pass.name]; if (arc && n >= 1 && arc[n - 1]) { say(arc[n - 1], n >= 3); return; }
   }
   const dk = ctx.dread > 0.55;
   const roll = Math.random();
-  if (ctx.storm > 0.4 && roll < 0.6) { say(SEASICK[Math.floor(Math.random() * SEASICK.length)]); if (Math.random() < 0.4) ctx.mate.say('Lean over the downwind side. The OTHER side!'); return; }
+  if (ctx.storm > 0.4 && roll < 0.6) { if (chat(SEASICK[Math.floor(Math.random() * SEASICK.length)]) && Math.random() < 0.4) ctx.mate.say('Lean over the downwind side. The OTHER side!'); return; }
   if (dk && roll < 0.5) { const own = DARK_BY[regionAt(ctx.ship.pos.x, ctx.ship.pos.z, ctx.state.seed)] || [], pool = pass.said % 2 && own.length ? own : DARK_LINES; say(pool[Math.floor(pass.said++ / 2) % pool.length], true); return; }
   if (ctx.hutWord) { const t = ctx.hutWord(ctx.ship.pos.x, ctx.ship.pos.z); if (t) { say(t, true); return; } }   // the hut's way, now and then (systems/hutword.js, T2)
   if (roll < 0.3) {                                                // a treasure hint: it goes on your chart
@@ -126,7 +126,7 @@ export function passengerTalk(pass, dt, ctx) {   // ctx: { mate, world, ship, st
   }
   if (roll < 0.55) {   // the passenger says something to the captain; Mara answers. A hint is rare: most times it gives way to an ordinary line
     const mine = MARA_BANTER.filter((x) => x.who === pass.name && (!x.hint || Math.random() < 0.2));
-    if (mine.length) { const x = mine[Math.floor(Math.random() * mine.length)]; say(x.p); ctx.mate.say(x.m.replace('{day}', WEEK[ctx.state.dayN % 7]), false); return; }
+    if (mine.length) { const x = mine[Math.floor(Math.random() * mine.length)]; if (chat(x.p)) ctx.mate.say(x.m.replace('{day}', WEEK[ctx.state.dayN % 7]), false); return; }
   }
-  say(p.lines[pass.said++ % p.lines.length]);
+  if (chat(p.lines[pass.said % p.lines.length])) pass.said++;
 }

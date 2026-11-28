@@ -360,7 +360,7 @@ export function renderHarbour() {
     { const rb = $('restBed'); if (rb) rb.addEventListener('click', () => restAtTavern(Math.ceil(8 * discount(rep) * G.costMul()))); }
     const af = $('askFish'); if (af) af.addEventListener('click', () => {
       const cl = G.threads.c;
-      if (cl && !cl.found && !cl.rumoured && state.fishAsk[d.id] !== state.dayN && Math.random() < 0.5) { cl.rumoured = true; state.fishAsk[d.id] = state.dayN; toast(`A fisher at the quay: "Out by ${cl.src.name} the water has gone a shade I have no word for. The fish there are too big. Nobody has eaten one twice."`, false, 11000); G.audio.play('ui'); renderHarbour(); return; }
+      if (cl && !cl.found && !cl.rumoured && state.fishAsk[d.id] !== state.dayN && Math.random() < 0.5) { cl.rumoured = true; state.fishAsk[d.id] = state.dayN; toast(`A fisher at the quay: "Out by ${cl.src.name} the water has gone a shade I have no word for. Nobody eats the fish there twice."`, false, 11000); G.audio.play('ui'); renderHarbour(); return; }
       const unheard = FISH.filter((f) => !f.dark && !state.fishHeard[f.id]); if (!unheard.length || state.fishAsk[d.id] === state.dayN) return;
       const f = unheard[Math.floor(Math.random() * unheard.length)];
       state.fishHeard[f.id] = true; state.fishAsk[d.id] = state.dayN;

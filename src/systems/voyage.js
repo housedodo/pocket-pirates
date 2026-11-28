@@ -55,7 +55,8 @@ const SAY = {   // Mara (drafts)
   rats: 'Rats in the bread locker. A day of biscuit, gone.',
   cat: 'The cat has left a rat on your step again. Like a receipt.',
 };
-const say = (k) => { if (G.objectives && G.objectives.mate && !G.objectives.mate.busy) G.objectives.mate.say(SAY[k]); };
+const ASIDE = { ate: 1, rats: 1, cat: 1 };   // remarks, on the quota (ui/dom.js); the rest are warnings and always said
+const say = (k) => { const m = G.objectives && G.objectives.mate; if (!m) return; if (ASIDE[k]) m.aside(SAY[k]); else if (!m.busy) m.say(SAY[k]); };
 
 export const stores = () => state.story.stores || (state.story.stores = { food: STORE_START, water: STORE_START });
 export const mood = () => (state.story.mood == null ? (state.story.mood = MOOD_START) : state.story.mood);

@@ -284,14 +284,14 @@ const combat = new Combat(scene, fauna);
 sea.syncQuests(state.quests.filter((q) => q.id === state.tracked));
 traffic.onEvent = (what) => {
   if (!laterOK()) return;   // market and regatta wait for the tutorial
-  if (what === 'regatta') { if (!state.hints.regattaSeen && laterOK() && !eventQuiet()) { state.hints.regattaSeen = true; after(2.5, () => objectives.mate.say('A regatta! Look at them go. I wonder who they are racing, and who is giving the prize.')); } }
+  if (what === 'regatta') { if (!state.hints.regattaSeen && laterOK() && !eventQuiet()) { state.hints.regattaSeen = true; after(2.5, () => objectives.mate.aside('A regatta! Look at them go. I wonder who they are racing, and who is giving the prize.')); } }
 };
 fauna.onSpot = (what) => {
   seaSpot(what);   // the Ship's book sketches it (systems/sealog.js)
   if (!laterOK()) return;   // no dolphins or whales for the first goals
   const k = what === 'migration' ? 'whales' : what; state.stats[k] = (state.stats[k] || 0) + 1;
   // no message: the sea just has them (owner, 2026-11-13); they still count for the stats and the sea goals
-  if (what === 'migration' && !state.hints.migrationSeen && laterOK() && !eventQuiet()) { state.hints.migrationSeen = true; after(2.5, () => objectives.mate.say('They are all going the same way, Captain. East. Every one of them. As if they were called.')); }
+  if (what === 'migration' && !state.hints.migrationSeen && laterOK() && !eventQuiet()) { state.hints.migrationSeen = true; after(2.5, () => objectives.mate.aside('They are all going the same way, Captain. East. Every one of them. As if they were called.')); }
 };
 audio.musicOn = !settings.musicOff;
 
@@ -965,7 +965,7 @@ function readArch(d) {
   const p = partnerOf(d), dark = d.dread > 0.5;
   if (p && !state.riddles[p.id]) {
     state.riddles[d.id] = halvesOf(d.puzzle.text)[0]; state.halves[d.id] = p.id;
-    toast(`The arch inscription stops mid-sentence: "${state.riddles[d.id]}" Only half a riddle. The rest must be written on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.`, dark, 11000);
+    toast(`Half a riddle on the arch: "${state.riddles[d.id]}" The rest is on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.`, dark, 11000);
   } else {
     state.riddles[d.id] = d.puzzle.text;
     toast(`The arch inscription reads: "${d.puzzle.text}"`, dark, 11000);
@@ -1007,7 +1007,7 @@ function secretFound(sc) {
     const loot = abyss.wrongLoot(lootFor(mulberry32(hash2(Math.round(sc.m.x), Math.round(sc.m.z), 41)), rt.dread), state); loot.value = Math.round(loot.value * 1.4 * ship.mods.lootMul * threads.salvageMul()); loot.name = `From the low water: ${loot.name}`;
     state.gold += loot.value; state.loot.push(loot); state.stats.wrecks++; audio.play('treasure'); after(2.4, () => findLook(0.3));
     { const x = threads.onSalvage(); if (x) after(1.5, () => toast(x, true, 6000)); }
-    toast(`The tide is out and the wreck is bare. ${loot.name} (+${loot.value} gold). The water is already coming back.`, loot.dark, 7000);
+    toast(`The water is down and the wreck is bare. ${loot.name} (+${loot.value} gold).`, loot.dark, 7000);
     if (!S.tideNote) { S.tideNote = 1; state.notes.push({ text: 'Some wrecks only show at low water. The tide hides more than it shows.', dark: false }); }
   } else if (sc.kind === 'camp') {
     const id = sc.key, n = S[id] = (S[id] || 0) + 1;

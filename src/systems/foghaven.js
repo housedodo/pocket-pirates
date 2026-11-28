@@ -161,11 +161,11 @@ export function havenDock(d) {
   if (f.gone) {
     if (!f.note) {
       f.note = true; state.notes.push({ text: NOTE, dark: true });
-      toast('Nobody comes down to take your line. On the lighthouse steps her chair stands empty, a note under the lamp.', true, 7000);
+      toast('Nobody takes your line. Her chair stands empty on the lighthouse steps, a note under the lamp.', true, 7000);
       setTimeout(() => toast(NOTE, true, 12000), 7200);
     } else toast('Nobody comes down to take your line. The fog stands in the doorways.', true, 5000);
     if (state.job && state.job.toId === d.id) { toast(`Nobody here to take ${state.job.item}. You keep it.`, false, 5000); state.job = null; }
-    if (state.passenger && state.passenger.toId === d.id) { toast(`${state.passenger.name} looks at the empty quay and will not go ashore. Later they slip off at a fishing stage and pay nothing.`, false, 7000); state.passenger = null; }
+    if (state.passenger && state.passenger.toId === d.id) { toast(`${state.passenger.name} will not go ashore at the empty quay. Later they slip off at a fishing stage, unpaid.`, false, 7000); state.passenger = null; }
     return true;
   }
   const h = haven();
@@ -219,7 +219,7 @@ export function havenAct(d, k) {
   } else {
     const c = handToStay(); if (!c) return true;
     state.crew = state.crew.filter((x) => x !== c); f.hands.push(c.name);
-    toast(`${c.name} takes a hammer off the wall of the boatshed and does not look back. By evening one roof has its tiles again.`, false, 7000);
+    toast(`${c.name} takes a hammer off the boatshed wall. By evening one roof has its tiles again.`, false, 7000);
   }
   if (G.audio) G.audio.play('buy');
   return true;
@@ -257,7 +257,7 @@ function worksAct(id) {
   state.gold -= w.cost; c[w.good] -= w.n; if (c[w.good] <= 0) delete c[w.good];
   W()[id] = state.dayN || 0; worksBuilt = false;
   toast(w.done, false, 8000); if (G.audio) G.audio.play('treasure');
-  if (havenHome()) setTimeout(() => { toast('Hesper comes down the steps with a roll of canvas under her arm. "The old lamp-room hangings. Sails, if you want them. The light does not need them now."', false, 9000); chestAdd('heskcanvas', 'lantern'); }, 8500);
+  if (havenHome()) setTimeout(() => { toast('"The old lamp-room hangings," Hesper says, and gives you the roll. "Sails, if you want them."', false, 9000); chestAdd('heskcanvas', 'lantern'); }, 8500);
   return true;
 }
 /** systems/interact.js on docking here: the quay makes her sound; the bell's night does the crew good */

@@ -1,4 +1,5 @@
 import { smoothstep } from './util.js';
+import { asideOK } from './ui/dom.js';
 import { STRATA } from './palette.js';
 import { regionsSeen, regionSeen } from './clues.js';
 
@@ -360,6 +361,8 @@ export class Mate {
   }
   say(text, dark = false, who = null) { if (this.only && text !== this.only) return; if (document.body.classList.contains('mobile')) text = text.replace(/ \([A-Z]\)/g, ''); this.queue.push({ text, dark, who }); }   // only: one line may still be said (Your Seat's pan); on a phone, no keyboard letters
   get busy() { return !!this.cur || this.queue.length > 0; }
+  /** a remark nobody needs: only when she is free, not hushed, and the quota and the dread allow (ui/dom.js asideOK) */
+  aside(text, dark = false, who = null) { if (this.busy || (this.hush && this.hush()) || !asideOK()) return false; this.say(text, dark, who); return true; }
   /** click / Enter: finish typing, or move on to the next line */
   skip() {
     if (!this.cur) return;

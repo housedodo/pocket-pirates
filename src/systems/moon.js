@@ -106,7 +106,7 @@ function greenTick(dt) {
       rt.greenT = FLASH_S;
       state.story.greenFlash = (state.story.greenFlash || 0) + 1;
       if (state.story.greenFlash === 1) state.notes.push({ text: 'At sunset, for one breath, the last of the sun went green. Mara says it is a soul coming back from the other side.', dark: false });
-      setTimeout(() => { const m = G.objectives && G.objectives.mate; if (m && !m.busy) m.say(state.story.greenFlash === 1 ? 'Did you see that? Green. Just for a breath. My father said that is a soul coming back.' : 'Green again. Somebody is coming back tonight.'); }, 1800);
+      setTimeout(() => { const m = G.objectives && G.objectives.mate; if (m) m.aside(state.story.greenFlash === 1 ? 'Did you see that? Green. Just for a breath. My father said that is a soul coming back.' : 'Green again. Somebody is coming back tonight.'); }, 1800);
     }
   }
   lastEl = el;

@@ -13,6 +13,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 7. **Mara never explains and never confirms.** One or two short lines. At most one remark per clue. She may shrug a wrong thing off; that is the alibi.
 8. **A wrong thing happens once.** One flag in `state.story`, set when it fires. No repeats, no log entry that names it, no achievement.
 9. **Lines are short: one idea each.** No emoji or symbol glyphs in text; icons are pixel sprites (`pxi()` in `src/pixelui.js`).
+9a. **Flavour goes on the quota** (owner, 2026-11-28). A remark nobody needs (chatter, small talk, a passenger's line, a crew remark, a pier aside) is said with `aside()` (`ui/dom.js`) or `mate.aside()`, never `toast()`/`mate.say()`: one every 45 s at most, from anyone, and fewer and further apart as dread rises, none at all near the end. Feedback, warnings, clues and story beats are not flavour. A toast is one sentence where it can be.
 10. **The village's name is never written anywhere**, in code, text or docs.
 11. **Goals are found, never marked.** The game never points (owner, 2026-11-19, T5): no dot on the wind ring, no way line and no course on the chart for a goal, an errand's harbour, the regatta or Tama's quay. The dot, the slip's third line and the chart's course follow only a mark the captain set: a pin on the chart, or a rumour pinned from Orders. A goal's slip still names where (`goalWhere` in `ui/hud.js`; `where` in `MAIN_GOALS`). An errand's flag shows on the chart only at a harbour the captain has found.
 

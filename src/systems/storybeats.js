@@ -257,7 +257,7 @@ export function sinkPlayer() {
   setTimeout(() => {
     G.ship.pos.set(tgt.x, 0, tgt.z); G.ship.heading = 0; G.ship.speed = 0; rt.camHeading = 0;
     $('fade').classList.remove('on');
-    toast(`The Gull went under. A fisherman dragged you to ${tgt.name}. You lost ${lost} gold${hold ? ', and the hold is empty' : ''}; the stores are gone, the hull is patched.`, false, 8000); G.refreshMods();
+    toast(`The Gull went under. A fisherman dragged you to ${tgt.name}. Lost: ${lost} gold${hold ? ', the hold' : ''}, the stores.`, false, 8000); G.refreshMods();
   }, 1100);
 }
 

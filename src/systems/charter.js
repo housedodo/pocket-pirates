@@ -48,7 +48,7 @@ export function charterAct(d, k) {
   toast(`${ch.name}, from ${ch.from}. It goes in the chest with the ship's papers.`, false, 6000);
   if (chartersAll() && !C().master) setTimeout(() => {
     C().master = true; roadBuilt = false;
-    toast('A man in a good coat is waiting at the foot of the gangplank with a box of papers. "Ambrose Teague. The guilds send me to keep your charters straight. I need very little room." He takes less than that, and the hold seems bigger for it.', false, 11000);
+    toast('Ambrose Teague, charter master, comes aboard with a box of papers. Somehow the hold seems bigger.', false, 7000);
     setTimeout(() => { if (G.objectives && G.objectives.mate) G.objectives.mate.say('He says the guilds keep lights on the old road to the Sunken Street. For chartered ships. I did not know there was a road.'); }, 11500);
   }, 6500);
   return true;

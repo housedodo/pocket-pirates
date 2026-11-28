@@ -306,7 +306,7 @@ export function crewOffer(s, o) {
     case 'cw_no': s.shadow = true; s.state = 'done'; c.refused = (c.refused || 0) + 1; toast('They watch you go. A while later, their patched sail is still behind you.', false, 5000); break;
     case 'cw_give': { const it = (state.story.chest || []).find((x) => x.id === s.want && !x.sold); if (it) it.sold = true; c.beat = 1; leave(); toast('They take it as if it had been lent. "Thank you. That is one." The lanterns go away down the wind.', true, 7000); break; }
     case 'cw_number': { c.beat = 2; leave(); const n = state.hut.rolls[state.hut.rolls.length - 1].n; toast(`You tell them. They do not write it down. "We know," they say. "We wanted to hear you say it."`, true, 7000); state.story.toldNumber = n; break; }
-    case 'cw_look': c.beat = 3; leave(); toast('They hold up a figurehead, wet, old, carved. It is your own, from the bow of the Gull. You can still see her there, at the bow, where she has always been.', true, 9000); break;
+    case 'cw_look': c.beat = 3; leave(); toast('They hold up a figurehead, wet and old. It is your own. She is still at your bow.', true, 9000); break;
     case 'cw_keep': s.state = 'none'; s.offers = null; toast('"Of course." They do not go anywhere.', true, 4000); break;
     default: return false;
   }

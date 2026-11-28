@@ -140,7 +140,7 @@ export function crewLeave() {
 export function wishDone(c) {
   c.wish.done = true; c.until = Math.max(c.until || state.dayN, state.dayN) + 2;
   toast(`${c.name} stands at the rail a long time. (${c.name}'s wish came true: their bonus grows by 1.)`, false, 7000);
-  if (!G.eventQuiet()) G.objectives.mate.say(`Look at ${c.name}. I have never seen anyone smile with only their eyebrows before.`);
+  if (!G.eventQuiet()) G.objectives.mate.aside(`Look at ${c.name}. I have never seen anyone smile with only their eyebrows before.`);
 }
 
 /** boot code that ran at this point in main.js; main.js calls it in the same place */

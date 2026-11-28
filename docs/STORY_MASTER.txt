@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit c271f7f on 2026-11-28. 2061 in-game lines carry an ID.
+into the game. Built from commit 01bed54 on 2026-11-28. 2061 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -2527,7 +2527,6 @@ line says which file it goes back into. 2061 lines.
   MAIN-0263 | The lantern is full.
   MAIN-0264 | "Second one this week," says the fishmonger, and drops the hook in a jar.
   MAIN-0265 | Written in your journal. (${n} of ${life.FRAG_TOTAL} old stories)
-  MAIN-0266 | A fisher at the quay: "Out by ${cl.src.name} the water has gone a shade I have no word for. The fish there are too big. Nobody has eaten one twice."
   MAIN-0267 | A fisher at the quay: "${HABITAT[f.id].say}" (Fisherman's log)
   MAIN-0268 | Those pages are still blank.
   MAIN-0269 | The ${(el.firstChild ? el.firstChild.textContent : 'door').trim().toLowerCase()} is shut to us for now. It opens later in the voyage.
@@ -2535,7 +2534,6 @@ line says which file it goes back into. 2061 lines.
   MAIN-0272 | Another letter from Perrin? Open your log with M: it is at the top of the Ship's book.
   MAIN-0273 | You reached your pin.
   MAIN-0274 | The wind is against you: zig-zag.
-  MAIN-0275 | The arch inscription stops mid-sentence: "${state.riddles[d.id]}" Only half a riddle. The rest must be written on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.
   MAIN-0276 | The arch inscription reads: "${d.puzzle.text}"
   MAIN-0277 | Scratched small on the back of the arch: "${state.frags[d.id]}" It reads like the end of something else.
   MAIN-0278 | The two halves fit: "${ad.puzzle.text}" (${ad.name})
@@ -2545,7 +2543,6 @@ line says which file it goes back into. 2061 lines.
   MAIN-0284 | From the wreck: ${loot.name}
   MAIN-0285 | Down in the green dark: a ship on her side, KESTREL on the stern. Her lamp comes up, and her bell, still ringing.
   MAIN-0286 | From the low water: ${loot.name}
-  MAIN-0287 | The tide is out and the wreck is bare. ${loot.name} (+${loot.value} gold). The water is already coming back.
   MAIN-0288 | Smoke on an empty island: a man who has been there longer than the lighthouse.${best ? ' He drew an island on my chart.' : ''}
   MAIN-0290 | From the drifting ${KINDS[sh.kind].label}: ${loot.name}
   MAIN-0291 | You board the empty ship and find: ${loot.name} (+${loot.value}g)
@@ -2719,12 +2716,10 @@ line says which file it goes back into. 2061 lines.
   MAIN-0414 | The wall leaves a road or two of glass water through it. On the glass the helm answers.
 
 ### MAIN / ADDED 2026-11-28
-  MAIN-0415 | The Gull went under. A fisherman dragged you to ${tgt.name}. You lost ${lost} gold${hold ? ', and the hold is empty' : ''}; the stores are gone, the hull is patched.
   MAIN-0416 | A second lamp is lit on the quay tonight. Somebody came back.
   MAIN-0417 | There are boats on the hard again, and someone has whitewashed a door.
   MAIN-0418 | From the quay you can see the Halved Isle, clear across the water. Hesper says nobody has, in years.
   MAIN-0419 | Captain. The oil ran out and I lit the lamp anyway, and it burned. They are all down at the water now, the ones who left, in their good clothes, calling me by my name. I am going down to ask them where they have been. Do not light the lamp. H.
-  MAIN-0420 | Nobody comes down to take your line. On the lighthouse steps her chair stands empty, a note under the lamp.
   MAIN-0421 | Nobody comes down to take your line. The fog stands in the doorways.
   MAIN-0422 | Nobody here to take ${state.job.item}. You keep it.
   MAIN-0423 | Hesper does not get up when you tie up. "You were a long time. It was louder, while you were gone."
@@ -2763,7 +2758,6 @@ line says which file it goes back into. 2061 lines.
   MAIN-0456 | That night the light turns once, slowly, and does not stutter. From the gallery Hesper waves the lamp at you, like a girl.
   MAIN-0457 | "Melt down Crown plate and we will cast it here. Sabe always said a harbour without a bell is only a beach."
   MAIN-0458 | They hang it at noon. At dusk it rings the evening in, and the fog goes back a little to listen.
-  MAIN-0459 | Hesper comes down the steps with a roll of canvas under her arm. "The old lamp-room hangings. Sails, if you want them. The light does not need them now."
   MAIN-0460 | The masons look her over and caulk what the sea opened. Hesper will not take money for it.
 
 ### MAIN / ADDED 2026-11-28
@@ -2771,7 +2765,6 @@ line says which file it goes back into. 2061 lines.
   MAIN-0462 | "No paper in the Cays. We shake on it, and you pay the musicians. A thousand, and the tobacco is yours anywhere."
   MAIN-0463 | A brand, a small one, burnt into your rail. "Eleven hundred. After that the powder is sold to you, and nobody asks why."
   MAIN-0464 | "The Guild warrants your lamps and your name. Twelve hundred, and our candles go where you go."
-  MAIN-0465 | A man in a good coat is waiting at the foot of the gangplank with a box of papers. "Ambrose Teague. The guilds send me to keep your charters straight. I need very little room." He takes less than that, and the hold seems bigger for it.
   MAIN-0466 | He says the guilds keep lights on the old road to the Sunken Street. For chartered ships. I did not know there was a road.
 
 ### MAIN / ADDED 2026-11-28
@@ -2862,6 +2855,15 @@ line says which file it goes back into. 2061 lines.
   MAIN-0541 | An old salt nods at your flag. "They say you let them go when they strike. They say it in the Reef, too."
   MAIN-0542 | They know the Gull here before she ties up. Somebody has kept a place for you at the tavern.
 
+### MAIN / ADDED 2026-11-28
+  MAIN-0543 | Half a riddle on the arch: "${state.riddles[d.id]}" The rest is on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.
+  MAIN-0544 | The water is down and the wreck is bare. ${loot.name} (+${loot.value} gold).
+  MAIN-0545 | A fisher at the quay: "Out by ${cl.src.name} the water has gone a shade I have no word for. Nobody eats the fish there twice."
+  MAIN-0546 | The Gull went under. A fisherman dragged you to ${tgt.name}. Lost: ${lost} gold${hold ? ', the hold' : ''}, the stores.
+  MAIN-0547 | Nobody takes your line. Her chair stands empty on the lighthouse steps, a note under the lamp.
+  MAIN-0548 | "The old lamp-room hangings," Hesper says, and gives you the roll. "Sails, if you want them."
+  MAIN-0549 | Ambrose Teague, charter master, comes aboard with a box of papers. Somehow the hold seems bigger.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2896,15 +2898,22 @@ line says which file it goes back into. 2061 lines.
     was MAIN-0248 | Stop the ship to patch the torn sail
     was MAIN-0251 | Stop the ship completely (S) to go ashore
     was MAIN-0262 | Rumour: ${t.name}, ${bearingName(t.x - d.x, t.z - d.z)} of here, ~${Math.round(dist)} fathoms. Marked on your map.
+    was MAIN-0266 | A fisher at the quay: "Out by ${cl.src.name} the water has gone a shade I have no word for. The fish there are too big. Nobody has eaten one twice."
     was MAIN-0271 | It is in your orders now, Captain: M.
+    was MAIN-0275 | The arch inscription stops mid-sentence: "${state.riddles[d.id]}" Only half a riddle. The rest must be written on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.
     was MAIN-0279 | Hm? ... Nothing. Flat water plays tricks.
     was MAIN-0280 | The black hut? Out past the ${bearingName(world.hutDesc.x - d.x, world.hutDesc.z - d.z)} water. There is a table, they say.
+    was MAIN-0287 | The tide is out and the wreck is bare. ${loot.name} (+${loot.value} gold). The water is already coming back.
     was MAIN-0289 | A table at the water's edge. One chair on this side, one on the other. A die, waiting.${memory ? ' Mara, quietly: "I do not think we are here to throw."' : ''}
     was MAIN-0352 | At the bottom of the tide the wall leaves a road of glass water. Miss the hour and it takes your planks.
     was MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.
     was MAIN-0403 | Nobody comes down to take your line. The harbourmaster watches from a window. (E again: pay what they say is owed, ${owed(d.region)} gold.)
+    was MAIN-0415 | The Gull went under. A fisherman dragged you to ${tgt.name}. You lost ${lost} gold${hold ? ', and the hold is empty' : ''}; the stores are gone, the hull is patched.
+    was MAIN-0420 | Nobody comes down to take your line. On the lighthouse steps her chair stands empty, a note under the lamp.
     was MAIN-0426 | "${hand} has three roofs back on. Sabe in Galra taught me the wick, when he could still see. Tell him the light is going."
     was MAIN-0427 | "Sabe in Galra taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
+    was MAIN-0459 | Hesper comes down the steps with a roll of canvas under her arm. "The old lamp-room hangings. Sails, if you want them. The light does not need them now."
+    was MAIN-0465 | A man in a good coat is waiting at the foot of the gangplank with a box of papers. "Ambrose Teague. The guilds send me to keep your charters straight. I need very little room." He takes less than that, and the hold seems bigger for it.
 
 
 ####################################################################################################
@@ -3606,7 +3615,6 @@ line says which file it goes back into. 2061 lines.
   RAID-0029 | They watch you go. A while later, their patched sail is still behind you.
   RAID-0030 | They take it as if it had been lent. "Thank you. That is one." The lanterns go away down the wind.
   RAID-0031 | You tell them. They do not write it down. "We know," they say. "We wanted to hear you say it."
-  RAID-0032 | They hold up a figurehead, wet, old, carved. It is your own, from the bow of the Gull. You can still see her there, at the bow, where she has always been.
   RAID-0033 | "Of course." They do not go anywhere.
   RAID-0034 | The ${s.name} strikes her colours. Come alongside and board her (E).
   RAID-0035 | In Vosk's cabin, a page of her log: "Not the one. Lower in the water, she was. I will know her."
@@ -3617,8 +3625,12 @@ line says which file it goes back into. 2061 lines.
 ### RAID / ADDED 2026-11-28
   RAID-0039 | Coyle, at the guns: "${GUNNER[id]}"
 
+### RAID / ADDED 2026-11-28
+  RAID-0040 | They hold up a figurehead, wet and old. It is your own. She is still at your bow.
+
 ### RAID / RETIRED (the text is no longer in the game; these IDs are never used again)
     was RAID-0009 | Hask, at the guns: "${GUNNER[id]}"
+    was RAID-0032 | They hold up a figurehead, wet, old, carved. It is your own, from the bow of the Gull. You can still see her there, at the bow, where she has always been.
 
 
 ####################################################################################################

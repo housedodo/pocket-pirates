@@ -1,6 +1,24 @@
 // DOM helpers and the HUD elements the game writes to every frame, plus toasts (short messages above every menu).
 import { params } from '../core/config.js';
 import { PX } from '../windmeters.js';
+import { rt } from '../core/runtime.js';
+
+// ---- flavour on a quota (owner, 2026-11-28: "is there too much going on... do 1, 2 and 5"). A flavour line (an aside: a remark
+// nobody needs, never feedback, never a story beat) waits at least ASIDE_GAP real seconds after the last one, from Mara or a toast
+// alike; and the deeper the dread the quieter the sea: fewer asides get said at all, and the gap between them grows. The silence is
+// the point (RULES 9a).
+export const ASIDE_GAP = 45;
+let lastAside = -1e9;
+/** the chance a flavour line is said at all, by dread: the world falls silent round you */
+export const talkative = () => { const d = rt.dread || 0; return d < 0.3 ? 1 : d < 0.5 ? 0.6 : d < 0.7 ? 0.35 : d < 0.85 ? 0.15 : 0; };
+/** may a flavour line be said now? (stamps the quota when it says yes) */
+export function asideOK() {
+  const now = performance.now() / 1000, k = talkative();
+  if (k <= 0 || now - lastAside < ASIDE_GAP / Math.max(0.3, k) || Math.random() > k) return false;
+  lastAside = now; return true;
+}
+/** a flavour toast: said only when the quota and the dread allow */
+export function aside(text, dark = false, ms = 5200) { if (!asideOK()) return false; toast(text, dark, ms); return true; }
 
 export const $ = (id) => document.getElementById(id);
 export const goldEl = $('gold').querySelector('b');

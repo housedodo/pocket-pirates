@@ -2971,3 +2971,10 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - Two new endings: **The Clean Page** (offered when no harm and mercy 30+) and **Lower in the Water** (forced, the only choice, when hunted 3+ or harm 20+; closes the voyage). Drafts.
 - Harbours now and then say what is said of you after the first throw (`pierWord`, once per harbour). Hands who walk off are counted (`deeds.left`).
 - Tested headless: both readings, both option sets, both ending cards; Lower in the Water sets `story.over` and shows the closed-voyage buttons.
+
+## Less noise (2026-11-28)
+- Owner asked whether the game is overfilled; did suggestions 1, 2 and 5.
+- **Quota for flavour** (`ui/dom.js aside`, `asideOK`, `talkative`; `objectives.js Mate.aside`): one flavour line per 45 s at most, Mara and toasts sharing it. Moved onto it: passengers' ordinary chatter, seasick and banter lines; crew remarks (ate, rats, cat); the dock line (crew spirits, hands' later word, what is said of you); the cold quay; the buoy arrival; Mara's once-per-region line; regatta, migration, green flash and crew-smile remarks. Warnings, clues, story beats and feedback are unchanged.
+- **Quieter with dread:** flavour is said at full rate below dread 0.3, then 60%, 35%, 15%, and not at all from 0.85, with the gap growing; the pier's small talk (tavern gossip, customs, tales, greetings) thins the same way.
+- **Long toasts trimmed** to one sentence where they were flavour: Ambrose Teague's arrival, the half riddle, the wreck at low water, sinking, the figurehead, Hesper's canvas, the fisher's rumour, three Haven Hesk lines.
+- RULES 9a.
