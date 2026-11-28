@@ -158,6 +158,20 @@ dread 0.50, mix 0.60-0.65). In from dread 0.52-0.64, out by 0.78-0.9 (then nothi
 20-45 s now and then, so it thins rather than adds. Levels in `volumes.json` (bass 140%, bell 60%, pluck 180%) bring each to about -26 LUFS
 like the stage-2 stems. It is locked to the band, so the battle layer stays on the beat over it. Full game only (`DEMO_SKIP`).
 
+## The night past the bright sea (`nd_*`, in `src/layers.js`; 2026-11-28)
+Owner: "for the night part just play stage 1 night music but with the hoist plugin out on high dread so it sounds more dissonant".
+`nd_pluck`, `nd_shaperbox`, `nd_strings`, `nd_bell`, `nd_pad` are the first night band and its pad again, through HOIST at DREAD 0.58-0.60
+(SOMETHING'S WRONG almost full: the detune, the flat drift, the dips; THE DEEP not yet, so no ghosts or whispers), TIDE 0.30-0.34, MIX
+0.45-0.50 (`tools/hoist` set `nightdread`). Input: the game's `n1_*.ogg` decoded to WAV, since the dry masters stay with the composer; so
+they carry the night set's space twice, which is why the mix is lower. If the masters come, render them from those instead. Loudness
+matches the `n1_*` files within 0.4 LU (the bell came out 1.5 LU hotter: `nd_bell` 85% in volumes.json).
+- Each is its twin's double: the same moves, breath and place in the stereo field, but weighed by stage 2 instead of stage 1, so the
+  two hand over as the dread rises (dread 0.36 to 0.45). In stage 2 the second night band's turn goes to this band too (it has no dark version).
+- At night stage 2's own stems step aside for it (before, only its drums rested); by day stage 2 is unchanged. Stage 3 nights are unchanged.
+- Full game only (`DEMO_SKIP`). F8 mixer: group "Night past the bright sea". Checked headless (levels only, not the sound): stage 1 night
+  n1 band, stage 2 night nd band and no s2, stage 2 day s2 band, halfway both bands at about half.
+- Preview: `docs/audio_previews/night_vs_night_high_dread.mp3` (20 s of the night band, then 20 s of the same at high dread).
+
 ## The second night band (`n2_*`, in `src/layers.js`; 2026-11-15)
 The owner's `somber_night` stems: `Sandbar_fiddle`, `Sandbar_fiddle_2`, `Serum_2_8` and `Bell` (16 bars, 99 BPM, F minor), through
 HOIST with the night's calm settings (`tools/hoist`, set `night2`: fiddles TIDE 0.18, DREAD 0.05, MIX 0.58; Serum 0.22/0.05/0.60; bell

@@ -24,6 +24,13 @@ const NIGHT = ['n1_pluck', 'n1_shaperbox', 'n1_strings', 'n1_bell'];
 // the night pad: one big, slow pad for calm seas, long and peaceful. The night switches between the band (it carries the melody)
 // and the pad, crossfading over ~12 s on a phrase; on a calm sea the pad stays longer and comes back sooner, in wind the band does
 const PAD = 'n1_pad';
+// the same night past the bright sea (owner, 2026-11-28: "for the night part just play stage 1 night music but with the hoist plugin out on
+// high dread so it sounds more dissonant"): the first night band and its pad again, through HOIST at DREAD 0.58 (tools/hoist set nightdread:
+// the detune, the flat drift, the dips). Each one is its twin's double: the same moves, the same breath, but weighed by stage 2 instead of
+// stage 1, so the two hand over as the dread rises. In stage 2 the second night band's turn goes to this band as well (it has no dark
+// version), and at night stage 2's own stems step aside for it.
+const DARK = { nd_pluck: 'n1_pluck', nd_shaperbox: 'n1_shaperbox', nd_strings: 'n1_strings', nd_bell: 'n1_bell', nd_pad: 'n1_pad' };
+const NIGHTD = Object.keys(DARK);
 // the second night band (the owner's somber_night stems, 2026-11-15): two Sandbar fiddles, a Serum part and a night bell, through HOIST
 // like the first. The night now turns between three: the first band, the pad, and this band. In this band only two or three play at a
 // time (now and then all four), the line-up changes every 2-4 phrases, and each part swells louder and quieter on its own. The two night
@@ -42,7 +49,7 @@ const STAGE2 = ['s2_bass', 's2_drums', 's2_guitar', 's2_pluck'];
 // dread stage 3 (the owner's stage_3 stems, 2026-11-15, in place of music_3): bass, a bent bell and a pluck, through HOIST between GREY
 // SKIES and THE DEEP. The bass holds; the bell and the pluck take turns resting, so it thins rather than adds (horror by removing)
 const STAGE3 = ['s3_bass', 's3_bell', 's3_pluck'];
-export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, ...NIGHT2, ...FC, ...STAGE2, ...STAGE3];
+export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, ...NIGHTD, ...NIGHT2, ...FC, ...STAGE2, ...STAGE3];
 const FIRST = ['s1_bass', 's1_shaperbox'];   // the first quest brings these two in together
 // [home pan -1..1, how far it wanders, how fast]: bass and drums stay near the middle, the rest spread out
 const PLACE = {
@@ -87,7 +94,7 @@ export class SeaLayers {
 
   /** src -> gain (the mixer's level for this cue) -> its own panner -> the shared low-pass; started later, all at once */
   add(key, src, gain) {
-    const p = this.ctx.createStereoPanner(); p.pan.value = PLACE[key][0];
+    const p = this.ctx.createStereoPanner(); p.pan.value = PLACE[DARK[key] || key][0];   // (a high-dread twin sits where its twin sits)
     src.connect(gain).connect(p).connect(this.lp);
     this.pans.set(key, p); this.srcs.set(key, src);
     this.st.set(key, { intro: 0, breath: 1, swell: 1, next: 8 + this.rnd() * 10, inScene: 0, ph: this.rnd() * 6.283 });
@@ -271,7 +278,7 @@ export class SeaLayers {
         this.pans.get(k).pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, home + wander * Math.sin(this.t * sp * 6.283 + st.ph))), T, 1);
         out[k] = (n >= 1 ? 1 : 0) * ((s3 ? s.stage3 : s.stage2) || 0) * st.inScene * st.breath * 0.8 * (0.4 + 0.6 * this.open)
           * (1 - nk * fk)   // on a Free Cays night the Two Players have the water to themselves (review 14)
-          * (k === 's2_drums' ? 1 - 0.7 * nk : 1);   // at night the grey skies' drums mostly rest: the dark removes, it does not add (review 15)
+          * (s3 ? 1 : this.srcs.has('nd_pluck') ? 1 - nk : k === 's2_drums' ? 1 - 0.7 * nk : 1);   // at night stage 2 steps aside for the night band at high dread (nd_*); without it, only its drums rest (review 15)
         continue;
       }
       if (FC.includes(k)) {   // the Free Cays night: this voice's level follows the episode (see below)
@@ -298,6 +305,16 @@ export class SeaLayers {
         this.pans.get(k).pan.setTargetAtTime(s.steer != null ? s.steer : Math.max(-0.9, Math.min(0.9, home + wander * Math.sin(this.t * sp * 6.283 + st.ph))), T, s.steer != null ? 0.6 : 1);   // steer: the way out of the fog (L9)
         const bellWait = k === 'n2_bell' ? 1 - smooth(Math.min(1, N.w[0] * 3)) : 1;   // its bell waits until the first band's bell has gone
         out[k] = nk * (1 - fk) * smooth(Math.max(0, Math.min(1, N.w[2]))) * st.inScene * st.breath * bellWait * (s.stage ?? 1) * (0.4 + 0.6 * this.open) * Math.min(1, this.bg / 0.66);
+        continue;
+      }
+      if (DARK[k]) {   // the night band at high dread: its twin's moves, weighed by stage 2 (in stage 2 the second band's turn is its turn too)
+        st.next -= d;
+        if (st.next <= 0) { st.swell = 0.7 + 0.3 * this.rnd(); st.next = 12 + this.rnd() * 16; }
+        st.breath += (st.swell - st.breath) * (1 - Math.exp(-d / 6));
+        const [home, wander, sp] = PLACE[DARK[k]];
+        this.pans.get(k).pan.setTargetAtTime(s.steer != null ? s.steer : Math.max(-0.9, Math.min(0.9, home + wander * Math.sin(this.t * sp * 6.283 + st.ph))), T, s.steer != null ? 0.6 : 1);
+        const w = this.nm.w, turn = k === 'nd_pad' ? w[1] : w[0] + w[2];
+        out[k] = nk * (1 - fk) * (k === 'nd_pad' ? 0.95 : st.breath) * (s.stage2 || 0) * (0.4 + 0.6 * this.open) * smooth(Math.max(0, Math.min(1, turn))) * Math.min(1, this.bg / 0.66);
         continue;
       }
       if (NIGHT.includes(k)) {   // the night version: all four, breathing gently, while the band rests

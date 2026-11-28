@@ -2978,3 +2978,8 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - **Quieter with dread:** flavour is said at full rate below dread 0.3, then 60%, 35%, 15%, and not at all from 0.85, with the gap growing; the pier's small talk (tavern gossip, customs, tales, greetings) thins the same way.
 - **Long toasts trimmed** to one sentence where they were flavour: Ambrose Teague's arrival, the half riddle, the wreck at low water, sinking, the figurehead, Hesper's canvas, the fisher's rumour, three Haven Hesk lines.
 - RULES 9a.
+
+## Night past the bright sea (2026-11-28)
+- Owner: at night in stage 2, play the stage-1 night music through HOIST at high dread. New `nd_*` stems (night band + pad, DREAD 0.58,
+  `tools/hoist` set `nightdread`, rendered from the decoded `n1_*.ogg`); they take the night band's place as stage 2 comes in, and stage 2's
+  own stems rest at night. See `docs/AUDIO.md`. Preview in `docs/audio_previews/`. Not heard in game (headless checks levels only).

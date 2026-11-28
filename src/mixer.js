@@ -9,6 +9,7 @@ const GROUPS = [
   ['Tavern (muffled, in harbour)', CUES.loops.filter((k) => k.startsWith('tav_'))],
   ['Night (stage 1, dusk to dawn)', CUES.loops.filter((k) => k.startsWith('n1_'))],
   ['Night, the second band', CUES.loops.filter((k) => k.startsWith('n2_'))],
+  ['Night past the bright sea (stage 1 night at high dread)', CUES.loops.filter((k) => k.startsWith('nd_'))],
   ['Free Cays at night (lone guitar)', CUES.loops.filter((k) => k.startsWith('fc_'))],
   ['Stage 2 (grey skies, open sea)', CUES.loops.filter((k) => k.startsWith('s2_'))],
   ['Stage 3 (the deeper water, open sea)', CUES.loops.filter((k) => k.startsWith('s3_'))],

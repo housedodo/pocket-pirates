@@ -14,6 +14,7 @@ every stem stays locked to the band. Output: `<outdir>/<cue>.wav`, 24-bit, 44.1 
 | stage1 | `s1_*` | FAIR WEATHER: the open-sea band, the second arp, the plucks, the counter melody, the battle layer |
 | night | `n1_*` | calm, more space |
 | night2 | `n2_*` | the second night band (waiting on three of its files) |
+| nightdread | `nd_*` | the first night band at high dread (DREAD 0.58), from the decoded `n1_*.ogg` files |
 | stage2 | `s2_*` | GREY SKIES |
 | stage3 | `s3_*` | between GREY SKIES and THE DEEP |
 | stage4 | `s4_*` | THE DEEP (the hut's theme) |

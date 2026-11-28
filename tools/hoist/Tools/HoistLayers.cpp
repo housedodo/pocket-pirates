@@ -8,13 +8,14 @@
 //     stage1  game_audio/*.wav          -> s1_*   FAIR WEATHER (the band, the second arp, the Raiders battle layer, the counter melody)
 //     night   game_audio/night/*.wav    -> n1_*   calm, more space (dusk to daybreak)
 //     night2  game_audio/night2/*.wav   -> n2_*   the second night band, the same settings
+//     nightdread public/audio/n1_*.ogg (decoded) -> nd_*  the first night band at high dread: past the bright sea, at night
 //     freecays game_audio/freecays/*.wav -> fc_*  the Free Cays at night: Teo's guitar and Ilse's violin, calm, lots of space
 //     stage2  game_audio/stage2/*.wav   -> s2_*   GREY SKIES (more swell, tape wow)
 //     stage3  game_audio/stage3/*.wav   -> s3_*   between GREY SKIES and THE DEEP (replaces music_3)
 //     stage4  game_audio/stage4/*.wav   -> s4_*   THE DEEP (sub octave, ghost tails, whispers: the hut's theme)
 //     tavern  game_audio/tavern/*.wav   -> tav_*  gentle; the game muffles it (heard through the tavern wall)
 // Usage:
-//   HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|tavern|night|night2|freecays]   -> <outdir>/<cue>.wav (24-bit, 44.1 kHz, stereo)
+//   HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|tavern|night|night2|nightdread|freecays]   -> <outdir>/<cue>.wav (24-bit, 44.1 kHz, stereo)
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "../Source/Hoist/HoistProcessor.h"
@@ -58,6 +59,16 @@ namespace
         { "Sandbar_fiddle_2.wav", "n2_fiddle2", 0.18f, 0.05f, 0.58f },
         { "Serum_night.wav",      "n2_serum",   0.22f, 0.05f, 0.60f },
         { "Bell_night.wav",       "n2_bell",    0.28f, 0.06f, 0.65f },
+    };
+    const Layer nightdread[] = {   // the first night band again, for the nights past the bright sea (owner, 2026-11-28: "play stage 1 night music but with
+        // the hoist plugin out on high dread so it sounds more dissonant"). Input: the n1_* game files decoded to WAV (the dry masters stay with
+        // the composer), so the mix is lower than the night set's: they already carry the night's space. DREAD 0.58: SOMETHING'S WRONG almost
+        // full (the detune, the flat drift, the dips), THE DEEP not yet (no ghosts, no whispers).
+        { "n1_pluck.wav",     "nd_pluck",     0.30f, 0.58f, 0.45f },
+        { "n1_shaperbox.wav", "nd_shaperbox", 0.30f, 0.58f, 0.45f },
+        { "n1_strings.wav",   "nd_strings",   0.32f, 0.58f, 0.48f },
+        { "n1_bell.wav",      "nd_bell",      0.34f, 0.60f, 0.50f },
+        { "n1_pad.wav",       "nd_pad",       0.32f, 0.58f, 0.48f },
     };
     const Layer stage2[] = {   // dread stage 2, GREY SKIES: more swell, a little tape wow
         { "Bass.wav",       "s2_bass",   0.20f, 0.25f, 0.35f },
@@ -121,11 +132,11 @@ namespace
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
-    if (argc < 3) { std::puts ("usage: HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|tavern|night|night2|freecays]"); return 2; }
+    if (argc < 3) { std::puts ("usage: HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|tavern|night|night2|nightdread|freecays]"); return 2; }
     const juce::String set = argc > 3 ? juce::String (argv[3]) : "stage1";
-    const bool tav = set == "tavern", nig = set == "night", ng2 = set == "night2", fcs = set == "freecays", st3 = set == "stage3", st2 = set == "stage2", st4 = set == "stage4";
-    const Layer* first = tav ? std::begin (tavern) : nig ? std::begin (night) : ng2 ? std::begin (night2) : fcs ? std::begin (freecays) : st3 ? std::begin (stage3) : st2 ? std::begin (stage2) : st4 ? std::begin (stage4) : std::begin (stage1);
-    const Layer* last = tav ? std::end (tavern) : nig ? std::end (night) : ng2 ? std::end (night2) : fcs ? std::end (freecays) : st3 ? std::end (stage3) : st2 ? std::end (stage2) : st4 ? std::end (stage4) : std::end (stage1);
+    const bool ndr = set == "nightdread", tav = set == "tavern", nig = set == "night", ng2 = set == "night2", fcs = set == "freecays", st3 = set == "stage3", st2 = set == "stage2", st4 = set == "stage4";
+    const Layer* first = ndr ? std::begin (nightdread) : tav ? std::begin (tavern) : nig ? std::begin (night) : ng2 ? std::begin (night2) : fcs ? std::begin (freecays) : st3 ? std::begin (stage3) : st2 ? std::begin (stage2) : st4 ? std::begin (stage4) : std::begin (stage1);
+    const Layer* last = ndr ? std::end (nightdread) : tav ? std::end (tavern) : nig ? std::end (night) : ng2 ? std::end (night2) : fcs ? std::end (freecays) : st3 ? std::end (stage3) : st2 ? std::end (stage2) : st4 ? std::end (stage4) : std::end (stage1);
     const juce::File inDir (argv[1]), outDir (argv[2]);
     outDir.createDirectory();
     const int block = 512;
