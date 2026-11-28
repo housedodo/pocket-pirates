@@ -113,15 +113,13 @@ mark { background: var(--hi); color: inherit; }
 <h2>The open sea after the first throw</h2>
 <p class="lead">Dread follows distance from Tama, in six strata. Each edge is a fog wall until the ship (or the world you have read) lets you past. Once past, it stays open.</p>
 <div class="scroll"><table>
-<tr><th>Stratum</th><th>From Tama</th><th>Dread</th><th>To go further out</th><th>Other ways through</th></tr>
-<tr><td>Home Sound</td><td>0–450</td><td>0–0.12</td><td>open</td><td>Low throws are not felt here; Tama's noon bell lays the swell</td></tr>
-<tr><td>The Shoals</td><td>450–800</td><td>0.12–0.28</td><td>Rudder 2, or any bought local chart</td><td>Sailed past once, it stays open</td></tr>
-<tr><td>Trade Belt</td><td>800–1150</td><td>0.28–0.45</td><td>Lantern 1 and Hull 2</td><td>Sailed past once, it stays open</td></tr>
-<tr><td>The Slack</td><td>1150–1550</td><td>0.45–0.62</td><td>Lantern 2 (the lens)</td><td rowspan="2">Four other ways (systems/passes.js), each hinted once by a pilot's saying: the Two Players' tune shows gaps on a calm night; a slick of glass water runs out through the wall; with the lamp out long enough, harbours beyond the wall show and steering straight at one holds; a Guild leading light near the Halved Isle points the line</td></tr>
-<tr><td>The Dim</td><td>1550–1950</td><td>0.62–0.82</td><td>Hull 3 or Sails 3</td></tr>
-<tr><td>The Lid</td><td>1950–2400</td><td>0.82–1.0</td><td>Three regions "read": the gear clue (diving bell or ship's boat) seen in three different waters</td><td>none</td></tr>
+<tr><th>Ring</th><th>From Tama</th><th>Dread</th><th>What stops you after the first throw</th></tr>
+<tr><td>Home Sound</td><td>0–450</td><td>0–0.12</td><td>Nothing. Low throws are not felt here; Tama's noon bell lays the swell</td></tr>
+<tr><td>The Shoals, Trade Belt, the Slack</td><td>450–1550</td><td>0.12–0.62</td><td>No wall of their own: after the first throw the sea is open to 1650 (the furthest chapter wall). The old ring checks (Rudder 2 or a chart; Lantern 1 + Hull 2) are met by sailing that far</td></tr>
+<tr><td><b>The 1650 wall</b> (inside the Dim)</td><td>1650</td><td>about 0.66</td><td>Lantern 2 <b>and</b> Hull 3 or Sails 3. Or one of four other ways (systems/passes.js), each hinted once by a pilot's saying: the Two Players' tune shows gaps on a calm night; a slick of glass water runs out through the wall; with the lamp out long enough, harbours beyond the wall show and steering straight at one holds; a Guild light just inside the wall lies still at night and points the line. Once through, it stays open</td></tr>
+<tr><td><b>The 1950 wall</b> (the Lid)</td><td>1950–2400</td><td>0.82–1.0</td><td>Three regions "read". A water is read by its gear clue (diving bell or ship's boat at its site); the deep counts as a region once any deep clue (a lost sailor) is seen</td></tr>
 </table></div>
-<p class="small">Also behind barriers: Glass Lagoon (a broad rudder, or under oars), the Ribs (an iron-banded hull, or under oars in the lull between breaker sets), the Halved Isle's fog bank (the lens lantern, or the leading light).</p>
+<p class="small">Before the first throw the wall is the chapter's (430, 820, 1250, 1650) however the ship is fitted. Also behind barriers: Glass Lagoon (a broad rudder, under oars, or the ship's boat), the Ribs (an iron-banded hull, under oars in the lull between breaker sets, or the ship's boat), the Halved Isle's fog bank (the lens lantern, or its own leading light, systems/leadlight.js). Just past the Sunken Street (1925–2000 out, bearing 28–52°) the ship is quietly turned back.</p>
 </section>
 
 <section id="map">
@@ -185,15 +183,15 @@ mark { background: var(--hi); color: inherit; }
 <h2>The ship</h2>
 <div class="scroll"><table>
 <tr><th>Upgrade</th><th>Levels (gold)</th><th>What it does</th><th>Opens</th></tr>
-<tr><td>Sails</td><td>120 · 300 · 650</td><td>+12% speed a level, better upwind; a red band, then the flying jib (level 2) on the ship</td><td>Sails 3 (or Hull 3): the Dim</td></tr>
-<tr><td>Rudder</td><td>100 · 250 · 500</td><td>Turns 22% faster a level</td><td>Rudder 2: the Shoals, Glass Lagoon</td></tr>
-<tr><td>Lantern</td><td>80 · 200 · 450</td><td>Sees further at night and in fog; a brass lamp at the masthead; keeps the follower further back</td><td>Lantern 1 (+Hull 2): Trade Belt. Lantern 2: the Slack, the Halved Isle's fog</td></tr>
+<tr><td>Sails</td><td>120 · 300 · 650</td><td>+12% speed a level, better upwind; a red band, then the flying jib (level 2) on the ship</td><td>Sails 3 or Hull 3 (with Lantern 2): the 1650 wall</td></tr>
+<tr><td>Rudder</td><td>100 · 250 · 500</td><td>Turns 22% faster a level</td><td>Rudder 2: Glass Lagoon</td></tr>
+<tr><td>Lantern</td><td>80 · 200 · 450</td><td>Sees further at night and in fog; a brass lamp at the masthead; keeps the follower further back</td><td>Lantern 2: the 1650 wall (with Hull or Sails 3), the Halved Isle's fog</td></tr>
 <tr><td>Spyglass</td><td>100 · 250 · 500</td><td>Sees further, zooms wider; a crow's nest</td><td></td></tr>
-<tr><td>Hull</td><td>100 · 260 · 520</td><td>+30 strength a level; fewer fires; storms 12% less a level; two more crates of hold a level</td><td>Hull 2: Trade Belt, the Ribs. Hull 3: the Dim</td></tr>
+<tr><td>Hull</td><td>100 · 260 · 520</td><td>+30 strength a level; fewer fires; storms 12% less a level; two more crates of hold a level</td><td>Hull 2: the Ribs. Hull 3 or Sails 3 (with Lantern 2): the 1650 wall</td></tr>
 <tr><td>Cannons</td><td>140 · 320 · 640</td><td>Harder, faster broadsides; guns run out on the ship</td><td>Raider fights, bounties</td></tr>
 <tr><td>Crew</td><td>150 · 350 · 700</td><td>Dig faster, more loot; hands on deck; puts fires out sooner</td><td></td></tr>
 </table></div>
-<p class="small">Gear from the shipwright: the diving bell (the gear clues, the Kestrel, spices at the Tide Rocks) and the ship's boat (the shallow island groups, gear clues). Chain shot (B) tears rigging so a raider strikes and can be boarded. Cosmetics are never bought: found in chests, wrecks and raiders' holds, fitted free at any shipyard.</p>
+<p class="small">Gear from the shipwright: the diving bell (the gear clues, spices at the Tide Rocks) and the ship's boat (the shallow island groups, gear clues). Chain shot (B) tears rigging so a raider strikes and can be boarded. Cosmetics are never bought: found in chests, wrecks and raiders' holds, fitted free at any shipyard.</p>
 </section>
 
 <section id="controls">
@@ -211,7 +209,7 @@ mark { background: var(--hi); color: inherit; }
 
 <section id="seams">
 <h2>Seams found while writing this guide</h2>
-<p class="lead">Places where the parts do not yet fit, for the owner to judge. The independent cohesion review is a separate file.</p>
+<p class="lead">Places where the parts do not yet fit, for the owner to judge: the guide's own notes and the independent review's (docs/guide/COHESION_REVIEW.md, verdict 7/10).</p>
 <div id="seamList"></div>
 </section>
 
@@ -240,16 +238,16 @@ const GOALS = [
   ['V', 'bottles', 'What the sea says', 'Read bottles that drift by.'],
   ['V', 'gossip', 'Ask around', 'Somebody knows about the hut: a voice on a pier, a bottle, a passenger (any of them, first met).'],
   ['VI', 'hut', 'Find the hut', 'The dark hut on an island 4–6 cells from home. One throw a day: 11+ a small prize, 10 nothing, 9 or less she writes it down and the world flickers. The demo ends here.'],
-  ['VI', 'perrin_crown', 'Perrin: the Crown waters', 'Read the ledger of arrivals: the Customs Pier.'],
-  ['VI', 'perrin_free', 'Perrin: the Free Cays', "Go after dark and listen: Teo's Sandbar and Ilse's Rock."],
-  ['VI', 'perrin_lantern', 'Perrin: the Lantern waters', 'A colour he has no name for: the Oil Press.'],
-  ['VI', 'perrin_reef', 'Perrin: the Reef', 'Count the wrecks: the Name Wall.'],
-  ['VI', 'perrin_drowned', 'Perrin: the Drowned waters', 'At low water count the doors: the Sunken Street.'],
+  ['VI', 'perrin_crown', 'Perrin: the Crown waters', "Ask to see the book of arrivals. Done when the Crown water is read: the water gate under the Governor's Fort, with the bell or boat."],
+  ['VI', 'perrin_free', "Go after dark and listen. Done when the Cays are read: the stair in Glass Lagoon, with the bell or boat."],
+  ['VI', 'perrin_lantern', 'Perrin: the Lantern waters', "A colour he has no name for. Done when the Guild water is read: the cave under the Oil Press, with the bell."],
+  ['VI', 'perrin_reef', 'Perrin: the Reef', "Count the wrecks. Done when the Reef is read: the Marigold's hold at the Throwers' Wreck, with the bell."],
+  ['VI', 'perrin_drowned', 'Perrin: the Drowned waters', "At low water count the doors. Done when the Drowned are read: behind the blue door at the Sunken Street, with the bell."],
 ];
 const SIDE = ['Dinner at sea (fish)', 'Say hello (hail a ship)', 'Message received (a bottle)', 'A touch of style (fit a found cosmetic)', 'Fresh from the tree (pick fruit)', 'Friends of the sea (dolphins)', 'Odd jobs (a commission)', 'Salvage rights (a wreck)', 'Teach a raider a lesson (sink one)'];
 
 const PLACES = [
-  ['crag', 'The Grey Tooth', 'home', 280, 100, 'a bare grey rock', 'A cairn with a tin box: a list of ships, the last crossed out, KESTREL. You add the Merry Gull. Two white posts (daymarks) here and on the Drowned Bell line up over the Kestrel\'s wreck: dive there for her bell and the Kestrel\'s lamp.', 'CL-K-a (the wreck)', ''],
+  ['crag', 'The Grey Tooth', 'home', 280, 100, 'a bare grey rock', 'A cairn with a tin box: a list of ships, the last crossed out, KESTREL. You add the Merry Gull. Two white posts (daymarks) here and on the Drowned Bell line up over the Kestrel\'s wreck: stop there and E sends someone down on a rope (no gear, from the start) for her bell and the Kestrel\'s lamp.', 'CL-K-a (the wreck)', ''],
   ['bell', 'The Drowned Bell', 'home', 80, 240, 'a leaning tower', 'A street under the water, a bell with no clapper. With the diving bell: the clapper on a doorstep (gear clue). At low water the Bell Below thread.', 'CL-BELL-a, CL-G-home', ''],
   ['grove', 'Hollowgreen', 'home', -300, 180, 'a dark green wood', 'Fresh water, shade, timber: casks filled, planks patched.', '', ''],
   ['keeper', "Wick's Rock", 'home', 430, -320, 'a lighthouse alone', 'Wick walks you up to the gallery without a word. Later visits after a throw: chart slips left on the step.', '', ''],
@@ -275,7 +273,7 @@ const PLACES = [
 
 const CLUES = [
   ['CL-C3-a', 'home', [4, 5], 'tally', 'Tama rang fourteen at noon.', 'Within 150 of Tama, slow, at noon, after the first throw.'],
-  ['CL-K-a', 'home', [3], 'lamp', 'Two white posts. A ship under them.', 'Dive the Kestrel where the Grey Tooth and Drowned Bell posts line up (diving bell). Gives the Kestrel\'s lamp: a bad book weight at the Table is halved.'],
+  ['CL-K-a', 'home', [3], 'lamp', 'Two white posts. A ship under them.', 'Where the Grey Tooth and Drowned Bell posts line up: E, someone goes down on a rope (no gear). Gives the Kestrel\'s lamp: a bad book weight at the Table is halved.'],
   ['CL-BELL-a', 'home', [6, 5], null, 'A light in a window, under the water.', 'Ashore at the Drowned Bell.'],
   ['CL-H1-berth', 'home', [3], null, 'The first fare paid for two berths. One stayed empty.', 'A passenger who pays for two berths (home waters).'],
   ['CL-H2-hook', 'home', [3], null, 'A bronze hook already in the catch.', 'A fish that comes up with an old bronze hook in it.'],
@@ -292,23 +290,23 @@ const CLUES = [
   ['CL-F3-a', 'free', [3], 'cupmark', 'A table laid for two. One cup is ours.', 'The Cup.'],
   ['CL-LAG-a', 'free', [2], null, 'A chest on the bottom. Somebody expected to come back.', 'Glass Lagoon.'],
   ['CL-G-free', 'free', [2, 7], null, 'A stair in the lagoon goes down into the water.', 'Glass Lagoon with the bell or boat. Reads the Cays.'],
-  ['CL-RL-free', 'free', [1], null, 'In the Cays nobody counts anything… Somebody had already written the number down. - R.', "R.'s letter in the Cays."],
+  ['CL-RL-free', 'free', [1], null, 'In the Cays nobody counts anything… Somebody had already written the number down. - R.', "R.'s letter: a Cays bottle after the first throw, about one time in three."],
   ['CL-T-music', 'free', [2, 7], null, 'A tune that never ends.', 'The Music out of the Fog thread, met.'],
   ['CL-R1-a', 'reef', [3], 'wreckticks', 'A cliff of ship names. The top paint is wet.', 'The Name Wall.'],
   ['CL-R2-a', 'reef', [3, 4], 'setdown', 'A schooner with a die that has no seven.', "The Throwers' Wreck at low water. Adds \"Set the die down\" at the hut (once, after a throw): a day passes, nothing is written, and THE UNSEEN THROW opens at the Table."],
   ['CL-RIBS-a', 'reef', [3], null, 'Ships come here and stay.', 'The Ribs.'],
   ['CL-G-reef', 'reef', [3, 4], null, "In the Marigold's hold, a row of dice.", "Throwers' Wreck with the bell. Reads the Reef."],
-  ['CL-RL-reef', 'reef', [5], null, 'The bells out here ring like they mean it… it is not for us. - R.', "R.'s letter on the Reef."],
+  ['CL-RL-reef', 'reef', [5], null, 'The bells out here ring like they mean it… it is not for us. - R.', "R.'s letter: a Reef bottle after the first throw, about one time in three."],
   ['CL-T-captain', 'reef', [3], null, 'A ship like ours in the wrong colours, lower in the water.', 'The Other Captain thread, met.'],
   ['CL-L1-a', 'lantern', [2], 'bluelamp', 'The lamps burn a little blue.', 'The Oil Press. The ship\'s lamp then turns blue while the follower is near.'],
   ['CL-L2-a', 'lantern', [1, 3], 'date', 'A date, in a hand that is not ours.', "The Keepers' Ledger."],
-  ['CL-L3-a', 'lantern', [2], 'lookup', 'A window that looks up through the sea.', 'The Dark Tower on a calm night.'],
+  ['CL-L3-a', 'lantern', [2], 'lookup', 'A window that looks up through the sea.', 'The Dark Tower on a calm night. At full dread the Eye then takes longer to open (200 s instead of 140 before the waking clock).'],
   ['CL-HALF-a', 'lantern', [7], null, 'Half a house. Half a strongbox.', 'The Halved Isle.'],
   ['CL-G-lantern', 'lantern', [2], null, 'In the cave under the press the oil comes up warm.', 'The cave under the Oil Press (gear). Reads the Guild water.'],
   ['CL-T-bell', 'lantern', [5, 6], null, 'A bell under the water rings the hours of Tama.', 'The Bell Below thread, met.'],
   ['CL-D1-a', 'drowned', [6], 'streetline', 'A street under the water. A blue door.', 'The Sunken Street at the lowest water, with Mara aboard. Mara\'s third memory.'],
   ['CL-G-drowned', 'drowned', [6], null, 'Behind the blue door the table is laid.', 'Behind the blue door, with the bell. Reads the Drowned.'],
-  ['CL-RL-drowned', 'drowned', [2], null, 'Last night the bottom was closer. - R.', "R.'s letter in the Drowned water."],
+  ['CL-RL-drowned', 'drowned', [2], null, 'Last night the bottom was closer. - R.', "R.'s letter: a Drowned bottle after the first throw, about one time in three."],
   ['CL-T-colour', 'drowned', [2], null, 'A patch of sea the wrong colour.', 'The Colour thread: the spring found.'],
   ['CL-T-hollow', 'drowned', [1, 6], null, 'A harbour that knew we were coming.', 'The Hollow Harbour thread, met.'],
   ['CL-X1-berth', 'deep', [3], null, 'A man on a wreck, waiting for his stop. The ticket is for two.', 'Deep dread (stage 4+), met once at sea: answers the two berths.'],
@@ -355,14 +353,14 @@ const ENDINGS = [
 const TURNS = [
   ['Let Mara throw', 'Once at the Table: she cannot pick it up. Then the choices come back.'],
   ['Ask her who counts', 'Question 1 at level 2: once, she writes YOU.'],
-  ['The Eye awakens', 'About 170 s at full dread: the eye opens, the screen whites out, you wake off Tama.'],
+  ['The Eye awakens', 'About 170 s at full dread (longer once the Dark Tower\'s window is seen): the eye opens, the screen whites out, you wake off Tama.'],
   ['The Edge', 'Once, the first time the ship reaches the deepest dread on open water: the sea pours over a lip; sail along it, go over (wake off Tama) or fight out against the current.'],
-  ['Foundering', 'Sunk in the deepest water (storm wear or a raider): the captain wakes at Tama at dawn, the cargo and the towed boat gone. Not on the Charter Road.'],
+  ['Foundering', 'Sunk in the deepest water (storm wear or a raider): the captain wakes at Tama at dawn, the cargo and the towed boat gone (dread 0.85 and over).'],
   ['Going under', 'Anywhere else: a fisherman drags you to the nearest harbour (or Haven Hesk once it is home). A third of the gold, the hold and most stores are lost.'],
 ];
 
 const PEOPLE = [
-  ['Mara', 'home', 'Your first mate. Warm, quick, calls you Captain. Remembers her village in four pieces: the bell (Tama\'s bells or the Drowned Bell), the street that ran down to the water (two regions read), the blue door (the Sunken Street), the name she will not say (the Table opens). Breaks at full dread.'],
+  ['Mara', 'home', 'Your first mate. Warm, quick, calls you Captain. Remembers her village in four pieces: the bell (Tama\'s bells or the Drowned Bell), the street that ran down to the water (two regions read), the blue door (the Sunken Street), the name she will not say (the Table opens). The pieces come in order, so the fourth waits on the third. Breaks at full dread.'],
   ['Old Perrin', 'home', 'A cartographer who never left port. His letters give the first riddles and the five regional errands of chapter VI; they stop after that.'],
   ['The woman at the hut', 'deep', 'Never speaks, never named in the game. One throw a day; every throw kept.'],
   ['R.', 'deep', 'Threw the hut\'s bottles. Four letters, one per water (Reef, Crown, Cays, Drowned), found as bottles after the first throw.'],
@@ -396,19 +394,24 @@ const SYSTEMS = [
 
 const LATE = [
   ['Haven Hesk', 'lantern', 'Give Hesper food and leave crew to rebuild: abandoned → flicker → stirring (market, jobs) → bustling (tavern, shipwright, passengers, life); the fog lifts with it. Then three great works: a stone quay (600 g + 3 coir: free repairs), new lamp glass (350 g + 4 lamp glass: a steady light, the horizon band gone), a chapel bell (800 g + 2 Crown silver: a night ashore cheers more). All three: home port and the lamp-room canvas sail.'],
-  ["The Captain's Charter", 'crown', 'Four charters, one per water, once known there (2 deliveries): that water\'s fine goods sold at any of its harbours, 8% more on sales. All four: Ambrose Teague aboard (+2 hold) and the Charter Road, lit buoys from Tama\'s waters to the Sunken Street: storms half as hard, no foundering.'],
-  ['Patrons', 'home', 'Finish all six kinds of story across the harbours.'],
-  ['Residents and fragments', 'home', 'Every harbour\'s resident story; every harbour\'s fragment of the old story, earned by two of three chores there.'],
+  ["The Captain's Charter", 'crown', 'Four charters, one per water, once known there (2 deliveries): that water\'s fine goods sold at any of its harbours, 8% more on sales. All four: Ambrose Teague aboard (+2 hold) and the Charter Road, lit buoys from Tama\'s waters to the Sunken Street: storms half as hard along it (its no-foundering rule never applies: the road does not reach foundering water).'],
+  ['Patrons', 'home', 'Finish all six kinds of story across the harbours. (Each ends in a find; the stories feed nothing else.)'],
+  ['Residents and fragments', 'home', 'Every harbour\'s resident story; every harbour\'s fragment of the old story, earned by two of three chores there. (Kept in the journal; no payoff beyond it.)'],
 ];
 
 const SEAMS = [
-  'Questions 2, 4, 5, 6 and 7 open nothing at the Table of their own; they only count toward the Table showing on the chart (any three at level 2). The gentle ending hangs on the hum capability, not on question 7 "Can it end".',
-  'The Lid needs three regions "read", and a region is read only by its gear clue (diving bell or ship\'s boat). A captain who never buys the gear cannot reach the Table, and nothing in the game says so.',
-  'Tides are gone (2026-11-26) but code comments still speak of them: strataGate\'s "falling tide" for the Dim (now always true), the Drowned shoal belt (switched off with REEFS_ON), the Reef\'s moving coral (off). The guide follows what the code does.',
-  'docs/STORY_MASTER.txt part D/F still lists some old positions and the old Lid rule ("three clues seen in three different regions"); the code reads gear clues per region.',
-  'Perrin\'s letters end with chapter VI and his thread is never resolved (owner\'s call, CANON section 8).',
-  'The Strange High House and the Ferryman\'s Coin are both Crown threads, the Colour and the Hollow Harbour both Drowned; the Lantern Guild and the Reef have one each and the Cays one. A save that wakes two Crown threads leans heavily on one water.',
-  'Three ways to wake off Tama exist (the Eye, the Edge, foundering); each says nothing about the others, by design, but a tester may read them as the same event.',
+ "Questions 2, 4, 5, 6 and 7 open nothing at the Table of their own; they only count toward the Table showing on the chart (any three at level 2). The gentle ending hangs on the hum capability (a Q2/Q7 clue), not on question 7 \"Can it end\".",
+ "The Lid (1950) needs three regions read by their gear clue (bell or boat). It is told only through Perrin's goal hints, the pier rumours they trigger and the gear sites' own look lines; a captain who skips Perrin has no pilot saying for it, unlike the 1650 wall.",
+ "The Charter Road runs to the Sunken Street (about 1778 out, dread about 0.74). Foundering starts at dread 0.85, so its no-foundering rule never applies, and the Table lies the other way (bearing about -55 degrees). Owner to decide: should the road lead to the Table?",
+ "Drowned water starts about 1750 out, behind the 1650 wall. The Colour and the Hollow Harbour pick Drowned sites first, so a save that wakes both has two of its three threads late-only.",
+ "Mara's village painting (a harbour fragment with the blue door, the bell and the street) can be seen before her own memory pieces 1 to 3. Payoff before setup.",
+ "Patrons, residents, fragments, hands, raider crews and charters are their own loops: they feed neither the questions nor an ending (motifs only: \"lower in the water\", ledgers, Old Sabe to Hesper).",
+ "Haven Hesk is lost for good after about 16 days away before it is restored. By design, but never recoverable.",
+ "Hesper's line names \"Sabe in Galra\", but Old Sabe's harbour is chosen by the seed; on another seed the name may be wrong.",
+ "The shipwright's upgrade cards still promise old gates (\"Threads the reef gaps, past the first fog\"); after the first throw only the 1650 and 1950 walls stand.",
+ "Tides are gone (2026-11-26) but code comments still speak of them. CANON 2026-11-13 (a region is read when any clue of it is seen) was superseded on 2026-11-23 (the gear clue) and should be marked so.",
+ "Just past the Sunken Street (1925 to 2000 out, bearing 28 to 52 degrees) the ship is silently turned back (storybeats.js); nothing explains this edge.",
+ "Perrin's letters end with chapter VI and his thread is never resolved (owner's call, CANON section 8). The ending texts are drafts."
 ];
 
 // ---------- render
