@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOIST Field Guide</title>
+<style>
+:root {
+  --bg: #f4ecd8; --paper: #fbf6ea; --ink: #2a1a10; --muted: #6b5a48; --line: #d8c8a8; --accent: #2f6f8f; --gold: #b8862a;
+  --home: #c88a2a; --crown: #3f6fc8; --free: #3a9a5a; --reef: #c0443e; --lantern: #c89a1a; --drowned: #8a4ab8; --deep: #4a4a5a;
+  --tag: #ece2cc; --hi: #fff2b8; --card: #fffaf0; --shadow: rgba(60,40,20,.12);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15131c; --paper: #1d1a26; --ink: #ece4d2; --muted: #a89c88; --line: #3a3448; --accent: #7ab8d8; --gold: #e0b050;
+  --tag: #2a2636; --hi: #4a4020; --card: #221e2c; --shadow: rgba(0,0,0,.4);
+} }
+:root[data-theme="dark"] {
+  --bg: #15131c; --paper: #1d1a26; --ink: #ece4d2; --muted: #a89c88; --line: #3a3448; --accent: #7ab8d8; --gold: #e0b050;
+  --tag: #2a2636; --hi: #4a4020; --card: #221e2c; --shadow: rgba(0,0,0,.4);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+a { color: var(--accent); }
+header { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 2px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+header h1 { font-size: 20px; margin: 0; letter-spacing: .06em; }
+header input { flex: 1 1 220px; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--card); color: var(--ink); font: inherit; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 12px; padding: 3px 10px; cursor: pointer; font: 13px/1.4 inherit; }
+.chip.on { background: var(--ink); color: var(--paper); }
+.wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0; max-width: 1280px; margin: 0 auto; }
+nav { position: sticky; top: 62px; align-self: start; max-height: calc(100vh - 62px); overflow: auto; padding: 14px 10px 30px 16px; font-size: 14px; }
+nav a { display: block; padding: 3px 6px; text-decoration: none; color: var(--muted); border-radius: 3px; }
+nav a:hover { background: var(--tag); color: var(--ink); }
+nav .prog { margin: 12px 6px; font-size: 13px; color: var(--muted); }
+main { padding: 16px 20px 80px; min-width: 0; }
+section { margin: 0 0 34px; scroll-margin-top: 70px; }
+h2 { font-size: 22px; border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 0 0 10px; }
+h3 { font-size: 17px; margin: 18px 0 6px; }
+p.lead { color: var(--muted); margin-top: 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--deep); border-radius: 4px; padding: 9px 11px; box-shadow: 0 1px 2px var(--shadow); }
+.card h4 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.card h4 input { margin: 0; flex: none; }
+.card .meta { font-size: 12.5px; color: var(--muted); margin: 2px 0 4px; }
+.card p { margin: 4px 0; }
+.card ul { margin: 4px 0 2px 18px; padding: 0; }
+.card.home { border-left-color: var(--home); } .card.crown { border-left-color: var(--crown); } .card.free { border-left-color: var(--free); }
+.card.reef { border-left-color: var(--reef); } .card.lantern { border-left-color: var(--lantern); } .card.drowned { border-left-color: var(--drowned); }
+.card.done { opacity: .55; }
+.tag { display: inline-block; font-size: 11.5px; background: var(--tag); border-radius: 3px; padding: 0 6px; margin: 0 3px 2px 0; color: var(--ink); }
+.tag.r-home { background: var(--home); color: #fff; } .tag.r-crown { background: var(--crown); color: #fff; } .tag.r-free { background: var(--free); color: #fff; }
+.tag.r-reef { background: var(--reef); color: #fff; } .tag.r-lantern { background: var(--lantern); color: #1a1000; } .tag.r-drowned { background: var(--drowned); color: #fff; } .tag.r-deep { background: var(--deep); color: #fff; }
+.quote { font-style: italic; color: var(--muted); }
+.flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.flow .step { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 5px 9px; font-size: 14px; }
+.flow .arr { color: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--card); }
+th, td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; }
+th { background: var(--tag); }
+.scroll { overflow-x: auto; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 6px 10px; margin: 6px 0; }
+details summary { cursor: pointer; font-weight: bold; }
+.note { background: var(--hi); border-radius: 4px; padding: 8px 10px; margin: 8px 0; font-size: 14px; }
+.seam { border-left: 4px solid var(--reef); background: var(--card); padding: 7px 10px; margin: 6px 0; border-radius: 3px; }
+.mapwrap { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 8px; }
+svg text { font-family: Georgia, serif; fill: var(--ink); }
+.hidden { display: none !important; }
+mark { background: var(--hi); color: inherit; }
+.small { font-size: 13px; color: var(--muted); }
+@media (max-width: 820px) {
+  .wrap { grid-template-columns: 1fr; }
+  nav { position: static; max-height: none; display: flex; flex-wrap: wrap; gap: 2px; padding: 8px 16px; }
+  nav .prog { width: 100%; }
+  main { padding: 12px 16px 60px; }
+  header { position: static; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>HOIST · Field Guide</h1>
+  <input id="q" type="search" placeholder="Search everything: a place, a person, a clue, a word…" aria-label="Search">
+  <div class="chips" id="chips"></div>
+  <button class="chip" id="theme" title="Light or dark">◐</button>
+</header>
+<div class="wrap">
+<nav id="nav"></nav>
+<main id="main">
+
+<section id="about">
+<h2>How to use this guide</h2>
+<p class="lead">Everything the full game holds as of 28 November 2026, taken from the code (not the older design docs): the main path, every story, every place and how to reach it, every clue and what it opens, every ending and what it needs. Search filters every card; the region chips show one water at a time; tick a card when you have seen it in a playtest (the ticks stay in this browser). The last section lists the seams found while writing it.</p>
+<div class="note"><b>The shape in one line.</b> A cosy sailing game round Harbour Tama (chapters I to VI) leads to a dark hut and a first throw of a twenty-sided die. After that the sea opens ring by ring as the ship is fitted out and the world is read: clues in five waters feed seven unspoken questions, three random story threads wake per save, and the voyage ends at the Table by the Water, far out, in one of six endings.</div>
+</section>
+
+<section id="path">
+<h2>The main path</h2>
+<p class="lead">Chapters I to VI are the guided start (also the demo). The fog wall stands at a set distance from Tama per chapter until the first throw at the hut.</p>
+<div class="flow">
+  <span class="step">I Sea legs<br><span class="small">wall 430</span></span><span class="arr">→</span>
+  <span class="step">II Perrin's riddle<br><span class="small">wall 430</span></span><span class="arr">→</span>
+  <span class="step">III Working waters<br><span class="small">wall 820</span></span><span class="arr">→</span>
+  <span class="step">IV Check my chart<br><span class="small">wall 1250</span></span><span class="arr">→</span>
+  <span class="step">V Strange notes<br><span class="small">wall 1650</span></span><span class="arr">→</span>
+  <span class="step">VI The table: the hut, the first throw<br><span class="small">wall 1650</span></span><span class="arr">→</span>
+  <span class="step">Open sea: five strata gates</span><span class="arr">→</span>
+  <span class="step">The Table by the Water<br><span class="small">2400 out</span></span>
+</div>
+<div id="goals" class="grid"></div>
+</section>
+
+<section id="gates">
+<h2>The open sea after the first throw</h2>
+<p class="lead">Dread follows distance from Tama, in six strata. Each edge is a fog wall until the ship (or the world you have read) lets you past. Once past, it stays open.</p>
+<div class="scroll"><table>
+<tr><th>Stratum</th><th>From Tama</th><th>Dread</th><th>To go further out</th><th>Other ways through</th></tr>
+<tr><td>Home Sound</td><td>0–450</td><td>0–0.12</td><td>open</td><td>Low throws are not felt here; Tama's noon bell lays the swell</td></tr>
+<tr><td>The Shoals</td><td>450–800</td><td>0.12–0.28</td><td>Rudder 2, or any bought local chart</td><td>Sailed past once, it stays open</td></tr>
+<tr><td>Trade Belt</td><td>800–1150</td><td>0.28–0.45</td><td>Lantern 1 and Hull 2</td><td>Sailed past once, it stays open</td></tr>
+<tr><td>The Slack</td><td>1150–1550</td><td>0.45–0.62</td><td>Lantern 2 (the lens)</td><td rowspan="2">Four other ways (systems/passes.js), each hinted once by a pilot's saying: the Two Players' tune shows gaps on a calm night; a slick of glass water runs out through the wall; with the lamp out long enough, harbours beyond the wall show and steering straight at one holds; a Guild leading light near the Halved Isle points the line</td></tr>
+<tr><td>The Dim</td><td>1550–1950</td><td>0.62–0.82</td><td>Hull 3 or Sails 3</td></tr>
+<tr><td>The Lid</td><td>1950–2400</td><td>0.82–1.0</td><td>Three regions "read": the gear clue (diving bell or ship's boat) seen in three different waters</td><td>none</td></tr>
+</table></div>
+<p class="small">Also behind barriers: Glass Lagoon (a broad rudder, or under oars), the Ribs (an iron-banded hull, or under oars in the lull between breaker sets), the Halved Isle's fog bank (the lens lantern, or the leading light).</p>
+</section>
+
+<section id="map">
+<h2>Chart of the hand-made places</h2>
+<p class="lead">World x to the right, z downward, Tama at the centre. Rings are the strata. Hover or tap a dot for its name. Random islands, harbours and the hut (one island 4–6 cells from home, out of sight of the start) are not drawn.</p>
+<div class="mapwrap"><svg id="chart" viewBox="-2500 -2500 5000 5000" width="100%" style="max-height:640px" role="img" aria-label="Chart of the hand-made places"></svg></div>
+</section>
+
+<section id="regions">
+<h2>The five waters and home</h2>
+<p class="lead">Each water has its own rules, houses, plants, people and secrets. The region of a place is its sector's faction; home is the sector round Tama.</p>
+<div id="regionCards" class="grid"></div>
+</section>
+
+<section id="places">
+<h2>Every hand-made place</h2>
+<p class="lead">Always at the same spot in every voyage. "Clue" is what seeing it adds to the captain's ledger.</p>
+<div id="placeCards" class="grid"></div>
+</section>
+
+<section id="clues">
+<h2>The clue ledger and the seven questions</h2>
+<p class="lead">A clue is a thing seen, recorded as one line in another hand in the Ship's book. It never pops up; some grant a capability (something that then works). Clues feed seven questions nobody asks aloud; their levels are never shown.</p>
+<div class="scroll"><table id="qtable"><tr><th>Question</th><th>What reaching it does</th></tr></table></div>
+<h3>All clues</h3>
+<div id="clueCards" class="grid"></div>
+</section>
+
+<section id="threads">
+<h2>The seven threads</h2>
+<p class="lead">Three of the seven wake per save (chosen at the start of a new game, leaning to ones this browser has not had). Each has its own site at sea, scenes and ends; meeting one records its thread clue.</p>
+<div id="threadCards" class="grid"></div>
+</section>
+
+<section id="endings">
+<h2>The Table and the endings</h2>
+<p class="lead">The Table by the Water shows on the chart once any three questions reach level 2 (or after any throw). The ship gets there through the Lid. What can be done there depends on what the voyage showed.</p>
+<div id="endCards" class="grid"></div>
+<h3>Other ways a voyage turns</h3>
+<div id="turnCards" class="grid"></div>
+</section>
+
+<section id="people">
+<h2>People</h2>
+<p class="lead">Who the captain meets, what they want, and where their stories go.</p>
+<div id="peopleCards" class="grid"></div>
+</section>
+
+<section id="systems">
+<h2>Things to do</h2>
+<p class="lead">The loops that fill the voyage between the story beats.</p>
+<div id="sysCards" class="grid"></div>
+</section>
+
+<section id="late">
+<h2>Late game</h2>
+<div id="lateCards" class="grid"></div>
+</section>
+
+<section id="ship">
+<h2>The ship</h2>
+<div class="scroll"><table>
+<tr><th>Upgrade</th><th>Levels (gold)</th><th>What it does</th><th>Opens</th></tr>
+<tr><td>Sails</td><td>120 · 300 · 650</td><td>+12% speed a level, better upwind; a red band, then the flying jib (level 2) on the ship</td><td>Sails 3 (or Hull 3): the Dim</td></tr>
+<tr><td>Rudder</td><td>100 · 250 · 500</td><td>Turns 22% faster a level</td><td>Rudder 2: the Shoals, Glass Lagoon</td></tr>
+<tr><td>Lantern</td><td>80 · 200 · 450</td><td>Sees further at night and in fog; a brass lamp at the masthead; keeps the follower further back</td><td>Lantern 1 (+Hull 2): Trade Belt. Lantern 2: the Slack, the Halved Isle's fog</td></tr>
+<tr><td>Spyglass</td><td>100 · 250 · 500</td><td>Sees further, zooms wider; a crow's nest</td><td></td></tr>
+<tr><td>Hull</td><td>100 · 260 · 520</td><td>+30 strength a level; fewer fires; storms 12% less a level; two more crates of hold a level</td><td>Hull 2: Trade Belt, the Ribs. Hull 3: the Dim</td></tr>
+<tr><td>Cannons</td><td>140 · 320 · 640</td><td>Harder, faster broadsides; guns run out on the ship</td><td>Raider fights, bounties</td></tr>
+<tr><td>Crew</td><td>150 · 350 · 700</td><td>Dig faster, more loot; hands on deck; puts fires out sooner</td><td></td></tr>
+</table></div>
+<p class="small">Gear from the shipwright: the diving bell (the gear clues, the Kestrel, spices at the Tide Rocks) and the ship's boat (the shallow island groups, gear clues). Chain shot (B) tears rigging so a raider strikes and can be boarded. Cosmetics are never bought: found in chests, wrecks and raiders' holds, fitted free at any shipyard.</p>
+</section>
+
+<section id="controls">
+<h2>Controls</h2>
+<div class="scroll"><table>
+<tr><th>Key</th><th>Does</th><th>Key</th><th>Does</th></tr>
+<tr><td>A / D</td><td>Steer</td><td>W / S</td><td>Set or reef the sails</td></tr>
+<tr><td>G</td><td>Oars</td><td>C</td><td>Cast a line (the anchor goes down first under way)</td></tr>
+<tr><td>E</td><td>Interact: dock, go ashore, dig, salvage, hail, board</td><td>M</td><td>The log: chart, orders, Ship's book, sea chest</td></tr>
+<tr><td>Space</td><td>Fire a broadside at a raider</td><td>B</td><td>Round shot or chain shot</td></tr>
+<tr><td>L</td><td>Lamp on or out</td><td>Z / X, drag, wheel</td><td>Camera; V resets it</td></tr>
+<tr><td>H</td><td>Hide the HUD</td><td>Esc</td><td>Pause</td></tr>
+</table></div>
+</section>
+
+<section id="seams">
+<h2>Seams found while writing this guide</h2>
+<p class="lead">Places where the parts do not yet fit, for the owner to judge. The independent cohesion review is a separate file.</p>
+<div id="seamList"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+const R = { home: 'Home', crown: 'Crown Traders', free: 'Free Cays', reef: 'Reef Brotherhood', lantern: 'Lantern Guild', drowned: 'The Drowned', deep: 'Deep (anywhere far out)' };
+const rtag = (r) => `<span class="tag r-${r}">${R[r] || r}</span>`;
+const Q = { 1: 'Who counts', 2: 'What is the Eye', 3: 'Who sat before you', 4: 'What does a throw cost', 5: 'Why is Tama home', 6: 'What is Mara', 7: 'Can it end' };
+
+const GOALS = [
+  ['I', 'sail', 'Find your sea legs', 'Steer with A/D, sails W/S; sail about 100.'],
+  ['I', 'harbour', 'Make landfall', "Back to Tama's pier, E."],
+  ['II', 'dig', 'Follow the riddle', "Perrin's riddle (in the orders): the right shore of Hollow Cay Galen, dig. The first treasure always pays for one upgrade."],
+  ['II', 'upgrade', 'Spend your loot', 'Buy anything from a shipwright.'],
+  ['III', 'calm', 'Dead calm', 'Row (G), stop, catch a fish (C).'],
+  ['III', 'tack', 'Beat to windward', 'Zig-zag into the wind on the gold part of the wind ring.'],
+  ['III', 'job', 'Earn your keep', 'A delivery from a harbour board.'],
+  ['III', 'passenger', 'Passage', 'Carry a passenger.'],
+  ['III', 'chart', 'Chart the sea', 'Chart 8 islands by sailing close.'],
+  ['IV', 'tavern', 'Meet the locals', 'Open a tavern: hire a hand or play dice.'],
+  ['IV', 'perrin', 'A note from Perrin', 'A letter waits at the Tama board.'],
+  ['IV', 'checkchart', 'Check his chart', "Check a place on Perrin's chart."],
+  ['IV', 'riddle2', 'Riddle me this', "Another treasure isle: study the arch (E), dig the shore its riddle describes."],
+  ['V', 'bottles', 'What the sea says', 'Read bottles that drift by.'],
+  ['V', 'gossip', 'Ask around', 'Somebody knows about the hut: a voice on a pier, a bottle, a passenger (any of them, first met).'],
+  ['VI', 'hut', 'Find the hut', 'The dark hut on an island 4–6 cells from home. One throw a day: 11+ a small prize, 10 nothing, 9 or less she writes it down and the world flickers. The demo ends here.'],
+  ['VI', 'perrin_crown', 'Perrin: the Crown waters', 'Read the ledger of arrivals: the Customs Pier.'],
+  ['VI', 'perrin_free', 'Perrin: the Free Cays', "Go after dark and listen: Teo's Sandbar and Ilse's Rock."],
+  ['VI', 'perrin_lantern', 'Perrin: the Lantern waters', 'A colour he has no name for: the Oil Press.'],
+  ['VI', 'perrin_reef', 'Perrin: the Reef', 'Count the wrecks: the Name Wall.'],
+  ['VI', 'perrin_drowned', 'Perrin: the Drowned waters', 'At low water count the doors: the Sunken Street.'],
+];
+const SIDE = ['Dinner at sea (fish)', 'Say hello (hail a ship)', 'Message received (a bottle)', 'A touch of style (fit a found cosmetic)', 'Fresh from the tree (pick fruit)', 'Friends of the sea (dolphins)', 'Odd jobs (a commission)', 'Salvage rights (a wreck)', 'Teach a raider a lesson (sink one)'];
+
+const PLACES = [
+  ['crag', 'The Grey Tooth', 'home', 280, 100, 'a bare grey rock', 'A cairn with a tin box: a list of ships, the last crossed out, KESTREL. You add the Merry Gull. Two white posts (daymarks) here and on the Drowned Bell line up over the Kestrel\'s wreck: dive there for her bell and the Kestrel\'s lamp.', 'CL-K-a (the wreck)', ''],
+  ['bell', 'The Drowned Bell', 'home', 80, 240, 'a leaning tower', 'A street under the water, a bell with no clapper. With the diving bell: the clapper on a doorstep (gear clue). At low water the Bell Below thread.', 'CL-BELL-a, CL-G-home', ''],
+  ['grove', 'Hollowgreen', 'home', -300, 180, 'a dark green wood', 'Fresh water, shade, timber: casks filled, planks patched.', '', ''],
+  ['keeper', "Wick's Rock", 'home', 430, -320, 'a lighthouse alone', 'Wick walks you up to the gallery without a word. Later visits after a throw: chart slips left on the step.', '', ''],
+  ['ribs', 'The Ribs', 'reef', -380, 380, 'masts in the surf', 'Ships come here to die. A ring of breakers: Hull 2, or under oars in the lull. A lead line, then the figurehead from the Ribs (sea chest).', 'CL-RIBS-a', 'breakers'],
+  ['lagoon', 'Glass Lagoon', 'free', 540, 360, 'a reef ring', 'Water like glass, a chest on the bottom. Rudder 2 or under oars. A stair goes down into the water (gear clue).', 'CL-LAG-a, CL-G-free', 'reef ring'],
+  ['broken', 'The Halved Isle', 'lantern', -1231, -217, 'a white fog bank', 'Inside a fog bank (R 210): Lantern 2 or the leading light. Half a house, half a strongbox. Haven Hesk and Hesk Light lie in the same bank.', 'CL-HALF-a', 'fog'],
+  ['customs', 'Customs Pier', 'crown', 155, -580, 'a long grey pier', 'A man in a blue coat writes THE MERRY GULL in the ledger, above where it should be.', 'CL-C1-a (arrivals)', ''],
+  ['teo', "Teo's Sandbar", 'free', 495, 70, 'a thin line of firelight', 'Teo plays eight bars; across the water a violin takes them up. Only at night, in still water.', 'CL-F1-a (hum)', 'night'],
+  ['ilse', "Ilse's Rock", 'free', 880, 190, 'a second light across the water', 'Ilse finishes what Teo starts. Night, still water.', 'CL-F1-a (hum)', 'night'],
+  ['cup', 'The Cup', 'free', 611, 222, 'a lone table on a beach', 'A table laid for two, a cup with MERRY GULL on it in a hand you do not know.', 'CL-F3-a (cupmark)', ''],
+  ['hammock', 'The Hammock Isle', 'free', 808, -263, 'hammocks between the palms', 'By day everyone sleeps. At night they wake and ask the date.', 'CL-F2-a (rest)', ''],
+  ['namewall', 'The Name Wall', 'reef', -330, 990, 'a white cliff of tiny marks', 'Every ship that went down, in tiny marks. The top row is wet; it creeps down as the question rises.', 'CL-R1-a (wreckticks)', ''],
+  ['archive', "The Governor's Fort", 'crown', -139, -990, 'a pale fort with one lit window', 'Every bad day of the sea, in an almanac. Small numbers beside the black days. With the boat or bell: the oldest books, the newest tied with tomorrow (gear clue).', 'CL-C2-a (forecast), CL-G-crown', ''],
+  ['press', 'The Oil Press', 'lantern', -1014, 272, 'a fat chimney and a steady glow', 'Lamp oil from a fish nobody names. The lamps burn a little blue. Seaward doors appear once seen. With the bell: the cave under the press (gear clue).', 'CL-L1-a (bluelamp), CL-G-lantern', ''],
+  ['wreck', "The Throwers' Wreck", 'reef', -560, 1100, 'a broken hull and a mast with a rag', 'Bare only at low water (new or full moon nights): a schooner with a die that has no seven. With the bell: the Marigold\'s hold of ground dice (gear clue).', 'CL-R2-a (setdown), CL-G-reef', 'low water'],
+  ['ledger', "The Keepers' Ledger", 'lantern', -1284, -417, 'a lighthouse lit at noon', 'A keepers\' log with a date in a hand that is not yours.', 'CL-L2-a (date)', ''],
+  ['tower', 'The Dark Tower', 'lantern', -1377, -732, 'a black tower', 'Its door stands open only on a calm night. A window that looks up through the sea.', 'CL-L3-a (lookup)', 'calm night'],
+  ['street', 'The Sunken Street', 'drowned', 1450, 1030, 'roof peaks', 'At the lowest water, with Mara aboard: a street under the water, a blue door. Behind it, with the bell: the table laid (gear clue). End of the Charter Road.', 'CL-D1-a (streetline), CL-G-drowned', 'lowest water + Mara'],
+  ['table', 'The Table by the Water', 'drowned', 1377, -1966, "a table at the water's edge", 'Where the voyage ends. See the endings.', '', 'the Lid'],
+  ['haven', 'Haven Hesk', 'lantern', -1355, -300, 'lamps in the fog', 'The fog harbour, rebuilt with food and hands; then its great works. Only Hesper at first.', '', 'fog'],
+  ['hesk', 'Hesk Light', 'lantern', -1430, -215, 'a tall grey tower', "Hesper's light on its own rock, her rowing boat below.", '', 'fog'],
+];
+
+const CLUES = [
+  ['CL-C3-a', 'home', [4, 5], 'tally', 'Tama rang fourteen at noon.', 'Within 150 of Tama, slow, at noon, after the first throw.'],
+  ['CL-K-a', 'home', [3], 'lamp', 'Two white posts. A ship under them.', 'Dive the Kestrel where the Grey Tooth and Drowned Bell posts line up (diving bell). Gives the Kestrel\'s lamp: a bad book weight at the Table is halved.'],
+  ['CL-BELL-a', 'home', [6, 5], null, 'A light in a window, under the water.', 'Ashore at the Drowned Bell.'],
+  ['CL-H1-berth', 'home', [3], null, 'The first fare paid for two berths. One stayed empty.', 'A passenger who pays for two berths (home waters).'],
+  ['CL-H2-hook', 'home', [3], null, 'A bronze hook already in the catch.', 'A fish that comes up with an old bronze hook in it.'],
+  ['CL-H3-hole', 'home', [3], null, 'A hole dug first, a spade short of the chest.', 'A dig where someone dug before you.'],
+  ['CL-G-home', 'home', [5, 6], null, 'Under the Drowned Bell, the clapper on a doorstep.', 'Diving bell at the Drowned Bell. Reads the home water.'],
+  ['CL-C1-a', 'crown', [1], 'arrivals', 'The ledger at the pier has our name before we came.', 'Customs Pier. Opens the Crown\'s "line already written" run.'],
+  ['CL-C2-a', 'crown', [4, 1], 'forecast', 'Small numbers beside the black days.', "The Governor's Fort. Every harbour's day line then counts the nights until low water."],
+  ['CL-G-crown', 'crown', [1, 4], null, 'Under the fort the oldest books are kept dry.', "Under the Governor's Fort (gear). Reads the Crown water."],
+  ['CL-RL-crown', 'crown', [7], null, 'Somebody told me there is a song that ends it gently. - R.', "R.'s letter: a bottle in Crown water after the first throw."],
+  ['CL-T-coin', 'crown', [1, 4], null, 'A coin that finds its way back to the purse it left.', "The Ferryman's Coin thread, met."],
+  ['CL-T-house', 'crown', [1, 3], null, 'A house that keeps a book of who stayed. Our name is in it.', 'The Strange High House thread, met.'],
+  ['CL-F1-a', 'free', [2, 7], 'hum', 'Two players, forty years, never met.', "Teo's Sandbar or Ilse's Rock at night, still water. Opens THE TUNE IS KEPT, the tune's gaps in the fog wall, and the night music lean."],
+  ['CL-F2-a', 'free', [4], 'rest', 'An island where everyone sleeps by day.', 'The Hammock Isle. Slow nights then ease the worst dread you carry.'],
+  ['CL-F3-a', 'free', [3], 'cupmark', 'A table laid for two. One cup is ours.', 'The Cup.'],
+  ['CL-LAG-a', 'free', [2], null, 'A chest on the bottom. Somebody expected to come back.', 'Glass Lagoon.'],
+  ['CL-G-free', 'free', [2, 7], null, 'A stair in the lagoon goes down into the water.', 'Glass Lagoon with the bell or boat. Reads the Cays.'],
+  ['CL-RL-free', 'free', [1], null, 'In the Cays nobody counts anything… Somebody had already written the number down. - R.', "R.'s letter in the Cays."],
+  ['CL-T-music', 'free', [2, 7], null, 'A tune that never ends.', 'The Music out of the Fog thread, met.'],
+  ['CL-R1-a', 'reef', [3], 'wreckticks', 'A cliff of ship names. The top paint is wet.', 'The Name Wall.'],
+  ['CL-R2-a', 'reef', [3, 4], 'setdown', 'A schooner with a die that has no seven.', "The Throwers' Wreck at low water. Adds \"Set the die down\" at the hut (once, after a throw): a day passes, nothing is written, and THE UNSEEN THROW opens at the Table."],
+  ['CL-RIBS-a', 'reef', [3], null, 'Ships come here and stay.', 'The Ribs.'],
+  ['CL-G-reef', 'reef', [3, 4], null, "In the Marigold's hold, a row of dice.", "Throwers' Wreck with the bell. Reads the Reef."],
+  ['CL-RL-reef', 'reef', [5], null, 'The bells out here ring like they mean it… it is not for us. - R.', "R.'s letter on the Reef."],
+  ['CL-T-captain', 'reef', [3], null, 'A ship like ours in the wrong colours, lower in the water.', 'The Other Captain thread, met.'],
+  ['CL-L1-a', 'lantern', [2], 'bluelamp', 'The lamps burn a little blue.', 'The Oil Press. The ship\'s lamp then turns blue while the follower is near.'],
+  ['CL-L2-a', 'lantern', [1, 3], 'date', 'A date, in a hand that is not ours.', "The Keepers' Ledger."],
+  ['CL-L3-a', 'lantern', [2], 'lookup', 'A window that looks up through the sea.', 'The Dark Tower on a calm night.'],
+  ['CL-HALF-a', 'lantern', [7], null, 'Half a house. Half a strongbox.', 'The Halved Isle.'],
+  ['CL-G-lantern', 'lantern', [2], null, 'In the cave under the press the oil comes up warm.', 'The cave under the Oil Press (gear). Reads the Guild water.'],
+  ['CL-T-bell', 'lantern', [5, 6], null, 'A bell under the water rings the hours of Tama.', 'The Bell Below thread, met.'],
+  ['CL-D1-a', 'drowned', [6], 'streetline', 'A street under the water. A blue door.', 'The Sunken Street at the lowest water, with Mara aboard. Mara\'s third memory.'],
+  ['CL-G-drowned', 'drowned', [6], null, 'Behind the blue door the table is laid.', 'Behind the blue door, with the bell. Reads the Drowned.'],
+  ['CL-RL-drowned', 'drowned', [2], null, 'Last night the bottom was closer. - R.', "R.'s letter in the Drowned water."],
+  ['CL-T-colour', 'drowned', [2], null, 'A patch of sea the wrong colour.', 'The Colour thread: the spring found.'],
+  ['CL-T-hollow', 'drowned', [1, 6], null, 'A harbour that knew we were coming.', 'The Hollow Harbour thread, met.'],
+  ['CL-X1-berth', 'deep', [3], null, 'A man on a wreck, waiting for his stop. The ticket is for two.', 'Deep dread (stage 4+), met once at sea: answers the two berths.'],
+  ['CL-X2-hook', 'deep', [3], null, 'A rowboat with a cut line. The old knot, for a bronze hook.', 'Deep dread, once: answers the bronze hook.'],
+  ['CL-X3-hole', 'deep', [3], null, 'Somebody still digging. The sand runs back in.', 'Deep dread, once: answers the hole dug first.'],
+];
+const QDO = {
+  1: 'Level 2: "Ask her who counts" at the Table (once; she writes YOU).',
+  2: 'Feeds the Table showing on the chart (any three questions at level 2). Nothing at the Table of its own.',
+  3: 'Level 3: "Walk round and sit in the other chair" (YOUR SEAT).',
+  4: 'Feeds the Table showing on the chart. Nothing of its own.',
+  5: 'Feeds the Table showing on the chart. Nothing of its own.',
+  6: 'Feeds the Table showing on the chart; Mara\'s memory pieces come from the bell and the blue door.',
+  7: 'Feeds the Table showing on the chart. Nothing of its own (the gentle ending hangs on the hum capability, not on Q7).',
+};
+
+const REGIONS = [
+  ['home', 'Home Sound round Tama', ['Chattel houses; Tama is its own bright garden harbour (bunting, a flower arch, a kapok by the lighthouse).', 'Low throws are not felt here; the noon bell lays the swell.', 'The Sunday regatta off Tama; the fishers\' marks (transit lines) where the bite is better 06:00–15:00.', 'The three small wrong things (two berths, a bronze hook, a hole dug first), answered far out.', 'Places: the Grey Tooth, the Drowned Bell, Hollowgreen, Wick\'s Rock; Harbour Velto the second harbour.']],
+  ['crown', 'Crown Traders', ['Willemstad gables; dry and windswept (divi-divi, cactus, agave, royal palms).', 'Deliveries keep time: a signal mast strikes a pennant an hour; the book of arrivals.', 'Customs cutters look in the hold; the Toll (a raider crew) asks for a fee.', 'Fruit sells dear; wants coir rope.', 'Places: Customs Pier, the Governor\'s Fort. Charter: 1400.']],
+  ['free', 'Free Cays', ['Chattel houses, banana and heliconia, sea grape on every beach.', 'The Cays sleep by day: the market opens after dark. Fish sells dear at night.', 'The Two Players\' music keeps the dread below 0.45 on calm nights (the lullaby).', 'The Patience (a raider crew of beggars).', 'Places: Teo\'s Sandbar, Ilse\'s Rock, the Cup, the Hammock Isle, Glass Lagoon; the shallow Sandbar Cays (boat). Charter: 1000.']],
+  ['reef', 'Reef Brotherhood', ['Stilt houses; scrub and cactus.', 'Raiders sail here (the Red Widow); a bounty for every raider wreck at any Reef harbour.', 'Powder and sailcloth cheap (off the wrecks); wants salt.', 'Coral heads and white water are switched off in this build (REEFS_ON = false).', 'Places: the Ribs, the Name Wall, the Throwers\' Wreck; the Tide Rocks (boat, clove at the bottom of the tide). Charter: 1100.']],
+  ['lantern', 'Lantern Guild', ['Bermuda cottages; fan and royal palms.', 'Every Guild light flashes its own rhythm (inked on the chart when sailed close). Dead lights can be relit with oil for pay and charted islands.', 'The lamp burns oil faster here unless near a lighthouse. The keeper\'s supper at dusk.', 'Fish sells dear; wants rum.', 'Places: the Oil Press, the Keepers\' Ledger, the Dark Tower, the Halved Isle, Haven Hesk, Hesk Light. Charter: 1200.']],
+  ['drowned', 'The Drowned', ['Classical marble of a lost civilisation: temples, stoa, tholos, broken columns.', 'Their harbours take no coin.', 'Almost bare; mangroves at the edge.', 'Ghost ships and derelicts; the follower under the water in the deep dread.', 'Places: the Sunken Street, the Table by the Water. Blue salt on any shore (herbalist).']],
+];
+
+const THREADS = [
+  ['bell', 'The Bell Below', 'lantern', 'Listening for a bell under a wreck; bring clappers up from the wrecks. At low water.'],
+  ['coin', "The Ferryman's Coin", 'crown', 'A passenger who pays with a worn coin that keeps coming back.'],
+  ['colour', 'The Colour', 'drowned', 'A stain on the water, bright fish (selling them marks you Salt-marked), a spring to seal (the Spring, a one-time cave).'],
+  ['hollow', 'The Hollow Harbour', 'drowned', 'A harbour that is far too friendly and had a place set for you.'],
+  ['music', 'The Music out of the Fog', 'free', 'Three notes from a house that is not there, on certain nights.'],
+  ['house', 'The Strange High House', 'crown', 'A lamp that never goes out, and bargains (a second throw at the hut is one of them).'],
+  ['captain', 'The Other Captain', 'reef', 'A ship like yours in the wrong colours, lower in the water.'],
+];
+
+const ENDINGS = [
+  ['THE LONG SLEEP', 'Throw the die: total 20 or more (a natural 20 always).', 'The book weighs every earlier throw (high ones lift, low ones weigh; at most 3 either way; the Kestrel\'s lamp halves a bad weight).', 'She closes the book; a hundred years.'],
+  ['GOOD DREAMS', 'Throw: total 10 to 19.', '', 'The sea stays blue.'],
+  ['SHE RISES', 'Throw: total 9 or less (a natural 1 always).', 'Closes the voyage. Going back to the table, Mara knows it will not come out above nine.', 'The sea goes very flat.'],
+  ['THE TUNE IS KEPT', 'Hum the tune: needs the hum capability (Teo or Ilse heard at night).', 'The only gentle ending and the only one with no throw. A guitar waits on Tama\'s quay.', 'A violin answers.'],
+  ['YOUR SEAT', 'Sit in the other chair: question 3 (Who sat before you) at level 3.', 'Closes the voyage; a last slow look over the eaves.', 'The pen is in your hand.'],
+  ['THE UNSEEN THROW', 'Push your chair in and go: only for a captain who set the die down once at the hut (that needs the Throwers\' Wreck clue), or never threw after the first.', 'Closes the voyage.', 'A blank in the book.'],
+];
+const TURNS = [
+  ['Let Mara throw', 'Once at the Table: she cannot pick it up. Then the choices come back.'],
+  ['Ask her who counts', 'Question 1 at level 2: once, she writes YOU.'],
+  ['The Eye awakens', 'About 170 s at full dread: the eye opens, the screen whites out, you wake off Tama.'],
+  ['The Edge', 'Once, the first time the ship reaches the deepest dread on open water: the sea pours over a lip; sail along it, go over (wake off Tama) or fight out against the current.'],
+  ['Foundering', 'Sunk in the deepest water (storm wear or a raider): the captain wakes at Tama at dawn, the cargo and the towed boat gone. Not on the Charter Road.'],
+  ['Going under', 'Anywhere else: a fisherman drags you to the nearest harbour (or Haven Hesk once it is home). A third of the gold, the hold and most stores are lost.'],
+];
+
+const PEOPLE = [
+  ['Mara', 'home', 'Your first mate. Warm, quick, calls you Captain. Remembers her village in four pieces: the bell (Tama\'s bells or the Drowned Bell), the street that ran down to the water (two regions read), the blue door (the Sunken Street), the name she will not say (the Table opens). Breaks at full dread.'],
+  ['Old Perrin', 'home', 'A cartographer who never left port. His letters give the first riddles and the five regional errands of chapter VI; they stop after that.'],
+  ['The woman at the hut', 'deep', 'Never speaks, never named in the game. One throw a day; every throw kept.'],
+  ['R.', 'deep', 'Threw the hut\'s bottles. Four letters, one per water (Reef, Crown, Cays, Drowned), found as bottles after the first throw.'],
+  ['Hesper', 'lantern', 'Keeps Hesk Light, knew Old Sabe. Stays until Haven Hesk is back, unless you stay away too long: then a note, and the harbour is lost for good.'],
+  ['Wick', 'home', 'The silent keeper of Wick\'s Rock. His niece Nell Wick is the go-between.'],
+  ['Teo and Ilse', 'free', 'The Two Players: forty years, never met. He starts, she finishes.'],
+  ['The eight residents', 'home', 'One per harbour, a four-visit story that changes the harbour (a prop by the pier): Ada the baker, Tilda and her dog, Ines at the lamp, Nilo the boatbuilder, Old Sabe, Lune who sings, Marisol the bride, Corvo who counts ships.'],
+  ['The patrons', 'home', 'One named person in every harbour of the four waters and Tama, with a three-step story on the board (six stories: the cook\'s wedding, the net-mender, the mason, the naturalist, the choir, the chandler). Ends in a find for the ship.'],
+  ['Specialist hands', 'home', 'Earned by deeds, two aboard at most: Bram Coyle the gunner (three raiders), Odile Marr the trader (ten crates), Old Tansy the herbalist (a kindness to the Cays), Juno Cray the pilot (aground twice), Teodor Sill the diver (three dives), Nell Wick the go-between (six deliveries). Each says one more thing after 8 days aboard.'],
+  ['Raider crews', 'reef', 'The Red Widow (Reef, Captain Vosk, hunts a ship like the Gull), the Toll (Crown and Cays, asks a fee), the Patience (Cays and home, a family that begs), the Quiet Hand (deep water, asks for a thing from your sea chest). Three beats each; named ships strike instead of sinking.'],
+  ['Passengers', 'home', 'Pay for passage and talk on the way. Old Wendel, Pippa Fairweather, the quiet woman in grey and Pim remember you on later voyages.'],
+  ['Ambrose Teague', 'crown', 'The charter master, aboard once all four charters are held.'],
+  ['The lost sailors', 'deep', 'Met once each in deep dread: a man on a wreck, a rowboat with a cut line, a man digging. Never named.'],
+];
+
+const SYSTEMS = [
+  ['Trade', 'Each water makes one good cheaply and wants another dearly; weekly drift; selling lowers that water\'s price, buying raises it, fading over days. Hold: 4 crates, +2 a hull level. Luxuries from thriving harbours; spices only found.'],
+  ['Deliveries and commissions', 'One delivery at a time from the board; up to three commissions (catch, fruit, lost crates, a raider, a sighting). A patron\'s steps take commission places too.'],
+  ['Treasure', 'Rumours (40 g, a third false), riddled arches, digging (darker sand is closer). Chests can hold a find for the ship.'],
+  ['Salvage and wrecks', 'Six named wrecks where the seed puts them (payship, oil tender, old hulk, the Patience\'s boat, a brig aground on nothing, a ship like the Gull).'],
+  ['Fishing', 'Species by water, hour and dread; the fishers\' marks at home.'],
+  ['The voyage', 'Stores of food and water, crew mood (a sullen crew sails slower, a hand may leave), scurvy without fresh food, rats, night nerves far from land.'],
+  ['Danger', 'Raiders grow with their water and the days; fire on deck; boarding a ship lying still; storms; the follower under the water in the deep dread.'],
+  ['Standing', 'Each harbour and water remembers; it fades while you stay away; some deeds lose it.'],
+  ['Sea events', 'Things on the water: a chest, a peddler\'s dinghy, a buoy that rings a tune, weed, logs, jellyfish; dolphins, flying fish, whales.'],
+  ['Caves', 'Three one-time caves on rocky shores (the Hermit\'s Larder, the Rising Grotto, the Tally Niche) and the Spring (the Colour).'],
+  ['The week', 'Wednesday market day, a festival day per harbour, Saturday lantern night, the Sunday regatta, the Friday floating market, Thursday whale migration. Low water on the nights round a new or full moon.'],
+  ['Shallows', 'Three island groups only the ship\'s boat can thread: the Sandbar Cays, the Mangroves, the Tide Rocks.'],
+  ['Sea chest', 'Keepsakes that change how the sea reads, finds for the ship (cosmetics), remnants to sell or keep.'],
+];
+
+const LATE = [
+  ['Haven Hesk', 'lantern', 'Give Hesper food and leave crew to rebuild: abandoned → flicker → stirring (market, jobs) → bustling (tavern, shipwright, passengers, life); the fog lifts with it. Then three great works: a stone quay (600 g + 3 coir: free repairs), new lamp glass (350 g + 4 lamp glass: a steady light, the horizon band gone), a chapel bell (800 g + 2 Crown silver: a night ashore cheers more). All three: home port and the lamp-room canvas sail.'],
+  ["The Captain's Charter", 'crown', 'Four charters, one per water, once known there (2 deliveries): that water\'s fine goods sold at any of its harbours, 8% more on sales. All four: Ambrose Teague aboard (+2 hold) and the Charter Road, lit buoys from Tama\'s waters to the Sunken Street: storms half as hard, no foundering.'],
+  ['Patrons', 'home', 'Finish all six kinds of story across the harbours.'],
+  ['Residents and fragments', 'home', 'Every harbour\'s resident story; every harbour\'s fragment of the old story, earned by two of three chores there.'],
+];
+
+const SEAMS = [
+  'Questions 2, 4, 5, 6 and 7 open nothing at the Table of their own; they only count toward the Table showing on the chart (any three at level 2). The gentle ending hangs on the hum capability, not on question 7 "Can it end".',
+  'The Lid needs three regions "read", and a region is read only by its gear clue (diving bell or ship\'s boat). A captain who never buys the gear cannot reach the Table, and nothing in the game says so.',
+  'Tides are gone (2026-11-26) but code comments still speak of them: strataGate\'s "falling tide" for the Dim (now always true), the Drowned shoal belt (switched off with REEFS_ON), the Reef\'s moving coral (off). The guide follows what the code does.',
+  'docs/STORY_MASTER.txt part D/F still lists some old positions and the old Lid rule ("three clues seen in three different regions"); the code reads gear clues per region.',
+  'Perrin\'s letters end with chapter VI and his thread is never resolved (owner\'s call, CANON section 8).',
+  'The Strange High House and the Ferryman\'s Coin are both Crown threads, the Colour and the Hollow Harbour both Drowned; the Lantern Guild and the Reef have one each and the Cays one. A save that wakes two Crown threads leans heavily on one water.',
+  'Three ways to wake off Tama exist (the Eye, the Edge, foundering); each says nothing about the others, by design, but a tester may read them as the same event.',
+];
+
+// ---------- render
+const $ = (id) => document.getElementById(id);
+let ticks = {}; try { ticks = JSON.parse(localStorage.getItem('hoistGuideTicks') || '{}') || {}; } catch (e) { ticks = {}; }
+const save = () => { try { localStorage.setItem('hoistGuideTicks', JSON.stringify(ticks)); } catch (e) { /* private window */ } };
+function card(id, region, title, meta, body) {
+  return `<div class="card ${region || ''}${ticks[id] ? ' done' : ''}" data-region="${region || ''}" data-id="${id}"><h4><input type="checkbox" data-tick="${id}" ${ticks[id] ? 'checked' : ''} aria-label="seen in a playtest"><span>${title}</span></h4>${meta ? `<div class="meta">${meta}</div>` : ''}${body}</div>`;
+}
+$('goals').innerHTML = GOALS.map(([ch, id, t, d]) => card('g-' + id, id.startsWith('perrin_') ? id.slice(7) : 'home', t, `Chapter ${ch}`, `<p>${d}</p>`)).join('')
+  + card('g-side', 'home', 'Optional goals', 'any time', `<ul>${SIDE.map((s) => `<li>${s}</li>`).join('')}</ul>`);
+$('regionCards').innerHTML = REGIONS.map(([r, t, items]) => card('r-' + r, r, t, rtag(r), `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`)).join('');
+$('placeCards').innerHTML = PLACES.map(([id, n, r, x, z, sight, text, clue, cond]) => card('p-' + id, r, n, `${rtag(r)} <span class="tag">(${x}, ${z}) · ${Math.round(Math.hypot(x, z))} from Tama</span>${cond ? `<span class="tag">needs: ${cond}</span>` : ''}`, `<p class="quote">From afar: ${sight}</p><p>${text}</p>${clue ? `<p class="small">Clue: ${clue}</p>` : ''}`)).join('');
+const qt = $('qtable'); for (const k of Object.keys(Q)) { const fed = CLUES.filter((c) => c[2].includes(+k)).length; qt.insertAdjacentHTML('beforeend', `<tr><td>Q${k} · ${Q[k]}<br><span class="small">${fed} clues feed it</span></td><td>${QDO[k]}</td></tr>`); }
+$('clueCards').innerHTML = CLUES.map(([id, r, q, cap, line, how]) => card('c-' + id, r, id, `${rtag(r)}${q.map((n) => `<span class="tag">Q${n} ${Q[n]}</span>`).join('')}${cap ? `<span class="tag">grants: ${cap}</span>` : ''}`, `<p class="quote">${line}</p><p>${how}</p>`)).join('');
+$('threadCards').innerHTML = THREADS.map(([id, n, r, d]) => card('t-' + id, r, n, `${rtag(r)} <span class="tag">clue CL-T-${id}</span>`, `<p>${d}</p>`)).join('');
+$('endCards').innerHTML = ENDINGS.map(([n, how, note, line]) => card('e-' + n, n === 'SHE RISES' || n === 'YOUR SEAT' ? 'drowned' : 'lantern', n, how, `${note ? `<p>${note}</p>` : ''}<p class="quote">${line}</p>`)).join('');
+$('turnCards').innerHTML = TURNS.map(([n, d]) => card('x-' + n, 'deep', n, '', `<p>${d}</p>`)).join('');
+$('peopleCards').innerHTML = PEOPLE.map(([n, r, d]) => card('h-' + n, r, n, rtag(r), `<p>${d}</p>`)).join('');
+$('sysCards').innerHTML = SYSTEMS.map(([n, d]) => card('s-' + n, '', n, '', `<p>${d}</p>`)).join('');
+$('lateCards').innerHTML = LATE.map(([n, r, d]) => card('l-' + n, r, n, rtag(r), `<p>${d}</p>`)).join('');
+$('seamList').innerHTML = SEAMS.map((s) => `<div class="seam">${s}</div>`).join('');
+
+// the chart
+(function chart() {
+  const svg = $('chart'), NS = 'http://www.w3.org/2000/svg', col = (r) => getComputedStyle(document.documentElement).getPropertyValue('--' + r).trim() || '#555';
+  const el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+  [[450, 'Home Sound'], [800, 'The Shoals'], [1150, 'Trade Belt'], [1550, 'The Slack'], [1950, 'The Dim'], [2400, 'The Lid']].forEach(([r, n]) => { el('circle', { cx: 0, cy: 0, r, fill: 'none', stroke: col('muted'), 'stroke-dasharray': '18 14', 'stroke-width': 4, opacity: 0.5 }); const t = el('text', { x: 10, y: -r + 60, 'font-size': 70, fill: col('muted') }); t.textContent = n; });
+  el('circle', { cx: -1231, cy: -217, r: 210, fill: col('muted'), opacity: 0.18 });
+  el('line', { x1: 0, y1: -60, x2: 1450, y2: 1030, stroke: col('reef'), 'stroke-width': 8, 'stroke-dasharray': '30 30', opacity: 0.6 });
+  { const t = el('text', { x: 700, y: 430, 'font-size': 64, fill: col('reef') }); t.textContent = 'Charter Road'; }
+  el('circle', { cx: 0, cy: -118, r: 40, fill: col('home') }); { const t = el('text', { x: 50, y: -110, 'font-size': 80, 'font-weight': 'bold' }); t.textContent = 'Tama'; }
+  for (const [id, n, r, x, z] of PLACES) {
+    const c = el('circle', { cx: x, cy: z, r: 34, fill: col(r), stroke: col('ink'), 'stroke-width': 6, 'data-region': r });
+    const tt = document.createElementNS(NS, 'title'); tt.textContent = `${n} (${x}, ${z})`; c.appendChild(tt);
+    const t = el('text', { x: x + 44, y: z + 20, 'font-size': 62, 'data-region': r }); t.textContent = n;
+  }
+})();
+
+// nav, search, filters, ticks
+const SECS = [...document.querySelectorAll('main section')];
+$('nav').innerHTML = SECS.map((s) => `<a href="#${s.id}">${s.querySelector('h2').textContent}</a>`).join('') + '<div class="prog" id="prog"></div>';
+function prog() { const all = document.querySelectorAll('[data-tick]'), done = [...all].filter((x) => x.checked).length; $('prog').textContent = `Seen in playtests: ${done} of ${all.length}`; }
+document.addEventListener('change', (e) => { const id = e.target.dataset && e.target.dataset.tick; if (!id) return; ticks[id] = e.target.checked; if (!e.target.checked) delete ticks[id]; save(); e.target.closest('.card').classList.toggle('done', e.target.checked); prog(); });
+let region = '';
+$('chips').innerHTML = `<button class="chip on" data-r="">All</button>` + Object.keys(R).map((r) => `<button class="chip" data-r="${r}">${R[r].replace(' (anywhere far out)', '')}</button>`).join('');
+$('chips').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; region = b.dataset.r; [...$('chips').children].forEach((c) => c.classList.toggle('on', c === b)); apply(); });
+$('q').addEventListener('input', apply);
+function apply() {
+  const q = $('q').value.trim().toLowerCase();
+  document.querySelectorAll('.card').forEach((c) => {
+    const okR = !region || c.dataset.region === region || !c.dataset.region;
+    const okQ = !q || c.textContent.toLowerCase().includes(q);
+    c.classList.toggle('hidden', !(okR && okQ));
+  });
+  document.querySelectorAll('#chart [data-region]').forEach((e) => { e.style.opacity = !region || e.dataset.region === region ? 1 : 0.15; });
+}
+$('theme').addEventListener('click', () => { const h = document.documentElement, dark = h.dataset.theme ? h.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; h.dataset.theme = dark ? 'light' : 'dark'; });
+prog();
+</script>
+</body>
+</html>
