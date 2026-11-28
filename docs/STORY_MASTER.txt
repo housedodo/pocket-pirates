@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 1c035b3 on 2026-11-28. 2035 in-game lines carry an ID.
+into the game. Built from commit 3cc6a6e on 2026-11-28. 2039 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2035 lines.
+line says which file it goes back into. 2039 lines.
 
 
 
@@ -2833,6 +2833,12 @@ line says which file it goes back into. 2035 lines.
   MAIN-0518 | Past the last wall the compass will not settle, they say. The ones who got through had looked under three waters first. A bell or a boat will do it.
   MAIN-0519 | "${hand} has three roofs back on. Sabe in ${sabeAt()} taught me the wick, when he could still see. Tell him the light is going."
   MAIN-0520 | "Sabe in ${sabeAt()} taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
+
+### MAIN / ADDED 2026-11-28
+  MAIN-0521 | She strikes her colours and runs for it. Let her go, or run her down.
+  MAIN-0522 | She has struck, Captain. Your call.
+  MAIN-0523 | She is hull down and gone. You let her go.
+  MAIN-0524 | She had struck her colours, Captain.
 
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)

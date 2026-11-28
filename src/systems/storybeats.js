@@ -1,5 +1,6 @@
 // Story beats at sea: the chapter notes, the fog wall and being lost in it, the sea gates, the seams and clues noticed by being somewhere,
 // lamp oil, torn sails, tacking, the hull (hurt, sinking), and the demo's end. Called from main.js frame() and the harbour screens.
+import { raiderHunted } from './danger.js';
 import { onRoad } from './charter.js';
 import { havenHome, HAVEN } from './foghaven.js';
 import * as THREE from 'three';
@@ -225,11 +226,13 @@ export function onHitEnemy(s, dmg, kind) {
     return;
   }
   s.hp -= dmg;
+  if (s.submitted) s.hunted = true;   // fired on after she struck (systems/danger.js mercy)
   if (s.hp > 0) return;
   if (crewStruck(s)) return;   // a named ship strikes instead of sinking (systems/raiders.js)
   s.sinking = true; s.hostile = false; s.state = 'done'; s.engaged = false;
-  const gold = Math.round((45 + Math.random() * 70) * KINDS[s.kind].scale);   // cannonballs are only ever bought, so every volley counts
+  const gold = Math.round((45 + Math.random() * 70) * KINDS[s.kind].scale * (s.submitted ? 0.5 : 1));   // cannonballs are only ever bought, so every volley counts; a ship that ran threw half her hold over the side
   state.gold += gold; state.stats.sunk++; life.news(state, 'raider');
+  if (s.submitted) { raiderHunted(s); toast(`You ran her down. She had struck her colours. +${gold} gold`, true, 6500); return; }   // no bounty for that, and it is kept (systems/danger.js)
   const reef = sectorAt(s.x, s.z, state.seed).faction.id === 'reef';   // the Brotherhood pays for its own raiders' wrecks (regions.js BOUNTY)
   if (reef) state.story.bounty = (state.story.bounty || 0) + BOUNTY;
   toast(`Raider sunk! +${gold} gold${reef ? '. Any Reef harbour will pay a bounty for it.' : ''}`, false, 6000);

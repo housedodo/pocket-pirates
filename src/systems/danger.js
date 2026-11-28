@@ -128,3 +128,33 @@ export function followerTick(dt) {
   }
 }
 
+// ---- mercy (owner, 2026-11-28: "make the option that the raiders submit and try to flee and you have the option to let them go or hunt
+// them down. This would also count as a negative"). A raider beaten below SUBMIT_AT of her hull strikes her colours and runs for it (the
+// named crews keep their own ways, raiders.js). No menu: let her go (hold your fire until she is hull down) or run her down (fire on her
+// after she has struck). Both are kept in the voyage's record of deeds (state.story.deeds: spared, hunted), for the reckoning at the Table.
+// Hunting a ship that has struck costs the captain's name in that water and the crew's spirits; sparing her earns a little of both.
+export const SUBMIT_AT = 0.3, SPARED_AT = 230;
+export const deeds = () => state.story.deeds || (state.story.deeds = {});
+const deed = (k, n = 1) => { const D = deeds(); D[k] = (D[k] || 0) + n; };
+/** traffic.js: she has struck her colours and is running */
+export function raiderSubmits(s) {
+  if (DEMO()) return;
+  toast('She strikes her colours and runs for it. Let her go, or run her down.', false, 6500);
+  if (G.objectives && G.objectives.mate && !rt.mercySaid) { rt.mercySaid = true; setTimeout(() => G.objectives.mate.say('She has struck, Captain. Your call.'), 1800); }
+}
+/** traffic.js: she got away, struck and unhunted */
+export function raiderSpared(s) {
+  if (DEMO()) return;
+  deed('spared'); standingMark(s, 1);
+  if (state.story.mood != null) state.story.mood = Math.min(1, state.story.mood + 0.05);
+  toast('She is hull down and gone. You let her go.', false, 5000);
+}
+/** storybeats.js onHitEnemy: she was sunk after she had struck */
+export function raiderHunted(s) {
+  deed('hunted'); standingMark(s, -2);
+  if (state.story.mood != null) state.story.mood = Math.max(0, state.story.mood - 0.1);
+  if (G.objectives && G.objectives.mate && !rt.huntSaid) { rt.huntSaid = true; setTimeout(() => G.objectives.mate.say('She had struck her colours, Captain.', true), 2500); }
+}
+let standingMark = () => {};
+export function setStandingMark(fn) { standingMark = fn; }
+

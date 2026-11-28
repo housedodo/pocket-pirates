@@ -2953,3 +2953,13 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - Hesper names Old Sabe's real harbour (`harbourlife.js arcHome`), not a hard-coded "Galra".
 - Upgrade cards name only the gates that stand; the Glass Lagoon saying no longer speaks of high water; CANON 2026-11-13's region rule
   marked superseded. The field guide's seams list is updated.
+
+## Mercy: raiders strike and run (2026-11-28)
+- Owner: "make the option that the raiders submit and try to flee and you have the option to let them go or hunt them down. This would
+  also count as a negative." (`systems/danger.js` mercy, `traffic.js`, `storybeats.js onHitEnemy`)
+- A raider beaten below 30 % of her hull strikes her colours (the flag comes down), stops firing and runs at her best speed. No menu:
+  hold your fire until she is 230 away and she is spared (deeds.spared, +1 standing in that water, the crew a little glad); fire on
+  her after she struck and sink her and she was hunted (deeds.hunted, half the gold, no Reef bounty, -2 standing in that water, the
+  crew's spirits down, Mara once: "She had struck her colours, Captain."). The named crews keep their own ways (raiders.js).
+- `state.story.deeds` is the start of the voyage's record of deeds for a reckoning at the Table (owner to choose the design).
+- Checked headless: struck and fled with the flag down; got clear, spared 1; a second one sunk after striking, hunted 1, 29 gold.

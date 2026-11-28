@@ -1,4 +1,4 @@
-import { armRaider } from './systems/danger.js';
+import { armRaider, raiderSubmits, raiderSpared, SUBMIT_AT, SPARED_AT } from './systems/danger.js';
 import { raiderChance } from './regions.js';
 import * as THREE from 'three';
 import { shipGeos } from './ship.js';
@@ -282,7 +282,11 @@ export class Traffic {
         s.engaged = dd < 85;
         if (dd > 210 && s.age > 20) s.hostile = false;   // they give up the chase when you pull away
         if (dread > 0.55) { s.hostile = false; s.engaged = false; s.heading = Math.atan2(-dx, dz); s.speed = K.speed[1]; }   // in deep water the raiders want nothing to do with you: they break off and run (2026-11-13)
-        else if (s.hp < s.maxHp * 0.25) {   // badly hurt she runs (G-22): turns away at her slow speed and stops firing; still yours to sink
+        else if (s.submitted || (!s.crew && s.hp < s.maxHp * SUBMIT_AT)) {   // beaten, she strikes her colours and runs (systems/danger.js mercy): let her go, or run her down
+          if (!s.submitted) { s.submitted = true; if (s.flag) s.flag.visible = false; raiderSubmits(s); }
+          s.engaged = false; s.heading += clamp(angleDiff(s.heading, Math.atan2(-dx, dz)), -0.9 * dt, 0.9 * dt); s.speed = K.speed[1] * 0.9;
+          if (dd > SPARED_AT) { s.hostile = false; if (!s.hunted) raiderSpared(s); }   // hull down: gone
+        } else if (s.hp < s.maxHp * 0.25) {   // (a named ship) badly hurt she runs (G-22): turns away at her slow speed and stops firing; still yours to sink
           s.engaged = false; s.heading += clamp(angleDiff(s.heading, Math.atan2(-dx, dz)), -0.7 * dt, 0.7 * dt); s.speed = K.speed[0];
         } else if (dd < 170) {
           let want = Math.atan2(dx, -dz);
@@ -331,7 +335,7 @@ export class Traffic {
         if (sl.jib) { sl.jib.scale.x = s.sgn; sl.jib.scale.y = flat; }
       }
       if (s.rig != null) s.sails.forEach((sl, k) => { sl.pivot.visible = s.rig > 0 && (k === 0 || s.rig > 0.5); if (sl.jib) sl.jib.visible = s.rig > 0.5; });   // chain shot: the extra masts go first, then the main
-      if (s.struck) s.flag.visible = false;   // colours struck
+      if (s.struck || s.submitted) s.flag.visible = false;   // colours struck
       s.flag.rotation.y = Math.PI - rel + Math.sin(t * 8 + i) * 0.2;
       if (s.lamps) s.lamps.visible = s.mode === 'live' && !s.sinking && mats.glow.opacity > 0.3;   // lit at night and in a storm (the world's lamp level)
       if (s.sinking) { s.root.position.y -= s.sinkT * 0.9; s.root.rotation.z += s.sinkT * 0.25; s.root.rotation.x += s.sinkT * 0.1; }
