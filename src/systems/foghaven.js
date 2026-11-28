@@ -15,6 +15,8 @@ import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
 import { mats } from '../psx.js';
 import { villager, pierOf, shoreR } from '../world.js';
+import { arcHome } from '../harbourlife.js';
+const sabeAt = () => arcHome('keeper') || 'the old harbour';   // Old Sabe's harbour is chosen by the seed (harbourlife.js homes)
 import { cargo, GOODS } from './trade.js';
 import { chestAdd } from '../chest.js';
 import { waveHeight } from '../ocean.js';
@@ -190,7 +192,7 @@ const handToStay = () => (state.crew || [])[0] || null;
 function spoken(h) {
   const f = S(), hand = f.hands[0];
   if (h.stage === 'abandoned') return (f.food || f.given || f.hands.length) ? '"Two more chimneys smoked last night. I counted them twice."' : 'Hesper keeps the light, what is left of it. "They went one at a time. They said the fog had their names in it. I trim the wick, and I do not listen."';
-  if (h.stage === 'flicker') return hand ? `"${hand} has three roofs back on. Sabe in Galra taught me the wick, when he could still see. Tell him the light is going."` : '"Sabe in Galra taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."';
+  if (h.stage === 'flicker') return hand ? `"${hand} has three roofs back on. Sabe in ${sabeAt()} taught me the wick, when he could still see. Tell him the light is going."` : `"Sabe in ${sabeAt()} taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."`;
   if (h.stage === 'stirring') return '"Children on the quay again. They throw stones at the fog. I let them. There is a stall open, if you need anything."';
   return '"You can see the whole bay from the gallery now. I had forgotten how small it is."';
 }

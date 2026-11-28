@@ -30,7 +30,7 @@ import { mats } from '../psx.js';
 import { TILE } from '../textures.js';
 import { LM } from '../landmarks.js';
 import { lampDead } from '../regions.js';
-import { isKnown } from '../clues.js';
+import { isKnown, regionsSeen } from '../clues.js';
 import { hash2, angleDiff, smoothstep } from '../util.js';
 import { tod } from '../daynight.js';
 import { nightKey } from './calendar.js';
@@ -232,7 +232,8 @@ export const SAYINGS = {
   tune: { speaker: 'oldsalt', text: 'When the fog stands up like a wall, they say there is a tune that knows the way through. I never learned it.' },
   slick: { speaker: 'fisher', text: 'The wall leaves a road or two of glass water through it. On the glass the helm answers.' },
   lamp: { speaker: 'watchman', text: 'Put your lamp out by the wall at night and you see harbours on the other side. Steer for one. Do not look down.' },
-  lagoon: { speaker: 'fisher', text: 'Into Glass Lagoon with a narrow rudder? High water, oars out, slow.' },
+  lagoon: { speaker: 'fisher', text: 'Into Glass Lagoon with a narrow rudder? Oars out, slow, and do not argue with the reef.' },
+  lid: { speaker: 'oldsalt', text: 'Past the last wall the compass will not settle, they say. The ones who got through had looked under three waters first. A bell or a boat will do it.' },   // the 1950 wall (objectives.js strataGate: three waters read by their gear clue; the cohesion review, 2026-11-28)
   transit: { speaker: 'oldsalt', text: 'There is a white cap on the reef at Glass Lagoon, and another on a hill out beyond. Put the one behind the other and sail in.' },
   ribs: { speaker: 'oldsalt', text: 'Breakers come in sets. Count them. In the quiet between, row in.' },
   pilot: { speaker: 'fisher', text: 'The Reef boats go into the Ribs every day. Stay in their wake and you will not touch.' },
@@ -243,7 +244,7 @@ export function pilotSaying(d) {
   if (!on() || Math.random() >= SAYING_P) return null;
   const heard = state.story.sayings || (state.story.sayings = {}), r = Math.hypot(d.x, d.z);
   const near = (lm) => LM[lm] && Math.hypot(LM[lm].x - d.x, LM[lm].z - d.z) < 900;
-  const can = { light: r > 1200 && d.region === 'lantern', tune: r > 1200, slick: r > 1200, lamp: r > 1200, lagoon: near('lagoon'), transit: near('lagoon'), ribs: near('ribs'), pilot: near('ribs') };
+  const can = { lid: r > 1100 && !!(state.hut && state.hut.rolls && state.hut.rolls.length) && regionsSeen(state) < 3, light: r > 1200 && d.region === 'lantern', tune: r > 1200, slick: r > 1200, lamp: r > 1200, lagoon: near('lagoon'), transit: near('lagoon'), ribs: near('ribs'), pilot: near('ribs') };
   const k = Object.keys(SAYINGS).find((key) => can[key] && !heard[key]);
   if (!k) return null;
   heard[k] = state.dayN;

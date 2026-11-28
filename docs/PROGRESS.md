@@ -2945,3 +2945,11 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - `pocket-pirates-full.html` rebuilt (`python3 scripts/single.py full`, 23.9 MB). Found while checking it: the dev showrooms in main.js
   (`families`, `flora`) imported their modules dynamically, which split the bundle into a second chunk the single file cannot load from
   disk; they import statically now (one bundle again). Checked: the file boots from disk with no console errors into Tama's intro.
+
+## Cohesion fixes from the review (2026-11-28)
+- A pilot's saying for the Lid (`passes.js SAYINGS.lid`): an old salt at a harbour over 1100 out, after the first throw, while fewer
+  than three waters are read: "Past the last wall the compass will not settle... A bell or a boat will do it."
+- Mara's village painting (harbourlife.js FRAG_EARLIER) waits until her third memory piece (the blue door).
+- Hesper names Old Sabe's real harbour (`harbourlife.js arcHome`), not a hard-coded "Galra".
+- Upgrade cards name only the gates that stand; the Glass Lagoon saying no longer speaks of high water; CANON 2026-11-13's region rule
+  marked superseded. The field guide's seams list is updated.

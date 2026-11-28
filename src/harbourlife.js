@@ -145,6 +145,8 @@ function homes() {
   rest.forEach((k, i) => { if (list[i]) HOMES[list[i].id] = k; });
   return HOMES;
 }
+/** the name of the harbour a resident story lives in (e.g. Old Sabe's), or null */
+export function arcHome(arcId) { const id = Object.keys(homes()).find((k) => homes()[k] === arcId); if (!id || !G.world) return null; const [cx, cz] = id.split(',').map(Number), d = G.world.desc(cx, cz); return d ? d.name : null; }
 export function arcIdOf(d) { return (d && homes()[d.id]) || null; }
 export const arcDone = (state, id) => !!(state.life && state.life.arcs[id] && state.life.arcs[id].done);
 
@@ -296,7 +298,7 @@ export function fragmentAt(state, d, ok) {
   if (known < 2) return { locked: true };
   if (EARLIER_ON() && Math.hypot(d.x, d.z + 118) > FAR) {   // far out: the next of the earlier dreams, while any is left
     const next = FRAG_EARLIER.find((e) => !L.frags.some((x) => x.text === e.text));
-    if (next) return { ...next, style: 'earlier' };
+    if (next && !(next.mara && (state.story.maraMem || 0) < 3)) return { ...next, style: 'earlier' };   // her village's painting waits until she has remembered the blue door herself (the cohesion review, 2026-11-28)
   }
   const style = FRAG_BY_STYLE[d.style] || FRAG_BY_STYLE.classic;
   const usedStyle = L.frags.some((f) => f.style === d.style);

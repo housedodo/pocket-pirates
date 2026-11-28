@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 1df542a on 2026-11-28. 2034 in-game lines carry an ID.
+into the game. Built from commit 1c035b3 on 2026-11-28. 2035 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2034 lines.
+line says which file it goes back into. 2035 lines.
 
 
 
@@ -2634,7 +2634,6 @@ line says which file it goes back into. 2034 lines.
   MAIN-0350 | A light that does not turn is pointing at something. The old pilots kept one at their backs.
   MAIN-0351 | When the fog stands up like a wall, they say there is a tune that knows the way through. I never learned it.
   MAIN-0353 | Put your lamp out by the wall at night and you see harbours on the other side. Steer for one. Do not look down.
-  MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.
   MAIN-0355 | Breakers come in sets. Count them. In the quiet between, row in.
 
 ### MAIN / ADDED 2026-11-19
@@ -2731,8 +2730,6 @@ line says which file it goes back into. 2034 lines.
   MAIN-0423 | Hesper does not get up when you tie up. "You were a long time. It was louder, while you were gone."
   MAIN-0424 | "Two more chimneys smoked last night. I counted them twice."
   MAIN-0425 | Hesper keeps the light, what is left of it. "They went one at a time. They said the fog had their names in it. I trim the wick, and I do not listen."
-  MAIN-0426 | "${hand} has three roofs back on. Sabe in Galra taught me the wick, when he could still see. Tell him the light is going."
-  MAIN-0427 | "Sabe in Galra taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
   MAIN-0428 | "Children on the quay again. They throw stones at the fog. I let them. There is a stall open, if you need anything."
   MAIN-0429 | "You can see the whole bay from the gallery now. I had forgotten how small it is."
   MAIN-0430 | She takes it without a word, and goes up the steps with it. That night the light turns a little longer before it catches.
@@ -2831,6 +2828,12 @@ line says which file it goes back into. 2034 lines.
   MAIN-0515 | She stacks them in the back of the shop and puts a cloth over them.
   MAIN-0516 | There is a crate of good tea with your name chalked on it every time you come in.
 
+### MAIN / ADDED 2026-11-28
+  MAIN-0517 | Into Glass Lagoon with a narrow rudder? Oars out, slow, and do not argue with the reef.
+  MAIN-0518 | Past the last wall the compass will not settle, they say. The ones who got through had looked under three waters first. A bell or a boat will do it.
+  MAIN-0519 | "${hand} has three roofs back on. Sabe in ${sabeAt()} taught me the wick, when he could still see. Tell him the light is going."
+  MAIN-0520 | "Sabe in ${sabeAt()} taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2870,7 +2873,10 @@ line says which file it goes back into. 2034 lines.
     was MAIN-0280 | The black hut? Out past the ${bearingName(world.hutDesc.x - d.x, world.hutDesc.z - d.z)} water. There is a table, they say.
     was MAIN-0289 | A table at the water's edge. One chair on this side, one on the other. A die, waiting.${memory ? ' Mara, quietly: "I do not think we are here to throw."' : ''}
     was MAIN-0352 | At the bottom of the tide the wall leaves a road of glass water. Miss the hour and it takes your planks.
+    was MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.
     was MAIN-0403 | Nobody comes down to take your line. The harbourmaster watches from a window. (E again: pay what they say is owed, ${owed(d.region)} gold.)
+    was MAIN-0426 | "${hand} has three roofs back on. Sabe in Galra taught me the wick, when he could still see. Tell him the light is going."
+    was MAIN-0427 | "Sabe in Galra taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
 
 
 ####################################################################################################

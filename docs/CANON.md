@@ -48,7 +48,7 @@ Nothing here is ever said to the player in these words.
 | 2026-11-13 | **No sighting messages** (dolphins, whales, turtles, the floating market, the regatta): the sea just has them. Mara's one-time lines stay. |
 | 2026-11-13 | **Distances are measured from the pier**, everywhere: the board, the slip, the chart. |
 | 2026-11-13 | **Distances are shown as units** (the plain number, as on the harbour board), never as minutes of sailing: minutes made it a fetch game. |
-| 2026-11-13 | **After the hut, Perrin's letters** send the captain into each region in turn (Crown, Free Cays, Lantern, Reef, Drowned); each is done when any clue of that region has been seen. Full game only; the demo still ends at the hut. |
+| 2026-11-13 | **After the hut, Perrin's letters** send the captain into each region in turn (Crown, Free Cays, Lantern, Reef, Drowned); each is done when any clue of that region has been seen *(superseded 2026-11-23: a region is read, and its letter done, by its gear clue, seen with the diving bell or the ship's boat)*. Full game only; the demo still ends at the hut. |
 | 2026-11-13 | **The Table stands for every captain** who has thrown at the hut once, or has understood three questions. It is a painted scene; across the table there is a shape in the chair, never more. |
 | 2026-11-13 | **An ending can close the voyage**: "Keep sailing" or "End the voyage" (credits, then the title; the save stays where it ended). Each ending writes one line in the Ship's book. "The tune is kept" plays the Two Players' own recordings. |
 | 2026-11-13 | **The chapter fog holds until the first throw at the hut**; after it the sea never shrinks (the furthest chapter reach stays) and only the ship and the clues take you past it. |
