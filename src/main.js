@@ -115,6 +115,8 @@ import { handMods } from './systems/hands.js';
 import { plentyLevel, eventOf, harboursTick, feelOf, fedOf } from './systems/harbours.js';
 import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
 import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';   // the six named places (namedisles.js)
+import { NAMED_ISLES, NAMED_SEED, moorAt } from './namedisles.js';
+import { buildIslandShip, tuneRig } from './islandships.js';   // their ships, moored by traffic.js moorings()
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
 import { spiceTick } from './systems/spice.js';
@@ -247,6 +249,7 @@ function eventQuiet() {
 rt.seaWave = 1;
 const fauna = new Fauna(scene, world); G.fauna = fauna;
 const traffic = new Traffic(scene, world, state.seed);
+if (window.__BUILD !== 'demo' && state.seed === NAMED_SEED) traffic.fleet = { places: NAMED_ISLES, build: buildIslandShip, tune: tuneRig, moor: moorAt };   // the six island ships (full game, the world of seed 1337 only)
 traffic.holdRegatta = () => holdRegatta(world, ship);   // the Sunday race in Home Sound (systems/race.js)
 const homeMarks = new HomeMarks(scene, world, traffic, state.seed, secrets.kestrel);   // three boats on their marks by day (systems/homemarks.js)
 traffic.onCustoms = () => {   // a Crown customs cutter has looked in the hold (regions.js)
