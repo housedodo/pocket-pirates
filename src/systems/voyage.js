@@ -85,10 +85,10 @@ export function voyageDock(d) {
 }
 /** the market's row (ui/harbour.js): how many days are missing, and what filling them costs here */
 export const storesNeed = (cap = STORE_MAX) => { const S = stores(); return { food: Math.max(0, cap - S.food), water: Math.max(0, cap - S.water) }; };   // cap: what this harbour can spare (systems/harbours.js FEEL)
-export function fillStores(mul = 1, cap = STORE_MAX) {
-  const n = storesNeed(cap), cost = Math.ceil((n.food + n.water) * STORE_PRICE * mul);
+export function fillStores(mul = 1, cap = STORE_MAX, noWater = false) {   // noWater: a harbour whose water is not for the casks (Dagon's Rest: systems/namedplaces.js)
+  const n = storesNeed(cap), cost = Math.ceil((n.food + (noWater ? 0 : n.water)) * STORE_PRICE * mul);
   if (state.gold < cost) return 0;
-  state.gold -= cost; const S = stores(); S.food = Math.max(S.food, cap); S.water = Math.max(S.water, cap); return cost;
+  state.gold -= cost; const S = stores(); S.food = Math.max(S.food, cap); if (!noWater) S.water = Math.max(S.water, cap); return cost;
 }
 const DAYS = ['none', 'a day', 'two days', 'three days', 'four days', 'five days', 'six days'];
 const daysWord = (n) => DAYS[Math.max(0, Math.min(6, Math.floor(n + 0.2)))];

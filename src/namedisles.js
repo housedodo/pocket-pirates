@@ -1,0 +1,453 @@
+// The six named places (owner, 2026-12-01; docs/proposals/world/SIX_ISLANDS.md, CANON 2026-12-01). Each takes over an EXISTING rolled
+// island on seed 1337 (no island added, moved or removed: RULES 24b): the cell, x and z are the rolled ones; only its look, its name and
+// what it does change. World generation only lives here (no state, no UI); what they DO ashore is `systems/namedplaces.js`.
+//   Saltwrack Point   free   harbour: a cove under a grassy bluff, a striped lighthouse, timber cottages, curved docks
+//   Caravan Reef      crown  harbour: a long low sandbar of awnings, tents and piers
+//   Gloomhaven Isle   crown  harbour: a dark cliff with a sea cave, houses on ledges inside and round its mouth
+//   The Shimmering Depths  reef  a ring of leaning stones round a dark spit, a faint glow on the water at night only
+//   The Corpse Light  lantern  a crooked crag, a ruined keep, bare trees, wet black rocks (the Weeping Rocks)
+//   Dagon's Rest      drowned harbour: two carved fish-head guardians at the entrance, domed and monolithic stone houses
+// The cells are forced one by one (NOT through landmarks.js place(), which would turn the eight cells round into open water) and are
+// never put into world.js BEFORE, so the rolls that decide which neighbouring harbours stand (harbourWins) read the rolled world.
+// Full game only (RULES 29): in the demo the cells stay as they rolled. Lines are drafts (RULES 4), short, never explaining (RULES 1).
+import * as THREE from 'three';
+import { TILE } from './textures.js';
+import { smoothstep as sm, hash2, angleDiff } from './util.js';
+
+const DEMO = typeof window !== 'undefined' && window.__BUILD === 'demo';
+let W = null;   // world.js hands its shoreR over (bindNamed): this file never imports world.js, so the two can load in either order
+export const bindNamed = (fns) => { W = fns; };
+/** the world they belong to: the cells are the rolled islands of seed 1337 (the default); any other seed is rolled as ever */
+export const NAMED_SEED = 1337;
+
+/** the six: id, the ship that belongs to it (islandships.js), its cell (rolled x and z kept), its shape, and the drafts */
+export const NAMED = {
+  saltwrack: { id: 'saltwrack', ship: 'tidewarden', key: '5,-1', name: 'Saltwrack Point', kind: 'harbour', type: 'harbour', x: 532.012, z: -115.437, r: 25, H: 1.5,
+    lobes: [0.05, 0.06, 0.03, 1.2, 2.0, 0.4], dockTh: 2.93, custom: 'lanterns', region: 'free',
+    blurb: 'A cove under a grassy bluff. Timber cottages, a striped lighthouse, boats at the side jetty. Cheap stores, and a kind word.',
+    lines: { dock: ['A boy polishes the lighthouse glass and waves at your mast.', 'On the low-water nights the whole cove goes down to see what the sea left.', 'The cottages have their lamps lit already. Somebody always does.'] } },
+  caravan: { id: 'caravan', ship: 'sunketch', key: '3,-6', name: 'Caravan Reef', kind: 'harbour', type: 'harbour', x: 346.083, z: -672.294, r: 30, H: 1.1,
+    lobes: [0.03, 0.04, 0.02, 4.2, 1.8, 5.4], dockTh: Math.PI, elong: 0.35, custom: 'kites', region: 'crown',
+    blurb: 'A long low sandbar of awnings and piers. Nobody here keeps score of who you are, and everyone has heard something.',
+    lines: { dock: ['A tent sold out by noon. Nobody will say of what.', 'The awnings are faded the same blue as the water, on purpose.', 'Every stall has a stool for you, and a story.'], pier: ['They say the market was moved here from somewhere that no longer sells anything.', 'Ask three stalls and you will hear three different prices, and the same rumour.'] } },
+  gloomhaven: { id: 'gloomhaven', ship: 'lanternbound', key: '6,-5', name: 'Gloomhaven Isle', kind: 'harbour', type: 'harbour', x: 659.133, z: -554.565, r: 26, H: 1.3,
+    lobes: [0.05, 0.05, 0.03, 3.5, 5.1, 5.7], dockTh: 2.44, custom: 'nochildren', region: 'crown', bare: true,
+    blurb: 'A dark cliff with a harbour in a sea cave. The locals are tight-lipped, and the prices follow the moon.',
+    lines: { dock: ['The man at the cave mouth looks at the sky before he names a price.', 'Nobody on the ledges calls down. They watch the water in the basin.', 'The cave is deeper than the cliff. Nobody here says by how much.'] } },
+  depths: { id: 'depths', ship: 'bathyal', key: '-11,3', name: 'The Shimmering Depths', kind: 'ring', type: 'sandbar', x: -1225.345, z: 336.904, r: 8, H: 0.9,
+    lobes: [0.12, 0.06, 0.04, 5.4, 4.3, 5.8], region: 'reef', bare: true, ringR: 34, stones: 9,
+    blurb: 'A ring of leaning stones round a dark spit, and buoys. At night the water inside shines a little. Not a harbour.',
+    lines: { near: ['The stones stand in a ring. The water inside is darker than the water outside.'], dusk: 'The crew will not go down with the light going.', nobell: 'There is nothing here to go down in.', down: 'Going down...' } },
+  corpse: { id: 'corpse', ship: 'gallows', key: '-16,-2', name: 'The Corpse Light', kind: 'crag', type: 'rocky', x: -1743.723, z: -202.552, r: 16, H: 17,
+    lobes: [0.12, 0.08, 0.05, 5.7, 3.1, 5.9], region: 'lantern', bare: true,
+    blurb: 'A crooked crag under a ruined keep, grey mist, bare trees and wet black rocks at the foot. Nothing to land for.',
+    lines: { near: ['Water runs down the black rocks, though it has not rained.'] } },
+  dagon: { id: 'dagon', ship: 'silentbarque', key: '19,-3', name: "Dagon's Rest", kind: 'harbour', type: 'harbour', x: 2083.978, z: -344.022, r: 22, H: 3.2,
+    lobes: [0.05, 0.06, 0.03, 4.3, 5.7, 6.1], dockTh: 2.98, custom: 'silent', sleepy: true, region: 'drowned', bare: true,
+    blurb: 'Two carved fish-heads at the harbour mouth and a quiet quay of stone. Nothing is bought here. The water is not for the casks.',
+    lines: { dock: ['Every window faces the water.', 'Nobody on the quay looks at the sea. Nobody looks at you, either.'], water: 'A woman at the well shakes her head at your casks. She does not say why.' } },
+};
+export const NAMED_BY_KEY = Object.fromEntries(Object.values(NAMED).map((n) => [n.key, n]));
+/** for world.js FORCED: the six cells, forced one by one (full game only) */
+export const NAMED_FORCED = DEMO ? {} : Object.fromEntries(Object.values(NAMED).map((n) => [n.key, { type: n.type, x: n.x, z: n.z, r: n.r, named: n.id, name: n.name }]));
+/** the list the ships read (islandships.js / traffic.js): `ship` is the id of the hull that belongs to the place */
+export const NAMED_ISLES = Object.values(NAMED).map((n) => ({ id: n.id, ship: n.ship, key: n.key, name: n.name, x: n.x, z: n.z, kind: n.kind }));
+
+/** describeCell hands the rolled descriptor over: the place's own shape, its harbour's look, its name */
+export function shapeNamed(d, id) {
+  const N = NAMED[id];
+  d.nm = id; d.named = id; d.name = N.name; d.r = N.r; d.H = N.H; d.lobes = N.lobes.slice(); d.forced = true; d.form = null; d.nmBare = !!N.bare;
+  if (N.elong) { d.elong = N.elong; d.elongTh = N.dockTh + Math.PI / 2; }
+  if (N.kind === 'harbour') {
+    d.style = id; d.sh = null; d.dockTh = N.dockTh; d.custom = N.custom; d.sleepy = !!N.sleepy; d.lively = N.sleepy ? 0.1 : 0.6;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- ground
+const CC = {};
+const col = (h) => CC[h] || (CC[h] = new THREE.Color(h));
+/** height at polar t (0 centre, 1 shore) and angle th; n = noise 0..1; null = the kind's own */
+export function nmHeight(d, t, th, n, lx, lz) {
+  switch (d.nm) {
+    case 'saltwrack': {   // a cove with a low village shelf, and a bluff behind it that ends in a cliff on the sea side
+      const dd = Math.abs(angleDiff(th, d.dockTh)), ramp = 1 - sm(0.35, 1.0, dd);
+      const vh = d.H * (1 - sm(0.8 - 0.18 * ramp, 0.99, t));
+      const k = sm(-0.15, 0.7, Math.cos(th - (d.dockTh + 2.7))), core = 1 - sm(0.6, 0.97, t);
+      return Math.max(vh, 13 * k * core * (0.9 + 0.2 * n), 0.5 * (1 - sm(0.85, 1, t)));
+    }
+    case 'caravan': return Math.max(0.12, d.H * (1 - sm(0.82, 1.0, t))) * (0.85 + 0.3 * n) + 0.5 * (1 - sm(0.0, 0.6, t)) * (0.5 + n * 0.5);   // low sand, a slight rise down the middle
+    case 'gloomhaven': {   // a sheer, lumpy cliff, higher at the back; a sea cave cut into it on the pier side: quay floor inside, water in the basin at the mouth
+      const u = Math.abs(angleDiff(th, d.dockTh)), c = sm(0.24, 0.42, u), ridge = 1 - Math.abs(n * 2 - 1), back = 0.78 + 0.22 * (0.5 - 0.5 * Math.cos(Math.min(Math.PI, u)));
+      const cliff = 22 * (0.55 + 0.75 * ridge) * back * (1 - sm(0.76, 1.0, t)) * (0.4 + 0.6 * sm(0.0, 0.35, t));
+      const floor = 1.3 * (1 - sm(0.45, 0.62, t)) - 0.9 * sm(0.55, 0.75, t);
+      return floor + (cliff - floor) * c;
+    }
+    case 'corpse': {   // a crooked crag, a flat crown for the keep, steep ground below it, black wet rock at the foot
+      const ridge = 1 - Math.abs(n * 2 - 1), lean = 0.5 + 0.5 * Math.cos(th - 1.0);
+      const cone = d.H * Math.pow(Math.max(0, 1 - t * (0.85 + 0.25 * lean)), 0.85) * (0.4 + 0.85 * ridge);
+      return Math.max(cone, d.H * 0.72 * (1 - sm(0.4, 0.54, t)) * (0.95 + 0.1 * n), 0.4 * (1 - sm(0.9, 1, t)));
+    }
+    case 'dagon': {   // a stone island with a high plinth for the houses, steps down to a flat quay at the pier
+      const dd = Math.abs(angleDiff(th, d.dockTh)), ramp = 1 - sm(0.3, 0.9, dd);
+      const plinth = d.H * (1 - sm(0.52 + 0.22 * ramp, 0.94, t));
+      const quay = 1.15 * (1 - sm(0.7, 0.99, t)) * ramp;
+      return Math.max(plinth * (0.94 + 0.12 * n), quay, 0.5 * (1 - sm(0.85, 1, t)));
+    }
+    default: return null;   // the Depths keep the sandbar's own: a bare dark spit
+  }
+}
+/** ground colour of a face; null = the kind's own */
+export function nmColor(d, hc, slope, noise) {
+  switch (d.nm) {
+    case 'saltwrack':
+      if (hc < 0.12) return col('#8a7c60');
+      if (hc < 0.55) return col('#e2cc8c');
+      if (slope > 0.5 && hc > 1.8) return noise > 0.5 ? col('#7a7a74') : col('#6a6a66');   // the bluff's cliff
+      if (hc < 2.0) return noise > 0.55 ? col('#cdb27c') : col('#c0a870');
+      return noise > 0.6 ? col('#7aa858') : noise > 0.3 ? col('#5d9a44') : col('#4d8a3c');
+    case 'caravan': return hc < 0.2 ? col('#b8a478') : noise > 0.55 ? col('#ecd69c') : col('#e2c88a');
+    case 'gloomhaven':
+      if (hc < 0.12) return col('#2e2e32');
+      if (hc < 1.7 && slope < 0.3) return noise > 0.5 ? col('#6a6866') : col('#5a5a5c');   // the cave's quay
+      if (hc > 9 && slope < 0.45) return noise > 0.5 ? col('#3f5a3a') : noise > 0.25 ? col('#34483a') : col('#44444a');
+      return slope > 0.45 ? (Math.floor(hc * 0.7) % 2 ? col('#3a3a42') : col('#4a4a52')) : (noise > 0.5 ? col('#4a4a50') : col('#3c3c44'));
+    case 'depths': return hc < 0.15 ? col('#26292b') : noise > 0.55 ? col('#3a3e40') : col('#34383a');
+    case 'corpse':
+      if (hc < 0.6) return col('#1f1f23');
+      if (hc < 3.5) return noise > 0.5 ? col('#2a2c2e') : col('#232427');
+      if (hc > 10.5 && slope < 0.5) return noise > 0.5 ? col('#5c5c5a') : col('#4e4e4e');
+      return slope > 0.55 ? col('#34363a') : noise > 0.6 ? col('#4a5046') : noise > 0.3 ? col('#3c4038') : col('#30343a');
+    case 'dagon':
+      if (hc < 0.12) return col('#4a5654');
+      if (hc < 1.4) return noise > 0.5 ? col('#98a39e') : col('#8a958f');   // the quay
+      return slope > 0.5 ? col('#667570') : noise > 0.55 ? col('#7d8a86') : col('#6f7c78');
+    default: return null;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- models
+const rr = (rng, a, b) => a + rng() * (b - a);
+const pk = (rng, a) => a[Math.floor(rng() * a.length) % a.length];
+const poseRy = (fx, fz) => Math.atan2(fx, fz);   // rotation that turns local +z to (fx, fz)
+
+/** a faded market awning on four posts: canvas in two colours, a counter, goods on it. Local +z faces the lane. */
+function awning(A, x, y, z, ry, rng, k) {
+  const C = [['#5f7f9a', '#e8dcc0'], ['#c49a4a', '#e8dcc0'], ['#8a9a80', '#e8dcc0'], ['#b0704a', '#e8dcc0'], ['#5f7f9a', '#c49a4a']][k % 5], w = 4.2, dep = 2.8;
+  A.push(x, y, z, ry);
+  for (const sx of [-1, 1]) { A.box(sx * w / 2, 0, dep / 2, 0.16, 2.2, 0.16, '#6b4a2e', TILE.bark); A.box(sx * w / 2, 0, -dep / 2, 0.16, 3.0, 0.16, '#6b4a2e', TILE.bark); }
+  for (let i = 0; i < 4; i++) {   // the canvas: strips, higher at the back, sagging between the poles
+    const x0 = -w / 2 + i * (w / 4), x1 = x0 + w / 4, sag = (i % 2) * 0.06;
+    A.quad([x0, 2.2 - sag, dep / 2 + 0.5], [x1, 2.2 - sag, dep / 2 + 0.5], [x1, 3.0, -dep / 2], [x0, 3.0, -dep / 2], C[i % 2], TILE.sail);
+    A.quad([x0, 3.0, -dep / 2], [x1, 3.0, -dep / 2], [x1, 2.2 - sag, dep / 2 + 0.5], [x0, 2.2 - sag, dep / 2 + 0.5], C[i % 2], TILE.sail);
+  }
+  A.box(0, 0, dep / 2 - 0.5, w - 0.4, 0.9, 0.7, '#8a6238', TILE.planks);
+  for (let i = 0; i < 4; i++) {
+    const g = i + k;
+    if (g % 3 === 0) A.blob(-1.4 + i * 0.95, 1.1, dep / 2 - 0.5, 0.3, 0.22, 0.3, pk(rng, ['#d8a838', '#b04a30', '#6a8a48', '#e8dcc0']), TILE.white, 0.2, i);   // fruit, loaves, cloth
+    else if (g % 3 === 1) A.box(-1.4 + i * 0.95, 0.9, dep / 2 - 0.5, 0.5, 0.35, 0.4, '#a07040', TILE.planks);
+    else A.cyl(-1.4 + i * 0.95, 0.9, dep / 2 - 0.5, 0.25, 0.22, 0.45, 6, '#7a4a2a', TILE.planks);
+  }
+  A.pop();
+}
+/** a round tent of faded canvas */
+function tent(A, x, y, z, s, c, rng) {
+  A.cyl(x, y, z, 2.6 * s, 2.5 * s, 1.1 * s, 8, c, TILE.sail, false);
+  A.cyl(x, y + 1.1 * s, z, 2.5 * s, 0.1, 2.4 * s, 8, c, TILE.sail, true);
+  A.cyl(x, y + 3.45 * s, z, 0.07, 0.07, 0.8, 4, '#6b4a2e', TILE.bark);
+  A.box(x + 0.4 * s, y, z + 2.45 * s, 0.9 * s, 1.0 * s, 0.1, '#2a2018', TILE.white);   // the door flap
+  if (rng() < 0.6) A.box(x - 3.4 * s, y, z + 0.4, 0.5, 0.35, 0.5, '#a07040', TILE.planks);
+}
+/** a wooden walk of planks on piles from a to b (local x,z), deck at y */
+function walk(A, ax, az, bx, bz, w, deck = 0.55) {
+  const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
+  A.push((ax + bx) / 2, 0, (az + bz) / 2, poseRy(dx, dz));
+  A.box(0, deck, 0, w, 0.2, len + 0.15, '#8a6238', TILE.planks);
+  for (const sx of [-w / 2 + 0.15, w / 2 - 0.15]) A.cyl(sx, -1.8, -len / 2, 0.14, 0.12, 2.7, 5, '#5a3e24', TILE.bark);
+  A.pop();
+}
+/** a giant carved fish head rising out of the water, its mouth shut on a dark line. Local +z is where it looks. No pupils: dark blank sockets. */
+function fishHead(A, x, y, z, ry, s = 1) {
+  const st = TILE.stone, g0 = '#9db4aa', g1 = '#8aa196', g2 = '#748c82', lip = '#b4c8c0', dk = '#0a1212';
+  A.push(x, y, z, ry, s);
+  A.cyl(0, -3.2, -0.8, 4.0, 3.3, 6.8, 8, g2, st, false);                      // the neck, out of the water
+  A.blob(0, 4.0, -0.6, 3.1, 3.3, 3.6, g0, st, 0.1, 3);                        // the skull
+  A.blob(0, 2.7, 3.4, 2.3, 1.9, 3.4, g1, st, 0.1, 4);                         // the snout
+  A.blob(0, 1.0, 3.2, 2.3, 0.9, 3.2, g2, st, 0.1, 5);                         // the lower jaw
+  A.box(0, 1.55, 6.4, 4.6, 0.5, 0.5, dk, TILE.white);                         // the mouth
+  A.box(0, 1.95, 6.3, 4.2, 0.4, 0.9, lip, st); A.box(0, 0.95, 6.3, 3.8, 0.4, 0.9, lip, st);   // thick lips
+  for (const sx of [-1, 1]) {
+    A.push(sx * 2.9, 4.3, 1.8, 0, 1, 1, 1, 0, Math.PI / 2); A.cyl(0, 0, 0, 1.5, 1.5, 0.5, 10, lip, st, true); A.cyl(0, 0.2, 0, 0.95, 0.95, 0.4, 10, dk, TILE.white, true); A.pop();   // a round socket in a pale ring, blank
+    A.blob(sx * 2.6, 5.6, 1.4, 1.5, 0.7, 1.7, g1, st, 0.1, 6 + sx);          // the brow
+    for (let k = 0; k < 3; k++) A.box(sx * 3.2, 1.8 + k * 1.2, -2.0 - k * 0.2, 0.55, 3.2 - k * 0.4, 2.2, k % 2 ? g1 : g2, st);   // the gill plates
+    A.push(sx * 3.6, 1.8, 0.4, 0, 1, 1, 1, 0, sx * 0.5); A.box(0, -0.5, 0, 0.35, 2.2, 3.2, g1, st); A.pop();   // a fin
+  }
+  for (let k = 0; k < 6; k++) A.box(0, 6.8 - Math.abs(k - 2.5) * 0.25, -3.0 + k * 1.1, 0.36, 2.9 - Math.abs(k - 2.5) * 0.4, 0.75, k % 2 ? g1 : g0, st);   // the crest
+  for (let k = 0; k < 4; k++) A.blob(((k % 2) ? 1 : -1) * 1.5, 6.9 - k * 0.2, -1.4 + k * 1.2, 1.0, 0.3, 0.9, '#4a6a48', TILE.white, 0.3, k);   // weed
+  A.blob(0, 0.12, 0.8, 5.4, 0.18, 7.2, '#f2f6f6', TILE.white, 0.3, 9);        // the wash at its foot
+  A.pop();
+}
+/** a leaning standing stone (a box shaft, a cap, a pale band); local +z is its inner face. h tall, lean in radians outward. */
+function standing(A, G, x, z, ry, h, w, lean, rng) {
+  const dk = rr(rng, 0, 1) > 0.5 ? '#3a4246' : '#343c40';
+  A.push(x, -2.5, z, ry, 1, 1, 1, lean, 0);
+  A.box(0, 0, 0, w, h, w * 0.72, dk, TILE.stone, TILE.stone, '#566066');
+  A.box(0, h, 0, w * 0.72, 0.9, w * 0.5, '#3e484c', TILE.stone);
+  A.box(0, h + 0.9, 0, w * 0.4, 0.8, w * 0.3, '#46525a', TILE.stone);
+  A.box(0, h * 0.62, 0, w + 0.06, 0.5, w * 0.72 + 0.06, '#4a5a5a', TILE.stone);
+  A.blob(0, 2.4, w * 0.2, w * 0.7, 0.35, w * 0.5, '#4a5a44', TILE.white, 0.3, Math.floor(x));   // weed at the tide line
+  A.blob(0, 2.6, 0, w * 1.1, 0.2, w * 0.9, '#f2f6f6', TILE.white, 0.3, 2);                        // foam
+  A.pop();
+  if (G) { G.push(x, -2.5, z, ry, 1, 1, 1, lean, 0); G.box(0, h * 0.3, w * 0.36 + 0.03, w * 0.13, h * 0.45, 0.05, '#12504c', TILE.white); G.box(0, h * 0.82, w * 0.36 + 0.03, w * 0.13, h * 0.12, 0.05, '#12504c', TILE.white); G.pop(); }
+}
+/** a buoy: a faded drum, a cage, no lamp */
+function buoy(A, x, z, c) { A.cyl(x, -0.5, z, 0.6, 0.45, 1.3, 6, c, TILE.planks, true); A.cyl(x, 0.8, z, 0.12, 0.12, 0.9, 4, '#2a2622', TILE.bark); A.blob(x, 0.1, z, 0.9, 0.12, 0.9, '#f2f6f6', TILE.white, 0.3, 1); }
+const night = (i) => !!(i.tod && i.tod.night > 0.45);   // dim glow on the water: the night only
+
+// ---------------------------------------------------------------------------------------------------------------- harbours
+const polar = (S, th, f) => { const R = S.shoreR(S.d, th) * f; return [Math.cos(th) * R, Math.sin(th) * R]; };
+const sideJetty = (d) => dockTh2jetty(d.seed, d.dockTh);
+function dockTh2jetty(seed, dockTh) { const s = hash2(seed, 31, 7) & 1; return { jTh: dockTh + (s ? 0.7 : -0.7), sTh: dockTh - (s ? 1 : -1) * 1.05 }; }
+/** points for houses: on ground at a height in [lo, hi], not steep, clear of the pier, jetty and stair and of each other */
+function sites(S, n, t0, t1, lo, hi, gap, avoid = []) {
+  const { d, rng } = S, { jTh, sTh } = sideJetty(d), out = [];
+  for (let i = 0; i < 900 && out.length < n; i++) {
+    const th = rng() * Math.PI * 2, t = t0 + rng() * (t1 - t0), [x, z] = polar(S, th, t), y = S.terrainHeight(d, x, z);
+    if (y < lo || y > hi) continue;
+    if (Math.abs(S.angleDiff(th, d.dockTh)) < 0.55 || Math.abs(S.angleDiff(th, jTh)) < 0.3 || Math.abs(S.angleDiff(th, sTh)) < 0.3) continue;
+    const g = Math.max(Math.abs(S.terrainHeight(d, x + 1.5, z) - S.terrainHeight(d, x - 1.5, z)), Math.abs(S.terrainHeight(d, x, z + 1.5) - S.terrainHeight(d, x, z - 1.5))) / 3;
+    if (g > 0.9) continue;
+    if (out.some((p) => Math.hypot(p[0] - x, p[1] - z) < gap) || avoid.some((p) => Math.hypot(p[0] - x, p[1] - z) < gap)) continue;
+    out.push([x, z, y, th]);
+  }
+  return out;
+}
+/** a house on a footing that hides the slope; front towards (tx, tz) */
+function perched(S, x, z, y, tx, tz, kind, foot = 2.4) {
+  const { A, B, rng } = S, ry = poseRy(tx - x, tz - z) + (rng() - 0.5) * 0.25;
+  if (foot > 0.1) { A.push(x, y - 0.1, z, ry); A.box(0, -foot, 0, 3.8, foot, 3.6, '#8a867c', TILE.stone, TILE.stone); A.pop(); }
+  S.houseKind(A, B, x, y - 0.1, z, ry, rng, kind);
+  return ry;
+}
+const lampPost = (A, x, y, z, h = 2.4) => { A.box(x, y, z, 0.14, h, 0.14, '#5a3e24', TILE.bark); A.box(x, y + h, z, 0.28, 0.3, 0.28, '#ffd890', TILE.glow); };
+
+export const NAMED_STYLES = {
+  saltwrack: {
+    name: 'Cove village', shapes: ['flat'], ground: null, rMul: 1, lobeMul: 1, paint: { walls: ['#e8d4a8', '#d8b888', '#c8a070', '#a9d6ee', '#f0b3a0'], roofs: ['#b8503a', '#8a4a30', '#3c6a78'] },
+    build(S) {
+      const { d, rng, A, extra, dockTh } = S, R = (th) => S.shoreR(d, th), { jTh, sTh } = sideJetty(d);
+      const dockX = Math.cos(dockTh) * R(dockTh), dockZ = Math.sin(dockTh) * R(dockTh), bTh = dockTh + 2.7;
+      // the lighthouse on the bluff: red and white, its keeper's cottage beside it
+      const lp = polar(S, bTh, 0.3), lh = S.terrainHeight(d, lp[0], lp[1]);
+      S.lighthouse(A, extra, lp[0], lh - 0.3, lp[1], 1.15, null, 'classic'); d.lhPos = { x: lp[0], z: lp[1] };
+      { const cp = [lp[0] + Math.cos(bTh + 1.2) * 6, lp[1] + Math.sin(bTh + 1.2) * 6]; S.houseKind(A, S.B, cp[0], S.terrainHeight(d, cp[0], cp[1]) - 0.1, cp[1], poseRy(-cp[0], -cp[1]), rng, 'cottage'); }
+      // the cottages, the nearest the quay a tavern, each facing the cove
+      const pts = sites(S, 12, 0.28, 0.84, 1.0, 9.5, 4.6, [lp]).sort((a, b) => Math.hypot(a[0] - dockX, a[1] - dockZ) - Math.hypot(b[0] - dockX, b[1] - dockZ));
+      pts.forEach(([x, z, y], i) => {
+        const ry = perched(S, x, z, y, dockX, dockZ, i === 0 ? 'tavern' : pk(rng, ['cottage', 'cottage', 'thatch', 'colonial', 'townhouse']), y > 2.4 ? 2.6 : 0.2);
+        if (i === 0) extra.tavern = { x, z, ry };
+      });
+      // the timber docks, in a curve round the cove either side of the pier; the pier itself and the ground in front of it stay clear
+      const arc = (a0, a1) => {
+        const n = Math.max(2, Math.round(Math.abs(a1 - a0) / 0.2));
+        for (let i = 0; i < n; i++) {
+          const t0 = a0 + (a1 - a0) * (i / n), t1 = a0 + (a1 - a0) * ((i + 1) / n), tm = (t0 + t1) / 2;
+          if (Math.abs(S.angleDiff(tm, sTh)) < 0.28) continue;
+          const p0 = polar(S, t0, 1.0), p1 = polar(S, t1, 1.0), o0 = [p0[0] + Math.cos(t0) * 1.8, p0[1] + Math.sin(t0) * 1.8], o1 = [p1[0] + Math.cos(t1) * 1.8, p1[1] + Math.sin(t1) * 1.8];
+          walk(A, o0[0], o0[1], o1[0], o1[1], 2.2);
+        }
+      };
+      arc(dockTh + 0.66, dockTh + 1.5); arc(dockTh - 0.66, dockTh - 1.5);
+      for (const f of [0.78, 1.0, 1.22]) for (const sg of [1, -1]) { const th = dockTh + sg * (0.66 + f), p = polar(S, th, 1.0); if (Math.abs(S.angleDiff(th, sTh)) > 0.3) lampPost(A, p[0] + Math.cos(th) * 1.0, 0.65, p[1] + Math.sin(th) * 1.0, 2.2); }
+      // moored boats, only along the side jetty's docks (never the main pier)
+      for (const [th, k] of [[jTh + 0.19, 0], [jTh - 0.2, 1], [jTh + 0.36, 2]]) { const p = polar(S, th, 1.0), q = [p[0] + Math.cos(th) * 4.6, p[1] + Math.sin(th) * 4.6]; if (Math.abs(S.angleDiff(th, dockTh)) > 0.55) S.boatAt(A, q[0], q[1], poseRy(-Math.sin(th), Math.cos(th)), k === 0); }
+      for (let i = 0; i < 3; i++) { const th = bTh - 0.9 + i * 0.5, p = polar(S, th, 0.97), y = S.terrainHeight(d, p[0], p[1]); S.barrel(A, p[0], Math.max(0.3, y), p[1], 1); }
+    },
+  },
+  caravan: {
+    name: 'Market sandbar', shapes: ['flat'], ground: null, rMul: 1, lobeMul: 1, paint: { walls: ['#e8dcc0', '#d8c8a0', '#a8b8c0'], roofs: ['#8a5a3a', '#b89a6a', '#5f7f9a'] },
+    build(S) {
+      const { d, rng, A, B, D, extra, dockTh } = S, e = [Math.cos(d.elongTh), Math.sin(d.elongTh)], p = [-e[1], e[0]], L = S.shoreR(d, d.elongTh);
+      const ds = Math.sign(Math.cos(dockTh) * p[0] + Math.sin(dockTh) * p[1]) || 1, at = (s, lat) => [e[0] * s + p[0] * lat, e[1] * s + p[1] * lat], hy = (x, z) => Math.max(0.3, S.terrainHeight(d, x, z));
+      let k = 0;
+      for (let s = -L * 0.78; s <= L * 0.78; s += 6.4) {   // two rows of awnings facing the lane down the middle
+        for (const side of [1, -1]) {
+          if (side === ds && Math.abs(s) < 6.5) continue;   // the pier's landing stays clear
+          const [x, z] = at(s, side * 5.4); if (Math.hypot(x, z) > S.shoreR(d, Math.atan2(z, x)) * 0.8) continue;
+          awning(A, x, hy(x, z) - 0.15, z, poseRy(-p[0] * side, -p[1] * side), rng, k++);
+        }
+      }
+      for (const [s, lat, c] of [[-L * 0.86, 0.6, '#c49a4a'], [L * 0.9, -0.4, '#5f7f9a'], [-L * 0.5, -8.6 * ds, '#e0d4b0'], [L * 0.45, -8.4 * ds, '#8a9a80']]) {   // tents at the ends and the back
+        const [x, z] = at(s, lat); if (Math.hypot(x, z) < S.shoreR(d, Math.atan2(z, x)) * 0.92) tent(A, x, hy(x, z) - 0.1, z, 0.9 + rng() * 0.3, c, rng);
+      }
+      { const [x, z] = at(L * 0.3, -ds * 8.8); const y = hy(x, z) - 0.1, ry = poseRy(p[0] * ds, p[1] * ds); S.houseKind(A, B, x, y, z, ry, rng, 'tavern'); extra.tavern = { x, z, ry }; }   // the tavern behind the stalls
+      { const [x, z] = at(-L * 0.3, -ds * 9); S.houseKind(A, B, x, hy(x, z) - 0.1, z, poseRy(p[0] * ds, p[1] * ds), rng, 'warehouse'); }
+      for (let i = 0; i < 10; i++) {   // crates and barrels behind the rows
+        const s = rr(rng, -L * 0.8, L * 0.8), lat = i % 2 ? -ds * 7.2 : ds * 8.4, [x, z] = at(s, lat);
+        if (Math.abs(s) < 7 && lat * ds > 0) continue;
+        if (Math.hypot(x, z) < S.shoreR(d, Math.atan2(z, x)) * 0.9) { if (i % 3) S.crateBox(A, x, hy(x, z), z, rng() * 3); else S.barrel(A, x, hy(x, z), z, 1); }
+      }
+      for (let i = 0; i < 8; i++) { const sg = i < 4 ? -1 : 1, [x, z] = at(sg * (L * (0.62 + rng() * 0.3)), rr(rng, -9, 9)); const th = Math.atan2(z, x), y = S.terrainHeight(d, x, z); if (Math.hypot(x, z) < S.shoreR(d, th) * 0.92 && y > 0.3) S.palm(A, B, D, x, y, z, rng, 0.9 + rng() * 0.5); }
+      // extra wooden piers off the far flank, with their boats (the main pier is the captain's: RULES 24c)
+      for (const [s, len] of [[-L * 0.55, 10], [L * 0.1, 8], [L * 0.62, 11]]) {
+        const q0 = at(s, -ds * 10), th = Math.atan2(q0[1], q0[0]), a = polar(S, th, 0.96), dir = [Math.cos(th), Math.sin(th)], q = [a[0] + dir[0] * len, a[1] + dir[1] * len];
+        walk(A, a[0], a[1], q[0], q[1], 1.9);
+        S.boatAt(A, q[0] - dir[1] * 2.4 - dir[0] * 2.5, q[1] + dir[0] * 2.4 - dir[1] * 2.5, poseRy(dir[0], dir[1]), false);
+      }
+      for (const lat of [-1, 1]) for (const s of [-L * 0.4, L * 0.35]) { const [x, z] = at(s, lat * 2.2); lampPost(A, x, hy(x, z) - 0.1, z, 2.0); }
+    },
+  },
+  gloomhaven: {
+    name: 'Cave harbour', shapes: ['flat'], ground: null, rMul: 1, lobeMul: 1, paint: { walls: ['#8a8680', '#767a7c', '#6a6a68', '#9a9690'], roofs: ['#3a3a44', '#4a4048', '#5a3a2a'] },
+    build(S) {
+      const { d, rng, A, B, extra, dockTh } = S, R = S.shoreR(d, dockTh), ry0 = Math.PI / 2 - dockTh, dock = [Math.cos(dockTh) * R, Math.sin(dockTh) * R];
+      A.push(0, 0, 0, ry0);
+      for (let i = 0; i < 5; i++) {   // the cave's roof: a slab of rock over the notch, wider towards the mouth
+        const z0 = R * (0.2 + i * 0.16), z1 = z0 + R * 0.16 + 0.2, zc = (z0 + z1) / 2, hw = z1 * Math.sin(0.42) + 0.6;
+        A.box(0, 7.0, zc, hw * 2, 3.0 + (i % 2) * 0.5, z1 - z0 - (i === 4 ? R * 0.1 : 0), i % 2 ? '#5a5a62' : '#666670', TILE.stone, TILE.stone, '#6a6a72');
+      }
+      for (let k = 0; k < 5; k++) { const lx = (k - 2) * 5.2 + rr(rng, -0.8, 0.8); A.blob(lx, 8.9 + rr(rng, -0.3, 0.6), R * 0.9, rr(rng, 2.6, 3.2), rr(rng, 1.1, 1.6), rr(rng, 2.0, 2.6), k % 2 ? '#6a6a74' : '#767680', TILE.stone, 0.2, k + 11); }   // the lintel: lumps of rock, not a slab
+      for (const sx of [-1, 1]) A.blob(sx * (R * 0.96 * Math.sin(0.3) + 2.6), 2.4, R * 0.9, 2.0, 2.6, 2.0, '#5a5a62', TILE.stone, 0.25, 21 + sx);   // the mouth's jambs
+      for (const sx of [-1, 1]) {   // timber props under the roof's lip
+        A.box(sx * (R * 0.96 * Math.sin(0.24) + 0.7), 1.3, R * 0.95, 0.4, 5.7, 0.4, '#4a3424', TILE.bark);
+        A.box(sx * (R * 0.96 * Math.sin(0.24) + 0.7), 6.7, R * 0.95, 0.9, 0.35, 0.9, '#4a3424', TILE.bark);
+      }
+      for (const f of [0.34, 0.52, 0.7, 0.88]) for (const sx of [-1, 1]) { const x = sx * (R * f * Math.sin(0.24) - 0.5); A.box(x, 1.3, R * f, 0.14, 2.6, 0.14, '#5a3e24', TILE.bark); if (f !== 0.88) A.box(x, 3.9, R * f, 0.3, 0.32, 0.3, '#ffd890', TILE.glow); }   // lamps along the quay: the cave's own light
+      A.pop();
+      // the houses: inside the mouth on platforms beside the quay (under the roof), and round the mouth on ledges of the cliff face
+      const placed = [];
+      for (const f of [0.3, 0.42, 0.54, 0.66, 0.78, 0.9]) for (const sx of [-1, 1]) {
+        const th = dockTh + sx * Math.atan2(R * f * Math.sin(0.24) + 1.9, R * f), r = Math.hypot(R * f * Math.sin(0.24) + 1.9, R * f), x = Math.cos(th) * r, z = Math.sin(th) * r;
+        A.push(x, 0, z, ry0); A.box(0, 0, 0, 3.8, 1.55, 3.6, '#5a5a5c', TILE.stone, TILE.stone); A.pop();
+        const ry = ry0 + (sx > 0 ? -1 : 1) * Math.PI / 2; S.houseKind(A, B, x, 1.45, z, ry, rng, f > 0.8 && sx > 0 ? 'tavern' : pk(rng, ['townhouse', 'colonial', 'warehouse']));
+        if (f > 0.8 && sx > 0) extra.tavern = { x, z, ry }; placed.push([x, z]);
+      }
+      const out = sites(S, 9, 0.8, 0.94, 3.0, 9.5, 4.8, placed).filter((q) => Math.abs(S.angleDiff(q[3], dockTh)) > 0.62);
+      out.forEach(([x, z, y, th]) => {
+        const ry = Math.PI / 2 - th + (rng() - 0.5) * 0.3;
+        A.push(x, y - 0.1, z, ry); A.box(0, -3.4, 0, 3.9, 3.4, 3.6, '#4a4a52', TILE.stone, TILE.stone); for (const sx of [-1.5, 1.5]) A.box(sx, -3.4, 1.9, 0.3, 3.0, 0.3, '#4a3424', TILE.bark); A.pop();   // a ledge on props
+        S.houseKind(A, B, x, y - 0.1, z, ry, rng, pk(rng, ['townhouse', 'colonial', 'cottage']));
+      });
+      for (let i = 0; i < 16; i++) {   // boulders at the cliff's foot, half in the water, and a few spires on its crown
+        const th = dockTh + 0.5 + (i / 16) * (Math.PI * 2 - 1.0), r = S.shoreR(d, th) * rr(rng, 0.97, 1.1), s0 = rr(rng, 1.4, 3.0);
+        A.blob(Math.cos(th) * r, s0 * 0.2, Math.sin(th) * r, s0, s0 * 0.8, s0 * 0.9, i % 2 ? '#34343a' : '#3e3e46', TILE.stone, 0.3, i + 3);
+      }
+      for (let i = 0; i < 5; i++) { const th = dockTh + Math.PI + (rng() - 0.5) * 2.4, [x, z] = polar(S, th, rr(rng, 0.2, 0.6)), y = S.terrainHeight(d, x, z); A.cyl(x, y - 0.5, z, rr(rng, 1.4, 2.2), 0.3, rr(rng, 5, 9), 5, '#3a3a42', TILE.stone, true, '#4a5a44'); }
+      for (let i = 0; i < 4; i++) S.barrel(A, Math.cos(dockTh + 0.09) * R * (0.6 + i * 0.07), 1.3, Math.sin(dockTh + 0.09) * R * (0.6 + i * 0.07), 1);
+      for (let i = 0; i < 3; i++) S.crateBox(A, Math.cos(dockTh - 0.08) * R * (0.5 + i * 0.1), 1.3, Math.sin(dockTh - 0.08) * R * (0.5 + i * 0.1), rng() * 3);
+    },
+  },
+  dagon: {
+    name: 'Stone harbour', shapes: ['flat'], ground: null, rMul: 1, lobeMul: 1, paint: { walls: ['#b8c4be', '#a8b4ae', '#c4ccc6'], roofs: ['#8f9c97', '#7e8c87'] },
+    build(S) {
+      const { d, rng, A, extra, dockTh } = S, R = S.shoreR(d, dockTh), pale = ['#a4b8ae', '#98ada3', '#aebfb6'], at = (x, z) => Math.max(0.6, S.terrainHeight(d, x, z));
+      const face = (x, z) => poseRy(-x, -z);
+      A.darkSame = true;   // the marble keeps its colour in the dark mood (the Drowned are always in it): pale stone against dark water
+      // the two guardians flank the harbour's mouth, a little turned in
+      A.push(0, 0, 0, Math.PI / 2 - dockTh);
+      fishHead(A, 12.5, 0, R + 15, -0.95, 1); fishHead(A, -12.5, 0, R + 15, 0.95, 1);   // turned in towards each other, as on the sheet
+      A.pop();
+      // the steps down to the quay: wide, shallow, plain
+      A.push(0, 0, 0, Math.PI / 2 - dockTh);
+      for (let i = 0; i < 4; i++) A.box(0, 0.3 + i * 0.5, R * 0.42 - i * 1.9, 9.2 - i * 0.4, 0.5, 1.9, i % 2 ? '#98a39e' : '#a6b0ab', TILE.stone, TILE.stone);
+      for (const sx of [-1, 1]) { A.cyl(sx * 5.4, 0.2, R * 0.48, 0.55, 0.45, 3.2, 6, '#8a958f', TILE.stone, true); A.box(sx * 5.4, 3.4, R * 0.48, 0.5, 0.45, 0.5, '#bcd0cc', TILE.glow); }
+      A.pop();
+      // the town: domes, blocks with stepped tops, tall slabs. All pale, none with a window that looks out to sea on its own.
+      const pts = sites(S, 13, 0.14, 0.66, 2.4, 4, 5.4);
+      pts.forEach(([x, z, y], i) => {
+        const ry = face(x, z), k = i % 4, c = pk(rng, pale);
+        A.push(x, y - 0.1, z, ry);
+        if (k === 0 || k === 3) {   // a domed house: a drum, a dome of stacked rings, a finial, a dark door
+          A.cyl(0, 0, 0, 2.9, 2.8, 2.2, 8, c, TILE.stone, false); A.cyl(0, 2.2, 0, 2.9, 2.2, 0.9, 8, c, TILE.stone, false);
+          A.cyl(0, 3.1, 0, 2.2, 1.4, 0.9, 8, '#a0b4aa', TILE.stone, false); A.cyl(0, 4.0, 0, 1.4, 0.3, 0.8, 8, '#92a69c', TILE.stone, true); A.box(0, 4.7, 0, 0.18, 0.9, 0.18, '#7a8e86', TILE.stone);
+          A.box(0, 0, 2.8, 1.1, 1.9, 0.2, '#142020', TILE.white);
+        } else if (k === 1) {   // a block with stepped tops
+          A.box(0, 0, 0, 4.6, 3.6, 4.2, c, TILE.stone, TILE.stone); A.box(0, 3.6, 0, 3.6, 1.0, 3.2, '#a8bab0', TILE.stone); A.box(0, 4.6, 0, 2.2, 0.9, 2.0, '#9aaea4', TILE.stone);
+          A.box(0, 0, 2.15, 1.0, 2.0, 0.2, '#142020', TILE.white); for (const sx of [-1.5, 1.5]) A.box(sx, 1.8, 2.12, 0.35, 1.2, 0.1, '#142020', TILE.white);
+        } else {   // a slab: tall, narrow, one dark door
+          A.box(0, 0, 0, 2.6, 7.6, 2.6, '#aabcb2', TILE.stone, TILE.stone, '#bccbc3'); A.box(0, 7.6, 0, 3.2, 0.6, 3.2, '#92a69c', TILE.stone); A.box(0, 0, 1.35, 0.9, 1.8, 0.1, '#142020', TILE.white);
+        }
+        A.pop();
+        if (i === 0) extra.tavern = { x, z, ry };
+      });
+      for (let i = 0; i < 5; i++) { const th = dockTh + 0.9 + i * 1.0, [x, z] = polar(S, th, 0.84), y = S.terrainHeight(d, x, z); if (y > 1.2 && Math.abs(S.angleDiff(th, dockTh)) > 0.55) { A.box(x, y - 0.2, z, 1.2, 4.2 + (i % 2) * 2.2, 1.2, '#92a69c', TILE.stone, TILE.stone, '#a8bab0'); } }   // standing blocks on the rim
+      A.darkSame = false;
+    },
+  },
+};
+
+// ---------------------------------------------------------------------------------------------------------------- the two without a harbour
+/** the Depths' stones, local to the island (deterministic: namedplaces.js reads the same ones for the ship to bump into) */
+export function ringStone(k) {
+  const N = NAMED.depths, h = (j) => (hash2(k, j, 91) % 1000) / 1000, a = (k / N.stones) * Math.PI * 2 + 0.25 + (h(1) - 0.5) * 0.18, R = N.ringR + (h(2) - 0.5) * 4;
+  return { x: Math.cos(a) * R, z: Math.sin(a) * R, ry: Math.atan2(-Math.cos(a), -Math.sin(a)), ht: k === 5 ? 6 : 15 + h(3) * 8, w: 2.8 + h(4) };
+}
+/** Dagon's two guardians in world units: [{ x, z, r }] (the harbour's descriptor says where its pier faces) */
+export function guardianSpots(d) {
+  const N = NAMED.dagon, th = N.dockTh, R = W.shoreR(d, th) + 15, dx = Math.cos(th), dz = Math.sin(th), px = Math.sin(th), pz = -Math.cos(th);
+  return [12.5, -12.5].map((l) => ({ x: d.x + dx * R + px * l, z: d.z + dz * R + pz * l, r: 4.3 }));
+}
+/** the Depths and the Corpse Light: their props (world.js decorate; h = its helpers) */
+export function nmDecor(d, rng, A, B, D, extra, h) {
+  const st = (b, when, mat) => (extra.states = extra.states || []).push({ b, when, mat });
+  if (d.nm === 'depths') {
+    const G = new h.Builder(), N = NAMED.depths, n = N.stones;
+    for (let k = 0; k < n; k++) {   // the ring: tall stones leaning out, none the same height, one broken
+      const q = ringStone(k);
+      standing(A, k === 5 ? null : G, q.x, q.z, q.ry, q.ht, q.w, -(0.05 + ((hash2(k, 5, 91) % 1000) / 1000) * 0.07), rng);
+    }
+    { const q = ringStone(5); A.blob(q.x * 0.82, 0.1, q.z * 0.82, 2.2, 0.6, 1.6, '#3e484c', TILE.stone, 0.3, 4); }   // the broken one's top, lying in the water
+    for (const [a, Rr, c] of [[0.9, 22, '#b8503a'], [2.6, 27, '#e8dcc0'], [4.1, 24, '#b8503a'], [5.5, 44, '#e8dcc0'], [1.9, 46, '#b8503a'], [3.3, 45, '#e8dcc0']]) buoy(A, Math.cos(a) * Rr, Math.sin(a) * Rr, c);
+    const disc = new h.Builder(); disc.cyl(0, 0.36, 0, N.ringR - 3, N.ringR - 3, 0.02, 14, '#0e4a50', TILE.white, false);   // the glow on the water: dim, night only
+    st(disc, night, h.glow); st(G, night, h.glow);
+    return;
+  }
+  if (d.nm === 'corpse') {
+    const R = (th) => h.shoreR(d, th), P = (th, t) => { const r = R(th) * t, x = Math.cos(th) * r, z = Math.sin(th) * r; return [x, h.terrainHeight(d, x, z), z]; };
+    const top = h.terrainHeight(d, 0.5, 0.5), sx = 0.5, sz = 0.5, wall = ['#6e6e6a', '#5c5c5a', '#7a7a76'];
+    A.push(sx, top - 0.3, sz, 0.5, 1.4, 1.4, 1.4, 0.07, 0.05);   // the whole keep leans
+    A.box(-2.4, 0, -2.2, 7.6, 3.6, 0.9, wall[0], TILE.stone, TILE.stone); A.box(-3.4, 3.6, -2.2, 3.4, 1.1, 0.9, wall[1], TILE.stone); A.box(0.5, 3.6, -2.2, 1.6, 2.2, 0.9, wall[2], TILE.stone);   // the north wall, ragged
+    A.box(-6.0, 0, 0.0, 0.9, 3.0, 6.0, wall[1], TILE.stone, TILE.stone); A.box(-6.0, 3.0, -1.5, 0.9, 1.8, 2.2, wall[2], TILE.stone);
+    A.box(2.0, 0, 1.2, 0.9, 2.0, 4.2, wall[0], TILE.stone);                                                                  // a stub of the east wall
+    A.box(3.2, 0, -2.2, 3.6, 8.4, 3.6, wall[2], TILE.stone, TILE.stone, '#8a8a86');                                          // the tower, broken off at an angle
+    A.box(3.2, 8.4, -2.2, 3.6, 1.0, 1.8, wall[1], TILE.stone); A.box(3.2, 9.4, -2.2, 1.2, 0.8, 1.0, wall[0], TILE.stone);
+    for (const [y, f] of [[2.2, 1], [5.2, 1], [7.0, -1]]) A.box(3.2 + f * 1.82, y, -2.2, 0.1, 1.3, 0.55, '#0e0e10', TILE.white);   // slit windows, black
+    A.box(-3.2, 0, -1.7, 1.5, 2.4, 0.25, '#0e0e10', TILE.white);                                                              // the gate, dark
+    A.blob(0.4, 0.3, 2.2, 1.6, 0.5, 1.2, '#5c5c5a', TILE.stone, 0.3, 3); A.blob(-4, 0.25, 2.4, 1.0, 0.4, 1.0, '#6e6e6a', TILE.stone, 0.3, 5);   // fallen stone
+    A.pop();
+    for (let i = 0; i < 5; i++) { const th = 0.7 + i * 1.25 + rng() * 0.3, [x, y, z] = P(th, rr(rng, 0.45, 0.8)); A.push(x, y - 0.8, z, rng() * 6, 1, 1, 1, (rng() - 0.5) * 0.5, (rng() - 0.5) * 0.5); A.cyl(0, 0, 0, rr(rng, 1.1, 1.8), 0.15, rr(rng, 5, 8), 5, '#2c2e30', TILE.stone, true); A.pop(); }   // jutting spires
+    for (let i = 0; i < 14; i++) {   // gnarled bare trees, clinging to the slope
+      const th = rng() * 6.283, t = 0.4 + rng() * 0.5, [x, y, z] = P(th, t);
+      if (y > 1.2 && y < 13) h.deadTree(A, x, y, z, rng, 0.8 + rng() * 0.8);
+    }
+    const drips = [];
+    for (let i = 0; i < 16; i++) {   // the Weeping Rocks: wet black stones round the foot
+      const th = (i / 16) * 6.283 + rng() * 0.2, t = 0.92 + rng() * 0.28, [x, , z] = P(th, t), s = rr(rng, 1.0, 2.4);
+      A.blob(x, 0.3 + s * 0.3, z, s, s * 0.9, s * 0.9, '#17181b', TILE.stone, 0.3, i + 7);
+      A.blob(x, 0.05, z, s * 1.3, 0.12, s * 1.3, '#f2f6f6', TILE.white, 0.3, i);
+      if (i % 2 === 0) drips.push([x, 0.3 + s * 0.85, z, s]);
+    }
+    for (let i = 0; i < 5; i++) { const th = rr(rng, 0, 6.283), [x, y, z] = P(th, rr(rng, 0.5, 0.7)); A.blob(x, y + 0.4, z, 1.4, 0.8, 1.3, '#202226', TILE.stone, 0.3, i + 40); drips.push([x, y + 1.0, z, 1.2]); }
+    for (let f = 0; f < 3; f++) {   // the dripping: three frames, one after the other, shown and never explained
+      const Dr = new h.Builder();
+      for (const [x, y, z, s] of drips) { Dr.box(x + 0.3 * s, y - ((f * 0.4 + (x * 3) % 0.5) % 1.3), z + 0.2 * s, 0.07, 0.4, 0.07, '#a8b4b8', TILE.white); Dr.box(x - 0.2 * s, y - 0.5 - ((f * 0.5 + (z * 2) % 0.4) % 1.4), z, 0.06, 0.35, 0.06, '#a8b4b8', TILE.white); }
+      st(Dr, () => Math.floor(Date.now() / 380) % 3 === f);
+    }
+    return;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------- moorings
+/** where the place's own ship lies: { x, z, heading } in world units. Harbours: beside the side jetty, on the far side from the fishing boat and well
+ *  clear of the main pier (RULES 24c). The Depths and the Corpse Light have no jetty: an anchorage off the ring and off the rocks. Heading: the bow. */
+export function moorAt(id) {
+  const N = NAMED[id]; if (!N || !W) return null;
+  const head = (fx, fz) => Math.atan2(fx, -fz);
+  if (N.kind === 'harbour') {
+    const [cx, cz] = N.key.split(',').map(Number), d = W.describe(cx, cz), { jTh } = dockTh2jetty(d.seed, N.dockTh), jR = W.shoreR(d, jTh), j1 = jR + 7, side = Math.sign(angleDiff(jTh, N.dockTh)) || 1;
+    const dx = Math.cos(jTh), dz = Math.sin(jTh), px = Math.sin(jTh), pz = -Math.cos(jTh), b = j1 - 5, lat = -side * 6.5;
+    return { x: N.x + dx * b + px * lat, z: N.z + dz * b + pz * lat, heading: head(dx, dz) };
+  }
+  if (id === 'depths') { const a = 2.9, R = N.ringR + 12; return { x: N.x + Math.cos(a) * R, z: N.z + Math.sin(a) * R, heading: head(-Math.sin(a), Math.cos(a)) }; }
+  const a = 1.0, R = W.shoreR({ r: N.r, lobes: N.lobes }, a) + 20;
+  return { x: N.x + Math.cos(a) * R, z: N.z + Math.sin(a) * R, heading: head(-Math.sin(a), Math.cos(a)) };
+}

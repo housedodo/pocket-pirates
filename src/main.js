@@ -114,6 +114,7 @@ import { crewTick } from './systems/raiders.js';
 import { handMods } from './systems/hands.js';
 import { plentyLevel, eventOf, harboursTick, feelOf, fedOf } from './systems/harbours.js';
 import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
+import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';   // the six named places (namedisles.js)
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
 import { spiceTick } from './systems/spice.js';
@@ -818,7 +819,7 @@ function felt() {
   const st = state.story; if (dist > (st.peakDread || 0)) st.peakDread = dist;
   const nightK = strataIndex(Math.hypot(ship.pos.x, ship.pos.z)) >= 2 ? 0.05 * clamp(tod.night, 0, 1) : 0;
   const r = Math.hypot(ship.pos.x, ship.pos.z), atSea = smoothstep(HOME_R, HOME_OUT, r);   // the floor holds at sea and lets go in Home Sound: back at Tama it is home again (owner, 2026-11-23: stage 1 never came back)
-  return dist + (dreadWithPeak(dist, st.peakDread) - dist) * atSea + nightK;
+  return dist + (dreadWithPeak(dist, st.peakDread) - dist) * atSea + nightK + namedDread(ship.pos.x, ship.pos.z);   // (a little more near the Corpse Light)
 }
 rt.dread = rt.forced !== null ? rt.forced : dreadAtDistance(Math.hypot(ship.pos.x, ship.pos.z));
 rt.dark = rt.dread > DARK_THRESHOLD;
@@ -1296,7 +1297,7 @@ function frame() {
   if (live && dt > 0 && window.__BUILD !== 'demo') lullabyTick({ dt, free: !!freeCaysNow(), night: tod.night, storm: weather.storm });   // the Two Players keep the Cays quiet
   if (window.__BUILD !== 'demo') { ritualTick(rawDt, ship); if (live && dt > 0) { guitarTick(dt, ship, tod.night); unseenTick(dt, ship); } }   // what the endings leave behind (systems/endgame.js)
   const solid = [];
-  traffic.solids(solid); homeMarks.solids(solid); fauna.solids(solid); sea.solids(solid); sighting.solids(solid); secrets.solids(solid);
+  traffic.solids(solid); homeMarks.solids(solid); fauna.solids(solid); sea.solids(solid); sighting.solids(solid); secrets.solids(solid); namedSolids(solid, ship.pos.x, ship.pos.z);
   if (world.collide(ship.pos, 2.2) | pushOut(ship.pos, 2.2, solid)) {
     if (ship.speed > 3 && dt > 0) audio.play('bump', { vol: clamp(ship.speed / 10, 0.3, 1) });
     ship.speed *= 0.9; ship.blockT = 0.8;
@@ -1346,6 +1347,7 @@ function frame() {
   const lp = abyss.lightPhase;
   world.setLit(lp === 'stare' || glimpse.k > 0.5 ? true : lp === 'dead' ? false : tod.sunHeight < 0.12 || weather.darkness > 0.6);
   world.stare = lp === 'stare' || glimpse.k > 0.5 ? ship.pos : null;
+  namedTick();
   havenTick(dt);   // the fog harbour: neglect, and Hesper's light dimming or burning true (systems/foghaven.js)
   world.week = { wd: weekday(), market: isMarketDay(), lantern: isLanternNight() }; world.growthOf = (id) => { const [cx, cz] = id.split(',').map(Number), hd = world.desc(cx, cz); return hd ? Math.max(0, plentyLevel(hd)) : growthOf(id); }; world.plentyOf = plentyLevel; world.eventOf = eventOf; world.tradeOf = tradeOn; world.fedOf = fedOf; world.landedOf = (id) => landedAt(state, id); world.lifeDoneOf = (id) => life.arcDone(state, id); world.tide = waterAt();   // the harbour's state (systems/harbours.js)
   { // a storm front every sixth afternoon (after chapter III), warned by a red sky the evening before; and the sector's own weather

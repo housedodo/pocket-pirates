@@ -186,7 +186,7 @@ export const palmStands = (d, x, z) => h01(x, z, 21) < ((REGION_FLORA[d.region] 
  *  slopes and summits, the harbour's streets, quay and the ground in front of the pier, landmarks (never called for them), the fog bank */
 export function plantIsland(d, H) {
   const T = d.type, F = REGION_FLORA[d.region] || REGION_FLORA.home, { A, B, D, rng } = H;
-  if (T === 'mangrove' || d.heskLight || d.fogHaven || d.blight) return;
+  if (T === 'mangrove' || d.heskLight || d.fogHaven || d.blight || d.nmBare) return;   // (and the named places that stay bare: namedisles.js)
   const dead = inBank(d);
   const thin = 1 - 0.6 * Math.max(0, Math.min(1, d.dread || 0)), N = (k) => Math.round(k * thin);
   const topH = Math.max(1, d.H);

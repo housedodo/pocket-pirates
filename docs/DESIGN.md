@@ -544,3 +544,17 @@ Full game only. Never explained.
 After the first throw someone on the pier always knows; after that about one throw in three (`ROLL_GREET_P` 0.35), never two within
 three days (`ROLL_GREET_GAP`, `story.rollGreetDay`). After a low throw the line speaks of the sea or the weather first and only as an
 aside of a low one, the number last if at all. The natural-twenty line is cut (E5).
+
+## The six named places (2026-12-01; `src/namedisles.js`, `src/systems/namedplaces.js`, plan in `docs/proposals/world/SIX_ISLANDS.md`)
+- Each place takes over a rolled island on seed 1337 (Saltwrack Point `5,-1`, Caravan Reef `3,-6`, Gloomhaven Isle `6,-5`, The Shimmering Depths
+  `-11,3`, The Corpse Light `-16,-2`, Dagon's Rest `19,-3`). The cell, x and z are the rolled ones; the island count and every other cell are as before.
+  `NAMED_FORCED` is merged into `world.js FORCED` one cell at a time (never `landmarks.js place()`, which clears the eight cells round it) and is **not** in
+  `BEFORE`, so `harbourWins` still reads the rolled world. In the demo the cells stay as they rolled (RULES 29).
+- Look: `shapeNamed` (descriptor: `d.nm`, `d.named`), `nmHeight` and `nmColor` (called from `terrainHeight` and `faceColor`), `NAMED_STYLES` (the three new harbours
+  and Dagon's Rest are village styles whose `build(S)` places the houses, so the pier, jetty, stair and crowd are the standard harbour's), `nmDecor` (the Depths and
+  the Corpse Light). `hasLighthouse` is false for them (Saltwrack builds its own, red and white). Flora stays off the bare ones (`d.nmBare`).
+- Ships: `NAMED_ISLES` (id, `ship`, key, x, z) and `moorAt(id)` (x, z, heading; the far side of the side jetty, never the main pier) are for `islandships.js`.
+- What they do (`systems/namedplaces.js`): Saltwrack stores and sail patches x0.8; Caravan Reef ignores standing in its prices (`rep.flat`) and the pier always has a
+  rumour; Gloomhaven's prices go with the moon (x0.85 to x1.15, `feelOf`); the Depths: with the bell aboard, lying still inside the ring, once a voyage (reset at any
+  harbour), not at dusk or at night, a look or one of three remnants comes up (never a gear clue); the Corpse Light adds a little dread near it (`felt`); Dagon's Rest
+  does not sell water to the casks. The ring's stones and the two guardians are solid (`namedSolids`). `state.story.named = { dived, seen }`.

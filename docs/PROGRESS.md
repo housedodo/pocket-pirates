@@ -2983,3 +2983,10 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - Owner: at night in stage 2, play the stage-1 night music through HOIST at high dread. New `nd_*` stems (night band + pad, DREAD 0.58,
   `tools/hoist` set `nightdread`, rendered from the decoded `n1_*.ogg`); they take the night band's place as stage 2 comes in, and stage 2's
   own stems rest at night. See `docs/AUDIO.md`. Preview in `docs/audio_previews/`. Not heard in game (headless checks levels only).
+
+## Six named places (2026-12-01)
+- Owner approved `docs/proposals/world/SIX_ISLANDS.md`: six rolled islands on seed 1337 become Saltwrack Point, Caravan Reef, Gloomhaven Isle, The Shimmering
+  Depths, The Corpse Light and Dagon's Rest. No island added, moved or removed (island census compared with the baseline). `src/namedisles.js` (the places),
+  `src/systems/namedplaces.js` (their hooks), one-line hooks in `world.js`, `interact.js`, `main.js`, `harbours.js`, `jobs.js`, `ui/harbour.js`, `voyage.js`,
+  `chest.js` (three new remnants of the ring), `flora.js`. Adapted to canon: no tides (low-water nights), the Depths glow only dimly and only at night, no "it
+  watches" line. Lines are drafts. Full game only. Ships: `src/islandships.js` (separate).

@@ -53,7 +53,7 @@ export function findRumour(world, from, state) {
 
 export const repOf = (state, id) => state.rep[id] || (state.rep[id] = { visits: 0, deliveries: 0 });
 export const friendLevel = (r) => Math.max(-2, Math.min(3, Math.floor(standingPoints(r) / 3)));   // -2..3: the water's name and time away count too (systems/standing.js)
-export const discount = (r) => 1 - 0.05 * friendLevel(r);
+export const discount = (r) => (r && r.flat ? 1 : 1 - 0.05 * friendLevel(r));   // r.flat: Caravan Reef's prices ignore standing (systems/namedplaces.js)
 export const RUMOUR_COST = 40;
 
 // ---------------------------------------------------------------- commissions (varied errands from harbour boards)

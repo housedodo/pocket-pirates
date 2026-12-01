@@ -37,6 +37,7 @@ Cave, thread or new-island changes touch all three: gameplay owns the beat, desi
 The main session coordinates: brief each specialist with only its slice, then check the results agree. Shared files
 (`main.js`, `index.html`, `docs/PROGRESS.md`) are edited carefully by whoever needs them; keep edits small and local.
 
+- `src/namedisles.js` (design: the six named places' ground, models and moorings, owner 2026-12-01; it never imports `world.js`) and `src/systems/namedplaces.js` (gameplay: what each place does ashore: prices, the Depths' dive, the Corpse Light's dread, Dagon's water). `src/islandships.js` is their ships (design).
 - `src/harbourlife.js` (gameplay: residents, house dishes, events, gossip, fragments), `src/newspaper.js` (gameplay: the Friday paper; its look is in `index.html`, `.paper`) and `src/localgames.js` (gameplay: the eight tavern games).
 - Scripts: `scripts/story_export.py` (gameplay: rebuilds STORY_MASTER.txt from the code), `scripts/single.py` (the single-file games), `scripts/world_checks.cjs` (gameplay: strata walls), `scripts/art_checks.cjs` (design), `scripts/studio_ogg.py` (audio).
 

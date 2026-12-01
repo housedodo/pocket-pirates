@@ -16,6 +16,7 @@ import { arcIdOf, ARCS } from './harbourlife.js';
 import { harbourKit, familyHouse, familyBuilding, tamaKit } from './housefamilies.js';
 import { FLORA, plantIsland, palmStands } from './flora.js';
 
+import { NAMED_SEED, NAMED_FORCED, NAMED_STYLES, shapeNamed, nmHeight, nmColor, nmDecor, bindNamed } from './namedisles.js';
 import { forcedCells, shapeLandmark, cutShore, lmHeight, lmColor, lmDecor, LM_DARK } from './landmarks.js';
 export const CELL = 110;
 let LAMP_DEAD = () => false;
@@ -64,6 +65,9 @@ const FORCED = {
 const BEFORE = { ...FORCED };
 for (const [k, v] of Object.entries(forcedCells(true))) if (!(k in BEFORE)) BEFORE[k] = v;
 for (const [k, v] of Object.entries(forcedCells())) if (!(k in FORCED)) FORCED[k] = v;
+// the six named places (namedisles.js; owner, 2026-12-01): their own cells only, and NOT in BEFORE, so the rolls that settle the neighbouring harbours read the rolled world
+for (const [k, v] of Object.entries(NAMED_FORCED)) if (!(k in FORCED)) FORCED[k] = v;
+Object.assign(STYLE_DEF, NAMED_STYLES);
 const has = (F, k) => Object.prototype.hasOwnProperty.call(F, k);
 const TYPE_TABLE = [['sandbar', 0.28], ['jungle', 0.28], ['rocky', 0.2], ['treasure', 0.12], ['harbour', 0.12]];
 
@@ -130,7 +134,8 @@ export const CUSTOMS = ['whitewash', 'lanterns', 'nochildren', 'choir', 'nightbo
 export function describeCell(cx, cz, seed, F = FORCED) {
   const key = `${cx},${cz}`;
   const rng = mulberry32(hash2(cx, cz, seed));
-  const forced = has(F, key) ? F[key] : undefined;
+  let forced = has(F, key) ? F[key] : undefined;
+  if (forced && forced.named && seed !== NAMED_SEED) forced = undefined;   // the six named places take over rolled islands of the world of seed 1337; any other seed rolls as ever
   if (forced === null) return null;
   const roll = rng();
   const plan = forced === undefined && isPlanned(cx, cz, seed);
@@ -178,6 +183,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
     if (!forced) { const sd = STYLE_DEF[desc.style]; desc.r *= sd.rMul; desc.lobes = desc.lobes.map((v, i) => (i < 3 ? v * sd.lobeMul : v)); }
   }
   if (forced && forced.lm) shapeLandmark(desc, forced.lm);
+  if (forced && forced.named) shapeNamed(desc, forced.named);   // one of the six named places (namedisles.js)
   if (forced && forced.heskLight) { desc.heskLight = true; desc.name = forced.name; desc.H = 2.6; }   // Hesper's rock (systems/foghaven.js)
   if (forced && forced.fogHaven) { desc.fogHaven = true; desc.name = forced.name; desc.dockTh = forced.dockTh; desc.custom = 'silent'; desc.sleepy = true; }   // its own name, its pier facing out of the bank
   { // character, rolled on its own so the rest of the world stays put: a colour shift per island, a cliff on some jungle isles,
@@ -210,6 +216,7 @@ export function terrainHeight(d, lx, lz) {
   if (t > 1) return -(t - 1) * 9;
   const n = fbm((lx + d.x) * 0.1, (lz + d.z) * 0.1, d.seed);
   if (d.lm) { const v = lmHeight(d, t, th, n); if (v !== null) return v; }
+  if (d.nm) { const v = nmHeight(d, t, th, n, lx, lz); if (v !== null) return v; }
   const p = 1 - Math.pow(t, d.type === 'rocky' ? 1.6 : 2.2);
   if (d.form) { const v = formHeight(d, t, th, n, p, lx, lz); if (v !== null) return v; }
   switch (d.type) {
@@ -259,6 +266,7 @@ function faceColor(d, hc, slope, noise) {
     return noise > 0.62 ? BLIGHT.grass1 : noise > 0.3 ? BLIGHT.grass2 : BLIGHT.moss;
   }
   if (d.lm) { const lc = lmColor(d, hc, slope, noise); if (lc) return lc; }
+  if (d.nm) { const nc = nmColor(d, hc, slope, noise); if (nc) return nc; }
   if (d.type === 'volcano') return hc < 0.55 ? COL.ash1 : hc > d.H * 0.62 ? (noise > 0.5 ? COL.ember : COL.ash1) : (noise > 0.55 ? COL.ash2 : COL.ash1);
   if (d.type === 'mangrove') return hc < 0.4 ? COL.mud : noise > 0.55 ? COL.mire : COL.mud;
   if (d.heskLight) return hc < 0.25 ? COL.rock1 : noise > 0.62 ? COL.rock2 : noise > 0.4 ? HESK_GRASS : COL.rock1;   // Hesper's rock: grey stone and a little dark, wind-flattened grass
@@ -277,8 +285,8 @@ function faceColor(d, hc, slope, noise) {
 function buildTerrain(d, rng) {
   const b = new Builder();
   b.uvFn = (p) => [(p.x + d.x) * 0.12, (p.z + d.z) * 0.12];
-  const segs = d.lm ? 44 : d.type === 'sandbar' ? 14 : d.sh ? 30 : 22;
-  const rings = d.lm ? [0, 0.12, 0.25, 0.4, 0.55, 0.68, 0.8, 0.88, 0.94, 0.975, 1.0, 1.1, 1.3] : d.sh ? [0, 0.14, 0.28, 0.4, 0.5, 0.58, 0.64, 0.7, 0.76, 0.82, 0.88, 0.93, 0.97, 1.0, 1.1, 1.3] : [0, 0.2, 0.4, 0.58, 0.72, 0.84, 0.93, 1.0, 1.1, 1.3];
+  const segs = d.lm || d.nm ? 44 : d.type === 'sandbar' ? 14 : d.sh ? 30 : 22;
+  const rings = d.lm || d.nm ? [0, 0.12, 0.25, 0.4, 0.55, 0.68, 0.8, 0.88, 0.94, 0.975, 1.0, 1.1, 1.3] : d.sh ? [0, 0.14, 0.28, 0.4, 0.5, 0.58, 0.64, 0.7, 0.76, 0.82, 0.88, 0.93, 0.97, 1.0, 1.1, 1.3] : [0, 0.2, 0.4, 0.58, 0.72, 0.84, 0.93, 1.0, 1.1, 1.3];
   const P = rings.map((t) => Array.from({ length: segs }, (_, i) => {
     const th = (i / segs) * Math.PI * 2, R = shoreR(d, th);
     const x = Math.cos(th) * R * t, z = Math.sin(th) * R * t;
@@ -833,6 +841,7 @@ function chest(b, x, y, z, ry, open) {
 
 // Only some islands get a lighthouse: the home harbour, ~1 in 3 other harbours, the odd lonely rock.
 export function hasLighthouse(d) {
+  if (d.nm) return false;   // the named places build their own (namedisles.js)
   if (d.id === '0,-1' || d.heskLight) return true;   // Hesper's light is on its own rock (systems/foghaven.js), not in the harbour
   if (d.fogHaven) return false;
   const r = (hash2(d.seed, 17, 5) % 1000) / 1000;
@@ -1569,6 +1578,7 @@ function weekAndCustoms(d, rng, cr, g) {
 
 function decorate(d, rng, A, B, D, extra) {
   const T = d.type, band = isleBand(d);
+  if (d.nm && d.type !== 'harbour') { nmDecor(d, rng, A, B, D, extra, { terrainHeight, shoreR, deadTree, Builder, glow: mats.glow }); return; }   // the Depths and the Corpse Light (namedisles.js)
   if (d.lm) { lmDecor(d, rng, A, B, D, extra, { terrainHeight, shoreR, spot, palm, fern, flowers, mossRock, houseKind, person, beachedBoat, washing, crateBox, barrel, driftwood, chest, lighthouse }); return; }
   if (d.blight) { blightDecor(d, rng, A); extra.hutB = new Builder(); darkHut(d, rng, extra.hutB); return; }   // the hut in its own mesh: hidden until the story reaches it
   DSTYLE = darkStyle(d);
@@ -1732,7 +1742,7 @@ function decorate(d, rng, A, B, D, extra) {
       let placed = 0;
       const housesLog = [], hk = (a, b, x, y, z, ry, r, k) => { housesLog.push([x, z]); return houseKind(a, b, x, y, z, ry, r, k); };
       CUR_FLAG = d.flag; CUR_EXTRA = extra;
-      const VS = { d, rng, dockTh, A, B, D, extra, kit: CUR_KIT, houseKind: hk, flag: d.flag, spot, palm, barrel, crateBox, fishRack, fence, ropeCoil, beachedBoat, shoreR, terrainHeight, angleDiff, paint: SD.paint };
+      const VS = { d, rng, dockTh, A, B, D, extra, kit: CUR_KIT, houseKind: hk, flag: d.flag, spot, palm, barrel, crateBox, fishRack, fence, ropeCoil, beachedBoat, shoreR, terrainHeight, angleDiff, paint: SD.paint, boatAt, lighthouse, deadTree };
       if (SD.build) SD.build(VS);
       if (d.sh && d.sh.H > 2.6) stairs(VS);                                                  // steps up the ramp from the pier
       if (d.sh && (d.sh.id === 'terraced' || d.sh.id === 'hill')) slopeHouses(VS, 4 + Math.floor(rng() * 4));   // houses down the slope, on their own levels
@@ -1752,7 +1762,7 @@ function decorate(d, rng, A, B, D, extra) {
       // the flag at the landing, a few broken walls on the shore (Tama and about half the ports), and washing lines between the houses
       landingFlag(VS);
       if (d.id !== '0,-1' && !d.fogHaven) regionProps(d, A, B, dockTh, housesLog);   // each water's own things on the quay (2026-11-28)
-      if (d.id === '0,-1' || rng() < 0.5) ruins(VS, dockTh + (rng() < 0.5 ? -1 : 1) * (1.2 + rng() * 0.45));
+      if ((d.id === '0,-1' || rng() < 0.5) && !d.nm) ruins(VS, dockTh + (rng() < 0.5 ? -1 : 1) * (1.2 + rng() * 0.45));
       for (let i = 0, nl = 2 + Math.floor(rng() * 3); i < nl && housesLog.length; i++) {
         const [hx, hz] = housesLog[Math.floor(rng() * housesLog.length)], a = rng() * 6.28, lx = hx + Math.cos(a) * 4.4, lz = hz + Math.sin(a) * 4.4;
         if (Math.hypot(lx, lz) > shoreR(d, Math.atan2(lz, lx)) * 0.75 || Math.abs(angleDiff(Math.atan2(lz, lx), dockTh)) < 0.4) continue;
@@ -2205,3 +2215,4 @@ export class World {
     return best;
   }
 }
+bindNamed({ shoreR, describe: (cx, cz) => (CUR_WORLD ? CUR_WORLD.desc(cx, cz) : describeCell(cx, cz, 1337)) });   // namedisles.js: moorAt() reads the built descriptors

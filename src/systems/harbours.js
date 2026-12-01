@@ -27,6 +27,7 @@ import { WANTS } from './trade.js';
 import { pxi } from '../pixelui.js';
 import { goalReached } from '../objectives.js';
 import { isHaven, havenPlenty, havenRows, havenAct, havenOpen } from './foghaven.js';
+import { namedFeel } from './namedplaces.js';
 import { charterRows, charterAct } from './charter.js';
 
 const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
@@ -182,7 +183,7 @@ export const NIGHT = { buy: 1, sell: 0.8, music: 0, hire: false, dice: false, ga
   market: 'One man at the back of the fish shed buys what you have. He does not ask where it came from, and he does not pay much.',
   wright: 'The yard is locked and dark. A dog behind the gate knows you are there.' };
 /** what this harbour is like ashore today (the demo and harbours before the story reach them: as ordinary) */
-export const feelOf = (d) => (DEMO() || !d ? FEEL[0] : rt.backDoor && rt.backDoor === d.id ? NIGHT : FEEL[plentyLevel(d)] || FEEL[0]);
+export const feelOf = (d) => (DEMO() || !d ? FEEL[0] : rt.backDoor && rt.backDoor === d.id ? NIGHT : namedFeel(d, FEEL[plentyLevel(d)] || FEEL[0]));   // Gloomhaven's prices follow the moon (systems/namedplaces.js)
 
 // ---- the law (idea 2): the level at or below which this harbour will not take your line, or null if it takes anyone's
 export function refuseAt(d) {

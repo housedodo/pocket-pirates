@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 01bed54 on 2026-11-28. 2061 in-game lines carry an ID.
+into the game. Built from commit 8a3e19b on 2026-12-01. 2093 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2061 lines.
+line says which file it goes back into. 2093 lines.
 
 
 
@@ -2864,6 +2864,42 @@ line says which file it goes back into. 2061 lines.
   MAIN-0548 | "The old lamp-room hangings," Hesper says, and gives you the roll. "Sails, if you want them."
   MAIN-0549 | Ambrose Teague, charter master, comes aboard with a box of papers. Somehow the hold seems bigger.
 
+### MAIN / ADDED 2026-12-01
+  MAIN-0550 | The bread locker is stocked.
+  MAIN-0552 | Put it back where it came from, Captain.
+  MAIN-0554 | Good chain. I will not ask where it was made.
+  MAIN-0555 | Shallow, and green with age. Water stands in it a day after it has been emptied.
+
+### MAIN / ADDED 2026-12-01
+  MAIN-0556 | Out of the silt inside the ring of stones. Palm-sized, and warm on its far face.
+  MAIN-0557 | Black links, none of them rusted. Each link is cut from the link before it.
+  MAIN-0558 | A cove under a grassy bluff. Timber cottages, a striped lighthouse, boats at the side jetty. Cheap stores, and a kind word.
+  MAIN-0559 | A boy polishes the lighthouse glass and waves at your mast.
+  MAIN-0560 | On the low-water nights the whole cove goes down to see what the sea left.
+  MAIN-0561 | The cottages have their lamps lit already. Somebody always does.
+  MAIN-0562 | A long low sandbar of awnings and piers. Nobody here keeps score of who you are, and everyone has heard something.
+  MAIN-0563 | A tent sold out by noon. Nobody will say of what.
+  MAIN-0564 | The awnings are faded the same blue as the water, on purpose.
+  MAIN-0565 | Every stall has a stool for you, and a story.
+  MAIN-0566 | They say the market was moved here from somewhere that no longer sells anything.
+  MAIN-0567 | Ask three stalls and you will hear three different prices, and the same rumour.
+  MAIN-0568 | A dark cliff with a harbour in a sea cave. The locals are tight-lipped, and the prices follow the moon.
+  MAIN-0569 | The man at the cave mouth looks at the sky before he names a price.
+  MAIN-0570 | Nobody on the ledges calls down. They watch the water in the basin.
+  MAIN-0571 | The cave is deeper than the cliff. Nobody here says by how much.
+  MAIN-0572 | A ring of leaning stones round a dark spit, and buoys. At night the water inside shines a little. Not a harbour.
+  MAIN-0573 | The stones stand in a ring. The water inside is darker than the water outside.
+  MAIN-0574 | The crew will not go down with the light going.
+  MAIN-0575 | There is nothing here to go down in.
+  MAIN-0576 | A crooked crag under a ruined keep, grey mist, bare trees and wet black rocks at the foot. Nothing to land for.
+  MAIN-0577 | Water runs down the black rocks, though it has not rained.
+  MAIN-0578 | Two carved fish-heads at the harbour mouth and a quiet quay of stone. Nothing is bought here. The water is not for the casks.
+  MAIN-0579 | Every window faces the water.
+  MAIN-0580 | Nobody on the quay looks at the sea. Nobody looks at you, either.
+  MAIN-0581 | A woman at the well shakes her head at your casks. She does not say why.
+  MAIN-0582 | The bell has been down once this voyage. The crew will not lower it twice.
+  MAIN-0583 | Silt, and a cold line. Nothing else comes up.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2914,6 +2950,8 @@ line says which file it goes back into. 2061 lines.
     was MAIN-0427 | "Sabe in Galra taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
     was MAIN-0459 | Hesper comes down the steps with a roll of canvas under her arm. "The old lamp-room hangings. Sails, if you want them. The light does not need them now."
     was MAIN-0465 | A man in a good coat is waiting at the foot of the gangplank with a box of papers. "Ambrose Teague. The guilds send me to keep your charters straight. I need very little room." He takes less than that, and the hold seems bigger for it.
+    was MAIN-0551 | Out of the silt inside the ring of stones. Palm-sized, and warm on one side only.
+    was MAIN-0553 | Black links, none of them rusted. Each link is cut from the one before.
 
 
 ####################################################################################################

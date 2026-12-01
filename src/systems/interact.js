@@ -42,6 +42,7 @@ import { voyageDock } from './voyage.js';
 import { REFUSE_AT, owed, payOwed, mark } from './standing.js';
 import { handOn } from './hands.js';
 import { dockBlocked, refuses, refuseAt, refuseLine, noQuestions } from './harbours.js';
+import { namedDock, namedPier, depthsInteract, namedDive } from './namedplaces.js';
 import { havenDock, havenOpen, worksDock } from './foghaven.js';
 import { crewBoarded } from './raiders.js';
 import { tradeRumour } from './trade.js';
@@ -93,6 +94,7 @@ export function getInteract() {
   { const sp = spiceInteract(); if (sp) return sp; }   // with the herbalist aboard (spice.js): before the island's other things
   const sc = G.secrets.near(G.ship.pos.x, G.ship.pos.z, state.collected); if (sc && !(sc.kind === 'camp' && state.story.secrets && state.story.secrets[sc.key + '@'] === state.dayN)) return { kind: 'secret', key: sc.key, sc };
   { const gi = gearInteract(false); if (gi) return gi; }
+  { const nd = depthsInteract(); if (nd) return nd; }   // inside the Depths' ring, the bell (systems/namedplaces.js)
   // (the bell's sites and the boat's are above; spice comes before the island's secrets)
   const lmI = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16);
   if (lmI && lmI.desc.lm) return { kind: 'landmark', key: 'lm' + lmI.desc.id, isl: lmI };
@@ -174,6 +176,7 @@ function doInteract(tg) {
   if (tg.kind === 'sighting') { if (tg.s.card.ev) actEvent(tg.s); else G.openCard(tg.s.card); return; }   // an event's ordinary action (seaevents.js)
   // E under way: the anchor goes down first, and the crew goes ashore as soon as she lies still (no need to stop her by hand)
   if (HEAVE_KINDS.has(tg.kind) && G.ship.speed > 0.3) { if (!rt.heave || rt.heave.key !== tg.key) G.audio.play('ui'); rt.heave = { key: tg.key, tg, t: rt.tNow, x: G.ship.pos.x, z: G.ship.pos.z }; return; }
+  if (tg.kind === 'gear' && tg.act === 'depths') { namedDive(); return; }
   if (tg.kind === 'gear') { gearAct(tg); return; }
   if (tg.kind === 'spice') { spiceAct(tg); return; }
   if (tg.kind === 'board') {   // a raider that struck her colours: her hold, and she is left to drift
@@ -226,6 +229,7 @@ function doInteract(tg) {
     const now = state.dayN + state.time;   // game days (task R8); a save from before kept a wall-clock time here, which reads as long ago
     if (!(rep.last < 1e6) || now - rep.last > VISIT_GAP) rep.visits++;
     rep.last = now;
+    namedDock(d, rep);   // the six named places: a new voyage for the Depths' bell, Caravan Reef's flat prices, a line from the quay (systems/namedplaces.js)
     state.stats.harbours++;
     if (state.hp < G.ship.mods.maxHp && havenOpen(d, 'jobs')) { state.hp = G.ship.mods.maxHp; toast('The harbour crew patches up your hull for free.', false, 3000); }   // (Haven Hesk has no harbour crew until it is back)
     if (state.sailsTorn) setTimeout(() => mendSails('The sailmaker stitches your mainsail whole again.'), 600);
@@ -250,6 +254,7 @@ function doInteract(tg) {
     }
     if (!say && ending && h && h.rolls.length) { say = rollGreeting(h.rolls[h.rolls.length - 1].n, state.time * 24, Math.random); say.endsDemo = true; state.story.rollSeen = h.rolls.length; }
     if (!say && window.__BUILD !== 'demo') say = letterRumour(state, G.objectives.pending ? null : G.objectives.current, d, state.time * 24);   // asking around for Perrin's letter (systems/perrin.js)
+    if (!say && free && window.__BUILD !== 'demo') say = namedPier(d);   // Caravan Reef: the pier always has one rumour
     const cold = window.__BUILD !== 'demo' && state.hut && state.hut.rolls && state.hut.rolls.length && friendLevel(rep) < 1 && refuseAt(d) != null;   // (a dying harbour talks to anyone)   // after the first throw, low standing: nobody tells you anything
     if (!say && free && window.__BUILD !== 'demo' && !cold) say = placeRumour(state, d, state.time * 24);
     if (cold && !handOn('gobetween') && free && (state.story.coldDay !== state.dayN)) { state.story.coldDay = state.dayN; setTimeout(() => aside('Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.', false, 6000), 3400); }

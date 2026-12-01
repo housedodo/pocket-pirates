@@ -20,6 +20,9 @@ export const CHEST = {
   lampglass: { kind: 'remnant', name: 'A lamp glass', text: 'From a doorstep under the Drowned Bell. It was warm when the bell brought it up. It went cold in the air.', value: 12, sell: 'A lamp glass. Good glass. Somebody will want it back.' },
   grounddie: { kind: 'remnant', name: 'A die from the Marigold', text: 'One of a row in the Marigold\'s hold. One face is ground smooth, by hand, a long time ago.', value: 0, refuse: 'Not that one, Captain. Give it back to the sea.' },
   tomorrowkey: { kind: 'remnant', name: 'A ledger key', text: 'On a string from the boat-shed under the fort. The label on the string says tomorrow. It says tomorrow every day.', value: 8, sell: 'A Crown key. I will give you a little for it and not ask.' },
+  ringstone: { kind: 'remnant', name: 'A carved stone', text: 'Out of the silt inside the ring of stones. Palm-sized, and warm on its far face.', value: 0, refuse: 'Put it back where it came from, Captain.' },
+  ringchain: { kind: 'remnant', name: 'A length of chain', text: 'Black links, none of them rusted. Each link is cut from the link before it.', value: 15, sell: 'Good chain. I will not ask where it was made.' },
+  ringbowl: { kind: 'remnant', name: 'A bronze bowl', text: 'Shallow, and green with age. Water stands in it a day after it has been emptied.', value: 0, refuse: 'No. Not in my shop, Captain.' },
   cup: { kind: 'remnant', name: 'A cup', text: 'It says MERRY GULL, in a hand you do not know.', value: 0, refuse: 'Your own ship\'s name on it, Captain. I will not take that.' },
 };
 export const KINDS = [['keep', 'Keepsakes'], ['look', 'For the ship'], ['remnant', 'Remnants']];
