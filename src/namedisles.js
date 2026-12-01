@@ -26,7 +26,7 @@ export const NAMED = {
     lobes: [0.05, 0.06, 0.03, 1.2, 2.0, 0.4], dockTh: 2.93, custom: 'lanterns', region: 'free',
     blurb: 'A cove under a grassy bluff. Timber cottages, a striped lighthouse, boats at the side jetty. Cheap stores, and a kind word.',
     lines: { dock: ['A boy polishes the lighthouse glass and waves at your mast.', 'On the low-water nights the whole cove goes down to see what the sea left.', 'The cottages have their lamps lit already. Somebody always does.'] } },
-  caravan: { id: 'caravan', ship: 'sunketch', key: '3,-6', name: 'Caravan Reef', kind: 'harbour', type: 'harbour', x: 346.083, z: -672.294, r: 30, H: 1.1,
+  caravan: { id: 'caravan', ship: 'sunketch', key: '4,-6', name: 'Caravan Reef', kind: 'harbour', type: 'harbour', x: 456.67664441047236, z: -639.9542333814315, r: 30, H: 1.1,
     lobes: [0.03, 0.04, 0.02, 4.2, 1.8, 5.4], dockTh: Math.PI, elong: 0.35, custom: 'kites', region: 'crown',
     blurb: 'A long low sandbar of awnings and piers. Nobody here keeps score of who you are, and everyone has heard something.',
     lines: { dock: ['A tent sold out by noon. Nobody will say of what.', 'The awnings are faded the same blue as the water, on purpose.', 'Every stall has a stool for you, and a story.'], pier: ['They say the market was moved here from somewhere that no longer sells anything.', 'Ask three stalls and you will hear three different prices, and the same rumour.'] } },
@@ -444,7 +444,7 @@ export function moorAt(id) {
   const head = (fx, fz) => Math.atan2(fx, -fz);
   if (N.kind === 'harbour') {
     const [cx, cz] = N.key.split(',').map(Number), d = W.describe(cx, cz), { jTh } = dockTh2jetty(d.seed, N.dockTh), jR = W.shoreR(d, jTh), j1 = jR + 7, side = Math.sign(angleDiff(jTh, N.dockTh)) || 1;
-    const dx = Math.cos(jTh), dz = Math.sin(jTh), px = Math.sin(jTh), pz = -Math.cos(jTh), b = j1 - 5, lat = -side * 6.5;
+    const dx = Math.cos(jTh), dz = Math.sin(jTh), px = Math.sin(jTh), pz = -Math.cos(jTh), b = j1 + (id === 'dagon' ? 20 : 3), lat = -side * (id === 'dagon' ? 13 : 7.5);   // (Dagon's ship lies a little further off: the guardians stand at its harbour mouth)
     return { x: N.x + dx * b + px * lat, z: N.z + dz * b + pz * lat, heading: head(dx, dz) };
   }
   if (id === 'depths') { const a = 2.9, R = N.ringR + 12; return { x: N.x + Math.cos(a) * R, z: N.z + Math.sin(a) * R, heading: head(-Math.sin(a), Math.cos(a)) }; }

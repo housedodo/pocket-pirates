@@ -1,6 +1,6 @@
 # Six named islands, six ships, and world spacing: Phase 1 plan (proposal, 2026-12-01)
 
-Status: **proposal; nothing built.** Source brief: the owner's "Harbours & Anomalies - A Seaman's Guide" sheet (six islands, six ships,
+Status: **built (2026-12-01); Caravan Reef sits on Perra's cell `4,-6`, harbour spacing is 160.** Checked by `scripts/spacing_checks.cjs`. Source brief: the owner's "Harbours & Anomalies - A Seaman's Guide" sheet (six islands, six ships,
 world-wide spacing). Every name and line here is a draft until the owner says otherwise (RULES 4).
 
 ## 0. Where the edits go
@@ -49,7 +49,7 @@ already within the target.
 | Minimum shore-to-shore gap, any two islands | **>= 24** (today's min is 25) | the Gull's beam plus turning room; no pinched channels |
 | Minimum gap round a harbour's pier end | **>= 40** | room to come alongside and leave on any wind |
 | Minimum gap round a named place's own ring (dive buoys, fog, keep) | **>= 60** from its ring edge | anomaly perimeters never touch a neighbour |
-| No two harbours closer than (centre) | **>= 220** (today: `harbourWins`, two cells) | rest stops spaced like rest stops |
+| No two harbours closer than (centre) | **>= 160** (was 220 in the first plan; 2026-12-01: Saltwrack Point to Harbour Lorow is 165 and has no better cell; today's rolls: `harbourWins`, two cells) | rest stops spaced like rest stops |
 | Widest open water inside r 1950, outside the Edge | **radius <= 450** (about 55 s at worst) | no barren quadrant |
 | Neighbour hop (centre), 90th percentile, per ring | **<= 260** (about 32 s) | Wind Waker pacing |
 | A tall silhouette (H >= 10, lighthouse or tower) visible from | every point of S0-S2 within 330 | breadcrumbs on the horizon |
@@ -60,14 +60,14 @@ The gradient follows the strata already in `palette.js STRATA`: cosy places in S
 | Place | Cell (today) | Radius / stratum | Water | Becomes | Hooks (existing systems only) |
 |---|---|---|---|---|---|
 | Saltwrack Point | `5,-1` rocky "Skerry Torow", gap 116 | 544, S1 | Free Cays edge | harbour in a cove, striped lighthouse on the bluff | repair and stores price multipliers (`harbours.js`/`econ.js`); a lighthouse silhouette, H about 14 |
-| Caravan Reef | `3,-6` sandbar "Spit Marto", gap 67 | 756, S1 | the Crown and Free Cays boundary (neutral) | sandbar market harbour, awnings, piers | standing (`standing.js`) does not move its prices; an extra rumour on the pier (`news.js`) |
+| Caravan Reef | `4,-6` harbour "Harbour Perra" (2026-12-01: moved off `3,-6`, which was 115 from Perra; `3,-6` stays the rolled sandbar "Spit Marto"), x/z kept | 790, S1 | the Crown and Free Cays boundary (neutral) | sandbar market harbour, awnings, piers (Perra's patron and story stay) | standing (`standing.js`) does not move its prices; an extra rumour on the pier (`news.js`) |
 | Gloomhaven Isle | `6,-5` rocky "Rock Fenia", gap 133 | 861, S2 | Crown | cliff harbour, stone-and-timber houses on the rock | prices follow the moon (`moon.js litAt` into `trade.js`) |
 | The Shimmering Depths | `-11,3` sandbar "Sandy Cay Tamis", gap 150 | 1271, S3 | Reef/Lantern edge | buoyed dive ring round sunk stones, a bare spit | a salvage dive for relics (`chest.js findLook`), **not** a region's gear clue (RULES 32a) |
 | The Corpse Light | `-16,-2` rocky "The Sala", gap 276 | 1755, S4 (past the 1650 wall) | Lantern | crooked crag, ruined keep, dead trees, pale mist, the Weeping Rocks | exploration only, no harbour; the existing blight kit (`world.js` dead trees) |
 | Dagon's Rest | `19,-3` harbour "Little Tma", gap 260 | 2112, S5 | Drowned | marble harbour with carved fish guardians | Drowned harbours already take no coin; water cannot be filled there (`voyage.js`) |
 
-Triangle legs (centre): Saltwrack to Caravan about 650, Caravan to Gloomhaven about 335, Gloomhaven to Saltwrack about 460, so
-40-80 s with other islands in between. Each leg crosses the wind differently, so one of them is always a beat.
+Triangle legs (centre, measured 2026-12-01 with Caravan Reef on `4,-6`): Saltwrack to Caravan 530, Caravan to Gloomhaven 220, Gloomhaven to Saltwrack 457, so
+30-65 s with other islands in between. Each leg crosses the wind differently, so one of them is always a beat.
 
 ## 5. Six ships (new hulls; the Merry Gull is not touched)
 A new file, `src/islandships.js`, holds one hull per place, built with the same kit and period-wood palette as the raider

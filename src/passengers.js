@@ -74,7 +74,7 @@ const DARK_LINES = [
 ];
 // and by the water you are in (owner, 2026-11-28, the story review: "only 3 dark lines for the whole deep game")
 const DARK_BY = {
-  crown: ['The flags on the forts are all at half mast. Every one. Nobody I asked knew who for.', 'The customs men in Perra stamped my papers without reading them. Then they kept stamping. I left them at it.'],
+  crown: ['The flags on the forts are all at half mast. Every one. Nobody I asked knew who for.', 'The customs men in Port Monay stamped my papers without reading them. Then they kept stamping. I left them at it.'],
   free: ['The music on the beaches has stopped. The dancers have not. You can hear their feet.', 'My cousin in the Cays sets a place for me every night. I wrote to say I was coming. I have not written yet.'],
   reef: ['The wrecks out here all face the same way. Have you noticed? Like they are listening.', 'They say nobody drowns in the Reef any more. They say it like it is good news.'],
   lantern: ['Every lamp on that shore came on at once. Nobody was near them.', 'The Guild keepers have stopped trimming the wicks. The flames stay the same height anyway.'],

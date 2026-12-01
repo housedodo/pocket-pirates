@@ -391,7 +391,7 @@ export class Logbook {
 
   partJournal() {
     const { state } = this.d, dread = this.d.dread();
-    const isl = Object.values(state.discovered);
+    const isl = Object.entries(state.discovered).map(([id, v]) => { const [cx, cz] = id.split(',').map(Number), d = this.d.world && this.d.world.desc(cx, cz); return d ? { ...v, name: d.name, type: d.type } : v; });   // the world's own name and kind: a save made before a place was named still reads right (RULES 31)
     const types = { harbour: 'Harbours', treasure: 'Treasure isles', jungle: 'Jungles', rocky: 'Rocks', sandbar: 'Sandbars', volcano: 'Volcanoes', atoll: 'Atolls', mangrove: 'Mangroves' };
     // letters and bottles first: Perrin's notes are what Mara sends you here for
     let html = h3(`Letters and bottles (${state.notes.length})`);
