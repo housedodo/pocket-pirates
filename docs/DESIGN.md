@@ -546,14 +546,17 @@ three days (`ROLL_GREET_GAP`, `story.rollGreetDay`). After a low throw the line 
 aside of a low one, the number last if at all. The natural-twenty line is cut (E5).
 
 ## The six named places (2026-12-01; `src/namedisles.js`, `src/systems/namedplaces.js`, plan in `docs/proposals/world/SIX_ISLANDS.md`)
-- Each place takes over a rolled island on seed 1337 (Saltwrack Point `5,-1`, Caravan Reef `3,-6`, Gloomhaven Isle `6,-5`, The Shimmering Depths
+- Each place takes over a rolled island on seed 1337 (Saltwrack Point `5,-1`, Caravan Reef `4,-6`, Gloomhaven Isle `6,-5`, The Shimmering Depths
   `-11,3`, The Corpse Light `-16,-2`, Dagon's Rest `19,-3`). The cell, x and z are the rolled ones; the island count and every other cell are as before.
   `NAMED_FORCED` is merged into `world.js FORCED` one cell at a time (never `landmarks.js place()`, which clears the eight cells round it) and is **not** in
   `BEFORE`, so `harbourWins` still reads the rolled world. In the demo the cells stay as they rolled (RULES 29).
 - Look: `shapeNamed` (descriptor: `d.nm`, `d.named`), `nmHeight` and `nmColor` (called from `terrainHeight` and `faceColor`), `NAMED_STYLES` (the three new harbours
   and Dagon's Rest are village styles whose `build(S)` places the houses, so the pier, jetty, stair and crowd are the standard harbour's), `nmDecor` (the Depths and
   the Corpse Light). `hasLighthouse` is false for them (Saltwrack builds its own, red and white). Flora stays off the bare ones (`d.nmBare`).
+- Caravan Reef stands on **Harbour Perra's own cell `4,-6`** (x and z kept; Perra's patron, resident story and saved id are unchanged, the name is new); `3,-6` is the rolled sandbar "Spit Marto" as ever (2026-12-01: Perra was 115 from the first choice). Saves keep ids, and the Ship's book reads each island's name and kind from the world, so an old save shows the new names.
 - Ships: `NAMED_ISLES` (id, `ship`, key, x, z) and `moorAt(id)` (x, z, heading; the far side of the side jetty, never the main pier) are for `islandships.js`.
+- `src/islandships.js`: the six hulls (`buildIslandShip(id)`, `tuneRig`). `traffic.js moorings()` (set up in `main.js` as `traffic.fleet`, full game on seed 1337 only) builds each within 400 of the ship, lays it at `moorAt` on the waves with its sails half furled, a dim lantern at night (not the derelict Gallows Hull) and a solid hull; they are not in `traffic.ships`, so never raiders, hailed or sunk. `ship.js` is untouched.
+- `scripts/spacing_checks.cjs` checks the world-spacing rules of section 3 of the plan on four seeds.
 - What they do (`systems/namedplaces.js`): Saltwrack stores and sail patches x0.8; Caravan Reef ignores standing in its prices (`rep.flat`) and the pier always has a
   rumour; Gloomhaven's prices go with the moon (x0.85 to x1.15, `feelOf`); the Depths: with the bell aboard, lying still inside the ring, once a voyage (reset at any
   harbour), not at dusk or at night, a look or one of three remnants comes up (never a gear clue); the Corpse Light adds a little dread near it (`felt`); Dagon's Rest

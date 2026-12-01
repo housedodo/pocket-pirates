@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 8a3e19b on 2026-12-01. 2093 in-game lines carry an ID.
+into the game. Built from commit ceb6250 on 2026-12-01. 2093 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -917,7 +917,6 @@ line says which file it goes back into. 2093 lines.
   PAS-0125 | Your crew keeps nodding at somebody behind me. I do not turn round. I have decided not to.
   PAS-0126 | I packed for one week. I have been aboard for one week every morning.
   PAS-0127 | The flags on the forts are all at half mast. Every one. Nobody I asked knew who for.
-  PAS-0128 | The customs men in Perra stamped my papers without reading them. Then they kept stamping. I left them at it.
   PAS-0129 | The music on the beaches has stopped. The dancers have not. You can hear their feet.
   PAS-0130 | My cousin in the Cays sets a place for me every night. I wrote to say I was coming. I have not written yet.
   PAS-0131 | The wrecks out here all face the same way. Have you noticed? Like they are listening.
@@ -940,6 +939,9 @@ line says which file it goes back into. 2093 lines.
   PAS-0146 | I have a new wick! Mum says I can keep it lit all the way.
   PAS-0147 | Mum lives at the other harbour now. I go between them. I am good at it.
   PAS-0148 | My lantern went out at sea last time and I was not scared. Something held it up for me until it caught.
+
+### PAS / ADDED 2026-12-01
+  PAS-0149 | The customs men in Port Monay stamped my papers without reading them. Then they kept stamping. I left them at it.
 
 ### PAS / RETIRED (the text is no longer in the game; these IDs are never used again)
     was PAS-0005 | Do you hear the bell, captain? No? Good. Me neither.
@@ -986,6 +988,7 @@ line says which file it goes back into. 2093 lines.
     was PAS-0093 | Still. Room enough for one.
     was PAS-0094 | Which side is downwind, Captain? Never mind. I will guess.
     was PAS-0096 | Today is Thursday. We'll manage.
+    was PAS-0128 | The customs men in Perra stamped my papers without reading them. Then they kept stamping. I left them at it.
 
 
 ####################################################################################################

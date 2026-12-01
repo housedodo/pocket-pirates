@@ -2990,3 +2990,8 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   `src/systems/namedplaces.js` (their hooks), one-line hooks in `world.js`, `interact.js`, `main.js`, `harbours.js`, `jobs.js`, `ui/harbour.js`, `voyage.js`,
   `chest.js` (three new remnants of the ring), `flora.js`. Adapted to canon: no tides (low-water nights), the Depths glow only dimly and only at night, no "it
   watches" line. Lines are drafts. Full game only. Ships: `src/islandships.js` (separate).
+- **Wiring (2026-12-01).** Caravan Reef moved onto Harbour Perra's cell `4,-6` (x/z kept; patron, story and saved id are Perra's; `3,-6` is Spit Marto again);
+  harbour spacing rule is now >= 160 (Saltwrack to Harbour Lorow is 165). The one passenger line naming Perra now names Port Monay. The six ships are moored by
+  `traffic.js moorings()` (`main.js` sets `traffic.fleet`; full game, seed 1337): peaceful, solid, a dim night lantern, never in `traffic.ships`. The Ship's book
+  reads names and kinds from the world, so old saves show the new names. `scripts/spacing_checks.cjs` added. The two stilt huts seen in the Saltwrack shot are the
+  Free Cays' own regional decor (`regiondecor.js`, every Free harbour), left as they are. Gull (`ship.js`) untouched.
