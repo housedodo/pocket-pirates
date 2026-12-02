@@ -16,6 +16,7 @@ import { mulberry32 } from './util.js';
 import { customProps } from './customprops.js';
 import { REEFS_ON } from './core/config.js';
 import { REEF_SLICK_TIDE, REEF_RING_TIDE, drownedOpen } from './regions.js';
+import { saltHuts } from './namedisles.js';
 
 const NIGHT = (i) => i.tod && i.tod.night > 0.45;
 let DAY = 0;   // the Reef's shoals are laid out again each dawn (main.js sets the day; world.refresh rebuilds the Reef islands)
@@ -44,14 +45,14 @@ export function regionDecor(d, A, extra, h) {
   if (reg === 'crown') {
     if (harbour) {   // the buoyed lane: five pairs out from the pier head, red to one side, green to the other
       const L = mk();
-      const pairs = d.nm === 'gloomhaven' ? 1 : 5;   // Gloomhaven keeps only the pair by its mouth (owner, 2026-12-02)
+      const pairs = d.noLamps ? 0 : d.nm === 'gloomhaven' ? 1 : 5;   // Gloomhaven keeps only the pair by its mouth, Caravan Reef none at all: no lantern there (owner, 2026-12-02)
       for (let i = 0; i < pairs; i++) {
         const out = 12 + i * 11, [rx, rz] = P(out, 9), [gx, gz] = P(out, -9); if (!clearOf(rx, rz) || !clearOf(gx, gz)) continue;
         A.cyl(rx, -1, rz, 0.6, 0.6, 2.4, 6, '#c8302a'); A.cyl(rx, 0.7, rz, 0.62, 0.62, 0.35, 6, '#f2f2ee', TILE.white, false);   // red can, white band (smaller: owner 2026-11-18)
         A.cyl(gx, -1, gz, 0.75, 0.0, 2.7, 6, '#1f9a48');                                                                          // green cone
         L.box(rx, 1.65, rz, 0.55, 0.55, 0.55, '#ff3a30'); L.box(gx, 1.9, gz, 0.55, 0.55, 0.55, '#30ff70');   // small lamps on the buoys
       }
-      st(L, NIGHT, mats.glow);
+      if (pairs) st(L, NIGHT, mats.glow);
       // the signal mast at the water's edge beside the lane: tall, white, a yard with a string of pennants
       let [mx, mz] = P(-2, 20); if (!clearOf(mx, mz)) [mx, mz] = P(-2, -20);
       A.cyl(mx, -1, mz, 0.5, 0.4, 27, 6, '#f2f2ee'); A.box(mx, 21.8, mz, 10, 0.4, 0.4, '#f2f2ee');
@@ -61,8 +62,10 @@ export function regionDecor(d, A, extra, h) {
       const [x, z] = P(14, 0); A.cyl(x, -1, z, 0.9, 0.9, 5, 6, '#c8302a'); A.cyl(x, 1.6, z, 0.92, 0.92, 0.9, 6, '#f2f2ee', TILE.white, false);
     }
   } else if (reg === 'free') {   // houses on stilts either side of the way in, canoes, lantern strings at night
-    const spots = harbour ? [[22, -24, 1], [10, 22, 1.2], [34, -40, 0.9], [26, 38, 0.8]] : rng() < 0.6 ? [[14, (rng() < 0.5 ? -1 : 1) * 18, 0.9]] : [];
+    const salt = d.nm === 'saltwrack';   // Saltwrack Point has two small huts, solid (namedplaces.js), instead of four (owner, 2026-12-02)
+    const spots = salt ? [] : harbour ? [[22, -24, 1], [10, 22, 1.2], [34, -40, 0.9], [26, 38, 0.8]] : rng() < 0.6 ? [[14, (rng() < 0.5 ? -1 : 1) * 18, 0.9]] : [];
     const L = mk();
+    if (salt) { sunkenSpan(A, L, saltHuts(d, h.shoreR)); st(L, NIGHT, mats.glow); }
     for (const [out, side0, s] of spots) {
       let side = side0, [x, z] = P(out, side); if (!clearOf(x, z)) { side = -side; [x, z] = P(out, side); if (!clearOf(x, z)) continue; }
       for (const [ox, oz] of [[-3, -3], [3, -3], [-3, 3], [3, 3]]) A.cyl(x + ox * s, -1.5 * s, z + oz * s, 0.25, 0.25, 6 * s, 4, '#5a3a1c', TILE.bark, false);
@@ -99,13 +102,13 @@ export function regionDecor(d, A, extra, h) {
     st(R, (i) => tide(i) > REEF_RING_TIDE);
     if (rng() < 0.8) { const [x, z] = P(48 * lane, 20); A.push(x, -3, z, way, 1, 1, 1, 0, 0.45); A.cyl(0, 0, 0, 0.45, 0.35, 14, 5, '#4a3020', TILE.bark); A.box(0, 11.5, 0, 7, 0.3, 0.3, '#4a3020', TILE.bark); A.pop(); }
   } else if (reg === 'lantern') {   // two rows of lamps on floats lining the way in, lit day and night; a tall dark tower
-    const G = mk(), pairs = harbour ? 5 : 3;
+    const G = mk(), pairs = d.nm === 'corpse' ? 0 : harbour ? 5 : 3;   // the Corpse Light has no lane: two lanterns on the island itself (namedisles.js)
     for (let i = 0; i < pairs; i++) for (const side of [-11, 11]) {
       const [x, z] = P(8 + i * 16, side); if (!clearOf(x, z)) continue;
       A.cyl(x, -0.2, z, 0.9, 1.0, 0.6, 6, '#2a2018', TILE.planks); A.cyl(x, 0.2, z, 0.14, 0.14, 3.4, 4, '#1a1410', TILE.white, false);   // smaller floats (owner 2026-11-18)
       G.box(x, 3.4, z, 0.8, 0.8, 0.8, '#ffb040'); A.box(x, 4.0, z, 1.0, 0.2, 1.0, '#1a1410');
     }
-    st(G, ALWAYS, mats.glow);
+    if (pairs) st(G, ALWAYS, mats.glow);
     if (towerHere(d, h)) {   // spaced out (owner, 2026-11-19): never two within TOWER_GAP; which of the three is this island's own
       const [tx, tz] = P(-6, -(h.shoreR(d, way + Math.PI / 2) + 30));
       const T = mk();
@@ -129,6 +132,50 @@ export function regionDecor(d, A, extra, h) {
     if (harbour || rng() < 0.4) { const [x, z] = P(50, -26); A.push(x, -3, z, way, 1, 1, 1, 0, 0.18); A.box(0, 0, 0, 5, 18, 5, '#7a7476', TILE.stone); A.cyl(0, 18, 0, 4, 0, 6, 4, '#4a4446', TILE.roof); A.pop(); }
   }
   customProps(d, A, { P, clearOf, st, mk, harbour });   // a fire for the players, a tide pole (customprops.js, the lore bible)
+}
+
+// ---- Saltwrack Point's two huts ("The Sunken Span", owner's reference, 2026-12-02): weathered timber on log stilts, one under thatch and one under
+// rusty tin, plank decks, a rope-and-plank walk between them, a lamp post, nets and crates, a rowing boat tied up. In the island's own frame.
+// H: namedisles.js saltHuts(). The same numbers make them solid (saltSolids), so the Gull stops at them.
+function sunkenSpan(A, L, H) {
+  const log = '#54442f', deck = '#8c7c64', rope = '#c8b080', rail = (x, z) => A.box(x, 1.23, z, 0.1, 1.0, 0.1, log, TILE.bark);
+  H.huts.forEach((u, k) => {
+    A.push(u.x, 0, u.z, u.ry);
+    for (const [sx, sz] of [[-2.0, -1.9], [2.0, -1.9], [-2.0, 1.9], [2.0, 1.9], [0, -1.9], [0, 1.9]]) A.cyl(sx, -2.6, sz, 0.2, 0.17, 3.8, 5, log, TILE.bark, false);   // log stilts
+    A.box(0, -0.45, -1.9, 4.2, 0.12, 0.12, log, TILE.bark); A.box(0, -0.45, 1.9, 4.2, 0.12, 0.12, log, TILE.bark);   // the braces just under the water
+    A.box(0, 1.05, 0, 4.6, 0.18, 4.4, deck, TILE.planks);                                                            // the plank deck
+    A.box(0, 1.23, -0.7, 3.1, 2.0, 2.5, k ? '#9a8a6c' : '#a8987a', TILE.wall);                                       // the cabin
+    if (!k) { A.push(0, 3.23, -0.7, Math.PI / 4); A.cyl(0, 0, 0, 2.5, 0, 1.5, 4, '#c4aa62', TILE.roof); A.pop(); }   // thatch
+    else { A.gable(0, 3.23, -0.7, 3.6, 1.0, 3.0, '#9b5b3c', TILE.roof, '#6b5040'); A.box(-0.6, 3.5, 0.4, 0.8, 0.04, 0.9, '#7a4430', TILE.roof); }   // rusty tin
+    A.box(0.6, 1.23, 0.56, 0.8, 1.5, 0.06, '#2a2018', TILE.white); A.box(-0.85, 1.9, 0.56, 0.5, 0.5, 0.06, '#1a1a20', TILE.white);   // the door and a window
+    A.box(1.62, 1.5, -0.7, 0.05, 1.4, 1.8, '#8a7a50', TILE.rope);                                                    // a net hung to dry on the cabin's side
+    for (const q of [-0.8, -0.1, 0.6]) A.blob(1.68, 1.4, -0.7 + q, 0.12, 0.12, 0.12, '#c8b890', TILE.white, 0.2, 3);
+    A.box(-1.6, 1.23, 1.4, 0.7, 0.6, 0.7, '#a07040', TILE.planks); A.box(-1.55, 1.83, 1.4, 0.55, 0.5, 0.55, '#8a6038', TILE.planks);   // crates
+    A.cyl(1.7, 1.23, 1.5, 0.35, 0.3, 0.7, 6, '#7a4a2a', TILE.planks);                                                // a barrel
+    for (const x of [-2.2, -0.7, 0.7, 2.2]) rail(x, 2.1);                                                            // the landing's rail, open for the walk
+    A.box(-1.45, 2.0, 2.1, 1.5, 0.06, 0.06, rope, TILE.rope); A.box(1.45, 2.0, 2.1, 1.5, 0.06, 0.06, rope, TILE.rope);
+    A.pop();
+    L.push(u.x, 0, u.z, u.ry); L.box(-0.85, 1.95, 0.6, 0.4, 0.4, 0.04, '#ffd890'); L.pop();                           // a lit window, at night
+    if (!k) {   // the lamp post, on the first hut's landing
+      A.push(u.x, 0, u.z, u.ry); A.box(-2.05, 1.23, 1.95, 0.12, 2.3, 0.12, '#3a2e22', TILE.bark); A.box(-2.05, 3.5, 1.95, 0.34, 0.1, 0.34, '#2a2622', TILE.bark); A.pop();
+      L.push(u.x, 0, u.z, u.ry); L.box(-2.05, 3.15, 1.95, 0.26, 0.32, 0.26, '#ffd890'); L.pop();
+    } else {    // a drying line across the second hut's deck
+      A.push(u.x, 0, u.z, u.ry); A.box(-1.5, 1.23, 1.1, 0.08, 1.7, 0.08, log, TILE.bark); A.box(1.5, 1.23, 1.1, 0.08, 1.7, 0.08, log, TILE.bark); A.box(0, 2.85, 1.1, 3.0, 0.04, 0.04, rope, TILE.rope);
+      for (const x of [-0.8, 0, 0.8]) A.box(x, 2.1, 1.1, 0.4, 0.7, 0.04, ['#b8b0a0', '#7a8a9a', '#a8a090'][Math.round(x * 1.25) + 1], TILE.sail); A.pop();
+    }
+  });
+  const mx = (H.huts[0].x + H.huts[1].x) / 2, mz = (H.huts[0].z + H.huts[1].z) / 2, gap = H.len - 4.4;   // the walk between the decks
+  A.push(mx, 0, mz, Math.atan2(H.ux, H.uz));
+  A.box(0, 0.98, 0, 1.3, 0.14, gap + 0.5, deck, TILE.planks);
+  for (const sx of [-0.55, 0.55]) A.cyl(sx, -2.4, 0, 0.17, 0.15, 3.4, 5, log, TILE.bark, false);
+  for (const sx of [-0.62, 0.62]) {
+    for (let z = -gap / 2 + 0.2; z <= gap / 2 - 0.1; z += gap / 4) A.box(sx, 1.05, z, 0.1, 0.95, 0.1, log, TILE.bark);
+    A.box(sx, 1.95, 0, 0.05, 0.05, gap, rope, TILE.rope);                                                            // the rope rail
+  }
+  A.pop();
+  const b = H.boat; A.push(b.x, 0, b.z, b.ry);   // the rowing boat, tied up seaward of the first hut
+  A.box(0, -0.15, 0, 1.5, 0.55, 3.4, '#7a5a3a', TILE.planks); A.box(0, 0.38, 0, 1.1, 0.05, 2.8, '#5a4426', TILE.planks); A.box(0.25, 0.42, 0.2, 0.07, 0.07, 2.2, '#6b4a2e', TILE.bark);
+  A.pop();
 }
 
 // ---- the Guild's towers, half fortress and half lighthouse (owner, 2026-11-19). Of four designs the owner kept A, the bastion light,

@@ -3001,3 +3001,13 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   keeps only the pair nearest the mouth at Gloomhaven (`regiondecor.js`); every other Crown harbour keeps its five.
 - **Dev Studio: the six named places** (2026-12-02): F10, Places lists Saltwrack Point, Caravan Reef, Gloomhaven Isle, The Shimmering Depths,
   The Corpse Light and Dagon's Rest; one click puts the Gull off each (dev builds only; seed 1337).
+- **Second round on the six places** (owner, 2026-12-02; CANON row of the same day):
+  - **Saltwrack Point**: its stilt huts on the water are two, smaller, solid, after the owner's "Sunken Span" picture (thatch and tin
+    roofs on log stilts, a rope-and-plank walk, a lamp post, a tied-up boat; `regiondecor.js sunkenSpan`, `namedisles.js saltSolids`).
+  - **Caravan Reef** has no lantern of any kind (`noLamps`) and only trades: market and stores, and a board that keeps only the patron's
+    story and what is already in hand (`NAMED.caravan.services`; `foghaven.js havenOpen`, `ui/harbour.js SV`).
+  - **The Corpse Light**: no lamp lane; two iron lanterns high on the keep (the tower's top, the west wall) that are lit or dark in their
+    own slow rhythm (`namedisles.js corpseLit`).
+  - **Sea life keeps clear** of shores, piers and every solid (`src/seaclear.js`; `fauna.js`).
+  - **The Red Widow outsails the Gull** (`raiders.js WIDOW_PACE`, `traffic.js`), and "not the one" disbelieved opens a second choice.
+  - **Ghost ships of legend** (`src/ghostships.js`) replace the moored island ships; the Ship's book's "Half seen" page; Dev Studio summons.

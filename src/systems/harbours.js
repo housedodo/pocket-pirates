@@ -115,7 +115,7 @@ export function harbourRows(d) {
   let html = '';
   if (rt.backDoor === d.id) return html;   // nobody at the board at night
   html += havenRows(d);   // Hesper and what she needs (systems/foghaven.js)
-  html += charterRows(d);   // this water's charter (systems/charter.js)
+  if (!d.services || d.services.includes('charter')) html += charterRows(d);   // this water's charter (systems/charter.js); not at a trading port that sells less (namedisles.js services)
   if (!havenOpen(d, 'jobs')) return html;   // and nobody else yet: no harbourmaster, no customs, no morning's work
   const ev = eventOf(d), E = hev()[d.id];
   if (ev && E) E.seen = true;

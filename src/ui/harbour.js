@@ -115,6 +115,7 @@ export function renderHarbour() {
   const pane = $('hbPane');
   let html = '';
   $('hbWide').classList.toggle('shop', rt.hbTab === 'wright' || rt.hbTab === 'market');   // shops get a wider panel
+  const SV = (k) => !d.services || d.services.includes(k);   // a harbour that sells less than the usual (namedisles.js `services`: Caravan Reef, trade and stores only)
   const FL = feelOf(rt.harbourIsl && rt.harbourIsl.desc), feelLine = (t) => (t ? `<p class="quote">${t}</p>` : '');   // how the harbour is doing, felt ashore (systems/harbours.js FEEL)
   if (rt.hbTab === 'board' && FL.back) { pane.innerHTML = html + feelLine(FL.board); lockPane(state, $('hbPane')); tutorialMarks(); return; }   // the back door: nobody at the board at night (systems/harbours.js)
   if (rt.hbTab === 'board') {
@@ -155,7 +156,7 @@ export function renderHarbour() {
       html += `<div class="qrow"><div><b>${pxi('letter')} ${j.item}</b><br><small>to ${j.toName} · ${bearingName(j.x - pierOf(d).x, j.z - pierOf(d).z)}, ${j.dist} · by ${due}: ${on}g, late ${late}g</small></div><button id="jobAccept">Accept</button></div><div class="ledgerrow">${recordMarks(state, pxi, isOpen(state, 'know', 'arrivals'), lineAhead(d, j, isOpen(state, 'know', 'arrivals')))}</div>`;
     } else if (j) html += `<div class="qrow"><div><b>${pxi('letter')} ${j.item}</b><br><small>to ${j.toName} · ${bearingName(j.x - pierOf(d).x, j.z - pierOf(d).z)}, ${j.dist} · ${j.reward}g</small></div><button id="jobAccept">Accept</button></div>`;
     else html += '<small>Nothing today.</small>';
-    const PR = HJ && !asleep ? patronRows(d) : { html: '', offer: null }; html += PR.html;   // the harbour's patron and their story (systems/patrons.js)
+    const PR = (HJ && !asleep) || SV('patron') && d.services ? patronRows(d) : { html: '', offer: null }; html += PR.html;   // the harbour's patron and their story (systems/patrons.js)
     if (HJ) html += `<div class="sec">COMMISSIONS (${state.quests.length}/3)</div>`;
     const mine = state.quests.filter((q) => q.giverId === d.id && !q.patron);
     for (const q of mine) {
@@ -176,6 +177,7 @@ export function renderHarbour() {
     if (HJ && !state.charts[d.id]) html += `<div class="sec">LOCAL CHART</div><div class="qrow"><div><b>${pxi('flag')} A hand-drawn chart of these waters</b><br><small>the islands around ${d.name}, as the locals know them, and the way through the first fog</small></div><button id="buyChart" ${state.gold >= chartCost ? '' : 'disabled'}>${chartCost}g</button></div>`;
     for (const r of havenOpen(d, 'life') ? G.threads.harbourRows(d) : []) html += `<div class="sec">ON THE PIER</div><div class="qrow letter"><div><b>${pxi('talk')} ${r.html}</b></div><button class="thrAct" data-act="${r.id}">${r.btn}</button></div>`;
     const po = havenOpen(d, 'life') && petOffer(d); if (po) html += `<div class="sec">ON THE PIER</div><div class="qrow letter"><div><b>${pxi('talk')} ${PETS[po].title}</b><br><small>${PETS[po].sub}</small></div><button id="takePet" data-pet="${po}">${PETS[po].btn}</button></div>`;
+    if (d.services && !html) html = '<small>Nothing is posted here.</small>';   // a trading port: the board is only for what is already in hand
     pane.innerHTML = html;
     const bc = $('buyChart'); if (bc) bc.addEventListener('click', () => {
       if (state.gold < chartCost) return; state.gold -= chartCost; state.charts[d.id] = true;
@@ -260,10 +262,10 @@ export function renderHarbour() {
     }
     if (d.region === 'lantern' && G.oilOn() && state.oil > 10) { const ov = Math.round((state.oil - 10) * OIL_SELL * hm); html += `<div class="qrow"><div><b>${pxi('lamp')} Lamp oil</b><br><small>the Guild buys all but a little for the way home</small></div><button id="sellOil">+${ov}g</button></div>`; }   // the Lantern Guild buys oil (regions.js)
     html = html.replace('<div class="sec">SELL</div>', feelLine(FL.market) + '<div class="sec">SELL</div>');
-    if (unlocked(state, 'cannons') && FL.ammo) html += `<div class="sec">BUY</div><div class="qrow"><div><b>${pxi('ball')} 10 cannonballs</b><br><small>you have ${state.ammo}</small></div><button id="buyAmmo" ${state.gold >= ammoCost ? '' : 'disabled'}>${ammoCost}g</button></div>`;
+    if (unlocked(state, 'cannons') && FL.ammo && SV('ammo')) html += `<div class="sec">BUY</div><div class="qrow"><div><b>${pxi('ball')} 10 cannonballs</b><br><small>you have ${state.ammo}</small></div><button id="buyAmmo" ${state.gold >= ammoCost ? '' : 'disabled'}>${ammoCost}g</button></div>`;
     const chainCost = Math.ceil(CHAIN_COST * discount(rep) * G.costMul() * buyMul(d, 'ammo'));
-    if (unlocked(state, 'cannons') && FL.ammo) html += `<div class="qrow"><div><b>${pxi('chain')} 10 chain shot</b><br><small>you have ${state.story.chain || 0}: two balls on a chain, for masts and rigging (B to load)</small></div><button id="buyChain" ${state.gold >= chainCost ? '' : 'disabled'}>${chainCost}g</button></div>`;
-    const storeMul = discount(rep) * G.costMul() * localMul(d, 'stores'), nw = noWater(d), sn = window.__BUILD === 'demo' || FL.back ? null : storesNeed(FL.stores), sNeed = sn ? sn.food + (nw ? 0 : sn.water) : 0, sCost = sn ? Math.ceil(sNeed * STORE_PRICE * storeMul) : 0;   // (Saltwrack's quay is cheaper; Dagon's water is not for the casks: systems/namedplaces.js)   // food and water (systems/voyage.js)
+    if (unlocked(state, 'cannons') && FL.ammo && SV('ammo')) html += `<div class="qrow"><div><b>${pxi('chain')} 10 chain shot</b><br><small>you have ${state.story.chain || 0}: two balls on a chain, for masts and rigging (B to load)</small></div><button id="buyChain" ${state.gold >= chainCost ? '' : 'disabled'}>${chainCost}g</button></div>`;
+    const storeMul = discount(rep) * G.costMul() * localMul(d, 'stores'), nw = noWater(d), sn = window.__BUILD === 'demo' || FL.back || !SV('stores') ? null : storesNeed(FL.stores), sNeed = sn ? sn.food + (nw ? 0 : sn.water) : 0, sCost = sn ? Math.ceil(sNeed * STORE_PRICE * storeMul) : 0;   // (Saltwrack's quay is cheaper; Dagon's water is not for the casks: systems/namedplaces.js)   // food and water (systems/voyage.js)
     if (sn) html += `<div class="sec">STORES</div><div class="qrow"><div><b>${pxi('crate')} Food and water</b><br><small>${sNeed < 0.5 ? 'the casks and the bread locker are full' : nw ? 'biscuit and salt pork for the locker' : 'biscuit, salt pork and fresh water, to fill the casks'}</small></div>${sNeed < 0.5 ? '<button disabled>Full</button>' : `<button id="buyStores" ${state.gold >= sCost ? '' : 'disabled'}>${sCost}g</button>`}</div>`;
     if (tradeOn(d)) {   // trade runs (systems/trade.js): a crate at a time
       html += `<div class="sec">CARGO</div><small>The hold: ${carried()} of ${room()} crates.</small>`;
@@ -276,16 +278,16 @@ export function renderHarbour() {
         html += `<div class="qrow"><div><b>${pxi('crate')} ${gd.name}</b><br><small>${have ? `${have} aboard · ` : ''}${!sells ? (gd.found ? 'found, not sold' : 'none to be had here') : `${gd.from === d.region ? (gd.luxury ? 'fine goods, made here' : 'made here') : 'buy'} ${pb}g`} · sell ${ps}g</small></div><span>${have ? `<button data-tsell="${k}">+${ps * have}g</button>` : ''}${!sells ? '' : `<button data-tbuy="${k}" ${state.gold >= pb && carried() < room() ? '' : 'disabled'}>Buy 1</button>`}</span></div>`;
       }
     }
-    if (G.oilOn() && !FL.back) { const kc = Math.ceil(35 * discount(rep) * G.costMul() * buyMul(d, 'kit') * localMul(d, 'kit')); html += `<div class="sec">SAILCLOTH</div><div class="qrow"><div><b>${pxi('sail')} Sail patch kit</b> <span class="kits">${[0, 1, 2].map((k) => `<i class="${k < state.patchKits ? 'on' : ''}"></i>`).join('')}</span><br><small>${state.patchKits} aboard, room for 3: mends a torn sail at sea</small></div>${state.patchKits < 3 ? `<button id="buyKit" ${state.gold >= kc ? '' : 'disabled'}>${kc}g</button>` : '<button disabled>Full</button>'}</div>`; }
-    if (G.oilOn() && !FL.back) { const { need, cost } = G.buyOil(discount(rep) * G.costMul()); html += `<div class="sec">LAMP OIL</div><div class="qrow"><div><b>${pxi('lamp')} Fill the lantern</b><span class="gauge"><i style="width:${Math.round(state.oil / oilCap(state.upgrades) * 100)}%"></i></span><br><small>${Math.round(state.oil)} of ${oilCap(state.upgrades)}: it burns at night, in fog and in storms</small></div>${need >= 1 ? `<button id="buyOil" ${state.gold >= cost ? '' : 'disabled'}>${cost}g</button>` : '<button disabled>Full</button>'}</div>`; }
-    if (!FL.back) { // the paper comes in on the Friday boat: one copy a week (newspaper.js)
+    if (G.oilOn() && !FL.back && SV('kit')) { const kc = Math.ceil(35 * discount(rep) * G.costMul() * buyMul(d, 'kit') * localMul(d, 'kit')); html += `<div class="sec">SAILCLOTH</div><div class="qrow"><div><b>${pxi('sail')} Sail patch kit</b> <span class="kits">${[0, 1, 2].map((k) => `<i class="${k < state.patchKits ? 'on' : ''}"></i>`).join('')}</span><br><small>${state.patchKits} aboard, room for 3: mends a torn sail at sea</small></div>${state.patchKits < 3 ? `<button id="buyKit" ${state.gold >= kc ? '' : 'disabled'}>${kc}g</button>` : '<button disabled>Full</button>'}</div>`; }
+    if (G.oilOn() && !FL.back && SV('oil')) { const { need, cost } = G.buyOil(discount(rep) * G.costMul()); html += `<div class="sec">LAMP OIL</div><div class="qrow"><div><b>${pxi('lamp')} Fill the lantern</b><span class="gauge"><i style="width:${Math.round(state.oil / oilCap(state.upgrades) * 100)}%"></i></span><br><small>${Math.round(state.oil)} of ${oilCap(state.upgrades)}: it burns at night, in fog and in storms</small></div>${need >= 1 ? `<button id="buyOil" ${state.gold >= cost ? '' : 'disabled'}>${cost}g</button>` : '<button disabled>Full</button>'}</div>`; }
+    if (!FL.back && SV('paper')) { // the paper comes in on the Friday boat: one copy a week (newspaper.js)
       const cp = paper.thisWeeks(state);
       html += `<div class="sec">THE PAPER</div>`;
       if (cp) html += `<div class="qrow"><div><b>${pxi('letter')} ${cp.stage >= 4 ? 'The Tidings' : 'The Harbour Tidings'}</b><br><small>this week's, bought in ${cp.at}</small></div><button id="readPaper">Read</button></div>`;
       else if (paper.onSale(state)) html += `<div class="qrow"><div><b>${pxi('letter')} The Harbour Tidings</b><br><small>the weather, a face from the harbour, the news</small></div><button id="buyPaper" ${state.gold >= paper.PAPER_COST ? '' : 'disabled'}>${paper.PAPER_COST}g</button></div>`;
       else html += `<small>The paper comes in on ${paper.nextLine(state)}.</small>`;
     }
-    if (!FL.back) html += `<div class="sec">SHIPYARD</div><div class="qrow"><div><b>${pxi('paint')} Fit what you have found: paint, sails, pennants, figureheads</b></div><button id="openYard">Open</button></div>`;
+    if (!FL.back && SV('yard')) html += `<div class="sec">SHIPYARD</div><div class="qrow"><div><b>${pxi('paint')} Fit what you have found: paint, sails, pennants, figureheads</b></div><button id="openYard">Open</button></div>`;
     pane.innerHTML = html;
     { const bc = $('buyChain'); if (bc) bc.addEventListener('click', () => { if (state.gold < chainCost) return; state.gold -= chainCost; state.story.chain = (state.story.chain || 0) + 10; G.audio.play('buy'); renderHarbour(); }); }
     { const bs = $('buyStores'); if (bs) bs.addEventListener('click', () => { if (fillStores(storeMul, FL.stores, nw)) { G.audio.play('buy'); toast(nw ? 'The bread locker is stocked.' : 'The casks are filled and the bread locker stocked.', false, 3000); } renderHarbour(); }); }

@@ -49,6 +49,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 ## Sound
 24b. **Regions differ by their rules, never by words** (`src/regions.js` holds every number): a region's rule must be readable from
     what the player sees there (STYLE 4) and must not explain the story. The demo never gets the Drowned.
+24e. **A named harbour may narrow its services** (2026-12-02): `NAMED.<id>.services` (and `noLamps`) in `namedisles.js`; `havenOpen` and `ui/harbour.js SV` honour it. A patron's story keeps the board it needs.
 24c. **The main pier is the captain's** (2026-11-14): nothing is moored at it or placed beside it; a harbour's own boats use its side jetty.
 25. **Only cues listed in `CUES.oneShots` (`src/audio.js`) play.** Silence elsewhere is on purpose. Adding a cue means adding it there and to `docs/AUDIO.md`.
 26. **The music is stems from one session, all the same length, tempo and key** (16 bars at 99 BPM, 4/4, F minor; `src/layers.js`, `docs/AUDIO.md`): the band, then the stage-2 stems, then the stage-3 stems (`s3_*`, in place of `music_3` since 2026-11-15), then nothing in the deepest dread. Horror by removing and bending, never by adding a scare. (The older "five loops, 6/8, 125 BPM" is out of date: owner, 2026-11-14.)

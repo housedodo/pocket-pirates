@@ -1513,7 +1513,7 @@ function harbourState(d, cr, g) {
   { const fa = L('ev_feast');
     { const [ax, az] = dockAt(R * 0.6, 1.4), pts = [[ax, yy + 4, az]]; fa.box(ax, yy, az, 0.2, 4.2, 0.2, '#6b4a2e', TILE.bark);   // bunting from the pier to the square, and lanterns along it
       for (let i = 1; i <= 3; i++) { const t = i / 3, x = ax * (1 - t), z = az * (1 - t); fa.box(x, yy, z, 0.2, 4.2, 0.2, '#6b4a2e', TILE.bark); pts.push([x, yy + 4, z]); }
-      for (let i = 0; i < 3; i++) { flagLine(fa, pts[i], pts[i + 1], i); fa.box((pts[i][0] + pts[i + 1][0]) / 2, yy + 3.1, (pts[i][2] + pts[i + 1][2]) / 2, 0.3, 0.36, 0.3, '#ffd890', TILE.glow); } }
+      for (let i = 0; i < 3; i++) { flagLine(fa, pts[i], pts[i + 1], i); if (!d.noLamps) fa.box((pts[i][0] + pts[i + 1][0]) / 2, yy + 3.1, (pts[i][2] + pts[i + 1][2]) / 2, 0.3, 0.36, 0.3, '#ffd890', TILE.glow); } }
     { const [mx, mz] = dockAt(R * 0.3, 0); fa.box(mx, yy, mz, 0.35, 14, 0.35, '#6b4a2e', TILE.bark); fa.box(mx, yy + 14, mz, 0.8, 0.8, 0.8, '#d24a3e', TILE.flag);   // a maypole by the landing, bunting running down from it
       for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2, ex = mx + Math.cos(a) * 10, ez = mz + Math.sin(a) * 10; fa.box(ex, yy, ez, 0.2, 3.2, 0.2, '#6b4a2e', TILE.bark); flagLine(fa, [mx, yy + 13.6, mz], [ex, yy + 3.2, ez], i); }
       for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, x = mx + Math.cos(a) * 3.2, z = mz + Math.sin(a) * 3.2; villager(fa, x, yy, z, a + Math.PI / 2, rng, pickCol(rng, ['fisher', 'oldsalt', 'child', 'docker'])); } }   // dancing round it
@@ -1527,11 +1527,11 @@ function weekAndCustoms(d, rng, cr, g) {
   for (let i = 0; i < 8; i++) { const [x, z] = at(0.15, 0.5); villager(L('market'), x, yy, z, rng() * 6.28, rng, pickCol(rng, ['fisher', 'oldsalt', 'child', 'docker'])); }
   // its own festival day: bunting round the square, lanterns on the poles
   { const poles = 6, pts = [];
-    for (let i = 0; i < poles; i++) { const a = (i / poles) * Math.PI * 2, x = Math.cos(a) * 10, z = Math.sin(a) * 10; L('festival').box(x, yy, z, 0.22, 5, 0.22, '#6b4a2e', TILE.bark); L('festival').box(x, yy + 5, z, 0.45, 0.45, 0.45, '#ffffff', TILE.glow); pts.push([x, yy + 4.8, z]); }
+    for (let i = 0; i < poles; i++) { const a = (i / poles) * Math.PI * 2, x = Math.cos(a) * 10, z = Math.sin(a) * 10; L('festival').box(x, yy, z, 0.22, 5, 0.22, '#6b4a2e', TILE.bark); if (!d.noLamps) L('festival').box(x, yy + 5, z, 0.45, 0.45, 0.45, '#ffffff', TILE.glow); pts.push([x, yy + 4.8, z]); }
     L('festival').box(0, yy, 0, 0.26, 6.5, 0.26, '#6b4a2e', TILE.bark);
     for (let i = 0; i < poles; i++) { flagLine(L('festival'), pts[i], pts[(i + 1) % poles], i); flagLine(L('festival'), pts[i], [0, yy + 6.3, 0], i + 2); } }
   // lantern night (every harbour, once a week): little lanterns set afloat round the island
-  for (let i = 0; i < 22; i++) { const th = rng() * Math.PI * 2, rho = shoreR(d, th) * (1.12 + rng() * 0.35); floatLantern(L('lantern'), Math.cos(th) * rho, Math.sin(th) * rho); }
+  for (let i = 0; i < 22; i++) { const th = rng() * Math.PI * 2, rho = shoreR(d, th) * (1.12 + rng() * 0.35); if (!d.noLamps) floatLantern(L('lantern'), Math.cos(th) * rho, Math.sin(th) * rho); }
   // the village's own custom
   if (d.custom === 'kites') for (let i = 0; i < 4; i++) {
     const [x, z] = at(0.1, 0.6), h = yy + 9 + rng() * 5, c = BUNT[i % BUNT.length], s = 0.9 + rng() * 0.4, k = L('kites');
@@ -1785,7 +1785,7 @@ function decorate(d, rng, A, B, D, extra) {
         if (rng() > 0.4) A.box(-sx * 0.8, 0.84, z + 1.4, 1, 0.9, 1, '#ffffff', TILE.planks);
       }
       A.box(1.35, 0.84, z1 - 0.4, 0.14, 1.8, 0.14, '#6b4a2e', TILE.bark);
-      A.box(1.35, 2.6, z1 - 0.4, 0.24, 0.24, 0.24, '#ffd890', TILE.glow);
+      if (!d.noLamps) A.box(1.35, 2.6, z1 - 0.4, 0.24, 0.24, 0.24, '#ffd890', TILE.glow);   // (the pier-head lamp: not at Caravan Reef)
       A.pop();
       // a small side jetty for the harbour's own boats (owner, 2026-11-14): the rowboat and the fishing boat moor here, never at the
       // main pier, so nothing can pin the captain's ship against it. About 40 degrees round the shore from the pier, same side each time.
@@ -1857,7 +1857,7 @@ function decorate(d, rng, A, B, D, extra) {
           cr.dawn.push(tv.x, yy, tv.z, tv.ry); smoke(cr.dawn, -1.56, 5.2, -0.76, 3); cr.dawn.pop();
         }
         // night: empty streets, one watchman with a lantern near the dock (none at all in a sleepy village)
-        if (lively > 0.3) { const [x, z] = dockAt(Rp * 0.45, 1.2); lanternMan(cr.night, x, yy, z, -dockTh, rng); }
+        if (lively > 0.3 && !d.noLamps) { const [x, z] = dockAt(Rp * 0.45, 1.2); lanternMan(cr.night, x, yy, z, -dockTh, rng); }
         // siesta (sleepy villages only, midday): hammocks between the houses, nobody else
         if (d.sleepy) for (let i = 0; i < 2; i++) { const [x, z] = at(0.2, 0.5); hammockSleeper(cr.siesta, x, yy, z, rng() * 6.28, rng); }
         weekAndCustoms(d, rng, cr, { yy, R: Rp, dockTh, z1, n, at, dockAt });

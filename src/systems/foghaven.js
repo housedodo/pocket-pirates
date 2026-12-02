@@ -49,6 +49,7 @@ const FOOD = [['food', 2, 'two days of food from your stores'], ['fish', 2, 'two
 const OPENS = { abandoned: [], flicker: [], stirring: ['market', 'jobs'], bustling: ['market', 'jobs', 'tavern', 'wright', 'passage', 'life'], forsaken: [] };
 /** ui/harbour.js, main.js: is this part of a harbour open (always true for any other harbour) */
 export function havenOpen(d, what) {
+  if (d && d.services) return d.services.includes(what);   // a named trading port that offers only some services (namedisles.js: Caravan Reef)
   if (!havenOn() || !isHaven(d)) return true;
   return OPENS[haven().stage].includes(what);
 }

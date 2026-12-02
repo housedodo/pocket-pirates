@@ -1,6 +1,6 @@
 // What the six named places DO (owner, 2026-12-01; docs/proposals/world/SIX_ISLANDS.md; the islands themselves are src/namedisles.js).
 // Each hook is small and uses an existing system; nothing here is a number the player reads (RULES 16). Full game only (RULES 29).
-//   Saltwrack Point     cheaper stores and sail patches (0.8): `localMul`, read where the harbour prices them (ui/harbour.js)
+//   Saltwrack Point     cheaper stores and sail patches (0.8): `localMul`, read where the harbour prices them (ui/harbour.js); two solid stilt huts on the water (namedSolids)
 //   Caravan Reef        standing does not move its prices (`rep.flat`, jobs.js discount) and the pier always has a rumour (`namedPier`)
 //   Gloomhaven Isle     every price follows the moon, +-15% (`namedFeel`, harbours.js feelOf)
 //   The Shimmering Depths  once per voyage (until the next harbour), lying still inside the ring with the bell aboard, a relic comes up:
@@ -17,7 +17,7 @@ import { aboard } from './gearplay.js';
 import { chestAdd, findLook } from '../chest.js';
 import { placeRumour } from './perrin.js';
 import { tradeRumour } from './trade.js';
-import { NAMED, NAMED_SEED, ringStone, guardianSpots } from '../namedisles.js';
+import { NAMED, NAMED_SEED, ringStone, guardianSpots, saltSolids } from '../namedisles.js';
 
 const DEMO = () => (typeof window !== 'undefined' && window.__BUILD === 'demo') || state.seed !== NAMED_SEED;   // (not in the demo, and only in the world they take over: namedisles.js)
 const S = () => { const n = state.story.named || (state.story.named = {}); if (!n.seen) n.seen = {}; return n; };
@@ -81,11 +81,13 @@ export function namedDread(x, z) {
   return dd > 190 ? 0 : 0.06 * (1 - smoothstep(60, 190, dd));
 }
 
-/** what the ship bumps into: the Depths' stones and Dagon's two guardians (main.js, with the other solids) */
+/** what the ship bumps into: the Depths' stones, Saltwrack's huts and Dagon's two guardians (main.js, with the other solids) */
 export function namedSolids(out, px, pz) {
   if (DEMO()) return;
   const D = NAMED.depths;
   if (Math.hypot(px - D.x, pz - D.z) < D.ringR + 24) for (let k = 0; k < D.stones; k++) { const q = ringStone(k); out.push({ x: D.x + q.x, z: D.z + q.z, r: 2.4 }); }
+  const sw = NAMED.saltwrack;   // Saltwrack's two stilt huts, the walk between them and the rowing boat (namedisles.js saltSolids)
+  if (Math.hypot(px - sw.x, pz - sw.z) < 90 && G.world) { const [cx, cz] = sw.key.split(',').map(Number), d = G.world.desc(cx, cz); if (d) for (const o of saltSolids(d)) out.push(o); }
   const g = NAMED.dagon;
   if (Math.hypot(px - g.x, pz - g.z) < 70 && G.world) { const [cx, cz] = g.key.split(',').map(Number), d = G.world.desc(cx, cz); if (d) for (const s of guardianSpots(d)) out.push(s); }
 }

@@ -28,6 +28,7 @@ export const NAMED = {
     lines: { dock: ['A boy polishes the lighthouse glass and waves at your mast.', 'On the low-water nights the whole cove goes down to see what the sea left.', 'The cottages have their lamps lit already. Somebody always does.'] } },
   caravan: { id: 'caravan', ship: 'sunketch', key: '4,-6', name: 'Caravan Reef', kind: 'harbour', type: 'harbour', x: 456.67664441047236, z: -639.9542333814315, r: 30, H: 1.1,
     lobes: [0.03, 0.04, 0.02, 4.2, 1.8, 5.4], dockTh: Math.PI, elong: 0.35, custom: 'kites', region: 'crown',
+    noLamps: true, services: ['market', 'stores', 'board', 'patron'],   // (owner, 2026-12-02) no lantern of any kind; a sail-by trading port: the market and the stores, and a board that holds only the patron's story and what is already in hand (ui/harbour.js SV, foghaven.js havenOpen)
     blurb: 'A long low sandbar of awnings and piers. Nobody here keeps score of who you are, and everyone has heard something.',
     lines: { dock: ['A tent sold out by noon. Nobody will say of what.', 'The awnings are faded the same blue as the water, on purpose.', 'Every stall has a stool for you, and a story.'], pier: ['They say the market was moved here from somewhere that no longer sells anything.', 'Ask three stalls and you will hear three different prices, and the same rumour.'] } },
   gloomhaven: { id: 'gloomhaven', ship: 'lanternbound', key: '6,-5', name: 'Gloomhaven Isle', kind: 'harbour', type: 'harbour', x: 659.133, z: -554.565, r: 26, H: 1.3,
@@ -59,7 +60,7 @@ export function shapeNamed(d, id) {
   d.nm = id; d.named = id; d.name = N.name; d.r = N.r; d.H = N.H; d.lobes = N.lobes.slice(); d.forced = true; d.form = null; d.nmBare = !!N.bare;
   if (N.elong) { d.elong = N.elong; d.elongTh = N.dockTh + Math.PI / 2; }
   if (N.kind === 'harbour') {
-    d.style = id; d.sh = null; d.dockTh = N.dockTh; d.custom = N.custom; d.sleepy = !!N.sleepy; d.lively = N.sleepy ? 0.1 : 0.6;
+    d.style = id; d.sh = null; d.dockTh = N.dockTh; d.custom = N.custom; d.noLamps = !!N.noLamps; d.services = N.services ? N.services.slice() : null; d.sleepy = !!N.sleepy; d.lively = N.sleepy ? 0.1 : 0.6;
   }
 }
 
@@ -284,7 +285,7 @@ export const NAMED_STYLES = {
       for (const [s, lat, c] of [[-L * 0.86, 0.6, '#c49a4a'], [L * 0.9, -0.4, '#5f7f9a'], [-L * 0.5, -8.6 * ds, '#e0d4b0'], [L * 0.45, -8.4 * ds, '#8a9a80']]) {   // tents at the ends and the back
         const [x, z] = at(s, lat); if (Math.hypot(x, z) < S.shoreR(d, Math.atan2(z, x)) * 0.92) tent(A, x, hy(x, z) - 0.1, z, 0.9 + rng() * 0.3, c, rng);
       }
-      { const [x, z] = at(L * 0.3, -ds * 8.8); const y = hy(x, z) - 0.1, ry = poseRy(p[0] * ds, p[1] * ds); S.houseKind(A, B, x, y, z, ry, rng, 'tavern'); extra.tavern = { x, z, ry }; }   // the tavern behind the stalls
+      { const [x, z] = at(L * 0.3, -ds * 8.8); S.houseKind(A, B, x, hy(x, z) - 0.1, z, poseRy(p[0] * ds, p[1] * ds), rng, 'warehouse'); }   // a second warehouse behind the stalls (no tavern here: owner, 2026-12-02)
       { const [x, z] = at(-L * 0.3, -ds * 9); S.houseKind(A, B, x, hy(x, z) - 0.1, z, poseRy(p[0] * ds, p[1] * ds), rng, 'warehouse'); }
       for (let i = 0; i < 10; i++) {   // crates and barrels behind the rows
         const s = rr(rng, -L * 0.8, L * 0.8), lat = i % 2 ? -ds * 7.2 : ds * 8.4, [x, z] = at(s, lat);
@@ -298,7 +299,7 @@ export const NAMED_STYLES = {
         walk(A, a[0], a[1], q[0], q[1], 1.9);
         S.boatAt(A, q[0] - dir[1] * 2.4 - dir[0] * 2.5, q[1] + dir[0] * 2.4 - dir[1] * 2.5, poseRy(dir[0], dir[1]), false);
       }
-      for (const lat of [-1, 1]) for (const s of [-L * 0.4, L * 0.35]) { const [x, z] = at(s, lat * 2.2); lampPost(A, x, hy(x, z) - 0.1, z, 2.0); }
+      // (no lamp posts: Caravan Reef has no lantern of any kind, owner 2026-12-02)
     },
   },
   gloomhaven: {
@@ -387,6 +388,40 @@ export const NAMED_STYLES = {
   },
 };
 
+// ---------------------------------------------------------------------------------------------------------------- Saltwrack's two huts
+/** Saltwrack's two stilt huts on the water (owner, 2026-12-02, "The Sunken Span"): off the cove on the side AWAY from the side jetty, past the
+ *  back stair, a rope-and-plank walk between them, a rowing boat tied seaward of the first. Local to the island: each hut's centre and the way its
+ *  local +z faces (towards the other), the walk, the boat. regiondecor.js draws them; namedplaces.js reads the same to make them solid. */
+export function saltHuts(d, shoreR = W && W.shoreR) {
+  const jsign = (hash2(d.seed, 31, 7) & 1) ? 1 : -1, t0 = d.dockTh - jsign * 2.0, t1 = d.dockTh - jsign * 2.36;
+  const pt = (th) => { const r = shoreR(d, th) + 6.5; return [Math.cos(th) * r, Math.sin(th) * r]; };
+  const a = pt(t0), b = pt(t1), dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz), ux = dx / len, uz = dz / len;
+  return {
+    huts: [{ x: a[0], z: a[1], ry: poseRy(ux, uz) }, { x: b[0], z: b[1], ry: poseRy(-ux, -uz) }], len, ux, uz,
+    boat: { x: a[0] + Math.cos(t0) * 3.9 - ux * 0.4, z: a[1] + Math.sin(t0) * 3.9 - uz * 0.4, ry: poseRy(ux, uz) },
+  };
+}
+/** what the ship bumps into at Saltwrack, in world units: the two huts, the walk between them, the boat (namedplaces.js namedSolids) */
+export function saltSolids(d) {
+  const H = saltHuts(d), out = [];
+  for (const h of H.huts) out.push({ x: d.x + h.x, z: d.z + h.z, r: 2.9 });
+  const mx = (H.huts[0].x + H.huts[1].x) / 2, mz = (H.huts[0].z + H.huts[1].z) / 2;
+  out.push({ x: d.x + mx, z: d.z + mz, ax: H.ux, az: H.uz, hl: Math.max(0, H.len / 2 - 2), r: 1.0 });
+  out.push({ x: d.x + H.boat.x, z: d.z + H.boat.z, r: 1.6 });
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- the Corpse Light's lanterns
+// Two iron lanterns on the island (owner, 2026-12-02): each is lit or dark in its own slow, irregular rhythm (seconds to minutes), and stutters
+// as it fails or comes back. A pure function of the clock, so the island needs no tick of its own (the islands' `extra.states` ask it each frame).
+const fl = (n) => { const q = Math.sin(n * 127.1 + 311.7) * 43758.5453; return q - Math.floor(q); };
+const vn = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return fl(i) * (1 - u) + fl(i + 1) * u; };
+export function corpseLit(k, ms = Date.now()) {
+  const t = ms / 1000, sig = 0.5 * vn(t / 110 + k * 17.3) + 0.35 * vn(t / 27 + k * 5.1 + 3) + 0.15 * vn(t / 6.5 + k * 2.7 + 9);
+  if (Math.abs(sig - 0.5) < 0.02) return fl(Math.floor(ms / 120) + k * 31) > 0.5;   // on the edge it stutters
+  return sig > 0.5;
+}
+
 // ---------------------------------------------------------------------------------------------------------------- the two without a harbour
 /** the Depths' stones, local to the island (deterministic: namedplaces.js reads the same ones for the ship to bump into) */
 export function ringStone(k) {
@@ -425,6 +460,20 @@ export function nmDecor(d, rng, A, B, D, extra, h) {
     for (const [y, f] of [[2.2, 1], [5.2, 1], [7.0, -1]]) A.box(3.2 + f * 1.82, y, -2.2, 0.1, 1.3, 0.55, '#0e0e10', TILE.white);   // slit windows, black
     A.box(-3.2, 0, -1.7, 1.5, 2.4, 0.25, '#0e0e10', TILE.white);                                                              // the gate, dark
     A.blob(0.4, 0.3, 2.2, 1.6, 0.5, 1.2, '#5c5c5a', TILE.stone, 0.3, 3); A.blob(-4, 0.25, 2.4, 1.0, 0.4, 1.0, '#6e6e6a', TILE.stone, 0.3, 5);   // fallen stone
+    // the two lanterns (owner, 2026-12-02): one on the broken tower's top, one on the west wall's top. Iron frames here; the light is
+    // drawn in the keep's own frame so it leans with it: bright at dusk and in the dark, a faint ember by day, each when its own rhythm says lit.
+    const LAN = [[3.2, 10.25, -2.2, 0], [-6.0, 3.2, 0.9, 1]], night = (i) => !!(i.tod && (i.tod.night || 0) + (i.tod.twilight || 0) * 0.8 > 0.22);
+    A.box(3.2, 9.4, -2.2, 0.2, 0.85, 0.2, '#1c1c20', TILE.bark);   // an iron stand on the broken tower's top (2026-12-02: high, so it is seen from all round)
+    A.box(-6.0, 3.0, 0.9, 0.2, 0.2, 0.2, '#1c1c20', TILE.bark);    // a bracket on the west wall's top
+    for (const [x, y, z, k] of LAN) {
+      const q = 1.5;   // big enough to read from the sea (2026-12-02)
+      for (const [ox, oz] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) A.box(x + ox * q, y, z + oz * q, 0.08 * q, 0.95 * q, 0.08 * q, '#1c1c20', TILE.bark);   // the frame
+      A.box(x, y + 0.95 * q, z, 0.8 * q, 0.1 * q, 0.8 * q, '#1c1c20', TILE.bark); A.box(x, y - 0.08 * q, z, 0.7 * q, 0.08 * q, 0.7 * q, '#1c1c20', TILE.bark);   // the cap and the base
+      const Gn = new h.Builder(), Gd = new h.Builder();
+      // the flame fills the frame (no halo shell: an opaque one hid the light, 2026-12-02); flat glow, so it reads as lit from the sea at night
+      for (const [B2, c] of [[Gn, '#ffcc66'], [Gd, '#8a5a26']]) { B2.push(sx, top - 0.3, sz, 0.5, 1.4, 1.4, 1.4, 0.07, 0.05); B2.box(x, y + 0.04, z, 0.58 * q, 0.86 * q, 0.58 * q, c); B2.pop(); }
+      st(Gn, (i) => night(i) && corpseLit(k), h.glow); st(Gd, (i) => !night(i) && corpseLit(k), h.glow);
+    }
     A.pop();
     for (let i = 0; i < 5; i++) { const th = 0.7 + i * 1.25 + rng() * 0.3, [x, y, z] = P(th, rr(rng, 0.45, 0.8)); A.push(x, y - 0.8, z, rng() * 6, 1, 1, 1, (rng() - 0.5) * 0.5, (rng() - 0.5) * 0.5); A.cyl(0, 0, 0, rr(rng, 1.1, 1.8), 0.15, rr(rng, 5, 8), 5, '#2c2e30', TILE.stone, true); A.pop(); }   // jutting spires
     for (let i = 0; i < 14; i++) {   // gnarled bare trees, clinging to the slope
