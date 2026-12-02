@@ -6,6 +6,7 @@ import { waveHeight } from './ocean.js';
 import { smoothstep, lerp, clamp, mulberry32 } from './util.js';
 import { SeaLife } from './sealife.js';
 import { shoreR, terrainHeight } from './world.js';
+import { seaClear, seaClearSeg } from './seaclear.js';   // open water for every animal (owner, 2026-12-02: dolphins circled into the Shimmering Depths)
 
 // Sea life that goes wrong as dread rises:
 //  gulls -> frozen watchers -> backwards-circling crows -> a ring of crows over your ship
@@ -261,7 +262,8 @@ export class Fauna {
           const side = Math.random() < 0.5 ? -1 : 1, off = rnd(10, 20), ahead = rnd(2, 14);
           const bx = sx + rx * side * off + fwdx * ahead, bz = sz + rz * side * off + fwdz * ahead;
           const ang = ship.heading + rnd(-0.4, 0.4), spd = 8;
-          const clear = [0, 0.25, 0.5, 0.75, 1, 1.3].every((k) => !this.world.nearest(bx + Math.sin(ang) * spd * 1.5 * k + rx * 7, bz - Math.cos(ang) * spd * 1.5 * k + rz * 7, 5) && !this.world.nearest(bx + Math.sin(ang) * spd * 1.5 * k, bz - Math.cos(ang) * spd * 1.5 * k, 5));
+          const ex = Math.sin(ang) * spd * 1.5, ez = -Math.cos(ang) * spd * 1.5, W = this.world;   // the whole run, both outer lanes, kept clear of every shore, pier and solid
+          const clear = [0, 2].every((i) => seaClearSeg(W, bx + rx * i * 2.4, bz + rz * i * 2.4, bx + rx * i * 2.4 + ex, bz + rz * i * 2.4 + ez, 3));
           if (!clear) this.dolTimer = 3;            // land in the way: try again shortly
           else {
           this.dolphins.forEach((d, i) => {
@@ -277,6 +279,7 @@ export class Fauna {
         d.u += dt / D;
         if (d.u < 0) { d.m.visible = false; continue; }
         const u = d.u, x = d.sx + d.vx * u * D, z = d.sz + d.vz * u * D;
+        if (!seaClear(this.world, x, z, 2.5)) { d.m.visible = false; d.u = 2; continue; }   // never over land or a solid
         const y = waveHeight(x, z, t, wave) - 0.4 + H * 4 * u * (1 - u);
         const slope = H * 4 * (1 - 2 * u) / (Math.hypot(d.vx, d.vz) * D);
         d.m.visible = true;
@@ -289,11 +292,24 @@ export class Fauna {
         }
       }
     } else if (dolMood === 'circle') {
-      if (!this.circle || Math.hypot(this.circle.x - sx, this.circle.z - sz) > 90) { const c = { x: sx + fwdx * 28 + rx * rnd(-8, 8), z: sz + fwdz * 28 + rz * rnd(-8, 8) }; this.circle = this.world.nearest(c.x, c.z, 12) ? { x: c.x, z: c.z, hidden: true } : c; }
+      this.circleChk = (this.circleChk || 0) - dt;
+      if (this.circle && this.circleChk <= 0) {   // twice a second: is the whole ring still open water? a hidden one tries again
+        this.circleChk = this.circle.hidden ? 2 : 0.5;
+        if (this.circle.hidden || !this.circleOpen(this.circle.x, this.circle.z)) this.circle = null;
+      }
+      if (!this.circle || Math.hypot(this.circle.x - sx, this.circle.z - sz) > 90) {
+        this.circleChk = 0.5; this.circle = null;
+        for (const [ah, lat] of [[28, rnd(-8, 8)], [22, 14], [22, -14], [36, 0], [30, 30], [30, -30], [16, 22], [16, -22]]) {   // the usual place, else a few others; none open: they stay away
+          const c = { x: sx + fwdx * ah + rx * lat, z: sz + fwdz * ah + rz * lat };
+          if (this.circleOpen(c.x, c.z)) { this.circle = c; break; }
+        }
+        if (!this.circle) { this.circle = { x: sx + fwdx * 28, z: sz + fwdz * 28, hidden: true }; this.circleChk = 2; }
+      }
       if (this.circle.hidden) { for (const d of this.dolphins) { d.m.visible = false; d.u = 2; } } else
       this.dolphins.forEach((d, i) => {
         const a = t * 0.9 + i * 2.1, r = 7;
         const x = this.circle.x + Math.cos(a) * r, z = this.circle.z + Math.sin(a) * r;
+        if (!seaClear(this.world, x, z, 2.5)) { d.m.visible = false; d.u = 2; return; }
         const arc = Math.max(0, Math.sin(a * 2.5 + i));
         d.m.visible = true;
         d.m.position.set(x, waveHeight(x, z, t, wave) - 0.9 + arc * 1.3, z);
@@ -338,11 +354,12 @@ export class Fauna {
       if (this.turtleTimer <= 0 && slot) {
         this.turtleTimer = rnd(40, 90);
         const side = Math.random() < 0.5 ? -1 : 1, off = rnd(14, 30), ahead = rnd(-5, 30), x = sx + rx * side * off + fwdx * ahead, z = sz + rz * side * off + fwdz * ahead;
-        if (!this.world.nearest(x, z, 8)) { slot.life = rnd(22, 40); slot.x = x; slot.z = z; slot.h = rnd(0, 6.28); slot.dive = 0; slot.seen = false; }
+        if (seaClearSeg(this.world, x, z, x + Math.sin(slot.h = rnd(0, 6.28)) * 24, z - Math.cos(slot.h) * 24, 2)) { slot.life = rnd(22, 40); slot.x = x; slot.z = z; slot.dive = 0; slot.seen = false; }
       }
     }
     for (const q of this.turtles) {
       if (q.life <= 0) { q.m.visible = false; continue; }
+      if (q.life > 2.5 && !seaClear(this.world, q.x, q.z, 2)) q.life = 2.5;   // land or a hull ahead: it dives and is gone
       q.life -= dt; q.h += Math.sin(t * 0.3 + q.x) * 0.06 * dt;
       q.x += Math.sin(q.h) * 0.55 * dt; q.z -= Math.cos(q.h) * 0.55 * dt;
       const near = Math.hypot(q.x - sx, q.z - sz) < 9;
@@ -367,6 +384,13 @@ export class Fauna {
     this.life.update(dt, t, ctx);
   }
 
+  /** a dolphin ring of radius 7 round (x, z): the middle and eight points on the ring all open water, with the margin */
+  circleOpen(x, z) {
+    if (!seaClear(this.world, x, z, 10)) return false;
+    for (let k = 0; k < 8; k++) if (!seaClear(this.world, x + Math.cos(k * 0.7854) * 8.5, z + Math.sin(k * 0.7854) * 8.5, 3)) return false;
+    return true;
+  }
+
   /** the whale is solid while its back is out of the water; a turtle's shell too */
   solids(out) {
     if (this.whaleT >= 0 && this.whaleData && this.whale.visible && this.whale.position.y > -1.9) {
@@ -388,15 +412,25 @@ export class Fauna {
     if (mig && this.whaleTimer > 70 && this.whaleT < 0) this.whaleTimer = rnd(8, 40);
     if (showWhale && this.whaleT < 0 && this.whaleTimer <= 0) {
       this.whaleTimer = mig ? rnd(30, 60) : rnd(80, 160);
-      const a = mig ? Math.PI / 2 + rnd(-0.5, 0.5) + (Math.random() < 0.5 ? Math.PI * 0.5 : -Math.PI * 0.5) : ship.heading + rnd(-1.2, 1.2), dist = rnd(70, 120);
-      this.whaleData = { x: sx + Math.sin(a) * dist, z: sz - Math.cos(a) * dist, h: mig ? Math.PI / 2 + rnd(-0.12, 0.12) : a + rnd(1, 2) * (Math.random() < 0.5 ? 1 : -1), mig };
-      this.whaleT = 0; this.spoutT = 2; this.whaleData.spotted = false;
-      audio.play('whale', { vol: 0.6 });
+      let pick = null;   // a start and a heading whose whole 26 s swim (about 60 units) is open water, the whale's length and a margin clear of every shore and solid
+      for (let tries = 0; tries < 8 && !pick; tries++) {
+        const a = mig ? Math.PI / 2 + rnd(-0.5, 0.5) + (Math.random() < 0.5 ? Math.PI * 0.5 : -Math.PI * 0.5) : ship.heading + rnd(-1.2, 1.2), dist = rnd(70, 120);
+        const x = sx + Math.sin(a) * dist, z = sz - Math.cos(a) * dist, h = mig ? Math.PI / 2 + rnd(-0.12, 0.12) : a + rnd(1, 2) * (Math.random() < 0.5 ? 1 : -1);
+        if (seaClearSeg(this.world, x, z, x + Math.sin(h) * 62, z - Math.cos(h) * 62, 9)) pick = { x, z, h };
+      }
+      if (!pick) this.whaleTimer = rnd(10, 25);   // nowhere open: not this time
+      else {
+        this.whaleData = { x: pick.x, z: pick.z, h: pick.h, mig };
+        this.whaleT = 0; this.spoutT = 2; this.whaleData.spotted = false;
+        audio.play('whale', { vol: 0.6 });
+      }
     }
     if (this.whaleT >= 0 && this.whaleData) {
       const w = this.whaleData; this.whaleT += dt;
       const T = this.whaleT, DUR = 26;
-      w.x += Math.sin(w.h) * 2.2 * dt; w.z -= Math.cos(w.h) * 2.2 * dt;
+      const hx = Math.sin(w.h), hz = -Math.cos(w.h);
+      if (T < 20 && (!seaClear(this.world, w.x + hx * 9, w.z + hz * 9, 4) || !seaClear(this.world, w.x, w.z, 6))) this.whaleT = w.blocked = 21;   // land or a solid ahead: it stops and sounds
+      if (!w.blocked) { w.x += hx * 2.2 * dt; w.z += hz * 2.2 * dt; }
       if (!w.spotted && T > 3 && Math.hypot(w.x - sx, w.z - sz) < 110) { w.spotted = true; if (this.onSpot) this.onSpot(w.mig ? 'migration' : 'whales'); }
       const rise = smoothstep(0, 3, T), dive = smoothstep(DUR - 5, DUR, T);
       this.whale.visible = true;
@@ -431,11 +465,12 @@ export class Fauna {
       const s = this.shadowData; this.shadowT += dt;
       s.x += s.vx * dt; s.z += s.vz * dt;
       const DUR = 32, f = Math.min(smoothstep(0, 5, this.shadowT), 1 - smoothstep(DUR - 6, DUR, this.shadowT));
-      this.shadow.visible = true;
+      s.k = lerp(s.k === undefined ? 1 : s.k, seaClear(this.world, s.x, s.z, 16) ? 1 : 0, Math.min(1, dt * 2));   // it fades out over a shore
+      this.shadow.visible = s.k > 0.02;
       this.shadow.position.set(s.x, 1.2, s.z);
       this.shadow.rotation.y = Math.atan2(s.vx, s.vz) + Math.PI / 2;
       this.shadow.scale.set(34, 1, 14);
-      this.shadowMat.opacity = 0.55 * f;
+      this.shadowMat.opacity = 0.55 * f * s.k;
       if (this.shadowT > DUR) { this.shadowT = -1; this.shadow.visible = false; }
     } else this.shadow.visible = false;
   }
