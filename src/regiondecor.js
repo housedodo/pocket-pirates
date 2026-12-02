@@ -44,7 +44,8 @@ export function regionDecor(d, A, extra, h) {
   if (reg === 'crown') {
     if (harbour) {   // the buoyed lane: five pairs out from the pier head, red to one side, green to the other
       const L = mk();
-      for (let i = 0; i < 5; i++) {
+      const pairs = d.nm === 'gloomhaven' ? 1 : 5;   // Gloomhaven keeps only the pair by its mouth (owner, 2026-12-02)
+      for (let i = 0; i < pairs; i++) {
         const out = 12 + i * 11, [rx, rz] = P(out, 9), [gx, gz] = P(out, -9); if (!clearOf(rx, rz) || !clearOf(gx, gz)) continue;
         A.cyl(rx, -1, rz, 0.6, 0.6, 2.4, 6, '#c8302a'); A.cyl(rx, 0.7, rz, 0.62, 0.62, 0.35, 6, '#f2f2ee', TILE.white, false);   // red can, white band (smaller: owner 2026-11-18)
         A.cyl(gx, -1, gz, 0.75, 0.0, 2.7, 6, '#1f9a48');                                                                          // green cone

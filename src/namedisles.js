@@ -66,6 +66,8 @@ export function shapeNamed(d, id) {
 // ---------------------------------------------------------------------------------------------------------------- ground
 const CC = {};
 const col = (h) => CC[h] || (CC[h] = new THREE.Color(h));
+// Gloomhaven's cave: its back wall (in shore radii, behind the isle's middle) and its half-width along it, wider towards the mouth
+const GLOOM_BACK = -0.45, GLOOM_W = (a) => 0.14 + 0.12 * sm(0.0, 1.0, a);
 /** height at polar t (0 centre, 1 shore) and angle th; n = noise 0..1; null = the kind's own */
 export function nmHeight(d, t, th, n, lx, lz) {
   switch (d.nm) {
@@ -76,10 +78,13 @@ export function nmHeight(d, t, th, n, lx, lz) {
       return Math.max(vh, 13 * k * core * (0.9 + 0.2 * n), 0.5 * (1 - sm(0.85, 1, t)));
     }
     case 'caravan': return Math.max(0.12, d.H * (1 - sm(0.82, 1.0, t))) * (0.85 + 0.3 * n) + 0.5 * (1 - sm(0.0, 0.6, t)) * (0.5 + n * 0.5);   // low sand, a slight rise down the middle
-    case 'gloomhaven': {   // a sheer, lumpy cliff, higher at the back; a sea cave cut into it on the pier side: quay floor inside, water in the basin at the mouth
-      const u = Math.abs(angleDiff(th, d.dockTh)), c = sm(0.24, 0.42, u), ridge = 1 - Math.abs(n * 2 - 1), back = 0.78 + 0.22 * (0.5 - 0.5 * Math.cos(Math.min(Math.PI, u)));
-      const cliff = 22 * (0.55 + 0.75 * ridge) * back * (1 - sm(0.76, 1.0, t)) * (0.4 + 0.6 * sm(0.0, 0.35, t));
-      const floor = 1.3 * (1 - sm(0.45, 0.62, t)) - 0.9 * sm(0.55, 0.75, t);
+    case 'gloomhaven': {   // a sheer, lumpy cliff, higher at the back; a deep sea cave cut into it on the pier side, running in past the middle of the
+      // isle (owner, 2026-12-02: "make the cave deeper"): a channel of even width, a little wider at the mouth, quay floor inside, water in the basin at the mouth
+      const u = Math.abs(angleDiff(th, d.dockTh)), ridge = 1 - Math.abs(n * 2 - 1), back = 0.78 + 0.22 * (0.5 - 0.5 * Math.cos(Math.min(Math.PI, u)));
+      const a = t * Math.cos(u), lat = t * Math.sin(u), w = GLOOM_W(a);   // along the cave (1 at the mouth, negative behind the middle) and across it
+      const c = Math.max(sm(w, w + 0.1, lat), 1 - sm(GLOOM_BACK - 0.14, GLOOM_BACK, a));
+      const cliff = 22 * (0.55 + 0.75 * ridge) * back * (1 - sm(0.76, 1.0, t)) * (0.55 + 0.45 * sm(0.0, 0.35, t));
+      const floor = 1.3 * (1 - sm(0.45, 0.62, a)) - 0.9 * sm(0.55, 0.75, a);
       return floor + (cliff - floor) * c;
     }
     case 'corpse': {   // a crooked crag, a flat crown for the keep, steep ground below it, black wet rock at the foot
@@ -301,11 +306,18 @@ export const NAMED_STYLES = {
     build(S) {
       const { d, rng, A, B, extra, dockTh } = S, R = S.shoreR(d, dockTh), ry0 = Math.PI / 2 - dockTh, dock = [Math.cos(dockTh) * R, Math.sin(dockTh) * R];
       A.push(0, 0, 0, ry0);
-      for (let i = 0; i < 5; i++) {   // the cave's roof: a slab of rock over the notch, wider towards the mouth
-        const z0 = R * (0.2 + i * 0.16), z1 = z0 + R * 0.16 + 0.2, zc = (z0 + z1) / 2, hw = z1 * Math.sin(0.42) + 0.6;
-        A.box(0, 7.0, zc, hw * 2, 3.0 + (i % 2) * 0.5, z1 - z0 - (i === 4 ? R * 0.1 : 0), i % 2 ? '#5a5a62' : '#666670', TILE.stone, TILE.stone, '#6a6a72');
+      const NR = 9, z00 = R * GLOOM_BACK, step = (R * 0.84 - z00) / NR, deep = ['#121216', '#18181e', '#202026', '#2a2a32', '#34343c', '#3e3e46', '#4a4a52', '#56565e', '#62626a'];
+      for (let i = 0; i < NR; i++) {   // the cave's roof: thick rock over the channel, from the back wall to the mouth; darker the deeper in
+        const z0 = z00 + i * step, z1 = z0 + step + 0.2, zc = (z0 + z1) / 2, hw = R * (GLOOM_W(z1 / R) + 0.1) + 1.2, y0 = 7.0 - 0.25 * (NR - 1 - i) / (NR - 1);
+        A.box(0, y0, zc, hw * 2, 8.5 + (i % 2) * 0.6, z1 - z0, deep[i], TILE.stone, TILE.stone, '#4a4a52');
       }
-      for (let k = 0; k < 5; k++) { const lx = (k - 2) * 5.2 + rr(rng, -0.8, 0.8); A.blob(lx, 8.9 + rr(rng, -0.3, 0.6), R * 0.9, rr(rng, 2.6, 3.2), rr(rng, 1.1, 1.6), rr(rng, 2.0, 2.6), k % 2 ? '#6a6a74' : '#767680', TILE.stone, 0.2, k + 11); }   // the lintel: lumps of rock, not a slab
+      { const hw = R * GLOOM_W(GLOOM_BACK) + 1.6; A.box(0, 0.6, z00 - 0.4, hw * 2, 7.2, 1.2, '#0c0c10', TILE.stone); }   // the back wall, barely seen
+      for (const f of [-0.3, -0.05, 0.15]) for (const sx of [-1, 1]) { const x = sx * (R * GLOOM_W(f) - 1.0); A.box(x, 1.3, R * f, 0.14, 2.4, 0.14, '#3a2a1c', TILE.bark); A.box(x, 3.7, R * f, 0.26, 0.28, 0.26, '#ffc870', TILE.glow); }   // a few lamps far in: the cave runs on past them
+      for (const [row, y, ry, n] of [[0, 8.6, 1.6, 5], [1, 12.0, 2.6, 4], [2, 15.2, 2.2, 3]]) for (let k = 0; k < n; k++) {   // the lintel and the rock face above it: lumps, so the roof never reads as a slab
+        const lx = (k - (n - 1) / 2) * (row ? 6.2 : 5.2) + rr(rng, -0.8, 0.8), c = ['#5a5a62', '#4e4e56', '#46464e'][row];
+        A.blob(lx, y + rr(rng, -0.3, 0.5), R * (0.92 - row * 0.04), rr(rng, 3.0, 3.8) + row * 0.4, ry + rr(rng, 0, 0.6), rr(rng, 2.6, 3.2), k % 2 ? c : '#606068', TILE.stone, 0.28, k + 11 + row * 7);
+      }
+      for (let k = 0; k < 4; k++) A.blob((k - 1.5) * 6.5 + rr(rng, -1, 1), 16.0, R * rr(rng, 0.45, 0.8), rr(rng, 3.2, 4.2), 1.2, rr(rng, 4, 6), k % 2 ? '#3f5a3a' : '#34483a', TILE.stone, 0.3, k + 41);   // moss over the roof's top
       for (const sx of [-1, 1]) A.blob(sx * (R * 0.96 * Math.sin(0.3) + 2.6), 2.4, R * 0.9, 2.0, 2.6, 2.0, '#5a5a62', TILE.stone, 0.25, 21 + sx);   // the mouth's jambs
       for (const sx of [-1, 1]) {   // timber props under the roof's lip
         A.box(sx * (R * 0.96 * Math.sin(0.24) + 0.7), 1.3, R * 0.95, 0.4, 5.7, 0.4, '#4a3424', TILE.bark);

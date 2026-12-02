@@ -2995,3 +2995,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   `traffic.js moorings()` (`main.js` sets `traffic.fleet`; full game, seed 1337): peaceful, solid, a dim night lantern, never in `traffic.ships`. The Ship's book
   reads names and kinds from the world, so old saves show the new names. `scripts/spacing_checks.cjs` added. The two stilt huts seen in the Saltwrack shot are the
   Free Cays' own regional decor (`regiondecor.js`, every Free harbour), left as they are. Gull (`ship.js`) untouched.
+- **Gloomhaven's cave is deeper; its buoyed lane is one pair** (owner, 2026-12-02): the sea cave runs as an even channel from the mouth
+  in past the isle's middle (`namedisles.js GLOOM_BACK`, `GLOOM_W`), under a thick roof that darkens the deeper it goes, to a black back
+  wall; three pairs of lamps far in show how far it runs, and lumps of rock over the mouth replace the old slab. The Crown's buoyed lane
+  keeps only the pair nearest the mouth at Gloomhaven (`regiondecor.js`); every other Crown harbour keeps its five.
