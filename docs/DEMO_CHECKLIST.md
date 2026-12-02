@@ -55,7 +55,7 @@ Build it with `python3 scripts/single.py`, ship `pocket-pirates-demo.html` (with
 ## 3. Text and feel
 - [ ] Read every Mara line aloud once: short, charming, no spoilers
 - [ ] Typos pass on harbours, rumours, bottles, encounter cards
-- [ ] HUD text stays minimal; toasts never overlap important text
+- [ ] HUD text stays minimal (no gold on the HUD: it is in Orders and at harbours); toasts never overlap important text
 - [ ] No test tools: no dev bar, F6-F9 and `?dev=1` do nothing in the demo file
 - [ ] `?dev=1&dread=0.9&threads=all` on the demo file changes nothing: no dev bar, the sea stays sunny, no thread wakes
 - [ ] Only the seven early hand-made places exist (the Grey Tooth, the Drowned Bell, Hollowgreen, Wick's Rock, the Ribs, Glass Lagoon,

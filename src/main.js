@@ -81,7 +81,7 @@ import { params, store, saved, PINNED, DEV, DEMO, settings, session, SAVE_KEY, S
 import { state, trimState } from './core/state.js';
 import { rt, G } from './core/runtime.js';
 import { renderer, post, scene, camera, ocean, sky } from './core/engine.js';
-import { $, goldEl, promptEl, promptTxt, promptBar, promptFill, toastsEl, debugEl, helpEl, chartEl, harbourEl, pauseEl, shipEl, toast , setToastHold, flushToasts, setText, setWidth } from './ui/dom.js';
+import { $, promptEl, promptTxt, promptBar, promptFill, toastsEl, debugEl, helpEl, chartEl, harbourEl, pauseEl, shipEl, toast , setToastHold, flushToasts, setText, setWidth } from './ui/dom.js';
 import { WEEK, weekday, isMarketDay, isLanternNight, isFestival, lowWater, waterAt, nightKey } from './systems/calendar.js';
 import { addMark, clearMark, keep } from './systems/storyflags.js';
 import { tunePan, lullDread, lullabyTick, playersEar } from './systems/lullaby.js';
@@ -131,7 +131,7 @@ import { lineLate, laneOars, pennantsAt } from './systems/crown.js';
 import { farLightTick, LIGHTS_LINE, LAMP_OUT_FAR } from './systems/farlights.js';
 import { raceTick, holdRegatta, raceNow } from './systems/race.js';
 import { LANDING, landThrow, landedAt } from './systems/landing.js';
-import { trackTarget, goldShown, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
+import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
 import { initDevStudio } from './ui/devstudio.js';   // F10 (dev builds only)
 import { LOCALS, localGames, pig, maraMood, openCard, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, openCave, tabletopTick, signOn, daysLeft, crewLeave, wishDone, initEncounters } from './ui/encounters.js';
 
@@ -533,7 +533,7 @@ rt.harbourIsl = null;
 const keys = new Set();
 // ---- a quiet start: the HUD and Mara's explanations arrive one at a time, each when the player has done the last thing.
 // (Finished tutorials, old saves and test runs show everything at once.)
-const ONB_KEYS = { gold: 'gold', clock: 'clock', place: 'placeline', wind: 'compass', sail: 'sailbar', hull: 'combatbox' };
+const ONB_KEYS = { clock: 'clock', place: 'placeline', wind: 'compass', sail: 'sailbar', hull: 'combatbox' };
 const onbAll = () => params.get('nomate') || state.story.onbAll || (state.goals.started && goalReached(state, 'upgrade'));
 const onbQuiet = () => !onbAll() && !goalReached(state, 'dig');   // no discovery toasts or "land ho" while the first goals are going
 function onbShow(k) {
@@ -552,12 +552,12 @@ function nameMeter(el, text) {
 }
 function nameOnce(key, el, text) { const s = state.story.named || (state.story.named = {}); if (s[key]) return; s[key] = 1; nameMeter(el, text); }
 const laterOK = () => !!params.get('nomate') || goalReached(state, 'tavern');   // Mara's chatter, dolphins, sightings, pets and the optional goals wait until the tavern chapter: before that she only talks about the quest in hand
-rt.onbGold0 = null, rt.onbT0 = null, rt.onbStepT = 0, rt.onbNudged = false;
+rt.onbT0 = null, rt.onbStepT = 0, rt.onbNudged = false;
 function onbTick() {
   if (!rt.started) return;
   const s = state.story.onb || (state.story.onb = {});
   if (onbAll()) { if (rt.helpMode === 'start') { rt.helpMode = 'legacy'; helpEl.innerHTML = helpText(false); } state.story.onbAll = true; for (const [k, id] of Object.entries(ONB_KEYS)) { const el = $(id); if (el) el.classList.remove('onb-off'); } return; }
-  if (rt.onbGold0 === null) { rt.onbGold0 = state.gold; for (const [k, id] of Object.entries(ONB_KEYS)) if (!s[k]) $(id).classList.add('onb-off'); }
+  if (rt.onbT0 === null) { for (const [k, id] of Object.entries(ONB_KEYS)) if (!s[k]) $(id).classList.add('onb-off'); }
   const gi = state.goals.i, intro = MAIN_GOALS[0].intro, step = state.story.onbStep || 0;
   if (rt.onbT0 === null) rt.onbT0 = rt.tNow;
   // step 0: Mara has introduced herself; if the sails stay furled a while she says so once, kindly
@@ -568,7 +568,6 @@ function onbTick() {
   // step 1 -> 2: once she has really turned or sailed a little, and a good while later, the wind ring is explained
   else if (step === 1 && (Math.abs(ship.rudder) > 0.3 || state.stats.dist > 25) && rt.tNow - rt.onbStepT > 10) { state.story.onbStep = 2; onbShow('wind'); objectives.say(intro[2]); setHelp(''); }
   // every other piece arrives with the thing it belongs to
-  if (gi >= 1 || state.gold !== rt.onbGold0) onbShow('gold');
   if (gi >= 1) { onbShow('place'); onbShow('sail'); onbShow('wind'); if (!state.story.onbStep || state.story.onbStep < 2) { state.story.onbStep = 2; setHelp(''); } }
   if (gi >= 2) onbShow('clock');
   if (state.hp < ship.mods.maxHp || unlocked(state, 'cannons')) onbShow('hull');
@@ -1518,7 +1517,6 @@ function frame() {
   } else promptEl.style.display = 'none';
 
   // ---- HUD
-  setText(goldEl, abyss.hud('gold', String(goldShown(rawDt))));
   setText($('clocktxt'), abyss.hud('clock', tod.clock)); setText($('clockday'), WEEK[weekday()].slice(0, 3));   // the weekday beside the clock, shown on hover or under a menu
   $('abyssTag').style.display = abyss.solo ? 'block' : 'none';
   if (abyss.solo) $('abyssTag').textContent = `Testing: ${EFFECTS.find((f) => f.id === abyss.solo).name}  \u00b7  0 = stop`;

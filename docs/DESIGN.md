@@ -267,7 +267,7 @@ Real audio files (synthesised stand-ins ship now), trading, landing on islands, 
 
 
 ## HUD, tracker & grime pass
-- The HUD is only gold, time and place (island name when near, else sector). Missions live in a tracker toggled with **Q**; the only direction hint is a small marker on the wind meter.
+- The HUD is only time and place (island name when near, else sector). Missions live in a tracker toggled with **Q**; the only direction hint is a small marker on the wind meter.
 - Wind meter: a single pixel-art tick ring (36x36 canvas shown 4x, the same pixel size as the world) with an N at north, a bright arc over the headings that sail well, the wind arrow, a bow tick and an orange mission dot.
 - One pixel style everywhere: HUD panels, menus and buttons use dithered pixel tiles, stepped 4px borders, pixel icons (src/pixelui.js) and Pixelify Sans with hard-edged text.
 - The captain's log is a battered pixel tome: dithered, scratched and stained cover and pages with torn transparent edges, frayed pixel bookmarks on the side, rough pixel text.
@@ -277,7 +277,7 @@ Real audio files (synthesised stand-ins ship now), trading, landing on islands, 
 ## Full dread (`src/abyss.js`)
 Ten effects (the star-eye and ghost ship were cut) that only run at dread >= ~0.9, each switchable in the pause menu and testable on its own ("Try"):
 1. **Glass calm** - waves flatten, the sea turns into see-through black glass over a mirrored copy of the ship that slowly turns the wrong way.
-2. **Corrupted HUD** - place names glitch or lie ("TAMA IS THAT WAY", "the same water"; "THE EYE" only at `EYE_K`, abyss k 0.9, the very bottom: E1, 2026-11-18), the clock runs backwards, the gold counter whispers, tracker rows rewrite.
+2. **Corrupted HUD** - place names glitch or lie ("TAMA IS THAT WAY", "the same water"; "THE EYE" only at `EYE_K`, abyss k 0.9, the very bottom: E1, 2026-11-18), the clock runs backwards, tracker rows rewrite.
 3. **Mad wind meter** - needle spins, efficiency ring flickers, the mission arrow points at the player ("YOU").
 4. **Mara breaks** - glitching portrait/text, broken lines every ~40s (about half of them break as said: `maraLine`), hints go unanswered. Text breaks every way, picked per line (`corrupt`: blocks, dropped letters, a word repeated, cut off mid-word, sometimes two at once; E3, 2026-11-18).
 5. **Lighthouses stare** - every lighthouse beam swings round and tips down onto the deck, holds, then the lamps die.

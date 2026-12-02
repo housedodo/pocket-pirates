@@ -27,7 +27,6 @@
     #hud.hidden > * { display: none !important; }
     #stats { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 16px; }
     #near { color: #bff; min-height: 1.2em; font-size: 16px; }
-    #gold b { color: var(--gold); }
     .windbox { position: absolute; right: 8px; top: 6px; width: 150px; text-align: center; font: 16px var(--pxfont); color: #f6e6b8; text-shadow: 1px 1px 0 var(--ink-dark), -1px -1px 0 var(--ink-dark), 1px -1px 0 var(--ink-dark), -1px 1px 0 var(--ink-dark); }
     .windbox canvas { width: 144px; height: 144px; display: block; margin: 0 auto 0; image-rendering: pixelated; }
     #sailbar { position: absolute; right: 12px; top: 176px; width: 124px; text-align: center; }
@@ -65,6 +64,7 @@
     .ent .r { float: right; font-weight: 800; color: #8a5a10; }
     .ent small { display: block; font-weight: 600; opacity: .85; }
     .ent.cur { border-left-color: #c0392b; background: rgba(255, 230, 160, .75); }
+    .purse { display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin: 0 0 2px; color: #3a2210; font-size: 1.15em; } .purse b { font-weight: normal; }   /* the purse: only here and where gold is spent (owner, 2026-12-02) */
     .ent.done { opacity: .55; } .ent.dim { opacity: .55; font-style: italic; } .ent.dk, .riddle.dk { color: #7a2a6a; } .ent.waterhead { margin-top: 6px; border-bottom: 1px solid currentColor; opacity: .8; }
     .ent .n { position: absolute; right: 8px; bottom: 3px; font-weight: 800; }
     .pbar { display: block; height: 7px; margin-top: 4px; background: #0003; border: 1px solid var(--ink-brown); }
@@ -434,8 +434,6 @@
     #fishring { display: block; width: 240px; max-width: 70vw; aspect-ratio: 1; margin: 8px auto 0; image-rendering: pixelated; }
     #hit { position: fixed; inset: 0; pointer-events: none; z-index: var(--z-hit); }
     #hit.on { box-shadow: inset 0 0 0 8px #c8402a, inset 0 0 0 16px rgba(200, 64, 42, .5), inset 0 0 0 24px rgba(200, 64, 42, .22); }   /* a hard stepped frame on the pixel grid: no blur, no fade (G1) */
-    #gold.pulse b { animation: goldpulse .36s steps(2) 1; }   /* gold changed: two hard flashes while the number counts (G1) */
-    @keyframes goldpulse { 0% { color: #fff4d8; } 100% { color: var(--gold); } }
     #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1s; z-index: var(--z-fade); } #fade.on { opacity: 1; }
     #yardWide { width: min(560px, 94vw); }
     .yard { background: rgba(8, 6, 22, .25) !important; justify-content: flex-end !important; padding-right: 3vw; }
@@ -793,7 +791,6 @@
   <canvas id="game"></canvas>
   <div id="hud">
     <div id="stats" class="txt">
-      <div class="panel" id="gold"><i class="ico coin"></i><b>0</b></div>
       <div class="panel" id="clock"><i class="ico sun" id="clockicon"></i><b id="clocktxt">08:00</b><b id="clockday"></b></div>
       <div class="panel" id="placeline"></div>
       <div class="panel" id="tracker"></div>

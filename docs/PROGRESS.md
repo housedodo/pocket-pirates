@@ -3011,3 +3011,4 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   - **Sea life keeps clear** of shores, piers and every solid (`src/seaclear.js`; `fauna.js`).
   - **The Red Widow outsails the Gull** (`raiders.js WIDOW_PACE`, `traffic.js`), and "not the one" disbelieved opens a second choice.
   - **Ghost ships of legend** (`src/ghostships.js`) replace the moored island ships; the Ship's book's "Half seen" page; Dev Studio summons.
+- 2026-12-02: gold removed from the HUD (owner). The purse is one quiet line at the top of Orders; the harbour, shipyard and ship screen still show it. RULES 16, STYLE, DESIGN, DEMO_CHECKLIST updated. Removed `goldShown`, the onboarding 'gold' step and `#gold` CSS.

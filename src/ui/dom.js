@@ -21,7 +21,6 @@ export function asideOK() {
 export function aside(text, dark = false, ms = 5200) { if (!asideOK()) return false; toast(text, dark, ms); return true; }
 
 export const $ = (id) => document.getElementById(id);
-export const goldEl = $('gold').querySelector('b');
 export const promptEl = $('prompt'), promptTxt = $('prompttxt'), promptBar = promptEl.querySelector('.bar'), promptFill = promptBar.querySelector('i');
 export const toastsEl = $('toasts'), debugEl = $('debug'), helpEl = $('help');
 export const chartEl = $('chart'), harbourEl = $('harbour'), pauseEl = $('pause'), shipEl = $('shipmodal');

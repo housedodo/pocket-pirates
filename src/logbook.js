@@ -260,7 +260,7 @@ export class Logbook {
   /** Orders: what to do. The slip first (what, where, which way and how long), then what else is in hand, the riddles, and what is done */
   renderOrders() {
     const { state, ship } = this.d, g = state.goals, cur = MAIN_GOALS[g.i], s = this.d.slip ? this.d.slip() : null, dread = this.d.dread();
-    let html = h3('Now');
+    let html = `<div class="purse">${pxi('coin')} <b>${state.gold}</b></div>` + h3('Now');
     if (s) html += `<div class="slip"><b>${s.what}</b>${s.where ? `<small>${s.where}</small>` : ''}${s.way ? `<small>${s.way}</small>` : ''}${s.note ? `<small class="note">${s.note}</small>` : ''}${s.place ? '<button class="mini" id="slipChart">Show on chart</button>' : ''}</div>`;
     if (cur && s && s.goal) html += `<div class="ent"><small>${goalText(cur, { state, ship })}</small></div><button id="skipGoal" class="mini">Skip this goal</button>`;
     const notes = (this.d.mate && this.d.mate.history.slice(-2)) || [];
