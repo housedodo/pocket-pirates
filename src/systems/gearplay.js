@@ -467,7 +467,7 @@ export function gearTick(dt, t, wave = 1) {
   if (!tick0) { tick0 = true; buildMarks(); }
   const S = G.ship, H = S.gear;
   if (H) {
-    H.bell.visible = H.chain.visible = aboard('bell');
+    H.davit.visible = H.bell.visible = H.chain.visible = aboard('bell');   // the davit too: no empty iron arm without the bell (owner, 2026-12-02)
     H.boat.visible = H.line.visible = false;   // the towed boat is its own thing on the water now (towBoat)
     const want = (rt.dig && /bell/.test(rt.dig.label || '')) || rt.modal === 'dive' ? 2.4 : 0;
     H.drop += (want - H.drop) * Math.min(1, dt * 1.2); H.place();

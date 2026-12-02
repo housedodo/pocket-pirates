@@ -3039,3 +3039,4 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - 2026-12-02: **The demo wears the cork-and-twine harbour board too** (`harbourlayout.js paintSkin` no longer skips the demo): the store
   page's harbour screenshot shows the board as it is. Cosmetic only; nothing from after the hut.
 - 2026-12-02: **The second night band's bell is the owner's new take** (`public/audio/n2_bell.ogg` from `somber_night_Bell.wav`, through HOIST night2; same length and loudness within 0.3 LU; AUDIO.md).
+- 2026-12-02: **The davit shows only with the diving bell aboard** (`gear.js` `H.davit`, `gearplay.js`): before, the empty iron arm stood at the starboard quarter on every ship, the demo's included.

@@ -60,13 +60,13 @@ export function makeGear() {
   const g = new THREE.Group();
   const davit = new Builder();
   davit.box(1.25, 1.6, 2.2, 0.16, 2.2, 0.16, IRON); davit.box(1.75, 3.7, 2.2, 1.1, 0.14, 0.14, IRON);   // an L of iron over the side
-  g.add(meshOf(davit));
+  const crane = meshOf(davit); g.add(crane);   // (shown only with the bell aboard: gearplay.js)
   const bell = meshOf(buildBell()); bell.scale.setScalar(0.62); g.add(bell);
   const chain = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1, 0.08), new THREE.MeshBasicMaterial({ color: 0x2a2622 })); g.add(chain);
   const boat = meshOf(buildBoat()); g.add(boat);
   const line = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 1), new THREE.MeshBasicMaterial({ color: 0xc8b890 })); g.add(line);
   g.userData.gearGroup = true; boat.userData.towed = line.userData.towed = true;
-  const H = { g, bell, chain, boat, line, drop: 0, tow: 7.5 };
+  const H = { g, davit: crane, bell, chain, boat, line, drop: 0, tow: 7.5 };
   H.place = () => {   // stowed or lowered (drop: how far the bell has gone down from the davit), and the boat at the end of its line
     const top = 3.62, by = top - 0.6 - H.drop;
     bell.position.set(2.25, by - 1.85 * 0.62, 2.2);
