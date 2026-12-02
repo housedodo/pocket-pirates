@@ -177,6 +177,9 @@ The owner's `somber_night` stems: `Sandbar_fiddle`, `Sandbar_fiddle_2`, `Serum_2
 HOIST with the night's calm settings (`tools/hoist`, set `night2`: fiddles TIDE 0.18, DREAD 0.05, MIX 0.58; Serum 0.22/0.05/0.60; bell
 0.28/0.06/0.65). Levels in `volumes.json` bring each to about -26 LUFS like the first night band (fiddle 60%, fiddle 2 100%, Serum 20%:
 it was cut about 10 LU hotter than the rest, bell 120%).
+- **The bell was replaced** (owner, 2026-12-02: a new `somber_night_Bell.wav`, the same four strokes, exported dry and 31.5 s long): padded
+  with silence to the loop's 38.79 s, rendered through `HoistLayers ... night2` (bell 0.28/0.06/0.65, the other three stems silent stand-ins,
+  their output thrown away), encoded at q5. -27.2 LUFS against the old file's -27.5, so `n2_bell` stays at 120%.
 - **The night turns between three:** the first night band, the pad and this band, switched on a phrase and never the same twice in a
   row. On a calm sea the pad is likelier and holds longer; in wind the two bands are. A night still opens with the first band.
 - **Inside this band** only two or three parts play at a time (now and then all four); the line-up changes every 2-4 phrases, never the
