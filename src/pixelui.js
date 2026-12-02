@@ -16,6 +16,23 @@ function tile(a, b, dirt, seed) {
   return cv.toDataURL();
 }
 
+/** an 8x8-style speckle tile: each pixel picks a colour by weight (the rest transparent); `streak` > 0 lays short horizontal streaks (wood grain) instead of single pixels */
+function speckle(w, h, seed, mix, streak) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const c = cv.getContext('2d');
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const total = mix.reduce((a, m) => a + m[1], 0), solid = !streak;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let r = rnd() * (solid ? total : 100), col = null;
+    for (const [k, wt] of mix) { if (r < wt) { col = k; break; } r -= wt; }
+    if (!col) continue;
+    c.fillStyle = col;
+    if (solid) c.fillRect(x, y, 1, 1); else { const n = 2 + Math.floor(rnd() * streak); for (let i = 0; i < n; i++) c.fillRect((x + i) % w, y, 1, 1); }
+  }
+  return cv.toDataURL();
+}
+
 const ICON_COLS = { b: '#3c78c8', g: '#4a9a40', B: '#8a5a30', k: '#8a8e98', K: '#2c2a30', p: '#ff30c8', '#': '#2a1608', y: '#f0c030', Y: '#fff0a0', o: '#b07810', W: '#e8f0ff', w: '#98a8d8', R: '#e04838', r: '#a82a20', S: '#f4ecd0', s: '#c8b890', G: '#5ec45a' };
 const ICONS = {
   coin: ['..###..', '.#yYy#.', '#yYyyy#', '#yyyyo#', '#yyyoo#', '.#ooo#.', '..###..'],
@@ -78,10 +95,17 @@ const GLYPHS = {
 };
 export const pxi = (name) => `<i class="pxi ${name}"></i>`;
 
+const PLATE = ['KKKKKKKK', 'KkkkkkkK', 'KkWKkkkK', 'KkKKkkKK', 'KkkkkKK.', 'KkkkKK..', 'KkkKK...', 'KKKK....'];   // an iron corner plate (top left)
 const SPRITES = { // Mara's portrait, 8x8, shown at 4x (the world's pixel size)
   anchor: ['...SS...', '..S..S..', '...SS...', '.SSSSSS.', '...SS...', 'S..SS..S', 'SS.SS.SS', '.SSSSSS.'],
   guest: ['..BBBB..', '.BBBBBB.', 'BBBBBBBB', '.SSSSSS.', '.S#SS#S.', '.SSSSSS.', '..S##S..', '..SSSS..'],
   eye: ['........', '..####..', '.#WWWW#.', '#WWppWW#', '#WWppWW#', '.#WWWW#.', '..####..', '........'],
+  // the Harbourmaster's pinned-notices board (HB-SKIN, trial D, 2026-12-02): shown by CSS as --px-pin etc. Delete with the losers (RULES 35).
+  pin: ['..####..', '.#RRRR#.', '#RWRRRr#', '#RRRRRr#', '#RRRRrr#', '#rRRrrr#', '.#rrrr#.', '..####..'],   // a round red pin (head seen from the front)
+  seal: ['..rrrr..', '.rRRRRr.', 'rRRrrRRr', 'rRrRRrRr', 'rRrRRrRr', 'rRRrrRRr', '.rRRRRr.', '..rrrr..'],   // a red wax seal with a stamped ring
+  ironpin: ['.kkk.', 'kWkkK', 'kkkkK', 'kkkKK', '.KKK.'],   // a small iron nail head
+  twine: ['B......B', '.B....B.', '..B..B..', '...##...', '...##...', '..B..B..', '.B....B.', 'B......B'],   // twine crossed over a nail
+  plateTL: PLATE, plateTR: PLATE.map((r) => [...r].reverse().join('')), plateBL: [...PLATE].reverse(), plateBR: [...PLATE].reverse().map((r) => [...r].reverse().join('')),   // iron corner plates, rivets on
 };
 function icon(rows) {
   const cv = document.createElement('canvas'); cv.width = rows[0].length; cv.height = rows.length;
@@ -98,6 +122,8 @@ export function installPixelUI() {
   const css = Object.entries(ICONS).map(([k, rows]) => `.ico.${k} { background-image: url(${icon(rows)}); }`).join('\n')
     + Object.entries(GLYPHS).map(([k, rows]) => `.pxi.${k} { background-image: url(${icon(rows)}); }`).join('\n')
     + '\n' + Object.entries(ICONS).filter(([k]) => !GLYPHS[k]).map(([k, rows]) => `.pxi.${k} { background-image: url(${icon(rows)}); }`).join('\n');   // the HUD icons (coin, sail, hull...) usable inline too
+  root.setProperty('--pxcork', `url(${speckle(16, 16, 31, [['#66452a', 58], ['#76563a', 20], ['#523622', 15], ['#3c2410', 5], ['#86643f', 2]])})`);   // cork for the board's trial B
+  root.setProperty('--pxgrain', `url(${speckle(16, 16, 17, [['rgba(0,0,0,.22)', 2.2], ['rgba(255,214,150,.09)', 1.6]], 6)})`);   // wood grain: short dark and pale streaks over the planks
   for (const [k, rows] of Object.entries(SPRITES)) root.setProperty(`--px-${k}`, `url(${icon(rows)})`);
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 }

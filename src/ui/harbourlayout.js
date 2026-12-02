@@ -297,6 +297,7 @@ function fitWhenShown(go) {
 /** called by ui/harbour.js after every render of the harbour panel */
 export function layoutHarbour(rerender) {
   mount(rerender);
+  paintSkin(rerender);
   const pane = $('hbPane');
   const key = `${rt.harbourIsl ? rt.harbourIsl.desc.id : ''}|${rt.hbTab}`;
   const isl = rt.harbourIsl;
@@ -305,3 +306,27 @@ export function layoutHarbour(rerender) {
   if (rt.hbTab === 'market' && pane.querySelector('.paper')) { pane.className = 'hbL hbpaper'; return; }   // the Friday paper lies open: it is one page and the panel gives way to it
   if (rt.hbTab === 'board') buildBoard(pane); else buildShop(pane);
 }
+
+// ---------------------------------------------------------------- the board's look: D, pinned notices, three trials (owner, 2026-12-02; RULES 35)
+// HB-SKIN START: one place to delete. A pill D1 D2 D3 in the header row (dev and full game, not the demo) picks the look, kept in
+// localStorage; the CSS is the HB-SKIN block in index.html, the pin/seal/ironpin/twine/plate sprites and the cork/grain tiles are in pixelui.js.
+const SKIN_KEY = 'hoist-hb-skin';
+let skin = '1';
+try { const v = localStorage.getItem(SKIN_KEY); if (v === '2' || v === '3') skin = v; } catch (e) { /* private window: D1 */ }
+function paintSkin(rerender) {
+  if (window.__BUILD === 'demo') return;
+  const h = $('harbour'), w = $('hbWide'), gl = w.querySelector('.goldline');
+  h.classList.add('hbs'); h.classList.remove('hbskin-1', 'hbskin-2', 'hbskin-3'); h.classList.add('hbskin-' + skin);
+  if (rt.harbourIsl && gl) gl.dataset.hb = rt.harbourIsl.desc.name;   // the carved sign of D3 reads it
+  if (gl && !gl.querySelector('.hbskinsw')) {
+    const pill = el('span', 'hbskinsw', ['1', '2', '3'].map((k) => `<button type="button" data-k="${k}" title="Board look D${k}">D${k}</button>`).join(''));
+    pill.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      skin = b.dataset.k; try { localStorage.setItem(SKIN_KEY, skin); } catch (er) { /* not kept */ }
+      if (rerender) rerender();
+    });
+    gl.insertBefore(pill, gl.lastElementChild);
+  }
+  gl.querySelectorAll('.hbskinsw button').forEach((b) => b.classList.toggle('on', b.dataset.k === skin));
+}
+// HB-SKIN END
