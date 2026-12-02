@@ -60,8 +60,6 @@ const GLYPHS = {
   pause: ['.......', '.SS.SS.', '.SS.SS.', '.SS.SS.', '.SS.SS.', '.SS.SS.', '.......'],   // light glyphs for dark buttons (P2: no symbol characters)
   tleft: ['....S..', '...SS..', '..SSS..', '.SSSS..', '..SSS..', '...SS..', '....S..'],
   tright: ['..S....', '..SS...', '..SSS..', '..SSSS.', '..SSS..', '..SS...', '..S....'],
-  plus: ['........', '...yy...', '...yy...', '.yyyyyy.', '.yyyyyy.', '...yy...', '...yy...', '........'],   // the harbour panel's accordion (ui/harbourlayout.js)
-  minus: ['........', '........', '........', '.yyyyyy.', '.yyyyyy.', '........', '........', '........'],
   shot: ['.......', '..kkk..', '.kWkkk.', '.kkkkk.', '.kkkkk.', '..kkk..', '.......'],
   target: ['..###..', '.#...#.', '#..#..#', '#.###.#', '#..#..#', '.#...#.', '..###..'],
   left: ['....#..', '...##..', '..###..', '.####..', '..###..', '...##..', '....#..'],

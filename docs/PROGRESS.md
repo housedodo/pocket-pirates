@@ -3018,3 +3018,5 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   never a scrollbar; the shipyard goes two columns. Once the owner picks one, the other three are deleted (RULES 35).
   Also: every place now keeps a festival day (`world.js describeCell`), so a harbour made from another kind of cell no longer prints
   "on undefined (in NaN days)".
+
+- 2026-12-02: the Harbourmaster's panel is now the calm layout the owner chose: Jobs and Info sub-tabs (Tab), one-line cards under small headed groups with counts, a detail strip for the card hovered or focused, one quiet week-and-quay line, at most about five cards a page; the A, C and D trials, the switcher and the `plus`/`minus` sprites are deleted.

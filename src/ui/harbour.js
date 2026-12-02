@@ -36,7 +36,7 @@ import { $, toast } from './dom.js';
 import { isMarketDay, isFestival, waterAt } from '../systems/calendar.js';
 import { addMark } from '../systems/storyflags.js';
 import { sightsAt, afterHut, firstTime, CANDLE, OAR } from '../customs.js';
-import { layoutHarbour } from './harbourlayout.js';   // the panel never scrolls: four layouts to compare (owner, 2026-12-02)
+import { layoutHarbour } from './harbourlayout.js';   // the calm panel: Jobs and Info, one-line cards, a detail strip (owner, 2026-12-02)
 
 export let upCost, tutorialGoal, priceNote;   // set by the init function(s) below, at the point in boot where main.js had them
 
