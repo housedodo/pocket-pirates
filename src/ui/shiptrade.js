@@ -129,7 +129,8 @@ export function doOffer(i) {
   const sh = rt.tradeShip, o = shipOffers(sh)[i];
   if (!o || o.used || state.gold < o.cost) return;
   const rng = mulberry32(sh.seed + 77 + i);
-  if (sh.crew && crewOffer(sh, o)) { state.gold -= o.cost; o.used = true; if (sh.state === 'none') sh.offers = null; if (rt.modal === 'ship') G.closeModal(); return; }   // a named ship's meeting ends with the choice (audit 2026-11-26: one paid toll could then be refused)
+  if (sh.crew && crewOffer(sh, o)) { state.gold -= o.cost; o.used = true; if (sh.round2) { sh.round2 = false; renderShipTrade(); return; }   // the Widow's second choice, same screen (raiders.js)
+    if (sh.state === 'none') sh.offers = null; if (rt.modal === 'ship') G.closeModal(); return; }   // a named ship's meeting ends with the choice (audit 2026-11-26: one paid toll could then be refused)
   const idx = stageOf(rt.dread);
   if (o.id === 'sellall') {
     const sale = sellable(state);   // what an errand in hand needs stays aboard (G-08)

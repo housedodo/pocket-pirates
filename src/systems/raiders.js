@@ -29,6 +29,9 @@ import { revealWreck } from './wrecks.js';
 
 const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const CREW_GAP = 1.5, CREW_TRY = 25, CREW_P = 0.14;   // days before the same crew comes again; s between tries; the chance a try finds one
+// (owner, 2026-12-02) the Red Widow is always faster than the Gull: 12% and 3 knots over whatever way the Gull has on, so no sails, wind or gust
+// lets you outrun her (the Gull tops out near 14 in play, about 24 with every bonus). Her turn rate is unchanged: a captain can still dodge a broadside.
+export const WIDOW_PACE = (gull) => Math.max(12, gull * 1.12 + 3);
 export const TOLL_MARK = 7;                                  // days the Toll leaves a ship alone once it has paid
 const crews = () => state.story.crews || (state.story.crews = {});
 const C = (id) => crews()[id] || (crews()[id] = { met: 0, beat: 0, day: -99 });
@@ -185,8 +188,8 @@ export function crewTick(dt) {
   // the Widow (owner, 2026-11-25: her way of coming at you is part of her look): she always works round to your stern before she fires
   if (s.crew === 'wolves' && s.hostile && !s.struck) {
     const ax = S.pos.x - fx * 26, az = S.pos.z - fz * 26, astern = (-dx * fx + -dz * fz) < -0.75 * d;   // her bearing from you is behind your stern
-    if (!astern) { steer(toward(ax + rx * 6 * s.circle, az + rz * 6 * s.circle), Math.max(9.5, S.speed + 2.5), 0.9); s.fireCd = Math.max(s.fireCd, 0.8); }
-    else { const hx = S.pos.x - fx * 18, hz = S.pos.z - fz * 18; steer(toward(hx, hz), clamp(S.speed + (Math.hypot(hx - s.x, hz - s.z) - 2) * 0.4, 2, S.speed + 3), 1.0); }   // then she holds there, a little off your stern, and fires
+    if (!astern) { steer(toward(ax + rx * 6 * s.circle, az + rz * 6 * s.circle), WIDOW_PACE(S.speed), 0.9); s.fireCd = Math.max(s.fireCd, 0.8); }
+    else { const hx = S.pos.x - fx * 18, hz = S.pos.z - fz * 18; steer(toward(hx, hz), clamp(S.speed + (Math.hypot(hx - s.x, hz - s.z) - 2) * 0.4, 2, WIDOW_PACE(S.speed)), 1.0); }   // then she holds there, a little off your stern, and fires
   }
   if (s.crew === 'tollmen' && !s.hostile) {
     if (!s.asked) { if (d > 22) steer(toYou, Math.max(7, S.speed + 3), 1.0); else { s.asked = true; s.speed = 2; toast('A grey brig comes alongside, gunports shut. A man at her rail holds up a ledger.', false, 5500); } }
@@ -221,7 +224,7 @@ function refuse(s, line) {
 }
 
 // ---- the ship screen (ui/shiptrade.js asks): what each one wants, and what comes of it
-export function crewLine(s) { return CREWS[s.crew].line; }
+export function crewLine(s) { return s.line2 || CREWS[s.crew].line; }
 export function crewOffers(s) {
   if (s.offers) return s.offers;
   const c = C(s.crew), id = s.crew;
@@ -272,8 +275,22 @@ export function crewOffer(s, o) {
     case 'cw_tribute': leave(); toast('Vosk takes the purse without counting it. "Not the one," she says, to nobody, and her ship turns away.', false, 6000); break;
     case 'cw_wbluff':
       if (c.beat >= 1 || Math.random() < 0.25) { leave(); toast('She looks a long time at your waterline. "No. Too high." She lets you pass.', false, 6000); }
-      else { s.fireCd = 0.3; toast('"They all say that." She draws.', false, 4000); }
+      else {   // (owner, 2026-12-02) she does not fire at once: a second short choice on the same screen. No running: she is faster
+        s.line2 = '"They all say that." She does not draw. Not yet.'; s.round2 = true;
+        s.offers = [
+          { id: 'cw_wlook', label: 'Let her board and look', cost: 0, desc: 'she will take a little for it', used: false },
+          { id: 'cw_double', label: 'Pay double', cost: 140, desc: 'Vosk takes it without counting', used: false },
+          { id: 'cw_fight', label: 'Fight', cost: 0, desc: 'her guns are ready', used: false },
+        ];
+      }
       break;
+    case 'cw_wlook': {   // hers: the Widow comes alongside and reads how the Gull sits in the water
+      const cg = state.story.cargo || {}, k = Object.keys(cg).find((g) => cg[g] > 0); let took;
+      if (k) { cg[k]--; if (!cg[k]) delete cg[k]; took = 'a crate from the hold'; } else { const n = Math.min(30, Math.floor(state.gold)); state.gold -= n; took = n ? 'a little gold' : 'nothing'; }
+      c.beat = Math.max(c.beat, 1); leave();
+      toast(`Her people come over your rail. They look at the waterline a long time, and take ${took}. "Too high," says Vosk. "Not her."`, false, 7000); break; }
+    case 'cw_double': leave(); toast('Vosk takes both purses without counting. "Not the one," she says, and her ship turns away.', false, 6000); break;
+    case 'cw_fight': s.fireCd = 0.3; toast('"So." She draws.', false, 4000); break;
     case 'cw_toll': {
       c.paidN = (c.paidN || 0) + 1; c.paid = state.dayN; c.crossed = false; leave();
       const L = c.paidN === 1 ? 'He writes THE MERRY GULL in the ledger and blots it. "Paid. Good sailing."'
