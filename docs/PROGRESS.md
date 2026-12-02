@@ -3020,3 +3020,5 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   "on undefined (in NaN days)".
 
 - 2026-12-02: the Harbourmaster's panel is now the calm layout the owner chose: Jobs and Info sub-tabs (Tab), one-line cards under small headed groups with counts, a detail strip for the card hovered or focused, one quiet week-and-quay line, at most about five cards a page; the A, C and D trials, the switcher and the `plus`/`minus` sprites are deleted.
+
+- 2026-12-02: the Harbourmaster's board has four sub-tabs instead of two, each grouping what belongs together: Hand in (FINISH HERE, A LETTER, THE HARBOUR), Work (everything else: WORK, DELIVERY, COMMISSIONS, CHARTER, THE CUSTOMS HOUSE, the patron, PASSAGE), Word (RUMOURS, LOCAL CHART, ON THE PIER, the board's mood) and Info (the week and the quay). Each shows a count, an empty tab is not printed (one left: no tab row), Tab cycles, the last choice is kept until the harbour closes, a new docking starts on Hand in (or Work). `src/ui/harbourlayout.js`, STYLE section 5.

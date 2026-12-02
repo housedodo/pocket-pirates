@@ -1,14 +1,20 @@
 // How the Harbourmaster's panel is laid out so that it never scrolls and reads calm (owner, 2026-12-02; CANON). ui/harbour.js fills #hbPane
 // as before; this file then sorts what is there into one-line cards (icon, short title, what it pays, the button), grouped under small
 // headers with a count, with a quiet line for the week and the quay and a detail strip at the foot that shows the full text of the card
-// under the mouse or the focus. A second sub-tab, Info (Tab key), keeps the week, the quay and the board's mood in full. When a harbour has
+// under the mouse or the focus. The board is sorted into four sub-tabs (Tab key cycles them): Hand in (what you can finish here now), Work (new jobs to take),
+// Word (rumours, the local chart, the pier, the board's mood) and Info (the week and the quay in full). A tab with nothing in it is not
+// printed; with one left the tab row goes too. When a harbour has
 // more on its board than the panel can hold (about five cards, or the screen's height), the cards are paged (a pager row, never a
 // scrollbar). Nothing is dropped: what a card shortens keeps its full text in the strip and in a tooltip.
 import { rt } from '../core/runtime.js';
 import { pxi } from '../pixelui.js';
 import { $ } from './dom.js';
 
-const ui = { key: '', sub: 'jobs', page: 0 };   // what the captain last chose, per harbour and tab
+const ui = { key: '', sub: null, page: 0, tabs: [] };   // what the captain last chose (sub: the sub-tab, kept while the harbour stays open; null = pick the default), per harbour and tab
+const TAB_LABEL = { hand: 'Hand in', work: 'Work', word: 'Word', info: 'Info' };
+const HAND_GROUPS = ['FINISH HERE', 'A LETTER', 'THE HARBOUR'];   // what can be completed here and now (THE HARBOUR: the pay a harbour owes you)
+const WORD_GROUPS = ['RUMOURS', 'LOCAL CHART', 'ON THE PIER'];   // things heard, drawn and kept company with
+const tabOf = (label) => (HAND_GROUPS.includes(label) ? 'hand' : WORD_GROUPS.includes(label) ? 'word' : 'work');   // anything else is work
 let redo = null, mounted = false, tries = 0;
 const PAGE_CARDS = 5;   // about this many cards on a board page
 const QUOTE_SHORT = 44;   // the board's mood quote joins the quiet line only when it is this short
@@ -22,11 +28,13 @@ function mount(rerender) {
   redo = rerender;
   if (mounted) return;
   mounted = true;
-  document.addEventListener('keydown', (e) => {   // Tab flips Jobs and Info (nothing else in the harbour uses it)
+  const harbourEl = document.getElementById('harbour');
+  if (harbourEl) new MutationObserver(() => { if (!harbourEl.classList.contains('open')) ui.sub = null; }).observe(harbourEl, { attributes: true, attributeFilter: ['class'] });   // a new docking starts on the default tab
+  document.addEventListener('keydown', (e) => {   // Tab cycles the printed sub-tabs (nothing else in the harbour uses it)
     if (e.code !== 'Tab' || rt.modal !== 'harbour' || rt.hbTab !== 'board') return;
     e.preventDefault(); e.stopPropagation();
-    if (!$('hbPane').querySelector('.hbsub')) return;
-    ui.sub = ui.sub === 'jobs' ? 'info' : 'jobs'; ui.page = 0;
+    if (ui.tabs.length < 2 || !$('hbPane').querySelector('.hbsub')) return;
+    const k = ui.tabs.indexOf(ui.sub); ui.sub = ui.tabs[(k + 1) % ui.tabs.length]; ui.page = 0;
     if (redo) redo();
   }, true);
   window.addEventListener('resize', () => { if (rt.modal === 'harbour' && redo) redo(); });
@@ -104,6 +112,7 @@ function boardItems(groups) {
     const slots = g.label.match(/\s*\((\d+\/\d+)\)\s*$/);   // COMMISSIONS (1/3): the slots, not the cards, are the count there
     const count = slots ? slots[1] : String(mine.filter((w) => w.querySelector('.qrow')).length || '');
     mine.forEach((w) => {
+      w._tab = tabOf(g.label);
       oneLine(w, w._node);
       const h = w.querySelector('.hbsec');
       if (h) { h.innerHTML = `${esc(shortLabel(g.label.replace(/\s*\(\d+\/\d+\)\s*$/, '')))}${count ? ` <i>${count}</i>` : ''}`; h.title = g.label; }
@@ -196,40 +205,49 @@ function buildBoard(pane) {
   const weekG = groups.find((g) => g.label === 'THIS WEEK'), quayG = groups.find((g) => g.label === 'ON THE QUAY');
   const wk = weekG && weekG.nodes.find((n) => n.matches && n.matches('.hbweek')), W = wk ? weekText(wk) : null;
   const quay = quayG ? quayG.nodes.filter((n) => n.tagName !== 'BR') : [];
-  const items = boardItems(groups.filter((g) => g !== weekG && g !== quayG));
+  let items = boardItems(groups.filter((g) => g !== weekG && g !== quayG));
   const quoteTxt = quotes.map(plain).join(' ');
   pane.textContent = '';
   pane.className = 'hbL';
 
   const jobs = el('div', 'hbjobs'), pager = el('div', 'hbpg'), body = [];
-  const hasInfo = !!(W || quay.length || (quoteTxt && items.length));
-  const alone = !items.length && !hasInfo;   // the back door: one line is all there is, so it is shown whole
-  if (alone) { if (quoteTxt) body.push(el('div', 'hbq', esc(quoteTxt))); body.forEach((n) => pane.append(n)); return; }
-  if (!hasInfo) ui.sub = 'jobs';
-  if (hasInfo) {
-    const sub = el('div', 'hbsub', `<button type="button" data-s="jobs" class="${ui.sub === 'jobs' ? 'on' : ''}">Jobs</button><button type="button" data-s="info" class="${ui.sub === 'info' ? 'on' : ''}">Info</button><span class="hbkey">Tab</span>`);
+  const alone = !items.length && !W && !quay.length;   // the back door: one line is all there is, so it is shown whole
+  if (alone) { if (quoteTxt) pane.append(el('div', 'hbq', esc(quoteTxt))); return; }
+  const mineOf = (t) => items.filter((i) => i._tab === t);
+  const has = { hand: mineOf('hand').length > 0, work: mineOf('work').length > 0, word: mineOf('word').length > 0 || !!quoteTxt, info: !!(W || quay.length) };
+  const tabs = ['hand', 'work', 'word', 'info'].filter((t) => has[t]);   // a tab with nothing in it is not printed (RULES 13)
+  ui.tabs = tabs;
+  if (!tabs.includes(ui.sub)) {   // a new docking: Hand in when there is anything, else Work (and the tutorial's marked button wins)
+    const hl = items.find((i) => i.querySelector('.hl'));
+    ui.sub = hl ? hl._tab : has.hand ? 'hand' : has.work ? 'work' : tabs[0];
+  }
+  if (tabs.length > 1) {
+    const btn = (t) => { const n = mineOf(t).filter((i) => i.classList.contains('hbcard')).length; return `<button type="button" data-s="${t}" class="${ui.sub === t ? 'on' : ''}">${TAB_LABEL[t]}${n && t !== 'info' ? ` ${n}` : ''}</button>`; };
+    const sub = el('div', 'hbsub', `${tabs.map(btn).join('')}<span class="hbkey">Tab</span>`);
     sub.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.s !== ui.sub) { ui.sub = b.dataset.s; ui.page = 0; if (redo) redo(); } });
     body.push(sub);
   }
-  if (ui.sub === 'info') {   // the full week, the full quay and the board's mood
+  const tab = ui.sub;
+  if (tab === 'info') {   // the full week and the full quay
     const info = el('div', 'hbinfo');
     if (W) info.append(el('div', 'sec', 'THIS WEEK'), el('div', 'hbwk', esc(W.full)));
     if (quay.length) { info.append(el('div', 'sec', 'ON THE QUAY')); quay.forEach((n) => info.append(el('div', 'hbquayline ' + (n.classList.contains('darkline') ? 'darkline' : ''), esc(plain(n))))); }
-    if (quoteTxt) { info.append(el('div', 'sec', 'THE BOARD')); info.append(el('div', 'hbq', esc(quoteTxt))); }
     body.push(info);
     body.forEach((n) => pane.append(n));
     return;
   }
+  items = mineOf(tab);
   // the quiet line: the week and the quay in one dim line (the board's mood too, if it is short)
   const bits = [];
-  if (quoteTxt && quoteTxt.length <= QUOTE_SHORT) bits.push(`<span>${esc(quoteTxt)}</span>`);
+  if (tab !== 'word' && quoteTxt && quoteTxt.length <= QUOTE_SHORT) bits.push(`<span>${esc(quoteTxt)}</span>`);
   if (W) bits.push(`<span>${W.ok ? `${esc(W.ev)} ${W.n === 0 ? 'today' : 'in ' + W.when}` : esc(W.full)}</span>`);
   quay.forEach((n) => bits.push(`<span class="${n.classList.contains('darkline') ? 'darkline' : ''}">${esc(plain(n))}</span>`));
   if (bits.length) {
     const q = el('div', 'hbquiet', bits.join(' · '));
-    q.title = [quoteTxt.length <= QUOTE_SHORT ? quoteTxt : '', W ? W.full : '', ...quay.map(plain)].filter(Boolean).join(' · ');
+    q.title = [tab !== 'word' && quoteTxt.length <= QUOTE_SHORT ? quoteTxt : '', W ? W.full : '', ...quay.map(plain)].filter(Boolean).join(' · ');
     body.push(q);
   }
+  if (tab === 'word' && quoteTxt) body.push(el('div', 'hbq', esc(quoteTxt)));   // the board's mood, heard
   items.forEach((i) => jobs.append(i));
   const detail = el('div', 'hbdetail');
   body.push(jobs, pager);
@@ -281,7 +299,9 @@ export function layoutHarbour(rerender) {
   mount(rerender);
   const pane = $('hbPane');
   const key = `${rt.harbourIsl ? rt.harbourIsl.desc.id : ''}|${rt.hbTab}`;
-  if (key !== ui.key) { ui.key = key; ui.page = 0; ui.sub = 'jobs'; }
+  const isl = rt.harbourIsl;
+  if (isl !== ui.isl) { ui.isl = isl; ui.sub = null; }   // another harbour: the default tab
+  if (key !== ui.key) { ui.key = key; ui.page = 0; }
   if (rt.hbTab === 'market' && pane.querySelector('.paper')) { pane.className = 'hbL hbpaper'; return; }   // the Friday paper lies open: it is one page and the panel gives way to it
   if (rt.hbTab === 'board') buildBoard(pane); else buildShop(pane);
 }
