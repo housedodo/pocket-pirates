@@ -140,13 +140,13 @@ export const MAIN_GOALS = [
     check: (c) => !!c.state.story.perrinNote,
   },
   {
-    id: 'checkchart', ch: 3, title: 'Check his chart', reward: 36,
-    where: "The isle in Perrin's note (Ship's book)",   // the slip's second line when the goal has no single place
-    text: (c) => c.state.story.check ? `Perrin wants to know if ${c.state.story.check.name}, ${c.state.story.check.dir} of Tama, has ${c.state.story.check.detail}. Go and look.` : 'Read Perrin\'s note in your log.',
-    intro: (c) => (c.state.story.noteLine === 'done' ? ['It is far out, Captain. Sail close to the island and slow down to have a good look.'] : ['He wants us to check something on his chart. His note is in the Ship\'s book. Far out, Captain.']),
-    outro: ['He was right. About everything. Captain... nobody has ever charted that island. Nobody.'],
-    hints: ['Perrin\'s note says which island, and roughly where. It is far from Tama.', 'Sail close to the island and slow down to have a good look.'],
-    check: (c) => { const k = c.state.story.check; return !!k && Math.hypot(c.ship.pos.x - k.x, c.ship.pos.z - k.z) < k.r + 40 && c.ship.speed < 3; },
+    id: 'checkchart', ch: 3, title: 'Carry his letter', reward: 36,   // (the id is kept from "Check his chart": old saves and the goal order, RULES 30)
+    where: "The harbour in Perrin's note (Ship's book)",   // the slip's second line when the goal has no single place
+    text: (c) => { const k = c.state.story.check; return !k ? 'Read Perrin\'s note in your log.' : k.letter ? `Carry Perrin's sealed letter to the harbourmaster at ${k.name}, ${k.dir} of Tama.` : `Perrin wants to know if ${k.name}, ${k.dir} of Tama, has ${k.detail}. Go and look.`; },
+    intro: (c) => (c.state.story.noteLine === 'done' ? ['A sealed letter, Captain. Dock at the harbour he names and it goes ashore.'] : ['He wants a letter carried. His note is in the Ship\'s book.']),
+    outro: (c) => (c.state.story.check && c.state.story.check.letter ? ['He read it twice and burned it, Captain. What does Perrin write about the weather?'] : ['He was right. About everything. Captain... nobody has ever charted that island. Nobody.']),
+    hints: ['Perrin\'s note in the Ship\'s book says where, and roughly which way from Tama. Dock there and the letter goes ashore.'],
+    check: (c) => { const k = c.state.story.check; if (!k) return false; if (k.letter) return !!k.handed; return Math.hypot(c.ship.pos.x - k.x, c.ship.pos.z - k.z) < k.r + 40 && c.ship.speed < 3; },   // (an old save may still be checking the island)
   },
   {
     id: 'riddle2', ch: 3, title: 'Riddle me this', reward: 30,

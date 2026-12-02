@@ -56,7 +56,7 @@ import { Wind } from './wind.js';
 import { WindFX } from './windfx.js';
 import './windmeters.js';
 import './pixelui.js';
-import { applyTimeOfDay, advanceTime, tod, NIGHT_SET } from './daynight.js';
+import { applyTimeOfDay, advanceTime, tod, NIGHT_SET, NIGHT_VIEWS } from './daynight.js';
 import { computeMods } from './upgrades.js';
 import { hasTrait, drawCard, renderCard, setDieWear } from './tabletop.js';
 import './fishing.js';
@@ -129,6 +129,16 @@ import { homeShift, homeTick, homeLook, HOME_R, HOME_OUT } from './systems/home.
 import { HomeMarks } from './systems/homemarks.js';
 import { lineLate, laneOars, pennantsAt } from './systems/crown.js';
 import { farLightTick, LIGHTS_LINE, LAMP_OUT_FAR } from './systems/farlights.js';
+const GLIMPSE_WAIT = 30, DEMO_END_AFTER = 15, OPEN_WATER = 90;   // seconds of open sailing before the diver; the demo's end card after he goes; clear of every shore by this much
+/** true when no shore is within OPEN_WATER and no fog closes in: the diver needs the open sea round him */
+function openWater(p) {
+  if (rt.gateFog > 0.05 || places.fog > 0.05 || (places.bankFog || 0) > 0.05 || rt.lostK > 0.05) return false;
+  for (const isl of world.islands.values()) { const d = isl.desc; if (Math.hypot(d.x - p.x, d.z - p.z) - (d.r || 0) < OPEN_WATER) return false; }
+  return true;
+}
+const VIEW_FAR = 1.25, VIEW_NEAR = 1.2;   // the whole sea's view distance over the palette's (owner, 2026-12-02: islands showed only when you were on top of them)
+/** 0..1: how much moonlight reaches the deck tonight: the moon's phase (NIGHT_VIEWS light), less under rain, fog and storm cloud */
+function moonSeen(w) { const L = NIGHT_VIEWS[NIGHT_SET.view].light, m = clamp((L - 0.08) / (0.36 - 0.08), 0, 1); return m * (1 - 0.7 * clamp(Math.max(w.rain || 0, w.fog || 0, w.storm || 0), 0, 1)); }
 import { raceTick, holdRegatta, raceNow } from './systems/race.js';
 import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
@@ -1267,11 +1277,16 @@ function frame() {
   { // the glimpse: once, a little while after you sail away from your first throw at the hut
     const hd = world.hutDesc;
     if (hd && Math.hypot(ship.pos.x - hd.x, ship.pos.z - hd.z) < 400) rt.quietUntil = Math.max(rt.quietUntil, rt.tNow + 30);   // the hut is within about 30 s of sailing
-    if (live && state.story.demoEnd === 'pending' && !state.story.glimpse && hd && Math.hypot(ship.pos.x - hd.x, ship.pos.z - hd.z) > 150) {
+    // after the first throw, whatever harbour comes first: the diver always comes, and only in open water (owner, 2026-12-02)
+    if (live && state.hut && state.hut.rolls.length && !state.story.glimpse && hd && Math.hypot(ship.pos.x - hd.x, ship.pos.z - hd.z) > 150 && openWater(ship.pos)) {
       rt.glimpseWait += dt;
-      if (rt.glimpseWait > 45 && !objectives.mate.busy) { state.story.glimpse = 1; glimpse.start(ship); }
+      if (rt.glimpseWait > GLIMPSE_WAIT && !objectives.mate.busy) { state.story.glimpse = 1; glimpse.start(ship); }
     }
     if (live && glimpse.update(dt)) { rt.quietUntil = rt.tNow + 30; after(2.5, () => objectives.mate.say('Captain? You went quiet.'), { quiet: false }); }
+    if (DEMO && live && state.story.glimpse && !glimpse.active && state.story.demoEnd === 'pending') {   // the demo ends 15 s after the diver has gone (owner, 2026-12-02)
+      rt.demoEndWait = (rt.demoEndWait || 0) + dt;
+      if (rt.demoEndWait > DEMO_END_AFTER) { state.story.demoEnd = 'done'; showDemoEnd(); }
+    }
     audio.hush(Math.max(glimpse.k * 0.97, rt.edgeHush || 0, rt.tableHush));   // the glimpse, the Edge (systems/edge.js), the Table's approach (systems/endgame.js)
   }
   const windNow = { dir: wind.dir, strength: Math.min(1.4, wind.strength * (1 + 0.25 * weather.storm)) * (1 - 0.92 * weather.calm) * (1 - glimpse.k) };
@@ -1316,6 +1331,7 @@ function frame() {
   const stage = sampleStage(rt.dread);
   stage.wave *= deepSwell(rt.dread);   // the deep seas' swell: one number for the drawn sea and every floating hull (systems/deepseas.js)
   regionLook(stage, ship.pos, rawDt, rt.dread, state.seed);   // each region's own light, blended slowly across borders (systems/regionlook.js)
+  stage.fogFar *= VIEW_FAR; stage.fogNear *= VIEW_NEAR;   // see a little further: islands show before you are on top of them (owner, 2026-12-02)
   nightViewNow();
   applyTimeOfDay(stage, state.time, rt.dread);
   rt.sunScale = stage.sunElev / 0.62;   // how high the sun climbs today (the dig's noon shadow uses it)
@@ -1332,7 +1348,11 @@ function frame() {
     const tea = life.meal(state) === 'tea' ? 0.25 : 0;
     if ((L || tea) && !rt.lampOut && dk > 0.05) { const k = 1 + (0.15 * L + tea) * dk; stage.fogFar *= k; stage.fogNear *= k; } }
   if (farLightTick(dt, !!rt.lampOut, tod.night) && freeCaysNow() && tod.night > 0.5 && !state.story.lampLights && laterOK() && !eventQuiet() && !objectives.mate.busy) { state.story.lampLights = 1; objectives.mate.say(LIGHTS_LINE); }   // far lights come up with the lamp out (systems/farlights.js, P-FREE-3)
-  if (rt.lampOut) { stage.fogFar *= LAMP_OUT_FAR; stage.fogNear *= 0.25; stage.fog.multiplyScalar(1 - 0.6 * tod.night); stage.light *= 1 - 0.35 * tod.night; }   // no lamp: the dark comes in close
+  if (rt.lampOut) {   // no lamp: the dark comes in close, as close as the moon and the sky let it (owner, 2026-12-02: never pitch black by moonlight)
+    const m = moonSeen(weather), n = smoothstep(0.35, 0.8, tod.night);
+    stage.fogFar *= 1 - (1 - (LAMP_OUT_FAR + (0.9 - LAMP_OUT_FAR) * m)) * n; stage.fogNear *= 1 - (1 - (0.5 + 0.35 * m)) * n;
+    stage.fog.multiplyScalar(1 - (0.35 - 0.25 * m) * tod.night); stage.light *= 1 - (0.25 - 0.2 * m) * tod.night;
+  }
   if (fogK > 0) { stage.fogFar = Math.max(30, stage.fogFar * (1 - 0.85 * fogK)); stage.fogNear = Math.max(4, stage.fogNear * (1 - 0.9 * fogK)); stage.fog.lerp(_tc.copy(C_FOGWALL).multiplyScalar(Math.min(1, 0.2 + stage.light * 0.9)), fogK * 0.7); }   // the fog's grey follows the daylight: dark at night, never a pale wall
   if (rt.lostK > 0) { stage.fogFar = Math.max(10, stage.fogFar * (1 - 0.7 * rt.lostK)); stage.fogNear = Math.max(1, stage.fogNear * (1 - 0.9 * rt.lostK)); stage.fog.lerp(_tc.copy(C_LOSTFOG).multiplyScalar(Math.min(1, 0.2 + stage.light * 0.9)), rt.lostK * 0.5); }   // lost: you can barely see the bow
   if (places.bankFog > 0) {   // inside the Halved Isle's bank you see about 50 units and nothing beyond (owner, 2026-11-27): no far light, no outline

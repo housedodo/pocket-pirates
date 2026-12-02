@@ -20,7 +20,7 @@ export const U = {
   uMurk: { value: new THREE.Vector3(1e6, 1e6, 0) },
   uOcean: { value: 0 },    // the water's look: 0 toon facets (the original) .. 4 (ocean.js OCEAN_STYLES)
   uWindDir: { value: new THREE.Vector2(0, 1) },
-  uHaze: { value: (() => { try { return new URLSearchParams(location.search).get('haze') === '0' ? 0 : 0.5; } catch (e) { return 0.5; } })() },   // base haze: low things (islands, rocks, hulls) fog sooner than high ones, so far objects sink into the sea's own colour instead of floating on it; ?haze=0 turns it off
+  uHaze: { value: (() => { try { return new URLSearchParams(location.search).get('haze') === '0' ? 0 : 0.35; } catch (e) { return 0.35; } })() },   // base haze: low things (islands, rocks, hulls) fog sooner than high ones, so far objects sink into the sea's own colour instead of floating on it; ?haze=0 turns it off
   uRain: { value: 0 },     // rain on the water (rings), 0..1
   uFarLight: { value: new THREE.Vector3(150, 1, 1) },   // far lights (x: from this far, y: their brightness, z: how much further they carry through fog): systems/farlights.js (P-FREE-3)
   uGust: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1, 0)) },   // gust patches on the water (x, z, radius, strength): seaplay.js   // where the wind blows to (foam streaks)   // the hut's island (x, z, radius): the water round it is dark and murky

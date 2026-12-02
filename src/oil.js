@@ -7,7 +7,7 @@ export const oilCap = (up) => 100 + 30 * ((up && up.lantern) || 0);   // a bigge
 export const OIL_PRICE = 0.42;                               // gold per unit of oil at the market (before discounts)
 
 /** is the lantern lit right now? */
-export const lanternLit = (c) => c.night > 0.35 || c.fog > 0.5 || c.storm > 0.5;
+export const lanternLit = (c) => c.night > 0.35;   // only after dark: by day the lamp is never needed, fog and storm included (owner, 2026-12-02)
 
 /** the flame, read off the same dread term the burn uses (task L6): { h: its height, 1 upright and full .. 0.45; lean: radians }.
  *  Upright and steady in home waters; shorter and leaning the further out. Never a meter, never a word. */

@@ -94,7 +94,8 @@ export function makePassenger(world, from, serial, force = false) {
   if (rng() > 0.55 && !force) return null;                                   // not every day somebody wants to travel
   const list = nearby(world, from.x, from.z, 150, 1100, 'harbour').filter((o) => o.d.id !== from.id);
   if (!list.length) return null;
-  const { d: to, dist } = list[Math.floor(rng() * list.length) % list.length];
+  // the first passage (the Passage goal forces the offer) goes to the nearest harbour, so the first run is short (owner, 2026-12-02)
+  const { d: to, dist } = force ? list.reduce((a, o) => (o.dist < a.dist ? o : a)) : list[Math.floor(rng() * list.length) % list.length];
   const p = PEOPLE[Math.floor(rng() * PEOPLE.length) % PEOPLE.length];
   return { name: p.name, who: p.who, fromId: from.id, toId: to.id, toName: to.name, ...pierOf(to), reward: Math.round(15 + dist * 0.09), said: 0, timer: 12 };
 }

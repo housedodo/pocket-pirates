@@ -7,6 +7,7 @@ import { guitarDock } from './endgame.js';
 import { markSeen, tableOpen } from '../clues.js';
 import { G, rt } from '../core/runtime.js';
 import { after } from './later.js';
+import { perrinLetterDock, LETTER_HANDED } from './storybeats.js';
 import { DAY_LENGTH } from '../daynight.js';
 const VISIT_GAP = 120 / DAY_LENGTH;   // a second visit counts after two minutes of sailing, as before (in game days)
 import { state } from '../core/state.js';
@@ -245,8 +246,9 @@ function doInteract(tg) {
     { const cur = G.objectives.current;
       if (cur && cur.id === 'harbour' && d.id === '0,-1' && !state.story.letterP1) state.story.letterP1 = 'wait';   // landfall done: the letter is already waiting, before the goal catches up
       if (cur && cur.id === 'perrin' && d.id === '0,-1' && !state.story.perrinNote && !state.story.letterP2) state.story.letterP2 = 'wait';   // the note waits as a letter; the player takes it
+      if (perrinLetterDock(d)) setTimeout(() => toast(LETTER_HANDED, false, 9000), 1600);   // Perrin's sealed letter goes ashore (systems/storybeats.js)
       say = pierWord(d, !!(cur && cur.id === 'gossip')); }   // the hut's way: certain while "Ask around" is open, now and then once the bottles talk (systems/hutword.js, T2)
-    const g = state.greet, h = state.hut, told = state.story.rollSeen || 0, ending = state.story.demoEnd === 'pending', free = g.lastDay !== state.dayN || ending;   // one voice a day, wherever you dock
+    const g = state.greet, h = state.hut, told = state.story.rollSeen || 0, ending = state.story.demoEnd === 'pending' && !(window.__BUILD === 'demo' && state.story.endVoice), free = g.lastDay !== state.dayN || ending;   // one voice a day, wherever you dock
     if (!say && free && h && h.rolls.length > told) {   // someone already knows: always after the first throw, then now and then (E6: a chance, and not two within ROLL_GREET_GAP days)
       state.story.rollSeen = h.rolls.length;
       const last = state.story.rollGreetDay;

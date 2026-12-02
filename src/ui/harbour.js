@@ -480,7 +480,7 @@ export function tabOpened(tab) {
   const st = state.story;
   if (st.tabMark === tab) st.tabMark = null;
   if (tab === 'riddles' && st.riddleLine === 'wait') { st.riddleLine = 'done'; G.objectives.say('Perrin and his riddles! Find the shore it describes, then stop there and press E.'); }
-  if (tab === 'journal' && st.noteLine === 'wait') { st.noteLine = 'done'; G.objectives.say('He wants us to check his chart. Read the note, then go and look.'); }
+  if (tab === 'journal' && st.noteLine === 'wait') { st.noteLine = 'done'; G.objectives.say('He wants a letter carried. Read the note, then take it where he says.'); }
 }
 export function postBadges(d, rep) {
   let due = (state.job && state.job.toId === d.id ? 1 : 0) + (state.passenger && state.passenger.toId === d.id ? 1 : 0);
@@ -511,7 +511,8 @@ export function greetAdvance() {
   if (!rt.greetNow) return;
   if (rt.greetNow.timer) { clearInterval(rt.greetNow.timer); rt.greetNow.timer = null; greetText(rt.greetNow.say.text, rt.greetNow.say.slow); $('grMore').classList.add('on'); return; }
   const said = rt.greetNow.say; rt.greetNow = null;
-  if (said.endsDemo && state.story.demoEnd === 'pending') {   // someone spoke of the throw: that is where the demo ends
+  if (said.endsDemo && state.story.demoEnd === 'pending' && window.__BUILD === 'demo') state.story.endVoice = 1;   // the demo: someone speaks your number once; the end waits for the diver, out at sea (owner, 2026-12-02)
+  else if (said.endsDemo && state.story.demoEnd === 'pending') {   // someone spoke of the throw: that is where the demo ends
     state.story.demoEnd = 'done'; G.closeModal(); setTimeout(G.showDemoEnd, 1800); return;
   }
   const isl = rt.harbourIsl; G.closeModal(true); rt.harbourIsl = isl;

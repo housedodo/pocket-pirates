@@ -11,7 +11,7 @@ import { FAR_FROM, FAR_LIT, FAR_OUT, FAR_REACH, FAR_EYES, FAR_EYES_RAMP } from '
 
 let outT = 0;
 /** with the lamp out the dark comes in close: the fog's far edge is cut to this (main.js). Far lights are measured against the lamp-lit fog */
-export const LAMP_OUT_FAR = 0.32;
+export const LAMP_OUT_FAR = 0.5;   // the view left with the lamp out on a moonless night (was 0.32: pitch black; owner, 2026-12-02)
 /** lit windows, lanterns and lamps carry this much further through the night's fog than anything unlit, lamp lit or not: a light is always seen
  *  (owner 2026-11-18). With the lamp out they carry the full FAR_REACH as before. */
 export const NIGHT_REACH = 2.4;

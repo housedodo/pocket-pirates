@@ -41,6 +41,7 @@ export function currentAt(x, z) {
   return { x: vx, z: vz, lane, k: best };
 }
 
+const GUST_GONE = 4;   // seconds a caught gust lives on: it stays a moment as you sail through, then thins out over the last 2.5 s
 const NG = 4, GD = 60;            // gust patches alive at once, dashes per patch
 const NC = 46;                    // current foam dashes (few and faint: a hint on the water, not a road)
 export class SeaPlay {
@@ -99,9 +100,9 @@ export class SeaPlay {
       const g = this.gusts[gi];
       if (g.life > 0) {
         g.life -= dt; g.x += wx * 6.5 * dt; g.z += wz * 6.5 * dt;
-        if (!g.taken && Math.hypot(ship.pos.x - g.x, ship.pos.z - g.z) < g.R + 2 && ship.trim > 0.3) { g.taken = true; this.boost = ctx.gustLong ? 7.5 : 4.5; ev.gust = true; this.caught++; }
+        if (!g.taken && Math.hypot(ship.pos.x - g.x, ship.pos.z - g.z) < g.R + 2 && ship.trim > 0.3) { g.taken = true; g.life = Math.min(g.life, GUST_GONE); this.boost = ctx.gustLong ? 7.5 : 4.5; ev.gust = true; this.caught++; }
       }
-      const fade = g.life > 0 ? clamp(Math.min(g.ttl - g.life, g.life) / 2.5, 0, 1) * (g.taken ? 0.35 : 1) : 0;
+      const fade = g.life > 0 ? clamp(Math.min(g.ttl - g.life, g.life) / 2.5, 0, 1) : 0;   // a caught gust thins out over GUST_GONE s, never in one frame (owner, 2026-12-02)
       for (let k = 0; k < GD; k++) {
         const o = this.goff[gi * GD + k], i = gi * GD + k;
         if (fade <= 0) { this.quad(this.gp, this.gc, i, 0, 0, -50, 1, 0, 0, 0, [0, 0, 0, 0]); continue; }
@@ -112,7 +113,7 @@ export class SeaPlay {
         else this.quad(this.gp, this.gc, i, x, z, y + 0.3, -wz, wx, 1.5 * o[2], 0.5, [0.01, 0.07, 0.16, 0.7 * fade * nightK]);
       }
     }
-    for (let gi = 0; gi < NG; gi++) { const g = this.gusts[gi], f = g.life > 0 ? clamp(Math.min(g.ttl - g.life, g.life) / 2.5, 0, 1) * (g.taken ? 0.4 : 1) * nightK : 0; U.uGust.value[gi].set(g.x || 1e6, g.z || 1e6, (g.R || 8) * 1.3, f); }
+    for (let gi = 0; gi < NG; gi++) { const g = this.gusts[gi], f = g.life > 0 ? clamp(Math.min(g.ttl - g.life, g.life) / 2.5, 0, 1) * nightK : 0; U.uGust.value[gi].set(g.x || 1e6, g.z || 1e6, (g.R || 8) * 1.3, f); }
     this.boost = Math.max(0, this.boost - dt);
     ship.gust = 1 + 0.32 * clamp(this.boost / 1.5, 0, 1);
 

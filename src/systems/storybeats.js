@@ -39,18 +39,24 @@ export const HUT_NOTES = [
 ];
 export const CHECKS = [['a red rock on its north shore', 'red'], ['three palms in a row on its east side', 'palms'], ['a bell on a post by the water', 'bell'], ['a white stone shaped like a tooth', 'tooth']];
 export function perrinNote(quiet = false) {
-  // an island far from Tama that Perrin "checks": the farthest ring the fog allows in chapter IV
-  const rng = mulberry32(hash2(state.seed, 77, 9)), cands = [];
+  // Perrin's second letter (owner, 2026-12-02: no far island to find; a sealed letter to carry): a harbour away from Tama and Velto,
+  // as far out as the fog lets you sail in chapter IV, so the run still crosses open water. The letter is never opened in front of you.
+  const rng = mulberry32(hash2(state.seed, 77, 9)), R = Math.min(1080, gateRadius(state, true) - 120), cands = [], near = [];
   for (let cz = -12; cz <= 12; cz++) for (let cx = -12; cx <= 12; cx++) {
-    const d = G.world.desc(cx, cz); if (!d || d.type === 'harbour' || d.hut) continue;
-    const r = Math.hypot(d.x, d.z); if (r > 720 && r < 1080) cands.push(d);
+    const d = G.world.desc(cx, cz); if (!d || d.type !== 'harbour' || d.id === '0,-1' || d.fogHaven) continue;
+    const r = Math.hypot(d.x, d.z); if (r < R) (r > 420 ? cands : near).push(d);
   }
-  const d = cands[Math.floor(rng() * cands.length)] || G.world.desc(1, -1);
-  const [detail] = CHECKS[Math.floor(rng() * CHECKS.length)];
-  state.story.check = { id: d.id, name: d.name, x: Math.round(d.x), z: Math.round(d.z), r: d.r, dir: bearingName(d.x, d.z), detail };
+  const list = cands.length ? cands : near, d = list[Math.floor(rng() * list.length) % Math.max(1, list.length)] || G.world.desc(-2, -1);
+  state.story.check = { id: d.id, name: d.name, x: Math.round(d.x), z: Math.round(d.z), r: d.r, dir: bearingName(d.x, d.z), letter: true };
   state.story.perrinNote = true;
-  state.notes.push({ text: `Perrin: "Be a dear and check my chart. ${d.name}, ${state.story.check.dir} of Tama, should have ${detail}. Nobody has been there to tell me, so I need eyes. Bring back my compass if you find it. It's the one that's wrong."`, dark: false });
-  if (!quiet) toast('The harbourmaster hands you a folded note from Old Perrin. (Ship\'s book)', false, 6000);
+  state.notes.push({ text: `Perrin: "Be a dear and carry the enclosed to the harbourmaster at ${d.name}, ${state.story.check.dir} of Tama. It is sealed, and it stays sealed. If anyone asks, it is about the weather. It is not about the weather."`, dark: false });
+  if (!quiet) toast('The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed. (Ship\'s book)', false, 6000);
+}
+/** docking with Perrin's sealed letter at the harbour it is for: it goes ashore, once, and nobody says what it said */
+export const LETTER_HANDED = 'The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.';
+export function perrinLetterDock(d) {
+  const k = state.story.check; if (!k || !k.letter || k.handed || d.id !== k.id) return false;
+  k.handed = true; return true;
 }
 // Mara notices the hut on the chart: when the chart is next opened, or within a minute of sailing, whichever comes first (and never after the first throw)
 export function hutNod(delay) {

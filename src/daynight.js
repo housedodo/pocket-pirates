@@ -24,7 +24,7 @@ const NIGHT_TINT = new THREE.Color(0.78, 0.88, 1.18), DUSK_TINT = new THREE.Colo
 
 // how far you can see on a clear night, and how strong the lantern is: four settings each, chosen in the pause menu
 // (Night view / Lamp) or ?nightview=0..3&lamp=0..3. far = the share of the day's view distance left at full night.
-export const NIGHT_VIEWS = [{ name: 'Pitch dark', far: 0.2, light: 0.065 }, { name: 'Dark', far: 0.45, light: 0.17 }, { name: 'Moonlit', far: 0.65, light: 0.26 }, { name: 'Bright moon', far: 0.85, light: 0.36 }];   // far: view distance left at full night; light: how much moonlight
+export const NIGHT_VIEWS = [{ name: 'Pitch dark', far: 0.26, light: 0.08 }, { name: 'Dark', far: 0.45, light: 0.17 }, { name: 'Moonlit', far: 0.65, light: 0.26 }, { name: 'Bright moon', far: 0.85, light: 0.36 }];   // far: view distance left at full night; light: how much moonlight
 export const LAMPS = [{ name: 'Candle', k: 0.5 }, { name: 'Lantern', k: 1 }, { name: 'Bright', k: 1.6 }, { name: 'Beacon', k: 2.4 }];
 export const NIGHT_SET = { view: 0, lamp: 0, auto: true };   // auto: moon phases, each night either a new moon (Pitch dark) or a full one (Moonlit)
 export const NIGHT_MODES = ['Moon phases', ...NIGHT_VIEWS.map((v) => v.name)];

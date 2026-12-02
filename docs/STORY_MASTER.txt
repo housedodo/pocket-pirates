@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 5015bfc on 2026-12-02. 2103 in-game lines carry an ID.
+into the game. Built from commit a7ae6ac on 2026-12-02. 2105 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -234,7 +234,7 @@ to change what a goal asks, pays or leads to. Rewards are gold.
                   your edit: (empty)
     Q-perrin      "A note from Perrin"   reward 12    [BUILT]
                   your edit: (empty)
-    Q-checkchart  "Check his chart"   reward 36    [BUILT]
+    Q-checkchart  "Carry his letter"   reward 36    [BUILT]
                   your edit: (empty)
     Q-riddle2     "Riddle me this"   reward 30    [BUILT]
                   your edit: (empty)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2103 lines.
+line says which file it goes back into. 2105 lines.
 
 
 
@@ -627,10 +627,7 @@ line says which file it goes back into. 2103 lines.
   OBJ-0052 | [intro] Word from Tama: the harbourmaster is keeping another letter for us. Perrin again, I bet.
   OBJ-0053 | [hints] Dock at Harbour Tama. A letter icon on the Board sign means something is waiting for you.
   OBJ-0054 | [text] Read Perrin's note in your log.
-  OBJ-0055 | [intro] It is far out, Captain. Sail close to the island and slow down to have a good look.
   OBJ-0057 | [outro] He was right. About everything. Captain... nobody has ever charted that island. Nobody.
-  OBJ-0058 | [hints] Perrin's note says which island, and roughly where. It is far from Tama.
-  OBJ-0059 | [hints] Sail close to the island and slow down to have a good look.
   OBJ-0060 | [text] Take a commission from a harbour board (fish, fruit, crates...) and hand it in.
   OBJ-0069 | [text] Find another treasure isle. Study the arch (E), then dig the shore its riddle describes.
   OBJ-0070 | [intro] Every treasure isle has an arch. Study it with E and it tells you where the chest sleeps.
@@ -697,9 +694,6 @@ line says which file it goes back into. 2103 lines.
   OBJ-0133 | Then find the shore its riddle means and press E there: we drop anchor and dig.
   OBJ-0134 | Stop the ship (S), press C, then C again to cast (a short cast is easier). When it bites, press C or Space; then strike (C / Space) each time the needle is on a green mark. Three misses and it is gone.
   OBJ-0135 | Dock at any harbour and open the Tavern sign (3). A hired hand costs a few coins; dice cost 10 gold a game.
-  OBJ-0136 | The isle in Perrin's note (Ship's book)
-  OBJ-0137 | Perrin wants to know if ${c.state.story.check.name}, ${c.state.story.check.dir} of Tama, has ${c.state.story.check.detail}. Go and look.
-  OBJ-0138 | He wants us to check something on his chart. His note is in the Ship's book. Far out, Captain.
   OBJ-0139 | Find the dark hut.
   OBJ-0140 | Find a half-sunk wreck in open water and salvage it (E).
   OBJ-0141 | Raiders sail the Reef waters. Sink one: Space fires the cannons at an attacking raider.
@@ -763,13 +757,25 @@ line says which file it goes back into. 2103 lines.
 ### OBJ / ADDED 2026-11-28
   OBJ-0203 | Fit something you found at a shipyard: paint, sails, a pennant, a figurehead. Finds turn up in chests and wrecks.
 
+### OBJ / ADDED 2026-12-02
+  OBJ-0204 | The harbour in Perrin's note (Ship's book)
+  OBJ-0205 | Carry Perrin's sealed letter to the harbourmaster at ${k.name}, ${k.dir} of Tama.
+  OBJ-0206 | Perrin wants to know if ${k.name}, ${k.dir} of Tama, has ${k.detail}. Go and look.
+  OBJ-0207 | A sealed letter, Captain. Dock at the harbour he names and it goes ashore.
+  OBJ-0208 | He wants a letter carried. His note is in the Ship's book.
+  OBJ-0209 | He read it twice and burned it, Captain. What does Perrin write about the weather?
+  OBJ-0210 | Perrin's note in the Ship's book says where, and roughly which way from Tama. Dock there and the letter goes ashore.
+
 ### OBJ / RETIRED (the text is no longer in the game; these IDs are never used again)
     was OBJ-0012 | [text] Perrin's riddle is in your log (Journal). Find the right shore of Hollow Cay Galen and dig.
     was OBJ-0013 | [intro] Now to find the shore that riddle means. Stop the ship there and press E to dig.
     was OBJ-0015 | Then find the shore its riddle means, stop the ship and press E to dig.
     was OBJ-0017 | [hints] Take Perrin's letter at the Tama Board sign first (the little letter icon). The riddle is then in the log (M, Riddles tab). Sunrise is east, sunset is west.
     was OBJ-0018 | [hints] On the right shore, dig squares (click, or arrows and E): darker, wetter sand means the chest is close. The tide comes in with every dig, and two stones break the shovel.
+    was OBJ-0055 | [intro] It is far out, Captain. Sail close to the island and slow down to have a good look.
     was OBJ-0056 | [intro] He wants us to check something on his chart. His note is in the Journal. Far out, Captain.
+    was OBJ-0058 | [hints] Perrin's note says which island, and roughly where. It is far from Tama.
+    was OBJ-0059 | [hints] Sail close to the island and slow down to have a good look.
     was OBJ-0061 | [intro] The Boards also carry little errands: fish, fruit, lost crates.
     was OBJ-0062 | [outro] A tidy bit of work. The harbour will remember it.
     was OBJ-0063 | [hints] Commissions are on the Board sign too. Fish and fruit you can find at sea and on the isles.
@@ -788,6 +794,9 @@ line says which file it goes back into. 2103 lines.
     was OBJ-0114 | [raider] Raiders, off the bow! They are Reef Brotherhood. You can outrun them, pay tribute, or fight with Space.
     was OBJ-0117 | [notarget] No raider in range. Space only fires at raiders that are attacking us.
     was OBJ-0129 | That is everything we set out to do, Captain. Sail where you like inside the fog: deliveries, errands, treasure and the side goals in your log (Goals tab) are all still there.
+    was OBJ-0136 | The isle in Perrin's note (Ship's book)
+    was OBJ-0137 | Perrin wants to know if ${c.state.story.check.name}, ${c.state.story.check.dir} of Tama, has ${c.state.story.check.detail}. Go and look.
+    was OBJ-0138 | He wants us to check something on his chart. His note is in the Ship's book. Far out, Captain.
     was OBJ-0143 | That is everything we set out to do, Captain. Sail where you like inside the fog: deliveries, errands, treasure and the side goals in your orders are all still there.
     was OBJ-0152 | The Crown writes down every ship that comes in. Ask to see the book. Tell me whose name is at the top.
     was OBJ-0154 | Perrin writes: "The Crown writes down every ship that comes in. Ask to see the book. Tell me whose name is at the top."
@@ -2224,7 +2233,6 @@ line says which file it goes back into. 2103 lines.
 
 ### MAIN / st
   MAIN-0063 | Perrin and his riddles! Find the shore it describes, then stop there and press E.
-  MAIN-0064 | He wants us to check his chart. Read the note, then go and look.
 
 ### MAIN / LH_LINES
   MAIN-0065 | [classic] Red and white, so the gulls can find it. And so can I on foggy mornings.
@@ -2458,9 +2466,6 @@ line says which file it goes back into. 2103 lines.
   MAIN-0210 | a bell on a post by the water
   MAIN-0211 | a white stone shaped like a tooth
 
-### MAIN / d
-  MAIN-0212 | Perrin: "Be a dear and check my chart. ${d.name}, ${state.story.check.dir} of Tama, should have ${detail}. Nobody has been there to tell me, so I need eyes. Bring back my compass if you find it. It's the one that's wrong."
-
 ### MAIN / line
   MAIN-0214 | Captain... was that hut always on our chart? I did not draw it. Did you draw it?
   MAIN-0215 | Captain... look at our chart. There is a hut on it now. I did not draw it. Did you?
@@ -2556,7 +2561,6 @@ line says which file it goes back into. 2103 lines.
   MAIN-0296 | A map: treasure on ${r.d.name}, ${bearingName(r.d.x - ship.pos.x, r.d.z - ship.pos.z)} of here. Marked on your chart.
   MAIN-0297 | Look at ${c.name}. I have never seen anyone smile with only their eyebrows before.
   MAIN-0298 | She has a book. My name is in it now. Twice. She let me throw once. It came up {fate}. It will come up {fate} for you too. - R.
-  MAIN-0299 | The harbourmaster hands you a folded note from Old Perrin. (Ship's book)
   MAIN-0300 | The fog swallows everything. The helm will not answer; somehow the bow comes round toward home.
   MAIN-0301 | A current: ${ev.lane.name}. Ride it and it carries you; fight it and it holds you back.
   MAIN-0302 | Lantern out. Saving oil; you sail by the moon.
@@ -2903,6 +2907,12 @@ line says which file it goes back into. 2103 lines.
   MAIN-0582 | The bell has been down once this voyage. The crew will not lower it twice.
   MAIN-0583 | Silt, and a cold line. Nothing else comes up.
 
+### MAIN / ADDED 2026-12-02
+  MAIN-0584 | He wants a letter carried. Read the note, then take it where he says.
+  MAIN-0585 | Perrin: "Be a dear and carry the enclosed to the harbourmaster at ${d.name}, ${state.story.check.dir} of Tama. It is sealed, and it stays sealed. If anyone asks, it is about the weather. It is not about the weather."
+  MAIN-0586 | The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed. (Ship's book)
+  MAIN-0587 | The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2915,6 +2925,7 @@ line says which file it goes back into. 2103 lines.
     was MAIN-0045 | Sold ${state.catch.length} fish for ${fishVal} gold.
     was MAIN-0061 | Open your log with M and look under the Riddles tab.
     was MAIN-0062 | Another letter from Perrin? Open your log with M: it is at the top of the Journal tab.
+    was MAIN-0064 | He wants us to check his chart. Read the note, then go and look.
     was MAIN-0093 | Bring the ship to a full stop first (S to reef the sails).
     was MAIN-0094 | Bring the ship to a full stop first (S to reef the sails).
     was MAIN-0095 | Bring the ship to a full stop first (S to reef the sails).
@@ -2926,6 +2937,7 @@ line says which file it goes back into. 2103 lines.
     was MAIN-0121 | Down in the green dark: a ship on her side, KESTREL on the stern. Her strongbox comes up, and her bell, still ringing. (+180 gold)
     was MAIN-0138 | they may believe you have a fleet behind you (45%)... or open fire
     was MAIN-0148 | a forecast and a rumour of the sea
+    was MAIN-0212 | Perrin: "Be a dear and check my chart. ${d.name}, ${state.story.check.dir} of Tama, should have ${detail}. Nobody has been there to tell me, so I need eyes. Bring back my compass if you find it. It's the one that's wrong."
     was MAIN-0213 | The harbourmaster hands you a folded note from Old Perrin. (Journal)
     was MAIN-0231 | The Gull went under. A fisherman dragged you to ${tgt.name}. You lost ${lost} gold; the hull is repaired.
     was MAIN-0233 | The tide is out, Captain. Keep off the shallows, and the wrecks give up more at low water.
@@ -2944,6 +2956,7 @@ line says which file it goes back into. 2103 lines.
     was MAIN-0280 | The black hut? Out past the ${bearingName(world.hutDesc.x - d.x, world.hutDesc.z - d.z)} water. There is a table, they say.
     was MAIN-0287 | The tide is out and the wreck is bare. ${loot.name} (+${loot.value} gold). The water is already coming back.
     was MAIN-0289 | A table at the water's edge. One chair on this side, one on the other. A die, waiting.${memory ? ' Mara, quietly: "I do not think we are here to throw."' : ''}
+    was MAIN-0299 | The harbourmaster hands you a folded note from Old Perrin. (Ship's book)
     was MAIN-0352 | At the bottom of the tide the wall leaves a road of glass water. Miss the hour and it takes your planks.
     was MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.
     was MAIN-0403 | Nobody comes down to take your line. The harbourmaster watches from a window. (E again: pay what they say is owed, ${owed(d.region)} gold.)

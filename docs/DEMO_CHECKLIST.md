@@ -20,20 +20,20 @@ Build it with `python3 scripts/single.py`, ship `pocket-pirates-demo.html` (with
 - [ ] Raider: fights are not constant, escape works, start ammo 8, ammo only bought
 - [ ] Sea encounter card appears at least once and can be skipped
 - [ ] Companions: cat at Tama, gull at Velto (optional, ignorable)
-- [ ] Dark hut: found via goal chain; on the chart it opens framed and is easy to see; the island is dark, the water round it murky; first throw works, someone comments at the next harbour
+- [ ] Dark hut: found via goal chain; on the chart it opens framed and is easy to see; the island is dark, the water round it murky; first throw works, someone speaks the number at the next harbour (once)
 - [ ] Interface: at each step only what the quest needs can be clicked; the rest is grey, answers a click with one line, and opens quest by quest (new signs glow teal)
-- [ ] Passengers: "Take aboard" is always marked
-- [ ] End card appears ("To be continued"), "Keep sailing" opens nothing new, deliveries etc. still work
+- [ ] Passengers: "Take aboard" is always marked; the first passenger (the Passage goal) goes to the nearest other harbour
+- [ ] The diver comes once after the first throw, in open water (no shore close, no fog), even if you dock first; the end card ("To be continued") shows 15 s after he has gone; "Keep sailing" opens nothing new, deliveries etc. still work
 - [ ] Nothing about dread, the Eye or later story is visible anywhere
 - [ ] Hand-made places: the Grey Tooth, Hollowgreen and the Drowned Bell are reachable in chapter I-II; going ashore works and charts the next place; Wick's Rock charts the rest
 - [ ] Reef (Glass Lagoon), breakers (the Ribs) and fog bank (the Halved Isle) keep you out and say which upgrade; Rudder 2 / Hull 2 / Lantern 2 let you in
-- [ ] Gusts appear and give a burst when sailed into; currents carry the ship and show on the chart once ridden
+- [ ] Gusts appear and give a burst when sailed into, and the patch thins out over a few seconds instead of vanishing; currents carry the ship and show on the chart once ridden
 - [ ] The glimpse happens once on the way back from the hut (silence, flat sea, the figure), then Mara asks why you went quiet
 - [ ] Controller: the stick steers by how far it is pushed, A interacts, Y opens the log, Start pauses; B does nothing at sea and backs
   out of a menu; every screen (title, pause, harbour, log, shipyard, cards, the end card) moves its focus by d-pad or stick and A presses;
   prompts say [A], X, RT once the pad is used (test with a real pad in Chrome and Firefox; feel the stick and the rumble)
 - [ ] Chart pins: click to pin, the compass follows it, it clears when you arrive
-- [ ] Lamp oil: full until the Market opens, then burns at night / fog / storm; Mara warns at a quarter; empty = dark, no fishing; Market refill and Wick refill work
+- [ ] Lamp oil: full until the Market opens, then burns only at night (never by day, fog or storm included); with it out a moonlit night still shows the islands, a moonless one is dark but not black; Mara warns at a quarter; empty = dark, no fishing; Market refill and Wick refill work
 - [ ] Fishing rings: wreck (snags), night (fading), swell (surging), deep (hold), reef (darting) each show their name and play right
 - [ ] The Friday paper (Market, Friday): always the cosy one in the demo (no stains, no "for those still awake"), even near the fog wall
 - [ ] Torn sails: full sail in a gale warns, then tears (66% speed, visible holes); patch kit at sea (stop, E), or dock for the sailmaker; kits at the Market
@@ -136,7 +136,7 @@ Build it with `python3 scripts/single.py`, ship `pocket-pirates-demo.html` (with
 - [ ] Second treasure beach: one hole there already, over the chest; Mara's "Lucky us"
 
 ## 13. Shorter chain (check once)
-- [ ] Chapter IV has four goals (tavern, Perrin's note, check his chart, the second riddle); Odd jobs, Salvage rights and the raider are in the log under Optional and complete themselves
+- [ ] Chapter IV has four goals (tavern, Perrin's note, carry his sealed letter to a harbour, the second riddle); Odd jobs, Salvage rights and the raider are in the log under Optional and complete themselves
 - [ ] A save from before the change loads on a sensible goal
 
 ## 14. Three bookmarks and the slip (check once)

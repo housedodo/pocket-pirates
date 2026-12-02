@@ -156,7 +156,7 @@ same number. Where a rule cuts somewhere else, the doc gives the dread number, n
   counts for that region, with a bearing from the pier; it goes in `state.rumoured['letter:<goal id>']` (`letter` field), so the
   chart draws the red ring and the log lists it; `letterDone` marks it found when the letter is done. Once a letter
   (`state.story.letterAsk[goal id]` = the day). Full game only. The slip's pointer (`goalTarget`) aims at the same kind of place.
-- **Demo build:** `__BUILD==='demo'` has no dread, no spoilers, a second harbour (Velto), fog gate radii in `GATES`, and ends at the next harbour after the first hut throw is remarked on; nothing unlocks afterwards. It ignores `?dev`, `?dread` and `?threads`, wakes no thread, keeps no clue ledger (`markSeen` and `isKnown` do nothing), and only the seven early hand-made places exist (`lmHere` in `landmarks.js`; the others are open water).
+- **Demo build:** `__BUILD==='demo'` has no dread, no spoilers, a second harbour (Velto), fog gate radii in `GATES`, and ends 15 s after the diver (the glimpse) has gone, out at sea after the first hut throw (2026-12-02; a harbour voice still speaks the number once, `state.story.endVoice`); nothing unlocks afterwards. It ignores `?dev`, `?dread` and `?threads`, wakes no thread, keeps no clue ledger (`markSeen` and `isKnown` do nothing), and only the seven early hand-made places exist (`lmHere` in `landmarks.js`; the others are open water).
 - **Docs for the rest:** `docs/PROGRESS.md` has a dated entry per feature; `docs/concept/` holds the design concepts.
 
 ## The interface opens with the story (`src/gates.js`)
@@ -305,7 +305,7 @@ Ten effects (the star-eye and ghost ship were cut) that only run at dread >= ~0.
 - **Sea play** (`seaplay.js`): three `LANES` (`ROUND` is gone), faded out near any fog by `fogEdge`; `currentAt(x, z)` is the drift (used for the ship and the foam).
   Gusts set `ship.gust` (a speed factor in `Ship.update`). `state.story.lanes` remembers currents met.
 - **Glimpse** (`glimpse.js`): `k` 0..1 over seventeen seconds (the diver is in view about eleven of them, at 0.95 scale); main.js applies it to the wind, `stage.wave`, `audio.hush`,
-  `fauna` (`ctx.freeze`) and `world.stare`. Starts once (`state.story.glimpse`) while `demoEnd === 'pending'`, 45 s after you are 150 away from the hut.
+  `fauna` (`ctx.freeze`) and `world.stare`. Starts once (`state.story.glimpse`) after the first throw, whatever harbour came first, after `GLIMPSE_WAIT` (30) s of sailing more than 150 from the hut in open water (`openWater` in main.js: no shore within `OPEN_WATER` 90, no fog wall, bank or lost fog). In the demo `DEMO_END_AFTER` (15) s after it ends the end card shows (2026-12-02).
 - **The Edge** (`systems/edge.js`, look in `systems/edgeworld.js`; played since 2026-11-16, CANON): once a voyage (`state.story.edge`, the day),
   full game only, when the dread reaches 0.9 on open water with no calm, no menu, no fog and no island on the lip or in the way
   (`clearFor`, from the cell descriptors). The lip is met `EDGE.AHEAD` ahead, square to the bow; the sea past it is clipped and
@@ -330,7 +330,7 @@ Ten effects (the star-eye and ghost ship were cut) that only run at dread >= ~0.
 
 ## Lamp oil (`oil.js`)
 `OIL_FROM` (main goal index), `oilCap(upgrades)`, `oilRate(ctx)` and `lanternLit(ctx)`; main.js `oilTick` burns it,
-warns, and sets `lampOut` (ship glow off via `ship.lampOut`, scene fog pulled in and darkened, fishing blocked). The
+warns, and sets `lampOut` (ship glow off via `ship.lampOut`, scene fog pulled in and darkened, fishing blocked). The lamp is needed only after dark (`lanternLit`: night > 0.35; never by day, fog and storms included, 2026-12-02). With it out the dark closes in only as far as the moon allows: `moonSeen` in main.js (the night's moonlight, less under rain, fog and storm) sets the view left between `LAMP_OUT_FAR` (0.5, a moonless night) and 0.9 (a clear full moon). The
 Market's LAMP OIL row and Wick's Rock refill it. Tune the burn in `oilRate`, the price in `OIL_PRICE`.
 
 - **The flame** (2026-11-14, L6): while the lantern burns, `flameShape(dread)` (`oil.js`) gives the flame's height and lean from the same dread term as the burn; `oilTick` puts it in `rt.lampFlame`, `ship.js` draws it. No meter, no text; in the demo it is always upright.

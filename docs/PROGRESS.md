@@ -3027,3 +3027,14 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - **The harbour panel's look is chosen: cork and twine** (owner, 2026-12-02, D2 of three trials): the other two looks (nailed notes, iron-bound)
   and the D1 D2 D3 pill are deleted (RULES 35); `index.html` HB-SKIN keeps one look, `harbourlayout.js paintSkin` sets `hbs` on `#harbour`
   (not in the demo), and `pixelui.js` keeps the pin, seal and twine sprites and the cork and grain tiles.
+
+- 2026-12-02: **Demo fixes from the owner's play** (six):
+  - **The first passenger goes to the nearest harbour** (`passengers.js makePassenger`: the forced offer of the Passage goal takes the closest harbour 150 to 1100 out).
+  - **The sea shows further** (`main.js VIEW_FAR` 1.25 and `VIEW_NEAR` 1.2 over the palette and the region looks; `psx.js uHaze` 0.5 to 0.35, so low islands fog later): an island that faded out at about 220 now shows to about 300.
+  - **The lamp is for the night only** (`oil.js lanternLit`: night > 0.35; fog and storm by day no longer need it or burn oil). **With the lamp out the night is as dark as the moon lets it be** (`main.js moonSeen`; `LAMP_OUT_FAR` 0.32 to 0.5 on a moonless night, up to 0.9 under a clear full moon; rain, fog and storm cloud take the moon away); the moonless night view (`NIGHT_VIEWS` Pitch dark) 0.2 to 0.26.
+  - **The diver always comes, in open water, and the demo ends 15 s after him** (CANON 2026-12-02): the glimpse waits on the first throw, not on `demoEnd`, so docking first no longer loses him (full game too); it needs 30 s of open sailing (`openWater`: no shore within 90, no fog). In the demo the harbour voice speaks the number once (`story.endVoice`) and the end card follows the diver (`DEMO_END_AFTER`).
+  - **A caught gust thins out** (`seaplay.js GUST_GONE` 4 s) instead of dropping to a third in one frame.
+  - **Perrin's second letter is a sealed letter to carry** (CANON 2026-12-02; goal id `checkchart` kept, now "Carry his letter"): `storybeats.js perrinNote` picks a harbour away from Tama inside chapter IV's fog; docking there hands it over (`perrinLetterDock`, `LETTER_HANDED`). Old saves still checking the island finish as before. New lines (the note, the hand-over, Mara's intro and outro) are drafts for the writer.
+
+- 2026-12-02: **The demo wears the cork-and-twine harbour board too** (`harbourlayout.js paintSkin` no longer skips the demo): the store
+  page's harbour screenshot shows the board as it is. Cosmetic only; nothing from after the hut.
