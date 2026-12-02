@@ -25,6 +25,7 @@ import { CHEST, KINDS as CHEST_KINDS, chestAny, chestSell } from './chest.js';
 import { partSeaLife } from './systems/sealog.js';
 import { mark } from './systems/standing.js';
 import { partCrew } from './systems/voyage.js';
+import { partGhosts } from './ghostships.js';
 const TABS = [['map', 'Chart', ''], ['orders', 'Orders', ''], ['book', "Ship's book", ''], ['chest', 'Sea chest', '']];
 const ALIAS = { goals: 'orders', quests: 'orders', riddles: 'orders', journal: 'book', ship: 'book', standing: 'book' };
 const W = 880, H = 470;
@@ -308,6 +309,7 @@ export class Logbook {
     if (!this.sec('standing')) { const p = this.partStanding(); parts.push([p[0].replace('<h3>', '<h3 class="brk">'), p[1]]); }
     { const cr = partCrew(h3, ent); if (cr) parts.push([cr[0].replace('<h3>', '<h3 class="brk">'), cr[1]]); }   // crew and stores (systems/voyage.js)
     { const sl = partSeaLife(h3); if (sl) parts.push([sl[0].replace('<h3>', '<h3 class="brk">'), sl[1]]); }   // seen at sea (systems/sealog.js)
+    { const gh = partGhosts(h3); if (gh) parts.push([gh[0].replace('<h3>', '<h3 class="brk">'), gh[1]]); }   // the ghost ships, once one has been seen (ghostships.js)
     { const st = this.d.state.stats; parts.push([h3('Voyage') + ent(`${Math.round(st.dist)} sailed`, `${st.fish} fish · ${st.treasures} treasures · ${st.wrecks} wrecks · ${st.sunk} raiders · ${st.deliveries} deliveries`), () => {}]); }
     this.compose(parts);
   }

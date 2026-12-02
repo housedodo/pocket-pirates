@@ -172,7 +172,6 @@ export class Traffic {
       const K = KINDS[s.kind], hd = s.heading;
       out.push({ x: s.x, z: s.z, ax: Math.sin(hd), az: -Math.cos(hd), hl: 1.7 * K.scale, r: 1.1 * K.scale });
     }
-    if (this.moored) for (const m of this.moored.values()) out.push({ x: m.x, z: m.z, ax: Math.sin(m.heading), az: -Math.cos(m.heading), hl: 2.1 * m.root.scale.x, r: 1.2 * m.root.scale.x });   // the six island ships lie at their moorings
     if (this.rboats) for (const b of this.rboats.values()) { const hd = -b.root.rotation.y; out.push({ x: b.root.position.x, z: b.root.position.z, ax: Math.sin(hd), az: -Math.cos(hd), hl: 1.3, r: 0.9 }); }
     return out;
   }
@@ -261,45 +260,11 @@ export class Traffic {
     }
   }
 
-  /** The six island ships (owner, 2026-12-01; src/islandships.js, systems/namedplaces.js): each lies at its place's own mooring (a side jetty or an
-   *  anchorage, never the main pier: RULES 24c), built when you come within 430 and taken down when you leave. Peaceful by construction: they are
-   *  not in `this.ships`, so they are never raiders, never hailed, never sunk by a chance spawn. `this.fleet` is set by main.js (full game, seed 1337 only):
-   *  { places: [{ id, ship, ... }], build(id) -> Group, tune(g), moor(id) -> { x, z, heading } }. Each carries a dim lantern at night, as the other ships do (RULES 24d). */
-  moorings(dt, t, ctx) {
-    const F = this.fleet, { ship, wave } = ctx; this.moored = this.moored || new Map();
-    for (const [id, m] of this.moored) if (Math.hypot(m.x - ship.pos.x, m.z - ship.pos.z) > 440) { this.scene.remove(m.root); this.moored.delete(id); }
-    for (const pl of F.places) {
-      if (this.moored.has(pl.id)) continue;
-      const at = F.moor(pl.id); if (!at || Math.hypot(at.x - ship.pos.x, at.z - ship.pos.z) > 400) continue;
-      const root = F.build(pl.ship), u = root.userData; this.scene.add(root);
-      let lamps = null;
-      if (pl.ship !== 'gallows') {   // the derelict carries none
-        LAMP_GEO = LAMP_GEO || { halo: radialGeo(false), pool: radialGeo(true) };
-        lamps = new THREE.Group(); lamps.visible = false;
-        const a = new THREE.Mesh(LAMP_GEO.halo, mats.glow), b = new THREE.Mesh(LAMP_GEO.halo, mats.glow); b.rotation.y = Math.PI / 2;
-        for (const q of [a, b]) { q.position.set(0, 2.4, 3.0); q.scale.setScalar(1.7); q.renderOrder = 3; q.frustumCulled = false; lamps.add(q); }
-        root.add(lamps);
-      }
-      this.moored.set(pl.id, { id: pl.id, root, sails: u.sails, flag: u.flag, lamps, x: at.x, z: at.z, heading: at.heading, float: {} });
-    }
-    for (const m of this.moored.values()) {
-      const sc = m.root.scale.x, hd = m.heading, F2 = m.float;
-      rideWaves(F2, hullWater(m.x, m.z, hd, t, wave, 4.8 * sc, 2.4 * sc), dt, { lift: 0.4, pitch: 0, roll: 0 });
-      m.root.position.set(m.x, F2.y, m.z);
-      m.root.rotation.set(F2.p, -hd, F2.r);
-      for (const sl of m.sails) { sl.pivot.rotation.y = 0.35; sl.sail.scale.x = 1; sl.pivot.scale.set(sl.s, sl.s, sl.s); if (sl.jib) { sl.jib.scale.x = 1; sl.jib.scale.y = 1; } }
-      F.tune(m.root);
-      if (m.flag) m.flag.rotation.y = Math.PI + Math.sin(t * 6 + m.x) * 0.2;
-      if (m.lamps) m.lamps.visible = mats.glow.opacity > 0.3;
-    }
-  }
-
   update(dt, t, ctx) {
     if (ctx.sched) this.hour = ctx.sched.hour;
     this.quiet = !!ctx.quiet;   // the Cays' night quiet (regions.js caysQuiet)
     const { ship, dread, wave, wind } = ctx;
     this.routines(dt, t, ctx);
-    if (this.fleet) this.moorings(dt, t, ctx);
     this.timer -= dt;
     const want = this.none ? 0 : dread < 0.7 ? 2 : 1;   // none: the Unseen Throw's empty sea (systems/endgame.js)
     if (this.timer <= 0) {
@@ -315,7 +280,7 @@ export class Traffic {
       else if (s.hostile) {
         const dx = ship.pos.x - s.x, dz = ship.pos.z - s.z, dd = Math.hypot(dx, dz);
         s.engaged = dd < 85;
-        if (dd > 210 && s.age > 20) s.hostile = false;   // they give up the chase when you pull away
+        if (dd > (s.crew === 'wolves' ? 420 : 210) && s.age > 20) s.hostile = false;   // they give up the chase when you pull away
         if (dread > 0.55) { s.hostile = false; s.engaged = false; s.heading = Math.atan2(-dx, dz); s.speed = K.speed[1]; }   // in deep water the raiders want nothing to do with you: they break off and run (2026-11-13)
         else if (s.submitted || (!s.crew && s.hp < s.maxHp * SUBMIT_AT)) {   // beaten, she strikes her colours and runs (systems/danger.js mercy): let her go, or run her down
           if (!s.submitted) { s.submitted = true; if (s.flag) s.flag.visible = false; raiderSubmits(s); }
@@ -323,6 +288,7 @@ export class Traffic {
           if (dd > SPARED_AT) { s.hostile = false; if (!s.hunted) raiderSpared(s); }   // hull down: gone
         } else if (s.hp < s.maxHp * 0.25) {   // (a named ship) badly hurt she runs (G-22): turns away at her slow speed and stops firing; still yours to sink
           s.engaged = false; s.heading += clamp(angleDiff(s.heading, Math.atan2(-dx, dz)), -0.7 * dt, 0.7 * dt); s.speed = K.speed[0];
+        } else if (s.crew === 'wolves' && !s.struck) {   // the Red Widow steers and sets her own pace (systems/raiders.js crewTick): she is faster than the Gull, always
         } else if (dd < 170) {
           let want = Math.atan2(dx, -dz);
           if (dd < 50 && !(ship.speed < 3.5 && (s.threat || 0) >= 0.85)) want += s.circle * 1.45;   // she circles a ship under way; one lying still she comes alongside to board (systems/danger.js)

@@ -110,13 +110,13 @@ import { seaSpot } from './systems/sealog.js';
 import { voyageTick, moodMods } from './systems/voyage.js';
 import { newsTick } from './systems/news.js';
 import { shelvesNear } from './systems/shallows.js';
-import { crewTick } from './systems/raiders.js';
+import { crewTick, spawnCrew } from './systems/raiders.js';
 import { handMods } from './systems/hands.js';
 import { plentyLevel, eventOf, harboursTick, feelOf, fedOf } from './systems/harbours.js';
 import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
+import { seaFrame } from './seaclear.js';
 import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';   // the six named places (namedisles.js)
-import { NAMED_ISLES, NAMED_SEED, moorAt } from './namedisles.js';
-import { buildIslandShip, tuneRig } from './islandships.js';   // their ships, moored by traffic.js moorings()
+import { GhostShips } from './ghostships.js';   // the six island ships are ghost ships of legend now (CANON 2026-12-02)
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
 import { spiceTick } from './systems/spice.js';
@@ -249,7 +249,7 @@ function eventQuiet() {
 rt.seaWave = 1;
 const fauna = new Fauna(scene, world); G.fauna = fauna;
 const traffic = new Traffic(scene, world, state.seed);
-if (window.__BUILD !== 'demo' && state.seed === NAMED_SEED) traffic.fleet = { places: NAMED_ISLES, build: buildIslandShip, tune: tuneRig, moor: moorAt };   // the six island ships (full game, the world of seed 1337 only)
+const ghosts = new GhostShips(scene, { world, region: (x, z) => regionAt(x, z, state.seed), canSpeak: () => laterOK() && !eventQuiet() && !objectives.mate.busy, say: (t) => objectives.mate.aside(t) });   // full game, seed 1337 only (ghostships.js)
 traffic.holdRegatta = () => holdRegatta(world, ship);   // the Sunday race in Home Sound (systems/race.js)
 const homeMarks = new HomeMarks(scene, world, traffic, state.seed, secrets.kestrel);   // three boats on their marks by day (systems/homemarks.js)
 traffic.onCustoms = () => {   // a Crown customs cutter has looked in the hold (regions.js)
@@ -1300,7 +1300,8 @@ function frame() {
   if (live && dt > 0 && window.__BUILD !== 'demo') lullabyTick({ dt, free: !!freeCaysNow(), night: tod.night, storm: weather.storm });   // the Two Players keep the Cays quiet
   if (window.__BUILD !== 'demo') { ritualTick(rawDt, ship); if (live && dt > 0) { guitarTick(dt, ship, tod.night); unseenTick(dt, ship); } }   // what the endings leave behind (systems/endgame.js)
   const solid = [];
-  traffic.solids(solid); homeMarks.solids(solid); fauna.solids(solid); sea.solids(solid); sighting.solids(solid); secrets.solids(solid); namedSolids(solid, ship.pos.x, ship.pos.z);
+  traffic.solids(solid); homeMarks.solids(solid); sea.solids(solid); sighting.solids(solid); secrets.solids(solid); seaFrame(solid.slice(), namedSolids);   // seaFrame: what the sea's small life keeps clear of (seaclear.js)
+  fauna.solids(solid); namedSolids(solid, ship.pos.x, ship.pos.z);
   if (world.collide(ship.pos, 2.2) | pushOut(ship.pos, 2.2, solid)) {
     if (ship.speed > 3 && dt > 0) audio.play('bump', { vol: clamp(ship.speed / 10, 0.3, 1) });
     ship.speed *= 0.9; ship.blockT = 0.8;
@@ -1432,6 +1433,7 @@ function frame() {
   for (const k of ['_pet', '_pet2']) if (window.__game[k]) window.__game[k].update(vdt);
   for (const c of Object.values(companions)) { c.m.g.visible = c.fly > 0 || rt.dread < 0.6; if (c.m.g.visible) c.update(vdt); }
   traffic.update(dt, waveT, lifeCtx);
+  if (live) ghosts.update(dt, waveT, { ship, wave: stage.wave, fog: weather.fog, storm: weather.storm });   // the ghost ships (ghostships.js)
   crewTick(dt);   // the raider crews (systems/raiders.js)
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
@@ -1587,7 +1589,7 @@ $('oilrow').classList.toggle('off', !!state.story.lampOff);
 installGamepad(() => toast('Controller connected: stick to sail, A to interact, Y for the log, Start to pause.', false, 6000));
 installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') helpEl.innerHTML = helpText(rt.helpMode === 'full'); });
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
-window.__game = { fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
+window.__game = { ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); return true; }, renderHarbour: () => renderHarbour(),
   audio,
@@ -1665,7 +1667,8 @@ window.__game = { fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc
   later: { after, pending: laterPending }, landedAt: (id) => landedAt(state, id), landThrow: () => landThrow(state, ship.pos), noonPending, ringNoon, saveNow: () => saveNow(), rt, showEnding,   // test hooks   // test hook: story delays on the game's clock
   sectorAt: (x, z) => sectorAt(x, z, state.seed), homeMarks, pennantsAt, completeJobIfHere, farLight: () => U.uFarLight.value.toArray(), raceNow, traffic, abyss, hut, ship, world, state, begin, scene, camera, renderer, wind, weather, fauna, traffic, sea, audio, fishing, combat, objectives, hurtPlayer, openModal, closeModal, buyUpgrade, refreshMods,
 };
-if (DEV) initDevStudio(window.__game, { devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)
+if (DEV) window.__game.spawnCrew = spawnCrew;   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
+if (DEV) initDevStudio(window.__game,{ devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)
 rt.newVoyage = false;   // New voyage reloads straight into the game, no title in between
 try { rt.newVoyage = sessionStorage.getItem('hoist-new') === '1'; sessionStorage.removeItem('hoist-new'); } catch (e) { /* storage blocked */ }
 // New voyage reloads the page, and a reload always leaves fullscreen; the browser only allows going back in on a key press

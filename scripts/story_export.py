@@ -54,6 +54,7 @@ CODES = {  # source file -> (ID code, what it holds)
     'systems/moon.js': ('MOON', 'the moon and her eclipses: Mara, the notes, the harbour talk'),
     'systems/trade.js': ('TRD', 'trade runs: the goods and the pier voices'),
     'systems/sealog.js': ('SEA', 'seen at sea: the sketches in the Ship\'s book'),
+    'ghostships.js': ('GHO', 'the six ghost ships: the Ship\'s book page and Mara\'s line'),
     'newspaper.js': ('NEWS', 'the Friday paper'),
     'clues.js': ('CLUE', 'the clue log lines, in another hand (CL-T-* are drafts)'),
     'customs.js': ('CUST', 'regional customs: sayings, sights on the quay, Mara by region (the lore bible, drafts)'),

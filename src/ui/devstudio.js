@@ -200,6 +200,7 @@ function html() {
     <div class="dsrow">${B('oil', 'Fill oil')}${B('ammo', '+10 balls')}${B('hull', 'Repair hull')}${B('sails', 'Mend sails')}</div>
     <div class="dsrow">Raider ${B('raider:schooner', 'Spawn schooner', 'a Reef raider 70 off the beam, coming for you')}${B('raider:galleon', 'Spawn galleon')}${B('chain', '+10 chain shot')}</div>
     <div class="dsrow">Crew ${B('crew:wolves', 'Red Widow')}${B('crew:tollmen', 'The Toll')}${B('crew:beggars', 'The Patience')}${B('crew:collectors', 'Quiet Hand')}</div>
+    <div class="dsrow">Ghost ships ${['lovibond', 'caleuche', 'dutchman', 'celeste', 'octavius', 'kobenhavn'].map((g) => B(`ghost:${g}`, g)).join('')}</div>
     ${up}
     <div class="dsrow"><select id="dsFish">${FISH.map((f) => `<option value="${f.id}">${f.name}</option>`).join('')}</select>${B('fish', 'Fish to hold')}</div>
     <div class="dsrow"><select id="dsFruit">${FRUIT_ORDER.map((f) => `<option>${f}</option>`).join('')}</select>${B('fruit', 'Fruit to hold')}${B('loot', 'A treasure')}</div>`)}
@@ -274,6 +275,7 @@ function act(a) {
       if (r) { r.age = 0; toast(`Dev: a ${p} raider off the beam`, false, 2500); }
       if (state.ammo < 10) state.ammo = 10;
     },
+    ghost: () => { if (!gm.ghosts.on) toast('Dev: ghosts are the full game, seed 1337 only', false, 2500); else gm.ghosts.summon(p, ship, gm.stage ? gm.stage.wave : 1); },
     hull: () => { state.hp = ship.mods.maxHp; },
     sails: () => { state.sailsTorn = false; ship.setTorn(false); rt.sailStrain = 0; },
     up: () => { state.upgrades[p] = Math.max(0, Math.min(MAX_LEVEL, (state.upgrades[p] || 0) + +q)); gm.refreshMods(); },
