@@ -95,17 +95,14 @@ const GLYPHS = {
 };
 export const pxi = (name) => `<i class="pxi ${name}"></i>`;
 
-const PLATE = ['KKKKKKKK', 'KkkkkkkK', 'KkWKkkkK', 'KkKKkkKK', 'KkkkkKK.', 'KkkkKK..', 'KkkKK...', 'KKKK....'];   // an iron corner plate (top left)
 const SPRITES = { // Mara's portrait, 8x8, shown at 4x (the world's pixel size)
   anchor: ['...SS...', '..S..S..', '...SS...', '.SSSSSS.', '...SS...', 'S..SS..S', 'SS.SS.SS', '.SSSSSS.'],
   guest: ['..BBBB..', '.BBBBBB.', 'BBBBBBBB', '.SSSSSS.', '.S#SS#S.', '.SSSSSS.', '..S##S..', '..SSSS..'],
   eye: ['........', '..####..', '.#WWWW#.', '#WWppWW#', '#WWppWW#', '.#WWWW#.', '..####..', '........'],
-  // the Harbourmaster's pinned-notices board (HB-SKIN, trial D, 2026-12-02): shown by CSS as --px-pin etc. Delete with the losers (RULES 35).
+  // the Harbourmaster's pinned-notices board (HB-SKIN, 2026-12-02): shown by CSS as --px-pin etc.
   pin: ['..####..', '.#RRRR#.', '#RWRRRr#', '#RRRRRr#', '#RRRRrr#', '#rRRrrr#', '.#rrrr#.', '..####..'],   // a round red pin (head seen from the front)
   seal: ['..rrrr..', '.rRRRRr.', 'rRRrrRRr', 'rRrRRrRr', 'rRrRRrRr', 'rRRrrRRr', '.rRRRRr.', '..rrrr..'],   // a red wax seal with a stamped ring
-  ironpin: ['.kkk.', 'kWkkK', 'kkkkK', 'kkkKK', '.KKK.'],   // a small iron nail head
   twine: ['B......B', '.B....B.', '..B..B..', '...##...', '...##...', '..B..B..', '.B....B.', 'B......B'],   // twine crossed over a nail
-  plateTL: PLATE, plateTR: PLATE.map((r) => [...r].reverse().join('')), plateBL: [...PLATE].reverse(), plateBR: [...PLATE].reverse().map((r) => [...r].reverse().join('')),   // iron corner plates, rivets on
 };
 function icon(rows) {
   const cv = document.createElement('canvas'); cv.width = rows[0].length; cv.height = rows.length;
