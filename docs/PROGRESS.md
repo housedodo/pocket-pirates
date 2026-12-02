@@ -2999,3 +2999,5 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   in past the isle's middle (`namedisles.js GLOOM_BACK`, `GLOOM_W`), under a thick roof that darkens the deeper it goes, to a black back
   wall; three pairs of lamps far in show how far it runs, and lumps of rock over the mouth replace the old slab. The Crown's buoyed lane
   keeps only the pair nearest the mouth at Gloomhaven (`regiondecor.js`); every other Crown harbour keeps its five.
+- **Dev Studio: the six named places** (2026-12-02): F10, Places lists Saltwrack Point, Caravan Reef, Gloomhaven Isle, The Shimmering Depths,
+  The Corpse Light and Dagon's Rest; one click puts the Gull off each (dev builds only; seed 1337).

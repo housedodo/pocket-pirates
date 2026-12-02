@@ -17,6 +17,7 @@ import { WEEK, weekday, lowWater, fullMoon } from '../systems/calendar.js';
 import { stageOf, dreadAtDistance } from '../palette.js';
 import { regionAt } from '../regions.js';
 import { LANDMARKS, LM } from '../landmarks.js';
+import { NAMED } from '../namedisles.js';
 import { shoreR, hasLighthouse } from '../world.js';
 import { CLUES, markSeen, levels } from '../clues.js';
 import { THREAD_IDS } from '../marks.js';
@@ -122,6 +123,7 @@ const lmDesc = (l) => descAt(l.key) || l;
 function placeList() {
   const out = [['Tama', () => descAt('0,-1')], ['The hut', () => gm.world.hutDesc]];
   for (const l of LANDMARKS) out.push([l.name, () => lmDesc(l)]);
+  for (const n of Object.values(NAMED)) out.push([n.name, () => descAt(n.key)]);   // the six named places (namedisles.js; seed 1337)
   out.push(['The Reef stake', () => { const k = state.story.reefStake; return k ? { x: k.x, z: k.z, r: 2, id: 'stake' } : null; }]);
   return out;
 }
