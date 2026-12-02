@@ -200,6 +200,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
     // some beaches face so that the arch's noon shadow falls across them: there the chest lies under its tip (digging.js)
     if (key !== '1,-1' && Math.sin(desc.puzzle.angle) > 0.2) { desc.puzzle.shadow = true; desc.puzzle.text += ' At noon, the arch points.'; }
   }
+  if (desc.festival == null) desc.festival = hash2(cx, cz, seed + 910) % 7;   // every place keeps a festival day, also harbours made from another kind of cell (the named places): none prints "on undefined" (2026-12-02)
   return desc;
 }
 

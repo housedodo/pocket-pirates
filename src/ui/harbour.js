@@ -36,6 +36,7 @@ import { $, toast } from './dom.js';
 import { isMarketDay, isFestival, waterAt } from '../systems/calendar.js';
 import { addMark } from '../systems/storyflags.js';
 import { sightsAt, afterHut, firstTime, CANDLE, OAR } from '../customs.js';
+import { layoutHarbour } from './harbourlayout.js';   // the panel never scrolls: four layouts to compare (owner, 2026-12-02)
 
 export let upCost, tutorialGoal, priceNote;   // set by the init function(s) below, at the point in boot where main.js had them
 
@@ -101,7 +102,8 @@ export function restAtTavern(cost) {
     if (!state.story.tellRoom && G.lateTell()) { state.story.tellRoom = 1; setTimeout(() => toast('The innkeeper counted heads last night, got one, and charged you for one.', false, 7000), 4200); }   // a tell: never counted
   }, 1100);
 }
-export function renderHarbour() {
+export function renderHarbour() { renderHarbourPane(); layoutHarbour(renderHarbour); }   // the pane's content (below), then how it is laid out so that nothing scrolls (ui/harbourlayout.js)
+function renderHarbourPane() {
   if (!isOpen(state, 'tab', rt.hbTab) || !havenOpen(rt.harbourIsl.desc, rt.hbTab)) rt.hbTab = 'board';   // a sign that has not opened yet (or Haven Hesk before it is back): the board
   const d = rt.harbourIsl.desc, rep = repOf(state, d.id), lvl = friendLevel(rep);
   const asleep = caysAsleep(d.region, state.time * 24, G.objectives.current && G.objectives.current.id);   // the Cays sleep by day (regions.js, M-FREE-1)
@@ -141,7 +143,7 @@ export function renderHarbour() {
         else if (r.wait) html += `<div class="sec">${r.who.toUpperCase()}</div><small>${r.text}</small>`;
         else html += `<div class="sec">${r.who.toUpperCase()}</div><div class="qrow letter"><div><b>${pxi('talk')} ${r.text}</b>${r.block ? `<br><small>${r.block}</small>` : ''}</div><button class="lifeStep" data-k="${r.key}" ${r.block ? 'disabled' : ''}>${r.btn}</button></div>`;
       }
-      html += `<div class="sec">THIS WEEK</div><small>${life.eventLine(d, state)}: ${life.gameOf(d).name} in the tavern pays double.</small>`;
+      html += `<div class="sec">THIS WEEK</div><small class="hbweek" data-ev="${life.gameOf(d).event}" data-n="${(d.festival - (state.dayN % 7) + 7) % 7}" data-game="${life.gameOf(d).name}">${life.eventLine(d, state)}: ${life.gameOf(d).name} in the tavern pays double.</small>`;
       { const sg = sightsAt(state, d, { region: regionAt(d.x, d.z, state.seed), market: isMarketDay() }); if (sg.length) html += `<div class="sec">ON THE QUAY</div>${sg.map((x) => `<small class="${x.dark ? 'darkline' : ''}">${x.text}</small>`).join('<br>')}`; }   // what the region keeps (customs.js)
     }
     const HJ = havenOpen(d, 'jobs');   // Haven Hesk before it is back: no errands, no passage, no rumours (systems/foghaven.js)

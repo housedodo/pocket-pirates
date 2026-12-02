@@ -3012,3 +3012,9 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   - **The Red Widow outsails the Gull** (`raiders.js WIDOW_PACE`, `traffic.js`), and "not the one" disbelieved opens a second choice.
   - **Ghost ships of legend** (`src/ghostships.js`) replace the moored island ships; the Ship's book's "Half seen" page; Dev Studio summons.
 - 2026-12-02: gold removed from the HUD (owner). The purse is one quiet line at the top of Orders; the harbour, shipyard and ship screen still show it. RULES 16, STYLE, DESIGN, DEMO_CHECKLIST updated. Removed `goldShown`, the onboarding 'gold' step and `#gold` CSS.
+- **The harbour panel never scrolls** (owner, 2026-12-02): `src/ui/harbourlayout.js` lays the pane out after `renderHarbour` in one of four
+  layouts to compare (A ticker, B Jobs/Info tabs with Tab, C accordion with ON THE QUAY folded, D week badges and a lore footer), picked
+  with the small A B C D pill in the panel's header (remembered per browser). When the jobs outgrow the panel a ◀ 1/2 ▶ pager pages them,
+  never a scrollbar; the shipyard goes two columns. Once the owner picks one, the other three are deleted (RULES 35).
+  Also: every place now keeps a festival day (`world.js describeCell`), so a harbour made from another kind of cell no longer prints
+  "on undefined (in NaN days)".
