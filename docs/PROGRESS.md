@@ -3044,3 +3044,6 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   dawn, noon, Tama, rain, storm, dusk, night) and a 44 s cut for itch and Reddit (adds the board, a gust, fishing, probing, the chart, and ends
   on a "Free demo" card), all from the demo build with no dread. Seven HUD-on stills in `docs/store/screenshots/`, and the store covers without
   the menu prompt in `docs/store/`. Scripts there rebuild all of it (README).
+- 2026-12-03: **The HUD at 1080p fullscreen is no longer oversized** (`index.html`, the big-screen zoom): the quest card sits inside `#stats`,
+  which is already at 2x, and was zoomed 2x again, so it drew at 4x. It now takes only the column's 2x. Between 1800 and 2399 wide, Mara's box,
+  the prompt, the toasts and the banner are at 1.5x (the owner, from itch fullscreen: "the hud is too big").
