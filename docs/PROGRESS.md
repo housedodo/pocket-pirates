@@ -3047,3 +3047,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - 2026-12-03: **At 1080p fullscreen the HUD stays 1x, as in a window** (`index.html`, the big-screen zoom; owner, from itch fullscreen: "no
   bigger hud, i dont want it to take up too much space"): the 2x interface starts at 2400x1300 again (as first decided on 2026-11-26), and the
   1800-2399 layout block is gone. The quest card no longer takes a second 2x of its own inside `#stats` (it drew at 4x on big screens).
+- 2026-12-03: **The Far Isle** (`src/farisle.js`; owner): a small island far out in the Dim (about 1790 from Tama, the widest open water there)
+  that always seems a short sail away. Close in and it slides back into the haze faster than you sail at it; back off and it is there again.
+  Not a world cell: nothing to strike, no landfall, no name, never charted. Full game, seed 1337. Open: whether Mara or a harbour ever
+  mentions it (nothing does now), and how the chase feels at real speed (the headless browser cannot judge it).

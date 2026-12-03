@@ -561,3 +561,14 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
   rumour; Gloomhaven's prices go with the moon (x0.85 to x1.15, `feelOf`); the Depths: with the bell aboard, lying still inside the ring, once a voyage (reset at any
   harbour), not at dusk or at night, a look or one of three remnants comes up (never a gear clue); the Corpse Light adds a little dread near it (`felt`); Dagon's Rest
   does not sell water to the casks. The ring's stones and the two guardians are solid (`namedSolids`). `state.story.named = { dived, seen }`.
+
+## The Far Isle (2026-12-03, owner; `src/farisle.js`)
+One small island on the outer sea that seems close and is never reached. It stands at `FAR_ISLE.AT` (-260, 1770: the widest open water
+of the Dim on seed 1337, no shore within about 340). Where it shows is a pure function of where the ship is: further than `HOLD` (0.42 of the
+view, `scene.fog.far`) it is where it stands; inside that it is pushed back along the ship's bearing, `FLEE` (1.6) units for every unit the
+ship closes, so it reaches the haze (about a quarter of the view short of its spot) and is not drawn. Back off and it comes out of the haze
+again. It is an `Island` built from a rolled jungle descriptor (r 11, H 4.2, drawn at dread 0.3: a bright little isle where none should be)
+but never in `world.islands`: no collision, no landfall, no label, no chart, no Ship's book. If its slide would put it within `CLEAR` of a real
+island's shore it sinks out of sight (`SINK`); it sinks too during the Edge and the glimpse. Full game, seed 1337 only; nothing saved.
+`window.__game.farIsle.debug()` for tests.
+
