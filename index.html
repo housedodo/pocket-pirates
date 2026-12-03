@@ -898,15 +898,9 @@
     #chart[data-chartstyle] .mapctl button, #chart[data-book="pixel"][data-chartstyle] .mapctl button { background: var(--cvPaper); color: var(--cvInk); box-shadow: 0 -2px 0 var(--cvInk), 0 2px 0 var(--cvInk), -2px 0 0 var(--cvInk), 2px 0 0 var(--cvInk); }
     #chart[data-chartstyle="a"] { --cvPaper: #e7d5a8; --cvInk: #34200f; --cvSoft: #6e5236; --cvRule: #b79a68; --cvHead: #9a2c1a; --cvMark: #34200f; --cvShade: #34200f; }
     /* CHART-LOOK END */
-      /* the interface at 2x on big screens (audit 2026-11-26: the HUD was drawn at 1x against a world of 4x pixels): whole numbers only,
-       so DotGothic stays on its grid; the labels that follow things in the world (#ebar, far labels) are not zoomed */
-    @media (min-width: 1800px) and (min-height: 1000px) { #stats, #compass, #sailbar, #combatbox, #oilrow, #mate, #digui, #fishui, #prompt, #toasts, #qbanner, #help, #saveship, #shipmodal #shWide { zoom: 2; } }   /* #tracker sits in #stats and takes its 2x: zooming it too drew it at 4x (owner, 2026-12-03) */
-    @media (min-width: 1800px) and (min-height: 1000px) and (max-width: 2399px) {
-      #mate { left: 50% !important; transform: translateX(-50%) !important; bottom: 70px !important; width: 420px !important; }   /* centred under the ship: the tracker keeps the left column (1920 pass) */
-      #help { zoom: 1; opacity: .7; } #tracker { max-width: 230px; }
-      #mate, #prompt, #toasts, #qbanner { zoom: 1.5; }   /* the panels of words at 1.5x on a 1080p screen: at 2x Mara filled a third of it (owner, 2026-12-03, itch fullscreen) */
-      body.mate-on #prompt { bottom: calc(80px + var(--mateH, 110px)) !important; }
-    }
+      /* the interface at 2x only on screens of 1440p and up (audit 2026-11-26: the HUD was drawn at 1x against a world of 4x pixels; owner 2026-12-03:
+       at 1080p fullscreen it stays 1x, as in a window, so it does not take the screen): whole numbers only, so DotGothic stays on its grid; #ebar and far labels are not zoomed */
+    @media (min-width: 2400px) and (min-height: 1300px) { #stats, #compass, #sailbar, #combatbox, #oilrow, #mate, #digui, #fishui, #prompt, #toasts, #qbanner, #help, #saveship, #shipmodal #shWide { zoom: 2; } }   /* #tracker sits in #stats and takes its 2x: zooming it too drew it at 4x */
     /* the dev panels fold away (owner, 2026-11-26): F4 or the [-] on the bar; remembered */
     body.devmin #devbar > :not(.dvmin) { display: none !important; } body.devmin #devbar { padding: 2px; opacity: .55; } body.devmin #devtab { opacity: .25; transform: scale(.6); transform-origin: left center; }
     body.devmin #mixer, body.devmin #studio { display: none !important; }
