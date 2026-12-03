@@ -15,9 +15,9 @@ const UP = new THREE.Vector3(0, 1, 0), ELBOW_A = new THREE.Vector3(-0.75, 1.15, 
 
 const W = 320, H = 180;                 // the HUD's logical space
 const OX = 40000, OZ = 40000;            // the games are staged far out at sea, away from every island
-const C = { dark: '#241a22', gold: '#ffd23a', red: '#e0503e', green: '#62cc5e', ink: '#fff6e4', grey: '#7a7680' };
+const C = { dark: '#120c1c', gold: '#ffd23a', red: '#e0503e', green: '#62cc5e', ink: '#fff6e4', grey: '#7a7680' };
 const rnd = (a, b) => a + Math.random() * (b - a);
-const FONT = '"Trebuchet MS", "Segoe UI", sans-serif';
+const FONT = '"DotGothic16", monospace';   // the interface font (STYLE 5), drawn only at whole multiples of its 16 px grid (txt)
 
 // ---------------------------------------------------------------- building helpers
 function mesh(fn, mat = mats.props) { const B = new Builder(); fn(B); const m = new THREE.Mesh(B.geometry(), mat); m.frustumCulled = false; return m; }
@@ -49,7 +49,7 @@ export class LocalGames {
   constructor(audio) {
     this.audio = audio;
     this.el = document.createElement('div'); this.el.id = 'localgame'; this.el.className = 'modal';
-    this.el.innerHTML = '<h2 id="lgTitle"></h2><canvas id="lgHud"></canvas><div id="lgFoot"><p id="lgLine"></p><button id="lgDone">Leave [E]</button></div>';
+    this.el.innerHTML = '<h2 id="lgTitle"></h2><canvas id="lgHud"></canvas><div id="lgFoot" class="panel txt"><p id="lgLine"></p><button id="lgDone" class="btn">Leave [E]</button></div>';
     document.body.appendChild(this.el);
     this.cv = this.el.querySelector('#lgHud'); this.ctx = this.cv.getContext('2d');
     this.lineEl = this.el.querySelector('#lgLine');
@@ -127,13 +127,13 @@ export class LocalGames {
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
     const c = this.ctx, k = Math.max(w / W, h / H) * dpr, ox = (w * dpr - W * k) / 2, oy = (h * dpr - H * k) / 2;   // the 3D view fills the screen like cover
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
-    c.setTransform(k, 0, 0, k, ox, oy); c.lineJoin = 'round'; c.lineCap = 'round';
+    c.setTransform(k, 0, 0, k, ox, oy); c.lineJoin = 'miter'; c.lineCap = 'butt'; PXK = k; P = 4 * dpr / k;   // P: one 4 px interface pixel, in HUD units
     if (this.g.hud) this.g.hud(c, this.t, this);
-    for (const p of this.parts) { p.t += dt; p.vy += 140 * dt; p.x += p.vx * dt; p.y += p.vy * dt; const a = 1 - p.t / p.life; if (a <= 0) continue; c.globalAlpha = a; c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.28); c.fill(); }
-    c.globalAlpha = 1; this.parts = this.parts.filter((p) => p.t < p.life);
-    for (const p of this.pops) { p.t += dt; const a = Math.min(1, 2.5 * (1 - p.t)); if (a <= 0) continue; c.globalAlpha = a; const s = 1 + 0.4 * Math.max(0, 1 - p.t * 6); txt(c, p.text, p.x, p.y - p.t * 22, 11 * s, p.col); }
-    c.globalAlpha = 1; this.pops = this.pops.filter((p) => p.t < 1);
-    if (this.tier != null) txt(c, ['TRY AGAIN TOMORROW', 'NOT BAD!', 'WONDERFUL!'][this.tier], W / 2, H / 2 - 10, 20 + 3 * Math.sin(this.endT * 4) * Math.max(0, 1 - this.endT), [C.ink, C.gold, C.gold][this.tier]);
+    for (const p of this.parts) { p.t += dt; p.vy += 140 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.t >= p.life) continue; const z = (p.t < p.life * 0.6 ? 2 : 1) * P; c.fillStyle = p.col; c.fillRect(snap(p.x), snap(p.y), z, z); }   // square sparks that shrink one step, never fade
+    this.parts = this.parts.filter((p) => p.t < p.life);
+    for (const p of this.pops) { p.t += dt; if (p.t >= 1) continue; txt(c, p.text, p.x, p.y - Math.floor(p.t * 22 / P) * P, 11, p.col); }   // rises in whole pixels, never scaled or faded (STYLE 5, feedback)
+    this.pops = this.pops.filter((p) => p.t < 1);
+    if (this.tier != null) txt(c, ['TRY AGAIN TOMORROW', 'NOT BAD!', 'WONDERFUL!'][this.tier], W / 2, H / 2 - 10, 20, [C.ink, C.gold, C.gold][this.tier]);
   }
   key(code) {
     if (code === 'KeyE' || code === 'Escape') { this.finish(); return; }
@@ -151,17 +151,55 @@ export class LocalGames {
 }
 
 // ---------------------------------------------------------------- HUD helpers (320x180 space)
-function lin(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); return g; }
-function ol(c, w = 1.2) { c.lineWidth = w; c.strokeStyle = C.dark; c.stroke(); }
-function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-function txt(c, s, x, y, size = 10, col = C.ink, align = 'center') {
-  c.font = `900 ${size}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle';
-  c.lineWidth = Math.max(2, size * 0.28); c.strokeStyle = C.dark; c.strokeText(String(s), x, y); c.fillStyle = col; c.fillText(String(s), x, y);
+// The look is the interface's (STYLE 5): the pixel font on its 16 px grid with a hard dark outline, square panels in the dithered
+// navy with 4 px notched frames, meters as hard fills with the 4 px stripe, square pips and sparks. No round corners, no gradients,
+// no anti-aliased strokes (arcs and needles are stepped in squares), nothing made of pixels scaled or faded.
+let PXK = 4, P = 1;   // device pixels per HUD unit, and one 4 px interface pixel in HUD units (set each frame by hud)
+const snap = (v) => Math.round(v / P) * P;
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+let NAVY = null;   // the panel tile: two navies in the 4x4 Bayer dither, like --pxpanel
+function navy(c) {
+  if (!NAVY) { const t = document.createElement('canvas'); t.width = t.height = 4; const g = t.getContext('2d'); for (let i = 0; i < 16; i++) { g.fillStyle = BAY[i] < 6 ? '#241c4c' : '#1b1538'; g.fillRect(i & 3, i >> 2, 1, 1); } NAVY = c.createPattern(t, 'repeat'); }
+  NAVY.setTransform(new DOMMatrix().scale(P)); return NAVY;
+}
+function ol(c, w = 1) { c.lineWidth = Math.max(P, w * P * 0.75); c.strokeStyle = C.dark; c.stroke(); }
+/** a plain square box path on the pixel grid (r is ignored: no round corners) */
+function rr(c, x, y, w, h) { c.beginPath(); c.rect(snap(x), snap(y), snap(w), snap(h)); }
+/** a hard frame of one interface pixel round a box, its corners notched */
+function frame(c, x, y, w, h, col = C.dark) { c.fillStyle = col; c.fillRect(x, y - P, w, P); c.fillRect(x, y + h, w, P); c.fillRect(x - P, y, P, h); c.fillRect(x + w, y, P, h); }
+function txt(c, s, x, y, size = 10, col = C.ink, align = 'center', outline = true) {
+  const px = Math.max(16, Math.round(size * PXK / 16) * 16), fs = px / PXK, u = fs / 16;   // a whole multiple of the font's 16 px grid
+  c.font = `400 ${px / PXK}px ${FONT}`; c.textAlign = align; c.textBaseline = 'middle';
+  x = Math.round(x * PXK) / PXK; y = Math.round(y * PXK) / PXK; s = String(s);
+  if (outline) { c.fillStyle = C.dark; for (const [ox, oy] of [[-u, 0], [u, 0], [0, -u], [0, u], [u, u], [2 * u, 2 * u]]) c.fillText(s, x + ox, y + oy); }
+  c.fillStyle = col; c.fillText(s, x, y);
 }
 function lighten(hex, k) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = (v) => Math.round(v + (255 - v) * k); return `rgb(${f(r)},${f(g)},${f(b)})`; }
-function meter(c, x, y, w, h, k, col) { rr(c, x, y, w, h, h / 2); c.fillStyle = 'rgba(36,26,34,0.85)'; c.fill(); ol(c, 1.4); const f = Math.max(0, Math.min(1, k)); if (f > 0.01) { rr(c, x + 1.5, y + 1.5, Math.max(h - 3, (w - 3) * f), h - 3, (h - 3) / 2); c.fillStyle = lin(c, 0, y, 0, y + h, [lighten(col, 0.35), col]); c.fill(); } }
-function pips(c, x, y, n, used, col = C.gold, r = 2.6) { for (let i = 0; i < n; i++) { c.beginPath(); c.arc(x + (i - (n - 1) / 2) * (r * 3), y, r, 0, 6.28); c.fillStyle = i < used ? 'rgba(60,50,60,0.9)' : col; c.fill(); ol(c, 1); } }
-function panel(c, x, y, w, h) { rr(c, x, y, w, h, 5); c.fillStyle = 'rgba(28,20,30,0.72)'; c.fill(); ol(c, 1.2); }
+function meter(c, x, y, w, h, k, col) {
+  x = snap(x); y = snap(y); w = snap(w); h = Math.max(2 * P, snap(h));
+  c.fillStyle = '#0b0716'; c.fillRect(x, y, w, h); frame(c, x, y, w, h);
+  const f = Math.max(0, Math.min(1, k)), fw = snap(w * f); if (fw <= 0) return;
+  c.fillStyle = col; c.fillRect(x, y, fw, h);
+  c.fillStyle = lighten(col, 0.35); c.fillRect(x, y, fw, P);   // a lit top row
+  c.fillStyle = 'rgba(0,0,0,0.25)'; for (let sx = x + 2 * P; sx < x + fw; sx += 3 * P) c.fillRect(sx, y, Math.min(P, x + fw - sx), h);   // the 4 px stripe
+}
+function pips(c, x, y, n, used, col = C.gold, r = 2.6) {
+  const z = snap(r * 2) || 2 * P, gap = z + 2 * P;
+  for (let i = 0; i < n; i++) { const px = snap(x + (i - (n - 1) / 2) * gap - z / 2), py = snap(y - z / 2); c.fillStyle = i < used ? '#3a3070' : col; c.fillRect(px, py, z, z); frame(c, px, py, z, z); }
+}
+/** a square pip (bells, balls): a hard square with a dark frame */
+function sq(c, x, y, r, col) { const z = Math.max(2 * P, snap(r * 2)), px = snap(x - z / 2), py = snap(y - z / 2); c.fillStyle = col; c.fillRect(px, py, z, z); frame(c, px, py, z, z); }
+/** an arc stepped in interface pixels */
+function arcPx(c, cx, cy, r, a0, a1, col, w = 1) { c.fillStyle = col; const st = P / Math.max(r, 1) * 0.7, z = w * P; for (let a = a0; a <= a1 + 1e-6; a += st) c.fillRect(snap(cx + Math.cos(a) * r - z / 2), snap(cy + Math.sin(a) * r - z / 2), z, z); }
+/** a straight line stepped in interface pixels */
+function linePx(c, x0, y0, x1, y1, col, w = 1) { c.fillStyle = col; const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / P * 1.5)), z = w * P; for (let i = 0; i <= n; i++) { const t = i / n; c.fillRect(snap(x0 + (x1 - x0) * t - z / 2), snap(y0 + (y1 - y0) * t - z / 2), z, z); } }
+function panel(c, x, y, w, h) {
+  x = snap(x); y = snap(y); w = snap(w); h = snap(h);
+  c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x + P, y + h + P, w, P); c.fillRect(x + w + P, y + P, P, h);   // the hard drop shadow
+  c.fillStyle = navy(c); c.fillRect(x, y, w, h);
+  c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(x, y, w, P); c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(x, y + h - P, w, P);
+  frame(c, x, y, w, h);
+}
 
 // ---------------------------------------------------------------- the games
 const GAMES = {
@@ -201,9 +239,9 @@ const GAMES = {
     g.result = (t) => [`A bell rings out of turn. The ringers wince. (${g.done} peals)`, `Not bad. The tower clock almost agrees with you. (${g.done} peals)`, `A clean peal! Gulls lift off every roof. (${g.done} peals)`][t];
     g.sync = (T, L) => { L.aim(0, 3.6, 10.5, 0, 3.2, -2); g.bells.forEach((b, i) => { b.rotation.x = Math.sin(T * 9) * 0.45 * g.sw[i]; b.userData.gl.visible = g.glow[i] > 0.05; }); };
     g.hud = (c, T, L) => {
-      BX.forEach((x, i) => { const p = L.at(x, 2.0, -0.4); rr(c, p.x - 8, p.y + 18, 16, 14, 4); c.fillStyle = g.glow[i] > 0.2 ? C.gold : C.ink; c.fill(); ol(c); c.font = `900 9px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = C.dark; c.fillText(String(i + 1), p.x, p.y + 25.5); });
+      BX.forEach((x, i) => { const p = L.at(x, 2.0, -0.4); const bx = snap(p.x - 8), by = snap(p.y + 18); c.fillStyle = g.glow[i] > 0.2 ? C.gold : C.ink; c.fillRect(bx, by, snap(16), snap(14)); frame(c, bx, by, snap(16), snap(14)); txt(c, i + 1, bx + snap(16) / 2, by + snap(14) / 2, 8, C.dark, 'center', false); });
       panel(c, W / 2 - g.seq.length * 6 - 6, 160, g.seq.length * 12 + 12, 14);
-      for (let i = 0; i < g.seq.length; i++) { c.beginPath(); c.arc(W / 2 + (i - (g.seq.length - 1) / 2) * 12, 167, 3.2, 0, 6.28); c.fillStyle = g.mode === 'play' && i < g.pos ? C.green : g.mode === 'show' ? C.gold : '#c8b898'; c.fill(); ol(c, 1); }
+      for (let i = 0; i < g.seq.length; i++) sq(c, W / 2 + (i - (g.seq.length - 1) / 2) * 12, 167, 3, g.mode === 'play' && i < g.pos ? C.green : g.mode === 'show' ? C.gold : '#c8b898');
     };
     return g;
   },
@@ -285,8 +323,8 @@ const GAMES = {
       panel(c, 96, 140, 140, 32);
       txt(c, 'POWER', 128, 150, 7, C.ink); meter(c, 104, 156, 50, 9, g.phase === 'power' ? g.k : g.p, C.gold);
       const ang = (g.phase === 'angle' ? g.k : g.a) * 1.2; txt(c, 'ANGLE', 200, 150, 7, C.ink);
-      c.strokeStyle = 'rgba(98,204,94,0.9)'; c.lineWidth = 3; c.beginPath(); c.arc(184, 168, 18, -0.42, -0.18); c.stroke();
-      c.strokeStyle = C.ink; c.lineWidth = 2; c.beginPath(); c.moveTo(184, 168); c.lineTo(184 + Math.cos(ang) * 20, 168 - Math.sin(ang) * 20); c.stroke();
+      arcPx(c, 184, 168, 18, -0.42, -0.18, C.green, 2);
+      linePx(c, 184, 168, 184 + Math.cos(ang) * 20, 168 - Math.sin(ang) * 20, C.ink);
       pips(c, 268, 160, 3, g.throws, '#c8c0b8', 3);
     };
     return g;
@@ -387,8 +425,8 @@ const GAMES = {
     };
     g.hud = (c, T, L) => {
       const p = { x: 62, y: 128 };
-      panel(c, p.x - 52, p.y - 34, 104, 30); c.font = `700 8px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = C.ink; c.fillText(g.cur.name, p.x, p.y - 26); c.fillStyle = '#e0c890'; c.fillText(`worth about ${g.cur.guess}?`, p.x, p.y - 15);
-      rr(c, W / 2 - 30, 140, 60, 22, 4); c.fillStyle = '#2e3a34'; c.fill(); ol(c, 1.4); txt(c, `${g.cur.price}g`, W / 2, 151, 12 + g.bump * 3, g.cur.high === 'you' ? C.green : C.ink);
+      panel(c, p.x - 52, p.y - 34, 104, 30); txt(c, g.cur.name, p.x, p.y - 26, 8, C.ink, 'center', false); txt(c, `worth about ${g.cur.guess}?`, p.x, p.y - 15, 8, '#e0c890', 'center', false);
+      panel(c, W / 2 - 30, 140, 60, 22); txt(c, `${g.cur.price}g`, W / 2, 151 - (g.bump > 0.3 ? P : 0), 12, g.cur.high === 'you' ? C.green : C.ink);
       txt(c, `${g.profit >= 0 ? '+' : ''}${g.profit}g`, 306, 18, 11, g.profit >= 0 ? C.green : C.red, 'right');
       pips(c, W / 2, 170, 4, g.lot, C.gold); txt(c, '1 = BID    2 = PASS', 56, 170, 7, C.ink);
     };
@@ -433,7 +471,7 @@ const GAMES = {
       if (g.shot) { const k = g.shot.t / 0.4; g.ball.visible = true; g.ball.position.set(0.8 + (X(g.shot.a) - 0.8) * k, 1.5 + (2.4 - 1.5) * k + Math.sin(k * Math.PI) * 1.2, 5 + (-4 - 5) * k); }
       else { g.ball.visible = g.balls > 0; g.ball.position.set(0.9, 1.45 + Math.sin(T * 3) * 0.03, 5.2); }
     };
-    g.hud = (c) => { panel(c, 252, 158, 60, 16); for (let i = 0; i < 5; i++) { c.beginPath(); c.arc(262 + i * 10, 166, 3.5, 0, 6.28); c.fillStyle = i < g.balls ? C.ink : 'rgba(80,90,70,0.9)'; c.fill(); ol(c, 1); } };
+    g.hud = (c) => { panel(c, 252, 158, 60, 16); for (let i = 0; i < 5; i++) sq(c, 262 + i * 10, 166, 3, i < g.balls ? C.ink : '#3a3070'); };
     return g;
   },
   // ---- shrine: float the lanterns out through the gap in the reef, at night
@@ -470,7 +508,7 @@ const GAMES = {
       if (g.left > 0 && !g.flying.some((f) => f.y > 120)) use(0, 5.2, 0.9);
       for (; k < g.pool.length; k++) g.pool[k].visible = false;
     };
-    g.hud = (c) => { panel(c, 244, 158, 70, 16); for (let i = 0; i < 6; i++) { rr(c, 250 + i * 10.5, 162, 7, 8, 2); c.fillStyle = i < g.left ? '#ffd890' : 'rgba(80,70,90,0.9)'; c.fill(); ol(c, 1); } };
+    g.hud = (c) => { panel(c, 244, 158, 70, 16); for (let i = 0; i < 6; i++) { const lx = snap(250 + i * 10.5); c.fillStyle = i < g.left ? '#ffd890' : '#3a3070'; c.fillRect(lx, snap(162), snap(7), snap(8)); frame(c, lx, snap(162), snap(7), snap(8)); } };
     return g;
   },
   // ---- wreckers: arm-wrestle at a lamplit table on the beach
@@ -508,10 +546,9 @@ const GAMES = {
       g.crowd.forEach((m, i) => { m.position.y = Math.abs(Math.sin(T * 5 + i)) * (0.05 + g.hit * 0.25); });
     };
     g.hud = (c) => {
-      const ph = (g.t % g.beat) / g.beat, r = 6 + (1 - ph) * 22; c.strokeStyle = C.gold; c.lineWidth = 2; c.beginPath(); c.arc(276, 40, r, 0, 6.28); c.stroke(); c.beginPath(); c.arc(276, 40, 6 + g.hit * 3, 0, 6.28); c.fillStyle = C.gold; c.fill(); ol(c, 1); txt(c, 'BEAT', 276, 72, 7, C.ink);
-      rr(c, 60, 152, 200, 12, 6); c.fillStyle = 'rgba(36,26,34,0.85)'; c.fill(); ol(c, 1.4);
-      const f = (g.p + 1) / 2; rr(c, 61.5, 153.5, Math.max(9, 197 * f), 9, 4.5); c.fillStyle = g.p >= 0 ? C.green : C.red; c.fill();
-      c.fillStyle = C.ink; c.fillRect(159, 148, 2, 20); txt(c, 'HIM', 46, 158, 7, C.red); txt(c, 'YOU', 274, 158, 7, C.green);
+      const ph = (g.t % g.beat) / g.beat, r = 6 + Math.round((1 - ph) * 5.5) * 4; arcPx(c, 276, 40, r, 0, 6.28, C.gold); sq(c, 276, 40, 5 + (g.hit > 0.3 ? 2 : 0), C.gold); txt(c, 'BEAT', 276, 72, 7, C.ink);
+      meter(c, 60, 152, 200, 12, Math.max(0.04, (g.p + 1) / 2), g.p >= 0 ? C.green : C.red);
+      c.fillStyle = C.ink; c.fillRect(snap(159), snap(148), P, snap(20)); txt(c, 'HIM', 46, 158, 7, C.red); txt(c, 'YOU', 274, 158, 7, C.green);
     };
     return g;
   },

@@ -3067,3 +3067,16 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   the Catch book (17 bright species now), sold like the rest, asked about at the quay. Flying fish weight 2.5 so they take about a third of
   open-water bites at midday, not most. Fishers' lines are drafts (FSH-0055 to 0064 in STORY_MASTER). Not playtested for feel.
 
+
+### The fishing panel and the tavern games match the interface (2026-12-03)
+- The bite ring (`fishing.js drawRing`) is set pixel by pixel on an 80 px canvas shown at 3x: hard edges, a dithered navy face and
+  rims, a Bayer-dithered bevel on the band, fading marks (night, reef) as a dither instead of see-through, a stepped needle, a fish on
+  the hub, square misses. Rules and timing unchanged.
+- The cast bar: a hard striped gold fill, quarter ticks, a gold post on a dark frame; the empty progress strip that sat under it
+  (never used) is gone.
+- The tavern games (`localgames.js`): Trebuchet is gone; the HUD uses DotGothic16 only at whole multiples of its 16 px grid, with
+  square dithered-navy panels and 4 px notched frames, striped meters, square pips and sparks, stepped arcs and needles. Pop-up words
+  rise in whole pixels and are no longer scaled or faded; the result banner no longer wobbles. The title has a hard outline (no
+  blur), the line is a `.panel`, Leave is a `.btn`. STYLE 5 has the entry.
+- Verified headless (pictures of aim, bite and reel, the auction, kite, bells and arm-wrestle), build, smoke. Not verified: feel
+  at real speed, and the other three games (nets, skip, shy, lanterns) by picture: their HUD uses the same helpers.

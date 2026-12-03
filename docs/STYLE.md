@@ -283,6 +283,15 @@ purple and magenta cosmic horror as dread rises.
   place opens as one panel on the right; messages stack on the left under the name, never covered. The sailing HUD
   fades out ashore. A villager's line (Mara-style box, 16x16 portrait) still comes first when there is one.
 
+- **The fishing panel and the tavern games** (2026-12-03): one look with the rest of the interface. The bite ring is drawn pixel by
+  pixel on an 80 px canvas shown at 3x (`fishing.js drawRing`): hard edges, a dithered navy face, a dark and a navy rim, the band
+  with a 4x4 Bayer bevel, fading marks shown as a dither (never see-through), a two-pixel stepped needle, the fish on the hub. The
+  cast bar is a hard gold fill with the 4 px stripe, quarter ticks and a gold post on a dark frame. The tavern games' HUD layer
+  (`localgames.js`) uses DotGothic16 only at whole multiples of 16 px with a hard dark outline, square panels in the dithered navy
+  with notched 4 px frames, striped hard meters, square pips and sparks, arcs and needles stepped in 4 px squares; pop-up words
+  rise in whole pixels and are never scaled or faded. Their title has a hard pixel outline, the line and Leave button are a
+  `.panel` and a `.btn`.
+
 - Dice: the Lady's d20 is yellowed bone with a dark red 1. The check die starts pale bone and darkens in four steps to
   stained bone with a blood-dark 1; same carved numbers, same pixel texture. Never a new colour, only age.
 

@@ -113,6 +113,13 @@ export function ringKind(env, c) {
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
+// the bite ring's pixel plan (drawRing): the canvas is RING_S square, shown at 3x
+const RING_S = 80, RING = { BG: 39, B0: 26, B1: 33, M0: 20, M1: 22 };
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const _rgb = new Map();
+const rgb = (h) => { let v = _rgb.get(h); if (!v) { const n = parseInt(h.slice(1), 16); v = [n >> 16, (n >> 8) & 255, n & 255]; _rgb.set(h, v); } return v; };
+/** a colour stepped lighter (k > 0) or darker, on every other pixel of the dither */
+const shade = (c, k, bay) => bay < 0.5 ? c : k > 0 ? c.map((v) => Math.round(v + (255 - v) * k)) : c.map((v) => Math.round(v * (1 + k)));
 const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 
 export class Fishing {
@@ -140,7 +147,6 @@ export class Fishing {
     this.bar = document.getElementById('fishbar');
     this.zoneEl = document.getElementById('fishzone');
     this.markEl = document.getElementById('fishmark');
-    this.progEl = document.getElementById('fishprog');
     this.ringCv = document.getElementById('fishring'); this.rg = this.ringCv.getContext('2d'); this.rg.imageSmoothingEnabled = false;
     this.ui.addEventListener('pointerdown', (e) => { this.press(true); e.preventDefault(); });
   }
@@ -292,8 +298,8 @@ export class Fishing {
       const out0 = Math.cos(pitch) * this.rodLen; this.rod.position.copy(base); this.rod.lookAt(_tip.set(base.x + rx * out0, base.y + Math.sin(pitch) * this.rodLen, base.z + rz * out0));
       this.ui.style.display = 'block'; this.bar.style.display = 'block'; this.msg.className = '';
       this.msg.textContent = 'Press C to cast: short = small fish, far = big fish (harder)';
-      this.zoneEl.style.left = '0%'; this.zoneEl.style.width = `${this.power * 100}%`; this.zoneEl.style.background = 'rgba(255, 210, 58, .5)';
-      this.markEl.style.left = `${this.power * 100}%`; this.progEl.style.width = '0%'; if (this.tenEl) this.tenEl.parentNode.style.display = 'none';
+      this.zoneEl.style.left = '0%'; this.zoneEl.style.width = `${this.power * 100}%`;
+      this.markEl.style.left = `${this.power * 100}%`; if (this.tenEl) this.tenEl.parentNode.style.display = 'none';
       return;
     }
     if (this.mode === 'cast') {
@@ -342,31 +348,52 @@ export class Fishing {
     if (this.mode === 'reel') this.drawRing();
   }
 
-  /** the bite ring, drawn small and shown pixelated */
+  /** the bite ring, drawn small (RING_S square) and shown at 3x, pixelated. Every pixel is set by hand: hard edges, no anti-aliasing,
+   *  a bevel and the fading marks in the 4x4 Bayer dither (STYLE 5), like the rest of the interface. */
   drawRing() {
-    const g = this.rg, S = 120, cx = 60, cy = 60, r = 46, dark = this.wrong;
-    const arc = (a0, a1, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke(); };
-    g.clearRect(0, 0, S, S);
-    g.fillStyle = '#120c1c'; g.beginPath(); g.arc(cx, cy, r + 9, 0, TAU); g.fill();
-    const K = this.kind || 'calm';
-    arc(0, TAU, 10, RING_KINDS[K].ring);
-    for (const z of this.zones) {
+    const g = this.rg, S = RING_S, cx = S / 2, cy = S / 2, dark = this.wrong, K = this.kind || 'calm';
+    const img = this.ringImg || (this.ringImg = g.createImageData(S, S)), px = img.data;
+    const band = rgb(RING_KINDS[K].ring), mark = rgb(dark ? '#ff30c8' : '#5ec45a'), gold = rgb('#ffd23a'), snag = rgb('#c83a20'), snagIn = rgb('#3a1a10');
+    const bg0 = rgb('#1b1538'), bg1 = rgb('#241c4c'), edge = rgb('#120c1c'), rim = rgb('#3a3070'), track = rgb('#0b0716'), fill = rgb(dark ? '#ff30c8' : '#4fe0d0'), strain = rgb('#ff6a4a');
+    const vis = this.zones.map((z) => {   // how much of each mark shows, 0..1 (drawn as a dither, never as a see-through)
       const m = z.a0 + z.len / 2;
-      let vis = 1;
-      if (K === 'night') vis = Math.max(1 - smoothstep(0.35, 1.0, Math.abs(angDiff(this.a, m)) - z.len / 2), this.pulse > 0 ? 1 : 0);   // only near the needle, or in the pulse
-      if (K === 'reef' && z.jump < 0.3 && Math.floor(z.jump * 20) % 2) vis = 0.25;   // flickers before it darts
-      if (vis < 0.05) continue;
-      g.globalAlpha = vis;
-      arc(z.a0, z.a0 + z.len, 10, dark ? '#ff30c8' : '#5ec45a');
-      if (K !== 'deep') arc(m - z.len * 0.18, m + z.len * 0.18, 10, '#ffd23a');
-      g.globalAlpha = 1;
+      if (K === 'night') return Math.max(1 - smoothstep(0.35, 1.0, Math.abs(angDiff(this.a, m)) - z.len / 2), this.pulse > 0 ? 1 : 0);
+      if (K === 'reef' && z.jump < 0.3 && Math.floor(z.jump * 20) % 2) return 0.25;
+      return 1;
+    });
+    const inArc = (ang, a0, len) => ((((ang - a0) % TAU) + TAU) % TAU) < len;
+    const strainK = K === 'deep' ? Math.min(1, (this.strain || 0) / 0.7) : 0, meterLen = TAU * this.meter;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy), ang = Math.atan2(dy, dx), bay = BAYER[(y & 3) * 4 + (x & 3)] / 16, i = (y * S + x) * 4;
+      let c = null;
+      if (d <= RING.BG) {
+        c = d > RING.BG - 2 ? edge : d > RING.BG - 4 ? rim : bay < 0.5 ? bg0 : bg1;   // a dark rim, a navy rim, then the dithered navy panel
+        if (d >= RING.B0 && d <= RING.B1) {
+          c = band;
+          for (let k = 0; k < this.zones.length; k++) {
+            const z = this.zones[k]; if (vis[k] <= bay || !inArc(ang, z.a0, z.len)) continue;
+            const m = z.a0 + z.len / 2; c = K !== 'deep' && inArc(ang, m - z.len * 0.18, z.len * 0.36) ? gold : mark;
+          }
+          for (const z of this.snags || []) if (inArc(ang, z.a0, z.len)) c = d > RING.B0 + 2 && d < RING.B1 - 2 && inArc(ang, z.a0 + z.len * 0.3, z.len * 0.4) ? snagIn : snag;
+          c = d > RING.B1 - 1.2 ? shade(c, -0.35, bay) : d < RING.B0 + 1.2 ? shade(c, 0.3, bay) : c;   // a dithered bevel: lit inside, shaded outside
+        } else if (strainK > bay && d > RING.B1 && d <= RING.B1 + 1.5) c = strain;   // the line strains
+        else if (d >= RING.M0 && d <= RING.M1) c = inArc(ang, -Math.PI / 2, meterLen) ? fill : track;   // how far in the fish is
+      }
+      if (c) { px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; } else px[i + 3] = 0;
     }
-    for (const z of this.snags || []) { arc(z.a0, z.a0 + z.len, 10, '#c83a20'); arc(z.a0 + z.len * 0.3, z.a0 + z.len * 0.7, 4, '#3a1a10'); }
-    if (K === 'deep' && this.strain > 0) arc(0, TAU, 2, `rgba(255,106,74,${Math.min(1, this.strain / 0.7)})`);   // the line strains
-    g.strokeStyle = dark ? '#ff30c8' : '#4fe0d0'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, r - 12, -Math.PI / 2, -Math.PI / 2 + TAU * this.meter); g.stroke();
-    g.strokeStyle = this.flash > 0 ? this.flashCol : '#f4ead0'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(this.a) * (r + 6), cy + Math.sin(this.a) * (r + 6)); g.stroke();
-    g.fillStyle = dark ? '#3a2a40' : '#1b86c6'; g.fillRect(cx - 9, cy - 3, 13, 7); g.fillRect(cx + 4, cy - 5, 4, 11); g.fillStyle = dark ? '#ff30c8' : '#0b0716'; g.fillRect(cx - 6, cy - 1, 2, 2);
-    for (let i = 0; i < 3; i++) { g.fillStyle = i < this.miss ? '#ff6a4a' : '#3a3070'; g.fillRect(4 + i * 8, 4, 6, 6); }
+    // the needle: two pixels wide, stepped along its length (no stroke, no anti-aliasing)
+    const nc = rgb(this.flash > 0 ? this.flashCol : '#f4ead0'), ca = Math.cos(this.a), sa = Math.sin(this.a);
+    for (let t = 4; t <= RING.B1 + 3; t += 0.5) {
+      const x = Math.floor(cx + ca * t), y = Math.floor(cy + sa * t);
+      for (const [ox, oy] of [[0, 0], [1, 0], [0, 1]]) { const xx = x + ox - (ca < 0 ? 1 : 0), yy = y + oy - (sa < 0 ? 1 : 0); if (xx < 0 || yy < 0 || xx >= S || yy >= S) continue; const i = (yy * S + xx) * 4; px[i] = nc[0]; px[i + 1] = nc[1]; px[i + 2] = nc[2]; px[i + 3] = 255; }
+    }
+    g.putImageData(img, 0, 0);
+    // the hub: a little fish (7 wide) on the pin
+    g.fillStyle = '#0b0716'; g.fillRect(cx - 6, cy - 3, 12, 7);
+    g.fillStyle = dark ? '#3a2a40' : '#1b86c6'; g.fillRect(cx - 5, cy - 2, 7, 5); g.fillRect(cx + 2, cy - 2, 1, 1); g.fillRect(cx + 2, cy + 2, 1, 1); g.fillRect(cx + 3, cy - 2, 2, 5);
+    g.fillStyle = dark ? '#ff30c8' : '#f4ead0'; g.fillRect(cx - 4, cy - 1, 1, 1);
+    // three misses, top left: hard squares with a dark frame
+    for (let i = 0; i < 3; i++) { g.fillStyle = '#0b0716'; g.fillRect(2 + i * 7, 2, 6, 6); g.fillStyle = i < this.miss ? '#ff6a4a' : '#3a3070'; g.fillRect(3 + i * 7, 3, 4, 4); }
   }
 
   reel(dt) {
