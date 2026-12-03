@@ -572,3 +572,16 @@ but never in `world.islands`: no collision, no landfall, no label, no chart, no 
 island's shore it sinks out of sight (`SINK`); it sinks too during the Edge and the glimpse. Full game, seed 1337 only; nothing saved.
 `window.__game.farIsle.debug()` for tests.
 
+## The wonders (2026-12-03, owner; `src/wonders/`)
+Six wrong things on the open sea, each in its own water (no two nearer than about 780, none near the Far Isle), full game, seed 1337.
+Each happens `TIMES[id]` times a voyage (`common.js`; 1 for all of them until playtesting says otherwise; `?wondertimes=N` for a dev
+playtest), counted in `state.story.wonders`. Nothing explains or records them; none is in the Ship's book; Mara says nothing.
+| Wonder | Where | What happens | File |
+|---|---|---|---|
+| The second Tama | the Dim, (750, -1460), open water | Tama's own island (its rolled description) stands on the horizon. Inside `HOLD` (0.5 of the view, at least 120) it backs off `FLEE` (1.8) per unit closed; once in the haze it is gone (counted). It sinks out of sight rather than stand over a real island. | `secondtama.js` |
+| The strait that bends | the Slack, the 58-wide gap between the Isle of Belia (9,6) and the Isle of Dis (9,7) | Crossing the middle of the gap mirrors the ship across the line between the islands: position, heading, momentum and camera. She comes out where she went in, sailing back out. | `strait.js` |
+| The same island | the Trade Belt, Spire Rosow (8,-4) | After coming within 90 of its shore and sailing 200 off, the next `COPIES` (2) uncharted plain islands ahead, changed while still 40 to 330 past the view, take its whole description but their place, cell and name. Turning back toward it or 1500 off ends it; each copy goes back once out of sight. Nothing saved. | `sameisle.js` |
+| The quiet hour | the Slack, (-1300, 810), R 200 | The clock holds while the ship is inside (`main.js`, where the clock moves). Leaving, or an hour of game time, and it jumps on by the time held (a new day if it passes midnight). | `quiethour.js` |
+| The other hand | the chart; end in the Shoals (-400, -660) | Once the ship has been 450 out and the fog wall is past 820, a dashed route two pixels wide in a wine-dark ink (104, 28, 52), none of the chart's own, runs from Tama's southern water to a small cross. A tarred buoy with a red rag rides there. Coming within 28 of it takes the route off the chart (counted); the buoy stays. | `otherhand.js`, `chartstyles.js` |
+| The bell with no tower | the Shoals, (225, 600), R 260, at least 450 from Tama | At noon (`noonBells`), two strokes of Tama's `bell` at rate 0.8 from under the ship, 2.8 and 7.2 s after; three rings spread from the hull with each (the silent twin, RULES 28). | `answer.js` |
+

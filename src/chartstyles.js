@@ -13,6 +13,7 @@ import { LM } from './landmarks.js';
 import { isKnown } from './clues.js';
 import { goalReached } from './objectives.js';
 import { lightRhythm, RHYTHM_LONG } from './regions.js';
+import { drawOtherHand } from './wonders/otherhand.js';
 
 export const CHART_STYLE = 'a';   // the inked portolan; the two other styles tried were deleted (RULES 35, 2026-11-15)
 export const UI_FONT = null;   // the Pirata One / Jersey 10 pairing (data-uifont="b", CSS in index.html) is switched off for now: it overlapped in the HUD and the log
@@ -213,6 +214,8 @@ export function drawVariant(lb, key) {
       for (let s = 0; s < len; s += 4) for (const o of [-3, 3]) dot(ax + ux * s - uz * o, az + uz * s + ux * o, col);
       for (let k = 0; k < 5; k++) { dot(bx - ux * k - uz * k, bz - uz * k + ux * k, col); dot(bx - ux * k + uz * k, bz - uz * k - ux * k, col); }
     } }
+  // ---- a route in another hand, once (wonders/otherhand.js; RULES 23: the bare sheet is kept for it)
+  drawOtherHand(state, { X, Z, line, dot });
   // ---- the course to the errand you follow: a dashed line in the errand's ink
   const tr = lb.d.track ? lb.d.track() : null;
   if (tr && show.errand) line(X(ship.pos.x), Z(ship.pos.z), X(tr.x), Z(tr.z), GOLD, 4, 3);

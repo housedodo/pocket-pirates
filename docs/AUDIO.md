@@ -240,6 +240,8 @@ bell-like notes made when they play (`TONES` and `AudioBus.chime` in `src/audio.
 the same F, with F and A flat partials, every four bars; the stroke at 9.72 s was taken with 5 ms before it, 7 s long, the last 0.8 s faded;
 `ffmpeg -ss 9.715 -t 7.0 -i s1_bell.ogg -af afade=t=out:st=6.2:d=0.8 -c:a libvorbis -q:a 4 bell.ogg`). It plays only for Tama's noon bell, at
 the top of the bell's swing (`src/systems/noonbell.js`; the swing is its silent twin, RULES 28), louder the nearer you are (out to 260).
+One other use (2026-12-03): the bell with no tower (`src/wonders/answer.js`), once, far out in the Shoals at noon: two strokes at rate 0.8
+(lower) and 75%, from under the ship; rings spreading on the water from the hull are its silent twin. No new cue.
 
 `deepbell` (owner, 2026-11-15: the church bell, `Church_bell.wav`, 4.8 s, faded over its last 0.5 s, not through HOIST: it is a
 one-shot, and the loop renderer would wrap its tail into its head): the Bell Below thread's strokes, which the story asks you to

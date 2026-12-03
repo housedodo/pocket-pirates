@@ -3051,3 +3051,9 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   that always seems a short sail away. Close in and it slides back into the haze faster than you sail at it; back off and it is there again.
   Not a world cell: nothing to strike, no landfall, no name, never charted. Full game, seed 1337. Open: whether Mara or a harbour ever
   mentions it (nothing does now), and how the chase feels at real speed (the headless browser cannot judge it).
+- 2026-12-03: **Six wonders on the open sea** (`src/wonders/`; owner: 1, 7, 10, 11, 12 and 13 of the list, spread out, once each for now):
+  the second Tama (the Dim), the strait that bends (the Slack), the same island (the Trade Belt), the quiet hour (the Slack), the other
+  hand on the chart (to a buoy in the Shoals) and the bell with no tower (the Shoals, at noon). DESIGN.md has where and how. Open: how
+  many times each should happen (TIMES, to be set by playtesting), whether Mara or a harbour ever speaks of any of them, and how the
+  strait's turn and the mirage's retreat feel at real speed (the headless browser cannot judge feel or sound).
+
