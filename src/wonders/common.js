@@ -9,7 +9,7 @@ import { state } from '../core/state.js';
 import { params } from '../core/config.js';
 import { NAMED_SEED } from '../namedisles.js';
 
-export const TIMES = { secondtama: 1, strait: 1, sameisle: 1, quiethour: 1, otherhand: 1, answer: 1 };
+export const TIMES = { secondtama: 1, strait: 1, sameisle: 1, quiethour: 1, otherhand: 1, answer: 1, beat: 1 };
 const FORCE = +params.get('wondertimes') || 0;
 
 /** this voyage's world is the one the wonders were placed in, and it is the full game */

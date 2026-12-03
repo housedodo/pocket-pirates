@@ -96,11 +96,29 @@ export class SeaLayers {
   add(key, src, gain) {
     const p = this.ctx.createStereoPanner(); p.pan.value = PLACE[DARK[key] || key][0];   // (a high-dread twin sits where its twin sits)
     src.connect(gain).connect(p).connect(this.lp);
-    this.pans.set(key, p); this.srcs.set(key, src);
+    this.pans.set(key, p); this.srcs.set(key, src); (this.gains || (this.gains = new Map())).set(key, gain);
     this.st.set(key, { intro: 0, breath: 1, swell: 1, next: 8 + this.rnd() * 10, inScene: 0, ph: this.rnd() * 6.283 });
   }
   /** start every loaded stem on the same sample so they stay in time */
   start() { const when = this.ctx.currentTime + 0.15; this.t0 = when; for (const s of this.srcs.values()) s.start(when); }
+  /** the band drops a beat (wonders/beat.js): at the next beat every stem jumps on by `beats` beats at the same instant, still locked
+   *  together, and the phrase grid moves with them so the scenes keep changing on a phrase. A 6 ms dip on the bus hides the cut. */
+  skipBeats(beats = 1) {
+    if (!this.srcs.size || !this.gains) return false;
+    const ctx = this.ctx, B = 60 / 99, T = ctx.currentTime, when = this.t0 + Math.ceil((T + 0.05 - this.t0) / B) * B, jump = beats * B;
+    for (const [key, old] of this.srcs) {
+      const len = old.buffer.duration, pos = (((when - this.t0) % len) + len) % len, ns = ctx.createBufferSource();
+      ns.buffer = old.buffer; ns.loop = true; ns.playbackRate.value = old.playbackRate.value;
+      ns.connect(this.gains.get(key)); ns.start(when, (pos + jump) % len);
+      old.stop(when); this.srcs.set(key, ns);
+    }
+    this.t0 -= jump;
+    const g = this.bus.gain, v = g.value;
+    g.cancelScheduledValues(when - 0.01); g.setValueAtTime(v, when - 0.008); g.linearRampToValueAtTime(0.0001, when - 0.002); g.linearRampToValueAtTime(v, when + 0.004);
+    return true;
+  }
+  /** how loud the music of the sea is right now (the sum of the stems' levels as last set) */
+  get loudness() { let n = 0; for (const v of Object.values(this.levels || {})) n += v; return n; }
   /** the Table's tune ending (2026-11-13): for `sec` seconds the Two Players' recordings play wherever you are, the guitar first and the
    *  violin answering, and every other part steps back */
   keepTune(sec = 75) { this.kept = sec; const L = sec - 14; this.fc.ep = { kind: 'G>V', clock: 0, end: L, on: [0, 7], off: [L, L] }; this.fc.phase = 'play'; }
@@ -365,6 +383,7 @@ export class SeaLayers {
     // the tune is kept: the other parts step back while the Two Players play (keepTune), and come back slowly after
     this.keptK = Math.max(0, Math.min(1, (this.keptK || 0) + (this.kept > 0 ? d / 6 : -d / 12))); if (this.kept > 0) this.kept -= d;
     if (this.keptK > 0) for (const k in out) if (!FC.includes(k)) out[k] *= 1 - this.keptK;
+    this.levels = out;
     return out;
   }
 }

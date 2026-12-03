@@ -3056,4 +3056,8 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   hand on the chart (to a buoy in the Shoals) and the bell with no tower (the Shoals, at noon). DESIGN.md has where and how. Open: how
   many times each should happen (TIMES, to be set by playtesting), whether Mara or a harbour ever speaks of any of them, and how the
   strait's turn and the mirage's retreat feel at real speed (the headless browser cannot judge feel or sound).
+- 2026-12-03: **The band drops a beat** (`src/wonders/beat.js`, `layers.js skipBeats`; owner: "build 5"): once, after the hut, at sea away
+  from Tama and the other wonders, while the band is heard, the music skips one beat in time and plays on. Verified headless: all 34 stems
+  restart together, the phrase grid moves by exactly one beat, the trigger fires once. Not verified: how it sounds (the headless browser
+  cannot judge sound); whether the 6 ms dip is clean on real speakers.
 

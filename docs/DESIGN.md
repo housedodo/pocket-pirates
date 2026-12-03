@@ -573,7 +573,7 @@ island's shore it sinks out of sight (`SINK`); it sinks too during the Edge and 
 `window.__game.farIsle.debug()` for tests.
 
 ## The wonders (2026-12-03, owner; `src/wonders/`)
-Six wrong things on the open sea, each in its own water (no two nearer than about 780, none near the Far Isle), full game, seed 1337.
+Seven wrong things on the open sea, six in their own water (no two nearer than about 780, none near the Far Isle), full game, seed 1337.
 Each happens `TIMES[id]` times a voyage (`common.js`; 1 for all of them until playtesting says otherwise; `?wondertimes=N` for a dev
 playtest), counted in `state.story.wonders`. Nothing explains or records them; none is in the Ship's book; Mara says nothing.
 | Wonder | Where | What happens | File |
@@ -583,5 +583,6 @@ playtest), counted in `state.story.wonders`. Nothing explains or records them; n
 | The same island | the Trade Belt, Spire Rosow (8,-4) | After coming within 90 of its shore and sailing 200 off, the next `COPIES` (2) uncharted plain islands ahead, changed while still 40 to 330 past the view, take its whole description but their place, cell and name. Turning back toward it or 1500 off ends it; each copy goes back once out of sight. Nothing saved. | `sameisle.js` |
 | The quiet hour | the Slack, (-1300, 810), R 200 | The clock holds while the ship is inside (`main.js`, where the clock moves). Leaving, or an hour of game time, and it jumps on by the time held (a new day if it passes midnight). | `quiethour.js` |
 | The other hand | the chart; end in the Shoals (-400, -660) | Once the ship has been 450 out and the fog wall is past 820, a dashed route two pixels wide in a wine-dark ink (104, 28, 52), none of the chart's own, runs from Tama's southern water to a small cross. A tarred buoy with a red rag rides there. Coming within 28 of it takes the route off the chart (counted); the buoy stays. | `otherhand.js`, `chartstyles.js` |
+| The band drops a beat | anywhere at sea after the first throw, at least 450 from Tama and 500 from every other wonder | While the music of the sea is heard (stems' levels add up to 0.6 or more, music on, not muted), after a random 60 to 180 s: every stem restarts one beat (0.606 s) further on at the next beat, in time with each other; the phrase grid moves with them; a 6 ms dip hides the cut. Waits while the music rate is changed (the Music out of the Fog). | `beat.js`, `layers.js skipBeats`, `audio.js skipBeats` |
 | The bell with no tower | the Shoals, (225, 600), R 260, at least 450 from Tama | At noon (`noonBells`), two strokes of Tama's `bell` at rate 0.8 from under the ship, 2.8 and 7.2 s after; three rings spread from the hull with each (the silent twin, RULES 28). | `answer.js` |
 

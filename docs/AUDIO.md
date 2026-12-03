@@ -243,6 +243,11 @@ the top of the bell's swing (`src/systems/noonbell.js`; the swing is its silent 
 One other use (2026-12-03): the bell with no tower (`src/wonders/answer.js`), once, far out in the Shoals at noon: two strokes at rate 0.8
 (lower) and 75%, from under the ship; rings spreading on the water from the hull are its silent twin. No new cue.
 
+**The band drops a beat** (2026-12-03, `src/wonders/beat.js`): once a voyage, after the hut, the sea's music skips one beat. `SeaLayers.skipBeats`
+(`src/layers.js`) restarts every stem at the next beat, 0.606 s further on, all on the same sample so they stay locked; `t0` moves back by the
+same beat so the scenes still change on a phrase; a 6 ms dip on the layers' bus hides the cut. `audio.skipBeats` refuses while the music rate is
+not 1 (the beat would be off the grid). No new cue, no file.
+
 `deepbell` (owner, 2026-11-15: the church bell, `Church_bell.wav`, 4.8 s, faded over its last 0.5 s, not through HOIST: it is a
 one-shot, and the loop renderer would wrap its tail into its head): the Bell Below thread's strokes, which the story asks you to
 count. Played at rate 0.5 to 0.55 (under water: about 8 s long), 2 s apart. Over the reef at low tide, in the scene, and on deck at night

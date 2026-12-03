@@ -169,6 +169,13 @@ export class AudioBus {
 
   /** every music loop at this playback rate (1 = as authored; 0.944 = one semitone flat) */
   setMusicRate(r) { this.musicRate = r; if (this.srcs) for (const [k, src] of this.srcs) if (this.isMusic(k)) src.playbackRate.value = r; }
+  /** the band drops a beat (wonders/beat.js): only while the music runs at its own speed (a changed rate moves the beat off the grid) */
+  skipBeats(n = 1) {
+    if (!this.ctx || !this.layers || !this.layers.ready || this.musicRate !== 1) return false;
+    if (!this.layers.skipBeats(n)) return false;
+    if (this.srcs) for (const [k, src] of this.layers.srcs) this.srcs.set(k, src);   // the new sources (setMusicRate reaches them)
+    return true;
+  }
   isMusic(k) { return k.startsWith('music_') || LAYERS.includes(k) || TAVERN.includes(k) || HUT.includes(k); }
 
   /** every frame, sailing or ashore. where: 0 at sea, 0.35 in a harbour, 1 inside its tavern (or at its dice table) */
