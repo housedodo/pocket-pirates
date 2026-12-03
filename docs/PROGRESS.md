@@ -3060,4 +3060,10 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   from Tama and the other wonders, while the band is heard, the music skips one beat in time and plays on. Verified headless: all 34 stems
   restart together, the phrase grid moves by exactly one beat, the trigger fires once. Not verified: how it sounds (the headless browser
   cannot judge sound); whether the 6 ms dip is clean on real speakers.
+- 2026-12-03: **Five more fish** (`fishing.js` FISH and HABITAT, `fishart.js` SPEC; owner): flying fish (open water, by day; the easiest
+  catch, wings on its portrait), parrotfish (rocky shores and reefs, afternoons; a beak and pink-edged scales), bonefish (the shallows at
+  first light; small but hard), queen angelfish (wrecks, afternoons; trailing fins and a crown spot), tarpon (the mangroves, which had no
+  fish of their own, dusk into the night; big, hard, low price per kg, a dorsal thread). All bright-sea fish (dread up to 0.6 to 0.7), in
+  the Catch book (17 bright species now), sold like the rest, asked about at the quay. Flying fish weight 2.5 so they take about a third of
+  open-water bites at midday, not most. Fishers' lines are drafts (FSH-0055 to 0064 in STORY_MASTER). Not playtested for feel.
 

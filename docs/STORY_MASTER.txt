@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit a7ae6ac on 2026-12-02. 2105 in-game lines carry an ID.
+into the game. Built from commit 356aed9 on 2026-12-03. 2115 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2105 lines.
+line says which file it goes back into. 2115 lines.
 
 
 
@@ -1953,6 +1953,18 @@ line says which file it goes back into. 2105 lines.
 ### FSH / ADDED 2026-11-26
   FSH-0053 | Golden grouper sulk under wrecks, mornings.
   FSH-0054 | Golden groupers? Under the wrecks. Mornings. Tell nobody.
+
+### FSH / ADDED 2026-12-03
+  FSH-0055 | Flying fish skip over open water by day.
+  FSH-0056 | Flying fish? Open water, daytime. Wait long enough and one lands on deck.
+  FSH-0057 | Parrotfish graze the rocky shores and reefs in the afternoon.
+  FSH-0058 | Parrotfish, off the rocks in the afternoon. Listen. You can hear them crunching.
+  FSH-0059 | Bonefish feed in the shallows off any island, at first light.
+  FSH-0060 | Bonefish come into the shallows at first light. Quiet now. They hear your boots.
+  FSH-0061 | Queen angelfish keep house in wrecks, afternoons.
+  FSH-0062 | Every good wreck has a queen angelfish. Afternoons. It acts like it owns the place.
+  FSH-0063 | Tarpon roll in the mangroves from dusk into the night.
+  FSH-0064 | Tarpon lie up in the mangroves. Dusk. Hook one and it jumps higher than the mast.
 
 ### FSH / RETIRED (the text is no longer in the game; these IDs are never used again)
     was FSH-0013 | [grouper] Golden grouper sulk under wrecks, at low tide, mornings.

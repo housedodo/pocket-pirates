@@ -21,6 +21,12 @@ const SPEC = {
   barracuda: { len: 58, h: 6,  peak: 0.5, nose: 0.35, cols: ['#3a4a5a', '#a8b8c0', '#f0f4f4', '#5a6a78'], tail: 'fork', dorsal: [0.42, 0.55, 5], pattern: 'bars', eye: [0.86, 2.4], teeth: true, iris: '#e8e8d0' },
   bream:     { len: 40, h: 11, peak: 0.6, nose: 0.75, cols: ['#4a6a7a', '#b8ccd4', '#f4f8f8', '#6a8494'], tail: 'fork', dorsal: [0.25, 0.75, 5, 'spiky'], pattern: 'gilt', eye: [0.82, 3], iris: '#f0d060' },
   moonfish:  { len: 38, h: 15, peak: 0.55, nose: 0.85, cols: ['#a83a5a', '#e88a98', '#f8d8dc', '#e8402a'], tail: 'lunate', dorsal: [0.4, 0.85, 9], pattern: 'whitespots', eye: [0.82, 3.2], tailK: 0.7, iris: '#f0b040', scale: 0.4 },
+  // five more of the bright sea (2026-12-03): wings, a beak, a snout, big silver scales and a crowned queen
+  flyfish:   { len: 44, h: 7,  peak: 0.6, nose: 0.85, cols: ['#2a5a9a', '#7aaad8', '#eef4fa', '#a8d0f4'], tail: 'fork', dorsal: [0.3, 0.42, 3], pattern: null, eye: [0.85, 2.6], wings: true, iris: '#f0f0e0', scale: 0.4 },
+  parrot:    { len: 46, h: 12, peak: 0.55, nose: 0.9, cols: ['#16705e', '#36b89a', '#f4b0c8', '#e060a0'], tail: 'fork', dorsal: [0.25, 0.8, 4], pattern: 'parrot', eye: [0.82, 2.6], beak: true, iris: '#f0c040', scale: 0, tailK: 0.8 },
+  bonefish:  { len: 48, h: 7,  peak: 0.55, nose: 0.4, cols: ['#5a6a72', '#c4d0d6', '#f6fafa', '#a4b2b8'], tail: 'fork', dorsal: [0.42, 0.58, 5], pattern: 'streaks', eye: [0.82, 2.6], iris: '#e8e8d8', scale: 0.5 },
+  tarpon:    { len: 56, h: 11, peak: 0.55, nose: 0.6, cols: ['#34546a', '#c0ccd2', '#f4f8f8', '#8a9aa4'], tail: 'fork', dorsal: [0.42, 0.55, 7], pattern: 'bigscales', eye: [0.86, 3], iris: '#d8d8c0', scale: 0, filament: true, upjaw: true },
+  angel:     { len: 36, h: 12, peak: 0.55, nose: 0.85, cols: ['#1e5a9a', '#d8c428', '#fff08a', '#2a6ad8'], tail: 'round', dorsal: [0.12, 0.7, 4], pattern: 'crown', eye: [0.8, 2.6], iris: '#2a6ad8', scale: 0.6, tailK: 0.8, tailCol: '#f0d020', trail: true },
   // the eclipse fish (systems/moon.js): a jack the colour of the red moon, a ray as black as the noon sun with a pale ring
   copperjack: { len: 46, h: 12, peak: 0.62, nose: 0.8, cols: ['#6a2410', '#c0502c', '#f0b088', '#8a3418'], tail: 'fork', dorsal: [0.3, 0.7, 7], pattern: 'scales', eye: [0.84, 3], iris: '#ffd8a0' },
   noonray:    { len: 50, h: 13, peak: 0.5, nose: 0.9, cols: ['#0c0a10', '#24202a', '#e8d8a0', '#3a3440'], tail: 'none', dorsal: [0.4, 0.6, 3], pattern: 'whitespots', eye: [0.8, 2.4], iris: '#fff0c0' },
@@ -90,15 +96,22 @@ function paint(id) {
   };
   for (let x = tx - 10; x <= tx + 1; x++) for (let y = 0; y < H; y++) if (S.tail !== 'none' && tailPx(x, y)) {   // rays fanning out, the tips lighter and thinner
     const u = (tx - x) / 9, ray = (Math.round((y - cy) * (1 - u * 0.35)) & 1) === 0;
-    set(x, y, mixc(mixc(fin, [0, 0, 0], ray ? 0.22 : 0), [255, 255, 255], u > 0.7 ? 0.28 : 0), S.glass ? 0.6 : u > 0.8 ? 0.85 : 1); }
+    set(x, y, mixc(mixc(S.tailCol ? hx(S.tailCol) : fin, [0, 0, 0], ray ? 0.22 : 0), [255, 255, 255], u > 0.7 ? 0.28 : 0), S.glass ? 0.6 : u > 0.8 ? 0.85 : 1); }
   // dorsal fin
   if (S.dorsal) { const [a, b, hh, spiky] = S.dorsal;
     for (let x = x0 + a * S.len; x <= x0 + b * S.len; x++) { const t = (x - x0) / S.len, k = (t - a) / (b - a), top = topOf(t);
       let fh = hh * (S.sword || id === 'sword' ? Math.sin(k * Math.PI) : Math.min(1, k * 3) * (1 - k * 0.45)); if (spiky && (Math.round(x) % 3 === 0)) fh += 1.5;
       for (let y = top - fh; y < top + 1; y++) { const tip = (top - y) / Math.max(1, fh); set(x, y, mixc(mixc(fin, [0, 0, 0], Math.round(x) % 2 === 0 ? 0.25 : 0), [255, 255, 255], tip > 0.7 ? 0.3 : 0), S.glass ? 0.6 : tip > 0.8 ? 0.85 : 1); } } }
+  // the angelfish's dorsal and anal fins sweep back past the tail; the tarpon's last dorsal ray trails as a thread
+  if (S.trail) for (const sgn of [-1, 1]) for (let i = 0; i <= 26; i++) {   // from the fin's root at the back of the body, a filament streaming past the tail
+    const k = i / 26, x = x0 + S.len * 0.2 - k * 22, y = cy + sgn * (prof(0.2) + 1 + k * 2.5 + Math.sin(k * Math.PI) * 1.5);
+    const wd = k < 0.35 ? 3 : k < 0.7 ? 2 : 1;
+    for (let w = 0; w < wd; w++) set(x, y - sgn * w, w === 0 ? mixc(fin, [255, 240, 120], 0.45) : fin);
+  }
+  if (S.filament) { const t0 = S.dorsal[1], y0 = topOf(t0) - S.dorsal[2] * 0.5; for (let i = 0; i < 16; i++) set(x0 + S.len * t0 - i, y0 - Math.min(i, 5) * 0.35, mixc(fin, [255, 255, 255], 0.2)); }
   // belly fins (pectoral and anal)
   { const pt = 0.7, px = x0 + pt * S.len, pb = botOf(pt);
-    for (let i = 0; i < 7; i++) for (let j = 0; j <= i * 0.6; j++) set(px - i, pb - 1 + j, mixc(fin, i % 2 ? [0, 0, 0] : [255, 255, 255], i % 2 ? 0.2 : (i > 4 ? 0.25 : 0)), S.glass ? 0.6 : 1);
+    if (!S.wings) for (let i = 0; i < 7; i++) for (let j = 0; j <= i * 0.6; j++) set(px - i, pb - 1 + j, mixc(fin, i % 2 ? [0, 0, 0] : [255, 255, 255], i % 2 ? 0.2 : (i > 4 ? 0.25 : 0)), S.glass ? 0.6 : 1);
     const at = 0.28, ax = x0 + at * S.len, ab = botOf(at);
     for (let i = 0; i < 5; i++) for (let j = 0; j < 3 - i * 0.4; j++) set(ax - i * 0.8, ab + j, fin, S.glass ? 0.6 : 1); }
   // body
@@ -135,7 +148,30 @@ function paint(id) {
       for (let a = 0; a < 7; a++) set(x0 + S.len * 0.46 + Math.cos(a) * 1.6, cy + 0.5 + Math.sin(a) * 1.6, '#e8c040');   // and something in it: a ring
       break;
     case 'eyes': for (let i = 0; i < 6; i++) { const x = x0 + S.len * (0.3 + i * 0.08), y = cy - 2 + (i % 2) * 3; eye(x, y, 1.9, 'y'); } break;
+    case 'parrot': for (let y = 0; y < H; y++) for (let x = x0 + 4; x < x0 + S.len * 0.68; x++) {   // big scales, each edged in pink
+      if (!onBody(x, y)) continue; const row = Math.floor((y + 40) / 3), m = (x + (row & 1) * 2) % 4;
+      if (m === 0 || (y % 3 === 0 && m < 3)) set(x, y, mixc(col[y * W + x] || side, hx('#f4a0c0'), 0.5)); }
+      for (let k = 0; k < 2; k++) for (let x = x0 + S.len * 0.86; x < x1 - 1; x++) set(x, cy + 1 + k * 2.5 + (x - x0 - S.len * 0.86) * 0.25, '#f070a8');   // the face stripes
+      break;
+    case 'streaks': for (let k = 0; k < 4; k++) for (let x = x0 + 6; x < x0 + S.len * 0.7; x++) { const y = Math.round(topOf((x - x0) / S.len) + 1.6 + k * 1.4); if (x % 3 && onBody(x, y)) set(x, y, mixc(col[y * W + x] || side, back, 0.35)); } break;
+    case 'bigscales': for (let y = 0; y < H; y++) for (let x = x0 + 4; x < x0 + S.len * 0.72; x++) {   // the silver king's plates: a net of dark edges, a lit corner in each
+      if (!onBody(x, y)) continue; const row = Math.floor((y + 40) / 4), m = (x + (row & 1) * 3) % 6, c = col[y * W + x] || side;
+      if (m === 0 || (y % 4 === 0 && m < 5)) set(x, y, mixc(c, [40, 60, 80], 0.28)); else if (m === 1 && y % 4 === 1) set(x, y, mixc(c, [255, 255, 255], 0.45)); }
+      break;
+    case 'crown': { const cx2 = x0 + S.len * 0.74, cy2 = cy - prof(0.74) * 0.72; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const r2 = a * a + b * b; if (r2 <= 5 && onBody(cx2 + a, cy2 + b)) set(cx2 + a, cy2 + b, r2 <= 1.5 ? '#14306a' : '#5aa8ff'); } }   // the crown on its forehead
+      for (let y = 0; y < H; y++) for (let x = x0 + 4; x < x0 + S.len * 0.62; x++) if (onBody(x, y) && (x + (Math.floor(y / 3) & 1) * 2) % 4 === 0 && y % 3 === 0) set(x, y, mixc(col[y * W + x] || side, [40, 110, 200], 0.5));   // blue-edged scales
+      break;
     case 'barnacles': for (let i = 0; i < 12; i++) dot(x0 + S.len * (0.12 + (i * 0.17) % 0.6), cy - 9 + ((i * 7) % 15), i % 3 ? '#b8b0a0' : '#4a6a3a', 0.6); break;
+  }
+  if (S.wings) {   // the flying fish's wings: two long pectoral fins swept back over the body, ribbed, a little see-through
+    const R = [x0 + S.len * 0.66, cy - 1], T = [x0 + S.len * 0.1, cy - 14], B = [x0 + S.len * 0.34, cy];   // root, tip, trailing corner
+    const area = (T[0] - R[0]) * (B[1] - R[1]) - (B[0] - R[0]) * (T[1] - R[1]);
+    for (let x = Math.floor(T[0]); x <= R[0]; x++) for (let y = T[1]; y <= B[1]; y++) {
+      const u = ((x - R[0]) * (B[1] - R[1]) - (B[0] - R[0]) * (y - R[1])) / area, v = ((T[0] - R[0]) * (y - R[1]) - (x - R[0]) * (T[1] - R[1])) / area;
+      if (u < 0 || v < 0 || u + v > 1) continue;
+      const ang = Math.atan2(R[1] - y, R[0] - x + 0.01), ray = (Math.floor(ang * 22) & 1) === 0, tip = u;
+      set(x, y, mixc(mixc(fin, [255, 255, 255], tip > 0.7 ? 0.35 : 0.05), [30, 60, 120], ray ? 0.3 : 0), 0.92);
+    }
   }
   // the head: a gill line, the mouth, and the species' own touches
   { const gx = x0 + S.len * gillT, gt = (gx - x0) / S.len;   // the gill cover: a dark curve, a lit rim just behind it, the plate a shade darker
@@ -155,6 +191,8 @@ function paint(id) {
     set(x0 + S.len * Math.min(0.97, S.eye[0] + 0.07), cy - prof(S.eye[0]) * 0.4, mixc(back, [0, 0, 0], 0.5));
   }
   if (S.teeth) { set(x1, my + 1, '#ffffff'); set(x1 - 2, my + 1, '#ffffff'); }
+  if (S.beak) { for (const [a, b] of [[0, -1], [1, -1], [1, 0], [0, 1], [1, 1], [-1, -1], [-1, 1]]) set(x1 + a, my + b, '#f2ecdc'); set(x1 + 1, my, '#8a7a6a'); set(x1, my, '#8a7a6a'); }   // the parrot's beak: fused teeth
+  if (S.upjaw) { set(x1 + 1, my - 1, mixc(back, [0, 0, 0], 0.5)); set(x1 + 1, my - 2, mixc(side, [0, 0, 0], 0.3)); set(x1 - 1, my - 1, mixc(back, [0, 0, 0], 0.65)); }   // the tarpon's jaw juts up
   if (S.lips) { set(x1, my - 1, mixc(back, [255, 200, 200], 0.4)); set(x1, my + 1, mixc(back, [255, 200, 200], 0.4)); }
   paintOutline();
   // highlight along the back, and a shine

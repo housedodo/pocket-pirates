@@ -43,6 +43,12 @@ export const FISH = [
   { id: 'barracuda', name: 'Barracuda', w: 3, diff: 0.7, price: 6, kg: [3, 15], min: 0, max: 0.7 },
   { id: 'bream', name: 'Sea bream', w: 6, diff: 0.3, price: 6, kg: [0.5, 2.5], min: 0, max: 0.7 },
   { id: 'moonfish', name: 'Moonfish', w: 2, diff: 0.5, price: 10, kg: [1, 6], min: 0, max: 0.7 },
+  // five more of the bright sea (owner, 2026-12-03): the mangroves had no fish of their own, the shallows and the wrecks one each
+  { id: 'flyfish', name: 'Flying fish', w: 2.5, diff: 0.22, price: 6, kg: [0.2, 0.7], min: 0, max: 0.7 },
+  { id: 'parrot', name: 'Parrotfish', w: 5, diff: 0.35, price: 7, kg: [1, 5], min: 0, max: 0.7 },
+  { id: 'bonefish', name: 'Bonefish', w: 3, diff: 0.62, price: 9, kg: [1, 4], min: 0, max: 0.65 },
+  { id: 'angel', name: 'Queen angelfish', w: 1.5, diff: 0.45, price: 13, kg: [0.4, 1.6], min: 0, max: 0.6 },
+  { id: 'tarpon', name: 'Tarpon', w: 1.5, diff: 0.82, price: 3, kg: [15, 70], min: 0, max: 0.65 },
 ];
 /** where and when each bright species bites. Nothing in the game points at these: the player learns them by fishing and by asking the fishers. */
 export const HABITAT = {
@@ -58,6 +64,11 @@ export const HABITAT = {
   barracuda: { zones: ['reef'], hours: [10, 16], text: 'Barracuda patrol reef edges at midday.', say: 'Barracuda off the rocky edges, midday, when the light is hard.' },
   bream: { zones: ['harbour'], hours: [16, 21], text: 'Sea bream gather by harbour piers in the evening.', say: 'Bream like the pilings of a pier, evenings, with the cooking smoke on the water.' },
   moonfish: { zones: ['open', 'deep'], hours: [21, 4], text: 'Moonfish rise in open water on dark nights.', say: 'Moonfish? Open water, deep night. They come up for the moon.' },
+  flyfish: { zones: ['open'], hours: [9, 17], text: 'Flying fish skip over open water by day.', say: 'Flying fish? Open water, daytime. Wait long enough and one lands on deck.' },
+  parrot: { zones: ['reef'], hours: [12, 18], text: 'Parrotfish graze the rocky shores and reefs in the afternoon.', say: 'Parrotfish, off the rocks in the afternoon. Listen. You can hear them crunching.' },
+  bonefish: { zones: ['shallows'], hours: [6, 10], text: 'Bonefish feed in the shallows off any island, at first light.', say: 'Bonefish come into the shallows at first light. Quiet now. They hear your boots.' },
+  angel: { zones: ['wreck'], hours: [13, 18], text: 'Queen angelfish keep house in wrecks, afternoons.', say: 'Every good wreck has a queen angelfish. Afternoons. It acts like it owns the place.' },
+  tarpon: { zones: ['mangrove'], hours: [18, 2], text: 'Tarpon roll in the mangroves from dusk into the night.', say: 'Tarpon lie up in the mangroves. Dusk. Hook one and it jumps higher than the mast.' },
 };
 const CAYS_DUSK = ['sword', 'cuttle', 'moonfish'];   // regions.js: the Free Cays' fishing grounds
 const inHours = (h, [a, b]) => (a <= b ? h >= a && h < b : h >= a || h < b);
