@@ -3040,7 +3040,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   page's harbour screenshot shows the board as it is. Cosmetic only; nothing from after the hut.
 - 2026-12-02: **The second night band's bell is the owner's new take** (`public/audio/n2_bell.ogg` from `somber_night_Bell.wav`, through HOIST night2; same length and loudness within 0.3 LU; AUDIO.md).
 - 2026-12-02: **The davit shows only with the diving bell aboard** (`gear.js` `H.davit`, `gearplay.js`): before, the empty iron arm stood at the starboard quarter on every ship, the demo's included.
-- **Release trailers and store stills** (2026-12-03): `docs/trailer/release/` holds a 20 s trailer (title, then only sailing through
+- 2026-12-03: **Release trailers and store stills**: `docs/trailer/release/` holds a 20 s trailer (title, then only sailing through
   dawn, noon, Tama, rain, storm, dusk, night) and a 44 s cut for itch and Reddit (adds the board, a gust, fishing, probing, the chart, and ends
   on a "Free demo" card), all from the demo build with no dread. Seven HUD-on stills in `docs/store/screenshots/`, and the store covers without
   the menu prompt in `docs/store/`. Scripts there rebuild all of it (README).
