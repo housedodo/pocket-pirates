@@ -66,3 +66,8 @@ Click the game once to give it focus. Sound on, please.
 - A press quote block, like the reference page, once someone has written about it.
 - A devlog post for the demo launch: itch shows devlogs under the page and in followers' feeds.
 - "Follow" in the last line once the full game has a date.
+
+## One surface (2026-12-03, second pass)
+- Background: `../itch_background_soft.jpg` (the same night, blurred and dimmed, fading into `#15123a`), so the scene shows sharp only once, in the banner.
+- BG and BG 2 both `#15123a`: the column and the page are one colour, so the column stops looking like a box laid on top.
+- GIFs: use the ones in `framed/`, which carry the game's own panel rim (navy, purple edge, like the "voyage saved" badge).
