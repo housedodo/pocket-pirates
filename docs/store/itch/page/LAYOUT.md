@@ -26,7 +26,7 @@ No engine, no autopilot. Run before the wind, tack against it, catch a gust, row
 
 ### Harbours with a story on the board
 **[tama.gif]**
-Every harbour has a market, a tavern, a shipwright and a cork board of jobs. Prices move when you trade. People remember you.
+Every harbour has a market, a tavern, a shipwright and a cork board of jobs. Sell too much of one thing and the price drops.
 
 ### Fish, dig, chart
 **[fishing.gif]**
@@ -45,7 +45,7 @@ Calm mornings, drizzle, squalls that heel her over. Night falls, and the lantern
 
 ### What's in the demo
 - The first chapters of the story, about 45 minutes
-- Three harbours, the Sunday regatta, fishing, passengers, the chart
+- Harbours to trade in, the Sunday regatta, fishing, passengers, the chart
 - Saves live in your browser
 
 ### Controls
