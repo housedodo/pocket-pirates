@@ -3079,4 +3079,4 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   rise in whole pixels and are no longer scaled or faded; the result banner no longer wobbles. The title has a hard outline (no
   blur), the line is a `.panel`, Leave is a `.btn`. STYLE 5 has the entry.
 - Verified headless (pictures of aim, bite and reel, the auction, kite, bells and arm-wrestle), build, smoke. Not verified: feel
-  at real speed, and the other three games (nets, skip, shy, lanterns) by picture: their HUD uses the same helpers.
+  at real speed, and the other four games (nets, skip, shy, lanterns) by picture: their HUD uses the same helpers.
