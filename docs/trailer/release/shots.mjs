@@ -63,7 +63,7 @@ const S = {
   async w7() {   // night under the moon, the lantern lit
     const p = await open('');
     await sky(p, 0.95, { ...CLEAR, cloud: 0.1 });
-    await p.evaluate(() => { const g = window.__game; g.rt.nightMode = 3; g.state.story.lampOff = false; g.teleport(-70, 60, -1.0); g.ship.trim = 1; });
+    await p.evaluate(() => { const g = window.__game; g.teleport(-70, 60, -1.0); g.ship.trim = 1; });
     await warm(p, 2);
     await capture(p, 'w7', 146, ORBIT(1.0, 2.1, 10, 7.5, 2.6, 1.9, 2.3));
     await p.close();
