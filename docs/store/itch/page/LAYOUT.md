@@ -19,7 +19,7 @@ transparent, drawn at 1x so they show at their real size). Wherever a `### Headi
 
 **[YouTube: the 44 s trailer]** (paste the link on its own line; itch turns it into a player)
 
-> A small ship. A big sea. A first mate who never stops talking.
+**[title_tagline.png]** (in place of the bold line: "A small ship. A big sea. A first mate who never stops talking.")
 
 Set sail from Tama with a patched sail and a few coins. Carry parcels, haul in the odd fish, take on a passenger,
 and learn which way the wind is going, and what to do when it isn't.
