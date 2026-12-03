@@ -9,6 +9,12 @@ Upload each image with the image button in itch's description editor, at the pla
 - Embed BG: `../itch_embed_bg.png`.
 - Colours: BG `#0b0820`, BG 2 `#15123a`, Text `#f6e6b8`, Link `#f4c430`. Button `#f4c430`, button text `#3a2a00`.
 
+## Titles in the Hoist font
+Itch's "Header font" list may not have Pirata One (the logo's face). If it does, pick it. If not, use the title images instead of typed
+headings: `title_sail_by_the_wind.png`, `title_harbours_with_a_story_on_the_board.png`, `title_fish_dig_chart.png`,
+`title_weather_that_changes_the_sea.png`, `title_what_s_in_the_demo.png`, `title_controls.png` (parchment letters, the logo's red shadow,
+transparent, drawn at 1x so they show at their real size). Wherever a `### Heading` stands below, put its image in its place.
+
 ## Description, top to bottom
 
 **[YouTube: the 44 s trailer]** (paste the link on its own line; itch turns it into a player)
