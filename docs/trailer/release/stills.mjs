@@ -4,7 +4,7 @@ import { launch, openGame, warm } from './lib.mjs';
 import fs from 'fs'; import path from 'path';
 const D = path.join(path.dirname(process.env.OUT || '/tmp/hoist-trailer/frames'), 'stills'); fs.mkdirSync(D, { recursive: true });
 const b = await launch();
-const QUIET = '#mate, #toasts, #help, #qbanner, #landho, #introskip, #demoend { display: none !important; } #digui { zoom: 1.45 !important; bottom: 90px !important; }';
+const QUIET = '#mate, #toasts, #help, #qbanner, #landho, #introskip, #demoend { display: none !important; } ';
 const NOTRACK = QUIET + ' #tracker { display: none !important; }';
 const open = async (css = NOTRACK) => { const p = await openGame(b, 'autostart=1&fresh=1&nomate=1'); await p.addStyleTag({ content: css }); return p; };
 const sky = (p, t, w) => p.evaluate(({ t, w }) => { const g = window.__game; g.setTime(t); g.weather.force = w; Object.assign(g.weather, w); }, { t, w });
