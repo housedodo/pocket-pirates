@@ -79,7 +79,7 @@ const S = {
     await p.close();
   },
   async g2() {   // fishing: the cast, the bite, the ring
-    const p = await open('', UI + ' #hud { display: none !important; }');
+    const p = await open('', UI + ' #stats, #compass, #sailbar, #oilrow, #saveship, #prompt, #combatbox { display: none !important; }');
     await sky(p, 0.6, CLEAR);
     await p.evaluate(() => { const g = window.__game; g.teleport(140, 40, -1.0); g.ship.speed = 0; g.ship.trim = 0; });
     await warm(p, 1.5);
@@ -93,7 +93,7 @@ const S = {
     await p.close();
   },
   async g3() {   // probing the shore for Perrin's chest
-    const p = await open('', UI + ' #hud { display: none !important; }');
+    const p = await open('', UI + ' #stats, #compass, #sailbar, #oilrow, #saveship, #prompt, #combatbox { display: none !important; } #digui { zoom: 1.45 !important; bottom: 90px !important; }');
     await sky(p, 0.5, CLEAR);
     await p.evaluate(() => { const g = window.__game, d = g.world.desc(1, -1); g.state.goals.started = true; g.state.goals.i = 2; g.state.riddles[d.id] = g.state.riddles[d.id] || 'x'; const a = d.puzzle.angle, R = d.r + 6; g.teleport(d.x + Math.cos(a) * R, d.z + Math.sin(a) * R, a + 1.57); g.ship.speed = 0; g.ship.trim = 0; });
     await warm(p, 1.5);
@@ -119,7 +119,7 @@ const S = {
   async g5() {   // a gust on the water: sail into it and the sails fill
     const p = await open('');
     await sky(p, 0.52, CLEAR);
-    await p.evaluate(() => { const g = window.__game; g.teleport(60, 240, 0.4); g.ship.trim = 1; const h = g.ship.heading, P = g.ship.pos; g.seaplay.spawnAt(P.x + Math.sin(h) * 22, P.z - Math.cos(h) * 22); });
+    await p.evaluate(() => { const g = window.__game; g.teleport(150, 30, -1.3); g.ship.trim = 1; const h = g.ship.heading, P = g.ship.pos; g.seaplay.spawnAt(P.x + Math.sin(h) * 22, P.z - Math.cos(h) * 22); });
     await warm(p, 1.0);
     await capture(p, 'g5', 73, `const g = window.__game, P = g.ship.pos, h = g.ship.heading, k = i / n; g.ship.trim = 1; g.setOverride({ pos: [P.x - Math.sin(h) * 14 + Math.cos(h) * 4, 6.5 - 1.5 * k, P.z + Math.cos(h) * 14 + Math.sin(h) * 4], look: [P.x + Math.sin(h) * 10, 1.2, P.z - Math.cos(h) * 10] });`);
     await p.close();
