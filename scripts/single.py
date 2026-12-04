@@ -30,7 +30,7 @@ def build(boot):
   return re.sub(r'url\((fonts/[^)]+\.woff2)\)', lambda m: 'url(data:font/woff2;base64,' + b64(os.path.join(ROOT, 'public', m.group(1))) + ')', out)
 
 # cues the demo never plays (no dread there): not shipped in the demo file
-DEMO_SKIP = {'deepbell', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck', 's5_drone', 's5_bell', 's5_drums', 'dark_drone'}   # keep in step with DEMO_SKIP in src/audio.js
+DEMO_SKIP = {'deepbell', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck', 's5_drone', 's5_bell', 's5_drums', 'dark_drone', 'rustling_dark'}   # keep in step with DEMO_SKIP in src/audio.js
 demo_sounds = {k: v for k, v in sounds.items() if k not in DEMO_SKIP}
 for name, boot in [
     ('pocket-pirates-demo.html', f"<script>window.__BUILD='demo';window.__AUDIO={json.dumps(demo_sounds)};window.__VOLUMES={json.dumps(volumes)};</script>"),

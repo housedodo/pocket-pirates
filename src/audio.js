@@ -14,11 +14,11 @@ export const MUSIC_BANDS = [0.36, 0.45, 0.52, 0.64, 0.78, 0.9, 0.94, 0.99];
 export const AUDIO_ENABLED = !(typeof window !== 'undefined' && window.__SILENT);   // the demo ships with sound too (without the dread-stage cues, see DEMO_SKIP); the silent build sets __SILENT
 // cues the demo never plays (no dread there): left out of the demo file and never loaded, to keep it small and spoiler-free
 const VARY = new Set(['buy', 'cast', 'bite', 'catch', 'card']);   // one-shots that come in runs: a little pitch drift each time
-const DEMO_SKIP = new Set(['deepbell', 'fog_note', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck', 's5_drone', 's5_bell', 's5_drums', 'dark_drone']);   // full game only: the Bell Below thread, and the dread stems (the demo has no dread)
+const DEMO_SKIP = new Set(['deepbell', 'fog_note', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck', 's5_drone', 's5_bell', 's5_drums', 'dark_drone', 'rustling_dark']);   // full game only: the Bell Below thread, and the dread stems (the demo has no dread)
 
 export const CUES = {
   loops: [
-    'sea', 'rain', 'rain_2', 'rain_storm', 'gulls', 'coast', 'forest',   // wind, the stage ambience amb_1..5, amb_night and oars were removed
+    'sea', 'rain', 'rain_2', 'rain_storm', 'gulls', 'coast', 'forest', 'rustling_dark',   // wind, the stage ambience amb_1..5, amb_night and oars were removed
     ...LAYERS,   // stage 1 on open sea: one instrument more with every quest (src/layers.js)
     ...TAVERN,   // the harbour tavern, muffled through the wall
     ...HUT,      // the hut's theme, on the first visit
@@ -112,7 +112,7 @@ export class AudioBus {
     try { Object.assign(this.vol, JSON.parse(localStorage.getItem('pocket-pirates-mixer') || '{}')); } catch (e) { /* storage blocked */ }
     this.setMuted(this.muted); this.setMusic(this.musicOn);
     // one-shots first (cheap), then ambience, then music, yielding between cues so the game stays smooth
-    const order = [...CUES.oneShots, 'sea', 'rain', 'rain_2', 'rain_storm', 'gulls', 'coast', 'forest', ...LAYERS, ...TAVERN, ...HUT];
+    const order = [...CUES.oneShots, 'sea', 'rain', 'rain_2', 'rain_storm', 'gulls', 'coast', 'forest', 'rustling_dark', ...LAYERS, ...TAVERN, ...HUT];
     for (const k of order) {
       if (window.__BUILD === 'demo' && DEMO_SKIP.has(k)) continue;
       await this.load(k);
@@ -156,6 +156,8 @@ export class AudioBus {
       const env = this.ctx.createGain(); env.gain.value = 0;   // the colony comes and goes (see driftGulls)
       src.connect(lp).connect(gain).connect(env).connect(this.ambBus);
       this.tone = lp; this.gullEnv = env; this.gullOn = false; this.gullSwitch = 3 + Math.random() * 6;
+    } else if (key === 'rustling_dark') {   // its own slow pan (see rustle)
+      const pn = this.ctx.createStereoPanner(); src.connect(gain).connect(pn).connect(this.ambBus); this.rustlePan = pn;
     } else if (LAYERS.includes(key)) this.layers.add(key, src, gain);   // its own panner, the shared low-pass; started with the others
     else if (TAVERN.includes(key)) this.tavern.add(key, src, gain);
     else if (HUT.includes(key)) this.hut.add(key, src, gain);
@@ -279,6 +281,26 @@ export class AudioBus {
     src.start(t);
   }
 
+  /** the dark rustling (owner, 2026-12-04: "a loop in dread that occasionally plays"): past the bright sea (dread over 0.36), now and then
+   *  it fades in slowly (~10 s), stays 25-60 s, drifting a little across the stereo field, and fades out (~14 s). Rests 70-180 s at the edge
+   *  of the bright sea, 35-90 s in the deep. Anywhere (it is ambience, not music) */
+  rustle(dt, s) {
+    if (!this.loops.has('rustling_dark')) return;
+    const R = this.rus || (this.rus = { on: false, t: 30 + Math.random() * 40, k: 0, ph: Math.random() * 6.283, side: 1 });
+    const dread = s.dread || 0, ok = dread > 0.36, dk = smoothstep(0.36, 0.9, dread);
+    R.t -= dt;
+    if (!ok) { R.on = false; R.t = Math.max(R.t, 20 + Math.random() * 30); }
+    else if (R.t <= 0) {
+      R.on = !R.on;
+      R.t = R.on ? 25 + Math.random() * 35 : (70 + Math.random() * 110) * (1 - 0.5 * dk);
+      if (R.on) { R.side = Math.random() < 0.5 ? -1 : 1; R.ph = 0; }
+    }
+    R.k = Math.max(0, Math.min(1, R.k + (R.on ? dt / 10 : -dt / 14)));
+    R.ph += dt;
+    if (this.rustlePan) this.rustlePan.pan.setTargetAtTime(R.side * (0.6 - 0.45 * Math.sin(Math.min(1, R.ph / 60) * Math.PI)), this.ctx.currentTime, 1.5);   // in from a side, across toward the middle
+    this.setLoop('rustling_dark', R.k * R.k * (3 - 2 * R.k) * (0.6 + 0.4 * dk));
+  }
+
   /** the gulls are not constant: they call for a few seconds, then go quiet for a good while (closer to them: longer calls, shorter gaps) */
   driftGulls(dt, near) {
     if (!this.gullEnv) return;
@@ -339,6 +361,7 @@ export class AudioBus {
     this.driftT = (this.driftT || 0) - dt;   // the sea (19 s) and the storm (30 s) loops drift slowly in pitch so they never come round the same (review)
     if (this.driftT <= 0 && this.srcs) { this.driftT = 15 + Math.random() * 15; for (const k of ['sea', 'rain_storm']) { const sr = this.srcs.get(k); if (sr) sr.playbackRate.setTargetAtTime(0.97 + Math.random() * 0.06, this.ctx.currentTime, 6); } }
     this.darkDrone(dt, s);
+    this.rustle(dt, s);
     this.rainBeds(dt, s);
     this.setLoop('gulls', (s.gulls || 0) * 0.9);
     this.driftGulls(dt, s.gulls || 0);

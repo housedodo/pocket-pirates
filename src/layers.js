@@ -25,6 +25,9 @@ const NIGHT = ['n1_shaperbox', 'n1_strings', 'n1_bell'];
 // the night pad: one big, slow pad for calm seas, long and peaceful. The night switches between the band (it carries the melody)
 // and the pad, crossfading over ~12 s on a phrase; on a calm sea the pad stays longer and comes back sooner, in wind the band does
 const PAD = 'n1_pad';
+// the night piano (the owner's piano_night, 2026-12-04, through HOIST's calm night settings): a fourth turn of the night, alone, beside the
+// first band, the pad and the second band. Stage 1 nights only; in stage 2 its turn goes to the high-dread night band like the others'
+const PIANO = 'n3_piano';
 // the same night past the bright sea (owner, 2026-11-28: "for the night part just play stage 1 night music but with the hoist plugin out on
 // high dread so it sounds more dissonant"): the first night band and its pad again, through HOIST at DREAD 0.58 (tools/hoist set nightdread:
 // the detune, the flat drift, the dips). Each one is its twin's double: the same moves, the same breath, but weighed by stage 2 instead of
@@ -54,7 +57,7 @@ const STAGE3 = ['s3_bass', 's3_bell', 's3_pluck'];
 // top of the dread (owner: "only at the very top"), after the silence that follows stage 3. Like stage 3 the drone holds; the bell and the
 // drums take turns resting, so it thins rather than adds
 const STAGE5 = ['s5_drone', 's5_bell', 's5_drums'];
-export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, ...NIGHTD, ...NIGHT2, ...FC, ...STAGE2, ...STAGE3, ...STAGE5];
+export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, PIANO, ...NIGHTD, ...NIGHT2, ...FC, ...STAGE2, ...STAGE3, ...STAGE5];
 const FIRST = ['s1_bass', 's1_shaperbox'];   // the first quest brings these two in together
 // [home pan -1..1, how far it wanders, how fast]: bass and drums stay near the middle, the rest spread out
 const PLACE = {
@@ -64,7 +67,7 @@ const PLACE = {
   n2_fiddle: [-0.35, 0.3, 0.019], n2_fiddle2: [0.35, 0.3, 0.023], n2_serum: [0, 0.18, 0.011], n2_bell: [0.55, 0.3, 0.025],
   s3_bass: [0, 0.08, 0.023], s3_bell: [0.5, 0.35, 0.019], s3_pluck: [-0.45, 0.3, 0.027],
   s5_drone: [0, 0.08, 0.017], s5_bell: [-0.5, 0.35, 0.013], s5_drums: [0.3, 0.2, 0.019],
-  fc_night: [0.22, 0.2, 0.011], fc_violin: [-0.24, 0.2, 0.013], n1_shaperbox: [-0.35, 0.3, 0.017], n1_strings: [0, 0.2, 0.013], n1_bell: [0.55, 0.3, 0.025],
+  fc_night: [0.22, 0.2, 0.011], fc_violin: [-0.24, 0.2, 0.013], n1_shaperbox: [-0.35, 0.3, 0.017], n3_piano: [-0.15, 0.25, 0.009], n1_strings: [0, 0.2, 0.013], n1_bell: [0.55, 0.3, 0.025],
 };
 const FADE_IN = 30;      // seconds for a new instrument to come all the way in
 const PHRASE = 4 * 4 * 60 / 99;   // 4 bars at 99 BPM (9.7 s): scenes change on a phrase
@@ -86,7 +89,7 @@ export class SeaLayers {
     this.arp = { which: 0, m: [1, 0], hold: (2 + Math.floor(Math.random() * 6)) * PHRASE, armed: -1, min: 2, span: 6 };   // which arp take plays, and how far each is faded in
     this.pl = { which: 0, m: [1, 0, 0], hold: (3 + Math.floor(Math.random() * 5)) * PHRASE, armed: -1, min: 3, span: 6 };   // the same for the two pluck takes (they hold a little longer)
     this.fc = { phase: 'rest', t: 10, k: [0, 0], want: [0, 0], ep: null, last: [], clock: 0 }; this.freecays = 0;   // the Free Cays night guitar: how far in the region (eased), and its slow cycle
-    this.nm = { mode: 0, w: [1, 0, 0], hold: (3 + Math.floor(Math.random() * 3)) * PHRASE, set: new Set(NIGHT2.slice(0, 3)), setHold: 0 };   // the night: first band (0), pad (1) or second band (2), each one's crossfade weight; the second band's line-up
+    this.nm = { mode: 0, w: [1, 0, 0, 0], hold: (3 + Math.floor(Math.random() * 3)) * PHRASE, set: new Set(NIGHT2.slice(0, 3)), setHold: 0 };   // the night: first band (0), pad (1), second band (2) or piano (3), each one's crossfade weight; the second band's line-up
     this.scene = new Set(); this.sceneFull = true; this.sceneLeft = 0; this.recent = []; this.lastN = 0; this.t0 = 0; this.phrase = -1; this.smalls = 0;
   }
   get ready() { return this.srcs.size > 0; }
@@ -219,20 +222,20 @@ export class SeaLayers {
     }
     { // the night: the first band, the pad or the second band, switched on a phrase; calm seas favour the pad (it holds longer and comes
       // back sooner), wind the two bands. Never the same twice in a row
-      const N = this.nm, calm = wind < 0.45, has2 = NIGHT2.every((k) => this.srcs.has(k)), hasPad = this.srcs.has(PAD);
+      const N = this.nm, calm = wind < 0.45, has2 = NIGHT2.every((k) => this.srcs.has(k)), hasPad = this.srcs.has(PAD), hasPiano = this.srcs.has(PIANO);
       N.hold -= d;
       if (nk > 0.5 && N.hold <= 0 && (onPhrase || this.pace !== 1)) {
-        const opts = [0, ...(hasPad ? [1] : []), ...(has2 ? [2] : [])].filter((m) => m !== N.mode);
+        const opts = [0, ...(hasPad ? [1] : []), ...(has2 ? [2] : []), ...(hasPiano ? [3] : [])].filter((m) => m !== N.mode);
         if (opts.length) {
           const wt = opts.map((m) => (m === 1 ? (calm ? 2 : 0.6) : 1)), sum = wt.reduce((a, b) => a + b, 0);
           let r = this.rnd() * sum, i = 0; while (i < opts.length - 1 && (r -= wt[i]) > 0) i++;
           N.mode = opts[i];
-          const len = N.mode === 1 ? (calm ? 5 + this.rnd() * 5 : 2 + this.rnd() * 3) : (calm ? 2 + this.rnd() * 3 : 4 + this.rnd() * 5);
+          const len = N.mode === 3 ? 3 + this.rnd() * 4 : N.mode === 1 ? (calm ? 5 + this.rnd() * 5 : 2 + this.rnd() * 3) : (calm ? 2 + this.rnd() * 3 : 4 + this.rnd() * 5);
           N.hold = Math.floor(len) * PHRASE;
         }
       }
       if (nk < 0.1) { N.mode = 0; N.hold = Math.min(N.hold, (3 + Math.floor(this.rnd() * 3)) * PHRASE); }   // a night always opens with the first band
-      for (let i = 0; i < 3; i++) N.w[i] += ((N.mode === i ? 1 : 0) - N.w[i]) * (1 - Math.exp(-d / 5));   // ~12 s to cross over
+      for (let i = 0; i < 4; i++) N.w[i] += ((N.mode === i ? 1 : 0) - N.w[i]) * (1 - Math.exp(-d / 5));   // ~12 s to cross over
       // the second band's line-up: two or three of the four (now and then all four), changing every 2-4 phrases, never the same twice
       N.setHold -= d;
       if (N.setHold <= 0 && (onPhrase || this.pace !== 1)) {
@@ -298,6 +301,12 @@ export class SeaLayers {
         out[k] = smooth(F.k[i]) * (1 - 0.16 * smooth(F.k[1 - i])) * (this.kept > 0 ? 1 : nk * Math.max(fk, i ? 0 : Math.min(1, s.guitar || 0)) * Math.max(s.stage ?? 1, s.lull || 0, s.guitar || 0) * (0.4 + 0.6 * this.open));   // the kept guitar: its voice anywhere (systems/endgame.js)   // a little lower when both play; the Cays' quiet keeps them playing
         continue;
       }
+      if (k === PIANO) {   // the night piano, alone, while its turn holds
+        const [home, wander, sp] = PLACE[k];
+        this.pans.get(k).pan.setTargetAtTime(s.steer != null ? s.steer : home + wander * Math.sin(this.t * sp * 6.283 + st.ph), T, s.steer != null ? 0.6 : 2);
+        out[k] = nk * (1 - fk) * smooth(Math.max(0, Math.min(1, this.nm.w[3]))) * (s.stage ?? 1) * (0.4 + 0.6 * this.open) * Math.min(1, this.bg / 0.66);
+        continue;
+      }
       if (k === PAD) {   // the night pad, in place of the night band while it holds
         const [home, wander, sp] = PLACE[k];
         this.pans.get(k).pan.setTargetAtTime(s.steer != null ? s.steer : home + wander * Math.sin(this.t * sp * 6.283 + st.ph), T, s.steer != null ? 0.6 : 2);
@@ -322,7 +331,7 @@ export class SeaLayers {
         st.breath += (st.swell - st.breath) * (1 - Math.exp(-d / 6));
         const [home, wander, sp] = PLACE[DARK[k]];
         this.pans.get(k).pan.setTargetAtTime(s.steer != null ? s.steer : Math.max(-0.9, Math.min(0.9, home + wander * Math.sin(this.t * sp * 6.283 + st.ph))), T, s.steer != null ? 0.6 : 1);
-        const w = this.nm.w, turn = k === 'nd_pad' ? w[1] : w[0] + w[2];
+        const w = this.nm.w, turn = k === 'nd_pad' ? w[1] : w[0] + w[2] + w[3];
         out[k] = nk * (1 - fk) * (k === 'nd_pad' ? 0.95 : st.breath) * (s.stage2 || 0) * (0.4 + 0.6 * this.open) * smooth(Math.max(0, Math.min(1, turn))) * Math.min(1, this.bg / 0.66);
         continue;
       }

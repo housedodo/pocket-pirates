@@ -18,6 +18,7 @@ every stem stays locked to the band. Output: `<outdir>/<cue>.wav`, 24-bit, 44.1 
 | stage2 | `s2_*` | GREY SKIES |
 | stage3 | `s3_*` | between GREY SKIES and THE DEEP |
 | stage4 | `s4_*` | THE DEEP (the hut's theme) |
+| piano | `n3_piano` | the night piano, calm night settings |
 | stage5 | `s5_*` | past THE DEEP: the top of the dread on open sea |
 | tavern | `tav_*` | gentle; the game muffles it |
 

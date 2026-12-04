@@ -21,6 +21,7 @@ The pause menu has Sound and Music toggles.
 | Dread 0.45-0.9 | stage 3: `s3_bass`, `s3_bell` (bent), `s3_pluck` (2026-11-15, in place of `music_3`) |
 | Dread 0.9-0.94 | nothing (only the sea) |
 | Dread 0.94 up (full by 0.99) | stage 5: `s5_drone`, `s5_bell` (low), `s5_drums` (2026-12-04) |
+| Dread over 0.36, anywhere | now and then the dark rustling `rustling_dark` (ambience), 25-60 s at a time |
 | Fog down, dread over 0.3 | now and then the dark drone `dark_drone`, one slow swell panning in from a side and out again |
 | A raider fight (cannons out) | the battle layer `s1_raiders` on top, the whole band |
 | By any shore | the sea music eases down to 40% |
@@ -153,6 +154,18 @@ night is 4 minutes now (the day 11.5), about six times through the song. F8 mixe
   over in ~12 s on a phrase, never both for long. A night always opens with the band. On a **calm sea** (wind under 0.45) the pad
   holds 5-9 phrases and the band only 2-4; in **wind** it is the other way round (pad 2-4, band 4-8). In an 8-minute simulation:
   calm, pad 65% of the time; windy, band 70%.
+
+- **The night piano** (`n3_piano`, the owner's `piano_night`, 2026-12-04; through HOIST night settings, set `piano`: TIDE 0.18, MIX 0.58;
+  250% in volumes.json so it sits about as loud as the pad). A fourth turn of the night beside the first band, the pad and the second band,
+  alone, 3-6 phrases at a time, picked like the bands (the pad still leads on calm seas). Stage 1 nights only; in stage 2 its turn goes to the
+  high-dread night band. Checked headless: in an hour of calm night it led about 21% of the time, the pad 47%, and it overlapped the band only
+  in the crossfades. In the demo too (no dread in it). F8 mixer: group "Night".
+
+## The dark rustling (`rustling_dark`, `AudioBus.rustle` in `src/audio.js`; 2026-12-04)
+Owner: "a loop in dread that occasionally plays". Past the bright sea (dread over 0.36), anywhere: it fades in over about 10 s, stays 25-60 s
+while it drifts from a side toward the middle, and fades out over about 14 s; it rests 70-180 s at the edge of the bright sea, 35-90 s in the deep,
+and is louder the deeper (60-100%). It is ambience (the ambience slider), not music. As sent, not through HOIST. Full game only (`DEMO_SKIP`).
+Checked headless: 30 simulated minutes gave none at dread 0.2, 12 at 0.6, 18 at 0.95.
 
 ## Stage 3 (`s3_*`, in `src/layers.js`; 2026-11-15, in place of `music_3`)
 The owner's `stage_3_Bass`, `stage_3_Bell_bent` and `stage_3_Pluck` (16 bars, 99 BPM, F minor, the band's length), through HOIST between
