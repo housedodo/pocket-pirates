@@ -701,3 +701,178 @@ The full game for phones (owner 2026-11-27): `window.__BUILD='full'; window.__MO
 - URL flags are ignored in the full and mobile builds (`PLAYTEST`), so there are no test tools on the phone.
 - Viewport meta `maximum-scale=1, user-scalable=no, viewport-fit=cover`, `theme-color #0b0820`, `mobile-web-app-capable`.
 - `[UNVERIFIED / OPEN QUESTION]` Performance on real phones: the render target is small (scale >= 2 gives at most about 320x180 to 480x270), but the whole game is one 27 MB HTML file and no mobile frame-rate figure exists in code or docs.
+
+---
+
+## 4. Technical architecture
+
+### 4.1 Layer map (imports point down only; `docs/ARCHITECTURE.md`, guide section 2)
+```mermaid
+flowchart TD
+  HTML[index.html: DOM, 141 KB CSS layered by override] --> MAIN
+  MAIN["src/main.js (about 1,700 lines, 147 KB): boot, G registry, frame(), hut and Table glue, window.__game"]
+  MAIN --> UI["Screens src/ui/*.js: hud, camera, title, pause, harbour, harbourlayout, shiptrade, shipyard, encounters, devstudio, dom"]
+  MAIN --> SYS["Systems src/systems/*.js (48 files): interact, storybeats, lullaby, edge, regionlook, calendar, moon, foghaven, danger, trade, patrons, charter, endgame, later..."]
+  MAIN --> FEAT["Feature modules src/*.js (about 95 files): world, ship, ocean, sky, weather, audio, layers, logbook, objectives, jobs, clues, threads, fishing, chart..."]
+  UI --> CORE
+  SYS --> CORE
+  FEAT --> CORE
+  CORE["Core src/core: config (URL flags, storage), state (the saved voyage), runtime (rt and G), engine (renderer, PostFX, scene, camera, ocean, sky)"]
+  CORE --> PSX["psx.js, palette.js, textures.js, builder.js, util.js"]
+  PSX --> THREE[three 0.186]
+```
+Hard contracts (guide section 2): never import `main.js`; never import one `ui/` module from another (go through `G`); `main.js` does not grow (a new system is a new file plus a row in `docs/AREAS.md` and `DESIGN.md`); goals by id, never by number; the demo is a different game (gate the system, not just dread); `world.nearest()` has a side effect (`world.lastEdge`), do not reorder callers; old saves load; story delays use `after()` not `setTimeout`; text reaches the story file (`story_export.py`); trials go behind a URL flag and losers are deleted; shared files are edited in small local pieces. Known cycle: `world.js -> harbourlife.js -> jobs.js -> world.js` (works, functions at call time). Nothing imports `main.js`; there is **no event bus** (no store library, no class-for-everything).
+
+### 4.2 Module map by area (`docs/AREAS.md`)
+| Area | Owns (code) |
+|---|---|
+| Design (look and feel) | `psx.js, textures.js, palette.js, builder.js, pixelui.js, ocean.js, seawater.js, sealife.js, sky.js, daynight.js, weather.js, windfx.js, world.js, isleforms.js, villagestyles.js, housefamilies.js, flora.js, ship.js, customize.js, title.js, solids.js, faces.js, cavescene.js, landmarks.js, namedisles.js, wake.js, chart.js, chartstyles.js, regiondecor.js, fishart.js, fogbank.js, windmeters.js, gear.js, islandships.js, endcards.js (+ shared with gameplay), systems/regionlook.js, ui/camera.js, ui/title.js, ui/pause.js (sound rows: audio), ui/shipyard.js, ui/harbourlayout.js, ui/hud.js` |
+| Gameplay (systems and story) | `main.js, objectives.js, jobs.js, passengers.js, companion.js, combat.js, traffic.js, fishing.js, fruit.js, upgrades.js, tabletop.js, dice3d.js, hut.js, gates.js, threads.js, thread_mods.js, threadscenes.js, marks.js, caves.js, lore.js, greetings.js, logbook.js, sectors.js, seafeatures.js, fauna.js, abyss.js, places.js, seaplay.js, glimpse.js, gamepad.js, oil.js, secrets.js, digging.js, harbourlife.js, newspaper.js, localgames.js, ui/harbour.js, ui/shiptrade.js, ui/encounters.js` and most of `systems/*` |
+| Audio | `audio.js, layers.js, sfx.js, synth.js, mixer.js, studio.js, public/audio/, volumes.json, tools/hoist/`; with gameplay: `systems/lullaby.js` (music placement), `noonbell.js` (the sound) |
+| Shared core | `core/config.js, state.js, runtime.js, engine.js, ui/dom.js, systems/calendar.js, systems/storyflags.js` |
+Specialist agents live in `.claude/agents/` (`design`, `gameplay`, `audio`); the main session coordinates cross-area tasks; brief each specialist with only its slice.
+
+### 4.3 Boot order
+Import order: `core/config` (URL flags, saved voyage), `core/state` (which also runs `installPixelUI()` and the old-save migrations), `core/engine` (renderer, `initMaterials()`, `PostFX`, scene, camera, ocean, sky), `core/runtime`, then `main.js` body. Code that used to run at load time in `main.js` now lives in `initX()` functions of `ui/` modules (`initTitle1/2`, `initPause1/2`, `initHarbour`, `initCamera1/2`...) which `main.js` calls at their original place. Audio is created on the first user gesture (`G.audio.start()` after a click/key; the title also starts it). The boot ends `if (autostart || rt.newVoyage) begin(); else startTitle();` (`main.js:1701`).
+
+### 4.4 The frame (`frame()` in `main.js`)
+Variable timestep, `rawDt = min(0.05, delta)`: below 20 fps the game runs in slow motion (this is why headless is about a tenth speed). `dt` is 0 whenever a modal is open or the intro runs; `vdt` keeps visuals moving ashore and on the title.
+```mermaid
+flowchart TD
+  A[1 clock, day rollover, wind, buffs, sector change, glimpse] --> B[2 input, ship.update]
+  B --> C[3 story ticks: stormAndCalm tabletopTick seaGate clueTick seamTick tackTick seaTick oilTick sailTick fogLost]
+  C --> D[4 rt.tg = getInteract, anchorTick oarTick, edgeTick lostTick lullabyTick - full game only]
+  D --> E[5 collision: solids then world.collide]
+  E --> F["6 dread and the stage chain: felt, lullDread, homeShift, eased 0.4 per s into rt.dread; sampleStage, regionLook, applyTimeOfDay, weather, homeLook, lantern, fog wall, bank, abyss"]
+  F --> G[7 world streaming, ship placement, secrets, wake, fishing, combat, objectives, fauna, threads, traffic, danger, sea features]
+  G --> H[8 shader uniforms U, sky, ocean.update]
+  H --> I[9 camera: updateCamera]
+  I --> J[10 land ho, discovery, prompt from rt.tg, dig]
+  J --> K[11 HUD and audio.update]
+  K --> L[12 autosave every 4 s]
+  L --> M[13 PostFX render]
+```
+- **Dread: one value, one chain.** Source `strataDread(distance from Tama)` (`palette.js`); `felt()` (`main.js:828`) = `dist + (dreadWithPeak - dist) * atSea + nightK + namedDread`, where `dreadWithPeak = max(dist, 0.85 * peakDread)` holds at sea and lets go inside Home Sound (`HOME_R = 450` to `HOME_OUT = 600`, owner 2026-11-23), `nightK = 0.05 * night` from the Trade Belt out; target = `rt.forced ?? unseenDread(guitarDread(lullDread(clamp(felt() + homeShift(dreamShift(), dist)))))`, eased at `0.4/s` (1.2/s when forced). **A new dread modifier composes at that one target line** (pure function of the target plus an eased `rt` value); never write `rt.dread` from anywhere else. Dread follows where you are, never when. Zero in the demo.
+- **Per-frame allocations**: no `new THREE.Color` or `Vector3` inside a tick (R6); use module-level scratch (`C_FOGWALL`, `_tc`); HUD writes go through `setText` / `setWidth` (touch the DOM only on change).
+- **Patterns to copy**: a per-frame system = `systems/lostsailors.js` (`xTick({dt, dread, ship, world, quiet})`, called `if (live && dt > 0 && window.__BUILD !== 'demo')`); a delayed line `after(2.5, fn)` (`systems/later.js`, game seconds, never in a menu, waits out `eventQuiet()`); a once-only beat = `systems/edge.js` (`if (state.story.x) return; ...; state.story.x = state.dayN`); a clue = a row in `CLUES` (`clues.js`, id `CL-<region letter><n>-a`, seen with `G.seeClue`); a region rule = a pure function in `regions.js`; a Mara line = `REMARKS` / `MUSINGS` in `objectives.js` once via `state.hints[key]`; a fish = a `FISH` row (`fishing.js`) plus portrait (`fishart.js`); a sound = `CUES.oneShots` + `docs/AUDIO.md`; a chart mark = `chartstyles.js`; a screen = `ui/<name>.js` with `init<Name>()`; a state prop on an island = `extra.states` in `world.js`.
+
+### 4.5 Shared data: the three kinds
+| | Where | Lifetime | Rule |
+|---|---|---|---|
+| `state` | `src/core/state.js` | saved (`pocket-pirates-save-v1`) | mutate fields, never replace the object; a new saved field gets a safe default in `state.js` **and** a line in `saveData()` (`main.js:369`) |
+| `state.story` | inside `state` | saved | a free bag of about 90 keys; containers get their empty shape in `STORY_SHAPE`; a plain absent flag means "not yet"; never rename a key without a migration; growing lists get a limit in `KEEP` |
+| `rt` | `src/core/runtime.js` (an empty object filled at boot) | this run | `rt.dread, rt.modal, rt.tNow, rt.zoom, rt.pitch, rt.forced, rt.started, rt.titleScene, rt.introT, rt.harbourIsl, rt.hbTab, rt.camOverride...`; initialise where the system boots |
+| `G` | `src/core/runtime.js` | this run | getters `main.js` lends modules (`G.ship, G.world, G.audio, G.toast, G.openModal, G.closeModal, G.objectives, G.weather, G.abyss, ...`) in the `// G-REGISTRY START ... END` block; read `G.x` only inside functions, never at import time |
+
+### 4.6 Save format and persisted keys
+Storage keys (all `localStorage` unless noted):
+| Key | Holds | Source |
+|---|---|---|
+| `pocket-pirates-save-v1` (`SAVE_KEY`/`REAL_SAVE_KEY`) | the voyage, JSON (below) | `core/config.js`, `main.js saveNow` |
+| `pocket-pirates-dev-live` | the Dev Studio sandbox voyage (dev builds, with `sessionStorage hoist-dev-sandbox`) | `core/config.js` |
+| `pocket-pirates-settings-v1` | `settings`: `muted, musicOff, vol {music, amb, sfx}, hud, tracker, abyss {}, comfort {shake, wobble, flash, rumble}, keys {}, ocean2, nightMode2, lamp2` | `core/config.js` |
+| `pocket-pirates-table-v1` | a copy of the voyage as it was on arriving at the Table (so a closed ending can be gone back to) | `systems/endgame.js` |
+| `pocket-pirates-threads-v1` | dev thread choice `{ mode: seeded|chosen|none, ids }` | `core/config.js` |
+| `hoist.threadsSeen` | counts of threads this browser has woken (so a new game leans to ones not yet had; `threads.js pickForSave`, 3 of 7) | `threads.js` |
+| `pocket-pirates-mixer` | dev mixer volume overrides | `audio.js`, `mixer.js` |
+| `pocket-pirates-studio` + IndexedDB `pocket-pirates-studio` | Sound Studio placements and clips | `studio.js` |
+| `hoist-devmin` | dev bar folded | `main.js:788` |
+| `sessionStorage hoist-new`, `hoist-fs` | "new voyage was just started", "was fullscreen" across the reload | `ui/title.js`, `main.js:1691` |
+**Save payload** (`saveData()`, written by `saveNow()` every 4 s and on quest finish or docking; skipped when `?fresh` (outside the sandbox), `session.noSave`, or `PINNED` = any of `seed, x, z, time` in the URL): `seed, gold, dug[], discovered{}, loot[], upgrades{sails, rudder, lantern, spyglass, crew, hull, cannons, bell, boat}, collected[], notes[], board{pos, ties, note, guess}, halves, frags, rumoured, rep, job, serial, sectorsSeen, jobHistory, buffs{speed, dig}, stats{dolphins, whales, fruitPicked, dist, harbours, deliveries, fish, wrecks, bottles, sunk, hails, solved, treasures, cosmetics}, quests[], fruit, harvest, dayN, greet{day}, charts, hp (default 100), ammo (8), oil (100), sailsTorn, patchKits (1), custom{hull, sail, flag, flagshape, figure}, owned[], riddles, attempts, catch[], fishLog, fishHeard, fishAsk, hut{rolls[{n, day, last?}], wins, fails, lastDay, visits}, passenger, story{...}, crew[] (max 2 hands), cardsSeen[], haggle, tracked, life, goals{i, side, started, v}, hints, time (default 0.33), windT, pos{x, z, h}`. `dug`, `collected`, `owned` are `Set`s in memory, arrays on disk. `trimState()` keeps `notes` to 400, `loot` 120, `jobHistory` 60, `catch` 200 and drops day-keyed hints older than yesterday.
+`state.story` containers (`STORY_SHAPE`): `seen{}` (the clue ledger: clue id to day), `lm{}`, `secrets{}`, `marks{}`, `keeps[]`, `lost{}`, `relit{}`, `lanes{}`, `lh{}`, `caves{}`, `pets{}`, `placeSet{}`, `tp{}`, `uiSeen{}`, `pins[]`, `notyet{}`, `chest[]`, `tales{}`, `drownedKept[]`, `rhythm{}`, `supper{}`, `gearAt{}`, `named{}`, `ghosts{}`; plain flags seen in code include `peakDread, hutMusicDone, hutKnown, edge, over, threads, lmMoved, shot, chain, perrinNote, demoEnd, lampLights, deeds`. `[UNVERIFIED]` complete list of the roughly 90 keys; `grep -rn "state.story\." src` is the authority.
+**Migrations** (`core/state.js`): `state.goals.v` is 3 (v2: goal list without "A bed for the night"; v3: saves from before Odd jobs, Salvage rights and the raider became optional side goals); `state.story.lmMoved` re-homes five clue places moved to their own region's water (D3, 2026-11-18) and drops errands to harbours that are gone. The goal list is 21 goals (0 sail ... 15 hut, 16-20 `perrin_*`), the save stores the index `state.goals.i`; moving a goal needs a migration (RULES 30). **Test any state change against a save made before it** (RULES 31).
+The world is **one map per seed; the seed is 1337** unless `?seed=` (the seed is saved). `[GAP]` There is no save versioning on the top-level payload (only `goals.v`), no save export/import button, no cloud sync, and one slot only. Honest trade-off: the free `story` bag makes feature work cheap but means a save can only be validated by running the game.
+
+### 4.7 URL flags (`?name=value`)
+`params` is `new URLSearchParams(PLAYTEST ? '' : location.search)`: **in the full (playtest) and mobile builds every flag is ignored**. Some modules read `location.search` directly and guard with `window.__BUILD !== 'full'`.
+| Flag | Effect | Source | Notes |
+|---|---|---|---|
+| `autostart=1` | skip the title and the intro, begin at once (also lets the ship update while "not live") | `ui/title.js`, `main.js:1305,1701` | tests |
+| `notitle` | skip the title | `ui/title.js` | |
+| `fresh=1` | ignore the stored save and never write it | `core/config.js`, `main.js:370` | |
+| `seed=N` | another world (default 1337); stored voyage not written | `core/state.js` | `PINNED` |
+| `x=`, `z=`, `h=` | start position and heading | `core/state.js` | `x`/`z` are `PINNED` |
+| `time=0..1` | start clock (0.5 noon, 0.25 sunrise, 0.75 sunset) | `core/state.js` | `PINNED` |
+| `dread=0..1` | force dread (never in the demo) | `main.js:633` | |
+| `shot=1` | screenshot mode: `preserveDrawingBuffer`, camera roll, dread set immediately, no blur-pause | `core/engine.js`, `main.js` | |
+| `nomate=1` | no Mara, no intro, no objectives start | `main.js`, `ui/title.js`, `systems/storybeats.js` | |
+| `hud=0` | HUD starts hidden | `ui/dom.js` | |
+| `zoom=`, `pitch=` | camera distance (24) and tilt (0.72) | `ui/camera.js` | |
+| `intro=1` | force the opening cinematic | `ui/title.js` | |
+| `title=<id>` | pick a title scene: `morning, day, dawn, dusk, night, rain` | `ui/title.js` | |
+| `dev=1` | dev tools: dev bar, test keys, mixer F8, studio F9, Dev Studio, threads chooser; never in the demo; the dev build has them without the flag | `core/config.js` | |
+| `musicpace=N` | stage-1 layers move N times faster (needs `dev`) | `main.js:235` | |
+| `threads=` | which dark threads are awake | `main.js:280` | |
+| `lowwater=1` | force a low-water night | `systems/calendar.js:14` | not in `full` |
+| `foghaven=abandoned|flicker|stirring|bustling|forsaken` | Haven Hesk's state | `systems/foghaven.js` | not in `full` |
+| `houses=chattel|gable|bermuda|stilt|classical` | force one house family | `world.js:401` | not in `full` |
+| `isles=0` | the old islands (no island looks) | `isleforms.js` | |
+| `sea=0|debug` | old sea / feature debug colours | `seawater.js` | |
+| `ocean=0..5` | force an ocean style | `ui/pause.js` | |
+| `nightview=0..3`, `lamp=0..3` | night view and lamp strength | `ui/pause.js` | |
+| `sky=0..4`, `rich=0..9`, `day=0`, `daymood=0..3` | night sky mood and richness; old day; day mood | `sky.js` | |
+| `haze=0` | switch base haze off | `psx.js` | |
+| `eclipse=lunar|lunarnear|solar|solarnear`, `greenflash` | force an eclipse / the green flash | `systems/moon.js` | not in `full` |
+| `unseen=N` | shorten the Unseen Throw's wait | `systems/endgame.js` | |
+| `landing=1` | trial: a low throw lands on one harbour (L2) | `systems/landing.js` | demo off |
+| `econ=1` | the economy meter on the debug line | `systems/econ.js` | demo and full off |
+| `cardlayout=` | tabletop card layout (`stack` default) | `tabletop.js:169` | |
+`window.__BUILD` (set only by `scripts/single.py`): undefined = the full game with dev allowed (dev server or plain `vite build`); `'demo'`; `'dev'`; `'full'` (playtest/mobile); `window.__SILENT` = no sound; `window.__AUDIO`, `window.__VOLUMES` carry the inlined sounds and mix; `window.__MOBILE`. `DEMO = __BUILD === 'demo'`; `DEV = !DEMO && (?dev or __BUILD==='dev')`; `PLAYTEST = __BUILD === 'full'`.
+**Test hook `window.__game`** (`main.js:1610`): `state, ship, teleport, world, audio, weather, fauna, objectives, life, openHarbour(id, tab), renderHarbour, openCard, openTable, edge, setDread(v), dread, setTime(t), setCam(p, z), setOverride, clipSea, setAshoreCam, fogHaven, charter, flora(x, z), regionWeights, lowWater, spawnCrew (dev)...`.
+
+### 4.8 Build targets
+| Target | Command | Output | Notes |
+|---|---|---|---|
+| Dev server | `npx vite --port 5173 --host 127.0.0.1` | HMR; restart after editing a file a running page loaded | `vite.config.js`: `base: './'`, `target es2020`, chunk warning limit 900 KB |
+| Production bundle | `npx vite build` (`npm run build`) | `dist/` (about 1.4 MB bundle; `public/` fonts and audio copied) | `npm run preview` serves it |
+| Single-file demo | `npx vite build && python3 scripts/single.py` -> `pocket-pirates-demo.html` | 20.7 MB, `__BUILD='demo'`, sound on without dread-stage cues (`DEMO_SKIP`), no mixer/tools | no longer tested (2026-11-28) |
+| Silent demo | `pocket-pirates-demo-silent.html` | 2.1 MB, `__SILENT`, no sound files, no synth | |
+| Dev | `pocket-pirates-dev.html` | 27.3 MB, every sound and `volumes.json`, mixer F8, Studio F9, test tools | |
+| Full (playtest) | `pocket-pirates-full.html`, `single.py full` | 27.3 MB, the whole game, no test tools, URL flags ignored | for playtesting |
+| Mobile | `pocket-pirates-mobile.html`, `single.py mobile` | 27.3 MB, `__MOBILE`, landscape only, touch always on | section 3.11 |
+| Standalone app | `cd electron && npm install && npm run pack:win|mac|linux` (`node pack.js <platform> [demo|dev]`) | `electron/out/HOIST-<platform>`; Electron 33.2.1, `@electron/packager` 18.3.6; copies a single-file HTML into `game/index.html`; window 1280x760, min 800x480, F11 fullscreen, `autoplay-policy: no-user-gesture-required`, sandboxed, links open in the browser | **built only when the owner asks** (RULES 38a); it currently packs the *demo* by default `[UNVERIFIED: whether the owner wants the full game in Electron]` |
+Single-file builds are rebuilt only when asked (RULES 38); after a rebuild, open the demo once and check it starts, the fonts are in and nothing from RULES 29 leaks. Dependencies: `three ^0.186.1`; dev: `vite ^8.3.3`; scripts use `playwright` (Chromium at `/opt/pw-browsers/chromium`, swiftshader flags).
+
+### 4.9 Performance budgets (what exists)
+| Budget | Value | Where |
+|---|---|---|
+| Triangles / draw calls | per island, per place, on screen: section 1.5 | ART_SPEC 7, `art_checks.cjs` V15 |
+| Frame rate | >= 30 fps in swiftshader at a place (A15); `rawDt` clamped to 0.05 (slow motion below 20 fps) | ART_SPEC, `main.js` |
+| Internal resolution | about 270 lines (160x120 minimum); pixel ratio 1; no antialias | `psx.js` |
+| World build | at most 2 islands per frame; load radius 4 cells, unload 6 | `world.js` |
+| Audio | folder about 10 MB doc budget (actual 19 MB); master limiter; one `AudioContext` | AUDIO.md |
+| Bundle | about 1.4 MB JS (guide); single-file 27 MB | |
+| Memory, load time, CPU frame time, GC pauses, mobile fps, battery | `[GAP]` no numbers anywhere; per-frame allocation rule R6 is the only guard |
+| Save size | `[UNVERIFIED]` no measurement; lists are trimmed by `KEEP` |
+
+### 4.10 Naming and asset conventions
+- Files: lower-case, one word (`regionlook.js`); ticks `xTick`; inits `initX`; uniforms `uCamel`; constant tables `UPPER_SNAKE` (`STRATA, CLUES, FISH, BARRIERS, LOOKS`). Code identifiers that must never reach player text: "the Lid" (S5), "sleeper", `eye` ids.
+- Places: definite article and a plain noun (The Ribs, The Cup, The Name Wall) or a possessive (Wick's Rock, Teo's Sandbar). Harbours: short invented two-syllable names. Ships: birds and flowers (Merry Gull, Kestrel, Little Wren, Marigold). People: one short name, often "Old". Names stay unique (CANON 2026-11-13); check `docs/STORY_MASTER.txt` first.
+- Clue ids `CL-<region letter><n>-a`, thread clues `CL-T-*`; line ids in the story file (`MAIN-xxxx`, `OBJ-`, `LORE-`, `GRT-`) are issued by `scripts/story_export.py`; a changed line gets a new id, the old one is retired (RULES 33).
+- Audio cue names: lower-snake, stem prefixes `s1_` band, `n1_` night, `n2_` second night, `nd_` night past the bright sea, `s2_`, `s3_`, `s4_` hut, `tav_` tavern, `fc_` Free Cays; effect names plain (`ui`, `buy`). Files `public/audio/<cue>.ogg`.
+- Goal ids are strings (`'tavern'`, `'perrin_*'`); region ids `home, crown, free, reef, lantern, drowned`; island ids are cell keys `"cx,cz"` (Tama is `"0,-1"`); harbours and named places keyed in `namedisles.js` `NAMED`.
+- Commits: end with the attribution lines; docs updated in the same commit (RULES 41); `PROGRESS.md` entry per landed change; decisions to `CANON.md` with their date; new rules to `RULES.md`.
+- Code style hazard: many lines are several hundred characters with trailing `//` comments; **never put code after a `//` on the same line** (caused three bugs, task R1).
+
+### 4.11 Testing
+| Check | Command | What it does | Cost |
+|---|---|---|---|
+| Smoke | `npm run smoke` (`scripts/smoke.cjs`) | starts its own Vite server, boots the full game headless (viewport 640x360), fails on any console error or page error, sails 60 game seconds, opens and closes the log, runs `clueLint`, goes ashore on a landmark with no `VISITS` row (the R1 guard), checks story delays wait out the pause menu (R7); the demo only with `SMOKE_DEMO=1` | about 3-6 minutes; run before every commit that touches code |
+| World | `node scripts/world_checks.cjs` | scripted playthrough of the strata walls (what holds the ship, what lets it through) | needs dev server, quiet machine, timing based |
+| Art | `NODE_PATH=$(npm root -g) node scripts/art_checks.cjs [url]` | section 1.11 | dev server |
+| Islands | `node scripts/isle_checks.cjs [url] [--blind DIR]` | crowding and budgets | dev server |
+| Spacing | `node scripts/spacing_checks.cjs [url]` | four seeds | dev server |
+| Widow chase | `node scripts/widow_chase.cjs [url] [secs]` | the Red Widow must out-pace the Gull (owner 2026-12-02): gap at end < gap at start and she never gives up | dev server |
+| Story export | `python3 scripts/story_export.py [--warn]` | rebuilds `docs/STORY_MASTER.txt`, lints banned words (lid, eye, sleeper, Lady, "kept soft", "Mara is from"), warns on plural "eyes", number words and glyphs | after any player-facing text change |
+| Clue lint | `clueLint` in `clues.js` (called by smoke) | | |
+| Visual QA | `tools/visualqa/capture.cjs`, `sheet.py`; `docs/VISUAL_QA_2026-11-19.md` | | |
+| End cards | `tools/endcards/paint.cjs`, `docs/proposals/endcards/make.cjs` | paints the six card PNGs from the game's models | |
+Rules: only the **full game** is checked (owner 2026-11-28); **never run two headless browsers at once** (they starve each other and time out; run smoke alone or on a snapshot copy); headless runs at about a tenth of real speed, so wait on state and never judge feel, latency or sound; after a change: build, look at it in the headless browser, commit, push, and say what was verified and what was not (RULES 37). `[GAP]` There are no unit tests, no CI config in the repo, no automated determinism test of the seeded world beyond the spacing checks, no automated save-migration test, and no automated frame-rate or memory gate. The demo checklist (`docs/DEMO_CHECKLIST.md`) is manual.
+
+### 4.12 Technical open questions and risks (honest assessment)
+1. `main.js` is 1,700 lines / 147 KB and `index.html` 141 KB of CSS layered by override with `!important`; both are rules-limited ("does not grow") but remain the biggest maintainability risk. A later rule of equal weight wins in CSS, which makes ordering fragile.
+2. The free-form `state.story` bag (about 90 keys) has no schema; old-save safety depends on every feature writing defaults.
+3. One 27 MB HTML file per target and 19 MB of audio is heavy for the web and phones.
+4. The demo is untested but still shipped as a build target; RULES 29 leak checks are manual.
+5. No cloud save, single slot, no save export `[GAP]`.
+6. Affine mapping, an explicit part of "PS1" for many players, is not implemented (section 1.3).
