@@ -73,6 +73,7 @@ import { installGamepad } from './gamepad.js';
 import { installInput, helpText, rumbleTick } from './input.js';   // remapping, prompts by device, rumble (G-18 to G-20)
 import { Wake } from './wake.js';
 import { Secrets, TALES } from './secrets.js';
+import { IslandSigns } from './islandsigns.js';
 import { oilCap } from './oil.js';
 import * as life from './harbourlife.js';
 import { firstTime, CUSTOMS_SLIP } from './customs.js';
@@ -246,6 +247,7 @@ const places = new Places(scene);    // the hand-made islands: barriers, the fog
 const seaplay = new SeaPlay(scene);  // gusts to catch and currents to ride
 const shipWake = new Wake(scene, { len: 5.2, beam: 1.5 });   // the V wake and bow wave (wake.js)
 const secrets = new Secrets(scene, world, state.seed);   // the Kestrel, low-tide wrecks, smoke, the dusk watcher, birds (secrets.js)
+const islandSigns = window.__BUILD === 'demo' ? null : new IslandSigns(scene, world, { skip: (d) => { const r = secrets.roll(d); return !!(r.camp || r.tide); } });   // a castaway's fire, smoke and hut on a few beaches, by the day count (islandsigns.js)
 const glimpse = new Glimpse(scene);  // one wrong moment on the way home from the hut
 rt.glimpseWait = 0, rt.sunScale = 1;
 // ---- the quiet window: no random remark, musing, passenger chatter or thread line from Mara or anyone else while the hut is near
@@ -1411,6 +1413,7 @@ function frame() {
   gearTick(vdt, waveT, stage.wave);   // the bell and the boat on the Gull, the boat on the water (systems/gearplay.js)
   if (rt.anchorBit) { rt.anchorBit = false; fauna.splash(ship.pos.x + Math.sin(ship.heading) * 3.2, ship.pos.z - Math.cos(ship.heading) * 3.2, stage.wave, waveT, 1.1); }   // the anchor bites: a ring of foam at the bow
   secrets.update(vdt, waveT, { ship, time: state.time, dayN: state.dayN, tide: -1, wave: stage.wave, light: Math.min(1, 0.25 + stage.light * 0.9), dread: rt.dread, collected: state.collected, windX: Math.sin(wind.dir), windZ: -Math.cos(wind.dir), heading: ship.heading, fogFar: scene.fog.far });
+  if (islandSigns) islandSigns.update(vdt, waveT, { ship, dayN: state.dayN, dread: rt.dread, light: Math.min(1, 0.25 + stage.light * 0.9), windX: Math.sin(wind.dir), windZ: -Math.cos(wind.dir) });
   { const dr = ship.drift, ds = dr && !rt.anchorAt ? Math.hypot(dr.x, dr.z) : 0, drifting = ds > 0.25 && ship.speed < 0.6;   // drifting on a current, sails in: a faint wake the way she goes
     shipWake.update(vdt, waveT, stage.wave, drifting ? { pos: ship.pos, heading: Math.atan2(dr.x, -dr.z), speed: ds * 1.6, max: 11 } : { pos: ship.pos, heading: ship.heading, speed: ship.rowing ? ship.speed * 0.6 : ship.speed, max: 11 }, Math.min(1, 0.25 + stage.light * 0.9));
     rt.driftT = drifting ? (rt.driftT || 0) + dt : 0;
