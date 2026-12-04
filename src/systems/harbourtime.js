@@ -16,6 +16,7 @@
 import { state } from '../core/state.js';
 import { hash2 } from '../util.js';
 import { goalReached } from '../objectives.js';
+import { GOODS, pressure } from './trade.js';
 
 const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const MOOD_EP = 20, WORKS_EP = 16, FEST_EP = 9, FEST_LEN = 3, BURN_EP = 26;
@@ -80,9 +81,12 @@ export const conditionNow = (d) => (DEMO() ? NONE : harbourCondition(d, state.da
 
 // ---- plenty (systems/harbours.js plentyLevel, one line): the nudge, bounded as the header says
 const patronActive = (d) => { const p = state.story.patrons && state.story.patrons[d.id]; return !!(p && p.step >= 1 && p.step < 3); };
+const GLUT = -0.25;   // trade.js pressure at which a market counts as glutted
 export function nudgePlenty(d, lv) {
   if (DEMO() || (d.dread || 0) >= 0.55 || !goalReached(state, 'harbour')) return lv;
   const mood = harbourCondition(d, state.dayN || 0).mood;
+  // a glut: a good that has sold cheap in this water for days (a merchant unloading, crates sold) is a market doing badly (owner, 2026-12-04)
+  if (!patronActive(d) && Object.keys(GOODS).some((g) => !GOODS[g].luxury && !GOODS[g].found && pressure(d.region, g) <= GLUT)) return Math.max(lv - 1, Math.min(lv, -1));
   if (mood > 0) return Math.min(lv + 1, Math.max(lv, 1));
   if (mood < 0 && !patronActive(d)) return Math.max(lv - 1, Math.min(lv, -1));
   return lv;

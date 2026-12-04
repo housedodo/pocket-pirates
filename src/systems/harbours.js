@@ -68,7 +68,7 @@ export function eventOf(d) {
   if (E && E.w === w) return E.done ? null : E.kind;
   if (E && !E.done && E.seen && state.rep[d.id]) state.rep[d.id].scar = (state.rep[d.id].scar || 0) + 1;   // trouble you saw and left: it marks the place
   const h = Math.abs(hash2(w, idHash(d.id), (state.seed || 1) + 313)) % 100;
-  let kind = h < EVENT_P ? ['fire', 'fever', 'blockade', 'feast'][h % 4] : null;
+  let kind = h < EVENT_P ? ['fire', 'fever', null, 'feast'][h % 4] : null;   // no blockades for now (owner, 2026-12-04); the slot stays so the other events keep their days
   if (d.id === '0,-1' && (kind === 'fever' || kind === 'blockade')) kind = null;   // home has only fires and feasts
   hev()[d.id] = { w, kind, done: !kind, owed: (E && E.owed) || 0 };   // what the harbourmaster owes you outlasts the trouble
   return kind;

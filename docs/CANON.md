@@ -183,6 +183,8 @@ halves a bad weight; what the captain did adds its own weight, at most 2 either 
 
 - 2026-12-04: the owner approved a world-life batch (harbours changing while away, named merchants and raids on them, weather fronts, harbour rhythm, island signs, animals and drift, crew life); the rival captain was declined. Nothing in it explains the dread: what the sea does wrongly at deep dread stays implied. Open: see section 8.
 
+- 2026-12-04: owner on the world-life batch: a glutted market lowers a harbour's plenty; harbour blockades are removed for now; flotsam on shores does not break RULES 24c; no bottle to throw; island signs on a few islands only; far harbours not reacting to fronts and ships not avoiding them is fine.
+
 ## 7. People
 - **Mara**: first mate. Only the captain sees and hears her. Warm, quick, a little cheeky; one or two short lines; calls you Captain. Cheerful, then steady, then rattled, then she breaks at full dread. Never explains. Her village returns to her in four pieces.
 - **The Lady**: never speaks. She may be seen (2026-11-13: the rule that she is never seen is removed). A chair in the dark, a bone die, candles (one more for every low throw), a book.
