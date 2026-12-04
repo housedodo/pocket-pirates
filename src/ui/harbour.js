@@ -7,6 +7,7 @@ import { portrait, speakerName } from '../greetings.js';
 import { isOpen, lockPane } from '../gates.js';
 import { Companion } from '../companion.js';
 import { makeJob, findRumour, repOf, friendLevel, discount, bearingName, RUMOUR_COST, commissionsFor, questProgress, questNeed, questTitle, questIcon, FRUITS, fruitName, plural, sellable } from '../jobs.js';
+import { grownIn } from '../fruit.js';
 import { makePassenger } from '../passengers.js';
 import { sectorAt } from '../sectors.js';
 import { unlocked, goalReached } from '../objectives.js';
@@ -17,7 +18,9 @@ import { localMul, noWater } from '../systems/namedplaces.js';
 import { handRows, bindHandRows, handOn } from '../systems/hands.js';
 import { harbourRows, bindHarbourRows, feastAt, feelOf, noteSold } from '../systems/harbours.js';
 import { havenOpen } from '../systems/foghaven.js';
-import { GOODS, tradeOn, price as tradePrice, sellPrice, cargo, carried, room, buy as tradeBuy, sellAll } from '../systems/trade.js';
+import { GOODS, tradeOn, price as tradePrice, sellPrice, cargo, carried, room, buy as tradeBuy, sellAll, onShelf, roleOf } from '../systems/trade.js';
+import { offer as fruitOffer, sell as fruitSell, refusedDays, refusalLine } from '../systems/fruitmarket.js';
+import { pierSeen, pierSold } from '../systems/pierbook.js';
 import { CHAIN_COST } from '../combat.js';
 import { GEAR, gearOn, aboard, leftAt, leave, takeBack, inBoat, washedUp, soldHere, priceHere, SOLD_IN, SOLD_ELSEWHERE } from '../systems/gearplay.js';
 import { TRAITS, crewForHire, rollCheck } from '../tabletop.js';
@@ -250,13 +253,17 @@ function renderHarbourPane() {
     const sale = sellable(state);   // what an errand in hand needs stays aboard (G-08)
     const fishVal = Math.round(sale.fish.reduce((a, f) => a + f.value, 0) * 0.7 * (1 + 0.05 * lvl) * hm * (isFestival(d) ? 1.5 : 1) * sellMul(d, 'fish', quiet));
     const fruitList = Object.entries(sale.fruit).filter(([, n]) => n > 0);
-    const fruitVal = Math.round(fruitList.reduce((a, [f, n]) => a + FRUITS[f].price * n, 0) * 0.7 * (1 + 0.05 * lvl) * hm * sellMul(d, 'fruit', quiet));
+    const fm = (1 + 0.05 * lvl) * hm * sellMul(d, 'fruit', quiet);   // what the harbour pays per fruit is in systems/fruitmarket.js: dear where it does not grow, lower with every one sold, refused when they have had enough
     const ammoCost = Math.ceil(25 * discount(rep) * G.costMul() * buyMul(d, 'ammo'));
     html += `<div class="sec">STANDING HERE</div><small>${pxi('star').repeat(Math.max(0, lvl))}${pxi('nostar').repeat(3 - Math.max(0, lvl))}${lvl < 0 ? '  (they remember you badly here: everything costs more)' : lvl ? `  (-${lvl * 5}% prices, +${lvl * 5}% for your catch)` : '  (visit and deliver to be remembered)'}</small>`;
     html += '<div class="sec">SELL</div>' + priceNote() + (marketNote(d, quiet) ? `<small>${marketNote(d, quiet)}</small>` : '') + (isFestival(d) ? '<small>Festival day: fish fetch half again as much.</small>' : isMarketDay() ? '<small>Market day: everything sells for a quarter more.</small>' : '');
     if (unlocked(state, 'haggle')) html += `<div class="qrow"><div><b>${pxi('coin')} Haggle</b><br><small>${hg ? (hg.mult > 1 ? `they pay ${Math.round((hg.mult - 1) * 100)}% more today` : hg.n === 1 ? 'word got round: 20% less for your catch, everything else 10% dearer' : 'they are offended: 10% less today') : 'a talk roll, once a day: 12 or more'}</small></div>${hg ? '' : '<button id="haggle">Roll</button>'}</div>`;
     html += `<div class="qrow"><div><b>${pxi('fish')} Fish</b><br><small>${sale.fish.length ? `${sale.fish.length} in the hold` : state.catch.length ? 'kept for your errands' : 'none: slow down and press C at sea'}</small></div>${sale.fish.length && !shut ? `<button id="sellFish">+${fishVal}g</button>` : ''}</div>`;
-    html += `<div class="qrow"><div><b>${pxi('banana')} Fruit</b><br><small>${fruitList.length ? fruitList.map(([f, n]) => `${n} ${plural(fruitName(f, rt.dread), n)}`).join(', ') : Object.keys(sale.fruitLeft).length ? 'kept for your errands' : 'none: press E at jungle isles'}</small></div>${fruitList.length && !shut ? `<button id="sellFruit">+${fruitVal}g</button>` : ''}</div>`;
+    if (!fruitList.length) html += `<div class="qrow"><div><b>${pxi('banana')} Fruit</b><br><small>${Object.keys(sale.fruitLeft).length ? 'kept for your errands' : 'none: press E at jungle isles'}</small></div></div>`;
+    for (const [f, n] of fruitList) {
+      const o = fruitOffer(d, f, n, fm), ref = refusedDays(d, f), nm = plural(fruitName(f, rt.dread), 2), each = fruitOffer(d, f, 1, fm).gold;
+      html += `<div class="qrow"><div><b>${pxi(f)} ${n} ${plural(fruitName(f, rt.dread), n)}</b><br><small>${ref ? refusalLine(d, f, nm) : `about ${each}g each${grownIn(d.region, f) ? '' : ', dear: not grown here'}${o.n < n ? ` · they will take ${o.n}, then have enough` : ''}`}</small></div>${!ref && !shut && o.n ? `<button data-sfruit="${f}">+${o.gold}g</button>` : ''}</div>`;
+    }
     { // the Colour thread: the quiet buyer, and a market the colour has already reached
       const cb = G.threads.c, hold = state.catch.filter((f) => f.bright), bv = Math.round(hold.reduce((a, f) => a + f.value, 0) * 2.2);
       if (G.threads.touched(d)) html += '<small>The fish stalls are full of bright ones today. Nobody says where from.</small>';
@@ -270,14 +277,15 @@ function renderHarbourPane() {
     const storeMul = discount(rep) * G.costMul() * localMul(d, 'stores'), nw = noWater(d), sn = window.__BUILD === 'demo' || FL.back || !SV('stores') ? null : storesNeed(FL.stores), sNeed = sn ? sn.food + (nw ? 0 : sn.water) : 0, sCost = sn ? Math.ceil(sNeed * STORE_PRICE * storeMul) : 0;   // (Saltwrack's quay is cheaper; Dagon's water is not for the casks: systems/namedplaces.js)   // food and water (systems/voyage.js)
     if (sn) html += `<div class="sec">STORES</div><div class="qrow"><div><b>${pxi('crate')} Food and water</b><br><small>${sNeed < 0.5 ? 'the casks and the bread locker are full' : nw ? 'biscuit and salt pork for the locker' : 'biscuit, salt pork and fresh water, to fill the casks'}</small></div>${sNeed < 0.5 ? '<button disabled>Full</button>' : `<button id="buyStores" ${state.gold >= sCost ? '' : 'disabled'}>${sCost}g</button>`}</div>`;
     if (tradeOn(d)) {   // trade runs (systems/trade.js): a crate at a time
+      pierSeen(d);   // the shelf goes in the pier book (systems/pierbook.js)
       html += `<div class="sec">CARGO</div><small>The hold: ${carried()} of ${room()} crates.</small>`;
       for (const [k, gd] of Object.entries(GOODS)) {
         if (gd.found && !(cargo()[k] > 0)) continue;   // a spice shows only once you carry it (systems/spice.js)
-        const sells = !gd.found && !FL.noBuy && (gd.luxury ? (FL.luxury || chartered(d.region)) && gd.from === d.region : FL.made || gd.from !== d.region);   // a dying harbour has nothing of its own to sell; a thriving one has its fine goods
+        const role = roleOf(d, k), sells = !gd.found && !FL.noBuy && (gd.luxury ? (FL.luxury || chartered(d.region)) && gd.from === d.region : onShelf(d, k) && (FL.made || role !== 'made'));   // only the two goods on this harbour's shelf (trade.js shelf); a dying harbour has nothing of its own to sell; a thriving one has its fine goods
         if (!sells && !(cargo()[k] > 0)) continue;
         const tk = handOn('trader') ? [0.9, 1.1] : [1, 1];   // the trader aboard (systems/hands.js)
-        const pb = Math.ceil(tradePrice(d.region, k) * discount(rep) * tk[0] * FL.buy), ps = Math.round(sellPrice(d.region, k) * hm * tk[1]), have = cargo()[k] || 0;
-        html += `<div class="qrow"><div><b>${pxi('crate')} ${gd.name}</b><br><small>${have ? `${have} aboard · ` : ''}${!sells ? (gd.found ? 'found, not sold' : 'none to be had here') : `${gd.from === d.region ? (gd.luxury ? 'fine goods, made here' : 'made here') : 'buy'} ${pb}g`} · sell ${ps}g</small></div><span>${have ? `<button data-tsell="${k}">+${ps * have}g</button>` : ''}${!sells ? '' : `<button data-tbuy="${k}" ${state.gold >= pb && carried() < room() ? '' : 'disabled'}>Buy 1</button>`}</span></div>`;
+        const pb = Math.ceil(tradePrice(d.region, k, d) * discount(rep) * tk[0] * FL.buy), ps = Math.round(sellPrice(d.region, k, d) * hm * tk[1]), have = cargo()[k] || 0;
+        html += `<div class="qrow"><div><b>${pxi('crate')} ${gd.name}</b><br><small>${have ? `${have} aboard · ` : ''}${!sells ? (gd.found ? 'found, not sold' : 'not sold here') : `${gd.from === d.region ? (gd.luxury ? 'fine goods, made here' : 'made here') : 'brought in'} ${pb}g`} · ${role === 'want' || role === 'want2' ? 'wanted here: ' : ''}sell ${ps}g</small></div><span>${have ? `<button data-tsell="${k}">+${ps * have}g</button>` : ''}${!sells ? '' : `<button data-tbuy="${k}" ${state.gold >= pb && carried() < room() ? '' : 'disabled'}>Buy 1</button>`}</span></div>`;
       }
     }
     if (G.oilOn() && !FL.back && SV('kit')) { const kc = Math.ceil(35 * discount(rep) * G.costMul() * buyMul(d, 'kit') * localMul(d, 'kit')); html += `<div class="sec">SAILCLOTH</div><div class="qrow"><div><b>${pxi('sail')} Sail patch kit</b> <span class="kits">${[0, 1, 2].map((k) => `<i class="${k < state.patchKits ? 'on' : ''}"></i>`).join('')}</span><br><small>${state.patchKits} aboard, room for 3: mends a torn sail at sea</small></div>${state.patchKits < 3 ? `<button id="buyKit" ${state.gold >= kc ? '' : 'disabled'}>${kc}g</button>` : '<button disabled>Full</button>'}</div>`; }
@@ -293,8 +301,8 @@ function renderHarbourPane() {
     pane.innerHTML = html;
     { const bc = $('buyChain'); if (bc) bc.addEventListener('click', () => { if (state.gold < chainCost) return; state.gold -= chainCost; state.story.chain = (state.story.chain || 0) + 10; G.audio.play('buy'); renderHarbour(); }); }
     { const bs = $('buyStores'); if (bs) bs.addEventListener('click', () => { if (fillStores(storeMul, FL.stores, nw)) { G.audio.play('buy'); toast(nw ? 'The bread locker is stocked.' : 'The casks are filled and the bread locker stocked.', false, 3000); } renderHarbour(); }); }
-    pane.querySelectorAll('[data-tbuy]').forEach((b) => b.addEventListener('click', () => { if (tradeBuy(d.region, b.dataset.tbuy, discount(rep) * (handOn('trader') ? 0.9 : 1) * FL.buy)) G.audio.play('buy'); renderHarbour(); }));
-    pane.querySelectorAll('[data-tsell]').forEach((b) => b.addEventListener('click', () => { const nSold = (cargo()[b.dataset.tsell] || 0), g = sellAll(d.region, b.dataset.tsell, hm * (handOn('trader') ? 1.1 : 1) * charterSell(d.region)); if (g && !FL.back) { const rr = repOf(state, d.id); rr.sold = (rr.sold || 0) + nSold; noteSold(d, b.dataset.tsell); } if (g) { G.audio.play('buy'); toast(`Sold for ${g} gold.`, false, 2500); } renderHarbour(); }));
+    pane.querySelectorAll('[data-tbuy]').forEach((b) => b.addEventListener('click', () => { if (tradeBuy(d.region, b.dataset.tbuy, discount(rep) * (handOn('trader') ? 0.9 : 1) * FL.buy, d)) G.audio.play('buy'); renderHarbour(); }));
+    pane.querySelectorAll('[data-tsell]').forEach((b) => b.addEventListener('click', () => { const nSold = (cargo()[b.dataset.tsell] || 0), role = roleOf(d, b.dataset.tsell), g = sellAll(d.region, b.dataset.tsell, hm * (handOn('trader') ? 1.1 : 1) * charterSell(d.region), d); if (g) pierSold(d, b.dataset.tsell, role); if (g && !FL.back) { const rr = repOf(state, d.id); rr.sold = (rr.sold || 0) + nSold; noteSold(d, b.dataset.tsell); } if (g) { G.audio.play('buy'); toast(`Sold for ${g} gold.`, false, 2500); } renderHarbour(); }));
     { const bk = $('buyKit'); if (bk) bk.addEventListener('click', () => { const kc = Math.ceil(35 * discount(rep) * G.costMul() * buyMul(d, 'kit') * localMul(d, 'kit')); if (state.gold < kc || state.patchKits >= 3) return; state.gold -= kc; state.patchKits++; G.audio.play('buy'); renderHarbour(); }); }
     { const bo = $('buyOil'); if (bo) bo.addEventListener('click', () => { const { cost } = G.buyOil(discount(rep) * G.costMul()); if (state.gold < cost) return; state.gold -= cost; state.oil = oilCap(state.upgrades); G.audio.play('buy'); toast('The lantern is full.', false, 2500); renderHarbour(); }); }
     const sf = $('sellFish'); if (sf) sf.addEventListener('click', () => { state.gold += fishVal; toast(`Sold ${sale.fish.length} fish for ${fishVal} gold.`);
@@ -304,7 +312,7 @@ function renderHarbourPane() {
       state.gold += v; state.catch = state.catch.filter((f) => !f.bright); if (cb) cb.end = 'sold'; addMark('salt');
       toast(`+${v} gold. He does not weigh it. He lifts it once, nods, and is not on the quay when you look again.`, false, 8000); G.audio.play('buy'); renderHarbour(); });
     { const so = $('sellOil'); if (so) so.addEventListener('click', () => { const v = Math.round((state.oil - 10) * OIL_SELL * hm); state.gold += v; state.oil = 10; G.audio.play('buy'); toast(`The Guild takes the oil: +${v} gold.`, false, 3500); renderHarbour(); }); }
-    const sfr = $('sellFruit'); if (sfr) sfr.addEventListener('click', () => { state.gold += fruitVal; toast(`Sold fruit for ${fruitVal} gold.`); state.fruit = { ...sale.fruitLeft }; G.audio.play('buy'); renderHarbour(); });
+    pane.querySelectorAll('[data-sfruit]').forEach((b) => b.addEventListener('click', () => { const f = b.dataset.sfruit, o = fruitSell(d, f, sale.fruit[f] || 0, fm); if (!o.n) { renderHarbour(); return; } state.gold += o.gold; state.fruit[f] = (state.fruit[f] || 0) - o.n; if (state.fruit[f] <= 0) delete state.fruit[f]; toast(`Sold ${o.n} ${plural(fruitName(f, rt.dread), o.n)} for ${o.gold} gold.${o.stops ? ' They have had enough for now.' : ''}`); G.audio.play('buy'); renderHarbour(); }));
     if ($('buyAmmo')) $('buyAmmo').addEventListener('click', () => { if (state.gold < ammoCost) return; state.gold -= ammoCost; state.ammo += 10; G.audio.play('buy'); renderHarbour(); });
     { const oy = $('openYard'); if (oy) oy.addEventListener('click', () => G.openModal('yard')); }
     { const bp = $('buyPaper'); if (bp) bp.addEventListener('click', () => {

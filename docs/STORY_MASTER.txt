@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 811e34b on 2026-12-04. 2108 in-game lines carry an ID.
+into the game. Built from commit a97e0a8 on 2026-12-04. 2108 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -2214,9 +2214,6 @@ line says which file it goes back into. 2108 lines.
 ### MAIN / cb
   MAIN-0046 | +${v} gold. He does not weigh it. He lifts it once, nods, and is not on the quay when you look again.
 
-### MAIN / sfr
-  MAIN-0047 | Sold fruit for ${fruitVal} gold.
-
 ### MAIN / hgb
   MAIN-0048 | The fishmonger laughs and gives in.
   MAIN-0049 | The fishmonger spits on the planks. By noon the whole harbour has heard.
@@ -2920,6 +2917,9 @@ line says which file it goes back into. 2108 lines.
   MAIN-0586 | The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed. (Ship's book)
   MAIN-0587 | The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.
 
+### MAIN / ADDED 2026-12-04
+  MAIN-0588 | Sold ${o.n} ${plural(fruitName(f, dread), o.n)} for ${o.gold} gold.${o.stops ? ' They have had enough for now.' : ''}
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2930,6 +2930,7 @@ line says which file it goes back into. 2108 lines.
     was MAIN-0012 | ${from} gave you a riddle. Saved in your log: Riddles tab. Where it points is up to you.
     was MAIN-0019 | [onWin] A natural twenty. Somewhere far below, something is disappointed.
     was MAIN-0045 | Sold ${state.catch.length} fish for ${fishVal} gold.
+    was MAIN-0047 | Sold fruit for ${fruitVal} gold.
     was MAIN-0061 | Open your log with M and look under the Riddles tab.
     was MAIN-0062 | Another letter from Perrin? Open your log with M: it is at the top of the Journal tab.
     was MAIN-0064 | He wants us to check his chart. Read the note, then go and look.

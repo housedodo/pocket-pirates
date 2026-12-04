@@ -75,6 +75,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 39a. **Only the full game is checked** (owner, 2026-11-28): smoke, screenshots and playthrough checks run the full game. The demo is not tested unless the owner asks; its rules (29) still stand for anything written. Never run two headless checks at once (they starve each other and time out): run smoke alone, or on a snapshot copy of the repo.
 40. **The headless browser runs at about a tenth of real speed.** Wait on game state, not on wall-clock time. Never judge feel, latency or sound from it; say so.
 41. **Every change ends in the docs:** `PROGRESS.md` (what landed), and whichever of `CANON.md`, `STYLE.md`, `DESIGN.md`, `AUDIO.md`, `DEMO_CHECKLIST.md` it touches. A doc that is wrong is a bug.
+41a. **A harbour's shelf is fixed** (owner, 2026-12-04): its two goods and its two wants come from the harbour's id alone (`systems/trade.js shelf`), never from the week, the day or the dread. Never reroll them; the pier book and the player's memory depend on it. Fruit belongs to a water (`fruit.js REGION_FRUIT`); a fruit glut refuses by days, never shows a number.
 
 ## Before shipping the demo
 - The owner plays one fresh voyage to the hut (target: under 45 minutes) and notes which of the three small wrong things were noticed (the third oar was cut, CANON 2026-11-12).

@@ -2,6 +2,14 @@
 // Bought and sold at a harbour's market, a crate at a time, carried in the hold (room: HOLD + more with a better hull). Word of a good
 // price is heard on the pier (`tradeRumour`), never shown on the chart. The Drowned take no coin (their market is its own) and Tama
 // trades like anywhere. Full game only. Numbers are here; the market rows are in ui/harbour.js.
+//
+// Made and Wanted (owner, 2026-12-04: "limit goods to buy to two per harbour so a player needs to remember which place has what"):
+// every harbour SELLS exactly two of the five plain goods and WANTS two. The shelf is fixed by the harbour's seed and never changes:
+//   made     its water's own good, cheap (MADE_MUL)
+//   brought  one more, from another water, at about the normal price (BROUGHT_MUL); never the good its water wants
+//   wants    its water's want (WANT_MUL) and one more, chosen by the harbour (WANT2_MUL), paid dear
+// Any good can be sold anywhere (at the ordinary price); only the two on the shelf can be bought. The fine goods (luxury) and the
+// found spices keep their own rules. The pier book (systems/pierbook.js) keeps a sketch of each shelf you have seen.
 import { state } from '../core/state.js';
 import { hash2, mulberry32 } from '../util.js';
 
@@ -27,11 +35,30 @@ export const GOODS = {
   salt:  { name: 'Salt', one: 'salt', from: 'home', base: 14 },
 };
 export const WANTS = { crown: 'coir', free: 'cloth', reef: 'salt', lantern: 'rum', home: 'glass' };
-export const MADE_MUL = 0.55, WANT_MUL = 1.75, DRIFT = 0.22, SELL_CUT = 0.9;   // made here: cheap; wanted here: dear; the weekly drift; what you get back of a price
+export const STAPLES = ['cloth', 'coir', 'rum', 'glass', 'salt'];   // the five plain goods that shelves and wants are drawn from
+export const MADE_MUL = 0.55, BROUGHT_MUL = 0.95, WANT_MUL = 1.75, WANT2_MUL = 1.4, DRIFT = 0.22, SELL_CUT = 0.9;   // made here: cheap; brought in: about fair; wanted here: dear; the weekly drift; what you get back of a price
 export const HOLD = 4, HOLD_HULL = 2;     // crates the hold takes, and more per hull level
 export const RUMOUR_P = 0.3;
 
 export const tradeOn = (d) => !DEMO() && d && d.region !== 'drowned';
+const madeOf = (region) => STAPLES.find((g) => GOODS[g].from === region) || null;   // Tama's salt, the Crown's cloth, the Cays' coir, the Reef's rum, the Guild's glass
+const strHash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const pickBy = (d, salt, list) => { let h = (strHash(d.id) ^ Math.imul(salt, 2654435761)) >>> 0; h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return list[((h ^ (h >>> 16)) >>> 0) % list.length]; };   // by the harbour's id: the same shelf in every game and every world
+/** a harbour's two goods for sale and the two it wants, fixed by its seed: { made, brought, wants: [dear, dearish] } */
+export function shelf(d) {
+  const made = madeOf(d.region), want1 = WANTS[d.region] || null;
+  const brought = pickBy(d, 11, STAPLES.filter((g) => g !== made && g !== want1));
+  const want2 = pickBy(d, 23, STAPLES.filter((g) => g !== made && g !== brought && g !== want1));
+  return { made, brought, wants: [want1, want2] };
+}
+/** what a harbour does with this good: 'made' | 'brought' | 'want' | 'want2' | 'plain' (a good that is neither shelf nor want) */
+export function roleOf(d, good) {
+  const s = shelf(d);
+  return s.made === good ? 'made' : s.brought === good ? 'brought' : s.wants[0] === good ? 'want' : s.wants[1] === good ? 'want2' : 'plain';
+}
+/** can this harbour's shelf sell the good? (the fine goods and spices are handled in ui/harbour.js) */
+export const onShelf = (d, good) => { const r = roleOf(d, good); return r === 'made' || r === 'brought'; };
+
 const week = () => Math.floor((state.dayN || 0) / 7);
 const drift = (region, good) => 1 + (mulberry32(hash2(week(), region.length * 31 + good.length, (state.seed || 1) + 77))() - 0.5) * 2 * DRIFT;
 // the market remembers (owner, 2026-11-28: "selling lowers the local price and it recovers over days"): each crate sold in a water
@@ -45,28 +72,30 @@ export function pressure(region, good) {
   return v;
 }
 function push(region, good, dv) { const v = Math.max(PUSH_MIN, Math.min(PUSH_MAX, pressure(region, good) + dv)); mkt()[region + ':' + good] = { v, day: today() }; }
-/** the price of one crate of `good` in a harbour of `region`, this week, after what the captain has bought and sold there */
-export function price(region, good) { return Math.max(2, Math.round(basePrice(region, good) * (1 + pressure(region, good)))); }
-function basePrice(region, good) {
+/** the price of one crate of `good` in a harbour of `region`, this week, after what the captain has bought and sold there.
+ *  Give the harbour `d` for its own shelf and wants; without it the water's plain rule is used (finds, rumours) */
+export function price(region, good, d) { return Math.max(2, Math.round(basePrice(region, good, d) * (1 + pressure(region, good)))); }
+function basePrice(region, good, d) {
   const G = GOODS[good];
   if (G.found) return Math.max(2, Math.round(G.base * ((G.wanted || []).includes(region) ? 1.6 : 0.8) * (region === 'lantern' ? 1.25 : 1) * drift(region, good)));   // spice: only sold, never bought
   if (G.luxury) return Math.max(2, Math.round(G.base * (G.from === region ? 0.8 : 1.5) * drift(region, good)));
-  const k = G.from === region ? MADE_MUL : WANTS[region] === good ? WANT_MUL : 1;
+  const k = d ? ({ made: MADE_MUL, brought: BROUGHT_MUL, want: WANT_MUL, want2: WANT2_MUL, plain: 1 })[roleOf(d, good)] : G.from === region ? MADE_MUL : WANTS[region] === good ? WANT_MUL : 1;
   return Math.max(2, Math.round(G.base * k * drift(region, good)));
 }
-export const sellPrice = (region, good) => Math.max(1, Math.round(price(region, good) * SELL_CUT));
+export const sellPrice = (region, good, d) => Math.max(1, Math.round(price(region, good, d) * SELL_CUT));
 export const cargo = () => { const c = state.story.cargo || (state.story.cargo = {}); if (c.spice) { c.pepper = (c.pepper || 0) + c.spice; delete c.spice; } return c; };   // (saves from before the spices carried 'spice')
 export const carried = () => Object.values(cargo()).reduce((a, b) => a + b, 0);
 export const room = () => HOLD + HOLD_HULL * ((state.upgrades && state.upgrades.hull) || 0) + (state.story.charter && state.story.charter.master ? 2 : 0);   // + the charter master's packing (systems/charter.js)
-export function buy(region, good, mul = 1) {
+export function buy(region, good, mul = 1, d) {
   if (GOODS[good].found) return 0;
-  const p = Math.ceil(price(region, good) * mul);
+  if (d && !GOODS[good].luxury && !onShelf(d, good)) return 0;   // only the two on the shelf
+  const p = Math.ceil(price(region, good, d) * mul);
   if (state.gold < p || carried() >= room()) return 0;
   state.gold -= p; cargo()[good] = (cargo()[good] || 0) + 1; push(region, good, BUY_PUSH); return p;
 }
-export function sellAll(region, good, mul = 1) {
+export function sellAll(region, good, mul = 1, d) {
   const n = cargo()[good] || 0; if (!n) return 0;
-  let g = 0; for (let i = 0; i < n; i++) { g += sellPrice(region, good) * mul; push(region, good, -SELL_PUSH); }   // each crate sold lowers the next one's price
+  let g = 0; for (let i = 0; i < n; i++) { g += sellPrice(region, good, d) * mul; push(region, good, -SELL_PUSH); }   // each crate sold lowers the next one's price
   g = Math.round(g); state.gold += g; delete cargo()[good];
   state.stats.trades = (state.stats.trades || 0) + n; return g;
 }
@@ -76,13 +105,14 @@ const LINES = [
   (g, r) => `They say ${r} cannot get enough ${g} just now.`,
   (g, r) => `If you have any ${g}, take it to ${r}. Not here. We are drowning in it.`,
 ];
-/** a voice on the pier at harbour d: where something sells well this week (the best gain from here), or null */
+/** a voice on the pier at harbour d: where something sells well this week (the best gain from here), or null. Only goods on this
+ *  harbour's own shelf are talked of, since those are the ones you can buy here */
 export function tradeRumour(d) {
   if (!tradeOn(d) || Math.random() >= RUMOUR_P) return null;
   let best = null;
-  for (const good of Object.keys(GOODS).filter((g) => !GOODS[g].found && !GOODS[g].luxury)) for (const r of Object.keys(RNAME)) {
+  for (const good of Object.keys(GOODS).filter((g) => !GOODS[g].found && !GOODS[g].luxury && onShelf(d, g))) for (const r of Object.keys(RNAME)) {
     if (r === d.region) continue;
-    const gain = sellPrice(r, good) - price(d.region, good);
+    const gain = sellPrice(r, good) - price(d.region, good, d);
     if (!best || gain > best.gain) best = { gain, good, r };
   }
   if (!best || best.gain < 8) return null;

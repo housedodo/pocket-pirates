@@ -49,6 +49,7 @@ import { namedDock, namedPier, depthsInteract, namedDive } from './namedplaces.j
 import { havenDock, havenOpen, worksDock } from './foghaven.js';
 import { crewBoarded } from './raiders.js';
 import { tradeRumour } from './trade.js';
+import { pierTalk } from './pierbook.js';
 import { learn } from './news.js';
 import { eclipseTalk } from './moon.js';
 import { wreckRumour } from './wrecks.js';
@@ -273,7 +274,7 @@ function doInteract(tg) {
     if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < 0.35 * talkative()) say = customLine(state, d, cx);   // a regional custom (customs.js, the lore bible)
     { const mr = G.laterOK() ? maraAt(state, d, cx) : null; if (mr) setTimeout(() => G.objectives.mate.aside(mr), 2600); }   // Mara, once per region, while the water is light (L-34)
     if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < talkative()) say = G.taleAt(d);
-    if (!say && free && G.laterOK()) say = tradeRumour(d);
+    if (!say && free && G.laterOK()) say = tradeRumour(d) || pierTalk(d, G.world);   // a good price, or what another quay of this water has (trade.js, pierbook.js)
     if (!say && free && G.laterOK() && window.__BUILD !== 'demo') say = wreckRumour(G.world, d);   // a wreck in its water (wrecks.js)   // where a good price is this week (trade.js)
     if (!say && free && G.laterOK() && (g.day[d.id] == null || Math.random() < 0.3 * talkative())) say = pickGreeting({ hour: state.time * 24, weather: G.weather.label, dread: rt.dread, rnd: Math.random, custom: d.custom, event: isFestival(d) ? 'festival' : isMarketDay() ? 'market' : isLanternNight() ? 'lantern' : null, boat: (() => { const b = boatStatus(d, state.dayN, rt.dread, state.seed); return b.today === 'stayed' ? 'stayed' : b.yesterday === 'lost' ? 'lost' : null; })() });
     if (!say && free && window.__BUILD !== 'demo') { const tl = G.threads.harbourLine(d); if (tl) say = { speaker: 'fisher', text: tl, dark: true, story: true }; }

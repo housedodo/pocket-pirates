@@ -23,6 +23,7 @@ import { CHEST, KINDS as CHEST_KINDS, chestAny, chestSell } from './chest.js';
 // is what you carry (owner, 2026-11-19; it is there from the first thing put in it). (Until 2026-11 there were seven; the old names
 // still open the bookmark their page moved to.)
 import { partSeaLife } from './systems/sealog.js';
+import { partPierBook } from './systems/pierbook.js';
 import { mark } from './systems/standing.js';
 import { partCrew } from './systems/voyage.js';
 import { partGhosts } from './ghostships.js';
@@ -309,6 +310,7 @@ export class Logbook {
     if (!this.sec('standing')) { const p = this.partStanding(); parts.push([p[0].replace('<h3>', '<h3 class="brk">'), p[1]]); }
     { const cr = partCrew(h3, ent); if (cr) parts.push([cr[0].replace('<h3>', '<h3 class="brk">'), cr[1]]); }   // crew and stores (systems/voyage.js)
     { const sl = partSeaLife(h3); if (sl) parts.push([sl[0].replace('<h3>', '<h3 class="brk">'), sl[1]]); }   // seen at sea (systems/sealog.js)
+    { const pb = partPierBook(h3); if (pb) parts.push([pb[0].replace('<h3>', '<h3 class="brk">'), pb[1]]); }   // the quays: each market's shelf, sketched (systems/pierbook.js)
     { const gh = partGhosts(h3); if (gh) parts.push([gh[0].replace('<h3>', '<h3 class="brk">'), gh[1]]); }   // the ghost ships, once one has been seen (ghostships.js)
     { const st = this.d.state.stats; parts.push([h3('Voyage') + ent(`${Math.round(st.dist)} sailed`, `${st.fish} fish · ${st.treasures} treasures · ${st.wrecks} wrecks · ${st.sunk} raiders · ${st.deliveries} deliveries`), () => {}]); }
     this.compose(parts);
