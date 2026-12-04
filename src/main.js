@@ -1509,7 +1509,7 @@ function frame() {
 
   const tgt = rt.tg;
   if (rt.dig && live) {
-    if (!tgt || tgt.key !== rt.dig.key) { rt.dig = null; digGame.cancel(); toast('The crew came back empty-handed.'); }
+    if (rt.dig.key !== 'dev-dig' && (!tgt || tgt.key !== rt.dig.key)) { rt.dig = null; digGame.cancel(); toast('The crew came back empty-handed.'); }
     else if (rt.dig.mini) { digGame.update(dt); digLeaveTick(keys.has('KeyE')); }
     else {
       rt.dig.t += dt;

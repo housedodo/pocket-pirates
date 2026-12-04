@@ -314,9 +314,11 @@ function act(a) {
     dig: scene(() => {   // the dig screen on any beach, with the chosen chest make and find (finds.js, digging.js)
       const look = +el.querySelector('#dsDigLook').value, kind = el.querySelector('#dsDigFind').value, near = { x: ship.pos.x, z: ship.pos.z, seed: 99 };
       const f = kind === 'none' ? null : rollFind({ world: gm.world, d: near, region: 'home', dark: kind === 'oddity' || rt.dread > 0.6, first: false, force: kind });
+      rt.dig = { key: 'dev-dig', t: 0, mini: true, label: 'Digging...', need: 1, done: () => {} };   // main.js runs and ends a dig through rt.dig (no target needed for this key)
       gm.digGame.start({ cols: 8, rows: 5, beach: p, look, chestSeed: 77 + look, digs: 12, stones: p === 'shingle' ? 3 : 1, lie: 0, sun: () => ({ elev: 0.9, gx: 0.2, gy: 0.9, dim: 1 }),
         reveal: () => ({ title: f ? f.name : 'A bag of old doubloons.', say: f ? f.say : 'Heavy, and green at the edges.', icon: f ? f.icon : 'gold', dark: !!(f && f.dark) }),
-        onDone: () => { const t = f && f.apply(); if (t) toast(`Dev: ${t}`, false, 4000); }, onFail: () => toast('Dev: the dig failed', false, 2500) });
+        onDone: () => { rt.dig = null; const t = f && f.apply(); if (t) toast(`Dev: ${t}`, false, 4000); }, onFail: () => { rt.dig = null; toast('Dev: the dig ended', false, 2500); } });
+      toggle(false);   // the panel is a menu: a dig waits under it, so the reveal would stand still (F10 opens it again)
     }),
     cave: scene(() => { const kind = el.querySelector('#dsCave').value; gm.openCave({ id: `cave:dev-${kind}`, kind, x: ship.pos.x, z: ship.pos.z, th: 0, r: 10 }); }),
     table: scene(() => { arrive(lmDesc(LM.table), 'the Table'); setTimeout(() => gm.openTable(true), 300); }),
