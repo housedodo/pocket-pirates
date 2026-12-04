@@ -3069,3 +3069,4 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   tarred sea chest, iron strongbox, driftwood crate (flat lids); faded blue coffer (barrel lid). No letters or numerals on any of them (RULES 6, 9).
 
 - 2026-12-04: the lost sailor's wreck (lost_berth) now keeps no further off for 30 s after you meet it, then sinks (was 120 s / 150 s). Dig bearing marks drawn larger, white with a dark edge, so they read on pale sand.
+- 2026-12-04: harbour paging (shipwright, market, board) is measured again after the panel and pixel font settle (400 ms, fonts ready): on a first open the pager arrows were left cut off. Not reproduced headless.

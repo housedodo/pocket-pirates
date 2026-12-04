@@ -288,9 +288,17 @@ function buildShop(pane) {
 }
 
 /** measuring needs the panel on screen; the modal may still be opening, so wait a frame or two */
+let fitGen = 0;
 function fitWhenShown(go) {
   const w = $('hbWide');
-  if (w.offsetHeight > 0 || tries > 8) { tries = 0; go(); return; }
+  if (w.offsetHeight > 0 || tries > 8) {
+    tries = 0; go();
+    // the panel and the pixel font may still be settling when the cards were measured (the pager was left cut off on a first open, 2026-12-04): measure again once they have
+    const mine = ++fitGen, again = () => { if (mine === fitGen && w.offsetHeight > 0 && w.isConnected) go(); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(again, 0));
+    setTimeout(again, 400);
+    return;
+  }
   tries++; requestAnimationFrame(() => fitWhenShown(go));
 }
 
