@@ -649,3 +649,197 @@ The Colour's Spring (`CAVES.colourspring`) and the other thread scenes (`threads
 | fishers' marks | 3 marks in Home Sound where two tall things line up, boats lie on them 06:00-15:00; bite sooner, snapper/bream/grouper | `[UNVERIFIED]` not computed | the transit |
 | Sunday race | Sunday, gather 13:00, start 14:00, committee boat 60 off Tama's shore | off Tama, rounding (D) Hollow Cay Galen | E at the line |
 | loc_edge | the Edge: a straight lip pouring into nothing; things far too big in the dark (hooded figure, head with one eye, tower at wrong angles, pillars, arches); sails along the lip, 2 ways out (over: wake off Tama; out against the current: gone for the voyage) | met **once**, `AHEAD` 240 in front of the ship, lip half-length 560 (min 300), pull zone 340, exit at 390; local layout `edgeworld.js PLACES` hood [0,-560], head [330,-700], tower [-340,-820], arches [520,-520], 6+1 pillars | dread >= 0.9, open water, no island on the line, not during a modal or lost-in-fog; `state.story.edge` unset |
+
+
+## 7. Barriers, passes and chokepoints
+
+### 7.1 The four ways through the 1650 wall (`passes.js`, `mech_pass_*`) [C]
+
+All four are live only after the first throw (`on()` needs `state.hut.rolls`), never in the demo. Any one sets `story.crossed`, which opens the wall as if lantern 2 and hull/sails 3 were fitted. `WALL_R` 1650.
+
+| id | way | constants | needs | where |
+|---|---|---|---|---|
+| `mech_pass_light` | the still Guild light: a light 40-260 units inside the wall can lie still for a while; steer along its beam | `LINE_HALF` 0.05 rad, `LIGHT_IN` [260, 40] | night, the light's rhythm inked (passing within 45 of it), the ship on the line | Lantern lights (positions per save: `[UNVERIFIED]`) |
+| `mech_pass_tune` | the Two Players' tune: five gaps in the wall | `TUNE_GAPS` 5, `GAP_HALF` 24 | tune known (Teo and Ilse), a calm night | on the ring at r 1650 (angles `[UNVERIFIED]`) |
+| `mech_pass_slick` | glass-water channels | `SLICK_GAPS` 4, `SLICK_HALF` 16 | open water; slicks seeded | on the ring at r 1650 |
+| `mech_pass_lamp` | lamp out, steer for the lit harbour beyond | `LAMP_EYES` 6 s, `LAMP_AIM` 0.1 rad, `LAMP_SEE` 450 | night, lamp out, aim at a harbour's bearing for 6 s | any harbour past the wall |
+
+### 7.2 Other chokepoints
+
+| id | barrier | constants | the ways in | source |
+|---|---|---|---|---|
+| `mech_ribs_breakers` | the Ribs' breaker ring R 50 | `RIBS_SET` 34 s, `RIBS_LULL` 9 s | hull 2; oars in the lull; ship's boat; `PILOT_NEAR` 22 / `PILOT_WAIT` 40: follow the daily Reef pilot boat | `passes.js` |
+| `mech_lagoon_reef` | Glass Lagoon reef ring R 44 | `TRANSIT_HALF` 0.03, `TRANSIT_SEEK` [160, 620] | rudder 2; oars after the first throw; the transit (two marks lined); the boat | `passes.js`, `gearplay.js` |
+| `mech_leading_light` | Halved Isle fog bank R 210 | leader Port Galia (-861, -238); `LEAD` bearing tolerance 0.06 rad | lantern 2; the leading light at night; Haven Hesk restored (density < 0.12) | `leadlight.js`, `fogbank.js` |
+| `mech_chapter_fog` | chapter wall 430/820/1250/1650 | section 2.3 | goals | `objectives.js` |
+| `mech_strata_gate` | 1650 and 1950 walls | section 2.3 | fit; passes; three regions read | `objectives.js` |
+| `mech_low_water` | low-water nights | section 9.2 | wait for a night within 1.1 days of a new or full moon, 20:00-05:00 | `calendar.js` |
+| `zone_sandbanks` | the three shallow groups; the fort's water gate; Oil Press rockfall; the lagoon landing | keel pad 1.5 | ship's boat (`mech_ships_boat`) | `shallows.js`, `gearplay.js` |
+| `mech_slack_current` | the Slack's current `SLACK_V` 2.0 across r 1150-2050 | the way home about 1.6x as long | sail with it | `voyage.js` |
+| `loc_edge` | see 6.10 | | | `edge.js` |
+| hard world edge | `[UNVERIFIED / OPEN QUESTION]` whether the sea ends at a fixed radius; cells are enumerated to r about 2450 and the Table is at r 2400 | | | |
+
+## 8. Hazards and encounters by zone
+
+| zone | traffic and ships | raiders | other hazards and events | resources |
+|---|---|---|---|---|
+| `zone_s0_home_sound` | live ships (dread < 0.4); fishers; the Sunday race | threat 0.6 (home); the Patience (dread < 0.5) | calm; Tooth Run lane; Kestrel wreck | fish, coir, fruit at Hollowgreen (heals hull) |
+| `zone_s1_shoals` | live ships, Crown and Free traffic | Toll (<0.6), Patience, Red Widow (<0.55 in Reef water) | wrecks payship / husband / brig; Saltwrack; the hut at r 765 | stores x0.8 at Saltwrack; pepper on jungle isles |
+| `zone_s2_trade_belt` | busy lanes; galleons | threat by region (up to 1.3 in Drowned pockets) | fire and boarding by raiders alongside a slow ship | cloves at Tide Rocks (low water); saffron in Mangroves |
+| `zone_s3_slack` | derelicts begin at dread 0.4; lost sailors from 0.6 | Quiet Hand (dread >= 0.6) | the Slack current; Halved Isle fog; Haven Hesk; named place Shimmering Depths | relic at Shimmering Depths (bell aboard) |
+| `zone_s4_dim` | derelicts and ghost ships (>= 0.7) | Quiet Hand | `zone_deep_seas` (>= 0.65), the follower (>= 0.68), founder (>= 0.85 in storm), Corpse Light | |
+| `zone_s5_lid` | ghost ships | | Dagon's Rest (Drowned harbour), the Table, the Edge (>= 0.9) | blue salt on shores |
+| `zone_fog_bank` | none beyond 50 | | no far lights; mist round the ship | the isle's half strongbox (gold 60) |
+| `zone_deep_seas` | | | swell +0.4, green water, towed boat swamps, rowing boat refused above dread 0.75 | |
+| `zone_fish_*` | zones `wreck, lagoon, mangrove, harbour, reef, shallows, deep, open, mid` (`fishEnv()` in `main.js`) | | | species by zone and hour |
+
+Danger rules (`danger.js` [C]): a hit can set the deck alight; a raider alongside a slow ship boards and takes gold and a crate; storm wear grows with dread; sinking costs a third of the gold, the hold and the stores (`mech_founder` at deep dread: wake at Tama, never a game over); `followerTick` strikes a ship lying still or dark. Standing (`standing.js`) moves prices and the Crown record. Ghost ships (section 6.4) are not solid.
+
+## 9. Adjacency
+
+### 9.1 Region adjacency [R]
+
+Home touches all four waters (Crown N, Free E, Reef SW, Lantern W) at sector scale. Crown touches Free (sector (2,-1)/(3,-1)) and Lantern (sectors (-1,-2), (-2,-1)). Free touches Reef at (0,2)/(1,2). Reef touches Lantern at (-2,1)/(-3,1). The Drowned surround all four beyond about r 1750, with pockets inside.
+
+### 9.2 Nearest neighbours of each hand-made or named place [R]
+
+| place | nearest three (centre to centre, units) |
+|---|---|
+| loc_tama | loc_sandy_cay_belell 186; loc_hollow_cay_galen 203; loc_velto 232 |
+| loc_velto | loc_sandy_cay_belell 198; loc_tama 232; loc_hollowgreen 315 |
+| loc_hollow_cay_galen | loc_tama 203; loc_wicks_rock 272; loc_grey_tooth 323 |
+| loc_sandy_cay_belell | loc_tama 186; loc_velto 198; loc_hollowgreen 241 |
+| loc_grey_tooth | loc_teos_sandbar 217; loc_drowned_bell 244; loc_hollow_cay_galen 323 |
+| loc_drowned_bell | loc_grey_tooth 244; loc_sandy_cay_belell 285; loc_tama 367 |
+| loc_hollowgreen | loc_ribs 215; loc_sandy_cay_belell 241; loc_velto 315 |
+| loc_wicks_rock | loc_saltwrack_point 229; loc_hollow_cay_galen 272; loc_caravan_reef 321 |
+| loc_ribs | loc_hollowgreen 215; loc_sandy_cay_belell 441; loc_drowned_bell 481 |
+| loc_glass_lagoon | loc_the_cup 155; loc_teos_sandbar 293; loc_grey_tooth 368 |
+| loc_halved_isle | loc_isle_of_calina 132; loc_haven_hesk 149; loc_hesk_light 182 |
+| loc_customs_pier | loc_hut 176; loc_caravan_reef 308; loc_hollow_cay_galen 373 |
+| loc_teos_sandbar | loc_saltwrack_point 189; loc_the_cup 191; loc_grey_tooth 217 |
+| loc_ilses_rock | loc_the_cup 271; loc_glass_lagoon 380; loc_teos_sandbar 403 |
+| loc_the_cup | loc_glass_lagoon 155; loc_teos_sandbar 191; loc_ilses_rock 271 |
+| loc_hammock_isle | loc_saltwrack_point 313; loc_gloomhaven_isle 328; loc_wicks_rock 382 |
+| loc_name_wall | loc_throwers_wreck 255; loc_ribs 612; loc_hollowgreen 811 |
+| loc_governors_fort | loc_hut 359; loc_customs_pier 505; loc_caravan_reef 691 |
+| loc_oil_press | loc_shimmering_depths 221; loc_isle_of_calina 403; loc_halved_isle 535 |
+| loc_throwers_wreck | loc_name_wall 255; loc_ribs 742; loc_oil_press 944 |
+| loc_keepers_ledger | loc_haven_hesk 137; loc_halved_isle 207; loc_hesk_light 225 |
+| loc_dark_tower | loc_keepers_ledger 328; loc_haven_hesk 433; loc_hesk_light 501 |
+| loc_sunken_street | loc_ilses_rock 1015; loc_glass_lagoon 1130; loc_the_cup 1165 |
+| loc_table | loc_gloomhaven_isle 1583; loc_caravan_reef 1614; loc_hut 1738 |
+| loc_hut | loc_customs_pier 176; loc_caravan_reef 345; loc_governors_fort 359 |
+| loc_haven_hesk | loc_hesk_light 89; loc_keepers_ledger 137; loc_halved_isle 149 |
+| loc_hesk_light | loc_haven_hesk 89; loc_halved_isle 182; loc_keepers_ledger 225 |
+| loc_isle_of_calina | loc_halved_isle 132; loc_hesk_light 269; loc_haven_hesk 270 |
+| loc_saltwrack_point | loc_teos_sandbar 189; loc_wicks_rock 229; loc_hammock_isle 313 |
+| loc_caravan_reef | loc_gloomhaven_isle 219; loc_customs_pier 308; loc_wicks_rock 321 |
+| loc_gloomhaven_isle | loc_caravan_reef 219; loc_wicks_rock 328; loc_hammock_isle 328 |
+| loc_shimmering_depths | loc_oil_press 221; loc_isle_of_calina 434; loc_halved_isle 554 |
+| loc_corpse_light | loc_hesk_light 333; loc_haven_hesk 401; loc_keepers_ledger 507 |
+| loc_dagons_rest | loc_hammock_isle 1279; loc_ilses_rock 1317; loc_gloomhaven_isle 1441 |
+
+### 9.3 Nearest harbour to each place [R]
+
+| place | nearest harbour | dist |
+|---|---|---|
+| loc_hollow_cay_galen | Harbour Tama (0,-1) | 203 |
+| loc_sandy_cay_belell | Harbour Tama (0,-1) | 186 |
+| loc_grey_tooth | Saltwrack Point (5,-1) | 331 |
+| loc_drowned_bell | Haven Monar (3,4) | 330 |
+| loc_hollowgreen | Harbour Velto (-2,-1) | 315 |
+| loc_wicks_rock | Saltwrack Point (5,-1) | 229 |
+| loc_ribs | Port Velay (-3,5) | 174 |
+| loc_glass_lagoon | Haven Monar (3,4) | 205 |
+| loc_halved_isle | Haven Hesk (-12,-3) | 149 |
+| loc_customs_pier | Caravan Reef (4,-6) | 308 |
+| loc_teos_sandbar | Saltwrack Point (5,-1) | 189 |
+| loc_ilses_rock | Harbour Lorow (6,0) | 300 |
+| loc_the_cup | Harbour Lorow (6,0) | 247 |
+| loc_hammock_isle | Harbour Lorow (6,0) | 283 |
+| loc_name_wall | Port Velay (-3,5) | 451 |
+| loc_governors_fort | Port Monay (1,-10) | 252 |
+| loc_oil_press | Port Perto (-11,5) | 331 |
+| loc_throwers_wreck | The Sai (-7,12) | 318 |
+| loc_keepers_ledger | Haven Hesk (-12,-3) | 137 |
+| loc_dark_tower | Haven Hesk (-12,-3) | 433 |
+| loc_sunken_street | Harbour Monia (13,7) | 274 |
+| loc_table | Isle of Belel (10,-20) | 361 |
+| loc_hut | Caravan Reef (4,-6) | 345 |
+| loc_hesk_light | Haven Hesk (-12,-3) | 89 |
+| loc_isle_of_calina | Haven Hesk (-12,-3) | 270 |
+| loc_shimmering_depths | Port Perto (-11,5) | 194 |
+| loc_corpse_light | Haven Hesk (-12,-3) | 401 |
+
+Low water (`mech_low_water`, `calendar.js lowWater()`) [C]: true on nights 20:00-05:00 within 1.1 days of a new or a full moon; `waterAt()` is -1 or 0.5 (never smooth). It gates: Throwers' Wreck (`waterAt() < -0.3`), Sunken Street, Tide Rocks spits and knot, the Drowned harbours' exchange, the 23 tide wrecks' ribs and masts, the Bell Below. `?lowwater=1` forces it in testing.
+
+## 10. Environmental storytelling (summary)
+
+The "one wrong detail, ordinary reading" rule is applied per place in section 6.2 (column four). Region-wide: Crown (clean gables, lanes, a record that is always correct, small numbers never above nine); Free Cays (sleep by day, the Two Players keep a lull; fish come into open water at dusk); Reef (salvage, stilts, hard chop; a chain of open keys); Lantern (oil as currency; half the lights dead; every light with its own rhythm; the fog harbour left empty); Drowned (marble, no coin, planks awash; a ship like the Gull lower in the water). Hut (no sign of anyone; the ring of stones). All horror is implied; no place explains itself (RULES).
+
+## 11. Second diagram: strata and gates
+
+```mermaid
+flowchart LR
+  S0["S0 0-450 dread 0-0.12"] --> S1["S1 450-800"] --> S2["S2 800-1150"] --> S3["S3 Slack 1150-1550"] --> S4["S4 Dim 1550-1950"] --> S5["S5 Lid 1950-2400 dread to 1.0"]
+  G0["before first throw: 430 / 430 / 820 / 1250 / 1650 / 1650 by chapter"] -.-> S1
+  G1["wall 1650: lens lantern AND hull3 or sails3; OR crossed via 4 passes"] -.-> S4
+  G2["wall 1950: 3 regions read by bell/boat clue"] -.-> S5
+  S5 --> TABLE["Table 1377,-1966"]
+  S5 --> EDGE["Edge at dread >= 0.9"]
+```
+
+## 12. Open items (CANON section 8): listed, not filled
+
+- `OPEN` The six ending texts in `src/table.js` (drafts); The Long Sleep's behaviour; the credits.
+- `OPEN` Perrin's five letters after the hut (`src/objectives.js`, `perrin_*`); the six `EPILOGUE` lines (`src/table.js`); the seven `CL-T-*` thread clue lines (`src/clues.js`); names for `#credits` in `index.html`.
+- Planned in docs but not in code: the Surrender (R3), the Island That Moves (D2). `[UNVERIFIED]` bell's count (D1), hut gold wording (E4).
+
+## 13. UNVERIFIED / OPEN QUESTION list
+
+1. Which goal opens the hut's wall (chapter III 820 vs the hut at r 765).
+2. The Bell Below and thread-site coordinates (per save, 3 of 7).
+3. Fishers' mark coordinates; race isle (derived, not executed).
+4. Edge position (dynamic); existence of a hard world edge; `edgeworld` axis meaning.
+5. Old Sabe: CLAUDE.md says "Sabe of Galra"; the seed picks Haven Monar here.
+6. Light and tune/slick gap positions on the 1650 ring.
+7. Doc drift: WORLD_REDESIGN's tide gates are superseded by moon-based low water.
+8. Positions in all generated tables come from running the world functions under a Node stub of three.js (not a browser); they match the code but have not been seen in game.
+
+## 14. ID register
+
+Harbour IDs: `loc_tama`, `loc_velto`, `loc_saltwrack_point`, `loc_caravan_reef`, `loc_gloomhaven_isle`, `loc_haven_hesk`, `loc_dagons_rest` and `loc_harbour_<slug>` (rows of 6.1); source for all: `world.js` island roll plus `namedplaces.js`, `foghaven.js`, `landmarks.js`.
+
+| id | kind | code source |
+|---|---|---|
+| region_home / region_crown / region_free_cays / region_reef / region_lantern / region_drowned | region | `regions.js`, `world.js sectorInfo`, `WEDGES`, `REGION_FAMILY` |
+| zone_s0_home_sound .. zone_s5_lid | stratum | `palette.js STRATA` |
+| zone_surface / zone_sub_stratum / zone_abyssal_core | macro zone | `palette.js`, docs |
+| zone_fog_bank | zone | `fogbank.js`, `places.js` |
+| zone_deep_seas | zone | `deepseas.js` |
+| zone_fish_* | zone | `main.js fishEnv()` |
+| zone_sandbanks | zone | `core/config.js SANDBANKS_ON`, `shallows.js` |
+| loc_tama, loc_hollow_cay_galen, loc_sandy_cay_belell, loc_velto | place | `world.js FORCED`, `HOME_ISLE` |
+| loc_grey_tooth, loc_drowned_bell, loc_hollowgreen, loc_wicks_rock, loc_ribs, loc_glass_lagoon, loc_halved_isle, loc_customs_pier, loc_teos_sandbar, loc_ilses_rock, loc_the_cup, loc_hammock_isle, loc_name_wall, loc_governors_fort, loc_oil_press, loc_throwers_wreck, loc_keepers_ledger, loc_dark_tower, loc_sunken_street, loc_table | hand-made | `landmarks.js LANDMARKS` |
+| loc_hut | place | `world.js` constructor (hut search) |
+| loc_kestrel | wreck and daymarks | `systems/homemarks.js`, `places.js` |
+| loc_isle_of_calina, loc_hesk_light | Hesk complex | `world.js heskLight`, `foghaven.js` |
+| loc_saltwrack_point, loc_caravan_reef, loc_gloomhaven_isle, loc_shimmering_depths, loc_corpse_light, loc_dagons_rest | named | `namedplaces.js` |
+| loc_wreck_payship, _tender, _hulk, _husband, _brig, _gull | wreck | `wrecks.js` |
+| loc_shallows_sandbar_cays (loc_sandbar_cays), loc_shallows_mangroves (loc_mangroves), loc_shallows_tide_rocks (loc_tide_rocks) | shallows | `shallows.js GROUPS` |
+| loc_lane_tooth_run, loc_lane_green_drift, loc_lane_reef_road | lane | `seaplay.js LANES` |
+| loc_charter_road | route | `charter.js` |
+| loc_edge | event place | `edge.js`, `edgeworld.js` |
+| loc_bell_below | thread site | `threadscenes.js` |
+| loc_cave_larder / grotto / niche | caves | `caves.js` |
+| mech_low_water | mechanic | `calendar.js` |
+| mech_chapter_fog, mech_strata_gate, mech_first_throw | mechanic | `objectives.js`, `hut` state |
+| mech_dread | mechanic | `palette.js` |
+| mech_diving_bell, mech_ships_boat | gear | `gearplay.js SITES` |
+| mech_pass_light / tune / slick / lamp | passes | `passes.js` |
+| mech_ribs_breakers, mech_lagoon_reef, mech_leading_light, mech_slack_current | barriers | `passes.js`, `leadlight.js`, `voyage.js` |
+| mech_haven_restoration | mechanic | `foghaven.js` |
+| mech_charter, mech_standing, mech_founder, mech_follower, mech_lens_lantern | mechanics | `charter.js`, `standing.js`, `deepseas.js`, `danger.js`, `lantern.js` |
+| npc_hesper, npc_wick, npc_teo, npc_ilse, npc_perrin, npc_mara, npc_ambrose_teague, npc_old_sabe | people | `docs/CANON.md` section 7, `landmarks.js`, `charter.js`, `harbourlife.js` |
+| quest_perrin_letters, quest_haven_hesk_restoration, quest_captains_charter, quest_sunday_race, quest_resident_stories | quests | `objectives.js`, `foghaven.js`, `charter.js`, `race.js`, `harbourlife.js` |
