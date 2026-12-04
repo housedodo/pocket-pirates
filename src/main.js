@@ -29,6 +29,7 @@ import { DigGame } from './digging.js';
 import { lootFor, bottleNote, barrelLoot } from './lore.js';
 import { Weather } from './weather.js';
 import { Fauna } from './fauna.js';
+import { Drift } from './systems/drift.js';   // flotsam and bottles on the currents (docs/life/05_animals_and_drift.md)
 import { Companion } from './companion.js';
 import { Caves } from './caves.js';
 import './cavescene.js';
@@ -259,7 +260,7 @@ function eventQuiet() {
   return glimpse.active || (st.demoEnd === 'pending' && !st.glimpse) || rt.tNow < rt.quietUntil || endQuiet();   // and the Table's approach, the turned world (systems/endgame.js)
 }
 rt.seaWave = 1;
-const fauna = new Fauna(scene, world); G.fauna = fauna;
+const fauna = new Fauna(scene, world); G.fauna = fauna; const drift = new Drift(scene, world);
 const traffic = new Traffic(scene, world, state.seed);
 const ghosts = new GhostShips(scene, { world, region: (x, z) => regionAt(x, z, state.seed), canSpeak: () => laterOK() && !eventQuiet() && !objectives.mate.busy, say: (t) => objectives.mate.aside(t) });   // full game, seed 1337 only (ghostships.js)
 traffic.holdRegatta = () => holdRegatta(world, ship);   // the Sunday race in Home Sound (systems/race.js)
@@ -1449,7 +1450,7 @@ function frame() {
     if (traffic.ships.some((x) => x.hostile && x.engaged)) { objectives.remark('raider'); if (!state.hints.raiderKey) { state.hints.raiderKey = 1; setHelp('Space fires the cannons'); setTimeout(() => { if (rt.helpMode === 'tip') setHelp(''); }, 6000); } }   // the key on the help strip, not in Mara's voice
   }
   fauna.quiet = !laterOK();
-  fauna.update(vdt, waveT, lifeCtx);
+  fauna.update(vdt, waveT, lifeCtx); drift.update(vdt, waveT, lifeCtx);
   threads.update(vdt, ship, window.__BUILD !== 'demo' && laterOK(), waveT, lifeCtx.wave, (txt) => { if (!objectives.mate.busy && !eventQuiet()) objectives.mate.say(txt); });
   for (const k of ['_pet', '_pet2']) if (window.__game[k]) window.__game[k].update(vdt);
   for (const c of Object.values(companions)) { c.m.g.visible = c.fly > 0 || rt.dread < 0.6; if (c.m.g.visible) c.update(vdt); }

@@ -17,6 +17,7 @@ import { waveHeight } from './ocean.js';
 import { hash2, mulberry32, smoothstep } from './util.js';
 import { SEA_ON } from './seawater.js';
 import { rt } from './core/runtime.js';
+import { stays } from './systems/animalroutes.js';   // the bird leaves the log as the animals go (from dread 0.25, all gone by 0.6)
 
 const CELL = 110, RANGE = 280, CHANCE = 0.25;
 const MIX = {   // what floats where (the region round the ship); the rest of the sea: home
@@ -107,7 +108,7 @@ export class SeaLife {
       if (!this.items.has(key)) {
         if (!this.clear(x, z)) continue;
         const r = rng(), kind = r < mix[0] ? KINDS[0] : r < mix[0] + mix[1] ? KINDS[1] : KINDS[2];
-        const o = this.build(kind); Object.assign(o, { x0: x, z0: z, x, z, t0: this.t, yaw: rng() * 6.28, gone: false, fly: 0 });
+        const o = this.build(kind); Object.assign(o, { x0: x, z0: z, x, z, t0: this.t, yaw: rng() * 6.28, gone: false, fly: 0, mark: rng() });
         this.items.set(key, o);
       }
       want.add(key);
@@ -134,7 +135,7 @@ export class SeaLife {
         o.x += wx * 0.2 * dt; o.z += wz * 0.2 * dt;
         const eerie = dread >= 0.75, watch = dread >= 0.4 && !eerie;
         if (eerie) o.yaw += Math.atan2(Math.sin(toShip - Math.PI / 2 - o.yaw), Math.cos(toShip - Math.PI / 2 - o.yaw)) * Math.min(1, dt * 0.15);   // the log swings round to point at the ship
-        o.bird.visible = !eerie && !o.gone;
+        o.bird.visible = !eerie && !o.gone && stays(o.mark, dread);
         if (o.bird.visible) {
           if (!watch && dShip < 24 && !o.fly) o.fly = 0.001;   // up and away
           if (o.fly) { o.fly += dt; o.bird.position.set(-0.4 - o.fly * 3, 0.3 + o.fly * 2.2, o.fly * 1.5); if (o.fly > 3) o.gone = true; }
