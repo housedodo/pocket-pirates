@@ -1,0 +1,494 @@
+# HOIST Game Developer Master Bible, file 02: Art, Audio, UI/UX and Technical Architecture
+
+Game: HOIST (repository name Pocket Pirates). Three.js 0.186 + Vite 8, native ES modules, no framework. A low-poly, PS1-style
+pirate exploration game, played as a cosy Caribbean game that turns, without ever explaining itself, into cosmic horror.
+Everything is procedural: no image or model files (single exception, RULES 24: the six ending-card PNGs in
+`src/endcards_data.js`). Everything below describes the **full game**; the demo build is noted only where it differs.
+
+Written 2026-12-04 from the docs (CANON, RULES, AREAS, ARCHITECTURE_AND_LORE_GUIDE, STYLE, ART_SPEC, the `hoist-artstyle`
+skill, AUDIO, SOUNDTRACK_BRIEF, ARCHITECTURE) and then **checked against the code**. Where code and docs disagree the code is
+quoted and the disagreement is listed in section 0.4. Markers: `[UNVERIFIED / OPEN QUESTION]` means I could not confirm it from
+code or docs; `[GAP]` means the thing does not exist (accessibility, tooling, budgets).
+
+---
+
+## 0. How to read this file
+
+### 0.1 Authority order (from CLAUDE.md and the guide)
+`docs/CANON.md` (what is true) > `docs/RULES.md` (what every change keeps) > `docs/STYLE.md` (the look) > the guide. If this
+file disagrees with any of them, they are right and this file has a bug. Nothing here decides canon.
+
+### 0.2 ID convention (shared with the four sibling files)
+snake_case prefixes: `mech_` systems, `item_`, `loc_` places, `npc_` people, `region_` waters, `ui_` screens and panels, `sfx_` and
+`mus_` audio cues. Every id defined in this file is listed with its code source in the **ID register** (section 7). Ids for regions
+follow the code ids: `region_home` (`home`, Home Sound), `region_free_cays` (`free`), `region_crown` (`crown`), `region_lantern`
+(`lantern`), `region_reef` (`reef`), `region_drowned` (`drowned`).
+
+### 0.3 Never fill in (CANON section 8 and RULES 4): open, the owner's decision
+These touch art, audio or UI only at the edges, but they are listed so nobody fills them in from here:
+1. **The six ending texts** in `src/table.js` are drafts awaiting the writer. What each ending *does* is decided (2026-11-18);
+   The Long Sleep's behaviour is still open. The credits come last.
+2. **Drafts awaiting the writer too**: Perrin's five letters after the hut (`src/objectives.js`, `perrin_*`), the six epilogue lines
+   (`EPILOGUE` in `src/table.js`), the seven thread clue lines (`CL-T-*` in `src/clues.js`) and the credits (`#credits` in
+   `index.html`: names still to be added; the current credits screen text is placeholder).
+3. Also never filled in (guide section 1): what her book says at the very end, whether the hut changes on later visits,
+   whether any ending touches what Mara is, every `[IDEA]` slot in `docs/STORY_MASTER.txt`. The ending cards' *pictures* are owner
+   approved (2026-11-18); their wording is not.
+
+### 0.4 Stale-doc ledger: where I found code and docs disagreeing (code is truth)
+| # | Doc says | Code says | Source |
+|---|---|---|---|
+| 1 | STYLE 3: the original toon facets stay the default ocean until one is chosen | Default ocean style is index 5, "Chop facets" (`settings.ocean2` else 5) | `src/ui/pause.js:112`, `src/ocean.js:32` |
+| 2 | Guide section 3 / STYLE 5 text: "three bookmarks only" | Four: Chart, Orders, Ship's book, Sea chest (RULES 12 is right) | `src/logbook.js:29` `TABS` |
+| 3 | AUDIO: keep `public/audio` under about 10 MB | `public/audio` is 19 MB on disk (the full single-file game is 27 MB) | `du -sh public/audio`, `ls -la *.html` |
+| 4 | AUDIO music map: stage 2 "dread ~0.25-0.5" | Music bands are `MUSIC_BANDS = [0.36, 0.45, 0.52, 0.64, 0.78, 0.9]` (stage 1 full to 0.36, gone 0.45; stage 2 0.36-0.64; stage 3 0.52-0.9; then nothing) | `src/audio.js:10` |
+| 5 | `single.py` `DEMO_SKIP` | lacks `fog_note` that `audio.js` `DEMO_SKIP` has; harmless (a tone, no file) | `scripts/single.py`, `src/audio.js:16` |
+| 6 | STYLE 4: Free Cays "most saturated (1.35), warm" | Correct for saturation; the code's light is 1.1 (`LOOKS.free`) | `src/systems/regionlook.js` |
+| 7 | Skill: "The Gull is about 8 long" | Hull stations run z +3.0 to -3.9 = 6.9, beam 2.8 (guide is right) | `src/ship.js:13-21` |
+| 8 | Title of lamp button in `index.html` reads "Lamp: Lantern" | Code default lamp is index 0 "Candle" (the label is rewritten at boot) `[UNVERIFIED]` which the player first sees | `src/ui/pause.js:118` |
+| 9 | RULES 16 / STYLE: "the HUD stays wordless" | True of words; the HUD does carry numbers: clock, weekday, hull points, cannonball count (`#hptxt`, `#ammonum`) | `index.html:917-925` |
+| 10 | Rule "nothing below 14 px" (guide) | `.ribbons button em` drops to 10 px under 760 px width (`index.html:434`); dev studio chips are 13 px | `index.html` |
+| 11 | CLAUDE.md list of single-file builds | `pocket-pirates-demo*.html` still exist on disk but the demo is no longer tested (2026-11-28) | CLAUDE.md |
+
+---
+
+## 1. Visual identity and art direction
+
+### 1.1 One-sentence identity
+A PS1-era, low-poly, **pixelated and slightly dirty** Caribbean world: chunky dithered pixels everywhere (3D and UI alike), flat
+faceted shapes, cheerful saturated colour that slides into sickly purple and magenta as the dread rises. (STYLE 1)
+
+### 1.2 Aesthetic pillars (guide section 1, STYLE, ART_SPEC section 1)
+1. **Bright reading first.** Every strange thing is first a cosy thing (a baker, a tune, a lamp). The second look is the horror.
+2. **Wrongness is repetition and absence**, never a monster: one more cloth than people, evenly spaced forms, no birds, one chair
+   wet-black. No text, numerals, eyes, lids or figures on models (ART_SPEC A16 tone lint).
+3. **Horror by removing and bending**: colour drains, view shortens, snap coarsens, music loses instruments. Nothing is added to scare.
+4. **Chunky, dithered, a little dirty**: low-res 3D and pixel UI on one grid; grime, patches, crooked poles.
+5. **The world is polite**: patient, kind, nothing angry.
+6. **Light is the narrator**: one light per place with a behaviour (steady, flicker, pulse); friendly = warm yellow, horror = magenta.
+7. **No game signs** (owner 2026-11-23, skill section 1): no drawn circles, rings, markers or floating icons in the world. Obstructions
+   are natural (shallows, hulks, rockfalls); a place to notice is noticed by what is there, never by a ring.
+
+### 1.3 The PS1 rendering rules, in numbers (all verified in code)
+
+```mermaid
+flowchart LR
+  A[Scene: Builder meshes + psxMaterial\nvertex snap, baked light, dark colour set colorB] --> B[Low-res render target\nNearestFilter, about 270 lines tall]
+  B --> C[PostFX full-screen triangle\nwobble, sat, tint, vignette, Bayer dither, 15-bit colour]
+  C --> D[Canvas at CSS size\nimage-rendering: pixelated]
+  D --> E[HTML UI above: pixel-art CSS, DotGothic16]
+```
+
+| Rule | Value | Source |
+|---|---|---|
+| Renderer | `WebGLRenderer`, `antialias: false`, `setPixelRatio(1)`, `outputColorSpace = LinearSRGBColorSpace`, no tone mapping, `preserveDrawingBuffer` only with `?shot` | `src/core/engine.js` |
+| Colour authoring | Raw sRGB hex, never converted; do not set a colour space on a texture | guide section 3 |
+| Internal resolution | `scale = max(2, round(cssHeight / 270))`; target `w = max(160, ceil(cssW / scale))`, `h = max(120, ceil(cssH / scale))`. Examples: 1280x720 -> scale 3 -> 427x240 (one world pixel is 3 CSS px); 1920x1080 -> scale 4 -> 480x270; 640x360 (smoke test) -> scale 2 -> 320x180 | `src/psx.js` `PostFX.resize` |
+| Vertex snap (the wobble) | In `psxMaterial` the clip-space `xy` is snapped: `floor(xy/w * uSnap + 0.5) / uSnap * w`. `uSnap = (internalW * 0.5 * stage.snap, internalH * 0.5 * stage.snap)`, so the snap step is `1 / stage.snap` internal pixels | `src/psx.js` (vertex chunk), `src/main.js:1477` |
+| Snap by dread | `snap` keyframes 1.0 / 0.9 / 0.7 / 0.5 / 0.32 -> step 1.0 / 1.1 / 1.4 / 2.0 / 3.1 internal pixels (coarser as dread rises) | `src/palette.js` `KEYS` |
+| Affine texture warping | Not implemented as a shader effect; the PS1 feel comes from flat shading, 4x4 atlas tiles, snap and dither. `[UNVERIFIED / OPEN QUESTION]` whether affine mapping was ever intended; no code path does it | grep `psx.js` |
+| Texturing | One 256 px atlas, 4x4 tiles of 64 px, hand "pixelled" in code (2 px blocks); 16 tiles; **no new tiles** (ART_SPEC) | `src/textures.js` `TILE` |
+| Texture filter | Nearest; atlas UV inset `0.6 / (64*4)` to stop bleed | `src/textures.js` `INSET` |
+| Dither | Ordered 4x4 Bayer `[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]/16`, applied in the post pass: `c += (bayer - 0.5) / 28 * uDither` (`uDither` 0.8 at Sunny to 1.3 at Cosmic) | `src/psx.js` post fragment |
+| Colour depth | "15-bit": `floor(sqrt(c) * 31 + 0.5) / 31`, squared back (stepped in gamma space so night bands keep their steps) | `src/psx.js` |
+| Post grade | `mix(luma, c, uSat) * uTint`, vignette `c *= 1 - uVig * dot(q,q) * 1.6` (q = uv - 0.5) | `src/psx.js` |
+| Dread wobble | Above dread 0.7: `w = smoothstep(0.7, 1.0, dread) * uWobble`; UV sine wobble (0.0025 x over y freq 38; 0.002 y over x freq 22) plus a red/blue split of 0.0025 UV. `uWobble = 0` when the comfort setting "Wobble" is off | `src/psx.js` |
+| Fog | Linear `THREE.Fog`, colour and near/far rewritten every frame from the stage; fog far also multiplied by `VIEW_FAR = 1.25`, near by `VIEW_NEAR = 1.2` (owner 2026-12-02: see islands sooner) | `src/core/engine.js`, `src/main.js:139,1333` |
+| Base haze | `uHaze` 0.35 (`?haze=0` off): things below about 9 units and farther than 40 fog sooner (`HAZE_K = 1 + uHaze * (1 - smoothstep(0,9,wy)) * smoothstep(40,130,depth)`); shallows, foam and mist set `haze: false` | `src/psx.js` |
+| Water time | Stepped to 12 fps on purpose (`stepT = floor(animT * 12) / 12`) | `src/main.js:1247` |
+| Wave height twin | `waveH()` in the ocean vertex shader == `waveHeight()` on the CPU; change both or hulls leave the water | `src/ocean.js` |
+| Lights | **No `THREE.Light` in the main scene.** Light is baked into vertex colours by `Builder`, multiplied by the global `uLight`; glow texels ignore it. (The dice scenes are the only exception.) | guide section 3 |
+| Dark mood | Second vertex colour set `colorB`; `vColor = mix(color, colorB, smoothstep(0.3, 0.85, uDread))` in dark-capable materials | `src/psx.js` |
+| Glow texels | A fragment is "glow" when `r > 0.85, g > 0.62, b < 0.42` (yellow) or the magenta test; glow ignores `uLight` and `farLight()` boosts it | `src/psx.js` |
+| Grime | Per-face dirt in `Builder` (`grime = 0.09`) plus a shader world-space speckle and damp band near the waterline (`USE_GRIME`); dark by `1 - dirt*(1 + uDread*0.8)` | `src/builder.js`, `src/psx.js` |
+| Shared uniforms `U` | `uSnap, uDread, uTide, uTime, uLight, uSunDir, uSunColor, uMoonPath, uSkyHor, uDeep, uShallow, uWave, uRough, uIsl[20], uMurk, uOcean, uWindDir, uHaze, uRain, uFarLight, uGust[4]`, plus `uSea, uSeaLead, uSeaOn` (`seawater.js`). A new uniform is added to `U`, written in `frame()` step 8, and listed in the guide | `src/psx.js`, `src/seawater.js` |
+| Tide uniform | `uTide = calendar.waterAt()`: -1 on a low-water night, 0.5 otherwise (no tides since 2026-11-26) | `src/systems/calendar.js:23` |
+
+**What "PS1" means here, honestly.** The three tells that are actually implemented are vertex snap that gets worse with dread, a
+dithered 15-bit low-res output, and flat shading with tiny textures. Affine warping and a PS1 z-sort artefact are not implemented.
+The look is closer to "PS1 pixel grid" than to a PS1 hardware emulation, which is a defensible choice (the horror lives in the
+snap, fog and palette collapse) but means a reviewer expecting texture swim will not find it.
+
+### 1.4 Materials, shaders and lighting rules
+- Everything in the world uses `psxMaterial` (`src/psx.js`) through the shared `mats.*`: `terrain` (grit map, dark, grime), `props`
+  (atlas, dark, grime, `alphaTest 0.5`, double-sided), `hull` (no tide band: ships float), `flagP`, `sail`, `shallow`, `foam`,
+  `murkShallow`, `murkFoam`, `beam` (additive `ShaderMaterial`, the lighthouse cone), `wake`, `glow` (additive lamps), `shipGlow`
+  (the ship's own pool, which goes out with the lamp).
+- A plain `MeshBasicMaterial` will not snap, will not darken at night and will glow through fog. Use `psxMaterial`; if its colour
+  already follows the hour (fog colour, `stage.cloud`) cancel the light with `fragmentColor: { head: '', body: 'diffuseColor.rgb /= max(uLight, 0.05);' }`
+  (key `'Lc'`). Sky stars, sun and moon keep plain materials on purpose (they are lights).
+- **Light classes** are distinct and never mixed: steady yellow (friendly), flickering orange (fire), steady blue (the Guild's press
+  lamp, S2+), magenta (horror; `#ff30c8`, `#ff70d0`; nowhere in S0-S2). At most **3 glowing sources on screen in S0-S2 and 2 in S3+**;
+  each place owns at most one steady and one flicker light; at most 4 glow quads per S5 place; steady only in S5.
+- **Night is dark** (STYLE 3): light floor 0.17 of day, near-black navy sky and fog, a short view. What you see by is the lantern's
+  warm pool, lit windows, lighthouses and the moon. Lit things carry further at night: `farlights.js NIGHT_REACH` 2.4 (windows,
+  lanterns and lamps seen through about two and a half times the fog an unlit thing is, lamp lit or not); with the lamp out, lit things
+  burn at 1.8 and carry twice as far after about 3 s. Other ships carry a stern lantern (halo, smaller bow halo, pool on the water)
+  at night and in a storm; derelicts and ghost ships carry none. Inside the Halved Isle's bank nothing past the fog is drawn, lit or
+  not (RULES 24d).
+- **Everything obeys the light** (task G2, 2026-11-14): wind wisps, wake and gust foam use `psxMaterial` too; additive things that
+  cannot take the fog colour fade out as fog closes in (`windfx.js`); mist, the fog bank and clouds take their colour from the fog or sky.
+- The sky dome is **seven flat bands with an ordered-dither seam**, never a smooth gradient. Sun, corona and moon have eight sides.
+- Glints: sun and moon sparkle only in a soft path toward the light, single cells twinkling in place; the moon lays a dithered
+  silver road (`ocean.js uMoonPath`).
+
+### 1.5 The modelling kit (what you may build with)
+- **`Builder`** (`src/builder.js`): `push/pop` (transform stack), `orient(ref)` (wind faces away from a point), `tri`, `quad`, `box`
+  (base-centre), `cyl` (4-8 sides), `blob` (icosahedron, jitter, seed), `gable`, `geometry()`. Non-indexed flat-shaded triangles; attributes
+  `position, color, colorB, uv`. Flags: `doubleSided`, `darkSame` (keep colour in the dark mood), `ambient` (0.5; higher = flatter light for
+  sails and flags), `grime` (0.09; 0 for birds), `uvFn` (terrain). Every model needs a `colorB` (darker, purple-leaning, quieter) or it will
+  not change with dread.
+- **Atlas tiles** (`TILE`): `planks 0, wall 1, roof 2, stone 3, leaf 4, bark 5, glow 6, white 7, sail 8, skull 9, bone 10, void 11, flag 12, rope 13, spore 14, sand 15`.
+  `TILE.white` takes the vertex colour as it is; every other tile multiplies it (a pale paint on `planks` comes out brown: use `map: null`
+  or remap). `TILE.skull` never on terrain; `TILE.void` only as small sockets or the tower door.
+- **Scale** (guide): adult villager 1.4 units (`VSCALE` 0.74), door 1.8, cottage wall 2-3, the Merry Gull 6.9 long x 2.8 wide with a mast of about 7,
+  top speed `MAX_SPEED = 11` units a second (`src/ship.js:12`). Cell 110 (`CELL`, `src/world.js:22`), sector 550 (`SECTOR`, `src/sectors.js:7`).
+  Island radius: sandbar 6-11, rocky 11-17, jungle 15-23, harbour 22-27, Tama 38 (guide; `[UNVERIFIED]` against code). Buoy lamp 0.55-0.8 cube, buoy
+  about 0.6 across and 2.5 high (STYLE 4).
+- **Shapes**: cylinders 4-8 sides, blobs for rocks and heads, things a little crooked, low and chunky beats detailed.
+- **Triangle and call budgets** (ART_SPEC section 7, stricter figure wins; `scripts/art_checks.cjs` V15):
+  | Thing | Triangles | Draw calls |
+  |---|---|---|
+  | Rolled island | <= 2,000 | <= 4 (zero new triangles in S0-S2 by new wrongness) |
+  | Hand-made place | <= 3,500 (new places), and a new prop group <= 120, <= 3 groups, +600 / +30% over its present count | <= 9 (<= 4, or 7 with beam/glow/mist, for additions) |
+  | Everything on screen | <= 120,000 | <= 90 |
+  | God-ray cones and mist rings | <= 4 per island (max 2 cones + 2 rings), culled beyond fog far | within the above |
+  | S5 glow quads | <= 4 per place | |
+  The scene must hold >= 30 fps in swiftshader at the place (ART_SPEC A15). The debug line (backtick) prints `tris`, `calls`, dread, stage, time, position, speed, island count.
+- **Streaming**: `LOAD_R = 4` cells (440 units) built, `UNLOAD_R = 6`; `world.update(px, pz, dark, budget = 2)` builds at most 2 islands per frame (200 on the first frame). `src/world.js:26,2153`.
+
+### 1.6 Silhouette, readability and the "bright lie"
+Rules (skill section 1, ART_SPEC section 3 to 4, 8):
+1. **Silhouette before surface.** Judge every place as a black shape at 150 units and in greyscale before colour is approved.
+   A feature reads at 4 px when `D <= 37 * H` (camera 62 degrees, 180 rows: `px = 150 * H / D`).
+2. Every place needs a **vertical feature of at least 3.5 units or a lit source**, and one strong silhouette.
+3. Nothing under 1 px beyond 150 units. Frequency layering: large form, medium form, small form.
+4. **Colour fatigue before new hue**: greens to yellow-grey (`#3c7a32` to `#4a5a40`), sand to grey (`#ecd48f` to `#b0a890`),
+   whitewash to bone (`#e4dcc4`), shadow to violet (`#4a2f66`). Magenta is the deep's (S4+).
+5. **No clue by colour alone** (ART_SPEC redundancy rule).
+6. Redundancy with sound: every sound that carries story has a visible twin (RULES 28, section 3.9 below).
+7. Far labels: at most 2 visible, none beyond 85% of fog distance (A9). No names or marks float over islands when sailing past (CANON 2026-11-18),
+   except the one-time "LAND HO" banner for a harbour found for the first time (CANON 2026-11-19).
+
+Validation criteria A1-A16 live in ART_SPEC section 4 (gate before block, open vs shut differs without text, contrast at 60% of fog distance
+>= 0.08 L by day in S0-S2, >= 4 px high and >= 5 px wide at 170 units, night set >= 3x3 px lights at L >= 0.2, clutter <= 3 bright blobs in a 90-degree
+arc at night in S0-S2 and <= 2 in S3+, blind tests A12 strata and A13 regions, tone lint, budgets).
+
+### 1.7 Palettes (actual hex from code)
+
+#### 1.7.1 The dread palette: five keyframes (`src/palette.js` `KEYS`, `sampleStage`)
+Piecewise-linear in dread 0..1 (`f = dread * 4`). Across 0.58-0.66 `fogNear` and `fogFar` follow an eased curve ("the ceiling comes down")
+between the straight-line values at the two ends, so readability budgets do not move.
+| Key | d | Sky top | Sky horizon | Fog | Water deep | Water shallow | Sun | Cloud | Tint | light | sat | vig | dither | fog near/far | wave | snap | sunElev | sunSize | stars |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 Sunny | 0.00 | `#3a86e0` | `#bfeaff` | `#bfeaff` | `#1b86c6` | `#4fe0d0` | `#fff2a8` | `#ffffff` | `#ffffff` | 1.00 | 1.18 | 0.25 | 0.8 | 90 / 330 | 1.0 | 1.0 | 0.62 | 1.0 | 0 |
+| 2 Off | 0.25 | `#5490d0` | `#d6e8e0` | `#d2e4dc` | `#1d7a9e` | `#58c4b8` | `#fff6c8` | `#f2f4f0` | `#fffdf4` | 0.96 | 1.00 | 0.35 | 0.9 | 80 / 300 | 1.0 | 0.9 | 0.55 | 1.0 | 0 |
+| 3 Wrong | 0.50 | `#5a5f9c` | `#c4d196` | `#a9bb86` | `#1c5a6c` | `#3f8c78` | `#e8ffb8` | `#c9c8b8` | `#f4ffe6` | 0.80 | 0.70 | 0.50 | 1.0 | 55 / 250 | 1.2 | 0.7 | 0.38 | 1.15 | 0 |
+| 4 Eerie | 0.75 | `#24243e` | `#6a7c76` | `#4a5a58` | `#0e2c3c` | `#285856` | `#d4dccf` | `#59606a` | `#e0f0ee` | 0.70 | 0.55 | 0.68 | 1.1 | 35 / 190 | 1.45 | 0.5 | 0.22 | 1.3 | 0.5 |
+| 5 Cosmic | 1.00 | `#06030e` | `#5a1a50` | `#2a1034` | `#12123a` | `#52287c` | `#000000` | `#2a1030` | `#ffd8ff` | 0.80 | 0.95 | 0.90 | 1.3 | 25 / 150 | 1.9 | 0.32 | 0.30 | 1.9 | 1.0 |
+
+`stageOf(dread) = min(4, floor(dread * 5))`: Sunny, Off, Wrong, Eerie, Cosmic (display "stage n" in docs is `stageOf + 1`). `DARK_THRESHOLD = 0.5`: above it islands swap to the dark builder `D` ("wrong" decor).
+
+#### 1.7.2 Strata: where dread comes from (`STRATA`, `strataDread(distance from Tama)`)
+| Id | Name | Radius | Dread band | Zone | Feel |
+|---|---|---|---|---|---|
+| S0 | Home Sound | 0-450 | 0 - 0.12 | Surface | warm, saturated, rounded |
+| S1 | The Shoals | 450-800 | 0.12 - 0.28 | Surface | long, low, bleached |
+| S2 | Trade Belt | 800-1150 | 0.28 - 0.45 | Surface | blocky official masses, cream stone and brass, first blue lamp |
+| S3 | The Slack | 1150-1550 | 0.45 - 0.62 | Sub-Stratum | sallow, windless, leaning, bone-pale limestone |
+| S4 | The Dim | 1550-1950 | 0.62 - 0.82 | Sub-Stratum | bruised teal, lit empty windows, magenta beam |
+| S5 | The Lid | 1950-2400 | 0.82 - 1.0 | Abyssal Core | bone on violet-black, everything leans at the Table |
+Code name "the Lid" never reaches player text (RULES 6). ART_SPEC fixed palettes per zone are in section 1.8.3.
+
+#### 1.7.3 Time of day (`src/daynight.js`)
+- `DAY_LENGTH = 690` real seconds per game day (11.5 min); daylight 06:00-19:00 takes 450 s, night 240 s; the pace eases over two hours
+  either side of 06:00 and 19:00 (`PACE_EASE = 2`). Dusk about 90 s, dawn about 75 s (`smoothstep(-0.5, 0.55, sin)`), never a sudden dark.
+- Night colours: top `#04061a`, horizon `#111a3a`, fog `#080d22`; tint `(0.78, 0.88, 1.18)`. Dusk: top `#5a5aa0`, horizon `#ff9a5a`, fog `#d8a080`, sun `#ff8a4a`, tint `(1.1, 0.96, 0.86)`.
+- Night view settings `NIGHT_VIEWS` (view-distance share left at full night, moonlight): Pitch dark (0.26 / 0.08), Dark (0.45 / 0.17), Moonlit (0.65 / 0.26), Bright moon (0.85 / 0.36). Default "Moon phases" (`NIGHT_SET.auto`): each night is either a new moon (Pitch dark) or a full one (Moonlit).
+- Lamp strengths `LAMPS`: Candle 0.5, Lantern 1, Bright 1.6, Beacon 2.4 (code default index 0, see 0.4 #8). Lamp out: view left on a moonless night `LAMP_OUT_FAR = 0.5` (`farlights.js`).
+- Moon (`src/systems/moon.js`): `MONTH = 16` days, real phase order, rises later each night; eclipses (lunar at full moon p 0.45, 0.3 of those total; solar at new moon p 0.3, 0.35 total). Low-water nights = night (20:00-05:00) within `SPRING = 1.1` days of a new or full moon (`calendar.js lowWater`).
+- Sky (`src/sky.js`): **day moods** (one a day, tint only the zenith): Clear `#1c62ea`, Hazy `#b8d0e6`, Bright `#58aaf2`, Towering `#2a56a8`; **night skies** (one a night, one theme, four colour moods): Calm, Amber, Teal, Violet (`bg #9fb0d8 / #b8b0c8 / #98b8c8 / #a8a0d0`), plus a richness table (`RICHNESS`, share of stars and milky way from about a tenth to a full band); stars in tiers (2, 3, a 9-pixel plus-cross), stepped 3-level flicker, no drawn constellations. Flags `?sky=0..4`, `?rich=0..9`, `?day=0`, `?daymood=0..3`.
+
+#### 1.7.4 Weather colours (`src/weather.js`)
+| State | Sky top / horizon | Fog | Water deep / shallow | Notes |
+|---|---|---|---|---|
+| Light rain (drizzle) | `#8e9aa6` / `#c3cbd0` | `#b4bec4` | `#4c7d92` / `#86b8b6` | milky quiet sea, soft mist swallowing far islands, thin slow near-upright drizzle |
+| Overcast grey | `#56626f` / `#9aa5ad` | `#8c979e` | | |
+| Storm | `#161c26` / `#3a4450` | `#2c353f` | `#132630` / `#2f4c52` | cloud `#3a414c`, tint `#c8d6e6`, rough sea within seconds, sideways rain, lightning |
+| Red sky | `#6a2038` / `#d8402a` | | | ahead of a storm front |
+Rain particles `N = 1400` in a 36-unit box, 34 high. Storm wall is a cloud bank in the sky with rain curtains, never a dark mass on the sea. Comfort "Flashes" gates lightning.
+
+#### 1.7.5 Region looks (`src/systems/regionlook.js` `LOOKS`; replaces the palette at full strength, blended slowly)
+| Region | Sky top / horizon | Fog | Water deep / shallow | Sun | Tint | Light | Sat | Fog near/far | Wave x |
+|---|---|---|---|---|---|---|---|---|---|
+| `region_crown` | `#1e5ad0` / `#eaf2ff` | `#e2ecff` | `#0a2f8a` / `#3d8fe8` | `#ffffff` | `#eef4ff` | 1.05 | 1.15 | 120 / 460 | 0.85 |
+| `region_free_cays` | `#39a6d8` / `#ffd890` | `#ffe2a8` | `#009a84` / `#8af5c0` | `#ffcc60` | `#fff0d0` | 1.10 | 1.35 | 90 / 330 | 0.60 |
+| `region_reef` | `#5c6c7e` / `#dde6e0` | `#cfdcd4` | `#0f6656` / `#b4f6d8` | `#f4f8f0` | `#f2fff8` | 0.95 | 0.95 | 70 / 280 | 1.25 |
+| `region_lantern` | `#4a3a30` / `#f0a860` | `#b8784a` | `#142424` / `#3e5e48` | `#ff9a40` | `#ffd8a8` | 0.85 | 1.00 | 35 / 200 | 0.90 |
+| `region_drowned` | `#3e4450` / `#a0a6ac` | `#8c9298` | `#262e34` / `#56646a` | `#e0e4e8` | `#e6eef2` | 0.80 | 0.40 | 60 / 260 | 0.45 |
+Mechanics: spatial blend `SIGMA = 230` units over the 3x3 sectors around the ship; time blend `TAU = 22` s (a crossing settles in 40-60 s); Home Sound stays plain (`HOME_IN = [380, 620]`
+from Tama); the four bright regions give way to the dread palette between dread 0.5 and 0.85 (`fade = 1 - smoothstep(0.5, 0.85, dread)`);
+the Drowned's grey is the deep's own and stays (and is off in the demo). Waves are a multiplier on the sea's own swell. Each region's water (`seawater.js`): Crown clean,
+Free Cays glassy over sand, Reef white water over hidden heads (off with the reefs), Lantern oil slicks with a dull rainbow edge, the Drowned flat lead-grey.
+Region geography (`src/sectors.js` `WEDGES`, angle = atan2(z, x), north is -90): Crown -80 deg half 20; Free Cays 12 deg half 33; Reef 120 deg half 20; Lantern 188 deg half 28; between wedges a seeded pick of the two nearest; sectors beyond dread 0.72 are the Drowned; Tama's own sector (0,0) is plain "Tama Sound".
+
+#### 1.7.6 Harbour house families (`src/housefamilies.js` `FAMILY_PALETTES`, `world.js REGION_FAMILY`)
+One palette per harbour (three walls, one roof, one trim), variety per house; tavern, church, bell tower and warehouse built in the family too.
+| Family | Region | Walls (three sets of three) | Roofs | Trims |
+|---|---|---|---|---|
+| chattel (Barbados) | `region_home`, `region_free_cays` | `#e6a8b8 #a8d4e0 #f0e0a0` / `#b8e0c0 #f0c8a0 #c8c0e8` / `#f4d090 #9ad0d8 #f0b0a0` | `#9aa4a8 #b8483a #5a8aa8` | `#f8f4ea #f4ead0` |
+| gable (Willemstad) | `region_crown` | `#f2c840 #4a8ad0 #e8708a` / `#5ab878 #f08a40 #58b8d0` / `#e8d050 #d05a50 #7a9ae0` | `#b8503a #a84a32` | `#f8f6f0` |
+| bermuda | `region_lantern` | `#f4d4d8 #d8e8f4 #f6f0e4` / `#f8e0c8 #e0f0e4 #f4f0f0` / `#e8d8f0 #f6ead0 #dcecf4` | `#f4f4f0` (white stepped) | `#3a6a9a #3a8a6a #b8483a` |
+| stilt | `region_reef` | `#a07850 #8a6440 #b48a5a` / `#9a8060 #7a5a3a #b89a70` | `#c8a860 #b89850 #a88a48` (palm thatch) | `#5a3e24` |
+| classical marble | `region_drowned` | `#e4ddcc #d6cfbd #cbc3b0` / `#ddd6c6 #cfc8b6 #e8e2d2` | `#a8735a #9a7a68` | `#5a8a78 #4e7a6a` (green bronze) |
+Tama's own kit (`tamaKit()`, owner 2026-11-28 "colourful and welcoming"): walls `#f4a0b8 #6ad0d8 #f8d860 #9ae0a0 #f8a878 #c8a8f0 #80b8f0`, roofs `#d8483a #2f9aa8 #e87a3a #3c78c8 #4aa86a`, trim `#fbf8f0`, painted doors `#2f7ad0 #d83a5a #f0b030 #2a9a7a #8a4ac8`, flower boxes, bunting and a flower arch (bright mood only). `?houses=chattel|gable|bermuda|stilt|classical` forces a family (not in the full playtest build).
+Drowned marble is weathered (tide lines, cracks, roofless houses, fallen drums, a headless statue); light parts sit on `TILE.white` because stone multiplies colour brown.
+Village styles (`src/villagestyles.js` `STYLE_DEF`; landmarks like windmill, pagoda, torii and hull hall stay): `classic` Painted town, `fishing` Fishing village, `terraced` White town, `thatch` Hut village, `market` Market town, `farm` Farm village, `shrine` Shrine village, `wreckers` Wreckers' cove.
+Flora (`src/flora.js` `FLORA`, `REGION_FLORA`): eleven plants beside the coconut palm: `fanPalm, royalPalm, palmClump, seaGrape, agave, cactus, divi, banana, heliconia, kapok, dune` (and a `deadFan` for the Drowned); by region: home and Cays seaGrape/palmClump/dune beach with banana and heliconia low; Crown dune/seaGrape with divi, cactus, agave and royal palms (`palmK` 0.45); Lantern fan and royal palms; Reef agave, cactus, seaGrape; Drowned dune and `deadFan`. Slopes, summits, harbour streets, landmarks and the fog bank (`BANK = {x -1231, z -217, R 230}`) stay bare. Green and flowers belong to the bright mood set (B) and vanish when an island goes dark.
+
+#### 1.7.7 The Merry Gull and customisation (`src/customize.js`, `src/ship.js`)
+Default `{ hull: 'oak', sail: 'canvas', flag: 'red', flagshape: 'pennant', figure: 'none' }`. Hull paints (upper/lower): oak `#c4733a/#8a5028` (free), ocean blue `#3c78c8/#25497a`, crimson `#c0392b/#7a241b`, forest `#3f9a4a/#276033`, ivory `#eee4cc/#b9ac90`, midnight `#4a3a6a/#2a2040`. Sails (tint): canvas, sky, rose, sunlit gold, jade, night, plus found-only Patched and Lamp-room canvas. Pennant colours (red `#d63a30`, blue, gold, green, white, violet, orange, teal, pink, black `#2a2a32`), shapes (pennant, swallowtail, banner, long streamer), figureheads (none, parrot, dolphin, mermaid, golden lion, skull, and found-only "From the Ribs"). Upgrades show on the hull (`buildGearLook`: guns through ports, rudder, masthead lamp, crow's nest, hands on deck, sail bands): sails stock = mended patches, 1 clean canvas, 2 stitched seams, 3 gold-bound storm silk plus a flying jib; hull 1 dark oak rubbing strake, 2 iron bands, 3 ironwood strake with iron bow cap. Iron-framed stern lantern (owner picked a of three, 2026-11-26) and bow lantern; the stern flame is a four-sided glow cone 0.6 tall, upright at home and down to 0.45 of its height and leaning up to 0.75 rad at full dread (task L6). Cosmetics are found, never bought (CANON 2026-11-28), apart from the paint shop.
+
+### 1.8 The dread variants of the look
+
+#### 1.8.1 What changes with dread, in order (the look chain)
+The chain mutates one per-frame `stage` object in place, in this fixed order (guide section 2; `src/main.js:1331-1370`):
+`sampleStage(dread)` -> `stage.wave *= deepSwell` -> `regionLook` -> `fogFar/Near *= VIEW_*` -> `nightViewNow` -> `applyTimeOfDay` -> wind (`wave *= 0.7 + 0.5*wind.strength`) -> `weather.update/apply` -> `homeLook` (noon hush near Tama) -> title tint -> lantern/lens bonus (`fogBonus`) and `ritualLook` -> glimpse (`wave *= 1 - 0.85*glimpse.k`) -> lantern and tea view bonus (+15% a lantern level in dark/fog) -> lamp-out -> fog wall / lost -> Halved Isle bank (`BANK_FAR = 48`, `BANK_NEAR = 4`) -> sky goes to the fog deep in a bank -> `abyss.update` (`waveMul`). A new look modifier is a function of that shape inserted at the right place, **never a second palette**.
+
+| Dread (stage) | Sky / water | Light and view | Snap step | Post | Other tells |
+|---|---|---|---|---|---|
+| 0.00-0.20 Sunny | turquoise, `#3a86e0` sky | light 1.0, sat 1.18, view 90-330 | 1.0 | vig 0.25 | gulls, flowers, bunting, bright music |
+| 0.20-0.40 Off | softer, faintly milky | light 0.96, sat 1.0 | 1.1 | vig 0.35 | gulls fall away (the gull loop is gone by dread 0.35, audio) |
+| 0.40-0.60 Wrong | sallow green-grey `#c4d196` horizon, `#a9bb86` fog | light 0.8, sat 0.7, view 55-250 | 1.4 | vig 0.5 | islands swap to dark builder D above 0.5; dark ruin styles; sun low |
+| 0.60-0.80 Eerie | `#24243e` / `#6a7c76`, fog `#4a5a58` | light 0.7, sat 0.55, view 35-190 | 2.0 | vig 0.68, dither 1.1 | stars begin (key 0.5); crows gather in the dark-island decor; fog ceiling ramp 0.58-0.66 |
+| 0.80-1.00 Cosmic | `#06030e` / `#5a1a50`, fog `#2a1034`, black sun with magenta corona | light 0.8, sat 0.95, view 25-150 | 3.1 | vig 0.9, dither 1.3, wobble + colour split above 0.7, camera tremor above 0.85 | waves x1.9, sun size 1.9, magenta glows only here |
+Camera tremor above dread 0.85: `camPos.x/y += sin(...) * (dread - 0.85) * 0.5`, gated by comfort Shake. Dread reaches the player as colour, sound and behaviour only; **no gauge, no sanity bar, no "clue found" popup** (guide "Do not").
+
+#### 1.8.2 Dark islands: run down, not purple orbs (owner 2026-11-23; `darkStyle` in `src/world.js`)
+`darkStyle(d)`: base by island dread (`< 0.62` abandoned, `< 0.82` picked, else wrong), with a seeded 15% chance of the next lower and 25% of the next higher, so neighbours differ.
+- **abandoned**: dead palms with hanging brown fronds, a fallen-in lean-to, a holed boat on its side, rags on a line, a heap of net, driftwood markers, pale fungus.
+- **picked**: snapped palms, crows sitting on them, a bleached ribcage half in the sand, a ring of stakes, cairns, burnt stumps, a burnt-out bonfire in the square.
+- **wrong**: claw fronds, glowing pods and caps, black monoliths; the only style where anything glows.
+`KIND_DARK` tints the bright kinds toward the dark mood (e.g. sandbar `#b0a890`, jungle `#4a5a40`, rocky `#5a5262`, harbour `#8a8478`, mangrove `#2a3028`, volcano `#2a1034`) at 35% (55% for landmarks, `LM_DARK`). Birds: gulls thin out, then crows gather (5 to 28).
+
+#### 1.8.3 The zones (ART_SPEC section 5; built, full spec in that file)
+| Zone | Strata | Palette anchors | Fog | Light | Silhouette | Materials |
+|---|---|---|---|---|---|---|
+| Surface "the bright lie" | S0-S2 | sky `#3a86e0`/`#bfeaff` easing to `#5490d0`/`#d6e8e0`; sand `#ecd69c`; bone-whitewash `#e4dcc4`; tide-line stain `#8a7a58`; violet shadow `#4a2f66` as `colorB` of any grey | existing curve (330 to 250 far), no change | sun; night lamp pools and windows `#ffd23a`/`#ffc060`; **no magenta** | round, friendly, palms in clumps; "too straight" only at the end of S2 (a row of identical posts) | grime, barnacles, rope; `colorB` pairs push to violet-grey |
+| Sub-Stratum "the Slack and the Dim" | S3-S4 | S3: sky `#5a5f9c`/`#c4d196`, fog `#a9bb86`, bone `#c8c0a0`, ribbed stone `#9c9684`, wet-black `#2a2e2c`, mildew `#5a6a3c`, rust `#7a4a30`; S4: sky `#24243e`/`#6a7c76`, fog `#4a5a58`, ground `#6e7468`, wet-black `#1c2224`, bruise `#4a3a5a`, sick lamp `#c8e070` | flat through S3 then steeper ramp 0.58-0.66; never below existing keys | god rays are open additive cones (S3 pale green `#d0e890`, opacity about 0.08); S4 the magenta beam plus at most one fixed shaft | ribs, spines, columns in rows; blind-slit towers; roofs at the waterline; chimneys like throats | `TILE.bone`, `TILE.stone`; wet sheen = dark band on the lower 0.7 units plus a pale highlight row; white barnacle band at the waterline |
+| Abyssal Core "the Lid" | S5 | sky `#06030e`/`#5a1a50`, fog `#2a1034`, bone-grey `#8a7e78`, scar `#6a3a40`, rust-black `#241014`, duct violet `#4a2f66`, wet `#12080e`, glow `#ff30c8`/`#ff70d0`, a tiny pale `#e8d8f0` | 25 / 150 (not below 22) | no sun; magenta glow texels in sockets and slits; one flat additive pool disc per place; steady only | flat, horizontal, near-featureless with spines leaning 0.2-0.4 rad toward the centre (the Table), ribbed arches, throat chimneys | colour pairs bone to scar, white to rust-black; `TILE.void` only as small sockets |
+Formation vocabulary (all existing `Builder` calls): rib pair (`cyl` r 0.16-0.25, 4 sides, h 2-5, tilted 0.4-0.8, mirrored, about 16 tris), vertebra spine (5-8 squashed blobs alternating bone/scar, about 20 each), throat/pipe (6 sides, r 0.6-1.2, h 3-8, dark cap, about 12), eroded stack (three tapering cylinders banded bone/wet-black, about 36), socket (`box` 0.8x1.1x0.1 `TILE.void` + glow quad 0.3x0.5, about 24), barnacle band (8-12 white blobs, about 200 total), limestone arch (about 40), mist ring (about 24). Islands swap to builder D only above dread 0.5, so S0-S2 never show D: wrongness there lives in `colorB` recolours, glow texels and low-water or night gating.
+**State props** (low-water night, night, calm, an upgrade or a clue seen) are separate meshes shown by `extra.states` in `world.js`, never rebuilt.
+The twenty hand-made places each have a far silhouette, near detail, light and wrongness table in ART_SPEC section 6 (Grey Tooth, Drowned Bell, Hollowgreen, Wick's Rock, the Ribs, Glass Lagoon, the Halved Isle, Customs Pier, Teo's Sandbar, Ilse's Rock, the Cup, Hammock Isle, the Name Wall, the Governor's Fort, the Oil Press, the Throwers' Wreck, the Keepers' Ledger, the Dark Tower, the Sunken Street, and the Table); they are not duplicated here. Several have since moved or changed (D3 2026-11-18 moved five clue places into their own region's water). `[UNVERIFIED]` whether every ART_SPEC section 6 row still matches `landmarks.js`.
+
+#### 1.8.4 The Halved Isle's fog bank (owner 2026-11-26/27)
+Not a shape in the world: the scene haze thickens over a long ramp from 220 outside the bank (R 210; bank constants `BARRIERS.broken`) and a fine low mist (5 layers, `FogBank`, `R = 90`, banded alpha `floor(a*5)/5*0.55`, ship's deck stays clear by `uClear`) lies round the ship. Deep inside, `BANK_FAR = 48`, `BANK_NEAR = 4`, the sky goes overcast and fogged, islands and ships beyond are not drawn (RULES 24d). From outside, a low ragged band on the horizon from about 480 out (`FogWall`). The lens lantern thins it and Haven Hesk's people thin it too. See `loc_halved_isle`, `loc_haven_hesk`.
+
+#### 1.8.5 UI at dread
+Horror panels set `--pxedge: #ff70d0`; dark toasts use `.dark`; Mara's box glitches (`#mate.glitch`, border `--horror`, chroma-split text shadow) when she breaks; the Friday paper yellows, stains and its ink runs at stages 2 to 4; hit feedback is a hard red frame `#c8402a` in three 8 px steps (140 ms, no blur). The full-dread effects list (`src/abyss.js` `EFFECTS`, a dev menu in Pause > Dev tools): `calm` Glass calm, `hud` Corrupted HUD, `wind` Mad wind meter, `mara` Mara breaks, `lights` Lighthouses stare, `watchers` Watchers, `map` Living map, `loop` Time loop, `ocean` Wrong ocean, `catch` Wrong catches, `leviathan` Leviathan and the Eye (the Eye may be named only at the very bottom of the dread: RULES 6).
+
+### 1.9 Camera and framing
+
+| Parameter | Value | Source |
+|---|---|---|
+| Projection | `PerspectiveCamera(62, aspect, near 0.5, far 1600)`; the Edge pushes far to 3200 while it runs | `src/core/engine.js`, STYLE 3 |
+| Default zoom (distance behind ship) | 24 (`?zoom=`) | `initCamera1` |
+| Default pitch | 0.72 rad (`?pitch=`); player tilt range `PITCH_MIN = 0.06` to 1.35 | `ui/camera.js` |
+| Zoom range | `ZOOM_MIN = 14` to `ship.mods.zoomMax = 70 + 16 * spyglassLevel` (70 stock, up to 118 at level 3) | `ui/camera.js`, `upgrades.js:29` |
+| Zoom input | wheel (x1.1 steps), `-` / `=` and pad right stick (x1.6 per second, `ZOOM_RATE`), two-finger pinch | `camInput`, `initCamera1` |
+| Position | `back = zoom*cos(pitch)`, `up = zoom*sin(pitch)`; camera y = up + 1 + swell, never below 3.2 | `updateCamera` |
+| Look point | y = 1.5 + swell*0.7; ahead of the ship by `zoom * lookK`, `LOOK_REST = 0.2` at rest to `LOOK_FULL = 0.32` at speed 11, eased 1 s; anchored stays at rest | `LOOK_*` |
+| Swell | camera rises/falls with the slow swell only (`camSwell`, clamped +-4, x0.65); a crest in the way lifts the lens just enough (`camClear`, up quickly, down slowly: owner 2026-11-19) | `updateCamera` |
+| Occlusion | when an island hides the deck from the lens, tilt rises up to `OCC_LIFT = 0.25` over `OCC_TIME = 0.5` s | `updateCamera` |
+| Orbit | drag sideways or Z / X, V resets; yaw eased at 7/s; drag right swings the view right | `initCamera1` |
+| First sight of an island | out about 15% and back over 2 s (`sightPull`) | `updateCamera` |
+| Look up (full dread) | `lookUpK` pulls pitch to 0.3 and lifts the look point 9 | `G.abyss.lookUp` |
+| Roll | `camera.rotateZ(abyss.roll)` at dread, gated by Shake, never during the Edge | `updateCamera` |
+| Shake | `rt.shake` decays 1.8/s; hits 0.25 + 0.03 per point (max 1); bite 0.15; stone 0.12; gated by comfort Shake | STYLE 5, `main.js` |
+| Intro | 9 s (`INTRO_DUR`): camera starts at (-34, +78, +52) offset high over Tama and eases down; any key skips after 0.8 s | `ui/title.js`, `updateCamera` |
+| Title | Merry Gull alone on open sea, camera orbit slowly (`ts.sc.cam = [angle, distance, height, lookY]`, e.g. morning `[2.3, 15, 2.6, 6]`); six scenes `morning, day, dawn, dusk, night, rain` (random each load; `?title=` picks) | `src/title.js` |
+| Harbour | camera rests on the village (a little left of centre), village keeps living, clock stands still; `rt.ashoreCam` eased at 2.2/s | `updateCamera` |
+| Shipyard | turntable: radius `11 * yardZoom`, height `3.2 + 2*yardZoom`, spins 0.35 rad/s after 2.5 s idle; drag to turn | `updateCamera` |
+| Cave / dive / dice / card | painted pixel scenes on small canvases (`#diveCv` 320x180, `#caveCv` 320x180, `#dieCv` 72x72 shown 216) | `index.html` |
+| Concept shots | `rt.camOverride = {pos, look}` or `window.__game.setOverride` | `ui/camera.js` |
+Good Dreams hand-back and Your Seat's last look use set framings (`rt.camLeave`, `endcards.js`).
+
+### 1.10 Sea, sky and ships
+
+- **Ocean styles** (`src/ocean.js` `OCEAN_STYLES`): `Toon facets, Soft swell, Painted bands, Wind chop, Deep sheen, Chop facets` (index 5 default, see 0.4 #1); cycled in Pause > Display, remembered as `settings.ocean2`; `?ocean=` forces. `OPEN_SEA = 2.0`, `SWELL_CAP = 9`, `SWELL_SPEED = 0.5`. Waves low by land, bigger in open sea (`seaScale`). The sea is never a flat plane.
+- **Sea character** (`src/seawater.js`, `?sea=0` off, `?sea=debug` flat-colour features): half the swell within 40 of a shore, smooth light to about 110, shallows a fine dither; still deeper patches and pale sandy banks (looks only); thin broken current lines with a glassy band. Small life (`sealife.js`): golden floating weed, a log with a resting booby, pink jellyfish; about two in sight, none within 35 of a shore, nothing solid (RULES 24c); each goes quietly wrong with dread (bird turns to watch, log points at you, jellyfish keep pace).
+- **Wake** (`wake.js`): a V of broken foam behind the stern, a churned strip, bow white water by speed; flat quads on the waves, never particles. **Foam** ring round every island 0.95 to 1.12 of the shore with a pale wash to 1.42. **Gusts** are ragged darker patches drawn by the water shader (`uGust`); current foam is thin white streaks along the lane; both fade at night.
+- **Clouds** are painted into the sky in its own colours, dithered in three tones, thinning into the horizon; a storm rises as a bank from the horizon upwind (CANON 2026-11-25). Eclipses: solar = dusk at noon with stars out, lunar = copper moon.
+- **Ships**: the Gull plus traffic (`traffic.js`), raiders as wooden period ships (the Red Widow tarred brigantine with ochre rails and red-brown sails; the Toll a Dutch fluyt in honey oak with yellow-ochre wales and a toll booth; the Patience a sun-bleached sloop with tanned patches; the Quiet Hand a salt-bleached galleon with mildewed sails; CANON 2026-11-25: no grey or unnatural colours), six ghost ships with a PS1 ghost material (`ghostships.js`, built from `islandships.js`). A torn sail shows holes, long rips, the clew corner gone and three loose rags; the sail bar blinks orange while straining and red while torn.
+- **People**: villagers (`world.js villager()`) are boxy limbs, 6-sided torsos, blob heads, one strong prop each (hat, basket, cane, crate, ledger); portraits 16x16 hand-drawn per speaker (`faces.js`), shown at 64 px; "someone on the pier" is a black shape with two pale eyes, one a pixel lower.
+- **The dark hut and its island** (`darkHut`, `blightDecor`): the loneliest isle 5-7 cells out, r 20-23, black sand `#3a3437`, dead grass `#545238`, sick moss `#454530` / `#33402e`, no palms, flowers or fruit; murky olive-black water (`uMurk`) fading back over about 90 units; the hut is round, black logs on crooked stilts, a crooked hat with a bird skull, small sick-purple windows. The one place that is unpleasant in broad daylight.
+- **The Edge** (`edgeworld.js`): a straight lip in 22 bands, pale foam to flat black `#07050c`, threads of white water, spray streaks; things stand 520-820 out at 2.6-3.4x their build in four greys `#3c3848`..`#6a6070`, going black from the bottom up; the head's one eye is magenta `#ff70d0`; white sea mist `#e8eef0` closes the ends.
+
+### 1.11 Art QA and tooling
+| Tool | What | Notes |
+|---|---|---|
+| `scripts/art_checks.cjs` | V1/V2 gate states, V3/V11 low-water/night/calm states, V5 silhouette size, V9 labels, V10 seam, V12 tone lint, V13 palette lint, V14 progression cues, V15 triangle/draw-call budgets | needs dev server; V4 contrast, V6-V8 night/lamp/clutter, V16 chart, V17 blind tests are **not automated** (human) |
+| `scripts/isle_checks.cjs` | rolled islands: same cells, land within +5%, <= 2,000 tris / <= 4 calls, region leans; `--blind DIR` writes the A12/A13 blind-test images | `?isles=0` shows the old islands |
+| `scripts/spacing_checks.cjs` | shore gap >= 24; harbours >= 160 apart; named place ring >= 60 clear; widest open water <= 460; neighbour hop p90 <= 260; seeds 1337, 11, 2024, 90210 | needs dev server |
+| `tools/visualqa/capture.cjs` + `sheet.py` | plan JSON (positions, time, weather, dread, camera) to contact sheets | `deviceScaleFactor: 2` for owner-facing pictures |
+| `window.__game` + URL flags | `autostart=1&fresh=1&shot=1&nomate=1&dread=&time=&x=&z=` | headless runs at about 1/10 real speed: wait on state, never judge feel or sound |
+| Artbooks | `docs/artbook/hoist_artbook.html` (the look, technical), `hoist_beyond_the_fair_winds.html` (a read that sells the game) | rebuilt by hand from captures when the look changes a lot |
+Art checklist for anything new (STYLE 8): drawn small and shown pixelated; no smooth gradients, blurred shadows, thin lines or rounded corners; uses the palette and has a dread version; looks used; pixel font, as little text as possible. If the look changes on purpose, STYLE.md changes in the same commit (RULES 21).
+
+---
+
+## 2. Audio
+
+### 2.1 Direction
+- **Tone**: "a shanty that slowly forgets how to be a shanty" (AUDIO). One tune, played five ways; the same tune getting stranger is scarier than new horror music.
+- **Horror by removing and bending**: stems drop out, then nothing. No scare stingers, no new instrument arrives to frighten (RULES 26, guide pillar 3). Silence is a cue (`AudioBus.hush(k)` takes every sound away for about nine seconds at the glimpse, once; no sound was added for it).
+- **Music is stems from one session**: **16 bars, 99 BPM, 4/4, F minor, 38.79 s**, all the same length, so any crossfade stays musical and every stem stays sample-locked. The earlier "five loops, 6/8, 125 BPM, key D / B minor" plan in AUDIO.md and SOUNDTRACK_BRIEF.md is **out of date** (owner 2026-11-14; RULES 26). Phrase = 4 bars = 9.7 s (`PHRASE = 4*4*60/99`). The sound world: steel-drum-less, built from the composer's own instruments (bass, shaperbox synth, pluck, drums, bell, guitar arp, counter melody, strings, pad, fiddles, Serum pad, somber guitar and violin) rendered through the owner's plugin **HOIST** (sway, tide/space, tape, and with dread darker colours).
+- **PS1 flavour** (AUDIO): lo-fi on purpose, the synth fallback is mono 22.05 kHz (`src/synth.js`); production should "get worse in a controlled way as dread rises"; do not over-polish stages 1-2. Format: 44.1 kHz OGG Vorbis about 96-128 kbps; mono SFX, stereo music/ambience; loudness music about -16 LUFS (the in-game stems are about -26 to -27 LUFS each, the full band measures about -28 LUFS in game), ambience -20, SFX peak about -6 dBFS; loops rendered with the tail wrapped into the head.
+- **Stereo pan only, no 3D panner.**
+- **Never judge sound or feel from the headless browser** (RULES 40).
+
+### 2.2 Diegetic vs non-diegetic
+| Layer | Kind | What | Where in code |
+|---|---|---|---|
+| The sea bed `sea`, rain, storm, thunder, `forest`, `gulls`, `coast` | Diegetic (the world) | Recorded loops/files, follow ship speed, weather, nearness to shore and gulls | `audio.js update`, `rainBeds`, `driftGulls` |
+| Tama's noon bell `bell`, the Bell Below `deepbell`, `fog_note`, oars, dig, cast, bite, catch | Diegetic | Played where the thing happens, panned or louder when near | `noonbell.js`, `thread_mods.js`, `main.js` |
+| The Two Players' guitar and violin (`fc_night`, `fc_violin`) | **Diegetic music** (a person is playing, placed at Teo's Sandbar and Ilse's Rock within 600) | panned to where each sits | `layers.js`, `lullaby.js playersEar` |
+| The tavern tune `tav_*` | Diegetic (heard through a wall) | two low-passes in series, 1.2 kHz inside, 400 Hz elsewhere in the harbour | `layers.js Tavern` |
+| The stage-1 band, night bands, stage 2, stage 3, the hut theme `s4_*`, the battle layer | **Non-diegetic score** | adaptive stems; fall to 40% by any shore; step aside in harbours and the tavern | `layers.js SeaLayers`, `HutMusic` |
+| Voice blips (`AudioBus.blip`) | Non-diegetic UI | every third letter of Mara's lines (about 470 Hz triangle) and villager greetings (about 360 Hz); dark lines lower (x0.75) and duller; never closer than 60 ms; peaks about -28 dBFS; synthesised live, follows the Effects slider, `volumes.json` key `blip` | `audio.js blip` |
+| Interface sounds (`ui`, `pause`, `buy`, `chapter`, `card`, `success`, `fail`, dice, strike tones) | Non-diegetic UI | files and `TONES` | `audio.js` |
+The ambiguity is deliberate in one place: the band sits between score and world (it fades by shores and plays through the whole bright sea), and **Tama's bell is the band's own bell** (`s1_bell`, owner 2026-11-14), so the horror of the deep reads as the same music losing parts.
+
+### 2.3 Audio architecture
+```mermaid
+flowchart TD
+  subgraph Sources
+    L1[Recorded loops: sea rain rain_2 rain_storm gulls coast forest]
+    L2[SeaLayers stems: s1 n1 n2 nd fc s2 s3 + battle + counter]
+    L3[Tavern tav_* 2x lowpass]
+    L4[HutMusic s4_*]
+    L5[One-shots: CUES.oneShots files]
+    L6[TONES chime and blip: synthesised live]
+  end
+  L2 --> SM[seaMusic gain: ducks in tavern or hut]
+  SM --> MB[musicBus 0.6 x _music x userVol.music]
+  L3 --> MB
+  L4 --> MB
+  L1 --> AB[ambBus x userVol.amb]
+  L5 --> SB[sfxBus x userVol.sfx]
+  L6 --> SB
+  MB --> M[master 0.8 x _master x 1-hush]
+  AB --> M
+  SB --> M
+  M --> LIM[DynamicsCompressor: threshold -6 dB ratio 12 knee 3 attack 3 ms release 0.25 s]
+  LIM --> OUT[destination]
+```
+- `AudioBus` (`src/audio.js`): buffers by cue key; `.ogg` wins over `.mp3` over `.wav`; a listed cue with no file falls back to `synth.js` (only the placeholder interface effects are synthesised now); a single-file build (`window.__AUDIO`) never fetches a sound it does not carry. Load order: one-shots, ambience, then music, yielding between cues (`tick()`); all stems start on the same sample after the last loads (`layers.start()`).
+- Volumes: `public/audio/volumes.json` (100% = the file as it is; only changed sounds listed) < the dev mixer's localStorage overrides (`pocket-pirates-mixer`). Current `volumes.json`: `chapter 0.25, dig 0.4, buy 0.3, bell 1, deepbell 0.85, s4_pluck 4, coast 0.6, rain_storm 0.7, forest 2, sea 2, s1_pluck 1.4, s1_pluck2 1.4, s1_pluck3 1.4, fc_violin 1.3, s1_raiders 1.4, s3_bass 1.4, s3_bell 0.6, s3_pluck 1.8, n2_fiddle 0.6, n2_fiddle2 1, n2_serum 0.2, n2_bell 1.2, nd_bell 0.85`.
+- Player sliders (Pause > Settings > Sound and music): Sound on/off, Music on/off, three sliders 0-100% in steps of 5: **Music**, **Sea, rain, gulls** (every non-music loop), **Effects** (one-shots), saved in `settings.vol = { music, amb, sfx }` and `settings.muted`, `settings.musicOff`.
+- The window blur opens Pause (`main.js:800`), so the sound stops with the game.
+- Stems are mastered quiet; `audio.js` multiplies layer levels by 1.5 (`setLoop(k, lv[k] * 1.5)`).
+- The sea loop drifts slowly in pitch (0.97-1.03 every 15-30 s) so it never comes round the same; rain is two recordings cross-faded every 25-65 s.
+
+### 2.4 Adaptive music by dread
+`MUSIC_BANDS = [S1_FULL 0.36, S1_GONE 0.45, S2_FULL 0.52, S2_GONE 0.64, S3_FULL 0.78, S3_GONE 0.9]`; `stage = 1 - smoothstep(0.36, 0.45, dread)`; `stage2 = smoothstep(0.36, 0.45, dread) * (1 - smoothstep(0.52, 0.64, dread))`; `stage3 = smoothstep(0.52, 0.64, dread) * (1 - smoothstep(0.78, 0.9, dread))`. About 975 units from Tama is dread 0.36, 1150 (the Belt's edge) 0.45. The bright stage-1 band therefore carries the **whole bright sea** (Home Sound, the Shoals, the Trade Belt: owner 2026-11-27). Above 0.9: **nothing** (sea, wind and silence).
+
+```mermaid
+flowchart LR
+  A["dread 0 to 0.36\nstage 1 band by day\nn1/n2/pad by night"] --> B["0.36 to 0.45 crossfade\nband out, s2_* in\nnight: nd_* take n1's place"]
+  B --> C["0.45 to 0.52\nstage 2 alone\ns2_bass s2_drums s2_guitar s2_pluck"]
+  C --> D["0.52 to 0.64 crossfade\ns3_bass s3_bell bent s3_pluck in"]
+  D --> E["0.64 to 0.78\nstage 3 alone"]
+  E --> F["0.78 to 0.90\nstage 3 thins out"]
+  F --> G["above 0.90\nnothing"]
+```
+| Situation | Music | Cue ids |
+|---|---|---|
+| Before the first main quest | nothing but the sea, weather, gulls, coast ("the game starts silent"); the title screen plays the full band (`audio.update` is called with `quests: 6, open: 1` on the title) `[UNVERIFIED: that this matches CANON "the title plays the sea's band" in all title scenes]` | |
+| Stage 1, open sea, day | `s1_*` band: the first quest brings in `s1_bass` + `s1_shaperbox`; each later quest one more (order of the last four shuffled once per voyage by `state.seed`); a newcomer fades in over `FADE_IN = 30` s | `mus_s1_band` |
+| Stage 1, dusk to daybreak | `n1_pluck, n1_shaperbox, n1_strings, n1_bell` (about 15 s cross-fade, all four breathing); the band returns at dawn. Night is 4 min, six times through the song | `mus_s1_night` |
+| The night pad | `n1_pad` swaps with the band in about 12 s on a phrase; on calm sea (wind < 0.45) pad holds 5-9 phrases and band 2-4; in wind it is the other way | `mus_n1_pad` |
+| The second night band | `n2_fiddle, n2_fiddle2, n2_serum, n2_bell`: the night turns between band, pad and this band, never the same twice in a row; two or three parts at a time, line-up changes every 2-4 phrases, parts swell 55-100% | `mus_n2` |
+| Night past the bright sea (2026-11-28) | `nd_pluck, nd_shaperbox, nd_strings, nd_bell, nd_pad`: the first night band through HOIST at DREAD 0.58-0.60 (dissonant, no ghosts); each is its twin's double, weighed by stage 2 instead of stage 1, so the two hand over as dread rises 0.36 to 0.45; stage 2's own stems step aside at night for it | `mus_nd` |
+| Stage 2 (GREY SKIES) | `s2_bass, s2_drums, s2_guitar, s2_pluck` all together, each swelling; now and then one of drums/guitar/pluck rests 15-35 s (never two, never the bass); through HOIST with more swell and a little tape wow | `mus_s2` |
+| Stage 3 | `s3_bass` (holds), `s3_bell` (bent), `s3_pluck`; the bell or the pluck rests 20-45 s now and then, so it thins rather than adds; locked to the band so the battle layer still lands on the beat; in place of the old `music_3` (2026-11-15) | `mus_s3` |
+| A raider fight | `s1_raiders` (4 bars x 4, F minor) joins the whole band while cannons are unlocked and a raider is engaged or within about 110 units (`inBattle()`); the whole band plays (no small line-ups), low-pass opens, lingers and fades over 10-15 s after | `mus_battle` |
+| By any shore (within about 60) | sea music eases to 40%, slowly | |
+| Harbour / tavern | `tav_*` replaces the sea music (`seaMusic` ducks); inside the tavern tab or dice table about 1.2 kHz low-pass, elsewhere in the harbour about 400 Hz and fainter; the tune keeps running while you are away so the song carries on | `mus_tavern` |
+| Hut, first visit only | `s4_pluck, s4_drone, s4_drums` rise over the last about 280 units, play inside, nothing else plays; once inside and sailed about 260 off, the normal music returns and the theme is never heard there again (`state.story.hutMusicDone`) | `mus_hut_s4` |
+| Free Cays at night | the somber guitar and violin in place of the night band and pad (below) | `mus_fc_players` |
+| Counter melody | `s1_counter` rests 2.5-5 min, then (four or more instruments in, by day, not in a fight, two instruments playing) fades in over about 12 s, stays 3-5 phrases, fades out over about 14 s (about 18% of the time) | `mus_counter` |
+
+#### 2.4.1 The band's "never the same twice" machinery (`src/layers.js` `SeaLayers`)
+- **Scenes** change on a phrase once three or more instruments are in: full band (3-5 phrases), then one or two line-ups of only two or three (2-4 phrases), then full again. A line-up is never one of the last four and shares at most one player with the one before; a small line-up plays slightly louder than the same voices in the full band. A newcomer always arrives in a full-band scene.
+- **Quiet stretches**: now and then the whole band stops for 1-3 phrases (only the sea) or one instrument plays alone 2-3 phrases (never the drums alone); never two quiet stretches in a row.
+- **Alternate takes** that swap on a phrase and never sound together: the two guitar arps (`s1_guitar`, `s1_guitar2`: leaving take out in 0.3 s, then the other in over 0.5 s), the three plucks (`s1_pluck`, `s1_pluck2` the composer's variation, `s1_pluck3` "off the beat"; hold 3-8 phrases).
+- **Heard over the waves**: all six band stems share one soft low-pass (about 1.5-3 kHz) that moves with a slow swell and closes further in strong wind; each stem swells 75-100% and wanders in the stereo field (bass and drums near the middle).
+- Stereo: `PLACE` table in `layers.js`; tavern pans `tav_bass 0, tav_shaperbox -0.25, tav_pluck 0.3, tav_drums 0.05`; hut `s4_pluck 0.35, s4_drone 0, s4_drums -0.15`.
+- Test flag `?dev=1&musicpace=5` makes fades and swells five times faster.
+
+#### 2.4.2 The Two Players (the Free Cays at night)
+Canon (2026-11-12): the Two Players are the two who play at night, who refused to throw; **their music keeps the Free Cays asleep**. In Free Cays waters (`freeCaysNow()`) at night the band and pad give way to `fc_night` (Teo's somber guitar, -24 LUFS) and `fc_violin` (Ilse's somber violin, -25 LUFS), both through HOIST with calm night settings (guitar TIDE 0.20 / DREAD 0.05 / MIX 0.60; violin 0.22 / 0.05 / 0.62):
+- **Silence first**: 25-65 s of silence between episodes (in a 40-minute simulation the night was silent 45% of the time); **episodes of 28-60 s**, never the same kind twice: guitar alone, violin alone, both (one enters 2-8 s after), one joins the other 9-23 s in, or one joins and the first leaves. Each voice swells in over 16-18 s, fades over 20-22 s; both together are 16% lower; guitar right of centre, violin left, both wander.
+- **Near the players**: within 600 of Teo's Sandbar (495, 70) or Ilse's Rock (880, 190) (`playersEar`), each voice is panned to where its player sits; silences are at most 12 s; an episode is "he starts it, she finishes it" (`G>V`).
+- **Gameplay link**: on a still night the Cays' dread is held at `LULL_CAP = 0.45` (`lullDread`, `rt.lullK`); raiders and the night market follow the music (`caysQuiet`); `hum` halves being lost in fog. The Two Players' tune also **steers**: lost in fog with the tune known (`hum`), night stems pan to where the way out lies (`tunePan`: -0.8 hard left to 0.8 hard right, eased about 0.6 s); the silent twin is the pennant pointing the same way.
+- **Ending link**: "The tune is kept" is the only gentle ending and plays the Two Players' own recordings (CANON 2026-11-13); a guitar fetched at Tama then plays a mellow tune at night wherever the ship is, with no dread at night (its own tune comes later: open).
+- The Free Cays branch of `SeaLayers.update` is the template for more factions ("each faction's own instrument (being composed)"): `[UNVERIFIED / OPEN QUESTION]` whether any other faction instrument exists yet; AUDIO.md says it is "being composed".
+
+### 2.5 Ambience loops (`CUES.loops`, all `public/audio/*.ogg`)
+| Cue id | File | Behaviour | Levels |
+|---|---|---|---|
+| `sfx_sea` | `sea` | constant water bed under everything; `0.3 + speed * 0.45`; light ocean waves 19 s seamless | `volumes.json` 2.0 |
+| `sfx_rain`, `sfx_rain_2` | `rain`, `rain_2` | light rain, two recordings (39 s, 48 s) cross-faded every 25-65 s; follow rain intensity; give way to storm as it gets heavy | |
+| `sfx_rain_storm` | `rain_storm` | heavy rain on the deck (30 s); fades in with storm 0.25-0.6 or rain above 0.75 | 0.7 |
+| `sfx_forest` | `forest` | very quiet (30%) ashore on a big forest island; near Hollowgreen up to 80% of that within about 40 of its shore | 2.0 |
+| `sfx_gulls` | `gulls` | a recorded colony (53 s mono), **not constant**: calls 5-20 s, then 20-65 s of quiet (nearer the gulls: longer calls, shorter gaps); fades up within about 120 units of a circling gull; quieter at night and in rain; **gone by dread 0.35** | |
+| `sfx_coast` | `coast` | soft breeze and small waves (32 s); rises over the last about 110 units before any shore, full while moored or ashore, quieter at night, gone in storms and by dread about 0.4; 30% while docked | 0.6 |
+Distant thunder: a long roll (`thunder`, 18.5 s) after lightning (delayed 0.3-2.5 s) and on its own every 30-80 s in strong rain; never closer than 25 s to the last; random pan and pitch (`AudioBus.thunder`).
+
+### 2.6 One-shots and tones: the whole playable cue list (RULES 25)
+**Only names in `CUES.oneShots` play** (`src/audio.js:27`): `ui, dig, buy, pause, chapter, fail, success, card, roll_d6, roll_d20, cast, bite, catch, thunder, oar, bell, deepbell, strike, strike_gold, strike_miss, stone, find, fog_note`. Everything else the code asks for is silent on purpose (never loaded, never synthesised). Adding a cue means adding it to `CUES.oneShots` **and** to `docs/AUDIO.md` (and a file or a `TONES` row).
+
+| Cue id | Sound | Triggered by (file:symbol) | Silent twin (RULES 28) |
+|---|---|---|---|
+| `sfx_ui` | file; synthesised placeholder; vol 0.25-0.5 | every modal except pause: `main.js:609 openModal`; harbour tab and button clicks (`ui/harbour.js`), shipyard swatches (`ui/shipyard.js`), the chart, fishing-log asks | panel opens |
+| `sfx_pause` | file | opening the pause menu: `main.js:609`; the window losing focus also opens it | the menu |
+| `sfx_buy` | file (coin + hammer) | purchases: harbour market and stores (`ui/harbour.js`), ship trade (`ui/shiptrade.js`), shipyard, `foghaven.js`, `hands.js`, `harbours.js`, `interact.js` | gold counts to the new amount in hard 60 ms steps and flashes cream twice |
+| `sfx_dig` | file; vol 0.35 in the dig game | crew starts digging, each dig: `main.js digGame sound`, `interact.js` | holes with thrown-up sand rims |
+| `sfx_cast` | file | `main.js:442 onStart` (C) | the line arcs out |
+| `sfx_bite` | file | `main.js:444 onBite` with shake 0.15 | "A bite!" toast and the bite ring |
+| `sfx_catch` | file | `main.js:449` | the catch book card |
+| `sfx_card` | file | an encounter or cave card turns over (`ui/encounters.js:51,63`; `main.js:1053`) | the card |
+| `sfx_chapter` | file; 0.25 | a new chapter card (`main.js chapterCard`) | the CHAPTER banner |
+| `sfx_success`, `sfx_fail` | file | a skill check passes or fails after the d20 settles (`tabletop.js:91`) | the die's face |
+| `sfx_roll_d20` | file | d20: skill checks, haggling, the hut's die pitched down (rate 0.8, `main.js:1067` "the same face again") | the die |
+| `sfx_roll_d6` | file | the tavern dice game, every throw (`tabletop.js`) | the die |
+| `sfx_thunder` | file | after lightning and in strong rain (`audio.js thunder`) | the lightning flash (Flashes comfort) |
+| `sfx_oar` | **synthesised**, vol 0.5 | one soft stroke per pull while rowing (`main.js:1001`) | the oars dip |
+| `sfx_bell` | one stroke cut from `s1_bell.ogg` (the stroke at 9.72 s, 7 s long) | Tama's noon bell at the top of its swing, on the band's next beat (`noonbell.js:21`, `toBeat()`), louder nearer (out to 260); also `moon.js` (the bell that rings once in a total lunar eclipse), `seaevents.js`, `voyage.js` | the belfry swings (the swing is its silent twin) |
+| `sfx_deepbell` | file (church bell, 4.8 s, played at rate 0.5-0.55 = about 8 s under water) | the Bell Below thread's strokes, 2 s apart (`thread_mods.js`); over the reef at low water, in the scene, on deck at night if the bell was taken; full game only | the belfry rocks once per stroke; the scene dims once per stroke; the stern lantern's flame ducks with each stroke |
+| `sfx_strike`, `sfx_strike_gold`, `sfx_strike_miss` | tones 660 / 880 Hz (0.35 s, 0.07) / 196 Hz (0.3 s, 0.06) | the bite ring (fishing `onStrike`) | needle flash, gold flash, red flash |
+| `sfx_stone` | tone 1180 + 1530 Hz, 0.35 / 0.25 s, 0.09 / 0.05 | the spade hits stone, with a small shake | grey hole and crack pip |
+| `sfx_find` | tone 523, 659, 784 Hz, a run 90 ms apart, 0.9 s, 0.12 | the dig finds the chest | the gold box in the hole |
+| `sfx_fog_note` | tone one of F 349.23, B flat 466.16, D 587.33 Hz, 1.6 s, 0.2 x nearness, panned to the house | the Music out of the Fog: one note every 9 s from the house that is not there (`thread_mods.js`); full game only | the house and its one lit window |
+**Called but silent** (not in `oneShots`, by design): `splash, treasure, discover, harbour, cannon, hit, horn, gull, dolphin, whale, bottle, bump, knock, ending, whisper, stage_up, villagebell, fogbell, hourbell`. About 16 are called and silent today (guide). `[GAP]` AUDIO.md's "Quest and chapter cues (quieter)" paragraph still describes `discover` at half volume, but `discover` is not listed and is silent; that paragraph is stale. Honest assessment: a game with **no cannon, hit, splash or harbour sound** relies on visuals and screen shake for combat feedback; that is a deliberate minimalism, and it is the single biggest hole if the owner ever wants combat to feel physical.
+
+### 2.7 The mixer and the Sound Studio (dev tools)
+- **Mixer** (`src/mixer.js`; `?dev=1` then F8, or Pause > Dev tools > Sound mixer): a 0-200% slider for every cue, plus MASTER and MUSIC; **play** fires a one-shot; **solo** plays one loop alone; rows turn green with a bar when the game is playing that loop; **All to 0%** and **Reset all**; **Save volumes.json** downloads the file to drop into `public/audio/`. Groups: Overall, Stage 1, Tavern, Night, Night (second band), Night past the bright sea, Free Cays at night, Stage 2, Stage 3, The hut, Sea and weather loops, Effects.
+- **Sound Studio** (`src/studio.js`; F9, dev only; IndexedDB `pocket-pirates-studio` for clips, localStorage `pocket-pirates-studio` for placements): load wav/ogg/mp3/flac, cut on a waveform, per-sound fades and gain, "Placements" linking a sound to situations (`title, sailing, harbour, yard, hut, cave, chart, log, talk, paused, fishing, combat (raider near), ending (demo end), day, twilight, night, rain, storm, fog, windy, land, open` plus a dread range) and how (music/ambience/effects bus, loop or once, hush amounts); "Test a situation" chips; Export `soundtrack.json` + trimmed WAVs to `public/audio/studio/`, then `python3 scripts/studio_ogg.py` (needs ffmpeg). It does not exist in the demo or the full playtest build.
+- `scripts/studio_ogg.py`: WAV to OGG for studio exports.
+
+### 2.8 Production pipeline
+1. Composer writes dry stems in a DAW (FL Studio in the brief); WAV masters **stay with the composer** (RULES 27).
+2. `tools/hoist/` holds HOIST (the VST3/AU plugin source) and `Tools/HoistLayers.cpp`, the offline renderer: `HoistLayers <stemdir> <outdir> <set>` runs each stem through HOIST with that set's TIDE/DREAD/MIX, cuts to a seamless loop of exactly the same length, writes 24-bit 44.1 kHz stereo WAV. Sets: `stage1` (s1_*), `night` (n1_*), `night2`, `nightdread` (nd_*), `freecays`, `stage2`, `stage3`, `stage4` (the hut), `tavern`, plus the game's own. Moved into this repository 2026-11-15; from Chaos_Grain only HOIST was taken.
+3. Encode to OGG (quality about q4-q5) into `public/audio/`; adjust levels in `volumes.json` via the mixer to about -26 LUFS per stem.
+4. `python3 scripts/single.py` inlines every file as base64 into the single-file games.
+Folder budget: AUDIO says about 10 MB; actual 19 MB (see 0.4 #3), and the full single-file game is about 27 MB, the demo 20.7 MB.
+
+### 2.9 Silent twins (RULES 28): the audio side of accessibility
+A sound that carries story needs a visible twin; a player with the sound off must still notice. Existing twins are in the cue table above (belfry swing, belfry rock, lamp-flame duck, scene dim, house with one lit window, pennant that points the way, flashes). `[GAP]` There are no captions or subtitles for any voice-like sound (the blips are not speech), and no visual indicator for an off-screen raider's approach beyond the music layer and the screen (the battle layer is audio-only; the hull panel and cannons are the visual twin).
+
+### 2.10 Audio open items and gaps
+- `[UNVERIFIED / OPEN QUESTION]` Whether "The tune is kept" has its own composed melody yet: CANON 2026-11-18 says "its own tune comes later".
+- `[UNVERIFIED / OPEN QUESTION]` The brief in AUDIO.md "Brief: sound for the redesigned world (not built)" lists a Slack current tone, a seam swell, a blue-lamp hum, a tower note and murmured numbers from sleepers; none is in `CUES`. Treat as not built.
+- Stage 5 "Cosmic" is **nothing**, not a composed sub-bass piece; the SOUNDTRACK_BRIEF's five-stage sub-bass/Shepard-Risset idea was not built.
