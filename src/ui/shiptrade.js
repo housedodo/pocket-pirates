@@ -11,6 +11,7 @@ import { $, toast } from './dom.js';
 import { pxi } from '../pixelui.js';
 import { crewOffers, crewOffer, crewLine } from '../systems/raiders.js';
 import { hailNews } from '../systems/news.js';
+import { towStart } from '../systems/tow.js';
 
 export let hailChance;   // set by the init function(s) below, at the point in boot where main.js had them
 
@@ -30,6 +31,7 @@ export function hailShip(sh) {
   state.stats.hails++;
   if (sh.crew) { sh.offers = null; startHail(sh); return; }   // a raider crew: what she wants (systems/raiders.js)
   if (sh.hostile && sh.hp > 0) { sh.state = 'open'; startHail(sh); return; }
+  if (sh.special === 'distress') { towStart(sh); return; }   // a boat in distress: a line, and home (systems/tow.js)
   if (sh.special === 'regatta') { sh.state = 'done'; toast('They wave without slowing down. It is a race, and they are winning.', false, 5000); return; }
   if (sh.special === 'market') { sh.state = 'open'; startHail(sh); return; }
   if (sh.mode === 'derelict') {

@@ -20,20 +20,33 @@ export const UP_CARD = {
   crew: { icon: 'crew', stock: 'Green hands' },
 };
 
-export function computeMods(lv) {
+// The masterwork bench (owner, 2026-12-05: "do the Masterwork bench for the late game when Haven Hesk works again or is lively again"):
+// a fourth level of each part, not bought at a shipwright but built at Haven Hesk once the harbour is bustling (systems/foghaven.js
+// benchRows). Each needs its part at level 3 first, gold, and crates of goods carried from other waters, the fine goods among them,
+// which only a thriving or chartered harbour sells (trade.js). Kept in state.story.master = { [part]: dayBuilt + 1 } (so it is never 0).
+export const MASTER = {
+  sails:    { name: 'Whale-silk sails', cost: 3200, needs: { cloth: 4, saffron: 2 }, text: 'Hesper\'s sailmaker cuts them from the old lamp-room silk and the saffron-dyed cloth. A tenth faster again.', done: 'They hang the sails on the quay to dry. In the wind they make a sound like a long breath.' },
+  rudder:   { name: 'A rudder of the Reef', cost: 2800, needs: { coir: 3, powder: 2 }, text: 'Bound with rope and blacked with powder, the way the Brotherhood does it. Turns faster again.', done: 'The yard hands set it with a mallet and do not say whose design it is.' },
+  lantern:  { name: 'A Guild beacon', cost: 3000, needs: { candles: 3, glass: 4 }, text: 'A lens ground here from Guild glass and lit with Guild candles. Sees further through fog.', done: 'They light it once in the yard. The wall opposite does not seem to be quite there while it burns.' },
+  hull:     { name: 'Drowned oak', cost: 4000, needs: { bluesalt: 2, salt: 4 }, text: 'Timber salted in blue salt the way the old harbours did. A third stronger again, and two crates more room in the hold.', done: 'The planks are cold to the hand, and warm by evening. The carpenter says that is what they do.' },
+  cannons:  { name: 'Bell-metal guns', cost: 3200, needs: { silver: 3, glass: 2 }, text: 'Cast from Crown plate and glass sand. A harder shot and a quicker reload.', done: 'They test one into the fog. It comes back a long time later, like a bell.' },
+  crew:     { name: 'The old hands', cost: 2500, needs: { tobacco: 3, linen: 2 }, text: 'Old Hesk men who know the shore: digging is quicker and finds are worth a fifth more.', done: 'Three of them are on the quay at dawn with their own spades. They have not been asked what they want.' },
+};
+export const masterOf = (state) => (state && state.story && state.story.master) || {};
+export function computeMods(lv, m = {}) {
   return {
-    speed: 1 + 0.12 * (lv.sails || 0),
+    speed: 1 + 0.12 * (lv.sails || 0) + (m.sails ? 0.1 : 0),
     floor: 0.2 + 0.07 * (lv.sails || 0),
-    turn: 1 + 0.22 * (lv.rudder || 0),
+    turn: 1 + 0.22 * (lv.rudder || 0) + (m.rudder ? 0.2 : 0),
     lantern: lv.lantern || 0,
     zoomMax: 70 + 16 * (lv.spyglass || 0),
-    fogBonus: 40 * (lv.spyglass || 0),
-    digTime: 1 - 0.2 * (lv.crew || 0),
-    lootMul: 1 + 0.2 * (lv.crew || 0),
+    fogBonus: 40 * (lv.spyglass || 0) + (m.lantern ? 30 : 0),
+    digTime: 1 - 0.2 * (lv.crew || 0) - (m.crew ? 0.1 : 0),
+    lootMul: 1 + 0.2 * (lv.crew || 0) + (m.crew ? 0.2 : 0),
     sailScale: 1 + 0.07 * (lv.sails || 0),
-    maxHp: 100 + 30 * (lv.hull || 0),
-    dmg: 14 + 4 * (lv.cannons || 0),
-    reload: 1.9 - 0.3 * (lv.cannons || 0),
+    maxHp: 100 + 30 * (lv.hull || 0) + (m.hull ? 30 : 0),
+    dmg: 14 + 4 * (lv.cannons || 0) + (m.cannons ? 4 : 0),
+    reload: 1.9 - 0.3 * (lv.cannons || 0) - (m.cannons ? 0.2 : 0),
   };
 }
 

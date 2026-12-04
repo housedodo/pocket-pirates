@@ -76,6 +76,7 @@ export class Traffic {
       this.hullMats[f.id] = hm; this.sailMats[f.id] = sm; this.flagMats[f.id] = fm;
     }
     const ghost = { map: atlas, vertexColors: true, dark: true, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false, color: 0x9fe8d8 };
+    this.distressMat = psxMaterial({ map: atlas, vertexColors: true, dark: true, side: THREE.DoubleSide, key: 'S' }); this.distressMat.color.set('#f07018');   // the orange flag (red is the Gull's, yellow is fever's) of a boat in distress (systems/tow.js)
     this.ghostHull = psxMaterial({ ...ghost, key: 'Gh' });
     this.ghostSail = psxMaterial({ ...ghost, key: 'Gs' });
   }
@@ -168,7 +169,7 @@ export class Traffic {
   /** hulls the player's ship cannot sail through: other vessels and the harbour fishing boats */
   solids(out) {
     for (const s of this.ships) {
-      if (s.sinking || s.sinkT > 0) continue;
+      if (s.sinking || s.sinkT > 0 || s.towed) continue;
       const K = KINDS[s.kind], hd = s.heading;
       out.push({ x: s.x, z: s.z, ax: Math.sin(hd), az: -Math.cos(hd), hl: 1.7 * K.scale, r: 1.1 * K.scale });
     }
@@ -190,6 +191,16 @@ export class Traffic {
   /** things that come on a schedule: the floating market on Friday daytimes, the regatta on Sunday afternoons */
   schedule(dt, ship, sc) {
     const h = sc.hour, bright = sc.dread < 0.4;
+    // a boat in distress (systems/tow.js): the first after a few minutes, then one now and then, only in the bright waters and only one at a time
+    this.distressT = (this.distressT == null ? 150 + Math.random() * 150 : this.distressT) - dt;
+    if (this.distressT <= 0 && this.distressOK && bright && !this.tow && !this.ships.some((s) => s.special === 'distress')) {
+      this.distressT = 420 + Math.random() * 300;
+      const a = Math.random() * 6.28, d = 140 + Math.random() * 60, x = ship.pos.x + Math.cos(a) * d, z = ship.pos.z + Math.sin(a) * d;
+      if (!this.world.nearest(x, z, 40)) {
+        const sector = sectorAt(x, z, this.seed), s = this.spawnAt(Math.random() < 0.5 ? 'canoe' : 'fisher', sector.faction.id, x, z, Math.random() * 6.28, 'live', 0);
+        s.special = 'distress'; s.name = 'boat in distress'; s.roll = 0; s.hostile = false; s.flag.material = this.distressMat; s.flag.scale.setScalar(1.8);
+      }
+    }
     const mk = this.ships.find((s) => s.special === 'market');
     const marketTime = sc.wd === 4 && h >= 8.5 && h < 17.5 && bright;
     if (marketTime && !mk && this.mkDay !== sc.dayN) {
@@ -276,6 +287,12 @@ export class Traffic {
     for (let i = this.ships.length - 1; i >= 0; i--) {
       const s = this.ships[i], K = KINDS[s.kind];
       s.age += dt;
+      if (s.vanish) { this.scene.remove(s.root); if (s.wake) s.wake.dispose(this.scene); this.ships.splice(i, 1); continue; }
+      if (s.towed) {   // on the line, astern of the Gull (systems/tow.js)
+        const hd = ship.heading, k = Math.min(1, dt * 1.3);
+        s.x += (ship.pos.x - Math.sin(hd) * 17 - s.x) * k; s.z += (ship.pos.z + Math.cos(hd) * 17 - s.z) * k;
+        s.heading += clamp(angleDiff(s.heading, hd), -1.2 * dt, 1.2 * dt); s.speed = 0;
+      }
       if (s.sinking) { s.sinkT += dt; s.speed *= Math.max(0, 1 - dt); if (s.sinkT > 5) { this.scene.remove(s.root); if (s.wake) s.wake.dispose(this.scene); this.ships.splice(i, 1); continue; } }
       else if (s.hostile) {
         const dx = ship.pos.x - s.x, dz = ship.pos.z - s.z, dd = Math.hypot(dx, dz);

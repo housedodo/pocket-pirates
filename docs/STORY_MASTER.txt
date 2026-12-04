@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit a97e0a8 on 2026-12-04. 2108 in-game lines carry an ID.
+into the game. Built from commit d4a4288 on 2026-12-04. 2120 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2108 lines.
+line says which file it goes back into. 2120 lines.
 
 
 
@@ -2007,6 +2007,20 @@ line says which file it goes back into. 2108 lines.
   UPG-0029 | "Funny wood, this. Grows back where I cut it."
   UPG-0030 | "Take what you need. I'll stay and mind the lamps. Someone has to."
   UPG-0031 | "Upgrade it all. It will not matter, but it will be a comfort."
+
+### UPG / ADDED 2026-12-04
+  UPG-0032 | Hesper's sailmaker cuts them from the old lamp-room silk and the saffron-dyed cloth. A tenth faster again.
+  UPG-0033 | They hang the sails on the quay to dry. In the wind they make a sound like a long breath.
+  UPG-0034 | Bound with rope and blacked with powder, the way the Brotherhood does it. Turns faster again.
+  UPG-0035 | The yard hands set it with a mallet and do not say whose design it is.
+  UPG-0036 | A lens ground here from Guild glass and lit with Guild candles. Sees further through fog.
+  UPG-0037 | They light it once in the yard. The wall opposite does not seem to be quite there while it burns.
+  UPG-0038 | Timber salted in blue salt the way the old harbours did. A third stronger again, and two crates more room in the hold.
+  UPG-0039 | The planks are cold to the hand, and warm by evening. The carpenter says that is what they do.
+  UPG-0040 | Cast from Crown plate and glass sand. A harder shot and a quicker reload.
+  UPG-0041 | They test one into the fog. It comes back a long time later, like a bell.
+  UPG-0042 | Old Hesk men who know the shore: digging is quicker and finds are worth a fifth more.
+  UPG-0043 | Three of them are on the quay at dawn with their own spades. They have not been asked what they want.
 
 
 ####################################################################################################

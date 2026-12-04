@@ -58,6 +58,8 @@ import './windmeters.js';
 import './pixelui.js';
 import { applyTimeOfDay, advanceTime, tod, NIGHT_SET, NIGHT_VIEWS } from './daynight.js';
 import { computeMods } from './upgrades.js';
+import { towTick } from './systems/tow.js';
+import { customsAtSea } from './systems/customs.js';
 import { hasTrait, drawCard, renderCard, setDieWear } from './tabletop.js';
 import './fishing.js';
 import { Sighting, SIGHTS } from './sighting.js';
@@ -263,7 +265,8 @@ const ghosts = new GhostShips(scene, { world, region: (x, z) => regionAt(x, z, s
 traffic.holdRegatta = () => holdRegatta(world, ship);   // the Sunday race in Home Sound (systems/race.js)
 const homeMarks = new HomeMarks(scene, world, traffic, state.seed, secrets.kestrel);   // three boats on their marks by day (systems/homemarks.js)
 traffic.onCustoms = () => {   // a Crown customs cutter has looked in the hold (regions.js)
-  const j = state.job;
+  const j = state.job, seized = customsAtSea();   // spice in the hold: she may take it (systems/customs.js)
+  if (seized) { toast(seized, true, 8000); audio.play('ui', { vol: 0.5 }); return; }
   if (j && j.dark) { state.job = null; crownLine(state, 'black'); toast(`A customs cutter comes alongside and takes the ${j.item}. A black line in the Crown's book.`, true, 7000); }
   else { state.gold += 5; toast('A customs cutter comes alongside, looks in the hold and stamps your papers. +5 gold.', false, 5000); if (window.__BUILD !== 'demo' && firstTime(state, 'slip')) state.notes.push({ text: CUSTOMS_SLIP, dark: false }); }   // the slip, kept in the log (customs.js, L-08)
   audio.play('ui', { vol: 0.5 });
@@ -317,7 +320,7 @@ if (!saved && !params.has('x')) {
 }
 ship.pos.set(state.pos.x, 0, state.pos.z);
 ship.heading = state.pos.h;
-const refreshMods = () => { const m0 = handMods(moodMods(computeMods(state.upgrades))); m0.speed *= gearDrag(); ship.mods = threads.modAdjust(m0); state.hp = Math.min(state.hp, ship.mods.maxHp); ship.setUpgradeLook(state.upgrades); };
+const refreshMods = () => { const m0 = handMods(moodMods(computeMods(state.upgrades, state.story.master))); m0.speed *= gearDrag(); ship.mods = threads.modAdjust(m0); state.hp = Math.min(state.hp, ship.mods.maxHp); ship.setUpgradeLook(state.upgrades); };
 ship.setCustom(state.custom);
 refreshMods();
 ship.setTorn(state.sailsTorn);
@@ -1303,6 +1306,7 @@ function frame() {
   if (live && keys.has('KeyF')) rt.pitchT = clamp(rt.pitchT + dt * 0.8, PITCH_MIN, 1.35);
   camInput(dt, live, keys); if (live) rumbleTick();   // zoom by keys and pad (G-15); rumble for the anchor and the strain (G-19)
   if (live || params.get('autostart')) ship.update(dt, shipInput, windNow, rt.tNow);
+  towTick();   // a boat on the line slows her (systems/tow.js)
   if (live && dt > 0) { stormAndCalm(dt); tabletopTick(dt); seaGate(dt); clueTick(dt); seamTick(dt); tackTick(dt); seaTick(dt, windNow); oilTick(dt); sailTick(dt, windNow); fogLost(dt); }
   rt.tg = getInteract();   // what E would do here: once a frame (systems/interact.js); the anchor, E and the prompt all read it
   if (live) { anchorTick(); oarTick(dt); }
@@ -1451,6 +1455,7 @@ function frame() {
   threads.update(vdt, ship, window.__BUILD !== 'demo' && laterOK(), waveT, lifeCtx.wave, (txt) => { if (!objectives.mate.busy && !eventQuiet()) objectives.mate.say(txt); });
   for (const k of ['_pet', '_pet2']) if (window.__game[k]) window.__game[k].update(vdt);
   for (const c of Object.values(companions)) { c.m.g.visible = c.fly > 0 || rt.dread < 0.6; if (c.m.g.visible) c.update(vdt); }
+  traffic.distressOK = laterOK() && window.__BUILD !== 'demo';   // a boat in distress may appear (systems/tow.js)
   traffic.update(dt, waveT, lifeCtx);
   if (live) ghosts.update(dt, waveT, { ship, wave: stage.wave, fog: weather.fog, storm: weather.storm });   // the ghost ships (ghostships.js)
   crewTick(dt);   // the raider crews (systems/raiders.js)
@@ -1529,7 +1534,7 @@ function frame() {
         : tgt.kind === 'secret' ? (ship.speed > 0.6 ? '' : `[E] ${tgt.sc.label}`)
         : tgt.kind === 'relight' ? `[E] Light the lamp (${RELIGHT_OIL} oil)` : tgt.kind === 'patch' ? `[E] Patch the torn sail (${state.patchKits} ${state.patchKits === 1 ? 'kit' : 'kits'})`
         : tgt.kind === 'fruit' ? (state.harvest[tgt.isl.desc.id] != null && state.harvest[tgt.isl.desc.id] >= state.dayN ? 'Picked clean for today' : `[E] Pick ${plural(fruitName(fruitOf(tgt.isl.desc), tgt.isl.desc.dread), 2)}`)
-        : tgt.kind === 'ship' ? (tgt.s.mode === 'derelict' ? `[E] Board the drifting ${KINDS[tgt.s.kind].label}` : tgt.s.mode === 'ghost' ? '[E] Hail the pale ship' : `[E] Hail the ${tgt.s.name}`)
+        : tgt.kind === 'ship' ? (tgt.s.special === 'distress' ? '[E] Take the boat in distress in tow' : tgt.s.mode === 'derelict' ? `[E] Board the drifting ${KINDS[tgt.s.kind].label}` : tgt.s.mode === 'ghost' ? '[E] Hail the pale ship' : `[E] Hail the ${tgt.s.name}`)
         : '[E] Salvage the wreck';
       if (tgt.kind === 'secret' && ship.speed > 0.6) promptEl.style.display = 'none';
       if (rt.heave) promptTxt.textContent = 'Dropping anchor...';

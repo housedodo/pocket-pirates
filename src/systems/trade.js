@@ -31,6 +31,7 @@ export const GOODS = {
   powder:  { name: 'Reef powder', one: 'powder', from: 'reef', base: 46, luxury: true },
   candles: { name: 'Guild candles', one: 'candles', from: 'lantern', base: 34, luxury: true },
   linen:   { name: 'Tama linen', one: 'linen', from: 'home', base: 30, luxury: true },
+  fruitrum: { name: 'Fruit rum', one: 'fruit rum', crafted: true, base: 55 },   // made at Tama's still (systems/still.js): never on a shelf, sold at a good price in every water
   glass: { name: 'Lamp glass', one: 'glass', from: 'lantern', base: 24 },
   salt:  { name: 'Salt', one: 'salt', from: 'home', base: 14 },
 };
@@ -78,6 +79,7 @@ export function price(region, good, d) { return Math.max(2, Math.round(basePrice
 function basePrice(region, good, d) {
   const G = GOODS[good];
   if (G.found) return Math.max(2, Math.round(G.base * ((G.wanted || []).includes(region) ? 1.6 : 0.8) * (region === 'lantern' ? 1.25 : 1) * drift(region, good)));   // spice: only sold, never bought
+  if (G.crafted) return Math.max(2, Math.round(G.base * 1.4 * drift(region, good)));
   if (G.luxury) return Math.max(2, Math.round(G.base * (G.from === region ? 0.8 : 1.5) * drift(region, good)));
   const k = d ? ({ made: MADE_MUL, brought: BROUGHT_MUL, want: WANT_MUL, want2: WANT2_MUL, plain: 1 })[roleOf(d, good)] : G.from === region ? MADE_MUL : WANTS[region] === good ? WANT_MUL : 1;
   return Math.max(2, Math.round(G.base * k * drift(region, good)));
@@ -85,7 +87,7 @@ function basePrice(region, good, d) {
 export const sellPrice = (region, good, d) => Math.max(1, Math.round(price(region, good, d) * SELL_CUT));
 export const cargo = () => { const c = state.story.cargo || (state.story.cargo = {}); if (c.spice) { c.pepper = (c.pepper || 0) + c.spice; delete c.spice; } return c; };   // (saves from before the spices carried 'spice')
 export const carried = () => Object.values(cargo()).reduce((a, b) => a + b, 0);
-export const room = () => HOLD + HOLD_HULL * ((state.upgrades && state.upgrades.hull) || 0) + (state.story.charter && state.story.charter.master ? 2 : 0);   // + the charter master's packing (systems/charter.js)
+export const room = () => HOLD + HOLD_HULL * ((state.upgrades && state.upgrades.hull) || 0) + (state.story.charter && state.story.charter.master ? 2 : 0) + (state.story.master && state.story.master.hull ? 2 : 0);   // + the charter master's packing (systems/charter.js)
 export function buy(region, good, mul = 1, d) {
   if (GOODS[good].found) return 0;
   if (d && !GOODS[good].luxury && !onShelf(d, good)) return 0;   // only the two on the shelf

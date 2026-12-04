@@ -18,6 +18,7 @@ import { villager, pierOf, shoreR } from '../world.js';
 import { arcHome } from '../harbourlife.js';
 const sabeAt = () => arcHome('keeper') || 'the old harbour';   // Old Sabe's harbour is chosen by the seed (harbourlife.js homes)
 import { cargo, GOODS } from './trade.js';
+import { MASTER, UP_CARD, masterOf, MAX_LEVEL } from '../upgrades.js';
 import { chestAdd } from '../chest.js';
 import { waveHeight } from '../ocean.js';
 
@@ -201,13 +202,15 @@ export function havenRows(d) {
   if (!havenOn() || !isHaven(d) || S().gone) return '';
   const h = haven(), food = foodToGive(), hand = handToStay();
   let html = `<div class="sec">HESPER, WHO KEEPS THE LIGHT</div><small>${spoken(h)}</small>`;
-  if (h.r >= 0.999) return html + worksRows();   // back: the great works (below)
+  if (h.r >= 0.999) return html + worksRows() + benchRows();   // back: the great works (below), and the bench
+  if (h.stage === 'bustling') html += benchRows();   // lively again: the masterwork bench opens even before the great works are paid
   html += `<div class="qrow letter"><div><b>${pxi('talk')} Food for the ones who come back</b><br><small>${food ? `"They always come back hungry." · ${food.words}` : 'nothing aboard to spare: stores, fish or fruit'}</small></div><button data-hb="fh_food" ${food ? '' : 'disabled'}>Give</button></div>`;
   html += `<div class="qrow letter"><div><b>${pxi('crew')} Hands to rebuild</b><br><small>${hand ? `${hand.name} could stay and help. "The roofs will not mend themselves."` : 'a hand of your own first: they sign on in other harbours\' taverns'}</small></div><button data-hb="fh_hand" ${hand ? '' : 'disabled'}>${hand ? `${hand.name} stays` : 'Stay'}</button></div>`;
   return html;
 }
 export function havenAct(d, k) {
   if (k.startsWith('fh_w_') && isHaven(d)) return worksAct(k.slice(5));
+  if (k.startsWith('fh_m_') && isHaven(d)) return benchAct(k.slice(5));
   if ((k !== 'fh_food' && k !== 'fh_hand') || !isHaven(d)) return false;
   const f = S(), first = !(f.food || f.given || f.hands.length);
   if (k === 'fh_food') {
@@ -252,6 +255,28 @@ function worksRows() {
   }
   if (havenHome()) html += '<div class="qrow"><div><small>Haven Hesk is the Gull\'s home port now. The fog keeps its distance from the quay.</small></div></div>';
   return html;
+}
+// ---- the masterwork bench (owner, 2026-12-05): a fourth level of each part, built here once the harbour is bustling (upgrades.js MASTER)
+const M = () => state.story.master || (state.story.master = {});
+const needText = (m, c) => Object.entries(m.needs).map(([g, n]) => `${n} ${GOODS[g].one} (${c[g] || 0})`).join(', ');
+const benchOk = (id, m, c) => (state.upgrades[id] || 0) >= MAX_LEVEL && M()[id] == null && state.gold >= m.cost && Object.entries(m.needs).every(([g, n]) => (c[g] || 0) >= n);
+function benchRows() {
+  const c = cargo(); let html = '<div class="sec">THE MASTERWORK BENCH</div><small>"The yard is open again. Bring me what the other waters make, and I will build what the shipwrights do not."</small>';
+  for (const [id, m] of Object.entries(MASTER)) {
+    const icon = pxi((UP_CARD[id] || {}).icon || 'hull');
+    if (M()[id] != null) { html += `<div class="qrow"><div><b>${icon} ${m.name}</b><br><small>built</small></div></div>`; continue; }
+    const base = (state.upgrades[id] || 0) >= MAX_LEVEL;
+    html += `<div class="qrow letter"><div><b>${icon} ${m.name}</b><br><small>${base ? `${m.text} · ${m.cost} gold, ${needText(m, c)}` : `needs the ${id} fitted to the full at a shipwright first`}</small></div><button data-hb="fh_m_${id}" ${benchOk(id, m, c) ? '' : 'disabled'}>Build</button></div>`;
+  }
+  return html;
+}
+function benchAct(id) {
+  const m = MASTER[id], c = cargo(); if (!m || !benchOk(id, m, c)) return true;
+  state.gold -= m.cost; for (const [g, n] of Object.entries(m.needs)) { c[g] -= n; if (c[g] <= 0) delete c[g]; }
+  M()[id] = (state.dayN || 0) + 1; if (G.refreshMods)   // (the day it was built, plus one: a part built on day 0 still counts as built)
+    G.refreshMods();
+  toast(m.done, false, 8000); if (G.audio) G.audio.play('treasure');
+  return true;
 }
 function worksAct(id) {
   const w = WORKS[id], c = cargo(); if (!w || workDone(id) || state.gold < w.cost || (c[w.good] || 0) < w.n) return true;

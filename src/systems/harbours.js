@@ -29,6 +29,8 @@ import { goalReached } from '../objectives.js';
 import { isHaven, havenPlenty, havenRows, havenAct, havenOpen } from './foghaven.js';
 import { namedFeel } from './namedplaces.js';
 import { charterRows, charterAct } from './charter.js';
+import { customsRows, customsAct } from './customs.js';
+import { stillRows, stillAct } from './still.js';
 
 const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const EVENT_DAYS = 3, EVENT_P = 18, NEGLECT_FROM = 21, NEGLECT_PER_DAY = 0.25, STEP_DAYS = 3;   // slow on purpose (owner, 2026-11-25: "make sure it does not change that fast, otherwise it would be a chore"): three weeks away before it starts, and the level moves one step every three days at most
@@ -123,6 +125,7 @@ export function harbourRows(d) {
   if (ev === 'fire') html += `<div class="sec">FIRE</div><div class="qrow"><div><b>${pxi('crew')} Lend them your crew</b><br><small>a morning carrying water from the quay</small></div><button data-hb="fire">Go</button></div>`;
   if (ev === 'fever') html += `<div class="sec">FEVER</div><div class="qrow"><div><b>${pxi('mango')} Fruit for the sick</b><br><small>${fruitCount() >= 3 ? 'three of yours, left at the end of the pier' : 'they need three; you have ' + fruitCount()}</small></div><button data-hb="fever" ${fruitCount() >= 3 ? '' : 'disabled'}>Leave it</button></div>`;
   if (ev === 'feast') html += `<div class="sec">A FEAST</div><small>Somebody is getting married. Everything sells for a fifth more today, and the crew are ashore dancing.</small>`;
+  html += stillRows(d) + customsRows(d);   // spice at a Crown quay: declare it or say nothing (systems/customs.js)
   if (d.region === 'crown') {   // the customs house
     const R = reportDue();
     if (R.pay > 0) html += `<div class="sec">THE CUSTOMS HOUSE</div><div class="qrow"><div><b>${pxi('letter')} Report what you have found</b><br><small>${R.text}</small></div><button data-hb="report">+${R.pay}g</button></div>`;
@@ -143,6 +146,7 @@ export function bindHarbourRows(pane, d, rerender) {
     const k = b.dataset.hb, E = hev()[d.id];
     if (havenAct(d, k)) { rerender(); return; }
     if (charterAct(d, k)) { rerender(); return; }
+    if (customsAct(d, k) || stillAct(d, k)) { rerender(); return; }
     if (k === 'owed' && E) { state.gold += E.owed; toast(`The harbourmaster counts out ${E.owed} gold. "For the boom."`, false, 5000); E.owed = 0; G.audio.play('treasure'); }
     if (k === 'fire') { state.time = Math.min(0.999, state.time + 2 / 24); resolve(d, 'fire', 'By noon the fire is out. Somebody brings the crew bread and does not let them pay for it.', PAY.fire); }
     if (k === 'fever' && fruitCount() >= 3) { let n = 3; const sp = sellable(state).fruit; for (const f of Object.keys(sp)) while (n > 0 && sp[f] > 0) { sp[f]--; state.fruit[f]--; n--; } resolve(d, 'fever', 'You leave the fruit at the end of the pier. Later a lamp in a window is lit, then another.', PAY.fever); }
