@@ -1973,7 +1973,7 @@ export class Island {
     if (d.type === 'treasure' && d.marker) {
       const m = d.marker;
       const G = new Builder();
-      G.blob(m.x, m.y - 0.12, m.z, 1.9, 0.16, 1.5, '#4a3322', TILE.white, 0.2, 2);
+      G.blob(m.x, m.y - 0.12, m.z, 1.5, 0.14, 1.2, '#4a3322', TILE.white, 0.2, 2);
       chestModel(G, m.x, m.y, m.z, (Math.abs(hash2(d.seed, 61, 3)) % 628) / 100, chestLook(d), d.seed, true);   // the dug-out chest, in the make the dig screen showed (chestmodel.js)
       this.dugMesh = add(G, mats.props);
       this.setDug(dug);

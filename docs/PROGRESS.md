@@ -3063,3 +3063,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
     with its own wear. Bug fixed on the way: the old dig screen was closed in the same frame the chest was drawn, so the chest was never seen.
   - Checked in the headless browser (frames of the reveal for all three makes; the real first-chest dig end to end: reveal, +120 gold, no console errors;
     3000 find rolls with `apply()`); `npm run smoke` run (see the commit). Not judged: the feel and the timing of the reveal, and sound (RULES 40).
+- 2026-12-04: **The chest, in 3D and in seven makes** (owner: "show me the chest designs in the world, low poly"; "make the chest smaller and give me more designs"):
+  `src/chestmodel.js` is the dug-out chest on the island (replaces the plain box in `world.js`, `d.marker`), open, sunk and crooked, at 0.85 scale. Seven makes,
+  the same in the dig screen's reveal (`chestart.js`) and on the beach, chosen per isle by `chestLook(d)`: oak and brass, iron frame, flaking paint (barrel lids);
+  tarred sea chest, iron strongbox, driftwood crate (flat lids); faded blue coffer (barrel lid). No letters or numerals on any of them (RULES 6, 9).

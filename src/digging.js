@@ -15,7 +15,7 @@
 // When the chest is struck it is not paid out at once: the beach dims and the chest comes up out of the sand, its lid opens and the
 // find rises out of it (REVEAL_T seconds; chestart.js paints it). A key or a click after REVEAL_FREE skips the rest.
 import { state } from './core/state.js';
-import { bakeChest, drawFind, CHEST_W, FACE_Y, LID_H, LOOKS, BAY } from './chestart.js';
+import { bakeChest, drawFind, CHEST_W, FACE_Y, LOOKS, BAY } from './chestart.js';
 export const BEACH_TIP_TIMES = 2;   // a beach's rules are told the first times it is met, then the beach speaks for itself (G-21)
 export const REVEAL_T = 3.3, REVEAL_FREE = 1.9;
 const W = 200, H = 168, CW = 22, CH = 20, OX = 12, OY = 44, ARCH_H = 6;   // ARCH_H: the arch's height in squares (for its shadow)
@@ -282,7 +282,7 @@ export class DigGame {
       for (let x = 0; x < 62; x++) { const h = 3 + Math.round(Math.sin(x * 0.5) * 1.2 + Math.sin(x * 0.17 + 1) * 1.2); for (let k = 0; k < h; k++) px(X0 + 7 + x, TOP - k, 1, 1, (x + k) % 5 === 0 ? '#fff0a0' : (x * 3 + k) % 4 === 0 ? '#c9962a' : '#ffd23a'); }
     }
     g.drawImage(art.body, X0, TOP - FACE_Y);   // the body, front
-    if (open < 0.5) { const q = open * 2, hh = Math.max(1, Math.round(LID_H * (1 - 0.9 * q))), yb = TOP - Math.round(q * 12); g.drawImage(art.lid, 0, 0, CHEST_W, LID_H, X0, yb - hh, CHEST_W, hh); }   // the lid, front, turning up edge-on
+    if (open < 0.5) { const q = open * 2, hh = Math.max(1, Math.round(art.lidH * (1 - 0.9 * q))), yb = TOP - Math.round(q * 12); g.drawImage(art.lid, 0, 0, CHEST_W, art.lidH, X0, yb - hh, CHEST_W, hh); }   // the lid, front, turning up edge-on
     g.restore();
     // the find: rises out of the chest and bobs, with a halo and glints
     if (t > 1.55) {

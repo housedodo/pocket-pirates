@@ -37,6 +37,7 @@ import { raceHere, joinRace } from './race.js';
 import { pilotSaying } from './passes.js';
 import { chestAdd, findLook } from '../chest.js';
 import { rollFind } from '../finds.js';
+import { chestLook } from '../chestmodel.js';
 import { actEvent } from './seaevents.js';
 import { rGreeting } from './rletters.js';
 import { gearInteract, gearAct, gearDock, aboard } from './gearplay.js';
@@ -339,7 +340,7 @@ function doInteract(tg) {
           const noon = d.puzzle.shadow ? { elev: Math.max(0.3, rt.sunScale), gx: rz, gy: oz } : null;
           const predug = !first && !state.story.predug && state.stats.treasures >= 1;   // the second chest: one hole is there already, over the chest (once)
           if (predug) state.story.predug = 1;
-          G.digGame.start({ cols: 8, rows: 5, beach, sun, noon, predug, look: first ? 0 : Math.abs(hash2(d.seed, 53, 9)) % 3, chestSeed: Math.abs(hash2(d.seed, 59, 11)) % 100000,
+          G.digGame.start({ cols: 8, rows: 5, beach, sun, noon, predug, look: first ? 0 : chestLook(d), chestSeed: Math.abs(hash2(d.seed, 59, 11)) % 100000,
             reveal: () => { const p = getPlan(); return { title: `${p.loot.name}.`, say: p.find ? `${p.find.name}. ${p.find.say}` : '', icon: p.find ? p.find.icon : 'gold', dark: !!(p.loot.dark || (p.find && p.find.dark)) }; }, digs: Math.round((first ? 13 : 10) + tools - (d.dread > 0.5 ? 1 : 0)), stones: first ? 2 : 3 + (d.dread > 0.4 ? 1 : 0), lie: d.dread > 0.5 ? 0.3 : 0,
             onDone: () => { const done = rt.dig && rt.dig.done; rt.dig = null; if (done) done(); if (predug && G.digGame.preFound) markSeen(state, 'CL-H3-hole'); if (predug && G.digGame.preFound) after(3, () => G.objectives.say('Somebody dug here first, and stopped a spade short. Lucky us.')); },
             onFail: (why) => { rt.dig = null; rt.digFix = rt.tNow + 6; rt.digFixWhy = why; state.attempts[d.id] = (state.attempts[d.id] || 0) + 1;

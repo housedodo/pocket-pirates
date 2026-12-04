@@ -6,11 +6,13 @@
 // Each is damaged a little differently: a stud gone, a plank split, a chipped corner, barnacles, weed, sand in every seam,
 // and the lower third dark with the water it has lain in. The lid is a separate sprite so it can open.
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-export const CHEST_W = 76, BODY_H = 40, LID_H = 22, FACE_Y = 10, FACE_H = 28, LOOKS = 3;
+export const CHEST_W = 76, BODY_H = 40, LID_H = 22, FACE_Y = 10, FACE_H = 28, LOOKS = 7;   // makes: 0 oak and brass, 1 iron frame, 2 flaking paint, 3 tarred sea chest, 4 iron strongbox, 5 driftwood crate, 6 faded blue coffer
+const FLAT = new Set([3, 4, 5]);   // flat lids; the rest are barrels
+export const lidHeight = (look) => FLAT.has(((look % LOOKS) + LOOKS) % LOOKS) ? 12 : LID_H;
 function mulberry(a) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
 const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-const lidInset = (i) => { const t = (LID_H - 1 - i) / (LID_H - 1); return Math.round(9 * (1 - Math.sqrt(Math.max(0, 1 - t * t)))); };   // the lid's round top: rows narrow toward the top
+const lidInset = (i, lh = LID_H) => { if (lh < LID_H) return i < 2 ? 2 - i : 0; const t = (LID_H - 1 - i) / (LID_H - 1); return Math.round(9 * (1 - Math.sqrt(Math.max(0, 1 - t * t)))); };   // the lid's round top: rows narrow toward the top
 
 /** planks standing side by side, two tones dithered along a wavy grain, a seam between each and the odd knot */
 function planks(g, x, y, w, h, p, r, seam = 11) {
@@ -53,18 +55,23 @@ const PAL = [
   { planks: { a: '#6b3426', b: '#552a1e', seam: '#2e140e' }, strap: { s: '#43201a', d: '#2a110c', h: '#5e2e24' }, stud: { b: '#c9a03c', h: '#f0d070', d: '#7a5a1c' }, chip: '#a87a58', dark: '#2a1410', damp: '#241210', sand: ['#d8c088', '#b8a068'] },
   { planks: { a: '#a0703a', b: '#845a2c', seam: '#4a2e14' }, strap: { s: '#8a3a28', d: '#4a1c12', h: '#aa5038' }, stud: { b: '#6a7076', h: '#aab0b6', d: '#2a2e32' }, chip: '#d8b078', dark: '#3a2410', damp: '#3a2814', sand: ['#d8c088', '#b8a068'] },
   { planks: { a: '#9a7a52', b: '#7e6040', seam: '#3a2a18' }, strap: { s: '#5a5e62', d: '#2a2e32', h: '#8a9096' }, stud: { b: '#6a6e72', h: '#a8aeb4', d: '#2a2e32' }, chip: '#c8b088', dark: '#2e2216', damp: '#30261a', sand: ['#d8c088', '#b8a068'] },
+  { planks: { a: '#35302a', b: '#27221e', seam: '#120e0c' }, strap: { s: '#b09a64', d: '#6a5a38', h: '#d0ba80' }, stud: { b: '#4a4a52', h: '#7a7a82', d: '#1a1a1e' }, chip: '#6a6054', dark: '#0c0a08', damp: '#161210', sand: ['#d8c088', '#b8a068'] },
+  { planks: { a: '#4a5058', b: '#3c4249', seam: '#22262a' }, strap: { s: '#2e3238', d: '#1a1c20', h: '#5c636c' }, stud: { b: '#8a9096', h: '#b8bec4', d: '#2a2e32' }, chip: '#7a828a', dark: '#16181c', damp: '#1c2024', sand: ['#d8c088', '#b8a068'] },
+  { planks: { a: '#a8a090', b: '#8a8478', seam: '#2a2620' }, strap: { s: '#a89060', d: '#6a5a38', h: '#d0ba80' }, stud: { b: '#2a2218', h: '#5a4a30', d: '#120e08' }, chip: '#d0c8b4', dark: '#2a2620', damp: '#3a342a', sand: ['#d8c088', '#b8a068'] },
+  { planks: { a: '#46688a', b: '#3a5878', seam: '#1e2e44' }, strap: { s: '#c9a03c', d: '#7a5a1c', h: '#f0d070' }, stud: { b: '#c9a03c', h: '#f0d070', d: '#7a5a1c' }, chip: '#b08850', dark: '#16202e', damp: '#18222e', sand: ['#d8c088', '#b8a068'] },
 ];
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16), f = (v) => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; }
 const IRON = { s: '#4a4e54', d: '#26292d', h: '#868c92' };
 
 /** paint both halves of chest `look` (0..2) with the wear of `seed`: { body, lid } canvases */
 export function bakeChest(look, seed) {
   look = ((look % LOOKS) + LOOKS) % LOOKS;
   const r = mulberry(seed * 9301 + look * 4973 + 7), p = PAL[look];
-  const [body, bg] = mk(CHEST_W, BODY_H), [lid, lg] = mk(CHEST_W, LID_H);
+  const LH = lidHeight(look), [body, bg] = mk(CHEST_W, BODY_H), [lid, lg] = mk(CHEST_W, LH), SEAM = [11, 17, 14, 15, 22, 14, 12][look];
   // ---- the front: planks over the whole face, then the make's own metal
-  planks(bg, 4, FACE_Y, 68, FACE_H, p.planks, r, look === 0 ? 11 : look === 1 ? 17 : 14);
-  planks(lg, 4, 0, 68, LID_H, p.planks, r, look === 0 ? 11 : look === 1 ? 17 : 14);
-  for (let i = 0; i < LID_H; i++) { const k = lidInset(i); lg.clearRect(0, i, 4 + k, 1); lg.clearRect(72 - k, i, 4 + k, 1); }
+  planks(bg, 4, FACE_Y, 68, FACE_H, p.planks, r, SEAM);
+  planks(lg, 4, 0, 68, LH, p.planks, r, SEAM);
+  for (let i = 0; i < LH; i++) { const k = lidInset(i, LH); lg.clearRect(0, i, 4 + k, 1); lg.clearRect(72 - k, i, 4 + k, 1); }
   if (look === 0) {
     for (const x of [14, 54]) { strap(bg, x, FACE_Y, 8, FACE_H, p.strap, r, p.stud); strap(lg, x, 0, 8, LID_H, p.strap, r, p.stud); }
     R(bg, 4, FACE_Y, 68, 2, '#7e4a36'); R(bg, 4, FACE_Y + 2, 68, 1, p.planks.seam);   // the lip
@@ -84,6 +91,46 @@ export function bakeChest(look, seed) {
     for (let n = 0; n < 5; n++) streak(bg, 7 + Math.floor(r() * 60), FACE_Y + 4, 6 + Math.floor(r() * 10), '#8a4a22', r);   // rust from the rivets
     for (let n = 0; n < 4; n++) { const sx = 18 + Math.floor(r() * 36), sy = 3 + Math.floor(r() * 12); R(lg, sx, sy, 3 + Math.floor(r() * 3), 1, '#d8b060'); R(lg, sx + 1, sy + 1, 1, 3, '#d8b060'); }   // scratched marks on the lid
     R(bg, 20, FACE_Y + 9, 4, 5, '#0e0a08'); R(bg, 21, FACE_Y + 9, 2, 1, p.planks.seam);   // a rotted knot-hole, clean through
+  } else if (look === 3) {   // a seaman's chest: tarred planks, rope, faded stencil marks, a hasp
+    const rope = (g, x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) R(g, x + i, y + j, 1, 1, (i + j * 2) % 4 < 2 ? p.strap.s : p.strap.d); };
+    rope(bg, 4, FACE_Y + FACE_H - 9, 68, 3); rope(bg, 4, FACE_Y, 3, FACE_H); rope(bg, 69, FACE_Y, 3, FACE_H); rope(lg, 4, 0, 3, LH); rope(lg, 69, 0, 3, LH);
+    R(bg, 18, FACE_Y + 8, 40, 2, '#b8b0a0'); R(bg, 22, FACE_Y + 12, 30, 2, '#a8a090'); R(bg, 26, FACE_Y + 16, 16, 1, '#a8a090');   // faded paint bands where a mark was
+    R(lg, 32, LH - 8, 12, 8, '#2a2a30'); R(lg, 33, LH - 7, 10, 1, '#5a5a62'); R(lg, 37, LH - 4, 2, 3, '#0a0a0c'); R(bg, 36, FACE_Y + 1, 4, 6, '#2a2a30');
+    for (let n = 0; n < 9; n++) R(bg, 8 + Math.floor(r() * 56), FACE_Y + 2 + Math.floor(r() * 16), 3 + Math.floor(r() * 5), 1 + Math.floor(r() * 2), '#bfb8a8');   // salt crust
+    for (let n = 0; n < 5; n++) streak(bg, 8 + Math.floor(r() * 56), FACE_Y + 1, 6 + Math.floor(r() * 8), '#0c0a08', r);   // tar runs
+  } else if (look === 4) {   // a strongbox: riveted plate, a heavy lock gone green, rust
+    R(bg, 4, FACE_Y + 10, 68, 1, p.planks.seam); R(bg, 4, FACE_Y + 19, 68, 1, p.planks.seam);
+    for (const x of [4, 64]) { R(bg, x, FACE_Y, 8, FACE_H, p.strap.s); R(bg, x, FACE_Y, 1, FACE_H, p.strap.h); }
+    for (const yy of [FACE_Y + 3, FACE_Y + FACE_H - 5]) for (let x = 14; x < 62; x += 7) { R(bg, x, yy, 2, 2, p.stud.b); R(bg, x, yy, 1, 1, p.stud.h); }
+    for (const yy of [FACE_Y + 3, FACE_Y + FACE_H - 5]) for (const x of [6, 66]) { R(bg, x, yy, 2, 2, p.stud.b); }
+    R(bg, 28, FACE_Y + 5, 20, 19, '#8a6a3a'); R(bg, 28, FACE_Y + 5, 20, 2, '#b8925a'); R(bg, 28, FACE_Y + 22, 20, 2, '#5a4224'); R(bg, 36, FACE_Y + 11, 4, 9, '#0a0a0c'); R(bg, 37, FACE_Y + 9, 2, 3, '#0a0a0c');
+    R(bg, 41, FACE_Y + 7, 4, 3, '#3f7a6c'); R(bg, 29, FACE_Y + 21, 4, 2, '#3f7a6c');   // verdigris on the bronze
+    R(lg, 4, 0, 68, 2, '#6a727c'); R(lg, 4, LH - 3, 68, 3, p.strap.s); R(lg, 4, LH - 3, 68, 1, p.strap.h);
+    for (let x = 12; x < 66; x += 9) { R(lg, x, 4, 2, 2, p.stud.b); R(lg, x, 4, 1, 1, p.stud.h); }
+    for (const x of [4, 64]) R(lg, x, 0, 8, LH, p.strap.s);
+    R(lg, 33, LH - 7, 10, 7, '#8a6a3a'); R(lg, 37, LH - 5, 2, 3, '#0a0a0c');
+    for (let n = 0; n < 5; n++) streak(bg, 6 + Math.floor(r() * 60), FACE_Y + 4, 6 + Math.floor(r() * 12), '#8a4a22', r);   // rust
+  } else if (look === 5) {   // a driftwood crate: grey boards, none alike, a missing one, rope lashings
+    const bc = ['#a8a090', '#8a8478', '#b8b0a0', '#7a746a', '#9a9488'], bh = Math.round(FACE_H / 5);
+    for (let i = 0; i < 5; i++) {
+      const y0 = FACE_Y + i * bh, h = i === 4 ? FACE_H - 4 * bh : bh;
+      for (let y = 0; y < h - 1; y++) for (let x = 4; x < 72; x++) R(bg, x, y0 + y, 1, 1, Math.sin(x * 0.7 + i * 3 + Math.sin(y * 0.9)) * 0.5 + 0.5 + (BAY[((y0 + y) & 3) * 4 + (x & 3)] / 16 - 0.5) * 0.4 > 0.5 ? bc[i] : shade(bc[i], 0.82));
+      R(bg, 4, y0 + h - 1, 68, 1, p.planks.seam); R(bg, 6, y0 + 2, 2, 2, p.stud.d); R(bg, 68, y0 + 2, 2, 2, p.stud.d);
+    }
+    R(bg, 8, FACE_Y + bh, 38, bh - 1, '#120e0a'); R(bg, 8, FACE_Y + bh, 38, 1, '#2a2218');   // the board that is gone
+    const rope = (g, x, y, w, h) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) R(g, x + i, y + j, 1, 1, (i * 2 + j) % 4 < 2 ? p.strap.s : p.strap.d); };
+    rope(bg, 20, FACE_Y, 5, FACE_H); rope(bg, 51, FACE_Y, 5, FACE_H);
+    for (let i = 0; i < 2; i++) { const y0 = i * 6; for (let y = 0; y < 5; y++) for (let x = 4; x < 72; x++) R(lg, x, y0 + y, 1, 1, (x + y * 2 + i * 7) % 9 < 5 ? bc[(i * 2 + 1) % 5] : shade(bc[(i * 2 + 1) % 5], 0.84)); R(lg, 4, y0 + 5, 68, 1, p.planks.seam); }
+    rope(lg, 20, 0, 5, LH); rope(lg, 51, 0, 5, LH);
+  } else if (look === 6) {   // a coffer: faded blue paint chipped to the wood, brass corners, band and a small lock
+    for (let n = 0; n < 16; n++) { const cx = 6 + Math.floor(r() * 58), cy = FACE_Y + 2 + Math.floor(r() * 22); R(bg, cx, cy, 2 + Math.floor(r() * 5), 1 + Math.floor(r() * 3), p.chip); }
+    for (let n = 0; n < 8; n++) R(lg, 8 + Math.floor(r() * 56), 2 + Math.floor(r() * 14), 2 + Math.floor(r() * 5), 1 + Math.floor(r() * 2), p.chip);
+    const brass = (g, x, y, w, h) => { R(g, x, y, w, h, p.strap.s); R(g, x, y, w, 1, p.strap.h); R(g, x, y + h - 1, w, 1, p.strap.d); };
+    for (const x of [4, 63]) { brass(bg, x, FACE_Y, 9, 10); brass(bg, x, FACE_Y + FACE_H - 10, 9, 10); R(bg, x + 3, FACE_Y + 4, 2, 2, p.strap.d); }
+    brass(bg, 4, FACE_Y, 68, 3); brass(bg, 4, FACE_Y + FACE_H - 4, 68, 4);
+    brass(bg, 33, FACE_Y + 4, 10, 12); R(bg, 37, FACE_Y + 8, 2, 5, '#1a1008');
+    brass(lg, 34, 0, 8, LID_H); for (let x = 8; x < 68; x += 8) brass(lg, x, LID_H - 4, 4, 4);   // the strap over the lid, the scalloped rim
+    for (const x of [4, 69]) brass(lg, x, 0, 3, LID_H);
   } else {
     const paint = (g, x0, y0, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = Math.sin(x * 0.19 + y * 0.07 + seed) + Math.sin(x * 0.07 - y * 0.21 + 3 + seed * 0.3) + (r() - 0.5) * 0.9; if (v > 0.15 && BAY[((y0 + y) & 3) * 4 + ((x0 + x) & 3)] / 16 < 0.92) R(g, x0 + x, y0 + y, 1, 1, v > 1.1 ? '#8a3228' : '#7a2a24'); } };   // red paint, flaking off in patches
     paint(bg, 4, FACE_Y, 68, FACE_H); paint(lg, 4, 0, 68, LID_H);
@@ -103,8 +150,8 @@ export function bakeChest(look, seed) {
   if (r() < 0.7) crack(lg, 16 + Math.floor(r() * 40), 2, 8 + Math.floor(r() * 7), p.dark, r);
   shells(bg, 8 + Math.floor(r() * 50), FACE_Y + FACE_H - 7, r); if (r() < 0.6) weed(bg, 50 + Math.floor(r() * 16), FACE_Y + FACE_H - 8, r);
   wear(bg, CHEST_W, BODY_H, r, { chip: p.chip, dark: p.dark, damp: p.damp, lowStart: FACE_Y + 14, sand: p.sand, sandTop: FACE_Y });
-  wear(lg, CHEST_W, LID_H, r, { chip: p.chip, dark: p.dark, sand: p.sand, sandTop: 0 });
-  return { body, lid, look };
+  wear(lg, CHEST_W, LH, r, { chip: p.chip, dark: p.dark, sand: p.sand, sandTop: 0 });
+  return { body, lid, look, lidH: LH };
 }
 
 /** the find, drawn about 14 wide at (x, y) top-left; `px(x, y, w, h, colour)` paints */
