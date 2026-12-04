@@ -309,10 +309,20 @@ Optional side goals (not the main chain, CANON 2026-11-11): fish, hail, bottle, 
 
 The hut is heard of from several sources (CANON 2026-11-19, T2): a voice on any pier but Tama's (MAIN-0344 to MAIN-0347), a bottle (MAIN-0206/0207/0298/0348, all signed R.), or a passenger. Mara before it: OBJ-0087 "I would rather not go there. But you are the captain." Her hint: "Look at the chart. Was it always there?" (OBJ-0088). After the first throw "Mara notices the hut on the chart" (MAIN-0214 "Captain... was that hut always on our chart? I did not draw it. Did you draw it?"; `storybeats.js hutNod`).
 
-## 7. Named places and ghost ships (`namedisles.js`, `ghostships.js`)
+## 7. Named places and ghost ships (`namedisles.js`, `systems/namedplaces.js`)
 
-Six named places (CANON; drafts) each with a ship: Saltwrack Point (Free Cays; ship `tidewarden`), Caravan Reef (Crown; `sunketch`), Gloomhaven Isle (Crown; `lanternbound`), The Shimmering Depths (Reef; `bathyal`), The Corpse Light (Lantern; `gallows`), Dagon's Rest (Drowned; `silentbarque`).
-Their text lives in STORY_MASTER section J under the `GHO-` and place IDs; `[UNVERIFIED / OPEN QUESTION]` which exact line belongs to which place (I did not map each line).
+Six named places take over six rolled islands on seed 1337 (owner 2026-12-01; full game only; lines are drafts). Source: `NAMED` in `src/namedisles.js`; ashore behaviour in `src/systems/namedplaces.js` (dock lines when you land, `near` asides when you sail close, never a region's gear clue, RULES 32a).
+
+| Place | Region | Cell | Ship | Kind | Lines (by key in `NAMED[id].lines`) |
+|---|---|---|---|---|---|
+| Saltwrack Point | free | 5,-1 | tidewarden | harbour, striped lighthouse | `dock`: "A boy polishes the lighthouse glass and waves at your mast."; "On the low-water nights the whole cove goes down to see what the sea left." (more in file) |
+| Caravan Reef | crown | 4,-6 | sunketch | sandbar market harbour, no lamps | `dock`: "A tent sold out by noon. Nobody will say of what."; "The awnings are faded the same blue as the water, on purpose."; "Every stall has a stool for you, and a story."; plus `pier` lines (rumour fallback) |
+| Gloomhaven Isle | crown | 6,-5 | lanternbound | harbour in a sea cave | `dock`: "The man at the cave mouth looks at the sky before he names a price."; "Nobody on the ledges calls down. They watch the water in the basin."; "The cave is deeper than the cliff. ..." (line cut off in my read) |
+| The Shimmering Depths | reef | -11,3 | bathyal | ring of stones, not a harbour | `near`: "The stones stand in a ring. The water inside is darker than the water outside."; `dusk`: "The crew will not go down with the light going."; `nobell`: "There is nothing here to go down in."; `down` (not read) |
+| The Corpse Light | lantern | -16,-2 | gallows | crag, ruined keep | `near`: "Water runs down the black rocks, though it has not rained." |
+| Dagon's Rest | drowned | 19,-3 | silentbarque | harbour, carved fish-heads | `dock`: "Every window faces the water."; "Nobody on the quay looks at the sea. Nobody looks at you, either."; `water`: "A woman at the well shakes her head at your casks. She does not say why." |
+
+`[UNVERIFIED / OPEN QUESTION]` the STORY_MASTER ID of each line (not mapped), and the truth behind each place: none is stated in CANON; do not infer. Ships come from `islandships.js`.
 
 Ghost ships (`ghostships.js`, GHO-0001..0008): the Lovibond, the Caleuche, the Flying Dutchman, the Mary Celeste, the Octavius, the Kobenhavn. They are real-world sea legends used as sightings, never explained and not tied to the sleeper in any line. Whether they are "earlier sailors" is not decided.
 
@@ -361,13 +371,13 @@ Played since 2026-11-16; triggers once at dread 0.9 or more. Two ways out. Over 
 
 | Thread id | In-game name | Region | Truth-side meaning |
 |---|---|---|---|
-| quest_thread_music | the Music out of the Fog | Free Cays | the Two Players' tune |
-| quest_thread_bell | the Drowned Bell / Bell Below | Lantern | `[UNVERIFIED / OPEN QUESTION]` beyond Q5 and Q6 |
-| quest_thread_coin | the Ferryman's Coin | Crown | |
-| quest_thread_house | the Strange High House | Crown | |
+| quest_thread_music | the Music out of the Fog | Free Cays | the Two Players' tune (CANON 2026-11-12) |
+| quest_thread_bell | the Drowned Bell / Bell Below | Lantern | a way into Q5 (why Tama is home) and Q6 (CANON 4); the rest `[OPEN — owner]` |
+| quest_thread_coin | the Ferryman's Coin | Crown | `[OPEN — owner]` |
+| quest_thread_house | the Strange High House | Crown | `[OPEN — owner]` |
 | quest_thread_captain | the Other Captain | Reef | the empty Pained Raven |
-| quest_thread_colour | the Colour | Drowned | |
-| quest_thread_hollow | the Hollow Harbour | Drowned | |
+| quest_thread_colour | the Colour | Drowned | `[OPEN — owner]` |
+| quest_thread_hollow | the Hollow Harbour | Drowned | `[OPEN — owner]` (the Drowned "place set" trade waits on it, B-17) |
 
 Three wake per save (not per seed; leans to ones this browser has not had; CANON 2026-11-28). STORY_MASTER G1 still says "from the seed": stale. Lines: TSC-0001..0067, TMOD-0001..0052. Only the Other Captain's truth is stated in CANON (empty ship, changed by dread, not old).
 
@@ -503,7 +513,27 @@ Banned player words: lid, eye (exception at bottom of dread), sleeper, Lady, "ke
 ### 14.1 CANON section 8, owner only (never fill in)
 - The six ending texts in `src/table.js` are drafts awaiting the writer (what each ending does is decided; The Long Sleep's is still open). Credits last.
 - Drafts awaiting the writer: Perrin's five letters (`perrin_*`), the six epilogue lines (`EPILOGUE`), the seven thread clue lines (`CL-T-*`), the credits.
-- LORE_BIBLE section 2(b), "Reserved for owner/writer" B-01..B-19 (see `docs/proposals/LORE_BIBLE.md`), includes B-06 (what the book says at the end), B-12 (the bell count), B-13 (the landing trial). `[UNVERIFIED / OPEN QUESTION]` the rest, not copied here.
+- LORE_BIBLE section 2(b) "Reserved for owner/writer" (all owner-reserved; never fill in):
+  - B-01 the six ending texts (TBL drafts)
+  - B-02 Perrin's five letters after the hut (OBJ-0152..0167, drafts)
+  - B-03 the six epilogue lines (TBL-0024..0029)
+  - B-04 the seven thread clue lines `CL-T-*`
+  - B-05 the credits
+  - B-06 what her book says at the very end (SM H: empty)
+  - B-07 whether the hut changes on later visits (candles you can count, a second chair)
+  - B-08 whether any ending touches what Mara is
+  - B-09 the writer's general rules
+  - B-10 the tone list: "THE EYE" in `abyss.js`, stock horror, glitch glyphs, the hut's gold-slot phrasing
+  - B-11 counts that disagree: "counting to eleven. We only have nine." (ABY-0014) beside "Eleven. We are ten" (LORE-0047)
+  - B-12 the bell counts (HLF-0139, GRT-0076, CLUE-0001 against Tama's one stroke) and whether strokes should equal something
+  - B-13 whether a low throw lands on one harbour (`?landing=1` trial) and whether greeters keep naming the cause
+  - B-14 the capabilities `forecast` and `bluelamp`
+  - B-15 every `[IDEA]` slot in STORY_MASTER F3, F6, G2, G3; Perrin's hooks in C-002
+  - B-16 STORY_EXPLORATION X16 Q-1, Q-2, Q-5, Q-7
+  - B-17 the Drowned "place set" trade, waiting on the Hollow Harbour thread
+  - B-18 which of Mara's tells become things seen beyond the shadow
+  - B-19 whether the lost sailors become part of the sea rather than cards
+  - (the file also lists B-20 whether the fog bell, other noon bells and the title's hourly bell ever sound, and B-21 what the Halved Isle's other half is and where; both owner-reserved)
 
 ### 14.2 Unverified in this bible
 - Bell count: CLUE-0001 "fourteen", noonbell one stroke, HLF-0139 "two strokes, never three", GRT-0076 "Twelve, every day", TBL-0020 "two strokes every hour" (B-12 / L-42).
@@ -520,32 +550,34 @@ STORY_MASTER G1 (threads "from the seed"), "12 fragments", D4 tides, stage numbe
 
 ## 15. ID register
 
-| ID | Meaning | Source |
-|---|---|---|
-| npc_mara | Mara, first mate | OBJ-0002, table.js |
-| npc_lady | the Lady | HUT-0007.., CANON 2 |
-| npc_perrin | Old Perrin | OBJ-0173.., perrin.js |
-| npc_teo, npc_ilse | the Two Players | PLC-0026, 0030, 0067 |
-| npc_hesper | Haven Hesk keeper | MAIN-0419.., foghaven.js |
-| npc_vosk | Captain Vosk | RAID-0001..0044 |
-| npc_teague | Ambrose Teague | charter.js |
-| npc_bram, npc_odile, npc_tansy, npc_juno, npc_teodor, npc_nell | hirable hands | hands.js |
-| npc_ada, npc_tilda, npc_ines, npc_nilo, npc_sabe, npc_lune, npc_marisol, npc_corvo | harbour residents | harbourlife.js |
-| npc_r | R. | MAIN-0206.. |
-| loc_tama, loc_velto, loc_hollow_cay_galen | home waters | CUST-0001, 0002 |
-| loc_customs_pier, loc_governors_fort, loc_oil_press, loc_dark_tower, loc_keepers_ledger | Q1/Q2 places | PLC |
-| loc_hut, loc_table_by_water, loc_sunken_street, loc_halved_isle, loc_haven_hesk, loc_hesk_light | key places | landmarks.js, foghaven.js |
-| loc_name_wall, loc_ribs, loc_throwers_wreck, loc_hammock_isle, loc_glass_lagoon, loc_the_cup, loc_grey_tooth, loc_drowned_bell | Q3/Q4/Q5 places | CANON 4 |
-| loc_saltwrack_point, loc_caravan_reef, loc_gloomhaven_isle, loc_shimmering_depths, loc_corpse_light, loc_dagons_rest | named places | namedisles.js |
-| region_home, region_crown, region_free_cays, region_reef, region_lantern, region_drowned | regions | sectors.js |
-| fac_crown_traders, fac_free_cays, fac_reef_brotherhood, fac_lantern_guild, fac_drowned, fac_haven_hesk | factions | sectors.js, foghaven.js |
-| quest_thread_music, _bell, _coin, _house, _captain, _colour, _hollow | threads | marks.js |
-| quest_sail .. quest_hut (16), quest_perrin_crown/_free/_lantern/_reef/_drowned | main goals | objectives.js |
-| ending_long_sleep, _good_dreams, _she_rises, _tune, _your_seat, _unseen_throw, _clean_page, _lower_in_water | endings | CANON 6 |
-| lore_sleeper, lore_dream, lore_previous_dream, lore_loop, lore_die, lore_book, lore_table, lore_candles, lore_far_chair, lore_previous_sailors | cosmology | CANON 2, 3 |
-| ship_tidewarden, ship_sunketch, ship_lanternbound, ship_bathyal, ship_gallows, ship_silentbarque | named-place ships | namedisles.js |
-| item_die, item_book | die and ledger | hut.js |
-| clue_CL-* | every clue id in 8.2 | clues.js |
+| ID | Meaning | Source | Origin |
+|---|---|---|---|
+| npc_mara | Mara, first mate | OBJ-0002, table.js | bible-assigned id; person is code-derived |
+| npc_lady | the Lady | HUT-0007.., CANON 2 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| npc_perrin | Old Perrin | OBJ-0173.., perrin.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| npc_teo, npc_ilse | the Two Players | PLC-0026, 0030, 0067 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| npc_hesper | Haven Hesk keeper | MAIN-0419.., foghaven.js | bible-assigned id; person is code-derived |
+| npc_vosk | Captain Vosk | RAID-0001..0044 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| npc_teague | Ambrose Teague | charter.js | bible-assigned id; person is code-derived |
+| npc_bram, npc_odile, npc_tansy, npc_juno, npc_teodor, npc_nell | hirable hands | hands.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| npc_ada, npc_tilda, npc_ines, npc_nilo, npc_sabe, npc_lune, npc_marisol, npc_corvo | harbour residents | harbourlife.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| npc_r | R. | MAIN-0206.. | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| loc_tama, loc_velto, loc_hollow_cay_galen | home waters | CUST-0001, 0002 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| loc_customs_pier, loc_governors_fort, loc_oil_press, loc_dark_tower, loc_keepers_ledger | Q1/Q2 places | PLC | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| loc_hut, loc_table_by_water, loc_sunken_street, loc_halved_isle, loc_haven_hesk, loc_hesk_light | key places | landmarks.js, foghaven.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| loc_name_wall, loc_ribs, loc_throwers_wreck, loc_hammock_isle, loc_glass_lagoon, loc_the_cup, loc_grey_tooth, loc_drowned_bell | Q3/Q4/Q5 places | CANON 4 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| loc_saltwrack_point, loc_caravan_reef, loc_gloomhaven_isle, loc_shimmering_depths, loc_corpse_light, loc_dagons_rest | named places | namedisles.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| region_home, region_crown, region_free_cays, region_reef, region_lantern, region_drowned | regions | sectors.js | code/CANON-derived (id string bible-assigned) |
+| fac_crown_traders, fac_free_cays, fac_reef_brotherhood, fac_lantern_guild, fac_drowned, fac_haven_hesk | factions | sectors.js, foghaven.js | code/CANON-derived (id string bible-assigned) |
+| quest_thread_music, _bell, _coin, _house, _captain, _colour, _hollow | threads | marks.js | code/CANON-derived (id string bible-assigned) |
+| quest_sail .. quest_hut (16), quest_perrin_crown/_free/_lantern/_reef/_drowned | main goals | objectives.js | code/CANON-derived (id string bible-assigned) |
+| ending_long_sleep, _good_dreams, _she_rises, _tune, _your_seat, _unseen_throw, _clean_page, _lower_in_water | endings | CANON 6 | code/CANON-derived (id string bible-assigned) |
+| lore_sleeper, lore_dream, lore_previous_dream, lore_loop, lore_die, lore_book, lore_table, lore_candles, lore_far_chair, lore_previous_sailors | cosmology | CANON 2, 3 | code/CANON-derived (id string bible-assigned) |
+| ship_tidewarden, ship_sunketch, ship_lanternbound, ship_bathyal, ship_gallows, ship_silentbarque | named-place ships | namedisles.js | code/CANON-derived (id string bible-assigned) |
+| item_die, item_book | die and ledger | hut.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| clue_CL-* | every clue id in 8.2 | clues.js | code/CANON-derived (id string bible-assigned) |
 
 Approximate ID count: about 150 ids (clues counted individually from 8.2: about 41).
 
+
+Note: no `npc_`, `loc_` or `item_` id above exists in code; all are bible-assigned labels. Code-derived ids are the underlying keys (e.g. `saltwrack`, `HAVEN_ID '-12,-3'`, `perrin_crown`, `THREAD_IDS`).

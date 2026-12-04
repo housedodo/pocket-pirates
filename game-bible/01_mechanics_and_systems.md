@@ -469,9 +469,8 @@ Kinds: `fish, fruit, crates, bounty, spot` (`spot` excluded above dread 0.55); t
 `makePassenger`: 55% a day (forced for goal `passenger`: nearest harbour first); destination 150..1100 away; `reward = round(15 + dist*0.09)`; `timer 12` then a line every `28 + rand*22` s. Cast (`PEOPLE`): Old Wendel, Pippa Fairweather, Brother Ansel, Mags & Tully, Captain Ruy, a quiet woman in grey, Pim, Master Odo. Rules: storm (>0.4) 60% seasick lines; dread > 0.55 half dark lines (region-specific `DARK_BY`); `hutWord` (12% a line tells the way to the hut: `PASSENGER_P`); treasure hint 30% (puts a rumour on the chart); banter with Mara (nobody answers Mara; hints rare 20%). Four remember you across voyages (`ARC`, `state.story.pax`). Flavour lines use `mate.aside` (quota 8.7). A passenger sometimes asks to sail as crew (30%, `crew.length < 2`). Passenger delivery stat `stats.passengers`.
 
 ### 9.4 Patrons `mech_patrons`
-`systems/patrons.js`: each harbour of the four waters and Tama has one seeded patron (`patronOf`: not the Drowned, not the fog haven): five stories (feast, widower, mason, naturalist, choir, smuggler: six keys in `STORIES`) of three steps; each step is one of fish, fruit, crates, bounty, spot, carry (parcel to another harbour). Steps use a commission place; pay `STEP_PAY [40,60,95] * (1 + dread)`; last step leaves a find (`findLook`) and a good word (`rep.helped`); far out the last line goes wrong (`wrong`). `state.story.patrons[d.id].step`, `stats.patrons`. Feeds conduct "stories".
+`systems/patrons.js`: each harbour of the four waters and Tama has one seeded patron (`patronOf`: not the Drowned, not the fog haven): six stories (`STORIES` keys feast, widower, mason, naturalist, choir, smuggler) of three steps each; each step is one of fish, fruit, crates, bounty, spot, carry (parcel to another harbour). Steps use a commission place; pay `STEP_PAY [40,60,95] * (1 + dread)`; last step leaves a find (`findLook`) and a good word (`rep.helped`); far out the last line goes wrong (`wrong`). `state.story.patrons[d.id].step`, `stats.patrons`. Feeds conduct "stories".
 
-Correction: `STORIES` keys are `feast, widower, mason, naturalist, choir, smuggler` (six stories).
 
 ### 9.5 Harbour board and signs
 Harbour tabs and gating: see 16.2. Residents' stories (`life.arcs`, eight stories, each in one harbour per voyage: CANON 2026-11-26) count as "stories" in conduct.
@@ -672,10 +671,47 @@ Source: `table.js`, `endgame.js`, `edge.js`, `lullaby.js`. The Table sits at (13
 - Arrival: `NEAR 340`, `AT 50`; the `TABLE_KEY` copy of the save is kept so the endings can be replayed.
 - The Edge (`edge.js`): dread >= 0.9 once: `AHEAD 240`, `PULL_R 340`, `EXIT_D 390`, `C_FAR 1.3`, `C_EDGE 3.6`, `OVER_D 4`.
 - Abyss: `abyss.k` goes 0 at dread 0.86 to 1 at 0.97. The Eye wakes after `fullTime > 140` s (200 s with clue `lookup`); the leviathan cycle; the ending triggers at `fullTime > 170`.
-- `bookWeight`: rolls >= 11 give +1, <= 9 give -1, halved and rounded to a max of 3 (the lamp halves bad weight); plus `conductWeight`; total clamped to +-3.
-- `finalThrow`: n of 1 or 20 stands; total >= 20 gives `sleep`; >= 10 gives `dreams`; else `rises`.
-- Options: heavy, clean, throw, tune (needs cap `hum`), mara (once), ask (level Q1 >= 2, once), sit (Q3 level 3), leave (if `st.kept` or rolls <= 1).
-- Endings `ending_sleep`, `ending_dreams`, `ending_rises`, `ending_tune`, `ending_leave`, `ending_sit`, `ending_clean`, `ending_heavy`. Closed (`story.over`): rises, sit, heavy. `leave` seeds the Unseen Throw (`UNSEEN_AFTER 240`, `UNSEEN_RAMP 150`, `UNSEEN_CAP 0.93`).
+- **Last-throw weighting** (`table.js bookWeight`, `finalThrow`):
+```
+w  = sum over every hut roll r: (r.n >= 11 ? +1 : r.n <= 9 ? -1 : 0)        // a 10 counts nothing
+w  = clamp(-3, 3, sign(w) * round(|w| / 2))                                  // symmetric halving (owner 2026-11-19; round(-0.5) was 0)
+w  = (w < 0 and isKnown 'lamp') ? ceil(w / 2) : w                            // Kestrel's lamp halves only a BAD weight (-1 becomes 0)
+bookWeight = clamp(-3, 3, w + conductWeight)                                 // deeds add, not replace (owner 2026-11-28); conductWeight is -2..2
+finalThrow(n): wt = (n == 20 or n == 1) ? 0 : bookWeight;  total = clamp(1, 20, n + wt)
+               end = total >= 20 ? 'sleep' : total >= 10 ? 'dreams' : 'rises'
+```
+A natural 1 or 20 stands as thrown (no weight). Demo build: `conductWeight` and `extreme` return 0 / null.
+- **Table choices** (`tableOptions`, in the order offered):
+
+| Option id | Label (code) | Exact condition | Outcome |
+|---|---|---|---|
+| `heavy` | Take the book she turns round to you | `extreme(state) == 'heavy'`: `hunted >= HEAVY_HUNTED 3` or `harm >= HEAVY_HARM 20`. Returned ALONE: nothing else is offered | `ending_heavy` (closed, `story.over`) |
+| `clean` | Let her close the book on the page as it is | `extreme == 'clean'`: `harm == 0` and `mercy >= CLEAN_MERCY 30` (offered in front of `throw`) | `ending_clean` |
+| `throw` | Throw the die | always (unless heavy) | `finalThrow`: `ending_sleep` / `ending_dreams` / `ending_rises` (rises is closed) |
+| `tune` | Hum the tune the two of them play | `isKnown(state, 'hum')` | `ending_tune` |
+| `mara` | Let Mara throw | `!story.maraTried` (once; she cannot pick it up, CANON 2026-11-12; the choices then come back) | no roll: sets `story.maraTried = 1`, shows one line (the die does not move for her), then `openTable()` again with the choice gone (`main.js` `ch.id === 'mara'` branch) |
+| `ask` | Ask her who counts | `!story.asked` and `level(state, 1) >= 2` (once; she writes YOU) | sets `story.asked`, options return |
+| `sit` | Walk round and sit in the other chair | `level(state, 3) >= 3` | `ending_sit` (closed) |
+| `leave` | Push your chair in and go back to the boat | `story.kept` or `hut.rolls.length <= 1` | `ending_leave`: seeds the Unseen Throw |
+
+Closed endings (`story.over`): `rises`, `sit`, `heavy`. `ENDINGS` titles: THE LONG SLEEP, GOOD DREAMS, SHE RISES, THE TUNE IS KEPT, THE UNSEEN THROW, YOUR SEAT, THE CLEAN PAGE, LOWER IN THE WATER. `ENDINGS` and `EPILOGUE` text are drafts (CANON section 8).
+```mermaid
+flowchart TD
+  A[Arrive at Table] --> X{extreme?}
+  X -- heavy --> H[ending_heavy]
+  X -- clean --> C[offer clean and throw]
+  X -- none --> O[offer throw, tune, mara, ask, sit, leave by conditions]
+  C --> T
+  O --> T[throw d20 n]
+  T --> N{n is 1 or 20?}
+  N -- yes --> W0[weight 0]
+  N -- no --> W1[weight bookWeight]
+  W0 --> R{total}
+  W1 --> R
+  R -- 20 or more --> S[ending_sleep]
+  R -- 10 to 19 --> D[ending_dreams]
+  R -- below 10 --> U[ending_rises]
+```
 - Mara's memory is told in four pieces; she waits 90 s.
 - `[UNVERIFIED / OPEN QUESTION]` Ending texts, the Long Sleep's world effect, Perrin's five letters, the epilogue lines and the credits are drafts or open in CANON section 8 and stay the owner's call. The noon-bell stroke count is open; the bell count (D1) is "for later".
 
@@ -690,8 +726,27 @@ Costs: Crown 1400, Cays 1000, Reef 1100, Guild 1200. Known after `KNOWN_AT 2` de
 `FULL 24`, `GRACE 8`, `SPAN 8`, `SAFE_AT 0.8`, `LIFT_AT 0.12`, `POP_MAX 40`, `FOOD_PTS 2`, `HAND_PTS 4`; STAGES at r 0, 0.2, 0.5, 0.65, 0.8, 0.95 (abandoned to bustling; `?foghaven=` forces one).
 `WORKS`: quay 600 gold + 3 coir; glass 350 + 4 glass; bell 800 + 2 silver. `havenHome` when all three are done (the late home port). `havenOpen`: market and errands at stirring; tavern, shipwright, passengers and local life at bustling.
 
-### 19.3 Threads per save `mech_threads` (`threads.js`)
-Seven threads (`quest_thread_*`); `pickForSave` wakes 3, leaning to threads this browser has not had (`localStorage hoist.threadsSeen`); `THREAD_REGION` maps thread to water. The `CL-T-*` clue lines are drafts `[UNVERIFIED / OPEN QUESTION]`.
+### 19.3 Threads per save `mech_threads` (`threads.js`, `marks.js THREAD_DEFS`)
+Seven threads, code keys in `THREAD_IDS` order. Region from `threads.js THREAD_REGION` (owner mapping, CANON 2026-11-12): the thread's site is looked for in that region first, then anywhere (`inRegion`, `sectorAt(...).faction.id`).
+
+| id | Name (`THREAD_DEFS`) | Region | Note (code) |
+|---|---|---|---|
+| `quest_thread_bell` | The Bell Below | `region_lantern` | listening for a bell under a wreck |
+| `quest_thread_coin` | The Ferryman's Coin | `region_crown` | a passenger who pays with a worn coin |
+| `quest_thread_colour` | The Colour | `region_drowned` | a stain on the water, bright fish, a spring to seal |
+| `quest_thread_hollow` | The Hollow Harbour | `region_drowned` | a harbour that is far too friendly |
+| `quest_thread_music` | The Music out of the Fog | `region_free_cays` | three notes from a house that is not there |
+| `quest_thread_house` | The Strange High House | `region_crown` | a lamp that never goes out, and bargains |
+| `quest_thread_captain` | The Other Captain | `region_reef` | a ship like yours with the wrong colours |
+
+`pickForSave(seed)` (owner 2026-11-28; fixes "same 3 of 7 every game"):
+```
+seen  = JSON localStorage 'hoist.threadsSeen'  {id: times woken}
+salt  = random 0..1e9;  order = pickAwake((seed ^ salt) >>> 0, 7)      // a fresh shuffle of all 7 (marks.js hash2 sort)
+rank  = (seen[id] || 0) * 10 + indexInOrder;   pick = the 3 lowest rank
+seen[id] += 1 for each picked;  saved back (no storage: still a fresh three)
+```
+A thread woken before is pushed back 10 places per previous wake, so unseen threads win until all have been seen about equally. `st.threads` is set once per save; a voyage from before the Tide with `st.colour` gets `['colour']`. Seed 1337 does not decide the three (the map is the same; the stories change). The `CL-T-*` clue lines are drafts `[UNVERIFIED / OPEN QUESTION]`.
 
 ---
 
@@ -764,16 +819,43 @@ Pads `tL tR tU tD`; buttons `tE tC tX`, plus `tM tG tB` in the mobile build; `bo
 
 ## 23. System interaction matrix {#mech_interactions}
 
-Rows act on columns (effect when the row system changes).
-| From \ To | Dread | Economy | Crew mood | Walls | Oil | Combat |
-|---|---|---|---|---|---|---|
-| Dread | - | feel caps plenty; costMul | nerves, talk | follower, deep seas | burn x(1+0.8d) | threat grows |
-| Day/night | night nerve +0.05 | market day Wed | - | - | lit when night > 0.35 | - |
-| Economy | - | pressure fades | - | - | oil price | ammo cost |
-| Crew mood | - | trade hand mult | - | - | - | reload, dig |
-| Clues | level -> Q opens | - | - | regionsSeen opens 1950 | - | - |
-| Upgrades | storm wear down | prices x UP_MUL | - | hull/sails/lantern open 1650 | cap +30/lv | dmg, reload |
-| Conduct | weight -2..2 | standing | - | - | - | spared/hunted |
+Directed couplings (source acts on target), each with the code relation found.
+
+| Source -> Target | Coupling (constant / formula) |
+|---|---|
+| Dread -> storm wear | `hurtPlayer((7 + 8*dread) * (1 - 0.5*onRoad) * (1 - 0.12*hull))` at `stormWear` threshold 4 |
+| Dread -> lamp oil | burn x `(1 + 0.8*dread)` |
+| Dread -> raiders and jobs | `threat` grows with days (`DAY_GROWTH`), region from `REGION_THREAT`; dread picks dark job items and removes `spot` commissions above 0.55 |
+| Dread -> harbour plenty | caps level at -1 (>= 0.55) and -2 (>= 0.7); `FEEL` buy/sell multipliers |
+| Dread -> Mara | `talkative()` 1/0.6/0.35/0.15/0; remarks at 0.25/0.5/0.75/0.95 |
+| Dread -> world | lost sailors >= 0.6, deep seas >= 0.65, follower >= 0.68, founder >= 0.85, abyss 0.86..0.97, edge >= 0.9; digging -1 dig above 0.5, +1 stone above 0.4 |
+| Hut throw -> dread | `dreamShift` for one day: 20 -0.3; 11..19 -0.18; 1 +0.15; 2..9 +0.1 (lamp halves positive) |
+| Hut throw -> prices | `dreamCost`: last throw < 10 x1.15, >= 17 x0.9 |
+| Morale -> sailing | `SAIL_WORK`: glad 1.03, steady 1, quiet 0.93, sullen 0.82 on ship speed |
+| Morale -> digging, reload | `WORK[band] = [dig, reload]` |
+| Morale -> hands | below `LEAVE_AT 0.12` a hired hand leaves |
+| Stores -> morale | hungry -0.5/day, thirsty -0.8/day; fruit resets scurvy (`FRESH_EAT 3`, `SICK_AT 6`, `LOSE_AT 9`) |
+| Storm -> morale | -0.6/day |
+| Music -> morale and dread | +1.2/day morale; `guitarDread` term in `felt()` |
+| Night -> oil and dread | lamp lit when `night > 0.35`; +0.05 dread from stratum 2 |
+| Moon and night -> low water | `lowWater()`: night within `SPRING 1.1` days of new/full moon opens Bell Below, Tide Rocks, Throwers' Wreck, Sunken Street, Drowned planks |
+| Weekday -> world | Wed market day, Sat lantern night, Sun race (`RACE_PURSE 30`), storm front when `dayN % 6 === 5` |
+| Upgrades -> ship | speed `1+0.12 sails`, turn `1+0.22 rudder`, hp `100+30 hull`, dmg `14+4 cannons`, reload `1.9-0.3 cannons`, `digTime 1-0.2 crew`, `lootMul 1+0.2 crew`, oil cap `100+30 lantern` |
+| Upgrades -> walls | lantern >= 2 and (hull or sails >= 3) open the 1650 wall |
+| Clues -> walls | `regionsSeen >= 3` opens the 1950 wall; `d3Open` opens the Table |
+| Clues -> Table options | `hum` -> tune; Q1 level 2 -> ask; Q3 level 3 -> sit; `lamp` halves bad book weight; `lookup` lengthens the Eye's wake to 200 s |
+| Conduct -> Table | `conductWeight` -2..2 added to `bookWeight`; `extreme` -> clean / heavy |
+| Combat -> conduct | spared +3 mercy, hunted +4 harm, robbed +5 harm |
+| Combat -> standing | spared +1; hunted -2; fighting the Toll lowers it |
+| Standing -> economy | `discount = 1 - 0.05*level`; refusal at -2 (`REFUSE_AT`), owed 25 per negative point |
+| Trade -> market | each crate sold `SELL_PUSH 0.07` down, bought `BUY_PUSH 0.05` up, fade `RECOVER 0.06`/day |
+| Deliveries -> plenty and charter | `deliveries*2` in the plenty score; charter known at `KNOWN_AT 2` |
+| Deeds -> hands | six deliveries Nell Wick; ten crates Odile Marr; three raiders Bram Coyle; two groundings Juno Cray; three dives Teodor Sill |
+| Hull hp 0 -> sinking | `sinkPlayer` (1/3 gold, hold lost, stores 1, mood -0.3) |
+| Wind -> speed | wedge `0.6pi..0.95pi`, floor `0.2 + 0.07*sails`, strength 0.45..1.3 |
+| Wind and storm -> sail | tear needs `storm > 0.6` and `wind > 1.0`; `SAIL_LIMIT 20` |
+| Haven works -> haven | quay, glass, bell make `havenHome`; food (`FOOD_PTS 2`) and hands (`HAND_PTS 4`) lift population toward `POP_MAX 40` |
+| Threads -> map | `pickForSave` wakes 3 threads whose sites follow `THREAD_REGION` |
 
 ---
 
@@ -898,4 +980,54 @@ sequenceDiagram
 | npc_nell_wick | `hands.js` |
 | region_home, region_free_cays, region_crown, region_lantern, region_reef, region_drowned | `regions.js` |
 | ending_sleep, ending_dreams, ending_rises, ending_tune, ending_leave, ending_sit, ending_clean, ending_heavy | `table.js` |
-| quest_sail ... quest_perrin_drowned (21 main), quest_fish ... quest_raider (9 side) | `objectives.js` |
+| quest_sail | `objectives.js MAIN_GOALS` id `sail` |
+| quest_harbour | `objectives.js MAIN_GOALS` id `harbour` |
+| quest_dig | `objectives.js MAIN_GOALS` id `dig` |
+| quest_upgrade | `objectives.js MAIN_GOALS` id `upgrade` |
+| quest_calm | `objectives.js MAIN_GOALS` id `calm` |
+| quest_tack | `objectives.js MAIN_GOALS` id `tack` |
+| quest_job | `objectives.js MAIN_GOALS` id `job` |
+| quest_passenger | `objectives.js MAIN_GOALS` id `passenger` |
+| quest_chart | `objectives.js MAIN_GOALS` id `chart` |
+| quest_tavern | `objectives.js MAIN_GOALS` id `tavern` |
+| quest_perrin | `objectives.js MAIN_GOALS` id `perrin` |
+| quest_checkchart | `objectives.js MAIN_GOALS` id `checkchart` |
+| quest_riddle2 | `objectives.js MAIN_GOALS` id `riddle2` |
+| quest_bottles | `objectives.js MAIN_GOALS` id `bottles` |
+| quest_gossip | `objectives.js MAIN_GOALS` id `gossip` |
+| quest_hut | `objectives.js MAIN_GOALS` id `hut` |
+| quest_perrin_crown | `objectives.js MAIN_GOALS` id `perrin_crown` |
+| quest_perrin_free | `objectives.js MAIN_GOALS` id `perrin_free` |
+| quest_perrin_lantern | `objectives.js MAIN_GOALS` id `perrin_lantern` |
+| quest_perrin_reef | `objectives.js MAIN_GOALS` id `perrin_reef` |
+| quest_perrin_drowned | `objectives.js MAIN_GOALS` id `perrin_drowned` |
+| quest_fish | `objectives.js SIDE_GOALS` id `fish` |
+| quest_hail | `objectives.js SIDE_GOALS` id `hail` |
+| quest_bottle | `objectives.js SIDE_GOALS` id `bottle` |
+| quest_paint | `objectives.js SIDE_GOALS` id `paint` |
+| quest_fruit | `objectives.js SIDE_GOALS` id `fruit` |
+| quest_dolphin | `objectives.js SIDE_GOALS` id `dolphin` |
+| quest_errand | `objectives.js SIDE_GOALS` id `errand` |
+| quest_salvage | `objectives.js SIDE_GOALS` id `salvage` |
+| quest_raider | `objectives.js SIDE_GOALS` id `raider` |
+| quest_thread_bell | `marks.js THREAD_DEFS` id `bell`; region in `threads.js THREAD_REGION` |
+| quest_thread_coin | `marks.js THREAD_DEFS` id `coin`; region in `threads.js THREAD_REGION` |
+| quest_thread_colour | `marks.js THREAD_DEFS` id `colour`; region in `threads.js THREAD_REGION` |
+| quest_thread_hollow | `marks.js THREAD_DEFS` id `hollow`; region in `threads.js THREAD_REGION` |
+| quest_thread_music | `marks.js THREAD_DEFS` id `music`; region in `threads.js THREAD_REGION` |
+| quest_thread_house | `marks.js THREAD_DEFS` id `house`; region in `threads.js THREAD_REGION` |
+| quest_thread_captain | `marks.js THREAD_DEFS` id `captain`; region in `threads.js THREAD_REGION` |
+| loc_tama | Tama, home isle and starter cells (`landmarks.js`, `world.js`) |
+| loc_hut | the Hut isle, goal `hut` (`hut.js`) |
+| loc_haven_hesk | Haven Hesk, fog harbour (`systems/foghaven.js`) |
+| loc_hesk_light | Hesk Light, Hesper rock (`world.js heskLight`) |
+| loc_halved_isle | the Halved Isle and its fog bank (`fogbank.js`, `places.js`) |
+| loc_table | the Table at (1377, -1966) (`table.js`) |
+| loc_ribs | the Ribs pass at the 1650 wall (`passes.js`) |
+| loc_bell_below | Bell Below, low-water place (`calendar.js lowWater`) |
+| loc_tide_rocks | Tide Rocks (low water) |
+| loc_throwers_wreck | Throwers Wreck (low water) |
+| loc_sunken_street | Sunken Street (low water) |
+| loc_drowned_planks | Drowned planks (`regions.js drownedOpen`) |
+| loc_charter_road | the Charter Road (`systems/charter.js ROAD_R`) |
+| loc_glass_lagoon | Glass Lagoon, rudder-2 gap (`upgrades.js UP_CARD`) |
