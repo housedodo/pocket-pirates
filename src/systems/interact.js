@@ -36,6 +36,7 @@ import { supperTarget, startSupper } from './lantern.js';
 import { raceHere, joinRace } from './race.js';
 import { pilotSaying } from './passes.js';
 import { chestAdd, findLook } from '../chest.js';
+import { rollFind } from '../finds.js';
 import { actEvent } from './seaevents.js';
 import { rGreeting } from './rletters.js';
 import { gearInteract, gearAct, gearDock, aboard } from './gearplay.js';
@@ -298,6 +299,14 @@ function doInteract(tg) {
     } else if (rt.digFix > rt.tNow) {
       toast('The crew is still digging out the collapsed hole.', false, 2500);
     } else {
+      // what the chest holds is settled when it is struck (the reveal shows it) and paid when the dig is done (finds.js: about two in five hold one thing besides coin)
+      let plan = null;
+      const getPlan = () => plan || (plan = (() => {
+        const first = d.id === '1,-1';   // the first treasure always pays for one starter upgrade
+        let loot = G.abyss.wrongLoot(lootFor(mulberry32(hash2(d.seed, 7, state.seed)), d.dread), state);
+        if (first) loot = { name: 'Perrin\'s chest: a bag of old doubloons', value: 120, dark: false };
+        return { first, loot, find: rollFind({ world: G.world, d, region: regionAt(G.ship.pos.x, G.ship.pos.z, state.seed), dark: loot.dark, first }) };
+      })());
       rt.dig = { key: tg.key, t: 0, mini: true, label: 'Digging...', need: 1, done: () => {
         const ang = Math.atan2(G.ship.pos.z - d.z, G.ship.pos.x - d.x);
         if (Math.abs(angleDiff(ang, d.puzzle.angle)) > 0.85) {
@@ -305,9 +314,7 @@ function doInteract(tg) {
           toast(state.attempts[d.id] >= 2 ? 'Nothing here but sand. Reread the riddle in your orders and try another shore.' : 'The crew digs and finds only sand and crabs. Wrong shore!', false, 6000);
           return;
         }
-        let loot = G.abyss.wrongLoot(lootFor(mulberry32(hash2(d.seed, 7, state.seed)), d.dread), state);
-        const first = d.id === '1,-1';   // the first treasure always pays for one starter upgrade
-        if (first) loot = { name: 'Perrin\'s chest: a bag of old doubloons', value: 120, dark: false };
+        const { first, loot, find } = getPlan();
         const land = (tier) => {
           loot.value = Math.round(loot.value * G.ship.mods.lootMul * (tier ? tier.mult : 1));
           if (tier && tier.mult < 1) loot.name = `${loot.name} (water-damaged)`; else if (tier && tier.mult >= 2) loot.name = `${loot.name} (and more beneath it)`;
@@ -316,6 +323,7 @@ function doInteract(tg) {
           if (!first) setTimeout(() => findLook(0.45, regionAt(G.ship.pos.x, G.ship.pos.z, state.seed)), 2600);   // under the coins, something for the ship (chest.js)
           toast(`Treasure! ${loot.name} (+${loot.value} gold)`, loot.dark, 7000);
           G.audio.play('treasure');
+          if (find) setTimeout(() => { const say = find.apply(); if (say) toast(say, !!find.dark, 5500); }, 1500);   // under the coins: the one find (finds.js)
         };
         state.dug.add(d.id); tg.isl.setDug(true);   // claimed now, so the throw cannot be started twice
         if (first) land(null); else rollCheck(state, { label: 'The chest: how good a find?', kind: 'luck', dark: loot.dark, tiers: TREASURE_TIERS, treasure: true, attempts: state.attempts[d.id] || 0 }, (ok, n, total, tier) => land(tier));
@@ -331,7 +339,8 @@ function doInteract(tg) {
           const noon = d.puzzle.shadow ? { elev: Math.max(0.3, rt.sunScale), gx: rz, gy: oz } : null;
           const predug = !first && !state.story.predug && state.stats.treasures >= 1;   // the second chest: one hole is there already, over the chest (once)
           if (predug) state.story.predug = 1;
-          G.digGame.start({ cols: 8, rows: 5, beach, sun, noon, predug, digs: Math.round((first ? 13 : 10) + tools - (d.dread > 0.5 ? 1 : 0)), stones: first ? 2 : 3 + (d.dread > 0.4 ? 1 : 0), lie: d.dread > 0.5 ? 0.3 : 0,
+          G.digGame.start({ cols: 8, rows: 5, beach, sun, noon, predug, look: first ? 0 : Math.abs(hash2(d.seed, 53, 9)) % 3, chestSeed: Math.abs(hash2(d.seed, 59, 11)) % 100000,
+            reveal: () => { const p = getPlan(); return { title: `${p.loot.name}.`, say: p.find ? `${p.find.name}. ${p.find.say}` : '', icon: p.find ? p.find.icon : 'gold', dark: !!(p.loot.dark || (p.find && p.find.dark)) }; }, digs: Math.round((first ? 13 : 10) + tools - (d.dread > 0.5 ? 1 : 0)), stones: first ? 2 : 3 + (d.dread > 0.4 ? 1 : 0), lie: d.dread > 0.5 ? 0.3 : 0,
             onDone: () => { const done = rt.dig && rt.dig.done; rt.dig = null; if (done) done(); if (predug && G.digGame.preFound) markSeen(state, 'CL-H3-hole'); if (predug && G.digGame.preFound) after(3, () => G.objectives.say('Somebody dug here first, and stopped a spade short. Lucky us.')); },
             onFail: (why) => { rt.dig = null; rt.digFix = rt.tNow + 6; rt.digFixWhy = why; state.attempts[d.id] = (state.attempts[d.id] || 0) + 1;
               if (why === 'leave') return;   // the crew packed up (G-10): a failed dig, without a word

@@ -3047,3 +3047,19 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - 2026-12-03: **At 1080p fullscreen the HUD stays 1x, as in a window** (`index.html`, the big-screen zoom; owner, from itch fullscreen: "no
   bigger hud, i dont want it to take up too much space"): the 2x interface starts at 2400x1300 again (as first decided on 2026-11-26), and the
   1800-2399 layout block is gone. The quest card no longer takes a second 2x of its own inside `#stats` (it drew at 4x on big screens).
+- 2026-12-04: **Treasure finds, two new dig clues, and the chest reveal** (owner: "make the treasures more interesting than just money... all of
+  them a possibility, so it is not too impactful but adds flavour"; "leave the wet sand for the sandy beaches... bearings and gulls for now";
+  "a nice 3s reveal with a realistic but worn chest", three reference chests).
+  - `src/finds.js`: about two chests in five hold ONE find besides the coin: a scrap of chart (a wreck goes on the chart as a rumour), a crate for the
+    hold (sold on the beach when the hold is full), a patch kit or a plank, a log page (into Orders' notes), a curio (into the sea chest, `chest.js`,
+    a remnant: kept or sold), lamp oil or shot; in deep dread, an oddity nobody will buy. The first chest (Perrin's) never holds one; the demo none.
+    The words are drafts (RULES 6 and 9 kept; `story_export.py` run).
+  - `src/digging.js`: a beach now has a clue, `BEACHES[].clue`: sand `damp` (wet and dry sand, as before), shingle `gulls` (gulls wheel over the chest and their
+    shadows circle on the sand; scared up for a moment by every dig; the centre wanders, more when the shore lies), dune and mud `bearing` (each hole shows
+    a drag mark pointing to the chest, in one of eight bearings; two holes cross; at depth a mark can point wrong). Tip key is now `tip:beach2:`.
+  - The strike is no longer paid at once: for about 3.3 s the beach dims, the chest comes up out of a pit in the sand, the lid opens, the coin glows and the
+    find rises out of it with its name under it (`REVEAL_T`; a key or click after `REVEAL_FREE` lets it go; holding E ends it too). It plays before the
+    luck roll, which is unchanged. `src/chestart.js` paints it: three makes (oak and brass, iron frame, flaking paint) chosen per isle by its seed, each
+    with its own wear. Bug fixed on the way: the old dig screen was closed in the same frame the chest was drawn, so the chest was never seen.
+  - Checked in the headless browser (frames of the reveal for all three makes; the real first-chest dig end to end: reveal, +120 gold, no console errors;
+    3000 find rolls with `apply()`); `npm run smoke` run (see the commit). Not judged: the feel and the timing of the reveal, and sound (RULES 40).

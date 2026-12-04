@@ -191,6 +191,7 @@ Chosen from six playable studies (after Dredge and Undertale): the bite ring for
   line comes in. A water's tip is shown the first two times (`state.hints['tip:ring:<kind>']`), then only its name (G-21).
 - **The water changes the fight** (`RING_KINDS`): wreck water (red snags), night water (fading marks), heavy swell
   (surging needle), deep water (hold, do not tap; line strain), reef water (darting marks), calm. See PROGRESS.md.
+- **Dig clues (2026-12-04):** each beach has a `clue`: sand `damp` (the old wet/dry sand), shingle `gulls` (flock circling the chest, shadows on the sand), dune and mud `bearing` (a drag mark in each hole, eight bearings). The strike plays a ~3.3 s reveal (`chestart.js`: three chest makes, worn) and then the payout; `finds.js` rolls one extra find in about two chests of five.
 - **Beaches** (`BEACHES` in digging.js, `o.beach`): sand, shingle (stone counts), dunes (holes fill in), mud (no wet
   sand sliding back, squares sink). Chosen per treasure isle from `hash2(d.seed, 41, 3)`.
 - **Digging: probing the shore** (`digging.js`, treasure only, right shore only; a wrong shore is still a short dig that finds sand):

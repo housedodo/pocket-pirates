@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit a7ae6ac on 2026-12-02. 2105 in-game lines carry an ID.
+into the game. Built from commit 61d0fcf on 2026-12-04. 2107 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2105 lines.
+line says which file it goes back into. 2107 lines.
 
 
 
@@ -1859,11 +1859,6 @@ line says which file it goes back into. 2105 lines.
 ## SOURCE DIG   (digging.js): digging for treasure
 ####################################################################################################
 
-### DIG / BEACHES
-  DIG-0001 | [shingle] More stones here, but each hole shows how many lie next to it.
-  DIG-0002 | [dune] The wind fills old holes back in. Remember what they told you.
-  DIG-0003 | [mud] No tide here, but the mud swallows the ground beside your holes.
-
 ### DIG / c
   DIG-0004 | Already dug there. Try another square.
   DIG-0005 | The mud has taken that square. Try another.
@@ -1871,6 +1866,18 @@ line says which file it goes back into. 2105 lines.
 ### DIG / ADDED 2026-11-11
   DIG-0006 | Dig a square (click, or arrows and E). The darker the sand, the closer. The tide comes in after ${o.digs} digs.
   DIG-0007 | Wet sand. Very close!
+
+### DIG / ADDED 2026-12-04
+  DIG-0008 | Gulls wheel over the spot. Each hole shows how many stones lie beside it.
+  DIG-0009 | Each hole is dragged toward the chest. The wind fills old holes back in.
+  DIG-0010 | Each hole is dragged toward the chest. No tide, but the mud swallows the ground beside your holes.
+  DIG-0011 | The sand is dragged ${dirWord(DIRS[c.dir])}.
+  DIG-0012 | Only sand. The gulls wheel on.
+
+### DIG / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was DIG-0001 | [shingle] More stones here, but each hole shows how many lie next to it.
+    was DIG-0002 | [dune] The wind fills old holes back in. Remember what they told you.
+    was DIG-0003 | [mud] No tide here, but the mud swallows the ground beside your holes.
 
 
 ####################################################################################################
