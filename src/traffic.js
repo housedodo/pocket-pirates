@@ -304,7 +304,8 @@ export class Traffic {
       if (s.mode === 'derelict') s.heading += Math.sin(s.age * 0.07 + i) * 0.03 * dt;
       const rigK = s.struck ? 0.12 : s.rig == null ? 1 : 0.3 + 0.7 * s.rig;   // chain shot tears the rigging: she slows, and dismasted she only drifts (combat.js)
       if (s.struck && s.hostile) { s.engaged = false; s.heading += 0.05 * dt; }
-      s.x += Math.sin(s.heading) * s.speed * rigK * dt; s.z -= Math.cos(s.heading) * s.speed * rigK * dt;
+      const reefK = ctx.reef ? ctx.reef(s.x, s.z) : 1;   // a ship in a front shortens sail (systems/fronts.js)
+      s.x += Math.sin(s.heading) * s.speed * rigK * reefK * dt; s.z -= Math.cos(s.heading) * s.speed * rigK * reefK * dt;
       if (s.mode !== 'ghost') {
         this.tmp.set(s.x, 0, s.z);
         if (this.world.collide(this.tmp, 3.5 * K.scale)) { s.x = this.tmp.x; s.z = this.tmp.z; s.heading += 0.9 * dt + 0.02; }

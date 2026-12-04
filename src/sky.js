@@ -446,7 +446,7 @@ void main(){
       if (dx * dx + dz * dz > 560 * 560) { m.position.x = cam.position.x - dx * 0.92; m.position.z = cam.position.z - dz * 0.92; }
     }
     { // the storm bank stands on the horizon where the wind comes from (drawn in the dome)
-      const k = Math.max(0, Math.min(1, fx.stormWall || 0)), du = this.domeMat.uniforms, up = windDir + Math.PI;
+      const k = Math.max(0, Math.min(1, fx.stormWall || 0)), du = this.domeMat.uniforms, up = fx.stormDir != null ? fx.stormDir : windDir + Math.PI;   // (the bank points at the front that is coming: systems/fronts.js)
       du.uBank.value = k; du.uBankDir.value.set(Math.sin(up), -Math.cos(up));
       du.uBankC.value.set('#4a505a').lerp(stage.skyHorizon, 0.42).multiplyScalar(0.6 + 0.4 * (1 - tod.night));
     }
