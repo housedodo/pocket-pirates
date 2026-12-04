@@ -876,3 +876,157 @@ Rules: only the **full game** is checked (owner 2026-11-28); **never run two hea
 4. The demo is untested but still shipped as a build target; RULES 29 leak checks are manual.
 5. No cloud save, single slot, no save export `[GAP]`.
 6. Affine mapping, an explicit part of "PS1" for many players, is not implemented (section 1.3).
+
+---
+
+## 5. Open items, unverified items and gaps (consolidated)
+
+### 5.1 CANON section 8 and drafts: owner's decision, never filled in here
+See section 0.3. In short: the six ending texts and The Long Sleep's behaviour; Perrin's five letters; the six epilogue lines; the seven `CL-T-*` thread clue lines; the credits names; what her book says at the very end; whether the hut changes on later visits; whether any ending touches what Mara is; every `[IDEA]` slot in `docs/STORY_MASTER.txt`. Re-read `docs/CANON.md` section 8 before touching any of them; this file does not restate its wording.
+
+### 5.2 `[UNVERIFIED / OPEN QUESTION]` items (art, audio, UI, tech)
+| # | Item | Where | Why unresolved |
+|---|---|---|---|
+| U1 | Affine texture warping is not implemented | 1.3 | `psx.js` snaps vertices only; whether the owner wants affine wobble is undecided |
+| U2 | Island radius figures versus code | 1.5 | docs and `isleforms.js` not reconciled |
+| U3 | ART_SPEC section 6 rows versus `landmarks.js` | 1.8.3 | D3 (2026-11-18) moved five places |
+| U4 | Title music | 2.4 | no cue found that names it |
+| U5 | A faction instrument per region | 2.4 | not in code or canon |
+| U6 | "The tune is kept" melody | 2.4 | text exists, melody not located |
+| U7 | Font licences for DotGothic16 and the other bundled fonts | 3.2 | no licence file checked |
+| U8 | Mobile performance (fps, memory, battery) | 3.11, 4.9 | never measured |
+| U9 | Lamp default label | 3.8 | label versus `lamp2` default not matched |
+| U10 | Complete list of the roughly 90 `state.story` keys | 4.6 | `grep -rn "state.story\." src` is the authority |
+| U11 | Whether Electron should pack the full game | 4.8 | it packs the demo by default |
+| U12 | Save size, load time, GC pauses | 4.9 | no measurement |
+
+### 5.3 `[GAP]` items (known absences, not decisions)
+Accessibility: no captions or visual substitutes for sound cues, no colour-blind support, no text-size setting (3.10). Mobile: no fps or memory budget (3.11). Audio: the folder is 19 MB against a 10 MB doc budget (2.10). Tech: no unit tests, no CI, no automated save-migration or frame-rate gate, no save versioning on the top-level payload, no save export or import, one slot, no cloud sync (4.6, 4.11).
+
+### 5.4 Documentation drift
+The stale-doc ledger (section 0.4) holds 11 rows where the docs say one thing and the code another. Code wins; fix the doc in the same commit as any related change (RULES 41).
+
+---
+
+## 6. Honest assessment (art, audio, UI and tech in one paragraph each)
+**Art.** The look is unusually coherent because one chain mutates one `stage` object and one palette serves every dread level; the main risk is that new modifiers are added in the wrong place (they must join the chain, never fork a palette). **Audio.** The adaptive design is strong in concept (bands fade out as dread rises, silence above 0.9), but 19 MB of stems and an untested-by-ear headless pipeline mean feel is only ever judged by a human with speakers. **UI.** The wordless HUD and no-gold-on-HUD rules are well enforced; accessibility is the weakest area (no captions, no colour-blind mode). **Tech.** A 1,700-line `main.js`, a 141 KB `index.html` and a free `state.story` bag are the maintainability debts; the rules that stop them growing are the control.
+
+---
+
+## 7. ID register
+
+Every id defined in this file, with its code source. Prefix key: `art_` look and render, `aud_` audio architecture, `mus_` music cue, `sfx_` one-shot or loop, `ui_` screen or HUD element, `region_` region look, `loc_` place, `tech_` technical contract or key. Sources are the files read for this document; a path with no line is the whole file.
+
+| ID | Meaning | Code source |
+|---|---|---|
+| art_pipeline | low-res target, dither post pass | `src/psx.js`, `src/core/engine.js` |
+| art_snap | vertex snap step per dread stage | `src/psx.js` |
+| art_dread_k0..k4 | the five dread keyframes | `src/palette.js` |
+| art_strata | six strata S0-S5 | `src/palette.js strataDread` |
+| art_stage_chain | the look chain | `src/main.js` frame step 6 |
+| art_camera | camera constants (FOV 62, near 0.5, far 1600) | `src/ui/camera.js`, `src/core/engine.js` |
+| art_merry_gull | the player ship and customisation | `src/ship.js`, `src/customize.js` |
+| art_house_families | five house families | `src/housefamilies.js` |
+| art_flora | eleven flora kinds | `src/flora.js` |
+| art_fogbank | Halved Isle fog bank | `src/fogbank.js` |
+| region_home | Home Sound look | `src/systems/regionlook.js LOOKS` |
+| region_free_cays | Free Cays look | `src/systems/regionlook.js LOOKS` |
+| region_crown | Crown look | `src/systems/regionlook.js LOOKS` |
+| region_lantern | Lantern look | `src/systems/regionlook.js LOOKS` |
+| region_reef | Reef look | `src/systems/regionlook.js LOOKS` |
+| region_drowned | Drowned look | `src/systems/regionlook.js LOOKS` |
+| loc_halved_isle | Halved Isle | `src/fogbank.js`, `src/places.js` |
+| loc_haven_hesk | Haven Hesk | `src/systems/foghaven.js` |
+| aud_buses | seaMusic, musicBus, ambBus, sfxBus, master, limiter | `src/audio.js` |
+| aud_bands | MUSIC_BANDS | `src/audio.js:10` |
+| aud_mixer | mixer F8 | `src/mixer.js` |
+| aud_studio | Sound Studio F9 | `src/studio.js` |
+| mus_s1_band | stage 1 band | `src/audio.js`, `src/layers.js` |
+| mus_s1_night | stage 1 night | `src/layers.js` |
+| mus_n1_pad | night 1 pad | `src/layers.js` |
+| mus_n2 | night 2 | `src/layers.js` |
+| mus_nd | night past the bright sea | `src/layers.js` |
+| mus_s2 | stage 2 | `src/layers.js` |
+| mus_s3 | stage 3 | `src/layers.js` |
+| mus_battle | battle | `src/layers.js` |
+| mus_tavern | tavern | `src/layers.js` |
+| mus_hut_s4 | hut | `src/layers.js` |
+| mus_fc_players | Free Cays guitar and violin (the Two Players) | `src/systems/lullaby.js` |
+| mus_counter | counter-line cue | `src/layers.js` |
+| sfx_ui | UI tick | `src/audio.js CUES.oneShots` |
+| sfx_pause | pause | `src/audio.js CUES.oneShots` |
+| sfx_buy | purchase | `src/audio.js CUES.oneShots` |
+| sfx_dig | dig | `src/audio.js CUES.oneShots` |
+| sfx_cast | fishing cast | `src/audio.js CUES.oneShots` |
+| sfx_bite | fish bite | `src/audio.js CUES.oneShots` |
+| sfx_catch | fish catch | `src/audio.js CUES.oneShots` |
+| sfx_card | card | `src/audio.js CUES.oneShots` |
+| sfx_chapter | chapter | `src/audio.js CUES.oneShots` |
+| sfx_success | success | `src/audio.js CUES.oneShots` |
+| sfx_fail | fail | `src/audio.js CUES.oneShots` |
+| sfx_roll_d20 | d20 roll | `src/audio.js CUES.oneShots` |
+| sfx_roll_d6 | d6 roll | `src/audio.js CUES.oneShots` |
+| sfx_thunder | thunder | `src/audio.js CUES.oneShots` |
+| sfx_oar | oar | `src/audio.js CUES.oneShots` |
+| sfx_bell | bell | `src/audio.js CUES.oneShots` |
+| sfx_deepbell | deep bell | `src/audio.js CUES.oneShots` |
+| sfx_strike | cannon strike | `src/audio.js CUES.oneShots` |
+| sfx_strike_gold | gold strike | `src/audio.js CUES.oneShots` |
+| sfx_strike_miss | missed strike | `src/audio.js CUES.oneShots` |
+| sfx_stone | stone | `src/audio.js CUES.oneShots` |
+| sfx_find | find | `src/audio.js CUES.oneShots` |
+| sfx_fog_note | fog note (tone, no file) | `src/audio.js DEMO_SKIP` |
+| sfx_sea | sea loop | `src/audio.js` ambience |
+| sfx_rain | rain loop | `src/audio.js` ambience |
+| sfx_rain_2 | rain loop 2 | `src/audio.js` ambience |
+| sfx_rain_storm | storm rain loop | `src/audio.js` ambience |
+| sfx_forest | forest loop | `src/audio.js` ambience |
+| sfx_gulls | gull loop | `src/audio.js` ambience |
+| sfx_coast | coast loop | `src/audio.js` ambience |
+| ui_clock | clock | `index.html` HUD block, `src/ui/hud.js` |
+| ui_placeline | place line | `index.html`, `src/ui/hud.js` |
+| ui_slip_tracker | the slip | `index.html`, `src/ui/hud.js` |
+| ui_wind_ring | wind ring | `index.html`, `src/ui/hud.js` |
+| ui_sailbar | sail bar | `index.html`, `src/ui/hud.js` |
+| ui_hull_panel | hull panel | `index.html`, `src/ui/hud.js` |
+| ui_enemy_bar | enemy bar | `index.html`, `src/ui/hud.js` |
+| ui_mara_box | Mara box | `index.html`, `src/ui/hud.js` |
+| ui_prompt | interact prompt | `index.html`, `src/ui/hud.js` |
+| ui_toasts | toasts | `index.html`, `src/ui/hud.js` |
+| ui_landho | land ho banner | `index.html`, `src/ui/hud.js` |
+| ui_qbanner | quest banner | `index.html`, `src/ui/hud.js` |
+| ui_savecue | save cue | `index.html`, `src/ui/hud.js` |
+| ui_help | help | `index.html` |
+| ui_dig | dig overlay | `index.html`, `src/digging.js` |
+| ui_fish | fishing overlay | `index.html`, `src/fishing.js` |
+| ui_logbook | logbook shell | `src/logbook.js` |
+| ui_log_chart | Chart bookmark | `src/logbook.js TABS` |
+| ui_log_orders | Orders bookmark | `src/logbook.js TABS` |
+| ui_log_book | Ship's book bookmark | `src/logbook.js TABS` |
+| ui_log_chest | Sea chest bookmark | `src/logbook.js TABS` |
+| ui_harbour_panel | harbour panel | `src/ui/harbour.js`, `src/ui/harbourlayout.js` |
+| ui_title | title screen | `src/ui/title.js` |
+| ui_pause | pause menu | `src/ui/pause.js` |
+| ui_pause_settings | settings | `src/ui/pause.js`, `src/core/config.js` |
+| ui_shipyard | shipyard | `src/ui/shipyard.js` |
+| ui_card | card modal | `src/tabletop.js` |
+| ui_dive | dive | `index.html` |
+| ui_cave | cave | `src/caves.js`, `src/cavescene.js` |
+| ui_hut_die | hut die | `src/hut.js`, `src/dice3d.js` |
+| ui_tavern_dice | tavern dice | `src/localgames.js` |
+| ui_ship_trade | ship trade | `src/ui/shiptrade.js` |
+| ui_ending | ending | `src/table.js`, `src/systems/endgame.js` |
+| ui_credits | credits | `index.html #credits` |
+| ui_demoend | demo end | `src/systems/storybeats.js`, `index.html` |
+| tech_state | saved voyage | `src/core/state.js` |
+| tech_rt | run-time bag | `src/core/runtime.js` |
+| tech_g | G registry | `src/core/runtime.js`, `src/main.js` |
+| tech_save_key | `pocket-pirates-save-v1` | `src/core/config.js` |
+| tech_settings_key | `pocket-pirates-settings-v1` | `src/core/config.js` |
+| tech_goals_v | `state.goals.v` = 3 | `src/core/state.js` |
+| tech_story_shape | `STORY_SHAPE` | `src/core/state.js` |
+| tech_keep | `KEEP` trimming | `src/main.js trimState` |
+| tech_build_flag | `window.__BUILD` values | `scripts/single.py` |
+| tech_game_hook | `window.__game` | `src/main.js:1610` |
+| tech_frame | frame loop | `src/main.js frame()` |
+| tech_smoke | smoke test | `scripts/smoke.cjs` |

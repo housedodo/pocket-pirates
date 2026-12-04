@@ -841,5 +841,5 @@ Harbour IDs: `loc_tama`, `loc_velto`, `loc_saltwrack_point`, `loc_caravan_reef`,
 | mech_ribs_breakers, mech_lagoon_reef, mech_leading_light, mech_slack_current | barriers | `passes.js`, `leadlight.js`, `voyage.js` |
 | mech_haven_restoration | mechanic | `foghaven.js` |
 | mech_charter, mech_standing, mech_founder, mech_follower, mech_lens_lantern | mechanics | `charter.js`, `standing.js`, `deepseas.js`, `danger.js`, `lantern.js` |
-| npc_hesper, npc_wick, npc_teo, npc_ilse, npc_perrin, npc_mara, npc_ambrose_teague, npc_old_sabe | people | `docs/CANON.md` section 7, `landmarks.js`, `charter.js`, `harbourlife.js` |
+| npc_hesper, npc_keeper_wick, npc_teo, npc_ilse, npc_perrin, npc_mara, npc_ambrose_teague, npc_old_sabe | people | `docs/CANON.md` section 7, `landmarks.js`, `charter.js`, `harbourlife.js` |
 | quest_perrin_letters, quest_haven_hesk_restoration, quest_captains_charter, quest_sunday_race, quest_resident_stories | quests | `objectives.js`, `foghaven.js`, `charter.js`, `race.js`, `harbourlife.js` |

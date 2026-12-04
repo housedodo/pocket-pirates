@@ -171,7 +171,7 @@ Tone names (STORY_MASTER B): 0 Sunny, 1 Off, 2 Wrong, 3 Eerie, 4 Cosmic.
 
 | Stratum | Radius from Tama | Dread | What opens it | Tone |
 |---|---|---|---|---|
-| S0 Home Sound (`loc_stratum_home_sound`) | 0 to 450 | 0 to 0.12 | nothing | cosy; dread is not felt here |
+| S0 Home Sound (`zone_s0_home_sound`) | 0 to 450 | 0 to 0.12 | nothing | cosy; dread is not felt here |
 | S1 The Shoals | 450 to 800 | 0.12 to 0.28 | Rudder 2 or any bought chart | harbours write things down |
 | S2 Trade Belt | 800 to 1150 | 0.28 to 0.45 | Lantern 1, Hull 2 | |
 | S3 The Slack | 1150 to 1550 | 0.45 to 0.62 | Lantern 2 | other people's traces |
@@ -480,14 +480,14 @@ All at the Table by the Water (1377, -1966). Hut: a roll over 10 wins, 10 is neu
 
 | Ending id | How | Needs | Tone |
 |---|---|---|---|
-| ending_long_sleep | Throw, 20 | nothing | still. World effect `[UNVERIFIED / OPEN QUESTION]` (CANON 8); code resets to a morning off Tama |
-| ending_good_dreams | Throw, 10 to 19 | nothing | warm, a little uneasy; no dread anywhere after |
-| ending_she_rises | Throw, 1 to 9 | nothing | dark; the Eye sequence follows |
+| ending_sleep | Throw, 20 | nothing | still. World effect `[UNVERIFIED / OPEN QUESTION]` (CANON 8); code resets to a morning off Tama |
+| ending_dreams | Throw, 10 to 19 | nothing | warm, a little uneasy; no dread anywhere after |
+| ending_rises | Throw, 1 to 9 | nothing | dark; the Eye sequence follows |
 | ending_tune | Hum the tune | the Two Players heard | the only gentle, happy one |
-| ending_your_seat | Sit in the other chair | Q3 fully understood | dark; the book is read |
-| ending_unseen_throw | Go back to the boat or Sail on | set the die down once, or never threw after the first; Sail on always | uneasy |
-| ending_clean_page | Let her close the book | no harm, mercy 30 or more | eerie, gentle |
-| ending_lower_in_water | Take the book turned round to you | harm 20 or 3 hunted; only choice offered | dark |
+| ending_sit | Sit in the other chair | Q3 fully understood | dark; the book is read |
+| ending_leave | Go back to the boat or Sail on | set the die down once, or never threw after the first; Sail on always | uneasy |
+| ending_clean | Let her close the book | no harm, mercy 30 or more | eerie, gentle |
+| ending_heavy | Take the book turned round to you | harm 20 or 3 hunted; only choice offered | dark |
 
 Other Table options: Hum (needs `hum`), Let Mara throw (once), Ask who counts (once, Q1 level 2 or more; she writes WHO COUNTS? / YOU), Leave. At the Table no key acts (RULES 20a). Ending text lines: TBL-0003, 0011, 0012, 0024..0056 (TBL-0032 AGAIN; TBL-0041..0045 SEAT). Epilogue (six lines) and credits are drafts and the credits come last (CANON 8). Waking off Tama after the Eye is not an ending.
 
@@ -495,7 +495,7 @@ Other Table options: Hum (needs `hum`), Let Mara throw (once), Ask who counts (o
 
 ## 12. Glossary
 
-**Items:** `item_die` the bone d20; `item_book` the Lady's ledger; `item_lens_lantern` opens the 1650 wall; `item_bell_gear` the diving bell; `item_chart` bought charts; Perrin's sealed letter; R.'s bottles; cosmetics (chests, wrecks, raiders' holds, never bought; `chest.js findLook`).
+**Items:** `item_die` the bone d20; `item_book` the Lady's ledger; `item_lens_lantern` opens the 1650 wall; `item_diving_bell` the diving bell; `item_chart` bought charts; Perrin's sealed letter; R.'s bottles; cosmetics (chests, wrecks, raiders' holds, never bought; `chest.js findLook`).
 **Factions:** `fac_crown_traders`, `fac_free_cays`, `fac_reef_brotherhood`, `fac_lantern_guild`, `fac_drowned`, `fac_haven_hesk`.
 **Terms:** dread (place-based, never time-based); strata; stage (stageOf + 1 in CANON); low water night; the hut; the Table; the Edge; the follower; the old hitch; the Guild's grace; kept (not taken).
 Banned player words: lid, eye (exception at bottom of dread), sleeper, Lady, "kept soft", "Mara is from".
@@ -557,21 +557,21 @@ STORY_MASTER G1 (threads "from the seed"), "12 fragments", D4 tides, stage numbe
 | npc_perrin | Old Perrin | OBJ-0173.., perrin.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
 | npc_teo, npc_ilse | the Two Players | PLC-0026, 0030, 0067 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
 | npc_hesper | Haven Hesk keeper | MAIN-0419.., foghaven.js | bible-assigned id; person is code-derived |
-| npc_vosk | Captain Vosk | RAID-0001..0044 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
-| npc_teague | Ambrose Teague | charter.js | bible-assigned id; person is code-derived |
-| npc_bram, npc_odile, npc_tansy, npc_juno, npc_teodor, npc_nell | hirable hands | hands.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
-| npc_ada, npc_tilda, npc_ines, npc_nilo, npc_sabe, npc_lune, npc_marisol, npc_corvo | harbour residents | harbourlife.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| npc_captain_vosk | Captain Vosk | RAID-0001..0044 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| npc_ambrose_teague | Ambrose Teague | charter.js | bible-assigned id; person is code-derived |
+| npc_bram_coyle, npc_odile_marr, npc_old_tansy, npc_juno_cray, npc_teodor_sill, npc_nell_wick | hirable hands | hands.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| npc_ada, npc_tilda, npc_ines, npc_nilo, npc_old_sabe, npc_lune, npc_marisol, npc_corvo | harbour residents | harbourlife.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
 | npc_r | R. | MAIN-0206.. | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
 | loc_tama, loc_velto, loc_hollow_cay_galen | home waters | CUST-0001, 0002 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
 | loc_customs_pier, loc_governors_fort, loc_oil_press, loc_dark_tower, loc_keepers_ledger | Q1/Q2 places | PLC | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
-| loc_hut, loc_table_by_water, loc_sunken_street, loc_halved_isle, loc_haven_hesk, loc_hesk_light | key places | landmarks.js, foghaven.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
+| loc_hut, loc_table, loc_sunken_street, loc_halved_isle, loc_haven_hesk, loc_hesk_light | key places | landmarks.js, foghaven.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
 | loc_name_wall, loc_ribs, loc_throwers_wreck, loc_hammock_isle, loc_glass_lagoon, loc_the_cup, loc_grey_tooth, loc_drowned_bell | Q3/Q4/Q5 places | CANON 4 | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
 | loc_saltwrack_point, loc_caravan_reef, loc_gloomhaven_isle, loc_shimmering_depths, loc_corpse_light, loc_dagons_rest | named places | namedisles.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |
 | region_home, region_crown, region_free_cays, region_reef, region_lantern, region_drowned | regions | sectors.js | code/CANON-derived (id string bible-assigned) |
 | fac_crown_traders, fac_free_cays, fac_reef_brotherhood, fac_lantern_guild, fac_drowned, fac_haven_hesk | factions | sectors.js, foghaven.js | code/CANON-derived (id string bible-assigned) |
 | quest_thread_music, _bell, _coin, _house, _captain, _colour, _hollow | threads | marks.js | code/CANON-derived (id string bible-assigned) |
 | quest_sail .. quest_hut (16), quest_perrin_crown/_free/_lantern/_reef/_drowned | main goals | objectives.js | code/CANON-derived (id string bible-assigned) |
-| ending_long_sleep, _good_dreams, _she_rises, _tune, _your_seat, _unseen_throw, _clean_page, _lower_in_water | endings | CANON 6 | code/CANON-derived (id string bible-assigned) |
+| ending_sleep, _good_dreams, _she_rises, _tune, _your_seat, _unseen_throw, _clean_page, _lower_in_water | endings | CANON 6 | code/CANON-derived (id string bible-assigned) |
 | lore_sleeper, lore_dream, lore_previous_dream, lore_loop, lore_die, lore_book, lore_table, lore_candles, lore_far_chair, lore_previous_sailors | cosmology | CANON 2, 3 | code/CANON-derived (id string bible-assigned) |
 | ship_tidewarden, ship_sunketch, ship_lanternbound, ship_bathyal, ship_gallows, ship_silentbarque | named-place ships | namedisles.js | code/CANON-derived (id string bible-assigned) |
 | item_die, item_book | die and ledger | hut.js | bible-assigned (name derived from code/STORY_MASTER, id not in code) |

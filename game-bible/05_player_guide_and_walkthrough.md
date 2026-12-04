@@ -896,7 +896,7 @@ ships beyond the fog are not drawn. Lantern 2 or the leading light (night). A fi
 
 ## B9. The Table and the endings `[SPOILER: ENDINGS]`
 
-The Table is at (1377, -1966), `loc_table_by_the_water`. It appears on the chart (`tableOpen`) after any hut throw or three questions at
+The Table is at (1377, -1966), `loc_table`. It appears on the chart (`tableOpen`) after any hut throw or three questions at
 level 2. Dock, E: Mara first reads the page aloud (`conduct.reading`). At the Table **no key acts** (RULES 20a); use the buttons by hand.
 
 ### B9.1 Options (`table.js tableOptions`, in order)
@@ -1200,11 +1200,11 @@ Ids are snake_case. "Source" names the code identifier or the doc section that s
 `loc_tama` (origin), `loc_velto` (`-2,-1`), `loc_hollow_cay_galen` (`HOME_ISLE`, `1,-1`), `loc_grey_tooth`, `loc_drowned_bell`,
 `loc_hollowgreen`, `loc_wicks_rock`, `loc_ribs`, `loc_glass_lagoon`, `loc_halved_isle`, `loc_haven_hesk` (`-12,-3`), `loc_hesk_light`,
 `loc_customs_pier`, `loc_teos_sandbar`, `loc_ilses_rock`, `loc_hammock_isle`, `loc_governors_fort`, `loc_oil_press`,
-`loc_throwers_wreck`, `loc_keepers_ledger`, `loc_dark_tower`, `loc_sunken_street`, `loc_table_by_the_water`, `loc_hut`,
-`loc_kestrel_site`, `loc_edge`, `loc_charter_road`, `loc_sandbar_cays`, `loc_mangroves`, `loc_tide_rocks`, `loc_saltwrack_point`,
+`loc_throwers_wreck`, `loc_keepers_ledger`, `loc_dark_tower`, `loc_sunken_street`, `loc_table`, `loc_hut`,
+`loc_kestrel`, `loc_edge`, `loc_charter_road`, `loc_sandbar_cays`, `loc_mangroves`, `loc_tide_rocks`, `loc_saltwrack_point`,
 `loc_caravan_reef`, `loc_gloomhaven_isle`, `loc_shimmering_depths`, `loc_corpse_light`, `loc_dagons_rest`, `loc_name_wall`,
-`loc_cup`. Source: `landmarks.js`, `namedisles.js`, `world.js`, `regions.js`, `gearplay.js SITES`, `foghaven.js`, `edge.js`,
-`charter.js`, `table.js`. (`loc_name_wall`, `loc_cup`, `loc_customs_pier`, `loc_hammock_isle`, `loc_keepers_ledger`,
+`loc_the_cup`. Source: `landmarks.js`, `namedisles.js`, `world.js`, `regions.js`, `gearplay.js SITES`, `foghaven.js`, `edge.js`,
+`charter.js`, `table.js`. (`loc_name_wall`, `loc_the_cup`, `loc_customs_pier`, `loc_hammock_isle`, `loc_keepers_ledger`,
 `loc_dark_tower` are from `clues.js`/`chest.js` names and were not re-located in code in this pass.)
 
 ## D4. `npc_`
