@@ -6,6 +6,10 @@ import { waveHeight } from './ocean.js';
 import { smoothstep, lerp, clamp, mulberry32 } from './util.js';
 import { SeaLife } from './sealife.js';
 import { shoreR, terrainHeight } from './world.js';
+import { animalFade, stays, markOf, nearestPod, boatAnchor, roostAnchor, dayNow } from './systems/animalroutes.js';   // routes from the calendar and the dread fade (2026-12-04)
+import { fixedWrecks } from './systems/wrecks.js';
+import { G } from './core/runtime.js';
+import { state } from './core/state.js';
 import { seaClear, seaClearSeg } from './seaclear.js';   // open water for every animal (owner, 2026-12-02: dolphins circled into the Shimmering Depths)
 
 // Sea life that goes wrong as dread rises:
@@ -142,6 +146,9 @@ export class Fauna {
   }
 
   pickAnchor(ship) {
+    const pk = Math.random();   // cosmetic: which bird takes which
+    if (this.nightK > 0.6 && pk < 0.5) { const r = roostAnchor(this.world, fixedWrecks, ship, 230, Math.random()); if (r) return r; }   // at night some roost on a wreck
+    if (this.nightK < 0.5 && pk < 0.45) { const b = boatAnchor(G.traffic, ship, 220, Math.random()); if (b) return b; }   // by day some trail a fishing boat out
     let best = null, tries = 0;
     const arr = [...this.world.islands.values()];
     while (tries++ < 6 && arr.length) {
@@ -153,7 +160,8 @@ export class Fauna {
 
   update(dt, t, ctx) {
     const { ship, dread, wave, audio } = ctx;
-    this.t = t;
+    this.t = t; this.nightK = ctx.tod ? ctx.tod.night : 0;
+    const fade = animalFade(dread);   // 1 .. 0: the animals leave first (systems/animalroutes.js)
     const sx = ship.pos.x, sz = ship.pos.z;
     const fwdx = Math.sin(ship.heading), fwdz = -Math.cos(ship.heading), rx = Math.cos(ship.heading), rz = Math.sin(ship.heading);
 
@@ -175,7 +183,7 @@ export class Fauna {
     for (let i = 0; i < NB; i++) {
       const b = this.birds[i], d = this.dummy;
       const isCrow = ((i * 0.6180339) % 1) < crow, F = this.flocks[isCrow ? 'crow' : 'gull'], O = this.flocks[isCrow ? 'gull' : 'crow'], crowish = isCrow;   // the crows come one by one, not the whole flock at once (audit)
-      let visible = i < nActive;
+      let visible = i < nActive && (isCrow || stays(markOf(i, 0, 7), dread));   // gulls leave one by one from dread 0.25
       let x = 0, y = 0, z = 0, yaw = 0;
       if (visible) {
         // the flying point (as before)
@@ -185,9 +193,11 @@ export class Fauna {
           x = sx + Math.cos(b.ang + i) * rr; z = sz + Math.sin(b.ang + i) * rr; y = 13 + (i % 3);
           yaw = Math.atan2(sx - x, sz - z);
         } else {
-          if (!b.anchor || Math.hypot(b.anchor.x - sx, b.anchor.z - sz) > 260 || !this.world.islands.has(b.anchor.id)) {
-            b.anchor = this.pickAnchor(ship); b.sit = null; b.k = 0;
-            if (b.anchor) { b.r = b.anchor.r * rnd(0.5, 1.1) + 3; b.h = rnd(7, 11); }
+          const A = b.anchor, gone = A && (A.pseudo ? (A.dead && A.dead()) || (A.roost && this.nightK < 0.3) : !this.world.islands.has(A.id));   // a boat that has gone in, a wreck by day
+          const nightNow = this.nightK > 0.6;   // dusk and dawn: every other bird looks again, for a wreck at night, a boat by day
+          if (!A || Math.hypot(A.x - sx, A.z - sz) > 260 || gone || (i % 2 === 0 && b.nightSeen !== nightNow)) {
+            b.anchor = this.pickAnchor(ship); b.sit = null; b.k = 0; b.nightSeen = nightNow;
+            if (b.anchor) { b.r = b.anchor.pseudo ? rnd(5, 10) : b.anchor.r * rnd(0.5, 1.1) + 3; b.h = b.anchor.pseudo ? rnd(5, 9) : rnd(7, 11); }
           }
           if (!b.anchor) visible = false;
           else {
@@ -207,6 +217,10 @@ export class Fauna {
           else if (b.sit && b.sit.rail) { b.sit = null; b.want = 0; }
           else if (b.next <= 0) {
             if (b.want) { b.want = 0; b.next = crowish ? rnd(5, 12) : rnd(14, 32); }   // up again
+            else if (b.anchor && b.anchor.pseudo) {   // a roost: down on the wreck at night; a boat's company only circles
+              if (b.anchor.roost) { const D = b.anchor, th = Math.random() * 6.28; b.sit = { x: D.x + Math.cos(th) * 2.2, y: 1.7, z: D.z + Math.sin(th) * 2.2 }; b.want = 1; b.yawS = Math.random() * 6.28; }
+              b.next = rnd(20, 50);
+            }
             else if (b.anchor) {   // down: a spot on the island's ground, not too near the water
               const D = b.anchor, th = Math.random() * 6.28, rho = shoreR(D, th) * rnd(0.45, 0.9), lx = Math.cos(th) * rho, lz = Math.sin(th) * rho;
               const gy = terrainHeight(D, lx, lz);
@@ -250,6 +264,8 @@ export class Fauna {
     }
 
     // ================= dolphins =================
+    this.podT = (this.podT || 0) - dt;
+    if (this.podT <= 0) { this.podT = 0.5; const day = dayNow(state), sd = this.world.seed || 1; this.dolPod = nearestPod('dolphin', ship, 100, day, sd, dread); this.whalePod = nearestPod('whale', ship, 150, day, sd, dread); }   // the pods' places come from the calendar
     const dolMood = dread < 0.3 ? 'jump' : dread < 0.6 ? 'circle' : dread < 0.85 ? 'ghost' : 'none';
     const pale = smoothstep(0.55, 0.7, dread);
     this.dolMat.color.setRGB(lerp(1, 1.5, pale), lerp(1, 1.5, pale), lerp(1, 1.55, pale));
@@ -257,11 +273,13 @@ export class Fauna {
       this.dolTimer -= dt;
       if (this.dolTimer <= 0 && this.dolphins.every((d) => d.u >= 1) && !this.quiet) {
         this.dolTimer = rnd(35, 80);   // (owner, 2026-11-28: the open sea should not look empty) more often than before (55-120)
-        if (Math.random() < 0.3) this.dolTimer = rnd(30, 60);        // often they just don't show up
+        const pod = this.dolPod;   // they come only where their pod is today (animalroutes.js): none within 100, none now
+        if (!pod) this.dolTimer = 5;
+        else if (Math.random() < 0.3) this.dolTimer = rnd(30, 60);        // often they just don't show up
         else {
-          const side = Math.random() < 0.5 ? -1 : 1, off = rnd(10, 20), ahead = rnd(2, 14);
-          const bx = sx + rx * side * off + fwdx * ahead, bz = sz + rz * side * off + fwdz * ahead;
-          const ang = ship.heading + rnd(-0.4, 0.4), spd = 8;
+          const k = Math.min(1, 38 / Math.max(pod.dist, 1)), lat = rnd(-3, 3);   // the run starts at the pod (or as far toward it as is in sight) and goes its way
+          const bx = sx + (pod.x - sx) * k + rx * lat, bz = sz + (pod.z - sz) * k + rz * lat;
+          const ang = Math.atan2(pod.hx, -pod.hz) + rnd(-0.25, 0.25), spd = 8;
           const ex = Math.sin(ang) * spd * 1.5, ez = -Math.cos(ang) * spd * 1.5, W = this.world;   // the whole run, both outer lanes, kept clear of every shore, pier and solid
           const clear = [0, 2].every((i) => seaClearSeg(W, bx + rx * i * 2.4, bz + rz * i * 2.4, bx + rx * i * 2.4 + ex, bz + rz * i * 2.4 + ez, 3));
           if (!clear) this.dolTimer = 3;            // land in the way: try again shortly
@@ -305,7 +323,7 @@ export class Fauna {
         }
         if (!this.circle) { this.circle = { x: sx + fwdx * 28, z: sz + fwdz * 28, hidden: true }; this.circleChk = 2; }
       }
-      if (this.circle.hidden) { for (const d of this.dolphins) { d.m.visible = false; d.u = 2; } } else
+      if (this.circle.hidden || !this.dolPod) { for (const d of this.dolphins) { d.m.visible = false; d.u = 2; } } else
       this.dolphins.forEach((d, i) => {
         const a = t * 0.9 + i * 2.1, r = 7;
         const x = this.circle.x + Math.cos(a) * r, z = this.circle.z + Math.sin(a) * r;
@@ -323,7 +341,7 @@ export class Fauna {
 
     // ================= flying fish (more in the Reef and Free Cays waters) =================
     if (dread < 0.45) {
-      this.fishTimer -= dt;
+      this.fishTimer -= dt * fade;
       if (this.fishTimer <= 0 && this.fish.every((f) => f.u >= 1)) {
         this.fishTimer = rnd(25, 60) * ({ crown: 1.6, free: 0.5, reef: 0.4, lantern: 1.1, drowned: 2 }[ctx.faction] || 1);
         if (this.onSpot) this.onSpot('flyfish');   // the Ship's book sketches it (systems/sealog.js)
@@ -349,7 +367,7 @@ export class Fauna {
     // ================= sea turtles =================
     const turtleRate = { free: 1, lantern: 0.6, crown: 0.25 }[ctx.faction] || 0, hr = ctx.sched ? ctx.sched.hour : 12;
     if (turtleRate && dread < 0.4 && hr > 7 && hr < 18) {
-      this.turtleTimer -= dt * turtleRate;
+      this.turtleTimer -= dt * turtleRate * fade;   // they leave with the rest
       const slot = this.turtles.find((q) => q.life <= 0);
       if (this.turtleTimer <= 0 && slot) {
         this.turtleTimer = rnd(40, 90);
@@ -404,7 +422,7 @@ export class Fauna {
   updateWhale(dt, t, ctx, fwdx, fwdz, rx, rz) {
     const { ship, dread, wave, audio } = ctx;
     const sx = ship.pos.x, sz = ship.pos.z;
-    const showWhale = dread < 0.7, showShadow = dread >= 0.7;
+    const showWhale = dread < 0.7 && animalFade(dread) > 0.01, showShadow = dread >= 0.7;
 
     // the whale migration: on Thursdays the whales pass often, every one of them heading east
     const mig = !!(ctx.sched && ctx.sched.wd === 3 && ctx.sched.hour >= 7 && ctx.sched.hour < 18);
@@ -412,8 +430,10 @@ export class Fauna {
     if (mig && this.whaleTimer > 70 && this.whaleT < 0) this.whaleTimer = rnd(8, 40);
     if (showWhale && this.whaleT < 0 && this.whaleTimer <= 0) {
       this.whaleTimer = mig ? rnd(30, 60) : rnd(80, 160);
-      let pick = null;   // a start and a heading whose whole 26 s swim (about 60 units) is open water, the whale's length and a margin clear of every shore and solid
-      for (let tries = 0; tries < 8 && !pick; tries++) {
+      let pick = null, pod = mig ? null : this.whalePod;   // a pod's own place (animalroutes.js: a lunar loop); the Thursday migration keeps its lane
+      if (!mig && pod && pod.dist > 45 && seaClearSeg(this.world, pod.x, pod.z, pod.x + pod.hx * 62, pod.z + pod.hz * 62, 9)) pick = { x: pod.x, z: pod.z, h: Math.atan2(pod.hx, -pod.hz) };
+      // a start and a heading whose whole 26 s swim (about 60 units) is open water, the whale's length and a margin clear of every shore and solid
+      for (let tries = 0; tries < 8 && !pick && mig && Math.random() < animalFade(dread); tries++) {
         const a = mig ? Math.PI / 2 + rnd(-0.5, 0.5) + (Math.random() < 0.5 ? Math.PI * 0.5 : -Math.PI * 0.5) : ship.heading + rnd(-1.2, 1.2), dist = rnd(70, 120);
         const x = sx + Math.sin(a) * dist, z = sz - Math.cos(a) * dist, h = mig ? Math.PI / 2 + rnd(-0.12, 0.12) : a + rnd(1, 2) * (Math.random() < 0.5 ? 1 : -1);
         if (seaClearSeg(this.world, x, z, x + Math.sin(h) * 62, z - Math.cos(h) * 62, 9)) pick = { x, z, h };

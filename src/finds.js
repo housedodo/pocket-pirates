@@ -13,6 +13,7 @@ import { CHEST, chestAdd } from './chest.js';
 import { GOODS, cargo, carried, room, sellPrice } from './systems/trade.js';
 import { fixedWrecks, revealWreck } from './systems/wrecks.js';
 import { oilCap } from './oil.js';
+import { driftFind } from './systems/drift.js';   // what the sea left on this beach (2026-12-04)
 
 export const FIND_CHANCE = 0.4;
 const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
@@ -65,11 +66,13 @@ export function rollFind({ world, d, region, dark, first, force }) {   // force:
   if (wreck) kinds.push(['chart', 2]);
   kinds.push(['goods', 2], ['part', 1.5], ['page', 1.5], ['cache', 1]);
   if (notYet(Object.keys(CURIOS)).length) kinds.push(['curio', 1.5]);
+  const left = !force && driftFind(world, d); if (left) kinds.push(['drift', 6]);   // washed up on this beach
   if (dark && notYet(Object.keys(ODDITIES)).length) kinds.push(['oddity', 4]);   // the deeper, the stranger what is down there
   let r = Math.random() * kinds.reduce((a, [, w]) => a + w, 0), kind = 'goods';
   for (const [k, w] of kinds) { r -= w; if (r <= 0) { kind = k; break; } }
 
   if (force) kind = force === 'chart' && !wreck ? 'goods' : force;
+  if (kind === 'drift') return left;
   if (kind === 'chart') {
     return { kind, icon: 'chart', name: 'A scrap of chart', say: `It marks ${wreck.name}.`, apply: () => { revealWreck(world, wreck.id, 'a scrap of chart'); return `A scrap of chart: ${wreck.name} is marked on yours now.`; } };
   }
