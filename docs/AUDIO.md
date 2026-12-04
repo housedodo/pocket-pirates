@@ -173,9 +173,9 @@ night is 4 minutes now (the day 11.5), about six times through the song. F8 mixe
 
 ## The dark rustling (`rustling_dark`, `AudioBus.rustle` in `src/audio.js`; 2026-12-04)
 Owner: "a loop in dread that occasionally plays". Past the bright sea (dread over 0.36), anywhere: it fades in over about 10 s, stays 25-60 s
-while it drifts from a side toward the middle, and fades out over about 14 s; it rests 70-180 s at the edge of the bright sea, 35-90 s in the deep,
+while it drifts from a side toward the middle, and fades out over about 14 s; it rests 5-10 min at the edge of the bright sea, 3.5-7 min in the deep (rare, owner 2026-12-04),
 and is louder the deeper (60-100%). It is ambience (the ambience slider), not music. As sent, not through HOIST. Full game only (`DEMO_SKIP`).
-Checked headless: 30 simulated minutes gave none at dread 0.2, 12 at 0.6, 18 at 0.95.
+
 
 ## Stage 3 (`s3_*`, in `src/layers.js`; 2026-11-15, in place of `music_3`)
 The owner's `stage_3_Bass`, `stage_3_Bell_bent` and `stage_3_Pluck` (16 bars, 99 BPM, F minor, the band's length), through HOIST between
@@ -194,10 +194,10 @@ Levels in `volumes.json` (drone 40%, bell 60%, drums 130%) bring each to about -
 ## The dark drone (`dark_drone`, `AudioBus.darkDrone` in `src/audio.js`; 2026-12-04)
 Owner: "let the dark drone play when the dread is rising and the fog is down, it should just appear occasionally, slowly panning in and out".
 The file is one swell that dies away by itself (about 15 s loud, then silence), so it is played as a one-shot, not a loop. When the dread is
-over 0.3 and the fog is down (weather fog over 0.4, the Halved Isle's bank, or the chapter's fog wall), one swell comes every 80-200 s at the
-edge of the bright sea, every 40-100 s in the deep (12-32 s after the fog comes down at the soonest). It fades in over 5 s (no attack), pitch
+over 0.3 and the fog is down (weather fog over 0.4, the Halved Isle's bank, or the chapter's fog wall), one swell comes rarely (owner, 2026-12-04: "not too often"): every
+4-8 min at the edge of the bright sea, every 3-6 min in the deep (1-2 min after the fog comes down at the soonest). It fades in over 5 s (no attack), pitch
 0.94-1.02, and pans from one side toward the middle and back out over about 22 s. It goes through the sea's music, so it steps aside in
-harbour and at the hut. Checked headless: 20 simulated minutes in fog, 10 swells at dread 0.5, 16 at 0.95, none in clear weather or at dread 0.2.
+harbour and at the hut. (Before the owner asked for fewer, it came every 40-200 s.)
 
 ## The night past the bright sea (`nd_*`, in `src/layers.js`; 2026-11-28)
 Owner: "for the night part just play stage 1 night music but with the hoist plugin out on high dread so it sounds more dissonant".

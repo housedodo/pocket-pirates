@@ -1,5 +1,6 @@
 // The harbour screens: the board (errands, commissions, letters, passengers), the market, the tavern (rest, harbour life, games),
 // the shipwright, greetings at the pier, the ship's companions, and the marks that tell the tutorial where to click.
+import { STRATA } from '../palette.js';
 import { patronRows, patronStepDone } from '../systems/patrons.js';
 import { chartered, charterSell } from '../systems/charter.js';
 import { hash2 } from '../util.js';
@@ -97,6 +98,8 @@ export function restAtTavern(cost) {
     state.hp = G.ship.mods.maxHp;
     $('fade').classList.remove('on');
     toast(dk ? REST_DARK[Math.floor(Math.random() * REST_DARK.length)] : REST_LINES[Math.floor(Math.random() * REST_LINES.length)], dk, 6000);
+    if (hbd && Math.hypot(hbd.x, hbd.z) < STRATA[1].r1) state.story.peakDread = 0;   // a night in one of the closer harbours (Home Sound and the Shoals: Tama, Velto ...) lets the dread go (owner, 2026-12-04): what the
+    // deep water left on the captain (the peak it never lets go of at sea, main.js felt()) is gone; out at sea again the dread is only the water's own
     G.objectives.remark('rested', rt.dread);
     { const x = hbd ? G.threads.onRest(hbd) : ''; if (x) setTimeout(() => toast(x, true, 8000), 2400); }
     if (!state.story.tellRoom && G.lateTell()) { state.story.tellRoom = 1; setTimeout(() => toast('The innkeeper counted heads last night, got one, and charged you for one.', false, 7000), 4200); }   // a tell: never counted

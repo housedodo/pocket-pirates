@@ -260,16 +260,16 @@ export class AudioBus {
 
   /** the dark drone (owner, 2026-12-04: "let the dark drone play when the dread is rising and the fog is down, it should just appear
    *  occasionally, slowly panning in and out"): past the bright sea (dread over 0.3) and in fog (weather fog, the Halved Isle's bank or the
-   *  chapter's fog wall), now and then one slow swell (the file swells and dies away by itself, ~15 s). It comes in from one side, drifts
-   *  toward the middle and back out. The rest between grows shorter as the dread rises. Through the sea's music (steps aside in harbour and at the hut) */
+   *  chapter's fog wall), now and then (rarely: 4-8 min apart, 3-6 in the deep) one slow swell (the file swells and dies away by itself, ~15 s). It comes in from one side, drifts
+   *  toward the middle and back out. The rest between grows a little shorter as the dread rises. Through the sea's music (steps aside in harbour and at the hut) */
   darkDrone(dt, s) {
     const dread = s.dread || 0, fog = s.fog || 0, ok = dread > 0.3 && fog > 0.4 && this.buffers.has('dark_drone');
-    if (this.droneT == null) this.droneT = 20 + Math.random() * 30;
-    if (!ok) { this.droneT = Math.max(this.droneT, 12 + Math.random() * 20); return; }   // fog just come down: a little while before the first
+    if (this.droneT == null) this.droneT = 60 + Math.random() * 60;
+    if (!ok) { this.droneT = Math.max(this.droneT, 60 + Math.random() * 60); return; }   // fog just come down: a good while before the first
     this.droneT -= dt;
     if (this.droneT > 0) return;
     const dk = smoothstep(0.3, 0.9, dread);
-    this.droneT = (60 + Math.random() * 90) * (1.3 - 0.6 * dk);   // 80-200 s apart at the edge of the bright sea, 40-100 s in the deep
+    this.droneT = (240 + Math.random() * 240) * (1 - 0.25 * dk);   // rare (owner, 2026-12-04: "not too often"): 4-8 min apart at the edge of the bright sea, 3-6 min in the deep
     const t = this.ctx.currentTime, buf = this.buffers.get('dark_drone'), len = buf.duration;
     const src = this.ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = 0.94 + Math.random() * 0.08;
     const g = this.ctx.createGain(), pn = this.ctx.createStereoPanner(), side = Math.random() < 0.5 ? -1 : 1, v = this.v('dark_drone') * (0.6 + 0.4 * dk) * Math.min(1, fog / 0.6);
@@ -282,17 +282,17 @@ export class AudioBus {
   }
 
   /** the dark rustling (owner, 2026-12-04: "a loop in dread that occasionally plays"): past the bright sea (dread over 0.36), now and then
-   *  it fades in slowly (~10 s), stays 25-60 s, drifting a little across the stereo field, and fades out (~14 s). Rests 70-180 s at the edge
-   *  of the bright sea, 35-90 s in the deep. Anywhere (it is ambience, not music) */
+   *  it fades in slowly (~10 s), stays 25-60 s, drifting a little across the stereo field, and fades out (~14 s). Rests 5-10 min at the edge
+   *  of the bright sea, 3.5-7 min in the deep (rare, owner 2026-12-04). Anywhere (it is ambience, not music) */
   rustle(dt, s) {
     if (!this.loops.has('rustling_dark')) return;
-    const R = this.rus || (this.rus = { on: false, t: 30 + Math.random() * 40, k: 0, ph: Math.random() * 6.283, side: 1 });
+    const R = this.rus || (this.rus = { on: false, t: 120 + Math.random() * 120, k: 0, ph: Math.random() * 6.283, side: 1 });
     const dread = s.dread || 0, ok = dread > 0.36, dk = smoothstep(0.36, 0.9, dread);
     R.t -= dt;
-    if (!ok) { R.on = false; R.t = Math.max(R.t, 20 + Math.random() * 30); }
+    if (!ok) { R.on = false; R.t = Math.max(R.t, 120 + Math.random() * 120); }
     else if (R.t <= 0) {
       R.on = !R.on;
-      R.t = R.on ? 25 + Math.random() * 35 : (70 + Math.random() * 110) * (1 - 0.5 * dk);
+      R.t = R.on ? 25 + Math.random() * 35 : (300 + Math.random() * 300) * (1 - 0.3 * dk);   // rare (owner, 2026-12-04): 5-10 min apart at the edge of the bright sea, 3.5-7 min in the deep
       if (R.on) { R.side = Math.random() < 0.5 ? -1 : 1; R.ph = 0; }
     }
     R.k = Math.max(0, Math.min(1, R.k + (R.on ? dt / 10 : -dt / 14)));

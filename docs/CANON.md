@@ -140,6 +140,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-04 | **Stage 5 music and the dark drone** (owner): the stage 5 stems (sub drone, low bell, drums, through HOIST) play only at the very top of the dread, after the silence past stage 3. In fog, once the dread is rising, a dark drone swells now and then, panning in from a side and out again. |
 | 2026-12-04 | **The night piano and the dark rustling** (owner): the piano is one of the night's turns (with the first band, the pad and the second band). The dark rustling plays now and then once the dread has taken the bright sea. |
 | 2026-12-04 | **The music rests** (owner): the sea's music never plays the whole time; it pauses so only the sea and the effects are heard, and the deeper the dread, the longer the silences. |
+| 2026-12-04 | **A night in a close harbour lets the dread go** (owner): sleeping at the inn of a harbour in Home Sound or the Shoals (Tama, Velto, Saltwrack Point, Haven Monar, Port Monia, Port Velay, Galra, Lorow, Caravan Reef) clears the dread the deep water left on the captain; out at sea the dread is again only the water's own. The dark drone and the rustling are rare. |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |
