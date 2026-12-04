@@ -323,7 +323,7 @@ function renderHarbourPane() {
       if (state.gold < paper.PAPER_COST || paper.thisWeeks(state) || !paper.onSale(state)) return;
       const fac = sectorAt(d.x, d.z, state.seed).faction;
       state.gold -= paper.PAPER_COST;
-      const p = life.lifeOf(state).paper = paper.printPaper(state, d, { dread: rt.dread, faction: fac.id, factionName: fac.name, frontOn: unlocked(state, 'passengers') });
+      const p = life.lifeOf(state).paper = paper.printPaper(state, d, { dread: rt.dread, faction: fac.id, factionName: fac.name, frontOn: unlocked(state, 'passengers'), world: G.world });
       rt.hbPaper = true; G.audio.play('buy'); toast(paper.BUY_LINE[p.stage], p.stage >= 3, 4000); renderHarbour(); }); }
     { const rp = $('readPaper'); if (rp) rp.addEventListener('click', () => { rt.hbPaper = true; G.audio.play('ui', { vol: 0.3 }); renderHarbour(); }); }
     const hgb = $('haggle'); if (hgb) hgb.addEventListener('click', () => {

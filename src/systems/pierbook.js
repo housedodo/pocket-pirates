@@ -45,8 +45,8 @@ export function pierSold(d, good, role) {
   pierSeen(d); const e = book()[d.id]; if (e) e.dear[good] = 1;
 }
 /** pier talk at d (full game): the shelf of the nearest harbour of this water that the book does not hold; or null */
-export function pierTalk(d, world) {
-  if (!usable(d) || !world || Math.random() > 0.3) return null;
+/** the nearest harbour of d's water that the book does not hold yet, or null */
+function nearestUnheard(d, world) {
   const B = book(), r = 9, [cx, cz] = d.id.split(',').map(Number);
   let best = null, bd = Infinity;
   for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
@@ -54,8 +54,21 @@ export function pierTalk(d, world) {
     if (!o || o.type !== 'harbour' || o.id === d.id || B[o.id] || o.region !== d.region || !usable(o)) continue;
     const dist = Math.hypot(o.x - d.x, o.z - d.z); if (dist < bd) { bd = dist; best = o; }
   }
-  if (!best) return null;
+  return best;
+}
+/** the paper's "On the quays" (newspaper.js): the shelf of another quay of this water, put in the book as heard; { name, a, b } or null */
+export function paperQuay(d, world) {
+  if (!usable(d) || !world) return null;
+  const best = nearestUnheard(d, world); if (!best) return null;
   const s = shelf(best);
+  book()[best.id] = { name: best.name, region: best.region, day: state.dayN || 0, a: s.made, b: s.brought, dear: {}, heard: true };
+  return { name: best.name, a: s.made, b: s.brought };
+}
+export function pierTalk(d, world) {
+  if (!usable(d) || !world || Math.random() > 0.3) return null;
+  const best = nearestUnheard(d, world);
+  if (!best) return null;
+  const B = book(), s = shelf(best);
   B[best.id] = { name: best.name, region: best.region, day: state.dayN || 0, a: s.made, b: s.brought, dear: {}, heard: true };
   return { speaker: 'docker', text: `${best.name}? Ask for ${goodWord(s.made)} and ${goodWord(s.brought)} there. Nothing else on the quay, last I saw.` };
 }

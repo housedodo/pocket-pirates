@@ -109,15 +109,20 @@ const LINES = [
 ];
 /** a voice on the pier at harbour d: where something sells well this week (the best gain from here), or null. Only goods on this
  *  harbour's own shelf are talked of, since those are the ones you can buy here */
-export function tradeRumour(d) {
-  if (!tradeOn(d) || Math.random() >= RUMOUR_P) return null;
+export const waterName = (r) => RNAME[r];
+/** the best run out of harbour d this week: a good on its shelf and the water that pays most for it, { good, r, gain }, or null if nothing pays */
+export function bestRun(d, min = 8) {
   let best = null;
-  for (const good of Object.keys(GOODS).filter((g) => !GOODS[g].found && !GOODS[g].luxury && onShelf(d, g))) for (const r of Object.keys(RNAME)) {
+  for (const good of Object.keys(GOODS).filter((g) => !GOODS[g].found && !GOODS[g].luxury && !GOODS[g].crafted && onShelf(d, g))) for (const r of Object.keys(RNAME)) {
     if (r === d.region) continue;
     const gain = sellPrice(r, good) - price(d.region, good, d);
     if (!best || gain > best.gain) best = { gain, good, r };
   }
-  if (!best || best.gain < 8) return null;
+  return best && best.gain >= min ? best : null;
+}
+export function tradeRumour(d) {
+  if (!tradeOn(d) || Math.random() >= RUMOUR_P) return null;
+  const best = bestRun(d); if (!best) return null;
   const line = LINES[Math.floor(Math.random() * LINES.length)](GOODS[best.good].one, RNAME[best.r]);
   return { speaker: 'docker', text: line.charAt(0).toUpperCase() + line.slice(1) };
 }

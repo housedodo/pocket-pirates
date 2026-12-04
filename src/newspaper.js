@@ -6,6 +6,8 @@
 import { mulberry32, hash2 } from './util.js';
 import { stageOf } from './palette.js';
 import { lifeOf, WEEKDAYS } from './harbourlife.js';
+import { bestRun, waterName, GOODS, tradeOn } from './systems/trade.js';
+import { paperQuay } from './systems/pierbook.js';
 
 export const PAPER_DAY = 4;   // Friday
 export const PAPER_COST = 3;
@@ -135,7 +137,17 @@ const NOTICE = [
   ['', '', ''],
 ];
 
-/** print this week's paper for harbour d. ctx: { dread, faction, factionName, frontOn, harbourName } */
+/** "On the quays" (owner, 2026-12-05): where this harbour's goods fetch most this week, and what another quay of this water has on its shelf
+ *  (the shelf goes in the pier book as heard). The light weeks say it plainly, the uneasy ones a little off, the wrong ones off, the last none. */
+function quayLines(d, ctx, stage) {
+  if (window.__BUILD === 'demo' || stage >= 4 || !tradeOn(d)) return [];
+  const out = [], run = stage < 3 ? bestRun(d) : null, Q = paperQuay(d, ctx.world), cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  if (run) out.push(`${cap(GOODS[run.good].one)} from ${d.name} will fetch most in ${waterName(run.r)} this week.`);
+  if (Q) out.push(stage <= 1 ? `${Q.name} has ${GOODS[Q.a].one} and ${GOODS[Q.b].one} on its quay.` : stage === 2 ? `${Q.name} has ${GOODS[Q.a].one} and ${GOODS[Q.b].one} on its quay. The boats there come in after dark now.` : `${Q.name} has ${GOODS[Q.a].one} and ${GOODS[Q.b].one} on its quay. They count the crates every evening. There is always one over.`);
+  return out;
+}
+
+/** print this week's paper for harbour d. ctx: { dread, faction, factionName, frontOn, world } */
 export function printPaper(state, d, ctx) {
   const stage = window.__BUILD === 'demo' ? 0 : stageOf(ctx.dread), week = weekOf(state);   // the demo is a different game: no dread, so only the cosy paper (RULES 29)
   const rng = mulberry32(hash2((d.seed | 0) + 101, week, state.seed | 0));
@@ -166,7 +178,7 @@ export function printPaper(state, d, ctx) {
     weather: forecast(rng, state, ctx.faction, stage, ctx.frontOn),
     faceHead: stage >= 4 ? 'A FACE' : 'HARBOUR FACES',
     face: fill(face),
-    news, notice: fill(notice),
+    news, notice: fill(notice), market: quayLines(d, ctx, stage),
   };
 }
 
@@ -192,6 +204,7 @@ export function paperHTML(p) {
       </div>
       <div class="pcol">
         <div class="pbox"><div class="plabel">The weather</div>${w}</div>
+        ${p.market && p.market.length ? `<div class="pbox"><div class="plabel">On the quays</div>${p.market.map((l) => `<p class="pface" style="margin:0 0 5px">${esc(l)}</p>`).join('')}</div>` : ''}
         ${p.notice ? `<div class="pnote"><div class="plabel">Notices</div>${esc(p.notice)}</div>` : ''}
       </div>
     </div></div>`;
