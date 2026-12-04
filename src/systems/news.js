@@ -5,6 +5,7 @@
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { plentyLevel, eventOf } from './harbours.js';
+import { bgKey, BG_WORDS, sighted } from './harbourtime.js';   // what the harbour is doing on its own (smoke, scaffolding, bunting)
 
 const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const SEE_R = 260;   // a harbour's smoke, flags and quay can be made out from this far (world units, from its middle)
@@ -13,7 +14,8 @@ const now = () => (state.dayN || 0) + (state.time || 0);
 /** write down what harbour d is like now: how = 'seen' | 'docked' | 'heard'; at = when it was so (defaults to now) */
 export function learn(d, how, at = now()) {
   if (DEMO() || !d || d.type !== 'harbour') return;
-  book()[d.id] = { at, plenty: plentyLevel(d), event: eventOf(d), how };
+  book()[d.id] = { at, plenty: plentyLevel(d), event: eventOf(d), bg: bgKey(d), how };
+  if (how !== 'heard') sighted(d);   // what you saw is written down with the day (harbourtime.js)
 }
 /** every second or so (main.js): harbours in sight are seen as they are */
 let acc = 0;
@@ -38,7 +40,7 @@ function ago(at) {
 /** the chart card's line for harbour d, or null if you know nothing of it */
 export function newsLine(d) {
   const b = !DEMO() && d && book()[d.id]; if (!b) return null;
-  const what = b.event ? EVENT[b.event] : PLENTY[b.plenty] || PLENTY[0];
+  const what = b.event ? EVENT[b.event] : BG_WORDS[b.bg] || PLENTY[b.plenty] || PLENTY[0];
   const how = b.how === 'heard' ? 'Heard' : b.how === 'docked' ? 'Ashore' : 'Seen';
   const when = ago(b.at);
   return when === 'dated tomorrow' ? `${how}, dated tomorrow: ${what}` : `${how} ${when}: ${what}`;
@@ -54,7 +56,7 @@ export function hailNews(sh, rng) {
   const parts = near.map((d) => {
     const days = deep ? -1 : 1 + Math.floor(rng() * 3);
     learn(d, 'heard', now() - days);
-    const b = B[d.id], what = b.event ? EVENT[b.event] : PLENTY[b.plenty] || PLENTY[0];
+    const b = B[d.id], what = b.event ? EVENT[b.event] : BG_WORDS[b.bg] || PLENTY[b.plenty] || PLENTY[0];
     return deep ? `${d.name}, tomorrow: ${what}` : `${d.name}, ${days === 1 ? 'yesterday' : days + ' days back'}: ${what}`;
   });
   return parts.join('. ') + '.';

@@ -29,6 +29,7 @@ import { goalReached } from '../objectives.js';
 import { isHaven, havenPlenty, havenRows, havenAct, havenOpen } from './foghaven.js';
 import { namedFeel } from './namedplaces.js';
 import { charterRows, charterAct } from './charter.js';
+import { nudgePlenty } from './harbourtime.js';
 
 const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const EVENT_DAYS = 3, EVENT_P = 18, NEGLECT_FROM = 21, NEGLECT_PER_DAY = 0.25, STEP_DAYS = 3;   // slow on purpose (owner, 2026-11-25: "make sure it does not change that fast, otherwise it would be a chore"): three weeks away before it starts, and the level moves one step every three days at most
@@ -55,6 +56,7 @@ export function plentyLevel(d) {
   if (DEMO()) return Math.max(0, lv);
   const k = d.dread || 0;   // in deep water the growth runs backwards
   if (k >= 0.7) lv = Math.min(lv, 0) - 2; else if (k >= 0.55) lv = Math.min(lv, 0) - 1;
+  lv = nudgePlenty(d, lv);   // the slow life of the place while you are away: one step at most (systems/harbourtime.js)
   return Math.max(-2, Math.min(3, lv));
 }
 const hev = () => state.story.hev || (state.story.hev = {});
