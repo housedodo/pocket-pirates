@@ -50,7 +50,11 @@ const STAGE2 = ['s2_bass', 's2_drums', 's2_guitar', 's2_pluck'];
 // dread stage 3 (the owner's stage_3 stems, 2026-11-15, in place of music_3): bass, a bent bell and a pluck, through HOIST between GREY
 // SKIES and THE DEEP. The bass holds; the bell and the pluck take turns resting, so it thins rather than adds (horror by removing)
 const STAGE3 = ['s3_bass', 's3_bell', 's3_pluck'];
-export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, ...NIGHTD, ...NIGHT2, ...FC, ...STAGE2, ...STAGE3];
+// dread stage 5 (the owner's stage_5 stems, 2026-12-04): sub drone, a low bell and drums, through HOIST past THE DEEP. Only at the very
+// top of the dread (owner: "only at the very top"), after the silence that follows stage 3. Like stage 3 the drone holds; the bell and the
+// drums take turns resting, so it thins rather than adds
+const STAGE5 = ['s5_drone', 's5_bell', 's5_drums'];
+export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, ...NIGHTD, ...NIGHT2, ...FC, ...STAGE2, ...STAGE3, ...STAGE5];
 const FIRST = ['s1_bass', 's1_shaperbox'];   // the first quest brings these two in together
 // [home pan -1..1, how far it wanders, how fast]: bass and drums stay near the middle, the rest spread out
 const PLACE = {
@@ -59,6 +63,7 @@ const PLACE = {
   s2_bass: [0, 0.1, 0.029], s2_drums: [-0.1, 0.14, 0.02], s2_guitar: [-0.5, 0.3, 0.037], s2_pluck: [0.45, 0.3, 0.031],
   n2_fiddle: [-0.35, 0.3, 0.019], n2_fiddle2: [0.35, 0.3, 0.023], n2_serum: [0, 0.18, 0.011], n2_bell: [0.55, 0.3, 0.025],
   s3_bass: [0, 0.08, 0.023], s3_bell: [0.5, 0.35, 0.019], s3_pluck: [-0.45, 0.3, 0.027],
+  s5_drone: [0, 0.08, 0.017], s5_bell: [-0.5, 0.35, 0.013], s5_drums: [0.3, 0.2, 0.019],
   fc_night: [0.22, 0.2, 0.011], fc_violin: [-0.24, 0.2, 0.013], n1_shaperbox: [-0.35, 0.3, 0.017], n1_strings: [0, 0.2, 0.013], n1_bell: [0.55, 0.3, 0.025],
 };
 const FADE_IN = 30;      // seconds for a new instrument to come all the way in
@@ -76,7 +81,7 @@ export class SeaLayers {
     this.t = 0; this.bg = 0; this.open = 1;
     this.pace = 1;           // test flag (?dev=1&musicpace=4): everything moves this many times faster
     this.rnd = Math.random;
-    this.order = [...BAND]; this.battle = 0; this.night = 0; this.s2rest = null; this.s2next = 30; this.s3rest = null; this.s3next = 40;
+    this.order = [...BAND]; this.battle = 0; this.night = 0; this.s2rest = null; this.s2next = 30; this.s3rest = null; this.s3next = 40; this.s5rest = null; this.s5next = 45;
     this.counter = { k: 0, phase: 'rest', t: 150 + Math.random() * 120, len: 0 };   // the counter melody's own slow cycle
     this.arp = { which: 0, m: [1, 0], hold: (2 + Math.floor(Math.random() * 6)) * PHRASE, armed: -1, min: 2, span: 6 };   // which arp take plays, and how far each is faded in
     this.pl = { which: 0, m: [1, 0, 0], hold: (3 + Math.floor(Math.random() * 5)) * PHRASE, armed: -1, min: 3, span: 6 };   // the same for the two pluck takes (they hold a little longer)
@@ -169,6 +174,9 @@ export class SeaLayers {
     // stage 3: the bell or the pluck rests now and then, longer than in stage 2 (the deeper, the emptier)
     this.s3next -= d;
     if (this.s3next <= 0) { if (this.s3rest) { this.s3rest = null; this.s3next = 20 + this.rnd() * 25; } else { this.s3rest = ['s3_bell', 's3_pluck'][Math.floor(this.rnd() * 2)]; this.s3next = 20 + this.rnd() * 25; } }
+    // stage 5: the bell or the drums rests now and then, as in stage 3 (the drone never)
+    this.s5next -= d;
+    if (this.s5next <= 0) { if (this.s5rest) { this.s5rest = null; this.s5next = 20 + this.rnd() * 25; } else { this.s5rest = ['s5_bell', 's5_drums'][Math.floor(this.rnd() * 2)]; this.s5next = 20 + this.rnd() * 25; } }
     this.lp.frequency.setTargetAtTime(Math.max(800, (1500 + 1500 * wave) * (1 - 0.35 * wind) * (1 + 0.35 * this.battle)), T, 0.5);
 
     // scenes: a newcomer brings a full-band scene (long enough to hear it arrive); otherwise a new scene when the last has run out,
@@ -269,15 +277,15 @@ export class SeaLayers {
       const st = this.st.get(k);
       if (!st || k === ARP2 || k === PLUCK2 || k === PLUCK3) continue;   // the second arp and second pluck follow their part's slot (below)
       if (on.includes(k)) st.intro = Math.min(1, st.intro + d / FADE_IN);
-      if (STAGE2.includes(k) || STAGE3.includes(k)) {
-        const s3 = STAGE3.includes(k), restT = (s3 ? this.s3rest : this.s2rest) === k ? 0 : 1;
+      if (STAGE2.includes(k) || STAGE3.includes(k) || STAGE5.includes(k)) {
+        const s5 = STAGE5.includes(k), s3 = s5 || STAGE3.includes(k), restT = (s5 ? this.s5rest : s3 ? this.s3rest : this.s2rest) === k ? 0 : 1;   // (s3: stage 3 or 5, the deep ones that keep playing at night)
         st.inScene += (restT - st.inScene) * (1 - Math.exp(-d / 3));
         st.next -= d;
         if (st.next <= 0) { st.swell = 0.75 + 0.25 * this.rnd(); st.next = 10 + this.rnd() * 15; }
         st.breath += (st.swell - st.breath) * (1 - Math.exp(-d / 5));
         const [home, wander, sp] = PLACE[k];
         this.pans.get(k).pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, home + wander * Math.sin(this.t * sp * 6.283 + st.ph))), T, 1);
-        out[k] = (n >= 1 ? 1 : 0) * ((s3 ? s.stage3 : s.stage2) || 0) * st.inScene * st.breath * 0.8 * (0.4 + 0.6 * this.open)
+        out[k] = (n >= 1 ? 1 : 0) * ((s5 ? s.stage5 : s3 ? s.stage3 : s.stage2) || 0) * st.inScene * st.breath * 0.8 * (0.4 + 0.6 * this.open)
           * (1 - nk * fk)   // on a Free Cays night the Two Players have the water to themselves (review 14)
           * (s3 ? 1 : this.srcs.has('nd_shaperbox') ? 1 - nk : k === 's2_drums' ? 1 - 0.7 * nk : 1);   // at night stage 2 steps aside for the night band at high dread (nd_*); without it, only its drums rest (review 15)
         continue;

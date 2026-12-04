@@ -19,6 +19,9 @@ The pause menu has Sound and Music toggles.
 | Free Cays waters, dusk to daybreak | the somber guitar `fc_night` and violin `fc_violin` instead of the night band and pad: alone or together, in slow swells with long silences |
 | Stage 2 (dread ~0.25-0.5), open sea | `s2_*` |
 | Dread 0.45-0.9 | stage 3: `s3_bass`, `s3_bell` (bent), `s3_pluck` (2026-11-15, in place of `music_3`) |
+| Dread 0.9-0.94 | nothing (only the sea) |
+| Dread 0.94 up (full by 0.99) | stage 5: `s5_drone`, `s5_bell` (low), `s5_drums` (2026-12-04) |
+| Fog down, dread over 0.3 | now and then the dark drone `dark_drone`, one slow swell panning in from a side and out again |
 | A raider fight (cannons out) | the battle layer `s1_raiders` on top, the whole band |
 | By any shore | the sea music eases down to 40% |
 | In a harbour / in the tavern | the tavern tune `tav_*`, muffled (fainter elsewhere in the harbour); the sea music steps aside |
@@ -157,6 +160,21 @@ GREY SKIES and THE DEEP (`tools/hoist`: `HoistLayers <stemdir> <outdir> stage3`:
 dread 0.50, mix 0.60-0.65). In from dread 0.52-0.64, out by 0.78-0.9 (then nothing). The bass holds; the bell or the pluck rests for
 20-45 s now and then, so it thins rather than adds. Levels in `volumes.json` (bass 140%, bell 60%, pluck 180%) bring each to about -26 LUFS
 like the stage-2 stems. It is locked to the band, so the battle layer stays on the beat over it. Full game only (`DEMO_SKIP`).
+
+## Stage 5 (`s5_*`, in `src/layers.js`; 2026-12-04)
+The owner's `stage_5_Subdrone`, `stage_5_Bell_low` and `stage_5_drums` (16 bars, 99 BPM, the band's length), through HOIST past THE DEEP
+(`tools/hoist`: `HoistLayers <stemdir> <outdir> stage5`: drone tide 0.15, dread 0.85, mix 0.35; bell 0.40 / 0.95 / 0.70; drums 0.25 / 0.85 / 0.55).
+Only at the very top of the dread (owner): after stage 3 leaves (0.78-0.9) there is silence, then stage 5 comes in from 0.94 and is full by 0.99
+(`MUSIC_BANDS` [6], [7]). Like stage 3 it plays day and night on open sea; the drone holds, the bell or the drums rests for 20-45 s now and then.
+Levels in `volumes.json` (drone 40%, bell 60%, drums 130%) bring each to about -26 LUFS. Full game only (`DEMO_SKIP`). F8 mixer: group "Stage 5".
+
+## The dark drone (`dark_drone`, `AudioBus.darkDrone` in `src/audio.js`; 2026-12-04)
+Owner: "let the dark drone play when the dread is rising and the fog is down, it should just appear occasionally, slowly panning in and out".
+The file is one swell that dies away by itself (about 15 s loud, then silence), so it is played as a one-shot, not a loop. When the dread is
+over 0.3 and the fog is down (weather fog over 0.4, the Halved Isle's bank, or the chapter's fog wall), one swell comes every 80-200 s at the
+edge of the bright sea, every 40-100 s in the deep (12-32 s after the fog comes down at the soonest). It fades in over 5 s (no attack), pitch
+0.94-1.02, and pans from one side toward the middle and back out over about 22 s. It goes through the sea's music, so it steps aside in
+harbour and at the hut. Checked headless: 20 simulated minutes in fog, 10 swells at dread 0.5, 16 at 0.95, none in clear weather or at dread 0.2.
 
 ## The night past the bright sea (`nd_*`, in `src/layers.js`; 2026-11-28)
 Owner: "for the night part just play stage 1 night music but with the hoist plugin out on high dread so it sounds more dissonant".

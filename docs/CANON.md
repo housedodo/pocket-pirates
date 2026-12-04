@@ -137,6 +137,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-04 | **Treasure finds** (owner: "all of them a possibility, so it is not too impactful but adds flavour"): a dug chest still pays coin, and about two in five also hold one find: a chart scrap, a crate, a patch kit or plank, a log page, a curio for the sea chest, lamp oil or shot; in deep dread an oddity nobody will buy. **Beaches tell you where the chest is in their own way**: sand by damp, shingle by gulls, dune and mud by drag marks (bearings). The chest comes up out of the sand for about three seconds before it pays, in one of seven worn makes (the same one is left open on the beach). Words in `finds.js` are drafts; the owner edits them. |
 | earlier | The title is HOIST. The Lady never speaks. Dread follows where you are, never time. The demo has no dread. |
 | 2026-12-04 | **The night has no main melody** (owner): the pluck is taken out of the first night band (`n1_pluck`) and out of its high-dread twin (`nd_pluck`); the night plays shaperbox, strings and bell, and the pad, as before. The files stay on disk for the trailer scripts but are not played or shipped. |
+| 2026-12-04 | **Stage 5 music and the dark drone** (owner): the stage 5 stems (sub drone, low bell, drums, through HOIST) play only at the very top of the dread, after the silence past stage 3. In fog, once the dread is rising, a dark drone swells now and then, panning in from a side and out again. |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |

@@ -21,5 +21,8 @@
   "n2_fiddle2": 1,
   "n2_serum": 0.2,
   "n2_bell": 1.2,
-  "nd_bell": 0.85
+  "nd_bell": 0.85,
+  "s5_drone": 0.4,
+  "s5_bell": 0.6,
+  "s5_drums": 1.3
 }

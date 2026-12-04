@@ -13,9 +13,10 @@
 //     stage2  game_audio/stage2/*.wav   -> s2_*   GREY SKIES (more swell, tape wow)
 //     stage3  game_audio/stage3/*.wav   -> s3_*   between GREY SKIES and THE DEEP (replaces music_3)
 //     stage4  game_audio/stage4/*.wav   -> s4_*   THE DEEP (sub octave, ghost tails, whispers: the hut's theme)
+//     stage5  game_audio/stage5/*.wav   -> s5_*   past THE DEEP (the owner's stage_5 stems, 2026-12-04: the top of the dread on open sea)
 //     tavern  game_audio/tavern/*.wav   -> tav_*  gentle; the game muffles it (heard through the tavern wall)
 // Usage:
-//   HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|tavern|night|night2|nightdread|freecays]   -> <outdir>/<cue>.wav (24-bit, 44.1 kHz, stereo)
+//   HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|stage5|tavern|night|night2|nightdread|freecays]   -> <outdir>/<cue>.wav (24-bit, 44.1 kHz, stereo)
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "../Source/Hoist/HoistProcessor.h"
@@ -86,6 +87,11 @@ namespace
         { "Subdrone.wav",   "s4_drone",  0.20f, 0.55f, 0.40f },   // already a sub drone: less wet, so it stays a floor rather than mud
         { "drums.wav",      "s4_drums",  0.25f, 0.60f, 0.50f },
     };
+    const Layer stage5[] = {   // past THE DEEP (owner's stage_5 stems, 2026-12-04): the most dread, the most space; the drone stays drier as a floor
+        { "Subdrone.wav",   "s5_drone",  0.15f, 0.85f, 0.35f },
+        { "Bell_low.wav",   "s5_bell",   0.40f, 0.95f, 0.70f },
+        { "drums.wav",      "s5_drums",  0.25f, 0.85f, 0.55f },
+    };
     const Layer tavern[] = {
         { "Bass.wav",       "tav_bass",      0.06f, 0.04f, 0.25f },
         { "shaperbox.wav",  "tav_shaperbox", 0.14f, 0.05f, 0.40f },
@@ -132,11 +138,11 @@ namespace
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
-    if (argc < 3) { std::puts ("usage: HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|tavern|night|night2|nightdread|freecays]"); return 2; }
+    if (argc < 3) { std::puts ("usage: HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|stage5|tavern|night|night2|nightdread|freecays]"); return 2; }
     const juce::String set = argc > 3 ? juce::String (argv[3]) : "stage1";
-    const bool ndr = set == "nightdread", tav = set == "tavern", nig = set == "night", ng2 = set == "night2", fcs = set == "freecays", st3 = set == "stage3", st2 = set == "stage2", st4 = set == "stage4";
-    const Layer* first = ndr ? std::begin (nightdread) : tav ? std::begin (tavern) : nig ? std::begin (night) : ng2 ? std::begin (night2) : fcs ? std::begin (freecays) : st3 ? std::begin (stage3) : st2 ? std::begin (stage2) : st4 ? std::begin (stage4) : std::begin (stage1);
-    const Layer* last = ndr ? std::end (nightdread) : tav ? std::end (tavern) : nig ? std::end (night) : ng2 ? std::end (night2) : fcs ? std::end (freecays) : st3 ? std::end (stage3) : st2 ? std::end (stage2) : st4 ? std::end (stage4) : std::end (stage1);
+    const bool ndr = set == "nightdread", tav = set == "tavern", nig = set == "night", ng2 = set == "night2", fcs = set == "freecays", st3 = set == "stage3", st2 = set == "stage2", st4 = set == "stage4", st5 = set == "stage5";
+    const Layer* first = ndr ? std::begin (nightdread) : tav ? std::begin (tavern) : nig ? std::begin (night) : ng2 ? std::begin (night2) : fcs ? std::begin (freecays) : st3 ? std::begin (stage3) : st2 ? std::begin (stage2) : st4 ? std::begin (stage4) : st5 ? std::begin (stage5) : std::begin (stage1);
+    const Layer* last = ndr ? std::end (nightdread) : tav ? std::end (tavern) : nig ? std::end (night) : ng2 ? std::end (night2) : fcs ? std::end (freecays) : st3 ? std::end (stage3) : st2 ? std::end (stage2) : st4 ? std::end (stage4) : st5 ? std::end (stage5) : std::end (stage1);
     const juce::File inDir (argv[1]), outDir (argv[2]);
     outDir.createDirectory();
     const int block = 512;

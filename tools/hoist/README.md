@@ -18,6 +18,7 @@ every stem stays locked to the band. Output: `<outdir>/<cue>.wav`, 24-bit, 44.1 
 | stage2 | `s2_*` | GREY SKIES |
 | stage3 | `s3_*` | between GREY SKIES and THE DEEP |
 | stage4 | `s4_*` | THE DEEP (the hut's theme) |
+| stage5 | `s5_*` | past THE DEEP: the top of the dread on open sea |
 | tavern | `tav_*` | gentle; the game muffles it |
 
 The stem file names each set expects, and every setting, are in the tables at the top of `Tools/HoistLayers.cpp`. To add a stem,

@@ -5,15 +5,16 @@ import { canSynth, synth } from './synth.js';
 import { SeaLayers, LAYERS, Tavern, TAVERN, HutMusic, HUT } from './layers.js';
 import { smoothstep } from './util.js';
 import { stageOf } from './palette.js';
-/** where each music stage fades (dread): stage 1 full to [0], gone at [1]; stage 2 gone between [2] and [3]; stage 3 between [4] and [5].
+/** where each music stage fades (dread): stage 1 full to [0], gone at [1]; stage 2 gone between [2] and [3]; stage 3 between [4] and [5];
+ *  then silence, and stage 5 (s5_*) in from [6], full at [7] (only at the very top, owner 2026-12-04).
  *  Dread 0.36 is about 975 units from Tama, 0.45 the Trade Belt's edge (1150), 0.52 about 1315, 0.64 about 1570 (palette.js STRATA). */
-export const MUSIC_BANDS = [0.36, 0.45, 0.52, 0.64, 0.78, 0.9];
+export const MUSIC_BANDS = [0.36, 0.45, 0.52, 0.64, 0.78, 0.9, 0.94, 0.99];
 
 // Master switch for all sound (files in public/audio/, else the synthesised fallback).
 export const AUDIO_ENABLED = !(typeof window !== 'undefined' && window.__SILENT);   // the demo ships with sound too (without the dread-stage cues, see DEMO_SKIP); the silent build sets __SILENT
 // cues the demo never plays (no dread there): left out of the demo file and never loaded, to keep it small and spoiler-free
 const VARY = new Set(['buy', 'cast', 'bite', 'catch', 'card']);   // one-shots that come in runs: a little pitch drift each time
-const DEMO_SKIP = new Set(['deepbell', 'fog_note', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck']);   // full game only: the Bell Below thread, and the dread stems (the demo has no dread)
+const DEMO_SKIP = new Set(['deepbell', 'fog_note', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck', 's5_drone', 's5_bell', 's5_drums', 'dark_drone']);   // full game only: the Bell Below thread, and the dread stems (the demo has no dread)
 
 export const CUES = {
   loops: [
@@ -26,7 +27,7 @@ export const CUES = {
   // it is not listed, so it is never loaded and never synthesised. Add a name back here (and its file) to bring one back.
   oneShots: ['ui', 'dig', 'buy', 'pause', 'chapter', 'fail', 'success', 'card', 'roll_d6', 'roll_d20', 'cast', 'bite', 'catch',
     'thunder', 'oar', 'bell', 'deepbell',
-    'strike', 'strike_gold', 'strike_miss', 'stone', 'find', 'fog_note'],   // tones (TONES below): synthesised notes, no file   // oar: one soft stroke while rowing (synthesised)   // thunder: the recorded distant roll (with rain)   // bell: Tama's noon bell, one stroke of the band's bell (s1_bell), owner 2026-11-14   // deepbell: the Bell Below thread's strokes (the owner's church bell, 2026-11-15)
+    'strike', 'strike_gold', 'strike_miss', 'stone', 'find', 'fog_note', 'dark_drone'],   // tones (TONES below): synthesised notes, no file   // oar: one soft stroke while rowing (synthesised)   // thunder: the recorded distant roll (with rain)   // bell: Tama's noon bell, one stroke of the band's bell (s1_bell), owner 2026-11-14   // deepbell: the Bell Below thread's strokes (the owner's church bell, 2026-11-15)
 };
 /** the tones: soft bell-like notes made at the moment they play (`chime`), never a file. Each is a cue like any other: listed in
  *  `CUES.oneShots`, on the mixer's Effects row, and in docs/AUDIO.md. A row is a chord or a run: [freq, dur, vol, delay ms] */
@@ -255,6 +256,29 @@ export class AudioBus {
   /** seconds until the band's next beat (99 BPM, from the moment the stems started), 0 when no stems play */
   toBeat() { const L = this.layers; if (!this.ctx || !L || !L.ready || L.t0 == null) return 0; const b = 60 / 99, x = (this.ctx.currentTime - L.t0) % b; return x < 0.02 ? 0 : b - x; }
 
+  /** the dark drone (owner, 2026-12-04: "let the dark drone play when the dread is rising and the fog is down, it should just appear
+   *  occasionally, slowly panning in and out"): past the bright sea (dread over 0.3) and in fog (weather fog, the Halved Isle's bank or the
+   *  chapter's fog wall), now and then one slow swell (the file swells and dies away by itself, ~15 s). It comes in from one side, drifts
+   *  toward the middle and back out. The rest between grows shorter as the dread rises. Through the sea's music (steps aside in harbour and at the hut) */
+  darkDrone(dt, s) {
+    const dread = s.dread || 0, fog = s.fog || 0, ok = dread > 0.3 && fog > 0.4 && this.buffers.has('dark_drone');
+    if (this.droneT == null) this.droneT = 20 + Math.random() * 30;
+    if (!ok) { this.droneT = Math.max(this.droneT, 12 + Math.random() * 20); return; }   // fog just come down: a little while before the first
+    this.droneT -= dt;
+    if (this.droneT > 0) return;
+    const dk = smoothstep(0.3, 0.9, dread);
+    this.droneT = (60 + Math.random() * 90) * (1.3 - 0.6 * dk);   // 80-200 s apart at the edge of the bright sea, 40-100 s in the deep
+    const t = this.ctx.currentTime, buf = this.buffers.get('dark_drone'), len = buf.duration;
+    const src = this.ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = 0.94 + Math.random() * 0.08;
+    const g = this.ctx.createGain(), pn = this.ctx.createStereoPanner(), side = Math.random() < 0.5 ? -1 : 1, v = this.v('dark_drone') * (0.6 + 0.4 * dk) * Math.min(1, fog / 0.6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 5);   // it appears: no attack
+    const P = 64, curve = new Float32Array(P);
+    for (let i = 0; i < P; i++) { const x = i / (P - 1); curve[i] = side * (0.9 - 0.75 * Math.sin(Math.PI * x)); }   // in from the side, toward the middle, back out
+    pn.pan.setValueCurveAtTime(curve, t, Math.min(len, 22));
+    src.connect(g).connect(pn).connect(this.seaMusic);
+    src.start(t);
+  }
+
   /** the gulls are not constant: they call for a few seconds, then go quiet for a good while (closer to them: longer calls, shorter gaps) */
   driftGulls(dt, near) {
     if (!this.gullEnv) return;
@@ -307,13 +331,14 @@ export class AudioBus {
       // the stage-1 band (day and night, every variation) carries the bright sea out through the Trade Belt (owner, 2026-11-27: "reach
       // further out, it is essential for the bright feeling and exploring"): full to S1_FULL (about 975 from Tama), gone at S1_GONE (the
       // Belt's edge, 1150); stage 2 to S2_GONE, stage 3 (s3_*) on to the deep (0.9), then nothing (numbers: MUSIC_BANDS at the top)
-      const [S1_FULL, S1_GONE, S2_FULL, S2_GONE, S3_FULL, S3_GONE] = MUSIC_BANDS;
-      const lv = this.layers.update(dt, { quests: s.quests || 0, open: s.open, wind: s.wind, stage: 1 - smoothstep(S1_FULL, S1_GONE, dread), stage2: smoothstep(S1_FULL, S1_GONE, dread) * (1 - smoothstep(S2_FULL, S2_GONE, dread)), stage3: smoothstep(S2_FULL, S2_GONE, dread) * (1 - smoothstep(S3_FULL, S3_GONE, dread)), battle: !!s.battle, night: s.night, freecays: s.freecays, players: s.players, lull: s.lull, steer: s.steer ?? null });   // stage 1 band, then stage 2, then stage 3
+      const [S1_FULL, S1_GONE, S2_FULL, S2_GONE, S3_FULL, S3_GONE, S5_IN, S5_FULL] = MUSIC_BANDS;
+      const lv = this.layers.update(dt, { quests: s.quests || 0, open: s.open, wind: s.wind, stage: 1 - smoothstep(S1_FULL, S1_GONE, dread), stage2: smoothstep(S1_FULL, S1_GONE, dread) * (1 - smoothstep(S2_FULL, S2_GONE, dread)), stage3: smoothstep(S2_FULL, S2_GONE, dread) * (1 - smoothstep(S3_FULL, S3_GONE, dread)), stage5: smoothstep(S5_IN, S5_FULL, dread), battle: !!s.battle, night: s.night, freecays: s.freecays, players: s.players, lull: s.lull, steer: s.steer ?? null });   // stage 1 band, then stage 2, then stage 3
       for (const k of LAYERS) if (k in lv) this.setLoop(k, lv[k] * 1.5);   // the stems are mastered quiet (about -25 LUFS each); measured in game the full band is about -28 LUFS (review 2026-11-15)
     }
     this.setLoop('sea', 0.3 + s.speed * 0.45);
     this.driftT = (this.driftT || 0) - dt;   // the sea (19 s) and the storm (30 s) loops drift slowly in pitch so they never come round the same (review)
     if (this.driftT <= 0 && this.srcs) { this.driftT = 15 + Math.random() * 15; for (const k of ['sea', 'rain_storm']) { const sr = this.srcs.get(k); if (sr) sr.playbackRate.setTargetAtTime(0.97 + Math.random() * 0.06, this.ctx.currentTime, 6); } }
+    this.darkDrone(dt, s);
     this.rainBeds(dt, s);
     this.setLoop('gulls', (s.gulls || 0) * 0.9);
     this.driftGulls(dt, s.gulls || 0);
