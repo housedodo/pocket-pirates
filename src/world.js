@@ -14,6 +14,7 @@ import { dreadAtDistance } from './palette.js';
 import { makeName, makePuzzle } from './lore.js';
 import { FRUITS, fruitOf } from './fruit.js';
 import { arcIdOf, ARCS } from './harbourlife.js';
+import { rhythmAttach, recordSpot } from './harbourrhythm.js';
 import { harbourKit, familyHouse, familyBuilding, tamaKit } from './housefamilies.js';
 import { FLORA, plantIsland, palmStands } from './flora.js';
 
@@ -555,7 +556,7 @@ function yard(A, rng, w, dep, sx = 1) {
 export function houseKind(A, B, x, y, z, ry, rng, kind) {
   let wall = pickCol(rng, WALLS), roof = pickCol(rng, ROOFS);
   if (PAINT) { if (PAINT.walls) wall = pickCol(rng, PAINT.walls); if (PAINT.roofs) roof = pickCol(rng, PAINT.roofs); if (PAINT.wall) wall = PAINT.wall; if (PAINT.roof) roof = PAINT.roof; }
-  if (CUR_KIT) { A.push(x, y, z, ry); if (FAMILY_BUILDINGS.has(kind)) familyBuilding(A, CUR_KIT, kind, x, z, familyHooks(kind)); else familyHouse(A, CUR_KIT, x, z); A.pop(); return; }   // the harbour's family (housefamilies.js)
+  if (CUR_KIT) { recordSpot(CUR_EXTRA, x, y, z, ry, kind, CUR_KIT.fam); A.push(x, y, z, ry); if (FAMILY_BUILDINGS.has(kind)) familyBuilding(A, CUR_KIT, kind, x, z, familyHooks(kind)); else familyHouse(A, CUR_KIT, x, z); A.pop(); return; }   // the harbour's family (housefamilies.js)
   if (kind === 'cottage') return house(A, B, x, y, z, ry, rng);
   if (FIN) { wall = finCol(FIN.walls, wall); roof = finCol(FIN.roofs, roof); }
   A.push(x, y, z, ry);
@@ -1998,6 +1999,7 @@ export class Island {
       isl.phase = phase;
       for (const [k, m] of Object.entries(isl.crowd)) { const rule = LAYER_RULES[k]; m.visible = !isl.isDark && !isl.landed && (rule ? rule(isl, phase, d) : k === phase && (isl.plenty ?? 0) > -2 && isl.event !== 'fever'); }   // nobody about in a dying harbour or one with fever (harbourState)   // landed: where a low throw landed, the quay is empty
     });
+    rhythmAttach(this, extra, d, { villager, lanternMan, marketStall, pickCol, terrainHeight, shoreR });   // lit windows, the lamplighter, the market throng by the hour (harbourrhythm.js)
     this.walkers = [];
     for (const w of extra.walkers || []) {
       const pb = new Builder();
