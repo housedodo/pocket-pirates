@@ -1,3 +1,4 @@
+import { chestModel, chestLook } from './chestmodel.js';
 import { sectorAt, lookFactionAt, WEDGES } from './sectors.js';
 import { styleOf, shapeOf, STYLE_DEF, SHAPES, stairs, slopeHouses, flagCloth, ruins, landingFlag, laundry } from './villagestyles.js';
 import { pushOut } from './solids.js';
@@ -1972,8 +1973,8 @@ export class Island {
     if (d.type === 'treasure' && d.marker) {
       const m = d.marker;
       const G = new Builder();
-      G.blob(m.x, m.y - 0.05, m.z, 1.4, 0.2, 1.1, '#4a3322', TILE.white, 0.2, 2);
-      chest(G, m.x, m.y, m.z, 0.5, true);
+      G.blob(m.x, m.y - 0.12, m.z, 1.9, 0.16, 1.5, '#4a3322', TILE.white, 0.2, 2);
+      chestModel(G, m.x, m.y, m.z, (Math.abs(hash2(d.seed, 61, 3)) % 628) / 100, chestLook(d), d.seed, true);   // the dug-out chest, in the make the dig screen showed (chestmodel.js)
       this.dugMesh = add(G, mats.props);
       this.setDug(dug);
     }
