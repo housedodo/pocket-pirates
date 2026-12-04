@@ -138,10 +138,10 @@ export class Sighting {
     if (c.card.lost) {   // a lost sailor: met by coming close; then each does its one thing (systems/lostsailors.js)
       if (!c.seen && dist < 30) { c.seen = c.age; this.onLost && this.onLost(c.card, 'line'); }
       if (c.seen != null && !c.afterSaid && dist > 70) { c.afterSaid = true; this.onLost && this.onLost(c.card, 'after'); }
-      if (c.seen != null && c.card.id === 'lost_berth' && dist > 70 && c.age - c.seen < 120) {   // no further off than before
+      if (c.seen != null && c.card.id === 'lost_berth' && dist > 70 && c.age - c.seen < 30) {   // no further off than before
         const k = 70 / dist; c.x = ship.pos.x + (c.x - ship.pos.x) * k; c.z = ship.pos.z + (c.z - ship.pos.z) * k;
       }
-      if (c.seen != null && c.age - c.seen > 150) this.dismiss();
+      if (c.seen != null && c.age - c.seen > (c.card.id === 'lost_berth' ? 30 : 150)) this.dismiss();
     }
     if (dist > 260 || c.age > 300) this.dismiss();
   }

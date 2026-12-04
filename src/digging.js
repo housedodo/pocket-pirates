@@ -228,9 +228,11 @@ export class DigGame {
       px(X + 3, Y + 4, CW - 8, CH - 8, col);
       px(X + 3, Y + 4, CW - 8, 2, shade(col, 0.7));                   // the far wall in shade
       if (this.clue === 'bearing') {   // a drag mark in the hole: a stroke and a head, toward the chest
-        const [dx, dy] = DIRS[c.dir], mx = X + 10, my = Y + 9, sq = (ox, oy, k) => px(mx - 1 + ox, my - 1 + oy, 2, 2, k);
-        for (let k = -2; k <= 0; k++) sq(dx * 2 * k, dy * 2 * k, k < 0 ? '#c8a870' : '#e8d098');
-        sq(dx * 3, dy * 3, '#f8ecc0'); sq(dx - dy * 3, dy + dx * 3, '#f8ecc0'); sq(dx + dy * 3, dy - dx * 3, '#f8ecc0');
+        const [dx, dy] = DIRS[c.dir], mx = X + 10, my = Y + 9, pts = [];
+        for (let k = -2; k <= 0; k++) pts.push([dx * 2 * k, dy * 2 * k, k < 0 ? '#e8d098' : '#fff2c8']);
+        pts.push([dx * 3, dy * 3, '#ffffff'], [dx - dy * 3, dy + dx * 3, '#ffffff'], [dx + dy * 3, dy - dx * 3, '#ffffff']);
+        for (const [ox, oy] of pts) px(mx - 2 + ox, my - 2 + oy, 4, 4, '#1c1008');   // dark edge, so it reads on pale sand
+        for (const [ox, oy, k] of pts) px(mx - 1 + ox, my - 1 + oy, 2, 2, k);
       }
       if (c.t > 0) px(X + 6, Y + 2, 3, 2, '#e8d8a8');                 // a spadeful flying
       if (this.beach === 'shingle') { const n = this.stonesNear(x, y); for (let k = 0; k < n; k++) px(X + 2 + k * 4, Y + 15, 3, 3, '#8a8a92'); }

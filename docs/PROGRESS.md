@@ -3067,3 +3067,5 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   `src/chestmodel.js` is the dug-out chest on the island (replaces the plain box in `world.js`, `d.marker`), open, sunk and crooked, at 0.85 scale. Seven makes,
   the same in the dig screen's reveal (`chestart.js`) and on the beach, chosen per isle by `chestLook(d)`: oak and brass, iron frame, flaking paint (barrel lids);
   tarred sea chest, iron strongbox, driftwood crate (flat lids); faded blue coffer (barrel lid). No letters or numerals on any of them (RULES 6, 9).
+
+- 2026-12-04: the lost sailor's wreck (lost_berth) now keeps no further off for 30 s after you meet it, then sinks (was 120 s / 150 s). Dig bearing marks drawn larger, white with a dark edge, so they read on pale sand.
