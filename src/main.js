@@ -111,6 +111,7 @@ import { voyageTick, moodMods } from './systems/voyage.js';
 import { newsTick } from './systems/news.js';
 import { shelvesNear } from './systems/shallows.js';
 import { crewTick, spawnCrew } from './systems/raiders.js';
+import { crewLifeInit, crewLifeTick, crewLifeDebug } from './systems/crewlife.js';
 import { handMods } from './systems/hands.js';
 import { plentyLevel, eventOf, harboursTick, feelOf, fedOf } from './systems/harbours.js';
 import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
@@ -229,7 +230,7 @@ Object.defineProperties(G, {
 setDecorDay(state.dayN); rt.decorDay = state.dayN;   // the Reef's shoals as they lie today (regiondecor.js)
 const world = new World(scene, state.seed, state.dug);
 setLampRule((d) => lampDead(state, d, nightKey()));   // the Lantern Guild's dead lights (regions.js)
-const ship = new Ship(scene);
+const ship = new Ship(scene); crewLifeInit(ship);   // the crew's own life on deck (systems/crewlife.js)
 { const hd = world.hutDesc; if (hd) U.uMurk.value.set(hd.x, hd.z, hd.r); }   // the dark water round the hut's island (ocean.js)
 const audio = new AudioBus();
 audio.layerSeed = state.seed; if (DEV && params.get('musicpace')) audio.layerPace = Math.max(0.1, +params.get('musicpace') || 1);   // the stage-1 instruments arrive in a per-voyage order
@@ -1454,6 +1455,7 @@ function frame() {
   traffic.update(dt, waveT, lifeCtx);
   if (live) ghosts.update(dt, waveT, { ship, wave: stage.wave, fog: weather.fog, storm: weather.storm });   // the ghost ships (ghostships.js)
   crewTick(dt);   // the raider crews (systems/raiders.js)
+  crewLifeTick(vdt, ship, weather.storm);   // the hands on deck: mend, fish, sleep, argue, huddle (systems/crewlife.js)
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
   spiceTick();   // the herbalist names a spice place as it comes into view (systems/spice.js)
@@ -1607,7 +1609,7 @@ $('oilrow').classList.toggle('off', !!state.story.lampOff);
 installGamepad(() => toast('Controller connected: stick to sail, A to interact, Y for the log, Start to pause.', false, 6000));
 installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') helpEl.innerHTML = helpText(rt.helpMode === 'full'); });
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
-window.__game = { ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
+window.__game = { crewLife: crewLifeDebug, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); return true; }, renderHarbour: () => renderHarbour(),
   audio,
