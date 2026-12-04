@@ -239,12 +239,13 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
       // the same treatment as the lagoon's reef: a lobed outline, never a circle; rocks in clumps of different sizes, crowding in some
       // places and thinning in others (never a gap wide enough to read as a way in: the breakers still bar the ship, passes.js); the surf
       // as thin broken streaks drawn out along the line, low and dim, mostly on the seaward side, and a little round the foot of a rock
-      const ph = [rng() * 6.28, rng() * 6.28, rng() * 6.28], ringR = (th) => 47 * (1 + 0.09 * Math.sin(2 * th + ph[0]) + 0.06 * Math.sin(3 * th + ph[1]) + 0.04 * Math.sin(5 * th + ph[2]));
-      const dense = (th) => 0.5 + 0.3 * Math.sin(3 * th + ph[1] * 2) + 0.2 * Math.sin(7 * th + ph[2]);
+      const ph = [rng() * 6.28, rng() * 6.28, rng() * 6.28], ringR = (th) => 46 * (1 + 0.12 * Math.sin(2 * th + ph[0]) + 0.08 * Math.sin(3 * th + ph[1]) + 0.06 * Math.sin(5 * th + ph[2]) + 0.04 * Math.sin(9 * th + ph[0] * 3));
+      const dense = (th) => 0.45 + 0.32 * Math.sin(3 * th + ph[1] * 2) + 0.25 * Math.sin(7 * th + ph[2]) + 0.15 * Math.sin(11 * th + ph[0]);
       let n = 0;
+      const trails = [0, 1, 2].map(() => ({ th: rng() * 6.28, left: 4 + Math.floor(rng() * 3), drift: (rng() - 0.5) * 0.5 }));   // a few skerries: a chain of rocks trailing off the line, outward or in, shrinking
       for (let th = rng() * 0.1; th < 6.28;) {
         const k = dense(th); th += 0.035 + (1 - k) * 0.09 + rng() * 0.05;
-        const R0 = ringR(th) + (rng() < 0.18 ? (rng() < 0.5 ? -1 : 1) * (6 + rng() * 8) : 0), heads = k < 0.25 ? (rng() < 0.5 ? 1 : 0) : 1 + Math.floor(rng() * 3 * k);
+        const R0 = ringR(th) + (rng() < 0.3 ? (rng() < 0.5 ? -1 : 1) * (6 + rng() * 12) : 0), heads = k < 0.3 ? 1 : 1 + Math.floor(rng() * 3 * k);   // thin, never empty: the breakers still bar the ship all round
         for (let j = 0; j < heads; j++) {   // a clump of rocks: jagged, wet, dark stone with a drier top and a band of weed at the waterline
           const R = R0 + (rng() - 0.5) * 6, t2 = th + (rng() - 0.5) * 0.06, x = Math.cos(t2) * R, z = Math.sin(t2) * R, s0 = 0.55 + rng() * 1.1 * (0.5 + k), col = ['#5a5650', '#625c52', '#4e4a46'][n % 3], i = n++;
           A.blob(x, -0.9, z, 1.3 * s0, 1.3 * s0, 1.1 * s0 * (0.7 + rng() * 0.5), col, TILE.stone, 0.45, i);
@@ -255,6 +256,15 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
         if (rng() < 0.3 + 0.4 * k) {   // a streak of broken water, drawn out along the line, mostly on the seaward side
           const R = R0 + 1.5 + rng() * 3, x = Math.cos(th) * R, z = Math.sin(th) * R;
           A.push(x, 0.06, z, -th, 1, 1, 1, 0); A.blob(0, 0, 0, 0.3 + rng() * 0.3, 0.06, 1.4 + rng() * 2.4, '#b8d4d0', TILE.white, 0.35, Math.floor(rng() * 1e6)); A.pop();
+        }
+      }
+      for (const t of trails) {
+        const out = rng() < 0.6 ? 1 : -1;
+        for (let j = 0; j < t.left; j++) {
+          const a = t.th + t.drift * j * 0.1, R = ringR(a) + out * (3 + j * (3 + rng() * 2)), x = Math.cos(a) * R, z = Math.sin(a) * R, s0 = Math.max(0.4, 1.5 - j * 0.22 + (rng() - 0.5) * 0.4), i = n++;
+          A.blob(x, -0.9, z, 1.3 * s0, 1.3 * s0, 1.1 * s0, ['#5a5650', '#625c52', '#4e4a46'][i % 3], TILE.stone, 0.45, i);
+          A.blob(x, -0.25, z, 1.45 * s0, 0.22, 1.25 * s0, '#3e5a46', TILE.leaf, 0.3, i + 2);
+          if (j < 2) { A.push(x, 0.06, z, -a, 1, 1, 1, 0); A.blob(0, 0, 0, 0.3, 0.06, 1.5 + rng() * 1.5, '#b8d4d0', TILE.white, 0.35, Math.floor(rng() * 1e6)); A.pop(); }
         }
       }
       break;
