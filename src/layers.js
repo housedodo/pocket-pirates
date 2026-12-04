@@ -19,17 +19,18 @@ const ARP2 = 's1_guitar2';
 // in, by day, not in a fight) it fades in slowly on a phrase over the band, plays for three to five phrases and fades out again
 const COUNTER = 's1_counter';
 // the night: a calmer version of the song (pluck, shaperbox, strings, bell; same length, through HOIST with more space).
-// From dusk to daybreak it plays instead of the band, all four together, breathing gently; the band comes back at dawn.
-const NIGHT = ['n1_pluck', 'n1_shaperbox', 'n1_strings', 'n1_bell'];
+// From dusk to daybreak it plays instead of the band, all together, breathing gently; the band comes back at dawn. The pluck (the night's
+// main melody, n1_pluck) was taken out (owner, 2026-12-04): the night keeps only the shaperbox, strings and bell, with no tune on top.
+const NIGHT = ['n1_shaperbox', 'n1_strings', 'n1_bell'];
 // the night pad: one big, slow pad for calm seas, long and peaceful. The night switches between the band (it carries the melody)
 // and the pad, crossfading over ~12 s on a phrase; on a calm sea the pad stays longer and comes back sooner, in wind the band does
 const PAD = 'n1_pad';
 // the same night past the bright sea (owner, 2026-11-28: "for the night part just play stage 1 night music but with the hoist plugin out on
 // high dread so it sounds more dissonant"): the first night band and its pad again, through HOIST at DREAD 0.58 (tools/hoist set nightdread:
 // the detune, the flat drift, the dips). Each one is its twin's double: the same moves, the same breath, but weighed by stage 2 instead of
-// stage 1, so the two hand over as the dread rises. In stage 2 the second night band's turn goes to this band as well (it has no dark
+// stage 1, so the two hand over as the dread rises. Its pluck (nd_pluck) went with n1_pluck (2026-12-04). In stage 2 the second night band's turn goes to this band as well (it has no dark
 // version), and at night stage 2's own stems step aside for it.
-const DARK = { nd_pluck: 'n1_pluck', nd_shaperbox: 'n1_shaperbox', nd_strings: 'n1_strings', nd_bell: 'n1_bell', nd_pad: 'n1_pad' };
+const DARK = { nd_shaperbox: 'n1_shaperbox', nd_strings: 'n1_strings', nd_bell: 'n1_bell', nd_pad: 'n1_pad' };
 const NIGHTD = Object.keys(DARK);
 // the second night band (the owner's somber_night stems, 2026-11-15): two Sandbar fiddles, a Serum part and a night bell, through HOIST
 // like the first. The night now turns between three: the first band, the pad, and this band. In this band only two or three play at a
@@ -58,7 +59,7 @@ const PLACE = {
   s2_bass: [0, 0.1, 0.029], s2_drums: [-0.1, 0.14, 0.02], s2_guitar: [-0.5, 0.3, 0.037], s2_pluck: [0.45, 0.3, 0.031],
   n2_fiddle: [-0.35, 0.3, 0.019], n2_fiddle2: [0.35, 0.3, 0.023], n2_serum: [0, 0.18, 0.011], n2_bell: [0.55, 0.3, 0.025],
   s3_bass: [0, 0.08, 0.023], s3_bell: [0.5, 0.35, 0.019], s3_pluck: [-0.45, 0.3, 0.027],
-  fc_night: [0.22, 0.2, 0.011], fc_violin: [-0.24, 0.2, 0.013], n1_pluck: [0.4, 0.3, 0.021], n1_shaperbox: [-0.35, 0.3, 0.017], n1_strings: [0, 0.2, 0.013], n1_bell: [0.55, 0.3, 0.025],
+  fc_night: [0.22, 0.2, 0.011], fc_violin: [-0.24, 0.2, 0.013], n1_shaperbox: [-0.35, 0.3, 0.017], n1_strings: [0, 0.2, 0.013], n1_bell: [0.55, 0.3, 0.025],
 };
 const FADE_IN = 30;      // seconds for a new instrument to come all the way in
 const PHRASE = 4 * 4 * 60 / 99;   // 4 bars at 99 BPM (9.7 s): scenes change on a phrase
@@ -278,7 +279,7 @@ export class SeaLayers {
         this.pans.get(k).pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, home + wander * Math.sin(this.t * sp * 6.283 + st.ph))), T, 1);
         out[k] = (n >= 1 ? 1 : 0) * ((s3 ? s.stage3 : s.stage2) || 0) * st.inScene * st.breath * 0.8 * (0.4 + 0.6 * this.open)
           * (1 - nk * fk)   // on a Free Cays night the Two Players have the water to themselves (review 14)
-          * (s3 ? 1 : this.srcs.has('nd_pluck') ? 1 - nk : k === 's2_drums' ? 1 - 0.7 * nk : 1);   // at night stage 2 steps aside for the night band at high dread (nd_*); without it, only its drums rest (review 15)
+          * (s3 ? 1 : this.srcs.has('nd_shaperbox') ? 1 - nk : k === 's2_drums' ? 1 - 0.7 * nk : 1);   // at night stage 2 steps aside for the night band at high dread (nd_*); without it, only its drums rest (review 15)
         continue;
       }
       if (FC.includes(k)) {   // the Free Cays night: this voice's level follows the episode (see below)

@@ -13,7 +13,7 @@ export const MUSIC_BANDS = [0.36, 0.45, 0.52, 0.64, 0.78, 0.9];
 export const AUDIO_ENABLED = !(typeof window !== 'undefined' && window.__SILENT);   // the demo ships with sound too (without the dread-stage cues, see DEMO_SKIP); the silent build sets __SILENT
 // cues the demo never plays (no dread there): left out of the demo file and never loaded, to keep it small and spoiler-free
 const VARY = new Set(['buy', 'cast', 'bite', 'catch', 'card']);   // one-shots that come in runs: a little pitch drift each time
-const DEMO_SKIP = new Set(['deepbell', 'fog_note', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck']);   // full game only: the Bell Below thread, and the dread stems (the demo has no dread)
+const DEMO_SKIP = new Set(['deepbell', 'fog_note', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck']);   // full game only: the Bell Below thread, and the dread stems (the demo has no dread)
 
 export const CUES = {
   loops: [

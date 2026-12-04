@@ -140,9 +140,9 @@ end). The first time only: it rises over the last ~280 units as you sail up to t
 the theme is never heard there again (`state.story.hutMusicDone`, `hutMusicTarget` in main.js). F8 mixer: group "The hut".
 
 ## Night (`n1_*`, in `src/layers.js`)
-A calmer version of the song: `n1_pluck`, `n1_shaperbox`, `n1_strings`, `n1_bell` (16 bars at 99 BPM, same length as the band, F minor,
+A calmer version of the song: `n1_shaperbox`, `n1_strings`, `n1_bell` (16 bars at 99 BPM, same length as the band, F minor,
 through HOIST with more space: `HoistLayers <stemdir> <outdir> night`, `tools/hoist/`; WAV masters with the composer). From dusk
-to daybreak it takes over from the stage-1 band (about 15 s cross-fade, all four together, breathing gently, as loud as the day band); the band comes back at
+to daybreak it takes over from the stage-1 band (about 15 s cross-fade, all three together, breathing gently, as loud as the day band); the band comes back at
 dawn. Only once the first quest has brought music. They start on the same sample as the band, so the hand-over stays in time. The
 night is 4 minutes now (the day 11.5), about six times through the song. F8 mixer: group "Night".
 - **The night pad** (`n1_pad`, from `Night_pad.wav`, through HOIST night: TIDE 0.26, MIX 0.62; about as loud as the four-part night
@@ -160,7 +160,7 @@ like the stage-2 stems. It is locked to the band, so the battle layer stays on t
 
 ## The night past the bright sea (`nd_*`, in `src/layers.js`; 2026-11-28)
 Owner: "for the night part just play stage 1 night music but with the hoist plugin out on high dread so it sounds more dissonant".
-`nd_pluck`, `nd_shaperbox`, `nd_strings`, `nd_bell`, `nd_pad` are the first night band and its pad again, through HOIST at DREAD 0.58-0.60
+`nd_shaperbox`, `nd_strings`, `nd_bell`, `nd_pad` are the first night band and its pad again, through HOIST at DREAD 0.58-0.60
 (SOMETHING'S WRONG almost full: the detune, the flat drift, the dips; THE DEEP not yet, so no ghosts or whispers), TIDE 0.30-0.34, MIX
 0.45-0.50 (`tools/hoist` set `nightdread`). Input: the game's `n1_*.ogg` decoded to WAV, since the dry masters stay with the composer; so
 they carry the night set's space twice, which is why the mix is lower. If the masters come, render them from those instead. Loudness
