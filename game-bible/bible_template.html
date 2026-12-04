@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOIST Game Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DotGothic16&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a developer reference for one game: calm, dense, the game's own night-and-paper world
+   IDEA   the Merry Gull's captain's log: night-purple ground, cream ink, gold for what you can follow, paper pages for diagrams
+   PICTURE the game's own screenshots: a wide dusk banner, a hero shot per chapter, galleries you can open full size
+   COLOUR  night #0b0820 / cream #f3ead2 / gold #ffd23a, the horror pink only for open questions; by day the log's paper #f4ead0 and brown ink
+   TYPE    DotGothic16 (the game's interface face) for titles, Atkinson Hyperlegible for long reading, JetBrains Mono for maps and code
+   LAYOUT  sticky contents rail on the left above 1000px, a reading column up to 940px; below that a top bar opens the contents as a drawer */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4ead0,#0b0820);--bg2:light-dark(#ecdcb0,#15102b);--ink:light-dark(#2a1608,#f3ead2);--muted:light-dark(#6b5434,#b9ad8c);
+--gold:light-dark(#8a5a00,#ffd23a);--rule:light-dark(rgba(42,22,8,.2),rgba(255,247,214,.16));--code:light-dark(#e6d5a8,#1f1840);
+--pink:light-dark(#b0127e,#ff70d0);--paper:#f4ead0;--hit:light-dark(#ffd23a,#7a5a00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--gold);text-underline-offset:3px}
+h1,h2,h3,h4,.cnum,.brand,.card b{font-family:"DotGothic16","Courier New",monospace;font-weight:400;letter-spacing:-.01em;text-wrap:balance}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);z-index:30}
+.shell{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.shell{grid-template-columns:300px minmax(0,1fr)}}
+/* rail */
+#rail{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);background:var(--bg2);border-right:1px solid var(--rule);overflow-y:auto;padding:16px 14px 40px;transform:translateX(-102%);transition:transform .2s;z-index:25}
+#rail.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+@media(min-width:1000px){#rail{position:sticky;top:0;height:100vh;width:auto;transform:none;transition:none}#top{display:none}}
+.brand{font-size:24px;margin:2px 4px 12px;display:block;color:var(--ink);text-decoration:none}
+.search{position:relative;margin-bottom:12px}
+.search input{width:100%;font:16px "Atkinson Hyperlegible",sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink)}
+.search input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#results{list-style:none;margin:6px 0 0;padding:0;max-height:52vh;overflow:auto}
+#results li button{all:unset;cursor:pointer;display:block;padding:8px;border-radius:6px;font-size:14px;line-height:1.35;width:100%;box-sizing:border-box}
+#results li button:hover,#results li button:focus-visible{background:var(--code)}
+#results small{display:block;color:var(--muted);font-size:13px}
+#results mark{background:var(--hit);color:inherit}
+#rcount{font-size:13px;color:var(--muted);margin:6px 4px 0}
+.navch{border-top:1px solid var(--rule);padding:6px 0}
+.navch summary{cursor:pointer;list-style:none;padding:6px 4px;display:flex;gap:6px;align-items:center}
+.navch summary::-webkit-details-marker{display:none}
+.navch summary::after{content:"+";margin-left:auto;color:var(--muted)}
+.navch[open] summary::after{content:"\2212"}
+.navch summary a{color:var(--ink);text-decoration:none;font-size:15px}
+.navch summary b{font-family:"DotGothic16",monospace;font-weight:400;color:var(--gold);margin-right:4px}
+.navch ol{list-style:none;margin:0 0 6px;padding:0 0 0 10px;border-left:1px solid var(--rule)}
+.navch li a{display:block;padding:4px 8px;font-size:13.5px;line-height:1.35;color:var(--muted);text-decoration:none;border-radius:4px}
+.navch li a:hover{color:var(--ink)}
+.navch li a.on{color:var(--ink);background:var(--code)}
+#top{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:8px 16px;background:var(--bg2);border-bottom:1px solid var(--rule)}
+#top button{font:15px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+#top .brand{margin:0;font-size:20px}
+@media(min-width:1000px){#top{display:none}}
+main{min-width:0}
+/* cover */
+.banner{position:relative;background:#0b0820}
+.banner img{width:100%;max-height:56vh;object-fit:cover;object-position:70% 50%}
+.intro{padding:28px max(5vw,16px) 8px;max-width:1240px}
+.intro h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px}
+.intro p{max-width:68ch;margin:0 0 12px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:16px 0 6px}
+.facts div{font-size:14px;color:var(--muted)}
+.facts b{display:block;font:28px "DotGothic16",monospace;color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;padding:18px max(5vw,16px) 40px;max-width:1240px}
+.card{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);background:var(--bg2);border-radius:10px;overflow:hidden;padding-bottom:14px}
+.card img{aspect-ratio:16/9;object-fit:cover;width:100%;margin-bottom:8px;transition:transform .3s}
+.card:hover img{transform:scale(1.03)}
+.card>span,.card>b{padding:0 14px}
+.card b{font-size:20px;line-height:1.15}
+.card span{font-size:14px;color:var(--muted)}
+.card .cn{color:var(--gold);font-size:13px}
+@media (prefers-reduced-motion:reduce){.card img,#rail{transition:none}}
+/* chapters */
+.chapter{border-top:1px solid var(--rule)}
+.chead{position:relative;display:grid;background:#0b0820;color:#f3ead2}
+.chead img{grid-area:1/1;width:100%;height:clamp(220px,40vw,420px);object-fit:cover;opacity:.9}
+.ctitle{position:relative;z-index:1;grid-area:1/1;align-self:end;padding:60px max(4vw,16px) 22px;background:linear-gradient(transparent,rgba(11,8,32,.92) 55%)}
+.ctitle h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 6px;color:#fff7d6}
+.ctitle p{margin:0;max-width:70ch;color:#e4d9bb}
+.ctitle .cnum{color:#ffd23a;font-size:16px;margin-bottom:4px}
+.gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px max(4vw,16px);background:var(--bg2)}
+.gallery .shot{flex:0 0 min(340px,78vw);scroll-snap-align:start;margin:0}
+.zoom{all:unset;cursor:zoom-in;display:block;border-radius:6px;overflow:hidden}
+.zoom:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.shot img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.shot figcaption{font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.35}
+.md{padding:8px max(4vw,16px) 56px;max-width:980px}
+.md h2{font-size:clamp(26px,3vw,32px);line-height:1.15;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--rule)}
+.md h3{font-size:21px;line-height:1.2;margin:30px 0 8px}
+.md h4{font-size:17px;margin:22px 0 6px}
+.anchor{float:left;margin-left:-1.05em;width:1em;opacity:0;text-decoration:none;color:var(--muted)}
+h2:hover .anchor,h3:hover .anchor{opacity:1}
+.md p,.md li{max-width:75ch}
+.md p,.md li,.md blockquote,td{overflow-wrap:break-word}
+.md code,.pre pre{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.md blockquote{margin:14px 0;padding:6px 16px;border-left:3px solid var(--gold);color:var(--muted)}
+.md code{font:.86em "JetBrains Mono",ui-monospace,monospace;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.md hr{border:0;border-top:1px solid var(--rule);margin:28px 0}
+.scroll{overflow-x:auto;margin:14px 0;border:1px solid var(--rule);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.4}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{background:var(--bg2);font-weight:700;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td code{overflow-wrap:normal;word-break:normal}
+td code.id,td .id{white-space:nowrap}
+.pre{position:relative;margin:14px 0}
+.pre pre{overflow-x:auto;margin:0;padding:14px 16px;background:var(--code);border-radius:8px;font:13px/1.35 "JetBrains Mono",ui-monospace,monospace;tab-size:2}
+.pre pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.copy{position:absolute;top:6px;right:8px;font:13px "Atkinson Hyperlegible",sans-serif;padding:6px 10px;min-height:32px;border-radius:6px;border:1px solid var(--rule);background:var(--bg2);color:var(--ink);cursor:pointer;opacity:.85}
+.dia{margin:18px 0;background:var(--paper);border-radius:10px;padding:14px;color:#2a1608}
+.dia .zoom{cursor:zoom-in;overflow-x:auto;width:100%}
+.dia svg,#lb svg{line-height:normal;font-size:16px;text-align:left}
+.dia svg{display:block;margin:0 auto;height:auto;max-width:100%}
+.dia figcaption{font-size:13px;color:#6b5434;margin-top:8px}
+.dia.bad pre{overflow:auto;font:12px "JetBrains Mono",monospace}
+/* ids and open questions */
+.id{cursor:pointer;border-bottom:1px dotted var(--gold)}
+.id:hover{background:var(--hit)}
+.md code.id,.md .id{color:inherit}
+.flag{color:var(--pink);font-weight:700}
+.flash{animation:fl 2.4s}
+@keyframes fl{0%,60%{background:var(--hit)}100%{background:transparent}}
+mark.hit{background:var(--hit);color:inherit;border-radius:2px}
+#pop{position:fixed;z-index:40;max-width:min(420px,92vw);max-height:60vh;overflow:auto;background:var(--bg2);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px;display:none}
+#pop h4{margin:0 0 6px;font-size:18px}
+#pop ul{margin:6px 0 0;padding:0;list-style:none}
+#pop li button{all:unset;cursor:pointer;display:block;padding:6px 6px;border-radius:6px;width:100%;box-sizing:border-box;line-height:1.3}
+#pop li button:hover,#pop li button:focus-visible{background:var(--code)}
+#pop small{color:var(--muted)}
+#pop .x{float:right;all:unset;cursor:pointer;float:right;padding:2px 8px;font-size:18px}
+dialog#lb{max-width:96vw;max-height:94vh;width:fit-content;padding:0;border:0;border-radius:10px;background:#0b0820;color:#f3ead2;overflow:auto}
+dialog#lb::backdrop{background:rgba(5,3,15,.85)}
+#lb .lbimg img{max-height:80vh;width:auto;max-width:94vw;margin:auto}
+#lb .lbimg svg{background:#f4ead0;max-width:none;min-width:min(1100px,92vw);height:auto;display:block}
+#lb .lbbar{display:flex;gap:8px;align-items:center;padding:10px 12px;font-size:14px}
+#lb .lbbar span{flex:1}
+#lb button{font:14px "Atkinson Hyperlegible",sans-serif;min-height:44px;min-width:44px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,247,214,.3);background:#15102b;color:#f3ead2;cursor:pointer}
+#totop{position:fixed;right:16px;bottom:16px;z-index:15;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--rule);background:var(--bg2);color:var(--ink);font:14px "Atkinson Hyperlegible",sans-serif;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+#totop.show{opacity:1;pointer-events:auto}
+footer{padding:28px max(4vw,16px) 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:6px 6px}.pre pre{font-size:11.5px}.anchor{display:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div class="shell">
+<nav id="rail" aria-label="Contents">
+  <a class="brand" href="#start">HOIST game bible</a>
+  <div class="search" role="search">
+    <label for="q" class="sr" style="position:absolute;left:-9999px">Search the bible</label>
+    <input id="q" type="search" placeholder="Search everything (e.g. low water, Mara)" autocomplete="off">
+    <p id="rcount" hidden></p>
+    <ul id="results"></ul>
+  </div>
+  %%NAV%%
+</nav>
+<main>
+  <div id="top"><button type="button" id="menu" aria-controls="rail" aria-expanded="false">Contents &amp; search</button><span class="brand">HOIST game bible</span></div>
+  <section id="start">
+    <div class="banner"><img src="%%BANNER%%" alt="Dusk over the sea with the HOIST title" width="960" height="458"></div>
+    <div class="intro">
+      <h1>HOIST: the game developer bible</h1>
+      <p>Everything about HOIST in one place, written from the code and the docs on 4 December 2026: how every system works, how it looks and sounds, what is true under the story, where everything sits on the seed-1337 map, and how a player gets to each ending.</p>
+      <p>Use the contents rail or search on the left. Click any dotted ID (such as <span class="id">loc_tama</span>) to see everywhere it appears. Click a screenshot or diagram to open it full size. Lines marked <span class="flag">UNVERIFIED / OPEN QUESTION</span> are gaps, and nothing the canon lists as open has been filled in.</p>
+      <div class="facts"><div><b>6</b>chapters</div><div><b>%%LINES%%</b>source lines</div><div><b>%%DIAS%%</b>diagrams</div><div><b>%%SHOTS%%</b>screenshots</div></div>
+    </div>
+    <div class="cards">%%CARDS%%</div>
+  </section>
+  %%BODY%%
+  <footer>Built from <code>game-bible/00</code> to <code>05</code> by <code>game-bible/build_bible_html.cjs</code>. The markdown files are the source; rebuild this page after editing them. Screenshots are from <code>docs/store</code>, <code>docs/captures</code>, <code>docs/proposals</code> and <code>docs/trailer</code>. The bible ranks below <code>docs/CANON.md</code>, <code>docs/RULES.md</code> and the code.</footer>
+</main>
+</div>
+<div id="pop" role="dialog" aria-label="Where this ID appears"></div>
+<dialog id="lb"><div class="lbimg"></div><div class="lbbar"><button type="button" id="lbp" aria-label="Previous">&larr;</button><span id="lbc"></span><button type="button" id="lbn" aria-label="Next">&rarr;</button><button type="button" id="lbx">Close</button></div></dialog>
+<button id="totop" type="button">Top</button>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rail = $('#rail'), menu = $('#menu');
+const closeRail = () => { rail.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); };
+menu.addEventListener('click', () => { const o = rail.classList.toggle('open'); menu.setAttribute('aria-expanded', String(o)); if (o) $('#q').focus(); });
+rail.addEventListener('click', (e) => { if (e.target.closest('a') && innerWidth < 1000) closeRail(); });
+
+/* copy buttons */
+for (const b of $$('.copy')) b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = 'Copied'; } catch (_) { b.textContent = 'Select and copy'; }
+  setTimeout(() => (b.textContent = 'Copy'), 1600);
+});
+
+/* chapter of a node, and the section title it sits under */
+const chapterOf = (el) => el.closest('.chapter');
+const secTitle = (el) => { const s = el.closest('.sec'); const h = s && s.querySelector('h2'); return h ? h.textContent.replace(/^#/, '') : 'Introduction'; };
+const chTitle = (ch) => ch ? ch.querySelector('.ctitle h1').textContent : '';
+
+/* IDs: wrap every snake_case bible ID so it can be followed */
+const RX = /\b(?:mech|loc|npc|quest|item|ending|region|zone|fac|lore|art|aud|mus|sfx|ui|tech)_[a-z0-9]+(?:_[a-z0-9]+)*\b/g;
+const FLAG = /UNVERIFIED|OPEN QUESTION|OPEN — owner|\[OPEN/;
+for (const c of $$('.md code')) { if (c.closest('pre')) continue; const t = c.textContent.trim(); if (FLAG.test(t)) { c.classList.add('flag'); continue; } if (/^[a-z]+_[a-z0-9_]+$/.test(t) && RX.test(t)) { c.classList.add('id'); c.dataset.id = t; } RX.lastIndex = 0; }
+const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
+  const p = n.parentElement; if (!p || p.closest('pre,svg,code,a,.chead,#start,button,figcaption')) return NodeFilter.FILTER_REJECT;
+  RX.lastIndex = 0; return RX.test(n.data) || FLAG.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+for (const n of nodes) {
+  const frag = document.createDocumentFragment(); const s = n.data; let last = 0;
+  const re = /\b(?:mech|loc|npc|quest|item|ending|region|zone|fac|lore|art|aud|mus|sfx|ui|tech)_[a-z0-9]+(?:_[a-z0-9]+)*\b|UNVERIFIED \/ OPEN QUESTION|UNVERIFIED|OPEN QUESTION|OPEN — owner/g;
+  for (let m; (m = re.exec(s));) {
+    if (m.index > last) frag.append(s.slice(last, m.index));
+    const sp = document.createElement('span');
+    if (/^[a-z]/.test(m[0])) { sp.className = 'id'; sp.dataset.id = m[0]; } else sp.className = 'flag';
+    sp.textContent = m[0]; frag.append(sp); last = m.index + m[0].length;
+  }
+  if (last < s.length) frag.append(s.slice(last));
+  n.replaceWith(frag);
+}
+const byId = new Map();
+for (const el of $$('.md .id')) { const k = el.dataset.id; if (!byId.has(k)) byId.set(k, []); byId.get(k).push(el); }
+for (const el of $$('.intro .id')) el.dataset.id = el.textContent;
+
+/* ID popover */
+const pop = $('#pop'); let popFor = null;
+const hidePop = () => { pop.style.display = 'none'; popFor = null; };
+const flashEl = (el) => { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); };
+const go = (el) => { el.scrollIntoView({ block: 'center' }); flashEl(el); };
+const showPop = (el) => {
+  const id = el.dataset.id, list = byId.get(id) || [];
+  const groups = new Map();
+  for (const o of list) { const key = chTitle(chapterOf(o)) + ' › ' + secTitle(o); if (!groups.has(key)) groups.set(key, []); groups.get(key).push(o); }
+  pop.innerHTML = '';
+  const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.textContent = '×'; x.onclick = hidePop;
+  const h = document.createElement('h4'); h.textContent = id;
+  const p = document.createElement('small'); p.textContent = list.length ? `${list.length} mention${list.length > 1 ? 's' : ''} in ${groups.size} section${groups.size > 1 ? 's' : ''}` : 'Not used elsewhere';
+  const ul = document.createElement('ul');
+  for (const [k, els] of groups) {
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    b.textContent = k; const c = document.createElement('small'); c.textContent = els.length > 1 ? `  (${els.length})` : ''; b.append(c);
+    b.onclick = () => { hidePop(); go(els[0]); }; li.append(b); ul.append(li);
+  }
+  pop.append(x, h, p, ul); pop.style.display = 'block';
+  const r = el.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left)) + 'px';
+  pop.style.top = (r.bottom + ph + 8 < innerHeight ? r.bottom + 6 : Math.max(8, r.top - ph - 6)) + 'px';
+  popFor = el; ul.querySelector('button')?.focus({ preventScroll: true });
+};
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('.id');
+  if (el) { e.preventDefault(); popFor === el ? hidePop() : showPop(el); return; }
+  if (!e.target.closest('#pop')) hidePop();
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { hidePop(); closeRail(); } });
+addEventListener('scroll', () => { if (popFor) hidePop(); }, { passive: true });
+
+/* search */
+const secs = $$('.chapter .sec, .chapter .md').map((s) => ({ el: s, text: null }));
+const q = $('#q'), res = $('#results'), rc = $('#rcount'); let tq;
+const snippet = (t, i, n) => { const a = Math.max(0, i - 50), b = Math.min(t.length, i + n + 70); return [(a ? '…' : '') + t.slice(a, i), t.slice(i, i + n), t.slice(i + n, b) + (b < t.length ? '…' : '')]; };
+const doSearch = () => {
+  const v = q.value.trim().toLowerCase(); res.innerHTML = '';
+  if (v.length < 2) { rc.hidden = true; return; }
+  const hits = [];
+  for (const s of secs) {
+    if (s.el.classList.contains('md')) { /* text before the first section */
+      if (s.text === null) { let t = ''; for (const n of s.el.childNodes) { if (n.classList && n.classList.contains('sec')) break; t += ' ' + n.textContent; } s.text = t.replace(/\s+/g, ' '); }
+    } else if (s.text === null) s.text = s.el.textContent.replace(/\s+/g, ' ');
+    const low = s.text.toLowerCase(); let i = low.indexOf(v), n = 0, first = i;
+    while (i !== -1 && n < 999) { n++; i = low.indexOf(v, i + v.length); }
+    if (n) hits.push({ s, n, first });
+  }
+  hits.sort((a, b) => b.n - a.n);
+  rc.hidden = false; rc.textContent = hits.length ? `${hits.reduce((a, h) => a + h.n, 0)} matches in ${hits.length} sections` : 'No matches';
+  for (const h of hits.slice(0, 60)) {
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    const ch = chapterOf(h.s.el), title = h.s.el.classList.contains('md') ? 'Introduction' : secTitle(h.s.el.querySelector('h2') || h.s.el);
+    const t = document.createElement('small'); t.textContent = `${chTitle(ch)} › ${title} (${h.n})`;
+    const [pre, mid, post] = snippet(h.s.text, h.first, v.length), m = document.createElement('mark'); m.textContent = mid;
+    b.append(t, pre, m, post); b.onclick = () => { closeRail(); jumpTo(h.s.el, v); };
+    li.append(b); res.append(li);
+  }
+};
+q.addEventListener('input', () => { clearTimeout(tq); tq = setTimeout(doSearch, 180); });
+const jumpTo = (root, v) => {
+  $$('mark.hit').forEach((m) => m.replaceWith(m.textContent));
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) {
+    const i = n.data.toLowerCase().indexOf(v);
+    if (i !== -1 && !n.parentElement.closest('svg')) {
+      const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + v.length);
+      const m = document.createElement('mark'); m.className = 'hit'; r.surroundContents(m);
+      m.scrollIntoView({ block: 'center' }); setTimeout(() => { if (m.isConnected) { m.replaceWith(m.textContent); } }, 6000); return;
+    }
+  }
+  root.scrollIntoView();
+};
+
+/* lightbox for screenshots and diagrams */
+const lb = $('#lb'), lbimg = $('.lbimg', lb), lbc = $('#lbc'); let lbList = [], lbI = 0;
+const lbShow = () => {
+  const b = lbList[lbI]; lbimg.innerHTML = '';
+  if (b.classList.contains('dz')) { lbimg.append(b.querySelector('svg').cloneNode(true)); lbc.textContent = 'Diagram (scroll to pan)'; }
+  else { const im = b.querySelector('img').cloneNode(); im.removeAttribute('loading'); lbimg.append(im); lbc.textContent = b.closest('figure').querySelector('figcaption').textContent; }
+  $('#lbp').hidden = $('#lbn').hidden = lbList.length < 2;
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.zoom'); if (!b || e.target.closest('.id')) return;
+  const scope = b.classList.contains('dz') ? [b] : $$('.gallery .zoom', chapterOf(b));
+  lbList = scope; lbI = Math.max(0, scope.indexOf(b)); lbShow(); lb.showModal();
+});
+$('#lbx').onclick = () => lb.close();
+$('#lbp').onclick = () => { lbI = (lbI - 1 + lbList.length) % lbList.length; lbShow(); };
+$('#lbn').onclick = () => { lbI = (lbI + 1) % lbList.length; lbShow(); };
+lb.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') $('#lbp').click(); if (e.key === 'ArrowRight') $('#lbn').click(); });
+lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
+
+/* scroll spy, progress, back to top */
+const links = new Map($$('.navch li a').map((a) => [a.getAttribute('href').slice(1), a]));
+let onLink = null;
+const spy = new IntersectionObserver((ents) => {
+  for (const en of ents) if (en.isIntersecting) {
+    const a = links.get(en.target.id); if (!a || a === onLink) continue;
+    onLink?.classList.remove('on'); a.classList.add('on'); onLink = a;
+    const d = a.closest('details'); if (!d.open) { $$('.navch').forEach((x) => (x.open = x === d)); }
+    if (innerWidth >= 1000) a.scrollIntoView({ block: 'nearest' });
+  }
+}, { rootMargin: '-10% 0px -80% 0px' });
+$$('.md h2[id]').forEach((h) => spy.observe(h));
+const bar = $('#bar'), tt = $('#totop'); let tick = false;
+addEventListener('scroll', () => { if (tick) return; tick = true; requestAnimationFrame(() => {
+  const h = document.documentElement, p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+  bar.style.width = (p * 100).toFixed(2) + '%'; tt.classList.toggle('show', h.scrollTop > 900); tick = false; }); }, { passive: true });
+tt.onclick = () => scrollTo({ top: 0 });
+}
+</script>
+</body>
+</html>
