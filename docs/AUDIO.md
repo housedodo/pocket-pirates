@@ -32,6 +32,16 @@ The dev build's dev bar (top) sets the quest, the hour and the dread, so every r
 ## Player volume sliders (pause menu)
 The pause menu stays short (Resume, Captain's log, Ask Mara, Settings, Controls, New voyage; **Settings > Sound and music** is the panel below). **Sound and music** opens its own panel with the Sound and Music on/off toggles and three sliders: **Music**, **Sea, rain, gulls** (every loop that is not music: sea, rain, gulls, coast, forest) and **Effects** (one-shot sounds). They are 0-100%, saved in the player's settings, and multiply the mix made in the dev mixer (`AudioBus.userVol`, `ambBus`, `sfxBus`, `musicBus`). The sound plays for a moment while a slider is dragged so the level can be heard even though the game is paused.
 
+## The music rests (`SeaLayers.rest`, end of `update` in `src/layers.js`; 2026-12-04)
+Owner: "the music shouldn't play the whole time, especially not later in the dread stages; I want some pauses in between so only the sfx can
+be heard". All the sea's music (every stage, day and night, the night piano and pad included) plays for a while, fades out over about 12 s and
+leaves only the sea, the weather and the effects, then fades back in over about 15 s. The deeper the dread, the shorter the music and the
+longer the rest: bright sea 2.5-4.5 min of music to 30-60 s of rest; top of the dread 50-110 s of music to 1.5-3 min of rest (eased between,
+dread 0.2 to 0.95). Not in a fight (the battle layer and band come back at once), not while the tune steers you out of fog (L9), not over the
+Free Cays' players or the kept tune; a newly arrived instrument is always heard come in. The tavern and the hut are not touched. The dark drone
+and the rustling go on in the rests. Checked headless over a simulated hour: music 83% of the time in stage 1 (with the band's own quiet
+scenes), 71% in stages 2-3, 46% in stage 5 (silences up to about 2.5 min), 100% in a fight.
+
 ## The sound mixer (testing volumes in the game)
 Open the game with `?dev=1` (e.g. `http://localhost:5173/?dev=1`), then press **F8** (or Pause > Sound mixer).
 A panel opens on the right while the game keeps running:

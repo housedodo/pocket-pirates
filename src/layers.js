@@ -85,6 +85,7 @@ export class SeaLayers {
     this.pace = 1;           // test flag (?dev=1&musicpace=4): everything moves this many times faster
     this.rnd = Math.random;
     this.order = [...BAND]; this.battle = 0; this.night = 0; this.s2rest = null; this.s2next = 30; this.s3rest = null; this.s3next = 40; this.s5rest = null; this.s5next = 45;
+    this.rest = { on: true, t: 180 + Math.random() * 60, k: 1, lastN: 0 };   // the music's rests (see the end of update)
     this.counter = { k: 0, phase: 'rest', t: 150 + Math.random() * 120, len: 0 };   // the counter melody's own slow cycle
     this.arp = { which: 0, m: [1, 0], hold: (2 + Math.floor(Math.random() * 6)) * PHRASE, armed: -1, min: 2, span: 6 };   // which arp take plays, and how far each is faded in
     this.pl = { which: 0, m: [1, 0, 0], hold: (3 + Math.floor(Math.random() * 5)) * PHRASE, armed: -1, min: 3, span: 6 };   // the same for the two pluck takes (they hold a little longer)
@@ -383,6 +384,25 @@ export class SeaLayers {
     // the tune is kept: the other parts step back while the Two Players play (keepTune), and come back slowly after
     this.keptK = Math.max(0, Math.min(1, (this.keptK || 0) + (this.kept > 0 ? d / 6 : -d / 12))); if (this.kept > 0) this.kept -= d;
     if (this.keptK > 0) for (const k in out) if (!FC.includes(k)) out[k] *= 1 - this.keptK;
+    // the music rests (owner, 2026-12-04: "the music shouldn't play the whole time, especially not later in the dread stages; I want some
+    // pauses in between so only the sfx can be heard"): all the sea's music plays for a while, fades out (~12 s) and leaves only the sea,
+    // the weather and the effects, then fades back in (~15 s). The deeper the dread, the shorter the music and the longer the silence:
+    // in the bright sea about 2.5-4.5 minutes of music to 30-60 s of rest; at the top of the dread 50-110 s of music to 1.5-3 minutes of
+    // rest. Never in a fight (the battle layer and the band come back), never while the tune steers you out of the fog (L9), never over
+    // the Free Cays' players (they keep their own silences) or the kept tune
+    { const R = this.rest, dk = smooth(Math.max(0, Math.min(1, ((s.dread || 0) - 0.2) / 0.75))), hold = this.battle > 0.3 || s.steer != null || this.kept > 0;
+      R.t -= d;
+      if (on.length !== R.lastN) { R.lastN = on.length; if (!R.on) { R.on = true; } R.t = Math.max(R.t, FADE_IN + 3 * PHRASE); }   // a newcomer is heard arrive
+      if (hold) { if (!R.on) R.on = true; R.t = Math.max(R.t, 40); }
+      else if (R.t <= 0) {
+        R.on = !R.on;
+        const r = this.rnd();
+        R.t = R.on ? (150 + 120 * r) * (1 - dk) + (50 + 60 * r) * dk : (30 + 30 * r) * (1 - dk) + (90 + 90 * r) * dk;
+      }
+      R.k = Math.max(0, Math.min(1, R.k + (R.on ? d / 15 : -d / 12)));
+      const g = smooth(R.k);
+      for (const k in out) if (k !== BATTLE && !FC.includes(k)) out[k] *= g;
+    }
     return out;
   }
 }

@@ -139,6 +139,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-04 | **The night has no main melody** (owner): the pluck is taken out of the first night band (`n1_pluck`) and out of its high-dread twin (`nd_pluck`); the night plays shaperbox, strings and bell, and the pad, as before. The files stay on disk for the trailer scripts but are not played or shipped. |
 | 2026-12-04 | **Stage 5 music and the dark drone** (owner): the stage 5 stems (sub drone, low bell, drums, through HOIST) play only at the very top of the dread, after the silence past stage 3. In fog, once the dread is rising, a dark drone swells now and then, panning in from a side and out again. |
 | 2026-12-04 | **The night piano and the dark rustling** (owner): the piano is one of the night's turns (with the first band, the pad and the second band). The dark rustling plays now and then once the dread has taken the bright sea. |
+| 2026-12-04 | **The music rests** (owner): the sea's music never plays the whole time; it pauses so only the sea and the effects are heard, and the deeper the dread, the longer the silences. |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |
