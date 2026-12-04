@@ -34,6 +34,7 @@ import { Caves } from './caves.js';
 import './cavescene.js';
 import { Threads } from './threads.js';
 import { THREAD_IDS } from './marks.js';
+import { shippingTick } from './systems/shipping.js';
 import { Traffic } from './traffic.js';
 import { SeaFeatures } from './seafeatures.js';
 import { repOf, bearingName, nearby, questProgress, questNeed, fruitOf, fruitName, plural } from './jobs.js';
@@ -1451,6 +1452,7 @@ function frame() {
   threads.update(vdt, ship, window.__BUILD !== 'demo' && laterOK(), waveT, lifeCtx.wave, (txt) => { if (!objectives.mate.busy && !eventQuiet()) objectives.mate.say(txt); });
   for (const k of ['_pet', '_pet2']) if (window.__game[k]) window.__game[k].update(vdt);
   for (const c of Object.values(companions)) { c.m.g.visible = c.fly > 0 || rt.dread < 0.6; if (c.m.g.visible) c.update(vdt); }
+  if (live) shippingTick(dt, waveT, lifeCtx);   // the named merchants and the raids out of sight (systems/shipping.js)
   traffic.update(dt, waveT, lifeCtx);
   if (live) ghosts.update(dt, waveT, { ship, wave: stage.wave, fog: weather.fog, storm: weather.storm });   // the ghost ships (ghostships.js)
   crewTick(dt);   // the raider crews (systems/raiders.js)
