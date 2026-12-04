@@ -91,11 +91,25 @@ export function fogLost(dt) {
   rt.lostWob += dt;
   const hum = isKnown(state, 'hum');   // the two players' tune carries through fog: the helm half answers, and the way home is plain
   rt.tuneWay = hum && rt.gateLost && rt.tuneGap != null ? rt.tuneGap : hum && (out.x || out.z) ? Math.atan2(out.x, -out.z) : null;   // in the wall at night the tune leans to its gap (passes.js)   // steering by the tune (task L9): the bearing of the way out; the night stems lean to it and the pennant points there (never in the demo: nothing is known there)
-  const want = Math.atan2(out.x, -out.z) + (Math.sin(rt.lostWob * 0.7) * 0.6 + Math.sin(rt.lostWob * 1.9) * 0.25) * (hum ? 0.25 : 1);   // aimless, but always bending outward
+  // an island in the way (Hesk Light in the Halved Isle's bank, any isle between the chapter's wall and Tama): the drift goes round its
+  // shore instead of pressing the ship into it with the helm locked (owner, 2026-12-04: "sometimes I am just stuck to an island").
+  // Slide along the shore, always to the same side for that island, until the way out is clear
+  const way = aroundIsland(out);
+  const want = Math.atan2(way.x, -way.z) + (Math.sin(rt.lostWob * 0.7) * 0.6 + Math.sin(rt.lostWob * 1.9) * 0.25) * (hum ? 0.25 : 1) * (way === out ? 1 : 0.3);   // aimless, but always bending outward
   G.ship.heading += angleDiff(G.ship.heading, want) * Math.min(1, dt * (hum ? 1.3 : 0.5));
   G.ship.trim += (0.45 - G.ship.trim) * Math.min(1, dt * 0.8);
   G.ship.speed += (3.2 - G.ship.speed) * Math.min(1, dt * 0.6);
-  G.ship.pos.x += out.x * 1.8 * dt; G.ship.pos.z += out.z * 1.8 * dt;   // and the fog itself lets go of you
+  G.ship.pos.x += way.x * 1.8 * dt; G.ship.pos.z += way.z * 1.8 * dt;   // and the fog itself lets go of you
+}
+/** the drift's way past an island whose shore lies within 16 of the ship and across the way out: along the shore, round it */
+function aroundIsland(out) {
+  const S = G.ship, isl = G.world.nearest(S.pos.x, S.pos.z, 16);
+  if (!isl) { rt.lostSide = null; return out; }
+  const d = isl.desc, nx0 = S.pos.x - d.x, nz0 = S.pos.z - d.z, nl = Math.hypot(nx0, nz0) || 1, nx = nx0 / nl, nz = nz0 / nl;   // from its middle to the ship
+  if (out.x * nx + out.z * nz > 0.35) { rt.lostSide = null; return out; }   // already leaving it behind
+  if (!rt.lostSide || rt.lostSide.id !== d.id) rt.lostSide = { id: d.id, s: (-nz * out.x + nx * out.z) >= 0 ? 1 : -1 };   // the side nearer the way out, kept until clear
+  const tx = -nz * rt.lostSide.s, tz = nx * rt.lostSide.s, wx = tx * 0.9 + nx * 0.45, wz = tz * 0.9 + nz * 0.45, wl = Math.hypot(wx, wz);
+  return { x: wx / wl, z: wz / wl };
 }
 export function seamTick(dt) {
   if (window.__BUILD === 'demo') return;
