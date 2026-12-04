@@ -235,19 +235,26 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
       const mp = P(2.6, 0.3); A.push(mp[0], mp[1] - 0.3, mp[2], 0, 1, 1, 1, 0.3, 0.1); A.cyl(0, 0, 0, 0.3, 0.2, 9, 5, '#5a4030', TILE.bark, false); A.box(0, 6.5, 0, 4, 0.2, 0.2, '#5a4030', TILE.bark); A.box(1.2, 4.5, 0, 0.05, 3.5, 1.6, '#c8b898', TILE.sail); A.pop();
       const fp = P(4.4, 0.55); A.push(fp[0], fp[1] - 0.4, fp[2], 1.2, 1, 1, 1, 0.5, 0); A.cyl(0, 0, 0, 0.45, 0.35, 1.6, 6, '#b8a080', TILE.wall); A.blob(0, 1.9, 0, 0.45, 0.5, 0.45, '#d8c8a8', TILE.white, 0.1, 3); A.pop();
       for (let i = 0; i < 9; i++) { const p = h.spot(d, rng, 0.1, 0.95, 0.1); if (p) (i % 3 ? h.barrel(A, p[0], p[1], p[2], 0.8) : h.driftwood(A, p[0], p[1], p[2], rng() * 3)); }
-      for (let i = 0; i < 70; i++) {   // the breakers: white water and black rocks in a ring well off the sand
-        const th = (i / 70) * 6.28 + rng() * 0.05, R = 46 + Math.sin(i * 1.7) * 3 + rng() * 3, x = Math.cos(th) * R, z = Math.sin(th) * R;
-        // (owner, 2026-11-28: "texture the black slabs and make it more realistic": they read as flat black boards) the rocks are jagged
-        // and wet, dark grey-brown stone with a paler dry top and a band of weed at the waterline; the surf breaks round them in broken foam
-        if (i % 4 === 0) {
-          const s = 1.0 + rng() * 0.8, col = ['#5a5650', '#625c52', '#4e4a46'][i % 3];
-          A.blob(x, -0.9, z, 1.3 * s, 1.3 * s, 1.1 * s, col, TILE.stone, 0.45, i);
-          A.blob(x + 0.3 * s, -0.2 + 0.5 * s, z - 0.2 * s, 0.7 * s, 0.75 * s, 0.6 * s, '#7a746a', TILE.stone, 0.5, i + 1);   // a drier jag on top
-          A.blob(x, -0.25, z, 1.45 * s, 0.22, 1.25 * s, '#3e5a46', TILE.leaf, 0.3, i + 2);   // weed at the waterline
-          for (let j = 0; j < 4; j++) { const a = j * 1.57 + rng(); A.blob(x + Math.cos(a) * 1.6 * s, 0.04, z + Math.sin(a) * 1.4 * s, 0.7, 0.06, 0.4, '#eef4f4', TILE.white, 0.35, i * 7 + j); }   // foam round its foot
+      // the breakers (owner, 2026-12-04: "too perfectly circular, the white rectangles out of place; more like a natural island with reefs"):
+      // the same treatment as the lagoon's reef: a lobed outline, never a circle; rocks in clumps of different sizes, crowding in some
+      // places and thinning in others (never a gap wide enough to read as a way in: the breakers still bar the ship, passes.js); the surf
+      // as thin broken streaks drawn out along the line, low and dim, mostly on the seaward side, and a little round the foot of a rock
+      const ph = [rng() * 6.28, rng() * 6.28, rng() * 6.28], ringR = (th) => 47 * (1 + 0.09 * Math.sin(2 * th + ph[0]) + 0.06 * Math.sin(3 * th + ph[1]) + 0.04 * Math.sin(5 * th + ph[2]));
+      const dense = (th) => 0.5 + 0.3 * Math.sin(3 * th + ph[1] * 2) + 0.2 * Math.sin(7 * th + ph[2]);
+      let n = 0;
+      for (let th = rng() * 0.1; th < 6.28;) {
+        const k = dense(th); th += 0.035 + (1 - k) * 0.09 + rng() * 0.05;
+        const R0 = ringR(th) + (rng() < 0.18 ? (rng() < 0.5 ? -1 : 1) * (6 + rng() * 8) : 0), heads = k < 0.25 ? (rng() < 0.5 ? 1 : 0) : 1 + Math.floor(rng() * 3 * k);
+        for (let j = 0; j < heads; j++) {   // a clump of rocks: jagged, wet, dark stone with a drier top and a band of weed at the waterline
+          const R = R0 + (rng() - 0.5) * 6, t2 = th + (rng() - 0.5) * 0.06, x = Math.cos(t2) * R, z = Math.sin(t2) * R, s0 = 0.55 + rng() * 1.1 * (0.5 + k), col = ['#5a5650', '#625c52', '#4e4a46'][n % 3], i = n++;
+          A.blob(x, -0.9, z, 1.3 * s0, 1.3 * s0, 1.1 * s0 * (0.7 + rng() * 0.5), col, TILE.stone, 0.45, i);
+          if (s0 > 0.9) A.blob(x + 0.3 * s0, -0.2 + 0.5 * s0, z - 0.2 * s0, 0.7 * s0, 0.75 * s0, 0.6 * s0, '#7a746a', TILE.stone, 0.5, i + 1);   // a drier jag on top
+          A.blob(x, -0.25, z, 1.45 * s0, 0.22, 1.25 * s0, '#3e5a46', TILE.leaf, 0.3, i + 2);   // weed at the waterline
+          if (rng() < 0.5) { const a2 = rng() * 6.28; A.blob(x + Math.cos(a2) * 1.5 * s0, 0.04, z + Math.sin(a2) * 1.3 * s0, 0.45 + rng() * 0.25, 0.05, 0.3, '#cfdcdc', TILE.white, 0.35, i * 7); }   // a little foam at its foot
         }
-        { const tx = -Math.sin(th), tz = Math.cos(th);   // the breaking line: short broken runs of foam along the ring, not boards
-          for (let j = 0; j < 3; j++) { const o = (j - 1) * (0.9 + rng() * 0.5); A.blob(x + tx * o + (rng() - 0.5) * 0.4, 0.05, z + tz * o + (rng() - 0.5) * 0.4, 0.55 + rng() * 0.35, 0.05, 0.3 + rng() * 0.15, j === 1 ? '#f4f8fa' : '#e2eef2', TILE.white, 0.4, i * 5 + j); }
+        if (rng() < 0.3 + 0.4 * k) {   // a streak of broken water, drawn out along the line, mostly on the seaward side
+          const R = R0 + 1.5 + rng() * 3, x = Math.cos(th) * R, z = Math.sin(th) * R;
+          A.push(x, 0.06, z, -th, 1, 1, 1, 0); A.blob(0, 0, 0, 0.3 + rng() * 0.3, 0.06, 1.4 + rng() * 2.4, '#b8d4d0', TILE.white, 0.35, Math.floor(rng() * 1e6)); A.pop();
         }
       }
       break;
