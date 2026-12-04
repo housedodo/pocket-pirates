@@ -59,6 +59,7 @@ import './pixelui.js';
 import { applyTimeOfDay, advanceTime, tod, NIGHT_SET, NIGHT_VIEWS } from './daynight.js';
 import { computeMods } from './upgrades.js';
 import { towTick } from './systems/tow.js';
+import { workshopsTick } from './workshops.js';
 import { customsAtSea } from './systems/customs.js';
 import { hasTrait, drawCard, renderCard, setDieWear } from './tabletop.js';
 import './fishing.js';
@@ -320,7 +321,7 @@ if (!saved && !params.has('x')) {
 }
 ship.pos.set(state.pos.x, 0, state.pos.z);
 ship.heading = state.pos.h;
-const refreshMods = () => { const m0 = handMods(moodMods(computeMods(state.upgrades, state.story.master))); m0.speed *= gearDrag(); ship.mods = threads.modAdjust(m0); state.hp = Math.min(state.hp, ship.mods.maxHp); ship.setUpgradeLook(state.upgrades); };
+const refreshMods = () => { const m0 = handMods(moodMods(computeMods(state.upgrades, state.story.master))); m0.speed *= gearDrag(); ship.mods = threads.modAdjust(m0); state.hp = Math.min(state.hp, ship.mods.maxHp); ship.setUpgradeLook(state.upgrades, state.story.master); };
 ship.setCustom(state.custom);
 refreshMods();
 ship.setTorn(state.sailsTorn);
@@ -1459,6 +1460,7 @@ function frame() {
   traffic.update(dt, waveT, lifeCtx);
   if (live) ghosts.update(dt, waveT, { ship, wave: stage.wave, fog: weather.fog, storm: weather.storm });   // the ghost ships (ghostships.js)
   crewTick(dt);   // the raider crews (systems/raiders.js)
+  workshopsTick();   // the still shed at Tama and the bench at Haven Hesk, once built (workshops.js)
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
   spiceTick();   // the herbalist names a spice place as it comes into view (systems/spice.js)

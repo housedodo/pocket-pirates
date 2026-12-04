@@ -163,7 +163,7 @@ function buildRag() {   // a loose strip of canvas that flaps in the wind
   b.quad([0, 0, 0], [0, 0, 0.32], [0, -1.1, 0.22], [0, -1.2, 0.05], '#e8dcc0', TILE.sail);
   return b.geometry();
 }
-function buildSailLook(level) {
+function buildSailLook(level, mw = {}) {
   const b = new Builder(); b.doubleSided = true; b.ambient = 0.8;
   if (level === 0) {                                     // stock: mended, stained, a patch or three
     sailPatch(b, 0.18, 0.22, 0.22, 0.13, '#9a8458'); sailPatch(b, 0.55, 0.52, 0.18, 0.11, '#a8946a'); sailPatch(b, 0.3, 0.72, 0.16, 0.09, '#8a7650');
@@ -171,6 +171,10 @@ function buildSailLook(level) {
   if (level >= 1) sailStrip(b, 0.08, 0.13, '#b8483a', TILE.rope);   // a red reef band: new canvas from the first level
   if (level >= 2) for (const v of [0.24, 0.48, 0.72]) sailStrip(b, v, v + 0.025, level >= 3 ? '#c9a85c' : '#a89060', TILE.rope);   // stitched seams
   if (level >= 3) { sailStrip(b, 0.0, 0.03, '#c9a85c', TILE.rope); sailStrip(b, 0.97, 1.0, '#c9a85c', TILE.rope); }                // bound edges
+  if (mw.sails) {   // whale-silk (masterwork bench, Haven Hesk): two pale panels of the old lamp-room silk, a silver binding, a saffron seam between
+    sailStrip(b, 0.28, 0.42, '#e8eef6', TILE.white, 0.04); sailStrip(b, 0.56, 0.70, '#e8eef6', TILE.white, 0.04);
+    sailStrip(b, 0.43, 0.455, '#d8a020', TILE.rope, 0.045); sailStrip(b, 0.0, 0.03, '#cfd8e4', TILE.white, 0.045); sailStrip(b, 0.97, 1.0, '#cfd8e4', TILE.white, 0.045);
+  }
   return b.geometry();
 }
 function buildTopsail() {                                // storm silk: a flying jib from the masthead out to the bowsprit tip
@@ -181,19 +185,23 @@ function buildTopsail() {                                // storm silk: a flying
   b.tri(clew, tip, mid, '#fff8e4', TILE.sail, [[1, 0], [0.5, 1], [0.5, 0.5]]);
   return b.geometry();
 }
-function buildHullLook(level) {
+function buildHullLook(level, mw = {}) {
   const b = new Builder();
   const W = (z) => { for (let i = 0; i < SECTIONS.length - 1; i++) { const a = SECTIONS[i], c = SECTIONS[i + 1]; if (z <= a.z && z >= c.z) { const t = (a.z - z) / (a.z - c.z); return { w: lerp(a.w, c.w, t), deck: lerp(a.deck, c.deck, t), keel: lerp(a.keel, c.keel, t) }; } } return SECTIONS[2]; };
   if (level >= 1) for (let z = 2.6; z > -3.0; z -= 0.4) { const s = W(z); for (const sd of [1, -1]) b.box(sd * (s.w + 0.02), s.deck - 0.18, z - 0.2, 0.1, 0.14, 0.42, level >= 3 ? '#3a2416' : '#5a3418', TILE.planks); }   // oak rubbing strake
   if (level >= 2) for (const z of [1.6, 0.2, -1.4]) { const s = W(z); for (const sd of [1, -1]) b.box(sd * (s.w * 0.95 + 0.05), (s.deck + s.keel) / 2 + 0.05, z, 0.1, s.deck - s.keel, 0.24, '#6a6a74', TILE.stone); }   // iron bands
   if (level >= 3) { b.box(0, 1.3, -3.55, 0.36, 0.5, 0.36, '#5a5a62', TILE.stone); for (const sd of [1, -1]) b.box(sd * 0.55, 0.85, -2.9, 0.08, 0.55, 0.5, '#4a4a52', TILE.stone); }   // iron bow cap and cheek plates
+  if (mw.hull) {   // drowned oak (masterwork bench): a second strake of blue-green timber below the first, a line of dried salt along it, a pale cap on the stem
+    for (let z = 2.6; z > -3.0; z -= 0.4) { const s = W(z); for (const sd of [1, -1]) { b.box(sd * (s.w + 0.03), s.deck - 0.5, z - 0.2, 0.09, 0.2, 0.42, '#2c4a46', TILE.planks); b.box(sd * (s.w + 0.045), s.deck - 0.66, z - 0.2, 0.05, 0.05, 0.42, '#d8e4e0', TILE.white); } }
+    b.box(0, 1.1, -3.6, 0.3, 0.7, 0.3, '#2c4a46', TILE.planks);
+  }
   return b.geometry();
 }
 
 // the rest of the shipwright's work, on the ship (owner, 2026-11-28: "show upgrades on the ship"; the looks review found only the sails
 // and hull showed): cannons run out through ports, a heavier rudder, a brass lamp at the masthead, a crow's nest for the spyglass, and
 // the hands on deck. lv = state.upgrades.
-function buildGearLook(lv) {
+function buildGearLook(lv, mw = {}) {
   const b = new Builder();
   const W = (z) => { for (let i = 0; i < SECTIONS.length - 1; i++) { const a = SECTIONS[i], c = SECTIONS[i + 1]; if (z <= a.z && z >= c.z) { const t = (a.z - z) / (a.z - c.z); return { w: lerp(a.w, c.w, t), deck: lerp(a.deck, c.deck, t), keel: lerp(a.keel, c.keel, t) }; } } return SECTIONS[0]; };
   const cn = lv.cannons || 0;
@@ -220,6 +228,17 @@ function buildGearLook(lv) {
     const [x, z] = [[0.55, 1.2], [-0.6, -1.1], [-0.5, 1.9], [0.6, -0.4]][i], s = W(z), shirt = ['#3a4a6a', '#a8402e', '#d8d0b8', '#4a6a3a'][i];
     b.box(x, s.deck, z, 0.22, 0.42, 0.16, '#3a2e24', TILE.white); b.box(x, s.deck + 0.42, z, 0.28, 0.4, 0.2, shirt, TILE.white); b.box(x, s.deck + 0.82, z, 0.18, 0.18, 0.18, '#c89870', TILE.white);
   }
+  // the masterwork bench's fourth level (Haven Hesk; upgrades.js MASTER; state.story.master)
+  if (mw.cannons) for (const z of [0.6, -0.5, 1.5, -1.4].slice(0, Math.min(4, cn + 1))) { const s = W(z); for (const sd of [1, -1]) {   // bell-metal: a bronze sleeve and a ring on each barrel
+    b.push(sd * (s.w + 0.05), s.deck - 0.3, z, Math.PI / 2, 1, 1, 1, 0, 0); b.cyl(0, 0, 0, 0.115, 0.1, 0.3 * sd, 6, '#b87838', TILE.stone, true); b.cyl(0, 0, 0.26 * sd, 0.13, 0.13, 0.05 * sd, 6, '#d09848', TILE.stone, true); b.pop(); } }
+  if (mw.rudder) { for (const y of [-0.2, 0.15, 0.5]) b.box(0, y, 3.08, 0.18, 0.07, 0.5, '#c8b078', TILE.rope); b.box(0, 0.5, 3.4, 0.1, 0.5, 0.1, '#1e1c20', TILE.planks); }   // rope-bound, blacked, with a wrapped tiller
+  if (mw.lantern) {   // a Guild beacon: a tall brass cage round a ground lens, a cap, a hood; pale glass, never lit
+    b.cyl(0, 7.0, -0.3, 0.34, 0.3, 0.2, 8, '#b08a3a', TILE.stone, true);
+    b.cyl(0, 7.2, -0.3, 0.26, 0.26, 0.62, 8, '#d8eee6', TILE.white, false);
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; b.box(Math.cos(a) * 0.27, 7.2, -0.3 + Math.sin(a) * 0.27, 0.06, 0.64, 0.06, '#b08a3a', TILE.stone); }
+    b.cyl(0, 7.82, -0.3, 0.34, 0.08, 0.28, 8, '#8a6a28', TILE.stone, true);
+  }
+  if (mw.crew) for (const sd of [1, -1]) { const s = W(2.4); b.push(sd * (s.w - 0.2), s.deck + 0.05, 2.4, 0, 1, 1, 1, 0, sd * 0.12); b.box(0, 0, 0, 0.06, 1.2, 0.06, '#8a5a30', TILE.planks); b.box(0, 1.2, 0, 0.2, 0.3, 0.05, '#6a6a74', TILE.stone); b.pop(); }   // the old hands' own spades, lashed at the stern rail
   return b.geometry();
 }
 
@@ -441,12 +460,13 @@ export class Ship {
   }
 
   /** show the shipwright upgrades on the ship itself: lv = state.upgrades */
-  setUpgradeLook(lv = {}) {
-    const sl = lv.sails || 0, hl = lv.hull || 0, key = ['sails', 'hull', 'cannons', 'rudder', 'lantern', 'spyglass', 'crew'].map((k) => lv[k] || 0).join('/');
+  setUpgradeLook(lv = {}, mw = {}) {
+    mw = mw || {};
+    const sl = lv.sails || 0, hl = lv.hull || 0, key = ['sails', 'hull', 'cannons', 'rudder', 'lantern', 'spyglass', 'crew'].map((k) => lv[k] || 0).join('/') + '|' + ['sails', 'hull', 'cannons', 'rudder', 'lantern', 'crew'].map((k) => (mw[k] ? 1 : 0)).join('');
     if (this.lookKey === key) return; this.lookKey = key;
-    this.sailLook.geometry.dispose(); this.sailLook.geometry = buildSailLook(sl);
-    this.hullLook.geometry.dispose(); this.hullLook.geometry = buildHullLook(hl);
-    this.gearLook.geometry.dispose(); this.gearLook.geometry = buildGearLook(lv);
+    this.sailLook.geometry.dispose(); this.sailLook.geometry = buildSailLook(sl, mw);
+    this.hullLook.geometry.dispose(); this.hullLook.geometry = buildHullLook(hl, mw);
+    this.gearLook.geometry.dispose(); this.gearLook.geometry = buildGearLook(lv, mw);
     this.topsail.visible = sl >= 2;   // the flying jib from the second level (was the third), so the sails show a step sooner
   }
 
