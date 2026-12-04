@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit d07e042 on 2026-12-04. 2107 in-game lines carry an ID.
+into the game. Built from commit 811e34b on 2026-12-04. 2108 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2107 lines.
+line says which file it goes back into. 2108 lines.
 
 
 
@@ -3692,6 +3692,9 @@ line says which file it goes back into. 2107 lines.
   RAID-0041 | "They all say that." She does not draw. Not yet.
   RAID-0042 | Her people come over your rail. They look at the waterline a long time, and take ${took}. "Too high," says Vosk. "Not her."
   RAID-0043 | Vosk takes both purses without counting. "Not the one," she says, and her ship turns away.
+
+### RAID / ADDED 2026-12-04
+  RAID-0044 | The Quiet Hand turns away. Her lanterns go out, one by one.
 
 ### RAID / RETIRED (the text is no longer in the game; these IDs are never used again)
     was RAID-0009 | Hask, at the guns: "${GUNNER[id]}"

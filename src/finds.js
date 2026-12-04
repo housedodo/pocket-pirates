@@ -57,8 +57,8 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const notYet = (ids) => ids.filter((id) => !(state.story.chest || []).some((x) => x.id === id));
 
 /** one find for the chest on island `d` (or null: coin alone). Nothing is changed until `.apply()`. */
-export function rollFind({ world, d, region, dark, first }) {
-  if (first || DEMO() || Math.random() >= FIND_CHANCE) return null;
+export function rollFind({ world, d, region, dark, first, force }) {   // force: the dev panel asks for one kind (chart, goods, part, page, curio, oddity, cache)
+  if (!force && (first || DEMO() || Math.random() >= FIND_CHANCE)) return null;
   const kinds = [];
   const wreck = world ? fixedWrecks(world).filter((w) => !state.rumoured['wreck:' + w.id] && !(state.collected && state.collected.has && state.collected.has('fw:' + w.id)) && w.id !== 'husband' && w.id !== 'gull')
     .sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z))[0] : null;
@@ -69,6 +69,7 @@ export function rollFind({ world, d, region, dark, first }) {
   let r = Math.random() * kinds.reduce((a, [, w]) => a + w, 0), kind = 'goods';
   for (const [k, w] of kinds) { r -= w; if (r <= 0) { kind = k; break; } }
 
+  if (force) kind = force === 'chart' && !wreck ? 'goods' : force;
   if (kind === 'chart') {
     return { kind, icon: 'chart', name: 'A scrap of chart', say: `It marks ${wreck.name}.`, apply: () => { revealWreck(world, wreck.id, 'a scrap of chart'); return `A scrap of chart: ${wreck.name} is marked on yours now.`; } };
   }
@@ -88,11 +89,11 @@ export function rollFind({ world, d, region, dark, first }) {
     return { kind, icon: 'page', name: 'A page from a log', say: 'Folded small, under the coins.', dark, apply: () => { state.notes.push({ text, dark: !!dark, w: '' }); return 'A log page is put with your notes.'; } };
   }
   if (kind === 'curio') {
-    const id = pick(notYet(Object.keys(CURIOS)));
+    const left = notYet(Object.keys(CURIOS)), id = pick(left.length ? left : Object.keys(CURIOS));
     return { kind, icon: 'curio', name: CHEST[id].name, say: 'Wrapped in a rag at the bottom.', apply: () => { chestAdd(id, 'a buried chest'); return ''; } };
   }
   if (kind === 'oddity') {
-    const id = pick(notYet(Object.keys(ODDITIES)));
+    const left = notYet(Object.keys(ODDITIES)), id = pick(left.length ? left : Object.keys(ODDITIES));
     return { kind, icon: 'jar', name: CHEST[id].name, say: 'It was not in the riddle.', dark: true, apply: () => { chestAdd(id, 'a buried chest'); return ''; } };
   }
   // cache

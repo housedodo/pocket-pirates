@@ -29,6 +29,8 @@ import { CAVES } from '../caves.js';
 import { NIGHT_MODES } from '../daynight.js';
 import { toast } from './dom.js';
 import { spawnCrew } from '../systems/raiders.js';
+import { rollFind } from '../finds.js';
+import { LOOKS } from '../chestart.js';
 
 const SLOTS_KEY = 'pocket-pirates-dev-slots-v1', UI_KEY = 'pocket-pirates-dev-studio-ui', NSLOT = 5;
 const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* blocked */ } } };
@@ -221,8 +223,12 @@ function html() {
     <div class="dsrow">${B('clues:all', 'All seen')}${B('clues:none', 'None seen')}</div><div class="dsgrid">${clues}</div>
     <div class="dssub">Threads</div><div class="dsrow"><select id="dsThread">${THREAD_IDS.map((t) => `<option>${t}</option>`).join('')}</select>${B('wake', 'Wake')}${B('sleep', 'Sleep')}${B('thgo', 'Go to it')}</div>
     <div class="dsrow"><b class="dsv" data-v="threads"></b></div>`)}
+  ${sec('dig', 'Digging and finds', `<div class="dsrow">Chest <select id="dsDigLook">${Array.from({ length: LOOKS }, (_, i) => `<option value="${i}">make ${i + 1}</option>`).join('')}</select>
+      Find <select id="dsDigFind">${['none', 'chart', 'goods', 'part', 'page', 'curio', 'oddity', 'cache'].map((f) => `<option>${f}</option>`).join('')}</select></div>
+    <div class="dsrow">Dig here ${B('dig:sand', 'Sand (damp)')}${B('dig:shingle', 'Shingle (gulls)')}${B('dig:dune', 'Dune (bearings)')}${B('dig:mud', 'Mud (bearings)')}</div>
+    <div class="dsrow"><small>The chest is found on the first square you strike; the find is applied when the reveal ends.</small></div>`)}
   ${sec('scenes', 'Scenes and sequences', `<div class="dssub">At sea</div><div class="dsgrid">${B('edge', 'The Edge')}${B('wakeup', 'The waking')}${B('diver', 'The diver')}
-      ${Object.keys(LOST_CARDS).map((k) => B(`lost:${k}`, LOST_CARDS[k].title)).join('')}${B('hut', 'The hut card')}${B('race', 'Sunday race (13:50 off Tama)')}</div>
+      ${Object.keys(LOST_CARDS).map((k) => B(`lost:${k}`, LOST_CARDS[k].title || k.replace('lost_', 'Lost: '))).join('')}${B('hut', 'The hut card')}${B('race', 'Sunday race (13:50 off Tama)')}</div>
     <div class="dsrow"><select id="dsCave">${caves}</select>${B('cave', 'Open scene')}</div>
     <div class="dssub">The Table and the endings</div><div class="dsgrid">${B('table', 'Arrive at the Table')}${endings}</div>
     <div class="dssub">After the endings</div><div class="dsgrid">${B('rises:wake', 'Rises: the last waking')}${B('rises:over', 'Rises: game over')}${B('rises:back', 'Back to the table')}
@@ -305,6 +311,13 @@ function act(a) {
     lost: scene(() => { gm.sighting.clear(); gm.spawnSight(p); }),
     hut: scene(() => gm.openModal('hut')),
     race: scene(() => { while (weekday() !== 6) state.dayN++; delete st.raceDay; rt.forced = null; arrive(descAt('0,-1'), 'Tama, for the race'); X.devTime(13 + 50 / 60); }),
+    dig: scene(() => {   // the dig screen on any beach, with the chosen chest make and find (finds.js, digging.js)
+      const look = +el.querySelector('#dsDigLook').value, kind = el.querySelector('#dsDigFind').value, near = { x: ship.pos.x, z: ship.pos.z, seed: 99 };
+      const f = kind === 'none' ? null : rollFind({ world: gm.world, d: near, region: 'home', dark: kind === 'oddity' || rt.dread > 0.6, first: false, force: kind });
+      gm.digGame.start({ cols: 8, rows: 5, beach: p, look, chestSeed: 77 + look, digs: 12, stones: p === 'shingle' ? 3 : 1, lie: 0, sun: () => ({ elev: 0.9, gx: 0.2, gy: 0.9, dim: 1 }),
+        reveal: () => ({ title: f ? f.name : 'A bag of old doubloons.', say: f ? f.say : 'Heavy, and green at the edges.', icon: f ? f.icon : 'gold', dark: !!(f && f.dark) }),
+        onDone: () => { const t = f && f.apply(); if (t) toast(`Dev: ${t}`, false, 4000); }, onFail: () => toast('Dev: the dig failed', false, 2500) });
+    }),
     cave: scene(() => { const kind = el.querySelector('#dsCave').value; gm.openCave({ id: `cave:dev-${kind}`, kind, x: ship.pos.x, z: ship.pos.z, th: 0, r: 10 }); }),
     table: scene(() => { arrive(lmDesc(LM.table), 'the Table'); setTimeout(() => gm.openTable(true), 300); }),
     end: scene(() => ending(p)),

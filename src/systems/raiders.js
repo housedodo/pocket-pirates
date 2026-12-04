@@ -165,6 +165,7 @@ export function spawnCrew(id, x, z, st) {   // st: a livery key (only 'a' since 
   return s;
 }
 /** each frame (main.js): bring one in now and then; each kind keeps its own way of coming at you */
+const COMPANY_T = 75;   // seconds she keeps company, unanswered, before she leaves (modals do not count)
 export function crewTick(dt) {
   if (DEMO() || !G.traffic || !rt.started || rt.modal) return;
   if (!unlocked(state, 'cannons')) return;   // no raiders of any kind before the cannons
@@ -206,6 +207,7 @@ export function crewTick(dt) {
       const w = G.wind ? G.wind.dir : 0, ux = -Math.sin(w), uz = Math.cos(w), tx = S.pos.x + ux * 45, tz = S.pos.z + uz * 45;
       steer(toward(tx, tz), clamp(Math.hypot(tx - s.x, tz - s.z) / 4, 2, Math.max(9, S.speed + 3)), 0.9);
       if (rt.nerves != null && d < 120) rt.nerves = Math.min(1, rt.nerves + dt / 200);
+      if ((s.company = (s.company || 0) + dt) > COMPANY_T) { s.state = 'paid'; s.heading += Math.PI * 0.7; toast('The Quiet Hand turns away. Her lanterns go out, one by one.', false, 5000); }   // she tires of waiting (owner, 2026-12-04); she asks again at a later meeting
     }
   }
 }
