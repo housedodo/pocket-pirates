@@ -492,3 +492,212 @@ A sound that carries story needs a visible twin; a player with the sound off mus
 - `[UNVERIFIED / OPEN QUESTION]` Whether "The tune is kept" has its own composed melody yet: CANON 2026-11-18 says "its own tune comes later".
 - `[UNVERIFIED / OPEN QUESTION]` The brief in AUDIO.md "Brief: sound for the redesigned world (not built)" lists a Slack current tone, a seam swell, a blue-lamp hum, a tower note and murmured numbers from sleepers; none is in `CUES`. Treat as not built.
 - Stage 5 "Cosmic" is **nothing**, not a composed sub-bass piece; the SOUNDTRACK_BRIEF's five-stage sub-bass/Shepard-Risset idea was not built.
+
+---
+
+## 3. UI/UX
+
+### 3.1 Principles (RULES 9-20, 22-24; STYLE 5)
+1. **The HUD stays wordless**: time, place and the slip; gold only in Orders and where it is spent (the harbour, the shipyard, a ship alongside; owner 2026-12-02). A new gauge names itself once (`nameMeter`: a small gold tag for 7 s) and is then silent. No minimap: the chart (M) is the map (CANON 2026-11-12).
+2. **The game never points** (RULES 11, T5): no dot, way line or chart course for a goal; the dot and the slip's third line follow only a mark the captain set (a pin or a pinned rumour). It never marks agreement either (RULES 23a).
+3. **Nothing is a locked tab** (RULES 13): a section the story has not reached is not printed; a greyed button stays readable and answers a click with one line.
+4. **The slip is always: what, where, which way, how long** (RULES 14); distances are plain units from Tama's pier, never minutes (RULES 15).
+5. **Pixel-crisp**: every UI canvas is drawn small and shown `image-rendering: pixelated`; no gradients (Bayer dither between 3-4 colours), no blur, no rounded corners, no hairlines, no smooth easing on pixel things (use `steps(n)`); icons are pixel sprites (`pxi('name')`), never emoji or symbol glyphs (RULES 9).
+6. **E works under way** (RULES 18): anything that needs the ship drops the anchor by itself (`HEAVE_KINDS`, `anchorTick`); never ask the player to stop by hand.
+7. **Flavour on a quota** (RULES 9a): a remark nobody needs goes through `aside()` / `mate.aside()`: at most one every 45 s from anyone (`ASIDE_GAP`), with chance `talkative()` = 1 below dread 0.3, 0.6 below 0.5, 0.35 below 0.7, 0.15 below 0.85, 0 above. The silence is the point.
+8. **At the Table no key acts** (RULES 20a): not E, Esc, number, Enter, Space, nor the pad; only the buttons, chosen by hand. The ending buttons stay pinned to the bottom edge.
+9. **A letter is shown where it is taken** (RULES 19); **the log's bookmarks never move** and a click beside the book does not close it (RULES 20); **Mara's box never covers the ship or the water ahead of the bow** (RULES 17).
+
+### 3.2 Typography
+- **Two typefaces only** (RULES 22): **DotGothic16** (`public/fonts/dotgothic.woff2`) for all interface text and headings, on a 16 px grid (16, 32, 48); **Pirata One** (`pirataone.woff2`) for the title logo, harbour name banners, chart harbour labels, the Friday paper's masthead and the "LAND HO" name. Never bold or italic (`.txt` sets weight 700 as a fake-bold shadow, but body text is `font-weight: 500 !important` in key places). Bundled, open licence, no web fonts at run time; single-file builds inline them as base64.
+- `--pxfont: "DotGothic16", "Courier New", monospace`. `jersey10.woff2` is on disk but **switched off, not deleted** (`UI_FONT = null`; `data-uifont="b"` CSS exists): Jersey 10 overlapped in the HUD and the log (CANON 2026-11-12, "DotGothic16 again for now"). Chart fonts: `FONTS = { disp: Pirata One 22/26 px, body: DotGothic16 16 px }`.
+- Sizes: 16 px is the working size; title banner `#landho span` 48 px Pirata One with a 3 px `#5a1612` and 6 px `#1a0606` block shadow; paper headlines 24/34/48. Licence files (Pirata One, Jersey 10, DotGothic16: SIL OFL as recorded) are **not yet opened and checked** (RULES "Before shipping the demo"): `[UNVERIFIED / OPEN QUESTION]`.
+- Colour tokens (`index.html` first `:root`): `--ink: #fff7d6` (cream text), `--gold: #ffd23a`, `--gold-dim: #c9a85c`, `--paper: #f4ead0`, `--paper-2: #ecdcb0`, `--ink-dark: #2a1608`, `--ink-brown: #2c1a0c`, `--horror: #ff70d0`, `--edge-navy: #120c1c`, `--shadow: #1a1230`, `--panel: rgba(18,14,40,.62)`. Use tokens, never the hex.
+- Z layers: `--z-hit 2, hudtop 3, modal 4, scene 5, fade 6, panel 7, toast 8, notice 9, tool 12, onboard 29, ending 30, credits 31, awaken 40, dev 60`.
+
+### 3.3 Panels, menus and icons
+- `.panel`: an 8x8 dithered navy tile (`--pxpanel`, shown at 32 px), **no CSS border**; the frame is four hard 4 px box-shadows in `--pxedge` (notched pixel corners), a 4 px pixel drop shadow and 4 px inset highlight/shade. Horror panels set `--pxedge: #ff70d0`. `.menu`: same idea with a gold inner ring and dark outer ring; buttons are dithered tiles with stepped borders and a gold border on hover/focus.
+- Tiles (`src/pixelui.js installPixelUI`): `--pxpanel` (`rgba(20,18,44,.86)` / `rgba(30,28,62,.86)`, dirt `rgba(8,6,18,.9)`), `--pxmenu` (`#1b1538`/`#241c4c`, dirt `#0e0a20`), `--pxbtn` (`#2c2160`/`#352870`, dirt `#1a1240`), cork `--pxcork` (`#66452a` family) and wood grain `--pxgrain` for the harbour board; sprites `--px-anchor/guest/eye/pin/seal/twine` (8x8, Mara's portrait is the anchor, shown at 4x).
+- Icons: 7x7 or 8x8 grids in `ICONS` (HUD, `.ico.*`) and `GLYPHS` (inline `pxi`). HUD set: `coin sun moon dawn dusk cloud cloudn rain storm fog flag hull sail`; glyphs: `fish banana coconut mango pineapple papaya crate skull dolphin letter ribbon talk ball paint check open next star nostar pip nopip pause tleft tright shot target left right up down bed rod rudder spy crew lamp chain divebell boat`. A new icon goes in the same format; palette letters in `ICON_COLS`.
+- Bars: hard fills with a 4 px stripe (`repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.25) 8px 12px)`), 8 px high, stepped dark border.
+- **Feedback stays on the pixel grid** (G1): a hit is a hard red frame (`#hit.on` 8/16/24 px stepped inset shadows `#c8402a`, 140 ms, world holds 60-80 ms); gold counts in hard steps; nothing made of pixels is eased or scaled; toasts leave in three steps.
+- **Locked interface** (`gates.js`): a sign, button or log tab the story has not reached is grey, dark, half transparent (`.locked`), no hover; a newly opened one pulses teal (`.fresh`); the one the current quest needs pulses gold (`.next` / `.hl`).
+
+### 3.4 Screen flow
+
+```mermaid
+stateDiagram-v2
+  [*] --> Title: load (unless ?autostart or ?notitle)
+  Title --> Fade: Set sail
+  Title --> NewVoyage: New voyage (press twice, 4 s window)
+  NewVoyage --> Title: erase save, reload
+  Title --> ClosedVoyage: story.over (full game)
+  Fade --> Intro: first time (9 s cinematic, any key skips)
+  Fade --> Sailing: continued voyage
+  Intro --> Sailing
+  Sailing --> Harbour: E at a pier
+  Harbour --> Sailing: Set sail
+  Harbour --> Shipyard: Open (market > Shipyard)
+  Shipyard --> Harbour
+  Sailing --> Log: M / J / pad Y
+  Log --> Sailing: M / Esc / Close
+  Sailing --> Pause: Esc / P / blur / Start
+  Pause --> Settings
+  Settings --> Sound
+  Settings --> Display
+  Settings --> Controls
+  Settings --> Keys
+  Pause --> DevTools: dev only
+  Pause --> Title: Save and exit to title
+  Sailing --> Card: encounter or cave
+  Sailing --> Hut: first throw (die)
+  Sailing --> Table: arriving at the Table by the Water
+  Table --> Ending: a chosen option (buttons only)
+  Ending --> Sailing: Keep sailing (Good Dreams, tune, etc.)
+  Ending --> Credits: End the voyage
+  Credits --> Title
+```
+Closed voyages (She Rises, the Unseen Throw, Your Seat set `state.story.over`): the title then offers only "Begin again" and "Go back to the table" (`systems/endgame.js`). Modals set `rt.modal` (`'chart'`, `'harbour'`, `'pause'`, `'yard'`, `'card'`, `'cave'`, `'hut'`, `'pig'`, `'ship'`...); `dt` is 0 while a modal is open, `vdt` keeps visuals moving ashore and on the title.
+
+### 3.5 HUD layout (sailing)
+All elements are in `#hud` (`position: fixed; inset: 0; pointer-events: none`), 16 px type with a 1-2 px shadow outline; `H` hides the whole HUD; `?hud=0` starts hidden.
+
+```
++--------------------------------------------------------------------------------+
+| [sun] 08:00 Sun        (top centre: pause button, touch only)     .--------.   |
+| [ Place line  ]                                          wind ring |  N     | |
+| [ SLIP: what  ]                                          144x144   |   \    | |
+| [  where      ]                                          (36x36 px |  (^)   | |
+| [  which way  ]                                           x4)      '--------' |
+|    (tracker, hidden with Q)                              [sail ####------]    |
+|                                                           [hull ###### 87 ]   |
+|                                                           [ball 8 ] [reload]  |
+|                         (toasts, centre, top 14%)         [oil #####-]        |
+|                          LAND HO / CHAPTER (22-32% down)                      |
+|                                                                                |
+|                                                                                |
+|   .------------------------.                                                   |
+|   | Mara  "line, typed..." |    (E) prompt, centre, 84 px up                   |
+|   '------------------------'                         [saved-ship cue 120x52]   |
+|   [help keys, bottom left, fades]                                              |
++--------------------------------------------------------------------------------+
+```
+| Id | Element (DOM id) | Position and look | Source of truth |
+|---|---|---|---|
+| `ui_clock` | `#clock`: weather/sun icon, `HH:MM`, weekday (3 letters, always shown) | top-left panel; icon storm/rain/fog/cloud (day or night)/dawn/dusk/sun/moon | `ui/hud.js`, `index.html:919` |
+| `ui_placeline` | `#placeline` | panel, 6 px left border; the sea's or island's name | |
+| `ui_slip_tracker` | `#tracker` | max-width 280, hidden with Q; rows `main` (gold), `where` (paper), `way` (`#b9b6e0`); flashes gold 8 times on a new order; `.tag` red | `ui/hud.js slipInfo, etaText` |
+| `ui_wind_ring` | `#compass` `.windbox` (canvas 36x36 shown 144) | right 8, top 6; a thick gold arc where the ship sails fast, cream slower, a dark-red wedge into the wind; arrow = wind, triangle = bow, N tick; pings orange when a new order lands | `windmeters.js`, `index.html:30` |
+| `ui_sailbar` | `#sailbar` | right 12, top 176, width 124; gold fill; blinks orange when straining, red when torn | `index.html:32` |
+| `ui_hull_panel` | `#combatbox` | right 12, top 244; hull bar + number, cannonball count, reload bar (`#8fe6ff`), lamp-oil bar (`#oilrow`: flame icon, amber bar, red and blinking below a quarter) | `index.html:534` |
+| `ui_enemy_bar` | `#ebar` | a raider's hull while engaged | |
+| `ui_mara_box` | `#mate` | below 900 px wide: bottom centre; above: bottom-left (left 12, bottom 96, width min(430, 34vw)) so it never sits across the bow; face 32 px, name, typewriter text with voice blips; `.glitch` and `.dark` variants | `index.html:545,862` |
+| `ui_prompt` | `#prompt` | bottom centre, 84 px up (rises above Mara's box on narrow screens); gold progress bar for held actions | `index.html:38` |
+| `ui_toasts` | `#toasts` | top 14%, width min(560, 90vw), at most 3 stacked, 5.2 s default; held while the diver, the Edge or the sail home run (`setToastHold`) | `ui/dom.js` |
+| `ui_landho` | `#landho` | top 22% (32% overridden): small gold letter-spaced line, then the name in Pirata One 48 px; also CHAPTER cards; plays 4.5 s in 18 steps | `index.html:761` |
+| `ui_qbanner` | `#qbanner` | "Orders kept" with reward and "NEW ORDERS" cards | `main.js questCue` |
+| `ui_savecue` | `#saveship` | bottom right 120x52: a 20x11 pixel ship sailing over a dashed wave strip; "Voyage saved" | `main.js:380` |
+| `ui_help` | `#help` | bottom-left key hint, fades; F1 shows all | `input.js:108` |
+| `ui_dig` | `#digui` | top-down pixel beach canvas 200x168, corner-bracket cursor | `digging.js` |
+| `ui_fish` | `#fishui` | ring minigame (strike bar with a zone and a mark), tinted by water | `fishing.js` |
+Hit frame `#hit`, scene fades `#fade`, intro letterbox `#introbars`, `#introskip` ("any key to skip"), debug line `#debug`, the dev abyss tag `#abyssTag`.
+
+### 3.6 The log (the captain's book) (`ui_logbook`, `src/logbook.js`, `#chart.modal`)
+A battered pixel tome: dithered scratched stained leather, brass corners, foxed pages, torn transparent edges, stack of hard pixel shadows; bookmarks are cloth ribbons with frayed ends on the right and pale paper slips on the top edge (`#efe6cf`, ink text, folded corner, open tab pulled out flat and whiter); page text gets the `#roughpx` filter. The book hangs from one top edge on every tab; the wide chart page shifts the row in so a tab is always where it was.
+| Bookmark | Id | Holds |
+|---|---|---|
+| Chart (1) | `ui_log_chart` | the inked portolan on vellum (`chartstyles.js`, `chart.js`): painted means sailed, bare vellum elsewhere, rhumb lines from the compass rose, ink sprites (anchor, cross, query, flag, pin, crate, tree, palm, hill, peak, house, spire, root, light, fleur), pencil means noticed, a slate-ink fog wall where the ship is not fitted; pins; a hover card; harbours labelled in Pirata One. Palette (`TH.a`): paper `[231,213,168]`/`[221,201,152]`, sea wash `[150,190,176]`, rim `[98,146,146]`, ink `[52,32,18]`, soft `[120,92,60]`, red `[158,46,28]`, gold `[164,104,22]`, pencil `[58,58,122]`, fog wall `[70,82,96]`; chart rendered at half resolution and posterised with an ordered dither |
+| Orders (2, key J) | `ui_log_orders` | the slip first (cream-gold paper, red edge, "Show on chart"), goals, errands, rumours, gold, standing, crew |
+| Ship's book (3) | `ui_log_book` | dateline ("Sunday - day 14", faint, centred), journal, the catch book (one 72x36 pixel portrait per fish; heard-of fish are a brown shadow, unknown a faint shadow), the ship, standing, crew and stores, seen at sea, the half-seen ghost ships; printed only once reached (`shut()`) |
+| Sea chest (4) | `ui_log_chest` | keepsakes with a use, ship things, remnants; there from the first thing put in it; not printed before |
+New pages become sections of one of the four bookmarks, never a fifth (RULES 12). Autosave: every 4 s (`rt.tNow - rt.lastSave > 4`) and on quest finish or docking, with the saved-ship cue.
+
+### 3.7 Harbour (`ui_harbour_panel`, `ui/harbour.js`, `ui/harbourlayout.js`; layout "signposts on the pier")
+No dark overlay: the camera rests on the village (a little left), the village keeps living, the clock stands still, the sailing HUD fades out. Banner (`.hbBanner`): the harbour name in Pirata One across the top, the day, and the last villager line in pale rose. Five wooden signposts along the bottom: **Board, Market, Tavern, Shipwright, Set sail** (keys 1-4, E; arrows step); a red number on a sign means something waits. Services can be narrowed per harbour (`NAMED.<id>.services`, RULES 24e) and open with the goals (CANON 2026-11-19 T3).
+
+```
++------------------------------------------------------------------------------+
+|  Haven's name (Pirata One)         Day 14, Sun                                |
+|  "last villager line"                                                         |
+|                                                                               |
+|   (village, alive)              +-----------------------------------------+   |
+|                                 | Harbourmaster's board       Gold: 214   |   |
+|   messages stack here,          | [Hand in] [Work] [Word] [Info]  (Tab)   |   |
+|   under the name                | +-pinned note---------------+ [Hand in] |   |
+|                                 | | icon  short title   +12g  |           |   |
+|                                 | +---------------------------+           |   |
+|                                 |  (about 5 cards a page, pager row)      |   |
+|                                 | detail strip: full text of the card     |   |
+|                                 | quiet line: the week and the quay       |   |
+|                                 +-----------------------------------------+   |
+|   [Board] [Market] [Tavern] [Shipwright] [Set sail]    (signposts)            |
++------------------------------------------------------------------------------+
+```
+- **The panel never scrolls** (2026-12-02): as tall as its content, from under the banner (top 104 px) to above the bottom posts, `overflow: hidden`; sub-tabs `hand` Hand in (groups FINISH HERE, A LETTER, THE HARBOUR), `work` Work, `word` Word (RUMOURS, LOCAL CHART, ON THE PIER), `info` Info; a tab with nothing is not printed, with one left the row goes; paged at `PAGE_CARDS = 5` by a pager row, never a scrollbar; what a card shortens keeps its full text in the strip and a tooltip. CSS between `HB-LAYOUT START/END` in `index.html`.
+- **Skin**: a pinned-notices board (owner picked D, then cork and twine, 2026-12-02): cork board in a wood frame (`#5a3a1e`, seams `#3a2412`), each job a paper note with a red pin or wax seal, gold kept for the board's own headers, purple stays on speech. CSS `HB-SKIN START/END`; `paintSkin` in `harbourlayout.js`.
+- Market sections: SELL (with price note, market-day and festival notes), BUY (cannonballs, chain shot), stores, SAILCLOTH, LAMP OIL, the Friday paper (`newspaper.js`: newsprint cream, 4 px grain, Pirata One masthead, drop cap, yellows and stains with dread), SHIPYARD (opens the turntable).
+- Villager lines use a Mara-style box with a 16x16 portrait (64 px).
+
+### 3.8 Pause, settings and title
+| Screen | Id | Content |
+|---|---|---|
+| Title | `ui_title` | `#title`: logo canvas (`drawTitleLogo`: "Hoist" in Pirata One, bone white `#f4ead0`-`#b8a47c` dithered, dried-blood block shadow `#5a1612`/`#1a0606`) over the live scene (the Gull alone at sea at a random hour); menu `Set sail`, `New voyage` (shown only with a save; "Really? Press again" within 4 s), `Fullscreen`, `Threads (dev)`; red pennant pointer; blink "Enter to choose"; W/S/arrows move, Enter/Space/E choose |
+| Pause | `ui_pause` | `Resume, Captain's log, Ask Mara for a hint, Settings, Dev tools (dev only), New voyage (erase save), Save and exit to title, Save and quit (hidden unless packaged)` |
+| Settings | `ui_pause_settings` | `Sound and music, Display, Controls, Keys, Fullscreen` |
+| Sound and music | | Sound on/off, Music on/off, three sliders (section 2.3) |
+| Display | | `Ocean: <style>`, `Night view: <mode>`, `Lamp: <strength>`, `Shake`, `Rumble`, `Wobble`, `Flashes` |
+| Controls | | key table (below) and a pad table |
+| Keys | | one row per action ("Interact: E"), press a key to rebind (`input.js KEY_ACTIONS`, `settings.keys`), Reset all keys |
+| Dev tools | | Full-dread effects (test), Sound mixer (F8), Sound studio (F9) |
+| Shipyard | `ui_shipyard` | turntable (`#yardmodal`); tabs Hull, Sails, Colour, Shape, Figurehead (`GROUPS`); swatches with price or "Locked: <requirement>"; `Wear it / Buy Ng`, `Back`; found-only items appear once in the sea chest; drag to turn |
+| Other modals | `ui_card`, `ui_dive`, `ui_cave`, `ui_hut_die`, `ui_tavern_dice`, `ui_ship_trade`, `ui_ending`, `ui_credits`, `ui_demoend` | encounter cards (1/2 to choose, "Sail on [E]"), the dive and cave painted scenes 320x180, the hut's die (canvas 72x72 shown 216; Space throws), the tavern pig game, hailing a ship, ending card (`#ending`, a painted PNG, one short line, buttons `Keep sailing` / `End the voyage`), credits roll (`#credits`, placeholder text), the demo's "TO BE CONTINUED" |
+Dice: yellowed bone d20 with a dark red 1; the check die starts pale bone and darkens in four steps to stained bone with a blood-dark 1: same numbers, same texture, "never a new colour, only age". The die is twenty-sided in every painted picture (CANON 2026-11-19).
+
+### 3.9 Input map
+| Action | Keyboard (default code) | Pad | Touch |
+|---|---|---|---|
+| Steer | A / D, arrows (`steerL`, `steerR`) | left stick (analogue) | `#tL`, `#tR` |
+| Sails out / reef | W / S, up/down (`sailUp`, `sailDown`); with oars: row forward/back | left stick up/down | `#tU`, `#tD` |
+| Oars | G | LT | `#tG` |
+| Interact (E; works under way) | E | A | `#tE` |
+| Fish | C | X | `#tC` |
+| Strike, fire, go on | Space | RT | `#tX` (ball) |
+| Chain/round shot | B | | `#tB` |
+| Captain's log / Orders | M / J | Y | `#tM` |
+| Tracker / follow next | Q / T | View tap | |
+| Ask Mara | Y | View hold | |
+| Hide HUD | H | | |
+| Look left / right / ahead | Z / X / V | LB / RB | pinch / drag |
+| Tilt | R / F, mouse drag | | one-finger drag |
+| Zoom | wheel, `-` / `=` | right stick up/down | two-finger pinch |
+| Lamp | L | left-stick press | |
+| Pause | Esc, P | Start | `#tP` |
+| Help | F1 | | |
+| Dev (dev builds only) | 1-4 time of day, `[ ]`, `,` `.` quest, F6 weather, F7 finish quest, F8 mixer, F9 studio, backtick debug, 0 stop test | | |
+Rebindable actions (`KEY_ACTIONS`, 22): steerL, steerR, sailUp, sailDown, interact, fish, strike, oars, lamp, log, orders, tracker, follow, hint, hud, camL, camR, camReset, tiltDown, tiltUp, zoomIn, zoomOut. Reserved (cannot be bound): Escape, P, Enter, Tab, arrows, digits, numpad digits, F-keys, Backquote, comma, period, brackets, modifier keys. Pad in a screen: sticks and d-pad move a focus between buttons (the existing gold ring, no new look), A presses, B backs out, LB/RB change tab, Start pauses; rumble exists and starts off with reduced motion.
+
+### 3.10 Accessibility: what exists, what does not
+Exists:
+- **Comfort settings** (G4, `settings.comfort`): Shake (camera shake, tremor, roll), Wobble (picture wobble and colour split), Flashes (lightning, the hut's bad-throw burst, the hit frame becomes one faint ring), Rumble; all four **default off when the OS asks for reduced motion** (`prefers-reduced-motion`).
+- **Full key rebinding**, gamepad support with menu focus, touch controls, two-finger zoom, wheel and key zoom.
+- **Independent volume** for music, ambience and effects; mute; silent twins for story sounds (section 2.9).
+- Night view and lamp strength options (a player can make nights brighter: "Bright moon", "Beacon"); night is never pitch black by moonlight (owner 2026-12-02).
+- A 16 px minimum type grid on desktop, large pixel icons, high-contrast cream-on-navy panels with text shadows; locked controls stay readable.
+- Pause on window blur.
+Gaps (honest assessment, none are in docs as planned work) `[GAP]`:
+- No text-size or UI-scale setting (desktop `zoom` applies only to mobile and 2400x1300+ screens, `index.html:903`); text under 14 px on narrow screens (10 px bookmark labels at under 760 px).
+- No colour-blind mode; several cues rely on gold vs red (hull, sail strain) with some redundancy (blinking). The chart separates states by ink and pencil but no colour-blind audit exists.
+- No captions or visual indicator for sounds beyond the silent twins; no screen-reader semantics (one `aria-hidden` SVG; no ARIA roles or labels on the book, panels or buttons); focus is a gold ring but tab order is not audited.
+- No hold-to-toggle alternatives for held inputs (reel with Space, held E bars); no auto-sail or one-switch mode.
+- The wobble, dither and snap are intrinsic to the look and cannot be turned off except wobble (snap and dither stay). Fog and dim nights are readable only via the night-view setting.
+- Difficulty is not adjustable; Mara's hint (Y) is the only help.
+
+### 3.11 Mobile build (`pocket-pirates-mobile.html`, `python3 scripts/single.py mobile`)
+The full game for phones (owner 2026-11-27): `window.__BUILD='full'; window.__MOBILE=true`. `main.js:816` adds `body.mobile` when `__MOBILE` or `(pointer: coarse)`.
+- **Landscape only**: portrait shows `#turnPhone` ("Turn your phone sideways", a rotated rectangle glyph) over everything (`z-index: var(--z-awaken)`).
+- **Touch pad always on** (`#touch`, bottom 40% of the screen, 64 px buttons, 56 px under 520 px height): left cluster `#tL #tR` (steer) at the left, `#tU #tD` (sails) at the right, plus E, C (rod), X (ball = strike/fire) in the bottom row, and extra buttons for the log `#tM`, oars `#tG` and shot `#tB`; a pause button `#tP` top centre.
+- **Pinch to zoom**, one-finger drag orbits and tilts (as the mouse).
+- **A smaller HUD**: under 520 px height `body.mobile #hud { zoom: 0.72 }`, modals `zoom: 0.78`; `#help` hidden on coarse pointers; Mara drops the key letters from her lines.
+- URL flags are ignored in the full and mobile builds (`PLAYTEST`), so there are no test tools on the phone.
+- Viewport meta `maximum-scale=1, user-scalable=no, viewport-fit=cover`, `theme-color #0b0820`, `mobile-web-app-capable`.
+- `[UNVERIFIED / OPEN QUESTION]` Performance on real phones: the render target is small (scale >= 2 gives at most about 320x180 to 480x270), but the whole game is one 27 MB HTML file and no mobile frame-rate figure exists in code or docs.

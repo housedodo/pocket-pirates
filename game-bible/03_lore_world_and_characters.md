@@ -309,4 +309,243 @@ Optional side goals (not the main chain, CANON 2026-11-11): fish, hail, bottle, 
 
 The hut is heard of from several sources (CANON 2026-11-19, T2): a voice on any pier but Tama's (MAIN-0344 to MAIN-0347), a bottle (MAIN-0206/0207/0298/0348, all signed R.), or a passenger. Mara before it: OBJ-0087 "I would rather not go there. But you are the captain." Her hint: "Look at the chart. Was it always there?" (OBJ-0088). After the first throw "Mara notices the hut on the chart" (MAIN-0214 "Captain... was that hut always on our chart? I did not draw it. Did you draw it?"; `storybeats.js hutNod`).
 
-<!-- PART_B -->
+## 7. Named places and ghost ships (`namedisles.js`, `ghostships.js`)
+
+Six named places (CANON; drafts) each with a ship: Saltwrack Point (Free Cays; ship `tidewarden`), Caravan Reef (Crown; `sunketch`), Gloomhaven Isle (Crown; `lanternbound`), The Shimmering Depths (Reef; `bathyal`), The Corpse Light (Lantern; `gallows`), Dagon's Rest (Drowned; `silentbarque`).
+Their text lives in STORY_MASTER section J under the `GHO-` and place IDs; `[UNVERIFIED / OPEN QUESTION]` which exact line belongs to which place (I did not map each line).
+
+Ghost ships (`ghostships.js`, GHO-0001..0008): the Lovibond, the Caleuche, the Flying Dutchman, the Mary Celeste, the Octavius, the Kobenhavn. They are real-world sea legends used as sightings, never explained and not tied to the sleeper in any line. Whether they are "earlier sailors" is not decided.
+
+---
+
+## 8. Mysteries and foreshadowing
+
+### 8.1 The seven questions (`[CANON]` section 4; the level is derived, never stored, never shown)
+
+| Q | Question (never player text in these words) | Answer, never stated | Where the world shows it |
+|---|---|---|---|
+| 1 | Who counts? | Someone has been writing you down since before you arrived | Customs Pier, Governor's Fort, Keepers' Ledger |
+| 2 | What is the Eye? | Something is under the sea, and it dreams | Two Players, Glass Lagoon, Oil Press, Dark Tower |
+| 3 | Who sat before you? | You are the latest, not the first | Kestrel, Cup, Name Wall, Marigold, Ribs |
+| 4 | What does a throw cost? | Your numbers land on other people | Tama's bells, the archive, Hammock Isle, the Marigold's log |
+| 5 | Why is Tama home? | Home is where it is kept soft | Tama's bells, the Drowned Bell |
+| 6 | What is Mara? | Someone who survived something | The Drowned Bell, the Sunken Street |
+| 7 | Can it end? | You choose what to do with the last throw | The Two Players' tune, the Halved Isle |
+
+A question is understood when sources from two or three regions agree (CANON 4). `[CODE]` `clues.js`: level per region is the max clue weight seen, summed across regions, capped at 3; `d3Open` = any three questions at level 2 or more; `tableOpen` = `d3Open` or a throw at the hut. Each region has one `gear` clue reachable only by diving bell or ship's boat (RULES 32a). The ledger is `state.story.seen`.
+
+### 8.2 Clue ledger (ids from `src/clues.js`; the line text lives in that file and in STORY_MASTER CLUE-xxxx)
+
+Mainline clue ids: CL-C3-a, CL-C1-a, CL-K-a, CL-R2-a, CL-R1-a, CL-C2-a, CL-F2-a, CL-F1-a, CL-F3-a, CL-L1-a, CL-L2-a, CL-L3-a, CL-D1-a, CL-BELL-a, CL-LAG-a, CL-RIBS-a, CL-HALF-a.
+Thread clues: CL-T-music, CL-T-bell, CL-T-coin, CL-T-house, CL-T-captain, CL-T-colour, CL-T-hollow (seven thread clue lines are `[DRAFT]`, CANON 8).
+Region clues: CL-RL-reef, CL-RL-crown, CL-RL-free, CL-RL-drowned. Gear (bell or boat) clues: CL-G-home, CL-G-reef, CL-G-drowned, CL-G-free, CL-G-crown, CL-G-lantern.
+Small wrong things: CL-H1-berth, CL-H2-hook, CL-H3-hole (and CL-X1-berth, CL-X2-hook, CL-X3-hole, the same set read after the hut).
+Capabilities a clue can grant: tally, arrivals, lamp, setdown, forecast, rest, hum, cupmark, bluelamp, date, lookup, streetline, wreckticks. `[UNVERIFIED / OPEN QUESTION]` exact capability per clue id (not mapped here).
+
+### 8.3 The three small wrong things before the hut (the third oar is cut)
+
+1. Two berths on the first fare (`ui/harbour.js`; CL-H1-berth).
+2. A bronze hook already in a catch (`main.js`; CL-H2-hook).
+3. A pre-dug hole on the second chest (`interact.js`; CL-H3-hole).
+Each happens once (RULES 8). Reading: a clerk's slip, a lost hook, an old dig. Truth: the player is not the first.
+
+### 8.4 Lost sailors (`systems/lostsailors.js`, LOST-0010..0013; dread 0.6 or more; things on the water, no choice cards since 2026-11-19)
+
+A man on a wreck with a ticket for two berths; a rowboat with a cut line; a man digging in black sand ("Nearly there"). Nothing says they are sailors who threw. CANON 2026-11-12: they went mad and vanished somewhere in the dread.
+
+### 8.5 The Edge (`systems/edge.js`)
+
+Played since 2026-11-16; triggers once at dread 0.9 or more. Two ways out. Over the lip: you wake off Tama; Mara's once-only line "You slept the whole way home, Captain. Kicked like someone falling." (MAIN-0337). Beat out against the current: the Edge is gone for the voyage. The far shapes past the lip are in CANON 2026-11-12 (section 2.1; what they are is open). At the Table the drawing is "ship falling down a hole" if you went over, otherwise the Edge alone; Mara reads once "What is down there? Who is there? Why is it there?" (TBL-0046).
+
+### 8.6 The seven threads (`marks.js THREAD_IDS`; `threads.js pickForSave`)
+
+| Thread id | In-game name | Region | Truth-side meaning |
+|---|---|---|---|
+| quest_thread_music | the Music out of the Fog | Free Cays | the Two Players' tune |
+| quest_thread_bell | the Drowned Bell / Bell Below | Lantern | `[UNVERIFIED / OPEN QUESTION]` beyond Q5 and Q6 |
+| quest_thread_coin | the Ferryman's Coin | Crown | |
+| quest_thread_house | the Strange High House | Crown | |
+| quest_thread_captain | the Other Captain | Reef | the empty Pained Raven |
+| quest_thread_colour | the Colour | Drowned | |
+| quest_thread_hollow | the Hollow Harbour | Drowned | |
+
+Three wake per save (not per seed; leans to ones this browser has not had; CANON 2026-11-28). STORY_MASTER G1 still says "from the seed": stale. Lines: TSC-0001..0067, TMOD-0001..0052. Only the Other Captain's truth is stated in CANON (empty ship, changed by dread, not old).
+
+### 8.7 Fragments, letters, notes
+
+- **Fragments (`harbourlife.js`)**: 16 in code (8 by style, 4 spare, 4 earlier) in HLF-0095..0143; STORY_MASTER's "12" is stale. Examples: HLF-0139 "RING SOFTLY. TWO STROKES, NEVER THREE." (on a bell's rim). The older "closed eye" fragment lines are retired.
+- **R.'s letters**: bottles signed R. (MAIN-0206 "If you find the black hut, do not sit down. I sat down. - R."; MAIN-0207, 0298, 0348; CLUE-0031..0034); the signature fades (`systems/rletters.js`). R.'s fate: MAIN-0298. Per LORE_CONNECTIONS, R. may be the earlier sailor or you (adopted 2026-11-19); never resolved.
+- **Perrin's letters** (`systems/perrin.js`, objectives): five after the hut (`perrin_crown`, `perrin_free`, `perrin_lantern`, `perrin_reef`, `perrin_drowned`): OBJ-0173, 0178, 0182, 0186, 0190; `[DRAFT]` (CANON 8). The first sealed letter (MAIN-0585 "It is about the weather. It is not about the weather.") is carried to a harbourmaster who burns it in the lamp (CANON 2026-12-02). Perrin's chart slips (LORE_CONNECTIONS). "Old Perrin's port" is deliberately not fixed (L-35 C).
+- **The Kestrel** (`secrets.js`): a wreck offshore of Tama, crossed off the Grey Tooth's list (PLC-0069); tales SEC-0001..0005. Wreck details beyond the code `[UNVERIFIED / OPEN QUESTION]`.
+- **The Marigold** (Reef; PLC-0050): "Day 31. A 1 at the hut. Nothing happened. I was relieved and ashamed."
+- **"Never above nine"** motif: a clerk's note that numbers never go above nine (PLC-0072); the Reef scratches the seven (CUST-0072). Ledgers are copies (LORE_CONNECTIONS A).
+
+### 8.8 Small wrong things in the world (examples, all `[CODE]` customs.js)
+
+CUST-0036..0049 sights (two cups, a mat nobody sits on, a lamp in an empty house, a place laid at the end of the table); the old hitch once per region (CUST-0050..0054); archive/ledger disagreements (CUST-0068, 0069, 0070); the lamp that explains too much was retired (CUST-0071) and replaced by CUST-0074.
+
+---
+
+## 9. Characters and NPCs
+
+Voice samples are exact STORY_MASTER lines. Motivations are only what the text supports; deeper motives `[UNVERIFIED / OPEN QUESTION]`.
+
+### 9.1 Mara (`npc_mara`)
+- **Role.** First mate, the player's companion; visible and audible only to the captain. Truth (CANON): an entity the sleeper made; her village came over from an earlier dream; she stays a mystery forever (2026-11-12, 2026-11-18). Q6 answer: "someone who survived something".
+- **Voice.** Cheerful, brief, never explains or confirms (RULES 7). OBJ-0002 "Morning, Captain! I am Mara, your first mate, and this is the Merry Gull. She is small, but she is ours." At the hut: MAIN-0026 "She never blinked"; MAIN-0028 "what is she writing down?". Pre-hut: OBJ-0087 "I would rather not go there. But you are the captain." Chart: MAIN-0214.
+- **Tells after the first throw** (once each, `G.lateTell()`): MAIN-0305 harbourmaster "Captain. Just yourself again? I will put you down as one."; MAIN-0308 innkeeper counts one head; MAIN-0307 the lamp throws one shadow.
+- **Village memory, four pieces** (`table.js MARA_MEMORY`, each after 90 s at sea): TBL-0020 the bell ("We had a bell at home, Captain. Two strokes, every hour. I had forgotten the bell.", needs CL-C3-a or CL-BELL-a); TBL-0021 the street down to the water (two regions seen); TBL-0022 the blue door (needs CL-D1-a); TBL-0023 the name she will not say (needs `d3Open`). The village is never named (RULES 10).
+- **Stage remarks:** OBJ-0118..0121; OBJ-0121 "I cannot remember the name of my own village" at stage 5. Near full dread ABY-0044/0047 ("Her coat is. Her boots are. Mara is not."). Banter with passengers PAS-0107..0118 (PAS-0116 "Alone is a strong word."; PAS-0118 "The ship. She's very patient.").
+- **Relationships.** Captain (player), the Lady (the Table; "Let Mara throw" once, she cannot lift the die), the sleeper (maker; never said).
+- **Arc.** Cheerful, then tells, then four memory pieces, then goes quiet at depth (HUSH thresholds). Her ending beats are in section 11.
+
+### 9.2 The Lady (`npc_lady`)
+Silent old woman at the table; throws, writes. Never speaks. HUT-0007, 0012..0014, 0018, 0021, 0022, 0024. Motive: keep it asleep. Her name, age, nature `[UNVERIFIED / OPEN QUESTION]` (not for the player).
+
+### 9.3 Perrin (`npc_perrin`)
+Old Perrin, the riddler: the first riddle at Tama (Hollow Cay Galen), the second riddle, letters that follow the player to each region after the hut. Motivation hidden; "about the weather. It is not about the weather." Whether Perrin is an earlier sailor `[UNVERIFIED / OPEN QUESTION]`.
+
+### 9.4 The Two Players (`npc_teo`, `npc_ilse`)
+Teo (guitar, a sandbar) and Ilse (violin, a rock); forty years, never met (PLC-0026, 0030). PLC-0067 "Never sat at her table. Never will. We play instead." MAIN-0310 "In the Cays they say the dark keeps quiet while somebody plays." They sailed, refused to throw, and found the tune soothes the sleeper (CANON 2026-11-12). Their ages and what became of the throw they refused `[UNVERIFIED / OPEN QUESTION]`.
+
+### 9.5 Haven Hesk's keeper (`npc_hesper`)
+Hesper, the only one who stayed; lit the lamp when the oil ran out and it burned. Lines MAIN-0419 (note), 0423..0425, 0428, 0429, 0432, 0447, 0455..0458, 0460. Knew Sabe (CANON). The harbour's rebuilding and loss are mechanical (section 5.7).
+
+### 9.6 Antagonists and raiders (`systems/danger.js`; RAID-0001..0044)
+Captain Vosk, the Red Widow (Reef; "Not the one"); the Toll ledger ("every toll already paid. The hand is yours."); the Patience; the Quiet Hand. They scale with region and days (`REGION_THREAT`). The follower (dread 0.68 or more, away from land) strikes a ship lying still or dark (`danger.js followerTick`). The faces behind them are not explained.
+
+### 9.7 Crew you can hire (`systems/hands.js`)
+Bram Coyle (gunner), Odile Marr (trader), Old Tansy (herbalist), Juno Cray (pilot), Teodor Sill (diver), Nell Wick (go-between), Wick's niece. Backstory lines exist in WRK/HAND IDs; `[UNVERIFIED / OPEN QUESTION]` each arc.
+
+### 9.8 Charter-giver and patrons
+Ambrose Teague (`systems/charter.js`): the four charters (Crown 1400, Cays 1000, Reef 1100, Lantern 1200). Patrons (`systems/patrons.js`): six three-step stories (feast, widower, mason, naturalist, choir, smuggler) with seeded names; none in the Drowned or Haven.
+
+### 9.9 Harbour residents (`harbourlife.js ARCS`)
+Ada (baker, Tama), Tilda (dog, Velto), Ines (widow), Nilo (boat), Old Sabe (keeper), Lune (singer), Marisol (bride), Corvo (counter). Lines HLF-0024..0086; Corvo HLF-0079..0086; Lune HLF-0064..0070, 0138. Their relation to the sleeper is not stated.
+
+### 9.10 The diver
+The figure seen at the end of the demo chapter (`faces.js`, `glimpse.js`); who it is `[UNVERIFIED / OPEN QUESTION]`.
+
+### 9.11 Others
+The diving-bell sailors, Kestrel's captain (named K.), and the Other Captain: all anonymous. Mr. Hale (STORY_EXPLORATION X-C1) is an idea only; the built line PLC-0022 is an unnamed man in a blue coat.
+
+---
+
+## 10. Diagrams
+
+### 10.1 Relationships
+
+```mermaid
+graph TD
+  Sleeper["the sleeper (never named)"] -->|dreams| World["the world"]
+  Sleeper -->|made| Mara
+  Lady["the Lady (silent)"] -->|keeps asleep with the die| Sleeper
+  Player["the captain"] -->|throws as every sailor| Lady
+  Mara -->|first mate| Player
+  Two["Teo and Ilse"] -->|tune soothes| Sleeper
+  Perrin -->|letters, riddles| Player
+  R["R. (bottles)"] -->|warns| Player
+  Hesper -->|keeps Hesk Light| Haven["Haven Hesk"]
+  Player -->|restores| Haven
+  Earlier["earlier sailors, Kestrel, Marigold, Other Captain"] -.->|sat before| Lady
+```
+
+### 10.2 Regions and factions
+
+```mermaid
+graph LR
+  Tama["Home Sound / Tama (home)"] --- Crown["Crown Traders (north)"]
+  Tama --- Free["Free Cays (east)"]
+  Tama --- Reef["Reef Brotherhood (south-west)"]
+  Tama --- Lantern["Lantern Guild (west)"]
+  Lantern --- Haven["Haven Hesk / Halved Isle"]
+  Crown & Free & Reef & Lantern --- Drowned["The Drowned (far, dread 0.72+)"]
+```
+
+---
+
+## 11. Endings (narrative side; `[CANON]` section 6; texts are `[DRAFT]` per CANON 8)
+
+All at the Table by the Water (1377, -1966). Hut: a roll over 10 wins, 10 is neutral, 9 or below is low. Table total: 20 or more is sleep, 10 or more dreams, else rises. Book weight in total within 3 either way; natural 1 and 20 stand.
+
+| Ending id | How | Needs | Tone |
+|---|---|---|---|
+| ending_long_sleep | Throw, 20 | nothing | still. World effect `[UNVERIFIED / OPEN QUESTION]` (CANON 8); code resets to a morning off Tama |
+| ending_good_dreams | Throw, 10 to 19 | nothing | warm, a little uneasy; no dread anywhere after |
+| ending_she_rises | Throw, 1 to 9 | nothing | dark; the Eye sequence follows |
+| ending_tune | Hum the tune | the Two Players heard | the only gentle, happy one |
+| ending_your_seat | Sit in the other chair | Q3 fully understood | dark; the book is read |
+| ending_unseen_throw | Go back to the boat or Sail on | set the die down once, or never threw after the first; Sail on always | uneasy |
+| ending_clean_page | Let her close the book | no harm, mercy 30 or more | eerie, gentle |
+| ending_lower_in_water | Take the book turned round to you | harm 20 or 3 hunted; only choice offered | dark |
+
+Other Table options: Hum (needs `hum`), Let Mara throw (once), Ask who counts (once, Q1 level 2 or more; she writes WHO COUNTS? / YOU), Leave. At the Table no key acts (RULES 20a). Ending text lines: TBL-0003, 0011, 0012, 0024..0056 (TBL-0032 AGAIN; TBL-0041..0045 SEAT). Epilogue (six lines) and credits are drafts and the credits come last (CANON 8). Waking off Tama after the Eye is not an ending.
+
+---
+
+## 12. Glossary
+
+**Items:** `item_die` the bone d20; `item_book` the Lady's ledger; `item_lens_lantern` opens the 1650 wall; `item_bell_gear` the diving bell; `item_chart` bought charts; Perrin's sealed letter; R.'s bottles; cosmetics (chests, wrecks, raiders' holds, never bought; `chest.js findLook`).
+**Factions:** `fac_crown_traders`, `fac_free_cays`, `fac_reef_brotherhood`, `fac_lantern_guild`, `fac_drowned`, `fac_haven_hesk`.
+**Terms:** dread (place-based, never time-based); strata; stage (stageOf + 1 in CANON); low water night; the hut; the Table; the Edge; the follower; the old hitch; the Guild's grace; kept (not taken).
+Banned player words: lid, eye (exception at bottom of dread), sleeper, Lady, "kept soft", "Mara is from".
+
+---
+
+## 13. Cut or superseded
+
+- The third oar (small wrong thing) `[CUT]`. Tides and the tide clock `[CUT]` (2026-11-26). Reefs and the Drowned race `[CUT]` (`REEFS_ON = false`). Lost-sailor choice cards `[CUT]` (2026-11-19). CUST-0032 (replaced by CUST-0075), CUST-0071 (replaced by CUST-0074). The "closed eye" fragment lines. Perrin's retired MAIN-0212. The "Lady never seen" rule (removed 2026-11-13). Demo ending beyond the diver.
+
+---
+
+## 14. Open and unverified
+
+### 14.1 CANON section 8, owner only (never fill in)
+- The six ending texts in `src/table.js` are drafts awaiting the writer (what each ending does is decided; The Long Sleep's is still open). Credits last.
+- Drafts awaiting the writer: Perrin's five letters (`perrin_*`), the six epilogue lines (`EPILOGUE`), the seven thread clue lines (`CL-T-*`), the credits.
+- LORE_BIBLE section 2(b), "Reserved for owner/writer" B-01..B-19 (see `docs/proposals/LORE_BIBLE.md`), includes B-06 (what the book says at the end), B-12 (the bell count), B-13 (the landing trial). `[UNVERIFIED / OPEN QUESTION]` the rest, not copied here.
+
+### 14.2 Unverified in this bible
+- Bell count: CLUE-0001 "fourteen", noonbell one stroke, HLF-0139 "two strokes, never three", GRT-0076 "Twelve, every day", TBL-0020 "two strokes every hour" (B-12 / L-42).
+- "Sabe of Galra" (CANON 2026-11-26): no Galra in code.
+- ABY-0010 and ABY-0037 contain "Eye" and "It has watched you since the first harbour."; whether player-visible.
+- Mara's line on going over the Edge: only MAIN-0337 exists.
+- Capability per clue id; named-place line mapping; ghost ships as earlier sailors; Perrin's nature; the diver; Kestrel details; Edge shapes.
+- LORE_EXPANSION LX-01..LX-23 and the shanty are proposal only, not built.
+
+### 14.3 Stale sources
+STORY_MASTER G1 (threads "from the seed"), "12 fragments", D4 tides, stage numbering, X7 closed-eye fragments, X11 "never seen". Hut nuance: natural 10 is neutral at the hut but Good Dreams at the Table.
+
+---
+
+## 15. ID register
+
+| ID | Meaning | Source |
+|---|---|---|
+| npc_mara | Mara, first mate | OBJ-0002, table.js |
+| npc_lady | the Lady | HUT-0007.., CANON 2 |
+| npc_perrin | Old Perrin | OBJ-0173.., perrin.js |
+| npc_teo, npc_ilse | the Two Players | PLC-0026, 0030, 0067 |
+| npc_hesper | Haven Hesk keeper | MAIN-0419.., foghaven.js |
+| npc_vosk | Captain Vosk | RAID-0001..0044 |
+| npc_teague | Ambrose Teague | charter.js |
+| npc_bram, npc_odile, npc_tansy, npc_juno, npc_teodor, npc_nell | hirable hands | hands.js |
+| npc_ada, npc_tilda, npc_ines, npc_nilo, npc_sabe, npc_lune, npc_marisol, npc_corvo | harbour residents | harbourlife.js |
+| npc_r | R. | MAIN-0206.. |
+| loc_tama, loc_velto, loc_hollow_cay_galen | home waters | CUST-0001, 0002 |
+| loc_customs_pier, loc_governors_fort, loc_oil_press, loc_dark_tower, loc_keepers_ledger | Q1/Q2 places | PLC |
+| loc_hut, loc_table_by_water, loc_sunken_street, loc_halved_isle, loc_haven_hesk, loc_hesk_light | key places | landmarks.js, foghaven.js |
+| loc_name_wall, loc_ribs, loc_throwers_wreck, loc_hammock_isle, loc_glass_lagoon, loc_the_cup, loc_grey_tooth, loc_drowned_bell | Q3/Q4/Q5 places | CANON 4 |
+| loc_saltwrack_point, loc_caravan_reef, loc_gloomhaven_isle, loc_shimmering_depths, loc_corpse_light, loc_dagons_rest | named places | namedisles.js |
+| region_home, region_crown, region_free_cays, region_reef, region_lantern, region_drowned | regions | sectors.js |
+| fac_crown_traders, fac_free_cays, fac_reef_brotherhood, fac_lantern_guild, fac_drowned, fac_haven_hesk | factions | sectors.js, foghaven.js |
+| quest_thread_music, _bell, _coin, _house, _captain, _colour, _hollow | threads | marks.js |
+| quest_sail .. quest_hut (16), quest_perrin_crown/_free/_lantern/_reef/_drowned | main goals | objectives.js |
+| ending_long_sleep, _good_dreams, _she_rises, _tune, _your_seat, _unseen_throw, _clean_page, _lower_in_water | endings | CANON 6 |
+| lore_sleeper, lore_dream, lore_previous_dream, lore_loop, lore_die, lore_book, lore_table, lore_candles, lore_far_chair, lore_previous_sailors | cosmology | CANON 2, 3 |
+| ship_tidewarden, ship_sunketch, ship_lanternbound, ship_bathyal, ship_gallows, ship_silentbarque | named-place ships | namedisles.js |
+| item_die, item_book | die and ledger | hut.js |
+| clue_CL-* | every clue id in 8.2 | clues.js |
+
+Approximate ID count: about 150 ids (clues counted individually from 8.2: about 41).
+

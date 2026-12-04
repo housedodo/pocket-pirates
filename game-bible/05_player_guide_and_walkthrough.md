@@ -234,7 +234,7 @@ stops answering and the fog hands you back toward Tama; the furthest you really 
 
 | Source | Amount | Notes |
 |---|---|---|
-| Main goal rewards | 12, 12, 36, 18, 24, 24, 30, 24, 24, 18, 12, 36, 30, 18, 18, 0, then 25 x 5 | `objectives.js reward`. Total 17 + ... see B1. |
+| Main goal rewards | 12, 12, 36, 18, 24, 24, 30, 24, 24, 18, 12, 36, 30, 18, 18, 0, then 25 x 5 | `objectives.js reward`. Main goals total 461 gold (B1). |
 | Deliveries | Board; deadline in Crown (`deadlineFor = dist/6 + 60` seconds) | On time 1.45x, late 0.55x in the Crown; 15 s of grace. |
 | Passengers | Board; the first fare is paid for two berths (double) | They talk on the way. |
 | Commissions (odd jobs) | Fish, fruit, lost crates, a raider, a sighting | Up to three at a time. |
@@ -540,4 +540,217 @@ Linger at full dread (the abyss factor over 0.9, about dread 0.96) for 140 secon
 11. **Treasure beaches** (CANON 2026-12-04). Sand: damp (darker means closer). Shingle: gulls wheel over the chest and every hole shows the stones beside it. Dune and mud: every hole shows a drag mark in one of eight bearings; two holes cross; at depth a mark can point wrong. The noon shadow of an arch can point on some isles.
 12. **Letting a harbour talk.** After the first throw a harbour refuses to talk if your standing there is low; the go-between hand (Nell Wick) still hears for you.
 13. **Resting.** A bed at a tavern (from 17:00; sleeps until 06:00 and the crew mends the hull) is the cheap hull repair and the best spirits.
+
+
+---
+
+# PART B. THE WALKTHROUGH: NEW GAME TO EVERY ENDING
+
+**Everything below is a spoiler. Sections B0 to B2 spoil the plot; B9 and B10 spoil every ending.**
+
+## B0. Overview `[SPOILER: STORY]`
+
+One world per seed, and the seed is 1337 unless `?seed=` is given (CLAUDE.md), so every new game sails the same map. Tama is at the
+origin; the Table at the end of the world is at (1377, -1966), 2400 out, bearing about -55 degrees `[VERIFIED palette.js, table.js]`.
+The story is a chain: **a letter -> a treasure -> a series of chores that pull you out to sea -> a hut and a die -> three regions of
+clues -> a wall of fog opened by readings -> a table at the end of the sea -> one of several endings.**
+
+```mermaid
+flowchart TD
+  A[New game: Tama, Mara] --> B[quest_sail / quest_harbour]
+  B --> C[quest_dig: Perrin's letter, Hollow Cay Galen]
+  C --> D[quest_upgrade]
+  D --> E[Chapter II: quest_calm, quest_tack, quest_job, quest_passenger, quest_chart]
+  E --> F[Chapter III: quest_tavern, quest_perrin, quest_checkchart, quest_riddle2]
+  F --> G[Chapter IV: quest_bottles, quest_gossip]
+  G --> H[quest_hut: the die, the fate throw]
+  H --> I[The diver: the first throw is a low one]
+  I --> J[Walls drop to 1650 and 1950]
+  J --> K[Perrin letters x5: quest_perrin_crown ... drowned]
+  J --> L[Open Lantern 2 + Hull 3/Sails 3, or a pass]
+  K --> M[Three regions read: the 1950 wall opens]
+  L --> M
+  M --> N[The Lid, the Edge, deep dread]
+  N --> O[The Table at 2400]
+  O --> P{Four options}
+  P --> Q[Throw: sleep / dreams / rises]
+  P --> R[Hum: The Tune Is Kept]
+  P --> S[Sit: Your Seat]
+  P --> T[Leave / Sail on: The Unseen Throw]
+  Q --> U[Keep sailing checklist, B10]
+  R --> U
+```
+
+Chapters (`ch` in `objectives.js`): 0 the first sail; 1 the treasure; 2 the working sea; 3 the people; 4 the sea speaks; 5 the hut
+and after. The chapter of the **current** goal indexes the fog wall `GATES = [430, 430, 820, 1250, 1650, 1650]`. Unlocks by
+chapter: fishing 1; oars and passengers 2; crew, dice, haggle, cards, cannons 3 `[VERIFIED objectives.js UNLOCK]`.
+
+## B1. The 21 main goals in order `[SPOILER: STORY]`
+
+Each goal's code id, what completes it (`check`), where to go, its reward, and the notes that matter. Mara's intro line is paraphrased.
+Goal ids are the canonical `quest_<id>` of the ID register.
+
+| # | Id (`quest_`) | Ch | Title | Reward | Completes when | Where / how |
+|---|---|---|---|---|---|---|
+| 1 | `sail` | 0 | Find your sea legs | 12 | `stats.dist >= 100` | Sail 100 units from the start. Done on distance, not on Mara finishing (fix after a ship sailed into the fog wall). |
+| 2 | `harbour` | 0 | Make landfall | 12 | `stats.harbours >= 1` | Dock at Tama (long pier, E). `onDone` sets `letterP1 = 'wait'`: Perrin's riddle waits at the Board as a letter. |
+| 3 | `dig` | 1 | Follow the riddle | 36 | `state.dug.has('1,-1')` | Take the letter (Board, tab 1; it is read in place), read the riddle (M, Orders), reach Hollow Cay Galen (cell `1,-1`, `HOME_ISLE`) and dig on the right shore. The first treasure isle is always sand. Marked tutorial. |
+| 4 | `upgrade` | 1 | Spend your loot | 18 | any upgrade level above 0 | Any shipwright (tab 4). Opens the Ship page and the Shipwright sign. |
+| 5 | `calm` | 2 | Dead calm | 24 | `rowed >= rowed0 + 50` and `fish >= fish0 + 1` | The wind is forced to calm (`forceCalm(420)`); G for oars, row 50 units, fish once (C). Opens the Market and the oil clock (`OIL_FROM = 'calm'`). When done the wind returns. |
+| 6 | `tack` | 2 | Beat to windward | 24 | `upwind >= up0 + 60` | Make 60 units of ground into the wind by tacking (A4.1). |
+| 7 | `job` | 2 | Earn your keep | 30 | `deliveries >= 1` | Take a delivery from any Board and hand it in. Opens Orders pages (quests, standing). |
+| 8 | `passenger` | 2 | Passage | 24 | `passengers >= 1` | Take a passenger from a Board to their stop. **The first fare is paid for two berths (clue H1).** |
+| 9 | `chart` | 2 | Chart the sea | 24 | `Object.keys(discovered).length >= 8` | Sail close to eight islands. |
+| 10 | `tavern` | 3 | Meet the locals | 18 | `crew.length >= 1` or `stats.pig >= 1` | Tavern (opens at this goal): hire a hand, or play Pig (stake 10, first to 30). Opens Crew, dice, haggle, cards, cannons. |
+| 11 | `perrin` | 3 | A note from Perrin | 12 | `story.perrinNote` set | A second letter waits at Tama; collect it. |
+| 12 | `checkchart` | 3 | Carry his letter | 36 | `story.check.handed` (a letter), or you are within `r + 40` at speed < 3 of a place | Perrin's sealed letter goes to a harbour away from Tama, at distance `min(1080, gate - 120)`, never Tama or Haven Hesk; the harbourmaster burns it. (The id is kept from "Check his chart", RULES 30.) |
+| 13 | `riddle2` | 3 | Riddle me this | 30 | `stats.solved >= 2` | Solve two treasure-isle arches: study the arch (E) and it tells where the chest sleeps (A9.11). Solving counts when you dig up the chest. **The second isle has a hole already dug (clue H3).** |
+| 14 | `bottles` | 4 | What the sea says | 18 | `stats.bottles >= b0 + 2` | Collect two bottles after the baseline. **Reading the second sets the hut fate (B2.2).** |
+| 15 | `gossip` | 4 | Ask around | 18 | `story.hutKnown` | Hear of the hut: pier voices are certain while this goal is current (`hutword.js`); also a bottle, or a passenger. |
+| 16 | `hut` | 5 | Find the hut | 0 | `hut.rolls.length >= 1` | Reach the hut island, E at the hut, throw the die. |
+| 17 | `perrin_crown` | 5 | Perrin: the Crown waters | 25 | `regionSeen('crown')` | See B4. |
+| 18 | `perrin_free` | 5 | Perrin: the Free Cays | 25 | `regionSeen('free')` | See B4. The Cays wake for this goal. |
+| 19 | `perrin_lantern` | 5 | Perrin: the Lantern waters | 25 | `regionSeen('lantern')` | See B4. |
+| 20 | `perrin_reef` | 5 | Perrin: the Reef | 25 | `regionSeen('reef')` | See B4. |
+| 21 | `perrin_drowned` | 5 | Perrin: the Drowned waters | 25 | `regionSeen('drowned')` | See B4. |
+
+Gold from main goals: 12+12+36+18+24+24+30+24+24+18+12+36+30+18+18+0 = 336, plus 5 x 25 = 125; total 461 `[VERIFIED sum]`.
+
+Notes on the order and the gates `[VERIFIED objectives.js, gates.js]`:
+
+- Goals 17 to 21 are `full: true`: they exist only in the full game. After goal 16 the list keeps feeding the next Perrin goal; they are finished by the regions' gear clues, not by sailing there (B4).
+- Interface opens by goal: Board at `sail`, Shipwright at `upgrade`, Market at `calm`, Tavern at `tavern` (A2).
+- If `hutKnown` is already set when `gossip` comes up (you heard it from a bottle or a passenger earlier), the goal is done at once.
+- The fog: chapter gates 430 / 430 / 820 / 1250 / 1650 / 1650. At goal 3 (ch 1) the wall is 430; at goals 5 to 9 (ch 2) 820; at 10 to 13 (ch 3) 1250; at 14 to 15 (ch 4) 1650; at 16 and beyond (ch 5) 1650 (then see B3 for the rules after the first throw).
+
+### B1.1 Side goals `[VERIFIED objectives.js SIDE_GOALS]`
+
+All are optional, shown on the Orders page, and paid when done (the toast reads "Goal complete").
+
+| Id (`quest_side_`) | Title | Reward | Done by |
+|---|---|---|---|
+| `fish` | Dinner at sea | 15 | Catch one fish (C). |
+| `hail` | Say hello | 12 | Hail a passing ship (E). |
+| `bottle` | Message received | 15 | Sail into one bottle. |
+| `paint` | A touch of style | 12 | Fit a found look at a shipyard. |
+| `fruit` | Fresh from the tree | 12 | Pick fruit (E, jungle or sandbar isle). |
+| `dolphin` | Friends of the sea | 12 | Spot a pod. |
+| `errand` | Odd jobs | 24 | Hand in one commission. |
+| `salvage` | Salvage rights | 24 | Salvage a half-sunk wreck (E). |
+| `raider` | Teach a raider a lesson | 36 | Sink one (Space). |
+
+## B2. The hut and the first throw `[SPOILER: STORY]`
+
+### B2.1 Finding the hut
+
+The hut is on the loneliest jungle or rocky island at 5 to 7 cells (cell about 110, so roughly 550 to 770 units) from Tama
+`[VERIFIED world.js; the guide's "4 to 6" is superseded]`. It is never marked. Its interaction needs `story.hutKnown`; without it the
+hut says "Nobody answers". Learn of it from one of three sources, the first to arrive wins `[VERIFIED hutword.js]`:
+
+| Source | Chance | Notes |
+|---|---|---|
+| A pier voice | 0.35 per visit, certain while `gossip` is the current goal | Any harbour. |
+| A bottle | the bottle sets `bottleWord` | One of the messages carries it. |
+| A passenger | 0.12 per passenger | |
+
+Then find the island by sailing the ring 5 to 7 cells out.
+
+### B2.2 The die and the fate throw
+
+`mech_die_throw`. At the hut, E opens a d20 throw. One throw per game day (`lastDay === dayN`); you may come back.
+
+| Roll | Result |
+|---|---|
+| 20 | 10 + 2n + 40 gold, a trinket; shifts dread -0.3 for the day and the next |
+| 17 to 19 | 10 + 2n gold and a trinket; dread -0.18 |
+| 11 to 16 | 10 + 2n gold; dread -0.18 |
+| 10 | Nothing (no gold; whether it shifts dread is [UNVERIFIED]) |
+| 2 to 9 | A fail; a candle; dread +0.1 (felt away from home) |
+| 1 | A natural fail; dread +0.15 |
+
+**Fate (`mech_hut_fate`).** Reading the **second** bottle while `bottles` is the current goal sets `story.fate = 3 + floor(mulberry32(hash2(seed, 20, 20))() x 7)`, a number from 3 to 9. For seed 1337 it is **5** (computed in this pass). The first ever throw uses `fate` if it is set, so the first throw is a forced low throw that the player could not avoid. [VERIFIED hut.js; the value for seed 1337 was computed by re-implementing hash2 and mulberry32 outside the repo, not by running the game.]
+
+A low throw counts as a negative roll in the book (B9.2).
+
+**Set the die down.** If you have the `setdown` capability (clue CL-R2-a, the Throwers' Wreck at a low-water night) the hut offers a one-time "set the die down" (`setdownUsed`, `kept`): you keep the die and the throws stop. This unlocks the Leave ending (B9.4).
+
+### B2.3 The diver
+
+After the first throw, the diver arrives: once, always, after 30 seconds of open-water sailing (no shore within 90, more than 150 from the hut) `[VERIFIED storybeats.js]`. What the diver says and shows is not restated here (see `docs/STORY_MASTER.txt`). [UNVERIFIED / OPEN QUESTION: exact scene text] In the **demo** the end card follows 15 seconds later. **In the full game no end card is shown** in the code (`showDemoEnd` is reached only in the demo branch); CANON 2026-12-02 says the full game keeps its harbour end card. `[UNVERIFIED / OPEN QUESTION]`
+
+## B3. The opened sea: walls and passes `[SPOILER: STORY]`
+
+After the first throw `gateRadius = max(strataGate, 1650)` `[VERIFIED objectives.js, passes.js]`.
+
+### B3.1 The wall at 1650 (the Dim)
+
+Open when **both** of these are true: Lantern 2 **and** (Hull 3 **or** Sails 3). Or when `story.crossed` is set by one of four passes
+(`passes.js`). The passes are the story's non-upgrade way through; each is a short ritual:
+
+| Pass id (`mech_pass_`) | How |
+|---|---|
+| `light` | At night, a Guild lighthouse's beam lies still (the rhythm is known) and the ship is on its line within `LINE_HALF` 0.05 |
+| `tune` | Needs the `hum` capability (CL-F1-a); a still night; follow the five seeded gaps (`GAP_HALF` 24) |
+| `slick` | Sail through four glass-water slicks (`SLICK_HALF` 16) |
+| `lamp` | Lamp out for 6 s at night, then steer for a visible harbour (`LAMP_AIM` 0.1, `LAMP_SEE` 450) |
+
+Pilots hint each way with "sayings" (`SAYING_P` 0.3); the "lid" saying is for the 1950 wall.
+
+### B3.2 Barriers `[VERIFIED landmarks.js BARRIERS, leadlight.js]`
+
+| Barrier | Open by (any one) |
+|---|---|
+| Glass Lagoon (the Free Cays' still water) | Rudder 2, or oars, or the ship's boat, or a transit of two white-capped marks |
+| The Ribs | Hull 2, or the oars in the lull between sets of breakers (`RIBS_SET` 34 s, `RIBS_LULL` 9 s), or following the Reef boat, or the ship's boat |
+| The Halved Isle's fog bank (R 210; haze ramps from 220) | Lantern 2, or the leading light (`leadlight.js`) |
+
+### B3.3 The wall at 1950 (the Lid)
+
+Open when `regionsSeen >= 3` `[VERIFIED passes.js, clues.js regionSeen]`. A region is "seen" when you have found one of its clues.
+Home counts via the Drowned Bell clue; "deep" counts once any lost-sailor clue is seen. The three cheapest gear readings are
+**home (bell L1), Crown (boat L1) and Free Cays (boat L1)**, about 390 gold including the gear (A9.2). Just past the Sunken Street
+(1925 to 2000 out, bearing 28 to 52 degrees) the ship is silently turned back.
+
+## B4. Perrin's letters: one region each `[SPOILER: STORY]`
+
+After the hut, the five `perrin_*` goals unfold one at a time. Each completes on `regionSeen(region)`, i.e. on finding one of that
+region's clues, and clears the rumour (`letterDone`). The cheapest reading in each region is the gear one (diving bell or boat).
+When you dock in a region for the first time with a letter outstanding, a pier voice names the nearest place (`perrin.js
+letterRumour`). Gear sites `[VERIFIED gearplay.js SITES]`:
+
+| Goal | Region (`region_`) | Letter says | Gear | Place | Gear clue |
+|---|---|---|---|---|---|
+| `perrin_crown` | crown | Look at the Crown's ledger; whose name tops it | boat L1 | Governor's Fort | `CL-G-crown` |
+| `perrin_free` | free_cays | Go at night; the tune that was never written | boat L1 | Glass Lagoon | `CL-G-free` |
+| `perrin_lantern` | lantern | The lamp colour | boat L2 | The Oil Press | `CL-G-lantern` |
+| `perrin_reef` | reef | Count the wrecks | bell L2 | Throwers' Wreck (the Marigold's hold) | `CL-G-reef` |
+| `perrin_drowned` | drowned | Count the doors; leave one open | bell L3 | The Sunken Street (the blue door) | `CL-G-drowned` |
+
+Home's gear clue is `CL-G-home` (bell L1 at the Drowned Bell) and counts for the 1950 wall but is not a Perrin goal.
+
+Gear costs: bell 150 / 320 / 600 (cumulative L3 1070), boat 120 / 300 (L2 420; boat x0.7 in the Cays). The deep and lamp bells are sold only in Reef yards; the lantern boat only in Guild harbours. See A6.2.
+
+Notes: the Cays are asleep 07:00 to 17:00 except for goals `job`, `passenger`, `tavern`, `gossip` and `perrin_free`. Low-water places (Throwers' Wreck, Sunken Street, Tide Rocks, the Bell Below) open on the nights round new or full moon (A9.6). Perrin himself is never found `[VERIFIED perrin.js, CANON]`; his thread is never resolved (see section C).
+
+## B5. The seven questions `[SPOILER: STORY]`
+
+`clues.js` holds 40 clues. Each question's level is the sum, over regions, of the heaviest seen clue weight in that region, capped at 3 (`level(q)`). The Kestrel `CL-K-a` has weight 2. Clue sources per question `[VERIFIED clues.js]`:
+
+| Q | Subject (as the Table asks) | Sources (clue ids) |
+|---|---|---|
+| Q1 | Who is it for | Crown C1-a, C2-a, T-coin, T-house, G-crown; Lantern L2-a; Free RL-free; Drowned T-hollow |
+| Q2 | What does it play | Free F1-a, LAG-a, T-music, G-free; Lantern L1-a, L3-a, G-lantern; Drowned T-colour, RL-drowned |
+| Q3 | Who sat here | Home K-a (w2), H1, H2, H3; Reef R2-a, R1-a, RIBS-a, T-captain, G-reef; Free F3-a; Lantern L2-a; Deep X1, X2, X3; Crown T-house |
+| Q4 | What did it cost | Home C3-a; Reef R2-a, G-reef; Crown C2-a, T-coin, G-crown; Free F2-a |
+| Q5 | Where is home | Home C3-a, BELL-a, G-home; Lantern T-bell; Reef RL-reef |
+| Q6 | What was the street | Drowned D1-a, G-drowned, T-hollow; Home BELL-a, G-home; Lantern T-bell |
+| Q7 | Who keeps the lamp | Free F1-a, T-music, G-free; Lantern HALF-a; Crown RL-crown |
+
+The Table appears on the chart (`tableOpen`) after any hut throw or after any three questions at level 2 (`d3Open`). Level 3 in Q3 unlocks "sit" (B9.3); level 2 in Q1 unlocks "ask".
+
+Capabilities (`mech_capability_`) granted by named clues `[VERIFIED clues.js]`: `tally` C3-a (tolls kept), `arrivals` C1-a, `lamp` K-a, `setdown` R2-a, `wreckticks` R1-a, `forecast` C2-a, `rest` F2-a, `hum` F1-a, `cupmark` F3-a, `bluelamp` L1-a, `date` L2-a, `lookup` L3-a, `streetline` D1-a.
+
+Triggered clues worth knowing: **CL-C3-a** after the first throw: slow within 150 of Tama at 11.8 to 12.4 h for 6 s (fourteen strokes of the bell); **CL-F1-a**: night, storm under 0.3, within 300 of Teo's Sandbar or Ilse's Rock, speed under 1.2 for 10 s, or E at the place; **the Kestrel (CL-K-a)**: E within 14 of the sunk shape found between two white posts that line up with the Grey Tooth and the Drowned Bell, near (100, 120); a rope dive, no gear.
+
+The three wrong things near home (`mech_home_wrongs`): H1 the first passenger fare is paid for two berths; H2 a bronze hook in a catch (at night with fish >= 2, or fish >= 6); H3 the second treasure isle already has a hole dug. Lost sailors (deep, dread >= 0.6, seen within 30): the berth wreck, the hook rowboat, the digger (clues X1 to X3).
 
