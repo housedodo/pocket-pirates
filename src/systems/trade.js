@@ -46,6 +46,8 @@ export function pressure(region, good) {
   return v;
 }
 function push(region, good, dv) { const v = Math.max(PUSH_MIN, Math.min(PUSH_MAX, pressure(region, good) + dv)); mkt()[region + ':' + good] = { v, day: today() }; }
+/** a ship's arrival or loss moves a water's market (systems/shipping.js): bounded by PUSH_MIN/MAX, fades like any push */
+export const nudge = (region, good, dv) => push(region, good, dv);
 /** the price of one crate of `good` in a harbour of `region`, this week, after what the captain has bought and sold there */
 export function price(region, good) { return Math.max(2, Math.round(basePrice(region, good) * (1 + pressure(region, good) + priceLean(region, good, state.dayN || 0)))); }   // + how this water is doing, within 5% (harbourtime.js)
 function basePrice(region, good) {
