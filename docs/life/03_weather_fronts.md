@@ -46,3 +46,7 @@ not steer round it (not cheap without touching the routes).
 - Tuning is the `FR` table at the top of `fronts.js`.
 
 State: none saved (pure). Strings: none.
+
+## Changed 2026-12-06 (owner: too often, too straight, out of place)
+- Rarer: 8 slots (was 16), a front every 0.9 day per slot, alive 40 percent of it (was 62): about a third of the weather it was. Life in real seconds is about the same.
+- The wall is loose and muddy like the fog: soft value-noise puffs, no bands, a wandering base and a bulging body (vertex wobble), a ragged soft top, a pale smear of rain at the foot, colour pulled toward the fog's. It shows from 1900 away and comes in slowly (fully by about 1000), at most 0.8 opaque.

@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { hash2, smoothstep } from '../util.js';
 
 export const FR = {
-  N: 16, TILE: 2200, PERIOD: 0.5, LIFE: 0.62,   // slots, tile size, days between births in a slot, share of that it is alive
+  N: 8, TILE: 2200, PERIOD: 0.9, LIFE: 0.4,   // slots, tile size, days between births in a slot, share of that it is alive
   SPEED: [8, 14], R: [120, 220], STR: [0.55, 1],  // units per real second (a day is 690 s), core scale, strength
   KA: 0.8, KB: 1.9,                              // the front is a wall: half-depth KA*R along its heading, half-length KB*R across it
   DAY: 690, AHEAD: 0.2,                          // seconds in a day; how far ahead (days) the red-sky look reads
@@ -99,17 +99,27 @@ export class Fronts {
 
 // ---- the walls you see: a dark curtain on the front's leading edge, drawn past the fog (fog:false), moving as it moves ----
 const SEG = 26, NW = 3;   // arc segments; walls drawn (the nearest few)
-const WALL_V = 'varying float vU; varying float vH; varying float vD; void main(){ vU = uv.x; vH = uv.y; vec4 w = modelMatrix * vec4(position, 1.0); vD = distance(w.xyz, cameraPosition); gl_Position = projectionMatrix * viewMatrix * w; }';
-// banded like the sky dome (no smooth gradients): a ragged top, a solid dark body, and a pale rain curtain hanging from it to the sea
+const WALL_V = `varying float vU; varying float vH; varying float vD; uniform float uT;
+void main(){ vU = uv.x; vH = uv.y; vec3 p = position;
+  // a loose, wandering base and a bulging body: nothing straight (owner, 2026-12-06)
+  p.z += (sin(uv.x * 7.0 + uT * 0.004) * 0.22 + sin(uv.x * 17.0 - uT * 0.006) * 0.1) * (0.4 + 0.6 * uv.y);
+  p.x += sin(uv.x * 11.0 + uv.y * 3.0 + uT * 0.003) * 0.08;
+  vec4 w = modelMatrix * vec4(p, 1.0); vD = distance(w.xyz, cameraPosition); gl_Position = projectionMatrix * viewMatrix * w; }`;
+// muddy and loose like the fog: soft value-noise puffs, no bands, a ragged soft top, a pale smear of rain at the foot
 const WALL_F = `uniform vec3 uCol; uniform vec3 uHi; uniform float uOp; uniform float uT; uniform float uFl; varying float vU; varying float vH; varying float vD;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
 void main(){
-  float top = 0.8 + 0.07 * sin(vU * 19.0 + uT * 0.02) + 0.04 * sin(vU * 47.0 - uT * 0.035) + 0.05 * sin(vU * 7.0);
-  float body = floor(smoothstep(top, top - 0.3, vH) * 3.0 + 0.5) / 3.0;   // banded: three steps, like the sky's own storm bank
-  float edge = smoothstep(0.0, 0.28, vU) * smoothstep(1.0, 0.72, vU);
-  float rain = smoothstep(0.62, 0.0, vH) * (0.55 + 0.45 * step(0.5, fract(vU * 140.0 + vH * 2.0 - uT * 0.5)));
-  vec3 c = mix(uCol, uHi, 0.08 + 0.5 * floor(vH * vH * 3.0 + 0.5) / 3.0 + rain * 0.12);
+  vec2 q = vec2(vU * 9.0 + uT * 0.0015, vH * 3.0 - uT * 0.001);
+  float cloud = n(q) * 0.55 + n(q * 2.3 + 7.0) * 0.3 + n(q * 5.1 - 3.0) * 0.15;
+  float top = 0.78 + (cloud - 0.5) * 0.45;
+  float body = smoothstep(top, top - 0.55, vH);
+  float edge = smoothstep(0.0, 0.45, vU) * smoothstep(1.0, 0.55, vU);
+  float rain = smoothstep(0.5, 0.0, vH) * (0.5 + 0.5 * n(vec2(vU * 40.0, vH * 3.0 - uT * 0.02)));
+  vec3 c = mix(uCol, uHi, 0.15 + 0.35 * vH + 0.2 * (1.0 - cloud) + rain * 0.15);
   c += vec3(uFl * 0.5);
-  float a = step(0.01, body) * (0.6 + 0.4 * body) * edge * uOp * (0.8 + 0.2 * rain);
+  float a = body * (0.35 + 0.65 * cloud) * edge * uOp * (0.75 + 0.25 * rain);
   gl_FragColor = vec4(c, a); }`;
 
 export class FrontWalls {
@@ -135,7 +145,7 @@ export class FrontWalls {
     for (let i = 0; i < FR.N; i++) {   // the NW nearest by distance (insertion into a tiny sorted list; nothing allocated)
       const f = list[i]; if (!f.on || f.env * f.str < 0.12) continue;
       let dx = f.x - cx, dz = f.z - cz; dx -= Math.round(dx / T) * T; dz -= Math.round(dz / T) * T;
-      const d = Math.hypot(dx, dz); if (d > 1800) continue;
+      const d = Math.hypot(dx, dz); if (d > 1900) continue;
       for (let k = 0; k < NW; k++) if (d < bs[k]) { for (let j = NW - 1; j > k; j--) { bs[j] = bs[j - 1]; best[j] = best[j - 1]; } bs[k] = d; best[k] = f; break; }
     }
     for (let k = 0; k < NW; k++) {
@@ -143,12 +153,12 @@ export class FrontWalls {
       if (!f) { m.visible = false; continue; }
       let dx = f.x - cx, dz = f.z - cz; dx -= Math.round(dx / T) * T; dz -= Math.round(dz / T) * T;
       const al = -(dx * f.dx + dz * f.dz) / (f.R * FR.KA), cr = (dx * f.dz - dz * f.dx) / (f.R * FR.KB), d = Math.sqrt(al * al + cr * cr);   // the camera, in the front's own frame
-      const op = f.env * Math.min(1, f.str * 1.3) * smoothstep(0.8, 1.7, d) * (1 - smoothstep(1250, 1750, bs[k]));   // gone once you are in it; faint at the far end
+      const op = f.env * Math.min(1, f.str * 1.3) * smoothstep(0.8, 2.2, d) * smoothstep(1800, 1000, bs[k]);   // gone once you are in it; faint at the far end
       m.visible = op > 0.02; if (!m.visible) continue;
       m.position.set(cx + dx, 0, cz + dz); m.rotation.y = Math.atan2(f.dx, f.dz);
       m.scale.set(f.R, 120 + 90 * f.str, f.R);
-      const u = m.material.uniforms; u.uOp.value = Math.min(1, op * 1.25); u.uT.value = t; u.uFl.value = flash * 0.5;
-      u.uCol.value.copy(stage.skyHorizon).multiplyScalar(0.13 + 0.05 * (1 - night)); u.uHi.value.copy(stage.fog);
+      const u = m.material.uniforms; u.uOp.value = Math.min(0.8, op); u.uT.value = t; u.uFl.value = flash * 0.5;
+      u.uCol.value.copy(stage.skyHorizon).multiplyScalar(0.2 + 0.08 * (1 - night)).lerp(stage.fog, 0.35); u.uHi.value.copy(stage.fog);
     }
   }
 }
