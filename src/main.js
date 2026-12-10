@@ -115,7 +115,8 @@ import { handMods } from './systems/hands.js';
 import { plentyLevel, eventOf, harboursTick, feelOf, fedOf } from './systems/harbours.js';
 import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
 import { seaFrame } from './seaclear.js';
-import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';   // the six named places (namedisles.js)
+import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';
+import { megaTick, megaSolids, megaNoLife, megaWind, megaHour, megaHush } from './systems/megaliths.js';   // the four monumental places   // the six named places (namedisles.js)
 import { GhostShips } from './ghostships.js';   // the six island ships are ghost ships of legend now (CANON 2026-12-02)
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
@@ -1251,7 +1252,7 @@ function frame() {
     if (pt < 0.5 && state.time >= 0.5) noonBells();
     if (lowWater() && !state.hints['low:moon'] && laterOK() && !objectives.pending && !objectives.mate.busy && !eventQuiet()) { state.hints['low:moon'] = true; objectives.mate.say('The sea has gone out a long way tonight, Captain. It does that round a new moon, and a full one.'); }   // no tides: the sea draws back on those nights (systems/calendar.js)
     if (pt < 0.27 && state.time >= 0.27) weekMorning(); }
-  wind.update(dt);
+  wind.update(dt); megaTick(dt); megaWind(wind);
   if (dt > 0) { state.buffs.speed = Math.max(0, state.buffs.speed - dt); state.buffs.dig = Math.max(0, state.buffs.dig - dt); }
   ship.buff = (state.buffs.speed > 0 ? 1.15 : 1) * (life.meal(state) === 'pie' ? 1.06 : 1);
   { const m = life.meal(state); ship.trimMul = m === 'bread' ? 1.7 : 1; ship.lampBoost = m === 'tea' ? 1.6 : 1; }   // the house dish you ate (harbourlife.js)
@@ -1314,7 +1315,7 @@ function frame() {
   if (live && dt > 0 && window.__BUILD !== 'demo') lullabyTick({ dt, free: !!freeCaysNow(), night: tod.night, storm: weather.storm });   // the Two Players keep the Cays quiet
   if (window.__BUILD !== 'demo') { ritualTick(rawDt, ship); if (live && dt > 0) { guitarTick(dt, ship, tod.night); unseenTick(dt, ship); } }   // what the endings leave behind (systems/endgame.js)
   const solid = [];
-  traffic.solids(solid); homeMarks.solids(solid); sea.solids(solid); sighting.solids(solid); secrets.solids(solid); seaFrame(solid.slice(), namedSolids);   // seaFrame: what the sea's small life keeps clear of (seaclear.js)
+  traffic.solids(solid); homeMarks.solids(solid); sea.solids(solid); sighting.solids(solid); secrets.solids(solid); megaSolids(solid); seaFrame(solid.slice().concat(megaNoLife()), namedSolids);   // seaFrame: what the sea's small life keeps clear of (seaclear.js)
   fauna.solids(solid); namedSolids(solid, ship.pos.x, ship.pos.z);
   if (world.collide(ship.pos, 2.2) | pushOut(ship.pos, 2.2, solid)) {
     if (ship.speed > 3 && dt > 0) audio.play('bump', { vol: clamp(ship.speed / 10, 0.3, 1) });
@@ -1333,7 +1334,7 @@ function frame() {
   regionLook(stage, ship.pos, rawDt, rt.dread, state.seed);   // each region's own light, blended slowly across borders (systems/regionlook.js)
   stage.fogFar *= VIEW_FAR; stage.fogNear *= VIEW_NEAR;   // see a little further: islands show before you are on top of them (owner, 2026-12-02)
   nightViewNow();
-  applyTimeOfDay(stage, state.time, rt.dread);
+  applyTimeOfDay(stage, megaHour(state.time), rt.dread);
   rt.sunScale = stage.sunElev / 0.62;   // how high the sun climbs today (the dig's noon shadow uses it)
   stage.wave *= 0.7 + 0.5 * wind.strength;
   weather.update(dt, wind.t, rt.dread, wind.dir, wind.strength, camera, tod);
@@ -1582,7 +1583,7 @@ function frame() {
   audio.tavernUpdate(rawDt, (rt.modal === 'pig' || (rt.modal === 'harbour' && rt.hbTab === 'tavern') ? 1 : ashore ? 0.35 : 0) * (rt.harbourIsl ? feelOf(rt.harbourIsl.desc).music : 1));   // a dying harbour's tavern is quiet, then silent; a thriving one louder (systems/harbours.js)   // tavern music through the wall
   if (live) {
     audio.update(dt, { dread: rt.dread, speed: ship.speed / 11, night: tod.night, freecays: freeCaysNow(), players: window.__BUILD === 'demo' ? null : playersEar(ship), lull: rt.lullK || 0, guitar: rt.guitarK, steer: tunePan(ship.heading, rt.tuneWay), wind: wind.strength, rain: weather.rain, storm: weather.storm, gulls: gullLevel(tod.night),
-      quests: state.goals.i, open: openSea(), battle: inBattle() });
+      quests: state.goals.i, open: openSea(), battle: inBattle(), hush: megaHush() });
   } else if (rt.titleScene) {   // the title: the band of the bright sea, calm and open
     audio.update(rawDt, { dread: 0, speed: 0.2, night: tod.night, freecays: 0, players: null, lull: 0, wind: 0.5, rain: 0, storm: 0, gulls: 0.3, quests: 6, open: 1, battle: false });
     const hour = Math.floor(state.time * 24);

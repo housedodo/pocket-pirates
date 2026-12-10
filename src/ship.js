@@ -218,7 +218,7 @@ function buildGearLook(lv) {
   const cr = lv.crew || 0;
   for (let i = 0; i < Math.min(4, cr * 2); i++) {   // hands at work: two more for each level
     const [x, z] = [[0.55, 1.2], [-0.6, -1.1], [-0.5, 1.9], [0.6, -0.4]][i], s = W(z), shirt = ['#3a4a6a', '#a8402e', '#d8d0b8', '#4a6a3a'][i];
-    b.box(x, s.deck, z, 0.22, 0.42, 0.16, '#3a2e24', TILE.white); b.box(x, s.deck + 0.42, z, 0.28, 0.4, 0.2, shirt, TILE.white); b.box(x, s.deck + 0.82, z, 0.18, 0.18, 0.18, '#c89870', TILE.white);
+    b.box(x, s.deck, z, 0.26, 0.54, 0.19, '#3a2e24', TILE.white); b.box(x, s.deck + 0.54, z, 0.34, 0.5, 0.24, shirt, TILE.white); b.box(x, s.deck + 1.04, z, 0.22, 0.22, 0.22, '#c89870', TILE.white);   // villager height, 1.26 (scale audit 2026-12-10)
   }
   return b.geometry();
 }

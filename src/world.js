@@ -151,7 +151,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   const dread = forced && forced.dread != null && window.__BUILD !== 'demo' ? forced.dread : dreadAtDistance(Math.hypot(x, z));   // a place can be given its stratum on purpose (a distance lie); never in the demo (no dread)
   let r = { sandbar: 6 + rng() * 5, jungle: 15 + rng() * 8, rocky: 11 + rng() * 6, treasure: 15 + rng() * 5, harbour: 22 + rng() * 5 }[type];
   if (forced && forced.r) r = forced.r;
-  const H = { sandbar: 0.9, jungle: 4 + rng() * 3, rocky: 6 + rng() * 4, treasure: 3 + rng(), harbour: 1.15 }[type];
+  const H = { sandbar: 0.9, jungle: 5.5 + rng() * 3.5, rocky: 8 + rng() * 5, treasure: 3 + rng(), harbour: 1.15 }[type];   // peaks clear the masthead (7.9): scale audit 2026-12-10
   const amp = type === 'sandbar' ? 1.6 : 1;
   const lobes = [(0.08 + rng() * 0.1) * amp, (0.05 + rng() * 0.08) * amp, (0.03 + rng() * 0.05) * amp, rng() * 6.28, rng() * 6.28, rng() * 6.28];
   const nameRng = mulberry32(hash2(cx, cz, seed + 5));
@@ -1693,7 +1693,7 @@ function decorate(d, rng, A, B, D, extra) {
       rocks(5, 0.3, 1.0, 1.4);
       palms(1, 0.5, 0.9, 0.8, 0.7);
       { const p = spot(d, rng, 0.0, 0.4, 2); if (p) monolith(D, p[0], p[1], p[2], 4.5, 1.1); }
-      if (hasLighthouse(d)) { const p = spot(d, rng, 0.45, 0.8, 0.9, 60); if (p) { lighthouse(A, extra, p[0], p[1] - 0.3, p[2], 0.8, d); d.lhPos = { x: p[0], z: p[2] }; } }
+      if (hasLighthouse(d)) { const p = spot(d, rng, 0.45, 0.8, 0.9, 60); if (p) { lighthouse(A, extra, p[0], p[1] - 0.3, p[2], 1.0, d); d.lhPos = { x: p[0], z: p[2] }; } }
       shrooms(3);
       break;
     }

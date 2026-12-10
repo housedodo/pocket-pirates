@@ -309,7 +309,7 @@ export class AudioBus {
       // Belt's edge, 1150); stage 2 to S2_GONE, stage 3 (s3_*) on to the deep (0.9), then nothing (numbers: MUSIC_BANDS at the top)
       const [S1_FULL, S1_GONE, S2_FULL, S2_GONE, S3_FULL, S3_GONE] = MUSIC_BANDS;
       const lv = this.layers.update(dt, { quests: s.quests || 0, open: s.open, wind: s.wind, stage: 1 - smoothstep(S1_FULL, S1_GONE, dread), stage2: smoothstep(S1_FULL, S1_GONE, dread) * (1 - smoothstep(S2_FULL, S2_GONE, dread)), stage3: smoothstep(S2_FULL, S2_GONE, dread) * (1 - smoothstep(S3_FULL, S3_GONE, dread)), battle: !!s.battle, night: s.night, freecays: s.freecays, players: s.players, lull: s.lull, steer: s.steer ?? null });   // stage 1 band, then stage 2, then stage 3
-      for (const k of LAYERS) if (k in lv) this.setLoop(k, lv[k] * 1.5);   // the stems are mastered quiet (about -25 LUFS each); measured in game the full band is about -28 LUFS (review 2026-11-15)
+      for (const k of LAYERS) if (k in lv) this.setLoop(k, lv[k] * 1.5 * (1 - (s.hush || 0)));   // hush: a monumental place takes the music away (systems/megaliths.js)   // the stems are mastered quiet (about -25 LUFS each); measured in game the full band is about -28 LUFS (review 2026-11-15)
     }
     this.setLoop('sea', 0.3 + s.speed * 0.45);
     this.driftT = (this.driftT || 0) - dt;   // the sea (19 s) and the storm (30 s) loops drift slowly in pitch so they never come round the same (review)
