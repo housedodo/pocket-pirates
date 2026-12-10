@@ -24,7 +24,7 @@ export const U = {
   uRain: { value: 0 },     // rain on the water (rings), 0..1
   uFarLight: { value: new THREE.Vector3(150, 1, 1) },   // far lights (x: from this far, y: their brightness, z: how much further they carry through fog): systems/farlights.js (P-FREE-3)
   uMega: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },    // the near monumental place's calm box (x, z, half x, half z): systems/megaliths.js
-  uMega2: { value: new THREE.Vector4(1, 0, 24, 0) },     // (the swell's multiplier in the box, the floor drawn 0/1, the shaft's half width)
+  uMega2: { value: new THREE.Vector4(1, 0, 0, 0) },     // (the swell's multiplier in the box; y, z, w unused)
   uGust: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1, 0)) },   // gust patches on the water (x, z, radius, strength): seaplay.js   // where the wind blows to (foam streaks)   // the hut's island (x, z, radius): the water round it is dark and murky
 };
 

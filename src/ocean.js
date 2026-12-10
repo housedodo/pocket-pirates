@@ -258,15 +258,10 @@ export class Ocean {
             float wash = (1.0 - smoothstep(0.0, 3.5 + 1.5 * sin(uTime * 0.6), sdI)) * step(0.35, vn(vWP.xz * 0.5 + uTime * 0.1));
             outc = mix(outc, vec3(0.94, 0.97, 0.96) * (0.35 + 0.65 * uLight), clamp(brk * near * 0.8 + wash * 0.7, 0.0, 1.0) * (1.0 - smoothstep(-2.0, 1.0, -sd)));
           }
-          if (uMega2.y > 0.5 && megaBoxD(vWP.xz) < 0.0) {   // the floor (systems/megaliths.js): pale slabs 3 under the water, joints bent towards the shaft, the shaft black
-            vec2 q = vWP.xz - uMega.xy; float r = length(q), m = max(abs(q.x), abs(q.y));
-            vec2 gq = q * (1.0 + 0.06 * (1.0 - smoothstep(uMega2.z, uMega.z * 1.4, r)));
-            vec2 f = abs(fract(gq / 24.0 + 0.5) - 0.5) * 24.0; float joint = clamp(step(f.x, 0.4) + step(f.y, 0.4), 0.0, 1.0);
-            vec3 stone = mix(vec3(0.82, 0.8, 0.72), vec3(0.42, 0.42, 0.4), joint) * mix(uShallow, vec3(0.85, 0.95, 1.0), 0.5) * (0.35 + 0.65 * uLight);
-            float edge = 1.0 - smoothstep(uMega.z - 8.0, uMega.z, m);
-            outc = mix(outc, stone, floor((0.62 * edge) * 4.0 + bay4(gl_FragCoord.xy)) / 4.0);
-            if (m < uMega2.z) outc = mix(outc, vec3(0.01, 0.012, 0.03), 0.93);
-            else if (m < uMega2.z + 2.5) outc = mix(outc, stone * 0.45, 0.7);
+          { // the still water (systems/megaliths.js): no foam, no streaks, no glitter; one flat dark sheet with the sky laid faintly in it
+            float still = (1.0 - uMega2.x) * (1.0 - smoothstep(0.0, 60.0, megaBoxD(vWP.xz)));
+            vec3 glass = mix(uDeep * 0.7, uSkyHor, 0.3) * (0.3 + 0.7 * uLight);
+            outc = mix(outc, glass, still);
           }
           { // the far sea takes the sky's colour at a low angle (audit: a pink dusk sky over a teal sea), dithered in steps
             float gl = 1.0 - clamp(normalize(cameraPosition - vWP).y * 3.0, 0.0, 1.0);
