@@ -1,7 +1,9 @@
 // The four monumental places (owner, 2026-12-10: "build them and they are exceptions to the rules": RULES 24b and 24c do not hold for
 // them). Wordless scenery, not clues: no text, no chart mark, no Mara line. Full game only (RULES 29). Designs and numbers: the scale
 // audit doc (one unit is about 1.3 m; the Gull is 6.9 long, 2.8 wide, her masthead 7.9 above the water). Placed in open water on seed
-// 1337 (searched 2026-12-10: no island within 40 of any of them).
+// 1337 (searched 2026-12-10: no island within 40 of any of them). Spread round the deep sea the same day (owner: "distribute them
+// better"): the Treads moved east from (-325, 1842) and the Lintel from the north (-244, -1985) to the empty east, each still in its
+// stratum, each in open water at least 180 from a shore; the north and the south-west (-925, 1600) are kept for two more.
 //   floor      the Slack (owner, 2026-12-10: "a calm water that is unnaturally in the middle of the ocean"): a patch 320 across where
 //              the sea lies dead flat and the wind stops. Nothing to see in it and nothing under it; the stillness is the whole of it.
 //   colonnade  the Dim, Lantern water: two rows of twelve six-sided columns, 96 rising to 140 tall, closing from 44 apart to 14 and leaning
@@ -29,8 +31,8 @@ const OFF = () => typeof window !== 'undefined' && (window.__BUILD === 'demo');
 export const MEGA = {
   floor:     { x: 780,   z: -1299, hx: 160, hz: 160, calm: 0 },
   colonnade: { x: -1612, z: 555,   hx: 170, hz: 32,  calm: 0.3 },
-  treads:    { x: -325,  z: 1842,  hx: 80,  hz: 125, calm: 1 },
-  lintel:    { x: -244,  z: -1985, hx: 40,  hz: 40,  calm: 0.1 },
+  treads:    { x: 375,   z: 1875,  hx: 80,  hz: 125, calm: 1 },
+  lintel:    { x: 2100,  z: 25,    hx: 40,  hz: 40,  calm: 0.1 },
 };
 const STONE = ['#6a6570', '#5e5a66', '#726c76', '#56525e'];
 const SHOW_R = 1500;   // built groups are drawn inside this (the camera's far plane is 1600)

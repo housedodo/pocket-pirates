@@ -3097,3 +3097,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   now and then most of a minute, sometimes again at once), glances and long looks, a stuttering light that dips and drops out every 40 to 160 ms, a shut
   half way through, and the points jump about inside their halos (now and then a long still stare). Fixed on the way: the stair's pair stood at its foot,
   not its top. Checked headless: opacity and position change through a look, no errors; smoke run. Not judged: how it feels at full speed.
+- 2026-12-10: the four monumental places spread round the deep sea (owner: "distribute the 4 landmarks better"; `systems/megaliths.js MEGA`):
+  the Treads move east to (375, 1875), still Reef water and the Dim; the Lintel moves from the north to the empty east, (2100, 25), still
+  the Lid. The Still Water and the Colonnade stay. Each site is open water at least 180 from a shore and 300 from a named place on seed 1337.
+  The north (-250, -1975) and the south-west (-925, 1600) are kept for the two new non-Euclidean places (designs with the owner).
