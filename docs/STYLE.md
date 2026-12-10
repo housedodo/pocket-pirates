@@ -249,7 +249,7 @@ purple and magenta cosmic horror as dread rises.
   fruit) grey before blues and greens (`uDrain`); the middle distance goes milky before the horizon; the light dips for a few seconds every
   minute or two under no cloud. Continuous, never a switch. The pursuers are dark, flat silhouettes (no rim, no light) in the haze.
 - **The glass** (`systems/seacraft.js`): a hard round view, a stepped dark rim, black outside, drawn in the half-resolution post pass so it stays
-  pixel-crisp; the HUD fades back while it is up. The barometer under the wind ring is a 24 x 12 pixel dial: parchment face, ink needle, one red tick.
+  pixel-crisp; the HUD fades back while it is up.
 
 ## 5. Interface (HUD and menus)
 - **Typefaces** (2026-11-12, the owner reverted the 2026-11-11 pairing for now: Jersey 10 overlapped in the HUD and the log): **DotGothic16** for all interface text and headings (16 px grid: 16, 32, 48 px), HUD included. **Pirata One** stays for the title logo, the harbour name banner, the chart's harbour labels and the paper's masthead. The Pirata One + Jersey 10 pairing is kept switched off in `src/chartstyles.js` (`UI_FONT = null`, CSS block in index.html) to bring back later.

@@ -142,7 +142,7 @@ const VIEW_FAR = 1.25, VIEW_NEAR = 1.2;   // the whole sea's view distance over 
 function moonSeen(w) { const L = NIGHT_VIEWS[NIGHT_SET.view].light, m = clamp((L - 0.08) / (0.36 - 0.08), 0, 1); return m * (1 - 0.7 * clamp(Math.max(w.rain || 0, w.fog || 0, w.storm || 0), 0, 1)); }
 import { raceTick, holdRegatta, raceNow } from './systems/race.js';
 import { uncannyLook, uncannyTick, oarStroke, darkOf } from './systems/uncanny.js';
-import { seacraftTick, glassE } from './systems/seacraft.js';   // the glass, working water, the barometer, running dark, salvage, deck cargo   // the slow-burn drift and the pursuit (owner, 2026-12-10)
+import { seacraftTick, glassE } from './systems/seacraft.js';   // the glass, working water, the wrack, running dark, salvage, deck cargo   // the slow-burn drift and the pursuit (owner, 2026-12-10)
 import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
 import { initDevStudio } from './ui/devstudio.js';   // F10 (dev builds only)

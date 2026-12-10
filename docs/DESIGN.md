@@ -596,7 +596,7 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
   follower's distance gets `rt.followBack` (0 to -4) in `danger.js`.
 - **Seacraft**: the glass (K, `rt.glass`; camera.js masthead view, `GLASS_FOV` 26 - 4 x spyglass level; fog x (1 + (0.35 + 0.15 x level));
   labels on), bearings (E with the glass up; 8 kept, a week, 520 long); working water (`WORK_LIFE` 150 s, `WORK_NEAR` 35, wait x0.15, bonus
-  +0.6); the barometer (`rt.pressure`, 20 s lag on `stormAhead` / `storm` / `front` / `frontAhead`; wrack when a storm above 0.55 drops below
+  +0.6); the wrack (barrels and crates when a storm above 0.55 drops below
   0.2); running dark (`rt.darkSight` 0.4 at night with the lamp out); salvage (`SALVAGE_ROUND` 8 s, 4 rounds, `SETTLE_P` 0.1 x round,
   4 derelicts a day; the follower's threshold drops by 0.12 while aboard); deck cargo (`DECK` 2, 6% slower and 0.12 lower each, a 20%
   chance every 30 s in a sea above 1.35 or a storm to lose one, afloat 40 s); cat's-paw runs (`seaplay.js CHAIN_*`).
