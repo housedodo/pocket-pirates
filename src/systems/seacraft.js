@@ -7,8 +7,7 @@
 //                 glass up takes a bearing: a pencil line on the chart from where you stood (chartstyles.js). Two of your own lines may
 //                 cross on something; the game never says so (RULES 23a).
 //   working water at dawn and dusk in the bright water, gulls gather and dive over fish: fish under them and the bites come fast and big.
-//   the barometer a small glass beside the wind ring: the needle falls a few minutes before a blow, whatever the sky says yet. After a blow,
-//                 wrack floats downwind for a while (barrels in seafeatures.js).
+//   the wrack     after a blow, wrack floats downwind for a while (barrels in seafeatures.js).
 //   running dark  the lamp out at night: raiders and the Toll find you later and lose you sooner (traffic.js, raiders.js); the follower
 //                 strikes a dark ship all the same (danger.js).
 //   salvage       the drifting derelicts of the middle waters (traffic.js mode 'derelict') can be searched, a round at a time with the anchor
@@ -104,35 +103,10 @@ function tickWork(dt) {
   if (work.t > WORK_LIFE || (rt.dread || 0) > 0.35) endWork();
 }
 
-// ---------------------------------------------------------------- the barometer and the wrack (improvement 4)
-rt.pressure = 1;
-let gc = null, gctx = null, named = false, blow = 0;
-function glassMeter() {
-  if (gc) return gc;
-  const box = document.getElementById('compass'); if (!box) return null;
-  gc = document.createElement('canvas'); gc.id = 'glassCv'; gc.width = 24; gc.height = 12; gc.title = 'The glass';
-  box.appendChild(gc); gctx = gc.getContext('2d');
-  return gc;
-}
-function drawMeter(p) {
-  const c = gctx; if (!c) return;
-  c.clearRect(0, 0, 24, 12);
-  const ink = '#2a1a10', face = '#e9d9b0', red = '#b8402c';
-  for (let x = 0; x < 24; x++) for (let y = 0; y < 12; y++) { const dx = x - 11.5, dy = y - 11, r = Math.hypot(dx, dy); if (r < 11.5 && y < 12) { c.fillStyle = r > 10.3 ? ink : face; c.fillRect(x, y, 1, 1); } }
-  for (const k of [0.1, 0.5, 0.9]) { const a = Math.PI * (1 - k); c.fillStyle = k < 0.3 ? red : ink; c.fillRect(Math.round(11.5 + Math.cos(a) * 8.6), Math.round(11 - Math.sin(a) * 8.6), 1, 1); }
-  const a = Math.PI * (1 - clamp(p, 0, 1));
-  c.fillStyle = ink; for (let s = 0; s <= 8; s += 0.5) c.fillRect(Math.round(11.5 + Math.cos(a) * s), Math.round(11 - Math.sin(a) * s), 1, 1);
-}
-function tickBarometer(dt) {
+// ---------------------------------------------------------------- the wrack after a blow (improvement 4; the barometer dial was removed, owner 2026-12-10)
+let blow = 0;
+function tickWrack(dt) {
   const w = G.weather; if (!w) return;
-  const want = clamp(1 - Math.max((w.stormAhead || 0) * 0.9, w.storm || 0, w.front || 0, (w.frontAhead || 0) * 0.45) - 0.25 * (w.rain || 0), 0, 1);
-  rt.pressure += (want - rt.pressure) * Math.min(1, dt * 0.05);
-  const show = on() && G.laterOK && G.laterOK();
-  const el = glassMeter(); if (!el) return;
-  el.style.display = show ? '' : 'none';
-  if (!show) return;
-  if (!named && state.story.named && !state.story.named.glass) { named = true; state.story.named.glass = 1; const tag = document.createElement('div'); tag.className = 'metername'; tag.textContent = 'The glass'; el.parentNode.appendChild(tag); setTimeout(() => tag.remove(), 7000); }
-  if (Math.floor((rt.tNow || 0) * 4) !== Math.floor(((rt.tNow || 0) - dt) * 4)) drawMeter(rt.pressure);
   // the wrack after a blow: barrels downwind of the ship for three minutes
   if ((w.storm || 0) > 0.55) blow = 1;
   if (blow && (w.storm || 0) < 0.2) { blow = 0; wrack(); }
@@ -212,14 +186,14 @@ function tickDeck(dt) {
 export function seacraftTick(dt, rawDt, live) {
   tickGlass(rawDt);
   if (DEMO || !G.ship) return;
-  tickBarometer(dt);
+  tickWrack(dt);
   if (!live || !(dt > 0)) return;
   rt.salvage = !!(rt.dig && /^der/.test(rt.dig.key || ''));   // aboard a derelict: lying still draws the follower sooner (danger.js)
   tickDark(dt); tickWork(dt); tickDeck(dt);
 }
 /** for tests and the dev panel */
 export function seacraftInfo() {
-  return { glass: +rt.glass.toFixed(2), pressure: +rt.pressure.toFixed(2), darkSight: +rt.darkSight.toFixed(2), work: work ? { x: Math.round(work.x), z: Math.round(work.z), t: Math.round(work.t) } : null,
+  return { glass: +rt.glass.toFixed(2), darkSight: +rt.darkSight.toFixed(2), work: work ? { x: Math.round(work.x), z: Math.round(work.z), t: Math.round(work.t) } : null,
     salvage: !!rt.salvage, deck: onDeck(), bearings: bearings().length, chain: G.seaplay ? G.seaplay.chain : 0 };
 }
 /** dev and tests: working water near the ship now; a blow's wrack now */
