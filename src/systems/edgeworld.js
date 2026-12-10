@@ -91,11 +91,14 @@ function sinkTo(b, w, col) {   // a column of the dark under a thing: it has no 
 }
 
 // ---- red points: a pair, set in a builder of its own so each pair can open and shut by itself (unlit, no grime: a flat red)
-const eyeB = () => { const b = new Builder(); b.grime = 0; b.ambient = 1; return b; };
+// The points (b) and their halos (b.halo) are two meshes: the halo stays, the points move inside it, so the eyes look about.
+const eyeB = () => { const b = new Builder(), h = new Builder(); b.grime = h.grime = 0; b.ambient = h.ambient = 1; b.halo = h; return b; };
 const EYE_K = 2.0;   // they must read from across the hole, 800 off: a point there is a few pixels at most
 function pair(b, x, y, z, sep, w, h) {
   sep *= EYE_K; w *= EYE_K; h *= EYE_K;
-  for (const sx of [-1, 1]) { b.box(x + sx * sep / 2, y, z - 0.2, w * 1.8, h * 2, 0.2, HALO, TILE.white); b.box(x + sx * sep / 2, y, z, w, h, 0.4, RED, TILE.white); }   // a dim halo, and the point
+  for (const sx of [-1, 1]) { b.halo.box(x + sx * sep / 2, y, z - 0.2, w * 1.8, h * 2, 0.2, HALO, TILE.white); b.box(x + sx * sep / 2, y, z, w, h, 0.4, RED, TILE.white); }   // a dim halo, and the point
+  // which way is across and which up for this pair, in the builder's own frame (its turn and scale), and how far a point may wander
+  const m = b.m.elements; b.look = { r: [m[0], m[1], m[2]], u: [m[4], m[5], m[6]], mx: w * 0.34, my: h * 0.3 };
 }
 
 function hood(b, eye) {   // the hooded one, built facing +z; its hood is turned round to face -z: it stands with its back to you, and looks
@@ -129,7 +132,7 @@ function tower(base, spire, more, eyes, rng) {
     b.push(Math.sin(lean) * y * 0.4, y, 0, i * 0.37, 1, 1, 1, 0, lean);
     b.cyl(0, 0, 0, w * 0.62, w * 0.58, h, 8, STONE[i % 4], TILE.stone);
     for (let k = 0; k < 5; k++) { const a = rng() * 2 * PI; b.push(0, 0, 0, a); b.box(0, 3 + rng() * (h - 6), w * 0.6, 0.9, 1.3, 0.3, VOID, TILE.void); b.pop(); }
-    if (i % 4 === 2 && eyes) { eyes.push(Math.sin(lean) * y * 0.4, y, 0, i * 0.37, 1, 1, 1, 0, lean); pair(eyes, 0, h * 0.5, w * 0.6 + 0.3, 7, 2.6, 1.5); eyes.pop(); }
+    if (i % 4 === 2 && eyes) { const eb = eyeB(); eyes.push(eb); eb.push(Math.sin(lean) * y * 0.4, y, 0, i * 0.37, 1, 1, 1, 0, lean); pair(eb, 0, h * 0.5, w * 0.6 + 0.3, 7, 2.6, 1.5); eb.pop(); }
     b.pop(); y += h; w *= 0.9;
   };
   for (let i = 0; i < 13; i++) storey(base, i);
@@ -152,7 +155,7 @@ function ring(b, eye) {   // a ring of stone on nothing, wider than the hooded o
 }
 function stair(b, eye) {   // a stair that turns as it climbs, its treads hanging off a post that is not there
   for (let i = 0; i < 26; i++) { b.push(0, i * 7, 0, i * 0.42); b.box(22, 0, 0, 40, 3, 10, STONE[i % 4], TILE.stone); b.pop(); }
-  b.push(0, 26 * 7, 0, 26 * 0.42); pair(eye, 40, 6, 5.3, 8, 3, 1.7); b.pop();
+  eye.push(0, 26 * 7, 0, 26 * 0.42); pair(eye, 40, 6, 5.3, 8, 3, 1.7); eye.pop();   // at the top tread
 }
 function steps(b, eye) {   // a stepped mound hanging point down: each step smaller than the last
   for (let i = 0; i < 9; i++) { const w = 120 - i * 13; b.box(0, i * 10, 0, w, 10, w, STONE[i % 4], TILE.stone); }
@@ -185,20 +188,23 @@ export function buildEdgeWorld(scene, x, z, ry, R) {
   const dark = new THREE.Mesh(db.geometry(), farMat()); dark.renderOrder = 1; g.add(dark);
   const things = {}, eyes = [];
   const thing = (k, meshes, extra = {}) => { const phi = THINGS[k].at[0]; things[k] = { meshes, at: polar(phi, THINGS[k].at[1] * R), phi, ...extra }; return things[k]; };
-  const eyesOf = (k, b, follow) => { if (b.empty) return null; const m = new THREE.Mesh(b.geometry(), eyeMat()); m.renderOrder = 4; follow.add(m); const e = { mesh: m, thing: k, next: 4 + rng() * 20, t: -1, len: 0, blink: -1 }; eyes.push(e); return e; };
+  const eyesOf = (k, b, follow) => {
+    if (b.empty) return null; const mat = eyeMat(), m = new THREE.Mesh(b.geometry(), mat), h = new THREE.Mesh(b.halo.geometry(), mat);
+    m.renderOrder = 5; h.renderOrder = 4; follow.add(h); follow.add(m);
+    const e = { mesh: m, halo: h, look: b.look, thing: k, next: 4 + rng() * 20, t: -1, len: 0, gx: 0, gy: 0, px: 0, py: 0, sacc: 0, fl: 1, flT: 0 }; eyes.push(e); return e; };
   { const b = new Builder(), eb = eyeB(); hood(b, eb); const m = mesh(b, farMat(), 'hood'); thing('hood', [m]); eyesOf('hood', eb, m); }
   { const b = new Builder(), eb = eyeB(); ring(b, eb); const m = mesh(b, farMat(), 'ring'); thing('ring', [m]); eyesOf('ring', eb, m); }
   { const b = new Builder(), a = new Builder(), c = new Builder(), ea = eyeB(), ec = eyeB(); head(b); socket(a, -1); socket(c, 1);
     pair(ea, -14, -2, 38.7, 0.01, 3, 2); pair(ec, 14, -2, 38.7, 0.01, 3, 2);   // a single red point in whichever eye is open
     const mat = farMat(), m = mesh(b, mat, 'head'), e1 = mesh(a, mat, 'head'), e2 = mesh(c, mat, 'head'); e2.visible = false;
     thing('head', [m, e1, e2], { eyes: [e1, e2] }); const p1 = eyesOf('head', ea, e1), p2 = eyesOf('head', ec, e2); things.head.points = [p1, p2]; }
-  { const b = new Builder(), s = new Builder(), mo = new Builder(), eb = eyeB(); tower(b, s, mo, eb, rng); const mat = farMat();
+  { const b = new Builder(), s = new Builder(), mo = new Builder(), eb = []; tower(b, s, mo, eb, rng); const mat = farMat();
     const m = mesh(b, mat, 'tower'), sp = mesh(s, mat, 'tower'), more = mesh(mo, mat, 'tower'); more.visible = false;
     // it comes out of the far wall sideways, its top towards the middle and a little up, turned on its own length
     const [px, pz] = polar(THINGS.tower.at[0], THINGS.tower.at[1] * R), dir = new THREE.Vector3(-px, 0, -pz).normalize().multiplyScalar(Math.cos(0.75)).setY(Math.sin(0.75));
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 1.9));
     for (const o of [m, sp, more]) o.quaternion.copy(q);
-    thing('tower', [m, sp, more], { spire: sp, more }); eyesOf('tower', eb, m); }
+    thing('tower', [m, sp, more], { spire: sp, more }); for (const x of eb) eyesOf('tower', x, m); }
   { const mat = farMat(), ps = [], r = mulberry32(77);
     for (let i = 0; i <= PILLARS; i++) {
       const b = new Builder(); pillar(b, i); const m = mesh(b, mat, 'pillars', 2, pillarPhi(i));
@@ -224,21 +230,41 @@ export function buildEdgeWorld(scene, x, z, ry, R) {
   return { g, near, dark, things, eyes };
 }
 
-/** the red points: each pair shut most of the time; now and then it opens (in two steps), holds, may blink once, and shuts.
- *  Now and then every pair in sight opens at once. vis(e): how far that pair can be seen (0..1). */
+/** the red points (owner 2026-12-10: "make them flicker and irregular", and look about). Shut most of the time; the wait between
+ *  openings is uneven (now a few seconds, now most of a minute, sometimes again at once). Open, they never burn steady: the light
+ *  stutters on, dips and drops out at random, may shut half way and open again; and they look about in sudden jumps, now and then
+ *  holding still a long while as if they had found something. Every 40 to 80 s every pair in sight opens at once. vis(e): 0..1. */
+const R1 = Math.random;
 export function eyesTick(w, dt, vis) {
   w.allT = (w.allT ?? 50) - dt; let all = false;
-  if (w.allT < 0) { w.allT = 40 + Math.random() * 40; all = true; }
+  if (w.allT < 0) { w.allT = 40 + R1() * 40; all = true; }
   for (const e of w.eyes) {
-    if (e.t < 0) { e.next -= dt; if (e.next < 0 || all) { e.t = 0; e.len = all ? 2.6 : 1.2 + Math.random() * 3; e.blink = Math.random() < 0.4 ? e.len * (0.3 + Math.random() * 0.4) : -1; e.next = 8 + Math.random() * 26; } }
+    if (e.t < 0) {
+      e.next -= dt;
+      if (e.next < 0 || all) {
+        e.t = 0; e.len = all ? 2.6 + R1() * 0.8 : R1() < 0.25 ? 0.3 + R1() * 0.5 : 1.2 + R1() * 4.5;   // a glance, or a long look
+        e.shut = R1() < 0.5 ? e.len * (0.2 + R1() * 0.6) : -1; e.shutL = 0.06 + R1() * 0.3;            // may shut a moment and come back
+        e.next = R1() < 0.15 ? 0.4 + R1() * 1.5 : 4 + 40 * R1() ** 1.6;                                // uneven: mostly short waits, now and then a long one, sometimes again at once
+        e.gx = (R1() * 2 - 1); e.gy = (R1() * 2 - 1) * 0.7; e.px = e.gx; e.py = e.gy; e.sacc = 0.1 + R1() * 0.5;
+      }
+    }
     let k = 0;
     if (e.t >= 0) {
       e.t += dt; const t = e.t;
-      k = t < e.len ? Math.min(1, Math.floor(t / 0.18 + 1) / 2) : Math.max(0, 1 - Math.floor((t - e.len) / 0.15 + 1) / 2);   // stepped, as everything is
-      if (e.blink > 0 && t > e.blink && t < e.blink + 0.14) k = 0;
+      // on in stutters, off in two steps
+      k = t < e.len ? (t < 0.25 ? (R1() < 0.55 ? 1 : 0.15) : 1) : Math.max(0, 1 - Math.floor((t - e.len) / 0.12 + 1) / 2);
+      if (e.shut > 0 && t > e.shut && t < e.shut + e.shutL) k = 0;
+      // the flicker: a new level every 40 to 160 ms, mostly near full, sometimes a dip, now and then gone
+      e.flT -= dt; if (e.flT <= 0) { e.flT = 0.04 + R1() * 0.12; const r = R1(); e.fl = r < 0.07 ? 0 : r < 0.25 ? 0.35 + R1() * 0.4 : 0.85 + R1() * 0.15; }
+      k *= e.fl;
+      // looking about: jump to a new place, hold, jump; sometimes a long still stare
+      e.sacc -= dt; if (e.sacc <= 0) { const stare = R1() < 0.2; e.gx = stare ? 0 : R1() * 2 - 1; e.gy = stare ? 0 : (R1() * 2 - 1) * 0.7; e.sacc = stare ? 1.5 + R1() * 2.5 : 0.15 + R1() * 0.9; }
+      e.px += (e.gx - e.px) * Math.min(1, dt * 30); e.py += (e.gy - e.py) * Math.min(1, dt * 30);   // a jump, not a drift
       if (t > e.len + 0.3) e.t = -1;
     }
-    const o = k * vis(e); e.mesh.material.opacity = o; e.mesh.visible = o > 0.01;
+    const L = e.look;
+    if (L) { const dx = e.px * L.mx, dy = e.py * L.my; e.mesh.position.set(L.r[0] * dx + L.u[0] * dy, L.r[1] * dx + L.u[1] * dy, L.r[2] * dx + L.u[2] * dy); }
+    const o = k * vis(e); e.mesh.material.opacity = o; e.mesh.visible = e.halo.visible = o > 0.01;
   }
 }
 

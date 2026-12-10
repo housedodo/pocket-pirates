@@ -3093,3 +3093,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   old straight lip picks up as the hole. Checked headless (9/9: trigger, swallowed islands, pull, size, red points, out, over, old save, no errors) and
   screenshots by day and night. Not judged: the feel of the pull round a curved rim, and sound (RULES 40).
 - 2026-12-10: the barometer dial by the wind ring is removed (owner: "remove the barometer"); the wrack after a storm stays (`seacraft.js tickWrack`).
+- 2026-12-10: the Edge's red points flicker and look about (owner: "make them flicker and irregular"; `edgeworld.js eyesTick`): uneven waits (mostly short,
+  now and then most of a minute, sometimes again at once), glances and long looks, a stuttering light that dips and drops out every 40 to 160 ms, a shut
+  half way through, and the points jump about inside their halos (now and then a long still stare). Fixed on the way: the stair's pair stood at its foot,
+  not its top. Checked headless: opacity and position change through a look, no errors; smoke run. Not judged: how it feels at full speed.
