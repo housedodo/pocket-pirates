@@ -2189,6 +2189,7 @@ export class World {
   collide(pos, radius) {
     let hit = false;
     for (const isl of this.islands.values()) {
+      if (isl.gone) continue;   // swallowed by the Edge's hole while it runs (systems/edge.js)
       const d = isl.desc;
       const dx = pos.x - d.x, dz = pos.z - d.z, dist = Math.hypot(dx, dz);
       if (dist > d.r * 1.8 + radius) continue;

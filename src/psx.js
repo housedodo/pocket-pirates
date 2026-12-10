@@ -24,7 +24,8 @@ export const U = {
   uRain: { value: 0 },     // rain on the water (rings), 0..1
   uFarLight: { value: new THREE.Vector3(150, 1, 1) },   // far lights (x: from this far, y: their brightness, z: how much further they carry through fog): systems/farlights.js (P-FREE-3)
   uMega: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },    // the near monumental place's calm box (x, z, half x, half z): systems/megaliths.js
-  uMega2: { value: new THREE.Vector4(1, 0, 0, 0) },     // (the swell's multiplier in the box; y, z, w unused)
+  uMega2: { value: new THREE.Vector4(1, 0, 0, 0) },
+  uHole: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },     // the Edge's hole (x, z, radius, how far the swell lies down round its rim 0..1): systems/edge.js     // (the swell's multiplier in the box; y, z, w unused)
   uGust: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1, 0)) },   // gust patches on the water (x, z, radius, strength): seaplay.js   // where the wind blows to (foam streaks)   // the hut's island (x, z, radius): the water round it is dark and murky
 };
 
@@ -188,11 +189,11 @@ export class PostFX {
         tDiffuse: { value: this.target.texture },
         uRes: { value: new THREE.Vector2(320, 180) },
         uDread: { value: 0 }, uTime: { value: 0 }, uSat: { value: 1 }, uVig: { value: 0.3 },
-        uDither: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, uWobble: { value: 1 }, uDrain: { value: 0 }, uGlass: { value: 0 },   // uDrain: warm colours fade first with the dread; uGlass: the spyglass's round view (systems/uncanny.js, seacraft.js)   // uWobble 0: comfort, no wobble or colour split (G4)
+        uDither: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, uWobble: { value: 1 }, uDrain: { value: 0 }, uGlass: { value: 0 }, uKeepRed: { value: 0 },   // uDrain: warm colours fade first with the dread; uGlass: the spyglass's round view (systems/uncanny.js, seacraft.js)   // uWobble 0: comfort, no wobble or colour split (G4)
       },
       vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
       fragmentShader: /* glsl */`
-        uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uDread, uTime, uSat, uVig, uDither, uWobble, uDrain, uGlass; uniform vec3 uTint;
+        uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uDread, uTime, uSat, uVig, uDither, uWobble, uDrain, uGlass, uKeepRed; uniform vec3 uTint;
         varying vec2 vUv;
         float bayer(vec2 p){
           int x = int(mod(p.x, 4.0)); int y = int(mod(p.y, 4.0));
@@ -211,6 +212,8 @@ export class PostFX {
           c = mix(vec3(l), c, uSat) * uTint;
           float warm = clamp((c.r - c.b) * 2.2 + (c.g - c.b) * 0.6, 0.0, 1.0);   // reds and yellows lose their colour before blues and greens
           c = mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114))), uDrain * warm);
+          if (uKeepRed > 0.0) { vec3 s0 = texture2D(tDiffuse, uv).rgb; float keep = smoothstep(0.3, 0.55, s0.r) * (1.0 - smoothstep(0.2, 0.4, max(s0.g, s0.b) / max(s0.r, 0.001)));
+            c = mix(c, s0 * vec3(1.1, 0.9, 0.9), keep * uKeepRed); }   // the Edge (systems/edge.js): its red points are the one colour the dread does not drain
           vec2 q = vUv - 0.5;
           if (uGlass > 0.0) {   // the glass: a hard round view, a dark stepped rim, black outside (pixel-crisp at the half-resolution target)
             float gr = length(vec2(q.x * uRes.x / uRes.y, q.y)), R = mix(0.9, 0.44, uGlass);
