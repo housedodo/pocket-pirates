@@ -11,7 +11,7 @@ export const KEY_ACTIONS = [
   ['interact', 'Interact', 'KeyE'], ['fish', 'Fish', 'KeyC'], ['strike', 'Strike, fire, go on', 'Space'], ['oars', 'Oars', 'KeyG'], ['lamp', 'Lamp', 'KeyL'],
   ['log', "Captain's log", 'KeyM'], ['orders', 'Orders', 'KeyJ'], ['tracker', 'Tracker', 'KeyQ'], ['follow', 'Follow the next order', 'KeyT'], ['hint', 'Ask Mara', 'KeyY'], ['hud', 'Hide the HUD', 'KeyH'],
   ['camL', 'Look left', 'KeyZ'], ['camR', 'Look right', 'KeyX'], ['camReset', 'Look ahead', 'KeyV'], ['tiltDown', 'Camera lower', 'KeyR'], ['tiltUp', 'Camera higher', 'KeyF'],
-  ['zoomIn', 'Zoom in', 'Equal'], ['zoomOut', 'Zoom out', 'Minus'],
+  ['zoomIn', 'Zoom in', 'Equal'], ['zoomOut', 'Zoom out', 'Minus'], ['glass', 'Spyglass (hold); E takes a bearing', 'KeyK'],
 ];
 const DEF = Object.fromEntries(KEY_ACTIONS.map(([id, , c]) => [id, c]));
 /** keys that keep their meaning and cannot be given to an action: pause, menus, pages, choices, help and the dev keys */

@@ -579,3 +579,25 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
   sky is drawn half a day off (`megaHour`, main.js `applyTimeOfDay`) and the music stops; out again the first time, the wind turns round and
   swings back over two minutes (`state.story.megaTurn`, `rt.megaTurn`). An unfogged copy of its upper half shows between 160 and 900.
 - The places were moved from the audit doc's first sketch to open water on seed 1337 (no island within 40); the Floor shrank from 640 to 320, and lost its pavement and shaft the same day.
+
+## The slow burn and seacraft (2026-12-10; `src/systems/uncanny.js`, `src/systems/seacraft.js`; owner: "do everything but the ship's bell")
+- **`rt.unc`** = ((dread - 0.10) / 0.90)^2.6, slewed over 25 s: about 0.02 at dread 0.3, 0.13 at 0.55, 0.52 at 0.8. It only adds; the dread
+  and everything tuned on it are unchanged. `?unc=0..1` forces it. Off in the demo; zero after Good Dreams (it follows the dread).
+- **Drift** (`uncannyLook`, after the palette, the regions and the ship's fog bonus; the bank still closes it): light, saturation and far fog
+  dip together by up to (0.03 + 0.25u) for a few seconds every minute or two (`breath`); fog near pulls in by 0.4u; `uDrain` (post shader)
+  greys warm colours by 0.6 x smoothstep(0.12, 0.95, dread) + 0.2u at night.
+- **Pursuit** (`uncannyTick`): at most one cue every 240 s (stage 1) to 70 s (stage 4), rolled every 20 s with chance 0.1 + 0.35u, never near
+  land (70), in company, in a sea event, in fog-lost or the boat, and each kind once a game day (`state.story.unc.wakeDay`, `sailDay`,
+  `mirrorDay`). Ghost wake from 0.33 (a second `Wake` fed from the ship's own track 9 to 4 s behind, 12 to 16 s, alpha 0.25 to 0.6); holding
+  sail 0.47 to 0.68 (a dark `tidewarden` silhouette at 0.72 of the fog's reach off a quarter, 70 to 120 s; steered at for 5 s it is gone); mirror
+  sail from 0.62 (abeam across the wind, heading 2 x wind - heading). Hidden once `rt.follow` > 0.3. The first oar stroke echo is once
+  (`state.story.unc.oar`), dread 0.12 to 0.45, a ripple as its twin (RULES 28).
+- **Look astern** (`inView`, the camera frustum): an unwatched sail closes 2% of its gap per 10 s to 55%; it does not roll while watched. The
+  follower's distance gets `rt.followBack` (0 to -4) in `danger.js`.
+- **Seacraft**: the glass (K, `rt.glass`; camera.js masthead view, `GLASS_FOV` 26 - 4 x spyglass level; fog x (1 + (0.35 + 0.15 x level));
+  labels on), bearings (E with the glass up; 8 kept, a week, 520 long); working water (`WORK_LIFE` 150 s, `WORK_NEAR` 35, wait x0.15, bonus
+  +0.6); the barometer (`rt.pressure`, 20 s lag on `stormAhead` / `storm` / `front` / `frontAhead`; wrack when a storm above 0.55 drops below
+  0.2); running dark (`rt.darkSight` 0.4 at night with the lamp out); salvage (`SALVAGE_ROUND` 8 s, 4 rounds, `SETTLE_P` 0.1 x round,
+  4 derelicts a day; the follower's threshold drops by 0.12 while aboard); deck cargo (`DECK` 2, 6% slower and 0.12 lower each, a 20%
+  chance every 30 s in a sea above 1.35 or a storm to lose one, afloat 40 s); cat's-paw runs (`seaplay.js CHAIN_*`).
+

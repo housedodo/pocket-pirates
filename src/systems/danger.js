@@ -106,12 +106,12 @@ export function followerTick(dt) {
   const ship = G.ship, dread = rt.dread || 0, night = G.daynight ? G.daynight.night : ((state.time || 0) > 0.8 || (state.time || 0) < 0.2);
   const land = G.world.nearest && G.world.nearest(ship.pos.x, ship.pos.z, FOLLOW_LAND);
   const dawn = (state.time || 0) > 0.22 && (state.time || 0) < 0.3;
-  const want = dread >= FOLLOW_DREAD && !land && !dawn;
+  const want = dread >= FOLLOW_DREAD - (rt.salvage ? 0.12 : 0) && !land && !dawn;   // lying still over a derelict in deep water draws it up sooner (systems/seacraft.js)
   rt.follow = Math.max(0, Math.min(1, (rt.follow || 0) + (want ? dt / 40 : -dt / 8)));
   rt.lampBlue = isKnown(state, 'bluelamp') ? rt.follow : 0;   // the Guild's clue (CL-L1-a, "The lamps burn a little blue"): the ship's lamp goes blue while it is near
   const m = shadowMesh(); m.visible = rt.follow > 0.02;
   if (!m.visible) { rt.followT = 0; return; }
-  const lamp = !rt.lampOut, back = 14 + 10 * ((state.upgrades && state.upgrades.lantern) || 0) * (lamp ? 1 : 0) + (lamp ? 6 : -4);   // a better lamp keeps it further back
+  const lamp = !rt.lampOut, back = 14 + 10 * ((state.upgrades && state.upgrades.lantern) || 0) * (lamp ? 1 : 0) + (lamp ? 6 : -4) + (rt.followBack || 0);   // a better lamp keeps it further back; unwatched it gains a little (look astern, systems/uncanny.js)
   const h = ship.heading, t = rt.tNow || 0;
   m.position.set(ship.pos.x - Math.sin(h) * back + Math.cos(h) * Math.sin(t * 0.13) * 6, -1.6, ship.pos.z + Math.cos(h) * back + Math.sin(h) * Math.sin(t * 0.13) * 6);
   m.rotation.y = -h + Math.sin(t * 0.21) * 0.15;

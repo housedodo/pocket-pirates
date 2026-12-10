@@ -58,10 +58,12 @@ export const sellPrice = (region, good) => Math.max(1, Math.round(price(region, 
 export const cargo = () => { const c = state.story.cargo || (state.story.cargo = {}); if (c.spice) { c.pepper = (c.pepper || 0) + c.spice; delete c.spice; } return c; };   // (saves from before the spices carried 'spice')
 export const carried = () => Object.values(cargo()).reduce((a, b) => a + b, 0);
 export const room = () => HOLD + HOLD_HULL * ((state.upgrades && state.upgrades.hull) || 0) + (state.story.charter && state.story.charter.master ? 2 : 0);   // + the charter master's packing (systems/charter.js)
+export const DECK = 2;   // crates past the hold, lashed on deck (owner, 2026-12-10, improvement 9): she sits lower and sails slower, and a sea can take one
+export const onDeck = () => Math.max(0, carried() - room());
 export function buy(region, good, mul = 1) {
   if (GOODS[good].found) return 0;
   const p = Math.ceil(price(region, good) * mul);
-  if (state.gold < p || carried() >= room()) return 0;
+  if (state.gold < p || carried() >= room() + DECK) return 0;
   state.gold -= p; cargo()[good] = (cargo()[good] || 0) + 1; push(region, good, BUY_PUSH); return p;
 }
 export function sellAll(region, good, mul = 1) {
