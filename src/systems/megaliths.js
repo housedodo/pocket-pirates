@@ -2,9 +2,8 @@
 // them). Wordless scenery, not clues: no text, no chart mark, no Mara line. Full game only (RULES 29). Designs and numbers: the scale
 // audit doc (one unit is about 1.3 m; the Gull is 6.9 long, 2.8 wide, her masthead 7.9 above the water). Placed in open water on seed
 // 1337 (searched 2026-12-10: no island within 40 of any of them).
-//   floor      the Slack: a pavement 3 under the sea, 320 across, slabs 24 with no mortar, a black shaft 48 wide in the middle; the swell
-//              lies dead flat over it. Drawn in the sea's own shader (ocean.js uMega). One mooring post at the shaft's lip; the four corner
-//              kerbs break the surface only on low-water nights (calendar.js lowWater).
+//   floor      the Slack (owner, 2026-12-10: "a calm water that is unnaturally in the middle of the ocean"): a patch 320 across where
+//              the sea lies dead flat and the wind stops. Nothing to see in it and nothing under it; the stillness is the whole of it.
 //   colonnade  the Dim, Lantern water: two rows of twelve six-sided columns, 96 rising to 140 tall, closing from 44 apart to 14 and leaning
 //              in till the last pair touch; spaced closer towards the end, so it looks longer than it is. Each column twists 30 degrees.
 //              Its light is baked from the dead end, not the sun. The wind dies by the fourth pair; the music thins away; a fog wall at the end.
@@ -22,14 +21,13 @@ import { WATER } from '../ocean.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { scene } from '../core/engine.js';
-import { lowWater } from './calendar.js';
 import { tod } from '../daynight.js';
 import { smoothstep, clamp, angleDiff } from '../util.js';
 
 const OFF = () => typeof window !== 'undefined' && (window.__BUILD === 'demo');
 /** where they stand (world units) and their calm boxes (half extents, axis aligned) */
 export const MEGA = {
-  floor:     { x: 780,   z: -1299, hx: 160, hz: 160, calm: 0.15, shaft: 24 },
+  floor:     { x: 780,   z: -1299, hx: 160, hz: 160, calm: 0 },
   colonnade: { x: -1612, z: 555,   hx: 170, hz: 32,  calm: 0.3 },
   treads:    { x: -325,  z: 1842,  hx: 80,  hz: 125, calm: 1 },
   lintel:    { x: -244,  z: -1985, hx: 40,  hz: 40,  calm: 0.1 },
@@ -133,24 +131,10 @@ function buildLintel(far) {
   return new THREE.Mesh(b.geometry(), mats.props);
 }
 
-// ---- the floor: only the post and the kerbs are geometry; the pavement is the sea's (ocean.js)
-function buildFloor() {
-  const M = MEGA.floor, g = new THREE.Group();
-  const p = new Builder(); p.ambient = 0.4;
-  p.cyl(M.shaft + 3, -1, 0, 0.16, 0.13, 2.4, 5, '#5a3a22', TILE.bark, true);
-  for (let a = 0; a < 6; a++) { const t0 = (a / 6) * Math.PI * 2; p.box(M.shaft + 3 + Math.cos(t0) * 0.32, 0.9 + Math.sin(t0) * 0.32, 0, 0.1, 0.12, 0.12, '#c8b078', TILE.rope); }
-  const post = new THREE.Mesh(p.geometry(), mats.props);
-  const k = new Builder(); k.ambient = 0.35;
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) k.box(sx * (M.hx - 12), -3, sz * (M.hz - 12), 24, 3.3, 24, '#bdb6a6', TILE.stone);
-  const kerbs = new THREE.Mesh(k.geometry(), mats.props);
-  g.add(post, kerbs); g.userData = { kerbs };
-  return g;
-}
-
 function build() {
   if (!mats.props) return null;
   const add = (id, obj) => { const M = MEGA[id]; obj.position.set(M.x, 0, M.z); obj.visible = false; scene.add(obj); return obj; };
-  const B = { floor: add('floor', buildFloor()), colonnade: add('colonnade', buildColonnade()), treads: add('treads', buildTreadsGroup()),
+  const B = { floor: add('floor', new THREE.Group()), colonnade: add('colonnade', buildColonnade()), treads: add('treads', buildTreadsGroup()),
     lintel: add('lintel', buildLintel(false)), lintelFar: add('lintel', buildLintel(true)) };
   B.lintelFar.scale.setScalar(1.012);   // drawn just over the near one, never fighting it
   return B;
@@ -174,9 +158,7 @@ export function megaTick(dt) {
   const M = MEGA[near];
   WATER.mega = bd < 900 ? { x: M.x, z: M.z, hx: M.hx, hz: M.hz, k: M.calm } : null;
   U.uMega.value.set(M.x, M.z, bd < 900 ? M.hx : 0, bd < 900 ? M.hz : 0);
-  U.uMega2.value.set(bd < 900 ? M.calm : 1, near === 'floor' && bd < 900 ? 1 : 0, MEGA.floor.shaft, 0);
-  // the floor's kerbs: only on the nights the sea draws back
-  built.floor.userData.kerbs.visible = lowWater();
+  U.uMega2.value.set(bd < 900 ? M.calm : 1, 0, 0, 0);
   // the treads: eleven when seen from far back, the door shows the other half of the day
   { const T = built.treads.userData, far = (rt.zoom || 0) > 60; T.m9.visible = !far; T.m11.visible = far;
     const night = (tod.night || 0) > 0.5; T.doorMat.color.set(night ? 0x8ac0f0 : 0xd8784a);
@@ -200,6 +182,8 @@ export function megaTick(dt) {
   { const C = MEGA.colonnade, depth = (C.x - colonnadePairs()[0].s) - px;   // 0 at the mouth (east) .. about 300 at the end
     const inside = inBox(C, px, pz, 8);
     rt.megaWind = inside ? 1 - smoothstep(0, 110, depth) : 1;
+    const F = MEGA.floor, fd = Math.max(Math.abs(px - F.x) - F.hx, Math.abs(pz - F.z) - F.hz);   // the still water: no wind at all inside it
+    if (fd < 40) rt.megaWind = Math.min(rt.megaWind, smoothstep(-20, 40, fd));
     if (inside) rt.megaHush = Math.max(rt.megaHush || 0, smoothstep(20, 300, depth)); }
   // what the ship cannot sail through
   solidsNow.length = 0;
@@ -216,14 +200,12 @@ export function megaTick(dt) {
     } else if (near === 'lintel') {
       const L = MEGA.lintel, ry = built.lintel.rotation.y, c = Math.cos(ry), sn = Math.sin(ry);
       for (const sd of [-1, 1]) solidsNow.push({ x: L.x + sd * 48 * c, z: L.z - sd * 48 * sn, r: 23 });
-    } else if (near === 'floor' && lowWater()) {
-      const F = MEGA.floor; for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) solidsNow.push({ x: F.x + sx * (F.hx - 12), z: F.z + sz * (F.hz - 12), r: 16 });
     }
   }
 }
 /** main.js: what the ship cannot sail through, near the nearest one */
 export function megaSolids(list) { if (!OFF()) for (const o of solidsNow) list.push(o); }
-/** main.js: the sea's small life keeps off the floor too (it is too clean) */
+/** main.js: the sea's small life keeps out of the still water too */
 export function megaNoLife() { const F = MEGA.floor; return OFF() || near !== 'floor' ? [] : [{ x: F.x, z: F.z, r: F.hx * 1.3 }]; }
 /** main.js: the felt wind (the colonnade stills it) and the turned wind after the lintel (eased back over two minutes) */
 export function megaWind(wind) {

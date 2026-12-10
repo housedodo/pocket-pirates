@@ -5,7 +5,7 @@
 //    carries you; fight one and it slows you down. The first ones link home waters to the hand-made places.
 import * as THREE from 'three';
 import { mulberry32, clamp, smoothstep } from './util.js';
-import { waveHeight } from './ocean.js';
+import { waveHeight, megaCalm } from './ocean.js';
 import { U, psxMaterial } from './psx.js';
 
 // three lanes, all well inside the fog: Tama to the Grey Tooth, Velto to Hollowgreen, and the Reef Road out to Glass Lagoon.
@@ -93,6 +93,7 @@ export class SeaPlay {
         g.x = ship.pos.x - wx * up + sx * side + Math.sin(ship.heading) * ship.speed * 4;
         g.z = ship.pos.z - wz * up + sz * side - Math.cos(ship.heading) * ship.speed * 4;
         g.ttl = g.life = 14 + r() * 5; g.R = 7 + r() * 4; g.taken = false;
+        if (megaCalm(g.x, g.z) < 0.5) g.life = 0;   // never in the still water (systems/megaliths.js)
       }
     }
     const nightK = 1 - 0.55 * night;
