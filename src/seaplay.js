@@ -42,6 +42,7 @@ export function currentAt(x, z) {
 }
 
 const GUST_GONE = 4;   // seconds a caught gust lives on: it stays a moment as you sail through, then thins out over the last 2.5 s
+export const CHAIN_MAX = 4, CHAIN_STEP = 0.04, CHAIN_GAP = 6;   // a run of paws: +4% for each after the first, up to +12%; lost 6 s after the last one's lift ends
 const NG = 4, GD = 60;            // gust patches alive at once, dashes per patch
 const NC = 46;                    // current foam dashes (few and faint: a hint on the water, not a road)
 export class SeaPlay {
@@ -49,6 +50,7 @@ export class SeaPlay {
     this.r = mulberry32(31);
     this.gusts = Array.from({ length: NG }, () => ({ life: 0, ttl: 0 }));
     this.gustT = 3; this.boost = 0; this.caught = 0;
+    this.chain = 0; this.chainT = 0;   // cat's paws caught one after another (owner, 2026-12-10, improvement 1): a growing bonus while the run lasts
     // the patches: dark flat flecks with a few bright crests (one quad per fleck)
     this.gp = new Float32Array(NG * GD * 4 * 3); this.gc = new Float32Array(NG * GD * 4 * 4);
     this.gmesh = this.makeMesh(this.gp, this.gc, NG * GD, THREE.NormalBlending);
@@ -86,7 +88,7 @@ export class SeaPlay {
     // ---- gusts
     this.gustT -= dt;
     if (this.gustT <= 0 && strong && ctx.on) {
-      this.gustT = 5 + r() * 6;
+      this.gustT = this.chain > 0 ? 3 + r() * 3 : 5 + r() * 6;   // on a run the next paw comes sooner: a chain is possible, never given
       const g = this.gusts.find((q) => q.life <= 0);
       if (g) {   // upwind of the ship and a little to one side: drifting down towards where the ship will be
         const side = (r() - 0.5) * 70, up = 55 + r() * 40, sx = -wz, sz = wx;
@@ -101,7 +103,7 @@ export class SeaPlay {
       const g = this.gusts[gi];
       if (g.life > 0) {
         g.life -= dt; g.x += wx * 6.5 * dt; g.z += wz * 6.5 * dt;
-        if (!g.taken && Math.hypot(ship.pos.x - g.x, ship.pos.z - g.z) < g.R + 2 && ship.trim > 0.3) { g.taken = true; g.life = Math.min(g.life, GUST_GONE); this.boost = ctx.gustLong ? 7.5 : 4.5; ev.gust = true; this.caught++; }
+        if (!g.taken && Math.hypot(ship.pos.x - g.x, ship.pos.z - g.z) < g.R + 2 && ship.trim > 0.3) { g.taken = true; g.life = Math.min(g.life, GUST_GONE); this.boost = ctx.gustLong ? 7.5 : 4.5; ev.gust = true; this.caught++; this.chain = this.chainT > 0 ? Math.min(CHAIN_MAX, this.chain + 1) : 1; this.chainT = this.boost + CHAIN_GAP; ev.chain = this.chain; }
       }
       const fade = g.life > 0 ? clamp(Math.min(g.ttl - g.life, g.life) / 2.5, 0, 1) : 0;   // a caught gust thins out over GUST_GONE s, never in one frame (owner, 2026-12-02)
       for (let k = 0; k < GD; k++) {
@@ -116,7 +118,8 @@ export class SeaPlay {
     }
     for (let gi = 0; gi < NG; gi++) { const g = this.gusts[gi], f = g.life > 0 ? clamp(Math.min(g.ttl - g.life, g.life) / 2.5, 0, 1) * nightK : 0; U.uGust.value[gi].set(g.x || 1e6, g.z || 1e6, (g.R || 8) * 1.3, f); }
     this.boost = Math.max(0, this.boost - dt);
-    ship.gust = 1 + 0.32 * clamp(this.boost / 1.5, 0, 1);
+    this.chainT = Math.max(0, this.chainT - dt); if (this.chainT <= 0 || !strong) this.chain = 0;
+    ship.gust = 1 + 0.32 * clamp(this.boost / 1.5, 0, 1) + CHAIN_STEP * Math.max(0, this.chain - 1);   // the run's bonus holds between paws (the sails stay full: ship.js fill)
 
     // ---- currents: drift the ship, show the foam
     const cur = currentAt(ship.pos.x, ship.pos.z), curK = ctx.curMul ?? 1, cutK = ctx.fogEdge ? ctx.fogEdge(ship.pos.x, ship.pos.z) : 1;   // no current near fog; curMul: the noon slack (systems/home.js)

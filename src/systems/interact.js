@@ -38,6 +38,7 @@ import { pilotSaying } from './passes.js';
 import { chestAdd, findLook } from '../chest.js';
 import { rollFind } from '../finds.js';
 import { chestLook } from '../chestmodel.js';
+import { derelictNear, startSalvage } from './seacraft.js';
 import { actEvent } from './seaevents.js';
 import { rGreeting } from './rletters.js';
 import { gearInteract, gearAct, gearDock, aboard } from './gearplay.js';
@@ -106,6 +107,7 @@ export function getInteract() {
   if (G.sea.nearWreck) return { kind: 'wreck', key: G.sea.nearWreck.o.id, o: G.sea.nearWreck.o };
   if (state.sailsTorn && state.patchKits > 0) return { kind: 'patch', key: 'patch' };   // anywhere at sea: patch the sail with a kit (above fruit and hails, G-13)
   { const ra = raceHere(); if (ra) return ra; }   // at the regatta's start line: E to race (race.js, owner 2026-11-19)
+  { const dv = derelictNear(); if (dv) return dv; }   // a drifting derelict to search (systems/seacraft.js)
   for (const s of G.traffic.ships) if (s.struck && !s.boarded && !s.sinking && Math.hypot(s.x - G.ship.pos.x, s.z - G.ship.pos.z) < 16) return { kind: 'board', key: 'board' + s.id, s, prompt: '[E] Board her' };   // dismasted by chain shot (combat.js)
   const sh = !rt.hailPending && G.traffic.nearestHail(G.ship.pos.x, G.ship.pos.z, 24);   // (none while a hail is being answered)
   if (sh) return { kind: 'ship', key: 'ship' + sh.id, s: sh };
@@ -117,7 +119,7 @@ export function getInteract() {
 }
 
 export const ROLL_GREET_P = 0.35, ROLL_GREET_GAP = 3;   // E6: a greeter speaks of a later throw about one time in three, never two within three days
-export const HEAVE_KINDS = new Set(['spice', 'board', 'gear', 'thread', 'spring', 'cave', 'treasure', 'fruit', 'wreck', 'landmark', 'patch', 'supper']);
+export const HEAVE_KINDS = new Set(['spice', 'board', 'gear', 'thread', 'spring', 'cave', 'treasure', 'fruit', 'wreck', 'landmark', 'patch', 'supper', 'derelict']);
 // E forgives (SYSTEMS_FEEL G-03, G-04, G-10; numbers to tune by hand):
 export const E_GRACE_T = 0.6;      // s: the last thing in reach stays E-able this long after it leaves reach...
 export const E_GRACE_D = 6;        // ...while the ship has moved no more than this since it was last in reach (about "its range + 6"; never a harbour)
@@ -182,6 +184,7 @@ function doInteract(tg) {
   if (tg.kind === 'gear' && tg.act === 'depths') { namedDive(); return; }
   if (tg.kind === 'gear') { gearAct(tg); return; }
   if (tg.kind === 'spice') { spiceAct(tg); return; }
+  if (tg.kind === 'derelict') { startSalvage(tg.s); return; }
   if (tg.kind === 'board') {   // a raider that struck her colours: her hold, and she is left to drift
     if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: 'Boarding...', need: 3.5, done: () => {
       const s = tg.s; if (s.boarded) return; s.boarded = true; s.hostile = false; s.state = 'done';

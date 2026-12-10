@@ -9,6 +9,9 @@ import { rt, G } from '../core/runtime.js';
 import { canvas, camera } from '../core/engine.js';
 import { $ } from './dom.js';
 import { terrainHeight } from '../world.js';
+import { GLASS_FOV } from '../systems/seacraft.js';
+import { state } from '../core/state.js';
+const _gp = new THREE.Vector3(), _gl = new THREE.Vector3();
 
 export let camPos, camLook;   // set by the init function(s) below, at the point in boot where main.js had them
 
@@ -81,6 +84,12 @@ export function updateCamera(rawDt, live, ashore) {
     camLook.set(L.look[0] + (camLook.x - L.look[0]) * e, L.look[1] + (camLook.y - L.look[1]) * e, L.look[2] + (camLook.z - L.look[2]) * e);
     if (k >= 1) rt.camLeave = null;
   }
+  if (rt.glass > 0.001 && !rt.camOverride) {   // the spyglass (systems/seacraft.js): up at the masthead, looking where the view looks, far
+    const e = rt.glass * rt.glass * (3 - 2 * rt.glass), my = 7.4 + rt.camSwell, mx = G.ship.pos.x + fx * 1.5, mz = G.ship.pos.z + fz * 1.5;
+    camPos.lerp(_gp.set(mx, my, mz), e); camLook.lerp(_gl.set(mx + fx * 400, my - 5, mz + fz * 400), e);
+  }
+  const fov = 62 - (62 - GLASS_FOV((state.upgrades && state.upgrades.spyglass) || 0)) * (rt.glass || 0) * (rt.glass || 0) * (3 - 2 * (rt.glass || 0));
+  if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   if (rt.camOverride) { camPos.set(...rt.camOverride.pos); camLook.set(...rt.camOverride.look); }
   camera.position.copy(camPos);
   camera.lookAt(camLook);

@@ -1,5 +1,6 @@
 import { armRaider, raiderSubmits, raiderSpared, SUBMIT_AT, SPARED_AT } from './systems/danger.js';
 import { raiderChance } from './regions.js';
+import { rt } from './core/runtime.js';
 import * as THREE from 'three';
 import { shipGeos } from './ship.js';
 import { Builder } from './builder.js';
@@ -280,7 +281,8 @@ export class Traffic {
       else if (s.hostile) {
         const dx = ship.pos.x - s.x, dz = ship.pos.z - s.z, dd = Math.hypot(dx, dz);
         s.engaged = dd < 85;
-        if (dd > (s.crew === 'wolves' ? 420 : 210) && s.age > 20) s.hostile = false;   // they give up the chase when you pull away
+        const sight = rt.darkSight ?? 1;   // running dark at night they lose you sooner and find you later (systems/seacraft.js, improvement 7)
+        if (dd > (s.crew === 'wolves' ? 420 : 210) * sight && s.age > 20) s.hostile = false;   // they give up the chase when you pull away
         if (dread > 0.55) { s.hostile = false; s.engaged = false; s.heading = Math.atan2(-dx, dz); s.speed = K.speed[1]; }   // in deep water the raiders want nothing to do with you: they break off and run (2026-11-13)
         else if (s.submitted || (!s.crew && s.hp < s.maxHp * SUBMIT_AT)) {   // beaten, she strikes her colours and runs (systems/danger.js mercy): let her go, or run her down
           if (!s.submitted) { s.submitted = true; if (s.flag) s.flag.visible = false; raiderSubmits(s); }
@@ -289,7 +291,7 @@ export class Traffic {
         } else if (s.hp < s.maxHp * 0.25) {   // (a named ship) badly hurt she runs (G-22): turns away at her slow speed and stops firing; still yours to sink
           s.engaged = false; s.heading += clamp(angleDiff(s.heading, Math.atan2(-dx, dz)), -0.7 * dt, 0.7 * dt); s.speed = K.speed[0];
         } else if (s.crew === 'wolves' && !s.struck) {   // the Red Widow steers and sets her own pace (systems/raiders.js crewTick): she is faster than the Gull, always
-        } else if (dd < 170) {
+        } else if (dd < 170 * sight) {
           let want = Math.atan2(dx, -dz);
           if (dd < 50 && !(ship.speed < 3.5 && (s.threat || 0) >= 0.85)) want += s.circle * 1.45;   // she circles a ship under way; one lying still she comes alongside to board (systems/danger.js)
           if (!(s.engaged && s.warned)) s.heading += clamp(angleDiff(s.heading, want), -0.7 * dt, 0.7 * dt);   // she holds her turn between the tell and the shot (combat.js)
@@ -298,7 +300,7 @@ export class Traffic {
       }
       if (s.special === 'customs' && !s.inspected) {   // a customs cutter comes alongside once, looks in the hold, and goes on its way
         const dx = ship.pos.x - s.x, dz = ship.pos.z - s.z, dd = Math.hypot(dx, dz);
-        if (dd < 200) { s.heading += clamp(angleDiff(s.heading, Math.atan2(dx, -dz)), -0.6 * dt, 0.6 * dt); s.speed = KINDS[s.kind].speed[1]; }
+        if (dd < 200 * (rt.darkSight ?? 1)) { s.heading += clamp(angleDiff(s.heading, Math.atan2(dx, -dz)), -0.6 * dt, 0.6 * dt); s.speed = KINDS[s.kind].speed[1]; }   // a dark ship slips past the cutter more easily
         if (dd < 24) { s.inspected = true; s.heading += Math.PI * 0.6; if (this.onCustoms) this.onCustoms(s); }
       }
       if (s.mode === 'derelict') s.heading += Math.sin(s.age * 0.07 + i) * 0.03 * dt;
@@ -320,7 +322,7 @@ export class Traffic {
       rideWaves(F, hullWater(s.x, s.z, s.heading, t, wave, 4.8 * K.scale, 2.4 * K.scale), dt, { lift: 0.4 - 0.08 * sp, pitch: 0.04 * sp, roll: -Math.sin(rel) * 0.12 * (s.mode === 'derelict' ? 0.2 : 1) });
       s.root.position.set(s.x, F.y, s.z);
       s.list = (s.list || 0) + (((s.hp < s.maxHp * 0.5) ? 0.105 * s.circle : 0) - (s.list || 0)) * Math.min(1, dt * 0.8);   // a hurt raider lists 6 deg (G-22)
-      s.root.rotation.set(F.p, -s.heading, F.r + s.list);
+      s.root.rotation.set(F.p, -s.heading, F.r + s.list + (s.salvList || 0));   // a derelict searched round after round lists further (systems/seacraft.js)
       // and its own wake (only for ships near enough to see it)
       if (dist < 220 && s.mode !== 'ghost' && !s.sinking) {
         if (!s.wake) s.wake = new Wake(this.scene, { len: 4.8 * K.scale, beam: 1.3 * K.scale });
