@@ -184,7 +184,7 @@ need the numbers.
 ### Building things
 - `Builder` (`src/builder.js`): `push/pop, orient, tri, quad, box, cyl, blob, gable, geometry()`. Non-indexed triangles, flat colour per face, a second dark colour set. Every model needs its `colorB` (darker, purple-leaning, quieter) or it will not change with dread.
 - One 256 px atlas of 16 tiles (`src/textures.js`). **No new tiles** (ART_SPEC).
-- Scale: adult 1.4 units, door 1.8, cottage wall 2 to 3, the ship 6.9 long and 2.8 wide with a mast of about 7, top speed 11 units a second. Cell 110, sector 550. Island radius: sandbar 6 to 11, rocky 11 to 17, jungle 15 to 23, harbour 22 to 27 (Tama 38).
+- Scale: 1 unit is about 1.3 m; adult 1.28 units, door 1.4, cottage wall 1.5 to 3, the ship 6.9 long and 2.8 wide with her masthead 7.9 above the water, top speed 11 units a second. Cell 110, sector 550. Island radius: sandbar 6 to 11, rocky 11 to 17, jungle 15 to 23, harbour 22 to 27 (Tama 38). Base height: jungle 5.5 to 9, rocky 8 to 13 (2026-12-10, scale audit).
 - Budgets: a rolled island at most 2,000 triangles and 4 draw calls; a hand-made place at most 3,500 and 9; everything on screen at most 120,000 and 90. Check with `scripts/art_checks.cjs`.
 - Every place needs a vertical feature of at least 3.5 units or a lit source, and one strong silhouette.
 - Cylinders 4 to 8 sides, blobs for rocks and heads, things a little crooked. Low and chunky always beats detailed.

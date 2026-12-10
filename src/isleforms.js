@@ -43,7 +43,7 @@ export function lean(desc, cx, cz, seed, rolled, makeName) {
     if (vr() < p) {
       desc.type = to;
       if (to === 'sandbar') { desc.r = 6 + vr() * 5; desc.H = 0.9; desc.lobes = desc.lobes.map((v, i) => (i < 3 ? v * 1.6 : v)); }
-      else if (to === 'rocky') { desc.r = Math.min(desc.r, 11 + vr() * 6); desc.H = 6 + vr() * 4; if (from === 'sandbar') desc.lobes = desc.lobes.map((v, i) => (i < 3 ? v / 1.6 : v)); }
+      else if (to === 'rocky') { desc.r = Math.min(desc.r, 11 + vr() * 6); desc.H = 8 + vr() * 5; if (from === 'sandbar') desc.lobes = desc.lobes.map((v, i) => (i < 3 ? v / 1.6 : v)); }
       else if (to === 'atoll') { desc.r = 12 + vr() * 3; desc.H = 1.1; }   // kept small (a rolled atoll is 15 to 21)
       else if (to === 'mangrove') { desc.H = 1.3 + vr() * 0.6; }
       desc.name = makeName(mulberry32(hash2(cx, cz, seed + 4343)), desc.type, desc.dread).replace(/ Tama$/, ' Tamar');
