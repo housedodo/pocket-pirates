@@ -25,6 +25,7 @@ import { rt, G } from '../core/runtime.js';
 import { scene } from '../core/engine.js';
 import { tod } from '../daynight.js';
 import { smoothstep, clamp, angleDiff } from '../util.js';
+import { deepTick, deepSolids, deepWind, deepHush } from './deepforms.js';   // the two non-Euclidean places
 
 const OFF = () => typeof window !== 'undefined' && (window.__BUILD === 'demo');
 /** where they stand (world units) and their calm boxes (half extents, axis aligned) */
@@ -150,6 +151,7 @@ const inBox = (M, x, z, pad = 0) => Math.abs(x - M.x) < M.hx + pad && Math.abs(z
 export function megaTick(dt) {
   if (OFF()) return;
   if (!built) { built = build(); if (!built) return; }
+  deepTick(dt);
   const s = G.ship; if (!s) return;
   const px = s.pos.x, pz = s.pos.z;
   // the nearest one sets the sea's uniform (only one is ever close)
@@ -206,7 +208,7 @@ export function megaTick(dt) {
   }
 }
 /** main.js: what the ship cannot sail through, near the nearest one */
-export function megaSolids(list) { if (!OFF()) for (const o of solidsNow) list.push(o); }
+export function megaSolids(list) { if (!OFF()) { for (const o of solidsNow) list.push(o); deepSolids(list); } }
 /** main.js: the sea's small life keeps out of the still water too */
 export function megaNoLife() { const F = MEGA.floor; return OFF() || near !== 'floor' ? [] : [{ x: F.x, z: F.z, r: F.hx * 1.3 }]; }
 /** main.js: the felt wind (the colonnade stills it) and the turned wind after the lintel (eased back over two minutes) */
@@ -214,8 +216,9 @@ export function megaWind(wind) {
   if (OFF()) return;
   if (rt.megaTurn > 0) wind.raw += Math.PI * smoothstep(0, 0.3, rt.megaTurn);
   if (rt.megaWind !== undefined && rt.megaWind < 1) wind.strength *= rt.megaWind;
+  if (deepWind() < 1) wind.strength *= deepWind();
 }
 /** main.js: the hour the sky is drawn at (the lintel's slot shows the other half of the day) */
 export const megaHour = (t) => (OFF() ? t : (t + (rt.megaHour || 0)) % 1);
 /** main.js -> audio: 0..1, how far the music has been taken away */
-export const megaHush = () => (OFF() ? 0 : rt.megaHush || 0);
+export const megaHush = () => (OFF() ? 0 : Math.max(rt.megaHush || 0, deepHush()));

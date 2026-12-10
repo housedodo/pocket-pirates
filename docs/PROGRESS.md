@@ -3101,3 +3101,10 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   the Treads move east to (375, 1875), still Reef water and the Dim; the Lintel moves from the north to the empty east, (2100, 25), still
   the Lid. The Still Water and the Colonnade stay. Each site is open water at least 180 from a shore and 300 from a named place on seed 1337.
   The north (-250, -1975) and the south-west (-925, 1600) are kept for the two new non-Euclidean places (designs with the owner).
+- 2026-12-10: two non-Euclidean places (owner: "do the suggested ones", from the design sheet; `systems/deepforms.js`, called from
+  `megaliths.js`). **The Cistern** (the Lid, -250, -1975): a stone drum 44 across with one sea gate; through it the inside is a basin 300
+  across, walls 124 high, forty arches, and the drum is gone; out through the gate you are back at its door. One more arch shows the hour
+  outside on each visit; wind weak and the music thinned inside. **The Lattice** (the Dim, -925, 1600): dark prisms 90 to 150 tall through
+  one another, drawn inside out; under sail it keeps its distance (520), it comes in only while the Gull lies still or it is out of view,
+  down to 70; leave its water and it is back where it began. Checked headless: in, against the wall, and out of the Cistern; the Lattice
+  holds 520 under sail and closes to 337 after a still spell; smoke run. Not judged: feel, sound, the jump at the gate at full speed.
