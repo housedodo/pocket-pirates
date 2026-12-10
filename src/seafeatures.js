@@ -95,6 +95,14 @@ export class SeaFeatures {
     const o = { type: 'wreck', id, x, z, mesh: wreckMesh((rngSeed % 628) / 100, x, z), dread, salvaged: false, rngSeed, extra: true };
     items.push(o); this.scene.add(o.mesh); return o;
   }
+  /** something afloat that was not rolled with the cell (systems/seacraft.js): storm wrack after a blow, a crate gone over the side. ttl: s
+   *  until it sinks; onPick(o): what picking it up does (else the usual barrel salvage) */
+  addFloat(x, z, id, dread, { ttl = 180, crate = false, onPick = null } = {}) {
+    const items = this.cells.get(`${Math.round(x / CELL)},${Math.round(z / CELL)}`); if (!items || this.collected.has(id)) return null;
+    const m = new THREE.Mesh(crate ? crateGeo : barrelGeo, mats.props);
+    const o = { type: 'barrel', id, x, z, mesh: m, phase: Math.random() * 6, dread, ttl, onPick, extra: true };
+    items.push(o); this.scene.add(m); return o;
+  }
   /** take such a wreck away again (the next low tide) */
   removeWreck(id) { for (const items of this.cells.values()) { const i = items.findIndex((o) => o.id === id); if (i >= 0) { this.scene.remove(items[i].mesh); items.splice(i, 1); if (this.nearWreck && this.nearWreck.o.id === id) this.nearWreck = null; return true; } } return false; }
   /** is there a wreck (salvaged or not) within r of the point */
@@ -209,6 +217,7 @@ export class SeaFeatures {
         const o = items[i], d = Math.hypot(o.x - ship.pos.x, o.z - ship.pos.z);
         switch (o.type) {
           case 'barrel': case 'bottle': {
+            if (o.ttl != null && (o.ttl -= dt) <= 0) { this.scene.remove(o.mesh); items.splice(i, 1); break; }   // gone under
             o.mesh.position.set(o.x, waveHeight(o.x, o.z, t, wave) + 0.1, o.z);
             o.mesh.rotation.set(Math.sin(t * 1.3 + o.phase) * 0.25, t * 0.2 + o.phase, Math.cos(t * 1.1 + o.phase) * 0.3 + (o.type === 'bottle' ? 1.1 : 0));
             if (o.glint) {   // a glint now and then, but only once you are close: a bottle should not shout from across the sea
@@ -217,8 +226,8 @@ export class SeaFeatures {
               o.glint.scale.setScalar(k * 1.3); o.glint.rotation.y = t;
             }
             if (d < (o.type === 'bottle' ? PICK_BOTTLE : PICK_BARREL)) {
-              this.scene.remove(o.mesh); if (o.glint) this.scene.remove(o.glint); items.splice(i, 1); this.collected.add(o.id);
-              if (this.onEvent) this.onEvent({ type: o.type, o });
+              this.scene.remove(o.mesh); if (o.glint) this.scene.remove(o.glint); items.splice(i, 1); if (!o.extra) this.collected.add(o.id);
+              if (o.onPick) o.onPick(o); else if (this.onEvent) this.onEvent({ type: o.type, o });
             }
             break;
           }

@@ -17,7 +17,7 @@ import { localMul, noWater } from '../systems/namedplaces.js';
 import { handRows, bindHandRows, handOn } from '../systems/hands.js';
 import { harbourRows, bindHarbourRows, feastAt, feelOf, noteSold } from '../systems/harbours.js';
 import { havenOpen } from '../systems/foghaven.js';
-import { GOODS, tradeOn, price as tradePrice, sellPrice, cargo, carried, room, buy as tradeBuy, sellAll } from '../systems/trade.js';
+import { GOODS, tradeOn, price as tradePrice, sellPrice, cargo, carried, room, buy as tradeBuy, sellAll, DECK } from '../systems/trade.js';
 import { CHAIN_COST } from '../combat.js';
 import { GEAR, gearOn, aboard, leftAt, leave, takeBack, inBoat, washedUp, soldHere, priceHere, SOLD_IN, SOLD_ELSEWHERE } from '../systems/gearplay.js';
 import { TRAITS, crewForHire, rollCheck } from '../tabletop.js';
@@ -270,14 +270,14 @@ function renderHarbourPane() {
     const storeMul = discount(rep) * G.costMul() * localMul(d, 'stores'), nw = noWater(d), sn = window.__BUILD === 'demo' || FL.back || !SV('stores') ? null : storesNeed(FL.stores), sNeed = sn ? sn.food + (nw ? 0 : sn.water) : 0, sCost = sn ? Math.ceil(sNeed * STORE_PRICE * storeMul) : 0;   // (Saltwrack's quay is cheaper; Dagon's water is not for the casks: systems/namedplaces.js)   // food and water (systems/voyage.js)
     if (sn) html += `<div class="sec">STORES</div><div class="qrow"><div><b>${pxi('crate')} Food and water</b><br><small>${sNeed < 0.5 ? 'the casks and the bread locker are full' : nw ? 'biscuit and salt pork for the locker' : 'biscuit, salt pork and fresh water, to fill the casks'}</small></div>${sNeed < 0.5 ? '<button disabled>Full</button>' : `<button id="buyStores" ${state.gold >= sCost ? '' : 'disabled'}>${sCost}g</button>`}</div>`;
     if (tradeOn(d)) {   // trade runs (systems/trade.js): a crate at a time
-      html += `<div class="sec">CARGO</div><small>The hold: ${carried()} of ${room()} crates.</small>`;
+      html += `<div class="sec">CARGO</div><small>The hold: ${Math.min(carried(), room())} of ${room()} crates.${carried() > room() ? ` ${carried() - room()} more lashed on deck: she sits low.` : ''}</small>`;
       for (const [k, gd] of Object.entries(GOODS)) {
         if (gd.found && !(cargo()[k] > 0)) continue;   // a spice shows only once you carry it (systems/spice.js)
         const sells = !gd.found && !FL.noBuy && (gd.luxury ? (FL.luxury || chartered(d.region)) && gd.from === d.region : FL.made || gd.from !== d.region);   // a dying harbour has nothing of its own to sell; a thriving one has its fine goods
         if (!sells && !(cargo()[k] > 0)) continue;
         const tk = handOn('trader') ? [0.9, 1.1] : [1, 1];   // the trader aboard (systems/hands.js)
         const pb = Math.ceil(tradePrice(d.region, k) * discount(rep) * tk[0] * FL.buy), ps = Math.round(sellPrice(d.region, k) * hm * tk[1]), have = cargo()[k] || 0;
-        html += `<div class="qrow"><div><b>${pxi('crate')} ${gd.name}</b><br><small>${have ? `${have} aboard · ` : ''}${!sells ? (gd.found ? 'found, not sold' : 'none to be had here') : `${gd.from === d.region ? (gd.luxury ? 'fine goods, made here' : 'made here') : 'buy'} ${pb}g`} · sell ${ps}g</small></div><span>${have ? `<button data-tsell="${k}">+${ps * have}g</button>` : ''}${!sells ? '' : `<button data-tbuy="${k}" ${state.gold >= pb && carried() < room() ? '' : 'disabled'}>Buy 1</button>`}</span></div>`;
+        html += `<div class="qrow"><div><b>${pxi('crate')} ${gd.name}</b><br><small>${have ? `${have} aboard · ` : ''}${!sells ? (gd.found ? 'found, not sold' : 'none to be had here') : `${gd.from === d.region ? (gd.luxury ? 'fine goods, made here' : 'made here') : 'buy'} ${pb}g`} · sell ${ps}g</small></div><span>${have ? `<button data-tsell="${k}">+${ps * have}g</button>` : ''}${!sells ? '' : `<button data-tbuy="${k}" ${state.gold >= pb && carried() < room() + DECK ? '' : 'disabled'}>${carried() >= room() ? 'On deck' : 'Buy 1'}</button>`}</span></div>`;
       }
     }
     if (G.oilOn() && !FL.back && SV('kit')) { const kc = Math.ceil(35 * discount(rep) * G.costMul() * buyMul(d, 'kit') * localMul(d, 'kit')); html += `<div class="sec">SAILCLOTH</div><div class="qrow"><div><b>${pxi('sail')} Sail patch kit</b> <span class="kits">${[0, 1, 2].map((k) => `<i class="${k < state.patchKits ? 'on' : ''}"></i>`).join('')}</span><br><small>${state.patchKits} aboard, room for 3: mends a torn sail at sea</small></div>${state.patchKits < 3 ? `<button id="buyKit" ${state.gold >= kc ? '' : 'disabled'}>${kc}g</button>` : '<button disabled>Full</button>'}</div>`; }

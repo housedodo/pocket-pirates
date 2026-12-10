@@ -141,6 +141,8 @@ const VIEW_FAR = 1.25, VIEW_NEAR = 1.2;   // the whole sea's view distance over 
 /** 0..1: how much moonlight reaches the deck tonight: the moon's phase (NIGHT_VIEWS light), less under rain, fog and storm cloud */
 function moonSeen(w) { const L = NIGHT_VIEWS[NIGHT_SET.view].light, m = clamp((L - 0.08) / (0.36 - 0.08), 0, 1); return m * (1 - 0.7 * clamp(Math.max(w.rain || 0, w.fog || 0, w.storm || 0), 0, 1)); }
 import { raceTick, holdRegatta, raceNow } from './systems/race.js';
+import { uncannyLook, uncannyTick, oarStroke, darkOf } from './systems/uncanny.js';
+import { seacraftTick, glassE } from './systems/seacraft.js';   // the glass, working water, the barometer, running dark, salvage, deck cargo   // the slow-burn drift and the pursuit (owner, 2026-12-10)
 import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
 import { initDevStudio } from './ui/devstudio.js';   // F10 (dev builds only)
@@ -229,6 +231,7 @@ Object.defineProperties(G, {
 // ---------------------------------------------------------------- renderer & scene (core/engine.js)
 setDecorDay(state.dayN); rt.decorDay = state.dayN;   // the Reef's shoals as they lie today (regiondecor.js)
 const world = new World(scene, state.seed, state.dug);
+world.darkOf = (d, dark) => darkOf(d, dark, DARK_THRESHOLD);   // each island turns dark at its own dread (systems/uncanny.js)
 setLampRule((d) => lampDead(state, d, nightKey()));   // the Lantern Guild's dead lights (regions.js)
 const ship = new Ship(scene);
 { const hd = world.hutDesc; if (hd) U.uMurk.value.set(hd.x, hd.z, hd.r); }   // the dark water round the hut's island (ocean.js)
@@ -438,7 +441,7 @@ function fishEnv() {
 }
 const fishing = new Fishing(scene, ship, {
   toast: (t) => toast(t),
-  getCtx: () => ({ bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0), dread: rt.dread, waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) }),   // a silver shoal: bites at once (seaevents.js)
+  getCtx: () => ({ bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0) + (rt.workBonus || 0), dread: rt.dread, waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) * (rt.workWait || 1) }),   // a silver shoal: bites at once (seaevents.js)
   onStrike: (k) => audio.chime(k === 'miss' ? 'strike_miss' : k === 'gold' ? 'strike_gold' : 'strike'),   // the bite ring: a soft note per strike
   onStart: () => audio.play('cast'),
   onSplash: () => { audio.play('splash', { vol: 0.4 }); toast('Line cast. Wait for a bite...', false, 2500); },
@@ -722,7 +725,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyC' && unlocked(state, 'fish')) { if (rt.lampOut && !fishing.active) { toast('Too dark to see the line. The lamp needs oil.', false, 3500); return; } fishing.press(); }
   if (e.code === 'KeyY' && !abyss.maraHint()) objectives.askHint(rt.dread);
   if (e.code === 'Enter' || e.code === 'NumpadEnter') objectives.mate.skip();
-  if (e.code === 'KeyE') { if (digGame.active) { digGame.press(); rt.eDown = rt.tNow; } else tryInteract(); }   // held on the beach: the crew packs up (G-10)
+  if (e.code === 'KeyE') { if (digGame.active) { digGame.press(); rt.eDown = rt.tNow; } else if (!glassE()) tryInteract(); }   // with the glass up, E takes a bearing (systems/seacraft.js)   // held on the beach: the crew packs up (G-10)
   if (e.code === 'KeyH') $('hud').classList.toggle('hidden');
   if (e.code === 'F1') { e.preventDefault(); rt.helpMode = rt.helpMode === 'full' ? 'off' : 'full'; helpEl.innerHTML = helpText(true); helpEl.style.opacity = rt.helpMode === 'full' ? '1' : '0'; }
   if (e.code === 'KeyB' && !rt.modal && rt.started && unlocked(state, 'cannons')) { state.story.shot = state.story.shot === 'chain' ? 'round' : 'chain'; toast(state.story.shot === 'chain' ? `Chain shot loaded (${state.story.chain || 0})` : 'Round shot loaded', false, 2000); audio.play('ui', { vol: 0.3 }); }   // two kinds of shot (combat.js)
@@ -999,7 +1002,7 @@ rt.oarPhase = 0;
 function oarTick(dt) {
   if (!(ship.rowing && ship.rowIn !== 0)) return;
   const ph = Math.floor(ship.stroke / (Math.PI * 2));
-  if (ph !== rt.oarPhase) { rt.oarPhase = ph; audio.play('oar', { vol: 0.5 }); }
+  if (ph !== rt.oarPhase) { rt.oarPhase = ph; audio.play('oar', { vol: 0.5 }); oarStroke(); }
 }
 
 /** a clue is seen: one flag, one added line in the log in another hand, and whatever it grants (clues.js). Never a popup. */
@@ -1310,6 +1313,7 @@ function frame() {
   if (live && Math.floor(rt.tNow * 0.7) !== Math.floor((rt.tNow - dt) * 0.7)) flushToasts();   // a held message every 1.4 s, once the quiet is over
   if (live && dt > 0 && window.__BUILD !== 'demo') edgeTick({ dt, dread: rt.dread, ship, quiet: eventQuiet() || !!rt.modal || rt.lostK > 0.01 || !!rt.gateLost || weather.calm > 0.5, world,
     fadeEl: $('fade'), onDone: (way) => { rt.quietUntil = rt.tNow + 30; if (way === 'over') abyss.wake('edge'); } });   // the Edge, once, at the deepest dread; over the lip, you wake off Tama
+  uncannyTick(dt, { live: live && window.__BUILD !== 'demo' }); seacraftTick(dt, rawDt, live);   // the ghost wake, the holding sail, look astern (systems/uncanny.js)
   if (live && dt > 0 && window.__BUILD !== 'demo') lostTick({ dt, dread: rt.dread, sighting, ship, world, quiet: eventQuiet() || !!rt.modal || !!rt.edge });   // the sailors who went mad
   if (live && dt > 0) { const t0 = world.desc(0, -1); homeTick({ dt, tamaDist: t0 ? Math.hypot(ship.pos.x - t0.x, ship.pos.z - t0.z) : 1e9, ringing: noonPending() > 0, hour: state.time * 24 }); }   // home is gentle: the noon hush and the noon slack (demo too)
   if (live && dt > 0 && window.__BUILD !== 'demo') lullabyTick({ dt, free: !!freeCaysNow(), night: tod.night, storm: weather.storm });   // the Two Players keep the Cays quiet
@@ -1342,6 +1346,7 @@ function frame() {
   homeLook(stage);   // the noon hush near Tama (systems/home.js)
   if (rt.titleScene && rt.titleScene.sc.tint) { const t = rt.titleScene.sc.tint; stage.skyTop.lerp(_tc.set(t.top), t.k * 0.6); stage.skyHorizon.lerp(_tc.set(t.hor), t.k); stage.fog.lerp(_tc.set(t.fog), t.k); }
   stage.fogFar += ship.mods.fogBonus; stage.fogNear += ship.mods.fogBonus * 0.5; ritualLook(stage);
+  uncannyLook(stage, rawDt);   // warm colours drain, the middle distance goes milky, the light dims under no cloud (systems/uncanny.js)
   stage.wave *= 1 - 0.85 * glimpse.k;   // the sea goes flat
   rt.seaWave = stage.wave;
   const fogK = Math.max(rt.gateFog, places.fog, rt.lostK);   // the fog wall at the edge of the chapter, or the bank round the Halved Isle
@@ -1401,7 +1406,7 @@ function frame() {
     for (const s of traffic.ships) if (s.root) s.root.visible = !hide || Math.hypot(s.x - ship.pos.x, s.z - ship.pos.z) < reach;
   }
   world.tick(rt.animT, tod);
-  places.labelsTick(camera, ship, (state.upgrades.spyglass || 0), state.discovered, window.innerWidth, window.innerHeight, false /* no names on the water when sailing past (owner 2026-11-18) */, { fogFar: scene.fog.far, table: tableOpen(state) });   // far labels: ?, what it looks like, its name; fade with the fog
+  places.labelsTick(camera, ship, (state.upgrades.spyglass || 0), state.discovered, window.innerWidth, window.innerHeight, rt.glass > 0.6 /* no names on the water when sailing past (owner 2026-11-18); through the glass, what it looks like (systems/seacraft.js) */, { fogFar: scene.fog.far, table: tableOpen(state) });   // far labels: ?, what it looks like, its name; fade with the fog
   ship.place(vdt, waveT, stage.wave, rt.dark, tod.night);
   moonTick(dt);   // the moon's round and her eclipses (systems/moon.js)
   hailTick();   // a hail: they speak in the speech box, then the choices (ui/shiptrade.js)

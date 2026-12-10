@@ -13,6 +13,7 @@ import { LM } from './landmarks.js';
 import { isKnown } from './clues.js';
 import { goalReached } from './objectives.js';
 import { lightRhythm, RHYTHM_LONG } from './regions.js';
+import { bearings, BEARING_LEN } from './systems/seacraft.js';
 
 export const CHART_STYLE = 'a';   // the inked portolan; the two other styles tried were deleted (RULES 35, 2026-11-15)
 export const UI_FONT = null;   // the Pirata One / Jersey 10 pairing (data-uifont="b", CSS in index.html) is switched off for now: it overlapped in the HUD and the log
@@ -282,6 +283,7 @@ export function drawVariant(lb, key) {
     for (const [x, y, k] of [[0, 0, 1], [1, 0, 1], [4, 0, 1], [5, 0, 1], [0, 1, 1], [1, 1, 0], [2, 1, 1], [3, 1, 1], [4, 1, 0], [5, 1, 1], [1, 2, 1], [2, 2, 1], [3, 2, 1], [4, 2, 1], [2, 3, 1], [3, 3, 1], [1, 4, 1], [4, 4, 1], [1, 5, 1], [4, 5, 1]]) { c.fillStyle = k ? RED : INK; c.fillRect(bx + x, by + y, 1, 1); }
   }
   for (const qq of ((state.story && state.story.pins) || [])) if (show.note) spr('pin', X(qq.x), Z(qq.z), qq.on ? PENCIL : SOFT, groundAt(X(qq.x), Z(qq.z)));
+  if (show.note) for (const b of bearings()) line(X(b.x), Z(b.z), X(b.x + Math.sin(b.a) * BEARING_LEN), Z(b.z - Math.cos(b.a) * BEARING_LEN), PENCIL, 2, 2);   // your bearings, in pencil (systems/seacraft.js): never tied together (RULES 23a)
 
   // ---- your ship: a red arrow on her heading inside a ring, with clear ground round it (drawn last, above the lettering)
   const drawShip = (cx, m) => { const sx = Math.round(X(ship.pos.x)), sz = Math.round(Z(ship.pos.z)), h = ship.heading, fx = Math.sin(h), fy = -Math.cos(h), g = groundAt(sx, sz), edge = INK;

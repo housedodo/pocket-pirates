@@ -193,7 +193,7 @@ export function crewTick(dt) {
     else { const hx = S.pos.x - fx * 18, hz = S.pos.z - fz * 18; steer(toward(hx, hz), clamp(S.speed + (Math.hypot(hx - s.x, hz - s.z) - 2) * 0.4, 2, WIDOW_PACE(S.speed)), 1.0); }   // then she holds there, a little off your stern, and fires
   }
   if (s.crew === 'tollmen' && !s.hostile) {
-    if (!s.asked) { if (d > 22) steer(toYou, Math.max(7, S.speed + 3), 1.0); else { s.asked = true; s.speed = 2; toast('A grey brig comes alongside, gunports shut. A man at her rail holds up a ledger.', false, 5500); } }
+    if (!s.asked) { if ((rt.darkSight ?? 1) < 0.7 && d > 60) steer(s.heading, 5); else if (d > 22) steer(toYou, Math.max(7, S.speed + 3), 1.0); else { s.asked = true; s.speed = 2; toast('A grey brig comes alongside, gunports shut. A man at her rail holds up a ledger.', false, 5500); } }
     else if (s.state !== 'paid') {   // she keeps station exactly one length off your beam, matching you, ledger up
       const tx = S.pos.x + rx * 14, tz = S.pos.z + rz * 14, td = Math.hypot(tx - s.x, tz - s.z);
       if (td > 4) steer(toward(tx, tz), clamp(S.speed + td * 0.5, 1, Math.max(11, S.speed + 4)), 1.2); else { s.heading += clamp(angleDiff(s.heading, S.heading), -dt, dt); s.speed = S.speed; } if (d > 140 && !s.warned) { s.warned = true; mark('crown', -2); refuse(s, 'You did not stop for the toll. Her gunports open.'); } }

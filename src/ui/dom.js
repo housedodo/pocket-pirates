@@ -10,7 +10,8 @@ import { rt } from '../core/runtime.js';
 export const ASIDE_GAP = 45;
 let lastAside = -1e9;
 /** the chance a flavour line is said at all, by dread: the world falls silent round you */
-export const talkative = () => { const d = rt.dread || 0; return d < 0.3 ? 1 : d < 0.5 ? 0.6 : d < 0.7 ? 0.35 : d < 0.85 ? 0.15 : 0; };
+const TALK = [[0.2, 1], [0.4, 0.6], [0.6, 0.35], [0.78, 0.15], [0.9, 0]];   // the old steps (1, 0.6, 0.35, 0.15, 0 at 0.3/0.5/0.7/0.85) as a slope, so the world goes quiet gradually
+export const talkative = () => { const d = rt.dread || 0; if (d <= TALK[0][0]) return 1; for (let i = 1; i < TALK.length; i++) { const [a, ka] = TALK[i - 1], [b, kb] = TALK[i]; if (d <= b) return ka + (kb - ka) * (d - a) / (b - a); } return 0; };
 /** may a flavour line be said now? (stamps the quota when it says yes) */
 export function asideOK() {
   const now = performance.now() / 1000, k = talkative();

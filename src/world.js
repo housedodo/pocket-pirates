@@ -1817,7 +1817,8 @@ function decorate(d, rng, A, B, D, extra) {
         }
         A.cyl(1.35, -0.6, r1 - 0.4, 0.12, 0.12, 1.5, 5, '#3a3430', TILE.bark); A.box(1.35, 0.75, r1 - 0.4, 0.34, 0.06, 0.34, '#2e2a26');   // a mooring post with an iron ring
         for (const sx of [-1.15, 1.15]) A.box(sx, h0, r0 - 0.4, 0.3, 2.3, 0.3, '#7a746a', TILE.stone);   // the gate posts
-        A.box(0, h0, r0 - 0.4, 1.9, 1.9, 0.12, '#4a3626', TILE.planks);   // and the gate, shut
+        if (TAMA_GATE && d.id === '0,-1') { A.push(-1.05, 0, r0 - 0.4, 1.35); A.box(0.95, h0, 0, 1.9, 1.9, 0.12, '#4a3626', TILE.planks); A.pop(); }   // Tama's, once the captain has been far out: open (systems/uncanny.js)
+        else A.box(0, h0, r0 - 0.4, 1.9, 1.9, 0.12, '#4a3626', TILE.planks);   // and the gate, shut
         A.pop(); }
       // quayside clutter
       for (let i = 0; i < 6; i++) {
@@ -2102,6 +2103,10 @@ export class Island {
 // Streaming world
 // ---------------------------------------------------------------------------
 let CUR_WORLD = null;   // the decor asks about neighbouring cells while an island is built (regiondecor.js towerHere)
+let TAMA_GATE = false;
+/** Tama's water stair gate stands open (systems/uncanny.js); the island is rebuilt by the caller */
+export function setTamaGate(v) { TAMA_GATE = !!v; }
+
 export class World {
   constructor(scene, seed, dugSet) {
     CUR_WORLD = this;
@@ -2161,7 +2166,7 @@ export class World {
         const d = this.desc(cx, cz);
         if (!d) continue;
         const isl = new Island(d, this.dug.has(d.id));
-        isl.setMood(dark);
+        isl.mood = this.darkOf ? this.darkOf(d, dark) : dark; isl.setMood(isl.mood);   // darkOf: each island turns at its own dread (main.js)
         isl.setLit(this.lit);
         this.scene.add(isl.group);
         this.islands.set(k, isl); isl.cell = [cx, cz];   // its cell, kept so the unload pass need not parse the key each frame
@@ -2174,7 +2179,7 @@ export class World {
         this.scene.remove(isl.group);
         isl.dispose();
         this.islands.delete(k);
-      } else if (isl.mood !== dark) { isl.mood = dark; isl.setMood(dark); }
+      } else { const m = this.darkOf ? this.darkOf(isl.desc, dark) : dark; if (isl.mood !== m) { isl.mood = m; isl.setMood(m); } }
     }
   }
   /** rebuild the loaded islands that match (the Reef's shoals move each dawn): they are dropped here and built again by update() */
