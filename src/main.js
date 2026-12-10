@@ -87,7 +87,7 @@ import { addMark, clearMark, keep } from './systems/storyflags.js';
 import { tunePan, lullDread, lullabyTick, playersEar } from './systems/lullaby.js';
 import { lostTick, LOST_CARDS, lostSeen } from './systems/lostsailors.js';
 import { buildBiome } from './concepts.js';   // dev concept scenes (__game.biome)
-import { edgeTick, startEdge, edgeFog, edgeWokeLine } from './systems/edge.js';
+import { edgeTick, startEdge, edgeFog, edgeWokeLine, inEdgeHole } from './systems/edge.js';
 import { PITCH_MIN, updateCamera, initCamera1, initCamera2, camInput } from './ui/camera.js';
 import { titleEl, startTitle, titleCam, titleKey, INTRO_DUR, endIntro, skipIntro, begin, initTitle1, initTitle2 } from './ui/title.js';
 import { fsEl, fsOk, toggleFullscreen, nightViewNow, showPauseMain, pauseBack, mixer, studio, soundSituation, initPause1, initPause2 } from './ui/pause.js';
@@ -1392,7 +1392,7 @@ function frame() {
     const target = window.__waterLock && window.__waterLock.rough != null ? window.__waterLock.rough : clamp(0.85 * smoothstep(0.28, 0.82, rt.dread) + 1.1 * weather.heavy + 0.05 * weather.rain, 0, 1);   // light rain leaves the water quiet; a storm whips it up
     rt.waterRough = rt.waterRough < 0 ? target : rt.waterRough + (target - rt.waterRough) * (1 - Math.exp(-Math.min(vdt, 0.5) / (25 - 13 * (weather.heavy || 0))));
     WATER.rough = rt.waterRough; U.uRough.value = rt.waterRough;
-    const near = []; for (const isl of world.islands.values()) { const d = isl.desc, dd = Math.hypot(d.x - ship.pos.x, d.z - ship.pos.z); if (dd < 500) near.push([d.x, d.z, d.r, dd]); }
+    const near = []; for (const isl of world.islands.values()) { if (isl.gone) continue; const d = isl.desc, dd = Math.hypot(d.x - ship.pos.x, d.z - ship.pos.z); if (dd < 500) near.push([d.x, d.z, d.r, dd]); }
     near.sort((a, b) => a[3] - b[3]); near.length = Math.min(near.length, NISL - 10);   // the islands first; up to ten shelves of shallow water after them (systems/shallows.js)
     for (const s of shelvesNear(ship.pos.x, ship.pos.z, 420).sort((a, b) => a[3] - b[3]).slice(0, NISL - near.length)) near.push(s);
     WATER.isl = near.filter((n) => Math.abs(n[2]) > 3);
@@ -1402,8 +1402,8 @@ function frame() {
   world.gctx = { calm: weather.calm > 0.5, still: weather.storm < 0.3, up: state.upgrades, seen: state.story.seen || {}, lvl: clueLevels(state), d3: tableOpen(state), end: tableGctx(), ship: { x: ship.pos.x, z: ship.pos.z } };   // what the places' state props read (ART_SPEC 8)
   { // in the bank, what lies past the fog is not drawn at all: lamps and beams ignore fog, and a lit window would show the way out
     const hide = (places.bankFog || 0) > 0.45, reach = stage.fogFar + 25;
-    for (const isl of world.islands.values()) { const d = isl.desc; isl.group.visible = !hide || Math.hypot(d.x - ship.pos.x, d.z - ship.pos.z) - (d.r || 0) < reach; }
-    for (const s of traffic.ships) if (s.root) s.root.visible = !hide || Math.hypot(s.x - ship.pos.x, s.z - ship.pos.z) < reach;
+    for (const isl of world.islands.values()) { const d = isl.desc; isl.group.visible = !isl.gone && (!hide || Math.hypot(d.x - ship.pos.x, d.z - ship.pos.z) - (d.r || 0) < reach); }   // isl.gone: swallowed by the Edge's hole
+    for (const s of traffic.ships) if (s.root) s.root.visible = !inEdgeHole(s.x, s.z) && (!hide || Math.hypot(s.x - ship.pos.x, s.z - ship.pos.z) < reach);
   }
   world.tick(rt.animT, tod);
   places.labelsTick(camera, ship, (state.upgrades.spyglass || 0), state.discovered, window.innerWidth, window.innerHeight, rt.glass > 0.6 /* no names on the water when sailing past (owner 2026-11-18); through the glass, what it looks like (systems/seacraft.js) */, { fogFar: scene.fog.far, table: tableOpen(state) });   // far labels: ?, what it looks like, its name; fade with the fog

@@ -49,6 +49,8 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
 - **Patrons** (`systems/patrons.js`): each harbour's named person with a three-step story on the board (carry steps included).
   **The follower** (`danger.js followerTick`): deep dread, away from land, strikes a ship lying still or dark.
 - **Threads per save** (`threads.js pickForSave`): each new game wakes 3 of the 7, leaning to ones this browser has not had.
+- **The Edge is a hole** (`systems/edge.js`, `edgeworld.js`, 2026-12-10): round, 800 across, things in it none the right way up, red points that open and shut.
+  Test with `__game.edge()`; while it runs the islands round it are `isl.gone`.
 - **The Gull's lanterns** (`ship.js sternLamp`, `bowLamp`): iron-framed lanterns at both ends.
 - **Artbooks** (`docs/artbook/`): `hoist_artbook.html` (the look, technical) and `hoist_beyond_the_fair_winds.html` (a read that sells
   the game). Rebuilt by hand from captures; refresh them when the look changes a lot.
