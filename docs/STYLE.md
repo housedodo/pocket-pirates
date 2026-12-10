@@ -59,6 +59,7 @@ purple and magenta cosmic horror as dread rises.
     more saturated in S0, bleached in S1, cream and greyer from S2.
   - `?isles=0` shows the old islands on the same seed. `node scripts/isle_checks.cjs` checks crowding and budgets; `--blind DIR` writes the
     A12/A13 blind-test pictures (answers in `DIR/key.txt`).
+- **Monumental places** (`systems/megaliths.js`, 2026-12-10): four, 12 to 24 masts tall or 46 ship lengths across, in the Slack, the Dim and the Lid. Same kit (six-sided basalt columns, unmortared stone courses), dark basalt greys, no words; each keeps one object at a person's scale (a post, a ring, a lantern, tally scratches).
 - **Hand-made places** (`landmarks.js`): each must read from far off as one strong silhouette, and stay in the same
   chunky low-poly kit (6-sided basalt columns, blob canopies, boxes, gables), never a different art style:
   the Grey Tooth (grey basalt, no plants, white guano on ledges, a sea arch), Hollowgreen (dark greens in layered blob

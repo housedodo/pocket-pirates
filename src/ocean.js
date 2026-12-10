@@ -8,7 +8,9 @@ const CELL = 5, SEG = 150, SIZE = CELL * SEG;
 //  - the toon swell (calm, bright, faceted), and
 //  - the dark rollers (long steep swells, inky water, foam streaks), which the sea slowly grows into with distance, dread and storms (WATER.rough, 0..1, eased in main.js over about 25 seconds).
 // Near any island the water turns lighter and shallower (WATER.isl, the nearest twelve islands) and the swell flattens a little. Same formulas on the CPU (ship, fauna) and the GPU.
-export const WATER = { rough: 0, isl: [] };   // isl: [[x, z, radius], ...]
+export const WATER = { rough: 0, isl: [], mega: null };   // isl: [[x, z, radius], ...]; mega: the near monumental place's calm box (systems/megaliths.js)
+/** 1 in the open .. k inside the near monumental place's box, over 60 units (the same on the GPU: megaCalmF) */
+export function megaCalm(x, z) { const M = WATER.mega; if (!M) return 1; const d = Math.max(Math.abs(x - M.x) - M.hx, Math.abs(z - M.z) - M.hz); return 1 + (M.k - 1) * (1 - sstep(0, 60, d)); }
 export const NISL = 20;   // the nearest islands and shallow shelves (systems/shallows.js)
 const W = 1.2566371, WR = 0.6283185;           // swell speed, roller speed (rad/s)
 const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -57,7 +59,7 @@ export function waveHeight(x, z, t, amp = 1) {
   // sets: a slow travelling pattern of bigger and smaller waves (about 0.5x to 1.45x), so even a calm sea is never even
   const G = (0.5 + 0.5 * wsin(0.031 * x + 0.017 * z - 0.45 * t)) * (0.6 + 0.4 * wsin(0.013 * x - 0.021 * z + 0.3 * t + 2.0));
   const big = 0.22 * wsin(0.11 * px + 0.07 * pz + 0.6 * W * t) * G;   // a longer swell that rolls through with the big sets
-  const H = amp * ((sw + big) * (1 - r) * (0.5 + 0.95 * G) + h * r) * seaScale(x, z) * shoreCalm(shoreAt(x, z));   // the swell lies down by a shore (seawater.js)
+  const H = amp * ((sw + big) * (1 - r) * (0.5 + 0.95 * G) + h * r) * seaScale(x, z) * shoreCalm(shoreAt(x, z)) * megaCalm(x, z);   // the swell lies down by a shore (seawater.js)
   return H / Math.sqrt(1 + (H / SWELL_CAP) * (H / SWELL_CAP));   // the very biggest swells are eased (never above about 9), calm and middle seas are untouched
 }
 
@@ -68,7 +70,9 @@ float isd(vec2 p, vec3 I){ vec2 q = p - I.xy; float d = length(q) - abs(I.z) * 1
 float shoreF(vec2 p){ float s = 0.0; for (int i = 0; i < ${NISL}; i++) { s = max(s, 1.0 - smoothstep(0.0, 40.0, isd(p, uIsl[i]))); } return s; }
 float landNear(vec2 p){ float s = 0.0; for (int i = 0; i < ${NISL}; i++) { s = max(s, 1.0 - smoothstep(15.0, 260.0, isd(p, uIsl[i]))); } return s; }`;
 const GLSL_WAVEFN = /* glsl */`
-uniform float uTime; uniform float uWave;
+uniform float uTime; uniform float uWave; uniform vec4 uMega; uniform vec4 uMega2;
+float megaBoxD(vec2 p){ return max(abs(p.x - uMega.x) - uMega.z, abs(p.y - uMega.y) - uMega.w); }
+float megaCalmF(vec2 p){ return mix(1.0, uMega2.x, 1.0 - smoothstep(0.0, 60.0, megaBoxD(p))); }
 ${GLSL_SHORE}
 ${GLSL_CALM}
 const float WS = 1.2566371; const float WRL = 0.6283185;
@@ -90,7 +94,7 @@ float waveH(vec2 p){
   }
   float G = (0.5 + 0.5 * sin(0.031 * p.x + 0.017 * p.y - 0.45 * t)) * (0.6 + 0.4 * sin(0.013 * p.x - 0.021 * p.y + 0.3 * t + 2.0));   // sets of bigger and smaller waves
   float big = 0.22 * sin(0.11 * q.x + 0.07 * q.y + 0.6 * WS * t) * G;
-  float Hh = uWave * (mix((sw + big) * (0.5 + 0.95 * G), h, uRough)) * (0.35 + 1.35 * ${OPEN_SEA.toFixed(2)} * (1.0 - landNear(p))) * shoreCalmF(p);   // low by land, big in the open sea, lying down by a shore
+  float Hh = uWave * (mix((sw + big) * (0.5 + 0.95 * G), h, uRough)) * (0.35 + 1.35 * ${OPEN_SEA.toFixed(2)} * (1.0 - landNear(p))) * shoreCalmF(p) * megaCalmF(p);   // low by land, big in the open sea, lying down by a shore
   return Hh * inversesqrt(1.0 + (Hh / ${SWELL_CAP.toFixed(1)}) * (Hh / ${SWELL_CAP.toFixed(1)}));   // the very biggest swells are eased (same as the CPU)
 }`;
 const GLSL_WAVE = GLSL_WAVEFN + '\nvarying vec3 vWP;';
@@ -253,6 +257,16 @@ export class Ocean {
             float near = 1.0 - smoothstep(2.0, 16.0, sdI);
             float wash = (1.0 - smoothstep(0.0, 3.5 + 1.5 * sin(uTime * 0.6), sdI)) * step(0.35, vn(vWP.xz * 0.5 + uTime * 0.1));
             outc = mix(outc, vec3(0.94, 0.97, 0.96) * (0.35 + 0.65 * uLight), clamp(brk * near * 0.8 + wash * 0.7, 0.0, 1.0) * (1.0 - smoothstep(-2.0, 1.0, -sd)));
+          }
+          if (uMega2.y > 0.5 && megaBoxD(vWP.xz) < 0.0) {   // the floor (systems/megaliths.js): pale slabs 3 under the water, joints bent towards the shaft, the shaft black
+            vec2 q = vWP.xz - uMega.xy; float r = length(q), m = max(abs(q.x), abs(q.y));
+            vec2 gq = q * (1.0 + 0.06 * (1.0 - smoothstep(uMega2.z, uMega.z * 1.4, r)));
+            vec2 f = abs(fract(gq / 24.0 + 0.5) - 0.5) * 24.0; float joint = clamp(step(f.x, 0.4) + step(f.y, 0.4), 0.0, 1.0);
+            vec3 stone = mix(vec3(0.82, 0.8, 0.72), vec3(0.42, 0.42, 0.4), joint) * mix(uShallow, vec3(0.85, 0.95, 1.0), 0.5) * (0.35 + 0.65 * uLight);
+            float edge = 1.0 - smoothstep(uMega.z - 8.0, uMega.z, m);
+            outc = mix(outc, stone, floor((0.62 * edge) * 4.0 + bay4(gl_FragCoord.xy)) / 4.0);
+            if (m < uMega2.z) outc = mix(outc, vec3(0.01, 0.012, 0.03), 0.93);
+            else if (m < uMega2.z + 2.5) outc = mix(outc, stone * 0.45, 0.7);
           }
           { // the far sea takes the sky's colour at a low angle (audit: a pink dusk sky over a teal sea), dithered in steps
             float gl = 1.0 - clamp(normalize(cameraPosition - vWP).y * 3.0, 0.0, 1.0);

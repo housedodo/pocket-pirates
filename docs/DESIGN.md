@@ -562,3 +562,19 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
   rumour; Gloomhaven's prices go with the moon (x0.85 to x1.15, `feelOf`); the Depths: with the bell aboard, lying still inside the ring, once a voyage (reset at any
   harbour), not at dusk or at night, a look or one of three remnants comes up (never a gear clue); the Corpse Light adds a little dread near it (`felt`); Dagon's Rest
   does not sell water to the casks. The ring's stones and the two guardians are solid (`namedSolids`). `state.story.named = { dived, seen }`.
+
+## The four monumental places (2026-12-10; `src/systems/megaliths.js`; owner: "build them and they are exceptions to the rules")
+- Wordless scenery, not clues; full game only. One unit is about 1.3 m; the Gull is 6.9 long with her masthead 7.9 above the water.
+- **The Floor** (780, -1299), the Slack: a pavement 3 under the sea, 320 across, slabs 24, a black shaft 48 wide; drawn in the sea's shader
+  (`ocean.js` `uMega`, `uMega2`), the swell at 0.15 over it (`megaCalm`, the same on the CPU and GPU). A mooring post at the shaft's lip;
+  the four corner kerbs break the surface (and are solid) only on low-water nights. The sea's small life keeps off it (`megaNoLife`).
+- **The Colonnade** (-1612, 555), the Dim: 24 six-sided columns, 96 rising to 140, rows 44 closing to 14, leaning in, spaced closer towards
+  the dead end (forced perspective), each twisted 30 degrees, light baked from the end. The wind dies by the fourth pair (`rt.megaWind`),
+  the music thins away (`rt.megaHush`, `audio.js` hush), a fog sheet closes the end. Columns and the end are solids.
+- **The Treads** (-325, 1842), the Dim: nine treads 150 wide (risers 9, going 26, the first awash: the Gull grounds on its edge), a doorway
+  on top to 154. One pale light day and night (no fog by night); the door shows the other half of the day; eleven treads when the
+  camera is pulled back past 60. Rope notches, a ring and an unlit lantern on the second riser; a fallen block makes a 24-wide channel.
+- **The Lintel** (-244, -1985), the Lid: uprights 168 high, a lintel to 192, always turned to face the ship (0.2 rad/s at most). In the slot the
+  sky is drawn half a day off (`megaHour`, main.js `applyTimeOfDay`) and the music stops; out again the first time, the wind turns round and
+  swings back over two minutes (`state.story.megaTurn`, `rt.megaTurn`). An unfogged copy of its upper half shows between 160 and 900.
+- The places were moved from the audit doc's first sketch to open water on seed 1337 (no island within 40); the Floor shrank from 640 to 320.
