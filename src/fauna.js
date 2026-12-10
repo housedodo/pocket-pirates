@@ -151,6 +151,28 @@ export class Fauna {
     return best;
   }
 
+  /** where a bird comes from: the far side of the island it will keep (or the nearest one), out past what can be made out; with no
+   *  island near, the horizon. Each comes a little to one side, so they do not arrive in a line. */
+  birdEntry(b, sx, sz) {
+    let D = b.anchor && this.world.islands.has(b.anchor.id) ? b.anchor : null;
+    if (!D) { let bd = 420; for (const isl of this.world.islands.values()) { const q = Math.hypot(isl.desc.x - sx, isl.desc.z - sz); if (q < bd) { bd = q; D = isl.desc; } } }
+    let ux, uz, bx, bz;
+    if (D) {
+      const q = Math.hypot(D.x - sx, D.z - sz) || 1; ux = (D.x - sx) / q; uz = (D.z - sz) / q;
+      bx = D.x + ux * D.r * 0.6; bz = D.z + uz * D.r * 0.6;
+      const side = rnd(-1, 1) * Math.min(25, D.r); bx += -uz * side; bz += ux * side;
+    } else { const a = Math.random() * 6.28; ux = Math.cos(a); uz = Math.sin(a); bx = sx; bz = sz; }
+    const far = Math.hypot(bx - sx, bz - sz);
+    if (far < 95) { const k = (95 - far); bx += ux * k; bz += uz * k; }
+    b.px = bx; b.py = rnd(10, 16); b.pz = bz;
+  }
+  /** where a bird goes: straight away from the ship, out past what can be made out */
+  birdExit(b, sx, sz) {
+    let ux = b.px - sx, uz = b.pz - sz; const q = Math.hypot(ux, uz);
+    if (q < 1) { const a = Math.random() * 6.28; ux = Math.cos(a); uz = Math.sin(a); } else { ux /= q; uz /= q; }
+    b.ex = sx + ux * 100; b.ey = rnd(14, 20); b.ez = sz + uz * 100;
+  }
+
   update(dt, t, ctx) {
     const { ship, dread, wave, audio } = ctx;
     this.t = t;
@@ -174,7 +196,7 @@ export class Fauna {
     const RAIL = [[0.92, 2.0], [-0.92, 2.0], [1.2, 0.5], [-1.2, 0.5], [1.15, -1.0], [-1.15, -1.0], [0.85, -2.2], [-0.85, -2.2]];   // ship-local x, z
     for (let i = 0; i < NB; i++) {
       const b = this.birds[i], d = this.dummy;
-      const isCrow = ((i * 0.6180339) % 1) < crow, F = this.flocks[isCrow ? 'crow' : 'gull'], O = this.flocks[isCrow ? 'gull' : 'crow'], crowish = isCrow;   // the crows come one by one, not the whole flock at once (audit)
+      const isCrow = ((i * 0.6180339) % 1) < crow, crowish = isCrow;   // the crows come one by one, not the whole flock at once (audit)
       let visible = i < nActive;
       let x = 0, y = 0, z = 0, yaw = 0;
       if (visible) {
@@ -223,18 +245,46 @@ export class Fauna {
           } else if (!b.sit) b.k = 0;
         }
       }
+      // (owner, 2026-12-10: "when crows appear, they should slowly arrive if close to an island and not just randomly spawn out of
+      // nowhere"): no bird pops in or out where it can be seen. A bird that is wanted comes flying from the far side of the island near
+      // by (or from the horizon, with no island near), one that is no longer wanted flies off out of sight, and a gull that is to become
+      // a crow flies off as a gull and a crow comes back in its place. A jump of its place (a new island, the ring over the ship) is flown.
+      const want = visible;
+      if (b.st === undefined) { b.st = want ? 'on' : 'away'; b.kind = isCrow; b.px = x; b.py = y; b.pz = z; }   // the first frame: as they are
+      if ((b.st === 'on' || b.st === 'in') && (!want || b.kind !== isCrow)) { this.birdExit(b, sx, sz); b.st = 'out'; b.sit = null; b.want = 0; b.k = 0; }
+      else if (b.st === 'out' && want && b.kind === isCrow) b.st = 'in';
+      else if (b.st === 'away' && want) { b.kind = isCrow; this.birdEntry(b, sx, sz); b.st = 'in'; b.sit = null; b.want = 0; b.k = 0; }
+      let travel = false;
+      if (b.st === 'on') {
+        if (Math.hypot(x - b.px, y - b.py, z - b.pz) > 3 + dt * 30) b.st = 'in';   // the place it keeps has jumped: fly there
+        else { b.px = x; b.py = y; b.pz = z; }
+      }
+      if (b.st === 'in' || b.st === 'out') {
+        const tx = b.st === 'in' ? x : b.ex, ty = b.st === 'in' ? y : b.ey, tz = b.st === 'in' ? z : b.ez;
+        const dx = tx - b.px, dy = ty - b.py, dz = tz - b.pz, dd = Math.hypot(dx, dy, dz), step = (9 + Math.abs(ship.speed || 0)) * dt * (0.25 + 0.75 * frozen);
+        if (dd <= step + 0.3) {
+          b.px = tx; b.py = ty; b.pz = tz;
+          if (b.st === 'in') b.st = 'on'; else b.st = 'away';
+        } else {
+          b.px += dx / dd * step; b.py += dy / dd * step; b.pz += dz / dd * step;
+          travel = true; yaw = Math.atan2(dx, dz);
+        }
+      }
+      visible = b.st !== 'away';
+      if (visible) { x = b.px; y = b.py; z = b.pz; }
+      const FK = this.flocks[b.kind ? 'crow' : 'gull'], OK = this.flocks[b.kind ? 'gull' : 'crow'];
       if (visible) {
         nearBird = Math.min(nearBird, Math.hypot(x - sx, z - sz));
         const glide = watchers ? 1 : smoothstep(-0.2, 0.3, Math.sin(t * 0.4 + b.phase * 5));   // now and then they stop flapping and glide
         let fl = Math.sin(t * flap + b.phase) * (frozen < 0.5 && dread < 0.5 ? 0.08 : 0.55) * (0.15 + 0.85 * glide);
         if (b.k > 0.9) fl = -1.25 + (Math.sin(t * 0.37 + b.phase * 7) > 0.995 ? 0.6 : 0);   // sitting: wings folded (now and then one is stretched, on its own clock)
-        else if (b.k > 0.05) fl = Math.sin(t * flap * 1.6 + b.phase) * 0.7;   // landing and lifting off: busy wings
+        else if (b.k > 0.05 || travel) fl = Math.sin(t * flap * 1.6 + b.phase) * 0.7;   // landing, lifting off, coming and going: busy wings
         const sc = watchers && !(b.k > 0.5) ? 1.7 : 1.25;
         d.position.set(x, y, z); d.rotation.set(0, yaw, 0); d.scale.set(sc, sc, sc);
-        d.rotation.z = 0; d.updateMatrix(); F.body.setMatrixAt(i, d.matrix);
-        d.rotation.z = fl; d.updateMatrix(); F.wR.setMatrixAt(i, d.matrix);
-        d.scale.set(-sc, sc, sc); d.rotation.z = -fl; d.updateMatrix(); F.wL.setMatrixAt(i, d.matrix);
-        d.scale.set(0, 0, 0); d.updateMatrix(); O.body.setMatrixAt(i, d.matrix); O.wR.setMatrixAt(i, d.matrix); O.wL.setMatrixAt(i, d.matrix);
+        d.rotation.z = 0; d.updateMatrix(); FK.body.setMatrixAt(i, d.matrix);
+        d.rotation.z = fl; d.updateMatrix(); FK.wR.setMatrixAt(i, d.matrix);
+        d.scale.set(-sc, sc, sc); d.rotation.z = -fl; d.updateMatrix(); FK.wL.setMatrixAt(i, d.matrix);
+        d.scale.set(0, 0, 0); d.updateMatrix(); OK.body.setMatrixAt(i, d.matrix); OK.wR.setMatrixAt(i, d.matrix); OK.wL.setMatrixAt(i, d.matrix);
       } else {
         d.scale.set(0, 0, 0); d.position.set(0, -50, 0); d.updateMatrix();
         for (const f of Object.values(this.flocks)) { f.body.setMatrixAt(i, d.matrix); f.wR.setMatrixAt(i, d.matrix); f.wL.setMatrixAt(i, d.matrix); }
