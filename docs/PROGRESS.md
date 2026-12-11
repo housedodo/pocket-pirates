@@ -3142,3 +3142,5 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   cisternOut`): the gate is framed in pale worn stone (jambs, lintel, a threshold just awash) that keeps its colour as the dread darkens, and
   the opening shows the pale haze of the basin inside, coloured from the fog and lit beyond the day (like the Treads' door), not black. The
   drum's stone is a little lighter too. Checked headless by day, dusk and night; smoke run.
+- 2026-12-11: the four dark fallen blocks in the water before the Cistern's gate are gone (owner: "remove the black stones in front of
+  the entry"); the way in is clear.
