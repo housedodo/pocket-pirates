@@ -9,7 +9,7 @@ import { rt, G } from '../core/runtime.js';
 import { canvas, camera } from '../core/engine.js';
 import { $ } from './dom.js';
 import { terrainHeight } from '../world.js';
-import { GLASS_FOV } from '../systems/seacraft.js';
+import { GLASS_FOV, glassAim } from '../systems/seacraft.js';
 import { state } from '../core/state.js';
 const _gp = new THREE.Vector3(), _gl = new THREE.Vector3();
 
@@ -86,7 +86,7 @@ export function updateCamera(rawDt, live, ashore) {
   }
   if (rt.glass > 0.001 && !rt.camOverride) {   // the spyglass (systems/seacraft.js): up at the masthead, looking where the view looks, far
     const e = rt.glass * rt.glass * (3 - 2 * rt.glass), my = 7.4 + rt.camSwell, mx = G.ship.pos.x + fx * 1.5, mz = G.ship.pos.z + fz * 1.5;
-    camPos.lerp(_gp.set(mx, my, mz), e); camLook.lerp(_gl.set(mx + fx * 400, my - 5, mz + fz * 400), e);
+    camPos.lerp(_gp.set(mx, my, mz), e); camLook.lerp(_gl.set(mx + fx * 400, my - 5 + Math.tan(rt.glassPitch || 0) * 400, mz + fz * 400), e);   // rt.glassPitch: the glass aimed up or down (seacraft.js glassAim)
   }
   const fov = 62 - (62 - GLASS_FOV((state.upgrades && state.upgrades.spyglass) || 0)) * (rt.glass || 0) * (rt.glass || 0) * (3 - 2 * (rt.glass || 0));
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
@@ -126,7 +126,21 @@ export function initCamera1() {
     rt.drag = { x: e.clientX, y: e.clientY, p: rt.pitchT, yaw: rt.yawT }; rt.lastCamInput = rt.tNow; canvas.setPointerCapture(e.pointerId); });
   const lift = (e) => { fingers.delete(e.pointerId); if (fingers.size < 2) pinch = null; };
   canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
-  canvas.addEventListener('pointermove', (e) => { if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  // the spyglass up: the mouse aims it with no button held, a finger by dragging (systems/seacraft.js glassAim; owner, 2026-12-11)
+  let aimAt = null;
+  canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { rt.glassCursor = null; aimAt = null; } });
+  window.addEventListener('blur', () => { rt.glassCursor = null; aimAt = null; });
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') rt.glassCursor = { x: e.clientX, y: e.clientY };
+    if (rt.glass > 0.5 && !rt.modal && fingers.size < 2) {
+      if (aimAt && aimAt.id === e.pointerId) glassAim(e.clientX - aimAt.x, e.clientY - aimAt.y);
+      aimAt = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (rt.drag) rt.drag = { x: e.clientX, y: e.clientY, p: rt.pitchT, yaw: rt.yawT };   // a drag that goes on after the glass comes down starts from here
+      return;
+    }
+    aimAt = null;
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch && fingers.size === 2 && !rt.modal) { rt.zoomT = clamp(pinch.z * pinch.d / spread(), ZOOM_MIN, G.ship.mods.zoomMax); rt.lastCamInput = rt.tNow; return; }
     if (rt.drag && !rt.modal) { rt.pitchT = clamp(rt.drag.p + (e.clientY - rt.drag.y) * 0.006, PITCH_MIN, 1.35); rt.yawT = rt.drag.yaw + (e.clientX - rt.drag.x) * 0.008; /* drag right, the view swings right (it felt inverted) */ rt.lastCamInput = rt.tNow; } });
   canvas.addEventListener('pointerup', () => { rt.drag = null; });

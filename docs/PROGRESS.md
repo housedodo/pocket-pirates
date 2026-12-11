@@ -3124,3 +3124,13 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   down, not canoes). Pitch and roll are untouched (still up to 36 / 37 degrees in the worst seas). `node scripts/float_checks.mjs`
   checks it in calm, rain, storm and dread: 0% everywhere. Checked headless in the game too (calm, rain, storm, dread 1, dread 1 with
   a storm: 0% of frames). Not judged: how the lift feels at full speed; the founder beat (deepseas.js) is unchanged.
+- 2026-12-11: the spyglass is aimed with no button held, and the stare (owner: "one effect that happens randomly once in the game, super rare").
+  While the glass is up (K, or hold B on a pad) the mouse moves it with no button held, the cursor against the window's edge keeps it
+  turning, a finger drags it, and the pad's right stick aims it analogue (`seacraft.js glassAim`, `GLASS_AIM`); sideways turns the view
+  itself so the bearing agrees, up and down is the glass's own and settles level when it comes down. The stare (`systems/stare.js`):
+  hold the glass three seconds on one island 170 or more away, near the middle of the view; each such look rolls 1 in 25, once per
+  island a day, only from day 3 and past dread 0.15, and at most once a game (`state.story.stared`, RULES 8). It is answered with a blink
+  and a silence, and the Gull lies 32 off that shore, bow on, sails in; never past the sea's reach, into a closed barrier or near the
+  fog bank. Dev: `__game.stare('arm' | 'now' | 'reset')`, and Dev Studio > Time and sky > Stare. Checked headless: mouse aim, the
+  armed stare moves her off the island she was looking at, no console errors; smoke run. Not judged: how the aim feels with a real
+  mouse or pad (headless runs at a tenth of speed).

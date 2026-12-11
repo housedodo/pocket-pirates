@@ -51,6 +51,8 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
 - **Threads per save** (`threads.js pickForSave`): each new game wakes 3 of the 7, leaning to ones this browser has not had.
 - **The Edge is a hole** (`systems/edge.js`, `edgeworld.js`, 2026-12-10): round, 800 across, things in it none the right way up, red points that open and shut.
   Test with `__game.edge()`; while it runs the islands round it are `isl.gone`.
+- **The spyglass** (`seacraft.js`): K (pad: hold B); while up the mouse or right stick aims it, no button. **The stare** (`systems/stare.js`): once a game at most, a
+  long look at a far island puts the Gull off its shore. Test with `__game.stare('arm' | 'now' | 'reset')`.
 - **The Gull's lanterns** (`ship.js sternLamp`, `bowLamp`): iron-framed lanterns at both ends.
 - **Artbooks** (`docs/artbook/`): `hoist_artbook.html` (the look, technical) and `hoist_beyond_the_fair_winds.html` (a read that sells
   the game). Rebuilt by hand from captures; refresh them when the look changes a lot.

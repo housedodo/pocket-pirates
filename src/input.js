@@ -59,7 +59,7 @@ export function setDevice(d) {
 const TOK = { E: 'interact', C: 'fish', Space: 'strike', M: 'log', J: 'orders', G: 'oars', L: 'lamp', Q: 'tracker', Y: 'hint', H: 'hud', W: 'sailUp', S: 'sailDown', A: 'steerL', D: 'steerR' };
 /** what each action is called on a pad (docs/DESIGN.md, the controller table); null: no button, the key's name stays */
 export const PAD_NAMES = { interact: 'A', fish: 'X', strike: 'RT', log: 'Y', orders: 'Y', oars: 'LT', lamp: 'L3', tracker: 'View', hint: 'hold View', hud: null,
-  steerL: 'stick left', steerR: 'stick right', sailUp: 'stick up', sailDown: 'stick down', camL: 'LB', camR: 'RB', zoomIn: 'right stick up', zoomOut: 'right stick down' };
+  steerL: 'stick left', steerR: 'stick right', sailUp: 'stick up', sailDown: 'stick down', camL: 'LB', camR: 'RB', zoomIn: 'right stick up', zoomOut: 'right stick down', glass: 'hold B' };
 const K = '(?:Space|[ECMJGLQYHWSAD])', SEP = '(?: ?\\/ ?| or )';
 const KEY_RX = new RegExp([
   `(?<=\\[)${K}(?=\\])`,                                         // [E]

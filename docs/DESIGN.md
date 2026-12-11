@@ -114,7 +114,7 @@ Other systems: **jobs** (delivery contracts from harbour boards, tracked on the 
   | Left stick | steer by angle (dead zone 0.15, power 1.5), sails past 0.55 | move the focus (a slider: left / right set it) |
   | D-pad | arrows (steer, sails, the dig grid) | move the focus; at the edge, the screen's own arrows (pages, tabs) |
   | A | interact (E) | press the focused button |
-  | B | nothing | back one level, then close |
+  | B | hold: the spyglass (K); while it is up the right stick aims it | back one level, then close |
   | X / Y | fishing (C) / the log (M) | - / the log (M) |
   | RT / LT | strike, fire, go on (Space) / oars (G) | throw, roll, go on (Space) / - |
   | LB / RB, right stick X | look around (Z / X) | previous / next tab or bookmark |
