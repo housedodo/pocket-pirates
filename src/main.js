@@ -1181,11 +1181,12 @@ rt.lastHit = -99, rt.shake = 0;
 // Weather that pushes back: storms shove the ship sideways and waves hitting the side wear the hull;
 // a dead calm leaves only the oars. Thick fog (later in the voyage) fogs the instruments too.
 rt.stormWear = 0, rt.galeWear = 0, rt.bellT = 0;
+const ROW_HOLD = 0.2;   // the share of a storm's shove that still reaches a ship under oars (was 0.6)
 function stormAndCalm(dt) {
   const st = weather.storm, sail = ship.trim;
   if (st > 0.15) {
     const gust = 0.6 + 0.4 * Math.sin(rt.tNow * 0.9) * Math.sin(rt.tNow * 2.3);
-    const push = st * gust * (2.4 + 3.2 * sail) * (ship.rowing ? 0.6 : 1) * dt;                  // shoved downwind, more with the sail up
+    const push = st * gust * (2.4 + 3.2 * sail) * (ship.rowing ? ROW_HOLD : 1) * dt;                  // shoved downwind, more with the sail up; the oars hold most of it off (owner, 2026-12-11: rowing into a storm made no way at all)
     ship.pos.x += Math.sin(wind.dir) * push; ship.pos.z -= Math.cos(wind.dir) * push;
     const side = Math.abs(Math.sin(angleDiff(ship.heading, wind.dir)));   // waves run with the wind
     const salt = (hasTrait(state, 'salt') ? 0.5 : 1) * ((state.upgrades.hull || 0) >= 2 ? 0.5 : 1);   // an iron-banded hull rides storms better

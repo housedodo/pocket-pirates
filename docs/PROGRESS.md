@@ -3144,3 +3144,8 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   drum's stone is a little lighter too. Checked headless by day, dusk and night; smoke run.
 - 2026-12-11: the four dark fallen blocks in the water before the Cistern's gate are gone (owner: "remove the black stones in front of
   the entry"); the way in is clear.
+- 2026-12-11: the oars are faster and hold into a storm (owner: "increase the oars speed a little... in strong waters you cannot move with
+  the oars at all against the wind"). Rowing speed 2.6 to 3.4 (`ship.js ROW_SPEED`, backing water 0.9 to 1.1); a storm's downwind shove on
+  a ship under oars 0.6 to 0.2 of the full (`main.js ROW_HOLD`). Measured headless, rowing 16 game seconds dead into the wind, before to
+  after (units/s): calm 3.7 to 4.1, rain 2.4 to 2.8, storm 1.1 to 2.0, dread 0.9 2.2 to 2.5, dread 0.9 with a strong storm 1.4 to 2.6;
+  with the wind 3.4 to 4.3. Currents (`seaplay.js`) still carry her as before. Not judged at full speed.
