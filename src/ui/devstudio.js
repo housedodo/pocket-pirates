@@ -28,6 +28,7 @@ import { leaveEdge } from '../systems/edge.js';
 import { CAVES } from '../caves.js';
 import { NIGHT_MODES } from '../daynight.js';
 import { toast } from './dom.js';
+import { stareDev } from '../systems/stare.js';
 import { spawnCrew } from '../systems/raiders.js';
 import { rollFind } from '../finds.js';
 import { LOOKS } from '../chestart.js';
@@ -209,6 +210,7 @@ function html() {
   ${sec('time', 'Time and sky', `<div class="dsrow"><input id="dsHour" type="range" min="0" max="23.75" step="0.25"><b class="dsv" data-v="hour"></b></div>
     <div class="dsrow">${B('day:-1', '&lt; day')}<b class="dsv" data-v="day"></b>${B('day:1', 'day &gt;')}</div>
     <div class="dsrow">Water ${B('low:1', 'Next low water night')}</div>
+    <div class="dsrow">Stare ${B('stare:arm', 'Arm', 'the next three-second look through the glass (K) at an island is answered')}${B('stare:now', 'Now', 'answer now: the island in the glass, or the nearest one ahead')}${B('stare:reset', 'Forget', 'clear the once-a-game flag')}</div>
     <div class="dsrow">${Object.keys(WEATHER).map((w) => B(`wx:${w}`, w)).join('')}</div>
     <div class="dsrow">${B('calm:1', 'Dead calm')}${B('calm:0', 'Wind back')}</div>
     <div class="dsrow">Dread <input id="dsDread" type="range" min="0" max="1" step="0.01">${B('dread:auto', 'auto')}<b class="dsv" data-v="dread"></b></div>
@@ -291,6 +293,7 @@ function act(a) {
     loot: () => { const l = lootFor(Math.random, rt.dread); state.loot.push(l); state.gold += l.value; toast(`Dev: ${l.name} (+${l.value}g)`, false, 2500); },
     day: () => { state.dayN = Math.max(0, state.dayN + +p); },
     low: () => jumpLow(),
+    stare: () => { const r = stareDev(p); toast(r ? `Dev: stare ${p}` : 'Dev: no island to answer (too near, past the wall or in a closed barrier)', false, 2500); },
     wx: () => { gm.weather.force = WEATHER[p] ? { ...WEATHER[p] } : null; rt.devWeather = 3; },
     calm: () => X.setCalm(+p ? 120 : 0),
     dread: () => { rt.forced = null; gm.abyss.stopTest(); },

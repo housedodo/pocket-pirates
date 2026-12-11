@@ -4,7 +4,7 @@
 //   at sea                                         in a screen (pause, harbour, log, shipyard, cards, title, endings)
 //   left stick   steer (analogue), sails (W / S)   left stick, d-pad   move the focus (a slider: left / right sets it)
 //   d-pad        arrows (steer, sails, dig grid)   A          press the focused button
-//   A  interact (E)    B  nothing                  B          back one level, then close (Esc)
+//   A  interact (E)    B  spyglass (K, hold)                 B          back one level, then close (Esc)
 //   X  fishing (C)     Y  captain's log (M)        LB / RB    previous / next tab or bookmark (left / right)
 //   RT strike, fire, go on (Space)  LT oars (G)    RT         throw, roll, go on (Space)    Y   the log (M)
 //   LB / RB, right stick X  look around (Z / X)    Start      pause / resume
@@ -16,11 +16,11 @@ import { setDevice, setPadSource, capturing, device } from './input.js';
 /** the numbers a playtester tunes (G-11, G-15, G-02): stick dead zone and curve, zoom dead zone, the View hold, menu repeat */
 export const PAD_TUNE = { dead: 0.15, curve: 1.5, trim: 0.55, digStick: 0.45, look: 0.5, zoomDead: 0.5, hintHold: 0.6, nav: 0.5, repeat0: 0.35, repeat: 0.14 };
 
-const SEA = { 0: 'KeyE', 2: 'KeyC', 3: 'KeyM', 4: 'KeyZ', 5: 'KeyX', 6: 'KeyG', 7: 'Space', 9: 'Escape', 10: 'KeyL',
-  12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };   // B (1) does nothing at sea; View (8) is tap Q / hold Y
+const SEA = { 0: 'KeyE', 1: 'KeyK', 2: 'KeyC', 3: 'KeyM', 4: 'KeyZ', 5: 'KeyX', 6: 'KeyG', 7: 'Space', 9: 'Escape', 10: 'KeyL',
+  12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };   // B (1) held: the spyglass (K); View (8) is tap Q / hold Y
 const MENU = { 3: 'KeyM', 4: 'ArrowLeft', 5: 'ArrowRight', 7: 'Space', 9: 'Escape' };   // A, B and the directions are the focus's (below)
 const LOCAL = { 0: 'Space', 1: 'Escape', 2: 'Digit1', 3: 'Digit2', 7: 'Space', 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
-const KEYCHAR = { KeyL: 'l', KeyE: 'e', KeyC: 'c', KeyM: 'm', KeyZ: 'z', KeyX: 'x', KeyG: 'g', KeyQ: 'q', KeyY: 'y', KeyA: 'a', KeyD: 'd', KeyW: 'w', KeyS: 's', Space: ' ', Escape: 'Escape', Digit1: '1', Digit2: '2' };
+const KEYCHAR = { KeyL: 'l', KeyE: 'e', KeyC: 'c', KeyM: 'm', KeyZ: 'z', KeyX: 'x', KeyG: 'g', KeyK: 'k', KeyQ: 'q', KeyY: 'y', KeyA: 'a', KeyD: 'd', KeyW: 'w', KeyS: 's', Space: ' ', Escape: 'Escape', Digit1: '1', Digit2: '2' };
 
 const $ = (id) => document.getElementById(id);
 const shown = (el) => el && (el.classList.contains('show') || el.classList.contains('open'));
@@ -90,7 +90,7 @@ export function installGamepad(onConnect) {
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     pad = [...pads].find((g) => g && g.connected) || null;
     const T = PAD_TUNE;
-    rt.padSteer = 0; rt.padZoom = 0;
+    rt.padSteer = 0; rt.padZoom = 0; rt.padGlass = null;
     if (pad) {
       const raw = pad.buttons.map((b) => !!b && (b.pressed || b.value > 0.5)), ax = pad.axes.slice(0, 4);
       if (raw.some(Boolean) || ax.some((v) => Math.abs(v) > 0.3)) setDevice('pad');
@@ -131,8 +131,13 @@ export function installGamepad(onConnect) {
         if (dig) { if (lx < -T.digStick) want.add('KeyA'); if (lx > T.digStick) want.add('KeyD'); }   // the dig grid moves by steps
         else if (Math.abs(lx) > T.dead) rt.padSteer = Math.sign(lx) * Math.pow((Math.abs(lx) - T.dead) / (1 - T.dead), T.curve);   // G-11: the rudder follows the stick
         if (ly < -T.trim) want.add('KeyW'); if (ly > T.trim) want.add('KeyS');
+        if (rt.glass > 0.5) {   // the spyglass up: the right stick aims it, analogue (systems/seacraft.js; owner, 2026-12-11)
+          const dz = (v) => Math.abs(v) > T.dead ? Math.sign(v) * Math.pow((Math.abs(v) - T.dead) / (1 - T.dead), T.curve) : 0;
+          if (dz(rx) || dz(ry)) rt.padGlass = { x: dz(rx), y: dz(ry) };
+        } else {
         if (rx < -T.look) want.add('KeyZ'); if (rx > T.look) want.add('KeyX');
         if (Math.abs(ry) > T.zoomDead) rt.padZoom = Math.sign(ry) * (Math.abs(ry) - T.zoomDead) / (1 - T.zoomDead);   // G-15: down = out
+        }
         if (btn[8]) { if (view.t < 0) { view.t = 0; view.used = false; } view.t += dt; if (!view.used && view.t >= T.hintHold) { view.used = true; tap('KeyY'); } }
         else { if (view.t >= 0 && !view.used) tap('KeyQ'); view.t = -1; }
         for (const code of [...held]) if (!want.has(code)) set(code, false);

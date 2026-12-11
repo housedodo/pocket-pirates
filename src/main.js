@@ -117,6 +117,7 @@ import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
 import { seaFrame } from './seaclear.js';
 import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';
 import { megaTick, megaSolids, megaNoLife, megaWind, megaHour, megaHush } from './systems/megaliths.js';
+import { stareDev } from './systems/stare.js';   // dev: __game.stare('arm' | 'now' | 'reset')
 import { avertedSpawn } from './systems/averted.js';   // dev: __game.averted()   // the four monumental places   // the six named places (namedisles.js)
 import { GhostShips } from './ghostships.js';   // the six island ships are ghost ships of legend now (CANON 2026-12-02)
 import { tradeOn } from './systems/trade.js';
@@ -1696,6 +1697,7 @@ window.__game = { ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, le
 if (DEV) window.__game.spawnCrew = spawnCrew;
 if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.averted(), __game.goDeep('cistern' | 'lattice' | 'treads' | 'lintel' | 'colonnade' | 'still')
   window.__game.averted = () => avertedSpawn(true);
+  window.__game.stare = stareDev;   // the once-a-game stare (systems/stare.js): 'arm' the next look, 'now', 'reset' the flag; no argument reports
   window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], lattice: [-925, 2150, 0], treads: [375, 1650, Math.PI], lintel: [2100, 220, 0], colonnade: [-1350, 555, -Math.PI / 2], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
 }   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
 if (DEV) initDevStudio(window.__game,{ devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)

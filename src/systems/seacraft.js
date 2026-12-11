@@ -5,7 +5,8 @@
 //   the glass     hold K: the spyglass up to the eye from the masthead, a narrow round view that sees further through the haze (better with
 //                 the spyglass upgrade), and the far shapes' names come up as they do through a glass (places.js labelsTick). E with the
 //                 glass up takes a bearing: a pencil line on the chart from where you stood (chartstyles.js). Two of your own lines may
-//                 cross on something; the game never says so (RULES 23a).
+//                 cross on something; the game never says so (RULES 23a). While it is up the mouse or the right stick aims it, no button
+//                 held. Once in a game, a long look at one island is answered (systems/stare.js).
 //   working water at dawn and dusk in the bright water, gulls gather and dive over fish: fish under them and the bites come fast and big.
 //   the wrack     after a blow, wrack floats downwind for a while (barrels in seafeatures.js).
 //   running dark  the lamp out at night: raiders and the Toll find you later and lose you sooner (traffic.js, raiders.js); the follower
@@ -29,6 +30,8 @@ import { rollFind } from '../finds.js';
 import { regionAt } from '../regions.js';
 import { cargo, onDeck, DECK } from './trade.js';
 import { toast } from '../ui/dom.js';
+import { stareTick } from './stare.js';
+import { device } from '../input.js';
 
 const on = () => !DEMO && rt.started && !rt.titleScene;
 
@@ -40,11 +43,35 @@ const canGlass = () => on() && !rt.modal && !rt.boat && !rt.dig && !(G.digGame &
 window.addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.repeat) rt.glassHeld = true; });
 window.addEventListener('keyup', (e) => { if (e.code === 'KeyK') rt.glassHeld = false; });
 window.addEventListener('blur', () => { rt.glassHeld = false; });
+// the glass is aimed by the mouse or the pad's right stick while it is up, no button held (owner, 2026-12-11: "the spyglass should move with
+// the mouse or the joystick then, without needing to press extra"). Sideways turns the view itself (rt.yawT), so the bearing and the view
+// agree when the glass comes down; up and down is the glass's own (rt.glassPitch), and it settles back level when the glass comes down.
+export const GLASS_AIM = { mouse: 1.15, stick: 1.0, edge: 0.7, edgeBand: 0.035, pitchMin: -0.28, pitchMax: 0.32 };   // in glass views (its field of view): per screen height of mouse; a second at full stick; a second with the cursor at the edge
+rt.glassPitch = 0; rt.glassPitchT = 0; rt.padGlass = null; rt.glassCursor = null;
+const glassRad = () => THREE.MathUtils.degToRad(GLASS_FOV((state.upgrades && state.upgrades.spyglass) || 0));
+/** move the glass by a mouse or finger movement in pixels (ui/camera.js) */
+export function glassAim(dx, dy) {
+  if (rt.glass < 0.5) return;
+  const k = GLASS_AIM.mouse * glassRad() / Math.max(200, window.innerHeight);
+  rt.yawT += dx * k; rt.lastCamInput = rt.tNow;
+  rt.glassPitchT = clamp(rt.glassPitchT - dy * k, GLASS_AIM.pitchMin, GLASS_AIM.pitchMax);
+}
 function tickGlass(rawDt) {
   const want = rt.glassHeld && canGlass() ? 1 : 0;
   rt.glass += (want - rt.glass) * Math.min(1, rawDt * (want ? 4 : 6));
   if (rt.glass < 0.002) rt.glass = 0;
   document.body.classList.toggle('glassup', rt.glass > 0.5);
+  if (rt.glass > 0.5) {
+    const r = glassRad(), P = rt.padGlass, C = rt.glassCursor;   // the narrower the glass, the slower it swings
+    let sx = P ? P.x * GLASS_AIM.stick : 0, sy = P ? -P.y * GLASS_AIM.stick : 0;
+    if (C && !P && device !== 'pad') {   // the cursor against the window's edge keeps the glass turning that way (the mouse cannot go further)
+      const W = window.innerWidth, H = window.innerHeight, b = GLASS_AIM.edgeBand;
+      if (C.x < W * b) sx -= GLASS_AIM.edge; else if (C.x > W * (1 - b)) sx += GLASS_AIM.edge;
+      if (C.y < H * b) sy += GLASS_AIM.edge * 0.6; else if (C.y > H * (1 - b)) sy -= GLASS_AIM.edge * 0.6;
+    }
+    if (sx || sy) { rt.yawT += sx * r * rawDt; rt.glassPitchT = clamp(rt.glassPitchT + sy * r * rawDt, GLASS_AIM.pitchMin, GLASS_AIM.pitchMax); rt.lastCamInput = rt.tNow; }
+  } else if (!want) rt.glassPitchT = 0;
+  rt.glassPitch += (rt.glassPitchT - rt.glassPitch) * Math.min(1, rawDt * 9);
 }
 /** E with the glass up: a bearing, not an interaction. true when E was taken */
 export function glassE() {
@@ -185,6 +212,7 @@ function tickDeck(dt) {
 // ---------------------------------------------------------------- once a frame (main.js)
 export function seacraftTick(dt, rawDt, live) {
   tickGlass(rawDt);
+  stareTick(dt, live);
   if (DEMO || !G.ship) return;
   tickWrack(dt);
   if (!live || !(dt > 0)) return;
