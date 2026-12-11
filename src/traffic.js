@@ -2,7 +2,7 @@ import { armRaider, raiderSubmits, raiderSpared, SUBMIT_AT, SPARED_AT } from './
 import { raiderChance } from './regions.js';
 import { rt } from './core/runtime.js';
 import * as THREE from 'three';
-import { shipGeos } from './ship.js';
+import { shipGeos, hullDeck } from './ship.js';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats, psxMaterial, getAtlas } from './psx.js';
@@ -319,7 +319,7 @@ export class Traffic {
       // the same floating as the player's ship (float.js): a stiff buoyant spring that follows the water, heels with the wind, squats at speed
       const sp = clamp(s.speed / 10, 0, 1.2);
       const F = s.float || (s.float = {});
-      rideWaves(F, hullWater(s.x, s.z, s.heading, t, wave, 4.8 * K.scale, 2.4 * K.scale), dt, { lift: 0.4 - 0.08 * sp, pitch: 0.04 * sp, roll: -Math.sin(rel) * 0.12 * (s.mode === 'derelict' ? 0.2 : 1) });
+      rideWaves(F, hullWater(s.x, s.z, s.heading, t, wave, 4.8 * K.scale, 2.4 * K.scale), dt, { lift: 0.4 - 0.08 * sp, pitch: 0.04 * sp, roll: -Math.sin(rel) * 0.12 * (s.mode === 'derelict' ? 0.2 : 1), deck: s.sinking || K.canoe ? null : hullDeck(K.hull[0] * K.scale, K.hull[1] * K.scale, K.hull[2] * K.scale) });   // their decks stay dry too (not while one is going down)
       s.root.position.set(s.x, F.y, s.z);
       s.list = (s.list || 0) + (((s.hp < s.maxHp * 0.5) ? 0.105 * s.circle : 0) - (s.list || 0)) * Math.min(1, dt * 0.8);   // a hurt raider lists 6 deg (G-22)
       s.root.rotation.set(F.p, -s.heading, F.r + s.list + (s.salvList || 0));   // a derelict searched round after round lists further (systems/seacraft.js)

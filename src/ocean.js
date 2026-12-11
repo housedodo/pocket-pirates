@@ -65,6 +65,16 @@ export function waveHeight(x, z, t, amp = 1) {
   return H / Math.sqrt(1 + (H / SWELL_CAP) * (H / SWELL_CAP));   // the very biggest swells are eased (never above about 9), calm and middle seas are untouched
 }
 
+/** the sea as it is DRAWN: the ocean mesh is a grid of CELL-unit squares, each cut into two triangles (b-d diagonal, as THREE.PlaneGeometry
+ *  makes them), with waveHeight at the corners. Between corners the drawn surface is flat, so in a trough it lies above the true water
+ *  and a hull that floats on waveHeight alone could still look sunk (2026-12-11). Used by float.js to keep the deck out of what you see. */
+export function drawnWaveHeight(x, z, t, amp = 1) {
+  const fx = x / CELL, fz = z / CELL, ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz, X = ix * CELL, Z = iz * CELL;
+  const hb = waveHeight(X, Z + CELL, t, amp), hd = waveHeight(X + CELL, Z, t, amp);
+  if (u + v <= 1) { const ha = waveHeight(X, Z, t, amp); return ha + u * (hd - ha) + v * (hb - ha); }
+  const hc = waveHeight(X + CELL, Z + CELL, t, amp); return hc + (1 - u) * (hb - hc) + (1 - v) * (hd - hc);
+}
+
 const GLSL_SHORE = /* glsl */`
 uniform vec3 uIsl[${NISL}]; uniform float uRough; uniform vec3 uSkyHor;
 // a negative radius is a sandbank under the water (systems/shallows.js): its edge wanders (no drawn circle), and it has no surf

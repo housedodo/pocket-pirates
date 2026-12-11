@@ -19,6 +19,22 @@ const SECTIONS = [
   { z: -3.2, w: 0.45, deck: 1.35, keel: -0.05 },
   { z: -3.9, w: 0.05, deck: 1.75, keel: 0.25 },
 ];
+/** the deck the sea must never cover (float.js keepDeckDry): the deck planking (middle and edges) and the rails at each section and the stem head, in the
+ *  hull's own frame, scaled for another ship's hull (traffic.js). A flat list x, y, z. */
+const DECKS = new Map();
+export function hullDeck(sx = 1, sy = 1, sz = 1) {
+  const key = sx + ',' + sy + ',' + sz;
+  if (!DECKS.has(key)) {
+    const a = [];
+    for (const s of SECTIONS.slice(0, -1)) {
+      a.push(0, (s.deck - 0.38) * sy, s.z * sz);   // the planking down the middle
+      for (const sd of [1, -1]) a.push(sd * s.w * 0.84 * sx, (s.deck - 0.38) * sy, s.z * sz, sd * s.w * sx, s.deck * sy, s.z * sz);   // its edge and the rail outside it
+    }
+    const b = SECTIONS[SECTIONS.length - 1]; a.push(0, b.deck * sy, b.z * sz);
+    DECKS.set(key, a);
+  }
+  return DECKS.get(key);
+}
 
 const mulHex = (hex, k) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
 // the stern lantern (owner, 2026-11-26: picked a of three): an iron-framed lantern with a peaked cap, held out over the transom on a
@@ -547,6 +563,7 @@ export class Ship {
       lift: 0.52 - 0.1 * sp - (this.loadSink || 0),   // crates on deck: she sits lower (systems/seacraft.js, one more crate)   // rides higher on the water (was 0.12): the hull's lower planks stay clear of it
       pitch: 0.05 * sp + clamp(this.accS * 0.03, -0.06, 0.06),
       roll: -Math.sin(this.rel || 0) * 0.16 * (this.eff ?? 1) * this.trim - this.rudder * 0.18 * sp,
+      deck: hullDeck(), drawn: true,   // the deck stays above the sea you see, in any storm (float.js keepDeckDry)
     });
     this.root.position.set(p.x, F.y, p.z);
     this.root.rotation.set(F.p, -h, F.r);
