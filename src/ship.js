@@ -10,6 +10,8 @@ import { makeGear } from './gear.js';
 import { HULLS, SAILS, FLAGS, byId, DEFAULT_CUSTOM } from './customize.js';
 
 export const MAX_SPEED = 11;
+/** rowing speed (units/s) in still water; a storm's shove is mostly held off by the oars (main.js stormAndCalm ROW_HOLD) */
+export const ROW_SPEED = 3.4;
 const SECTIONS = [
   { z: 3.0, w: 0.95, deck: 1.0, keel: -0.05 },
   { z: 2.0, w: 1.25, deck: 0.95, keel: -0.3 },
@@ -500,7 +502,7 @@ export class Ship {
       this.trim = Math.max(0, this.trim - dt * 0.8);
       this.rowIn = this.oarOut >= 1 && this.rowing ? input.sail : 0;
       this.eff = 1; this.rel = angleDiff(this.heading, wind.dir);
-      const target = this.rowIn > 0 ? 2.6 * this.mods.speed * (this.rowBoost || 1) : this.rowIn < 0 ? -0.9 : 0;
+      const target = this.rowIn > 0 ? ROW_SPEED * this.mods.speed * (this.rowBoost || 1) : this.rowIn < 0 ? -1.1 : 0;   // (owner, 2026-12-11: "increase the oars speed a little"; was 2.6)
       this.speed += (target - this.speed) * Math.min(1, (this.rowIn ? 0.45 : 0.25) * dt);
       if (this.rowIn) this.stroke += dt * 3.4 * Math.sign(this.rowIn);
       this.heading += this.rudder * this.mods.turn * 0.55 * dt;
