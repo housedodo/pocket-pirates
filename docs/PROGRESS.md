@@ -3138,3 +3138,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   (`weather.calm`, the wind down to 8%), the canvas hangs slack, the pennant drops down the mast (`ship.js place`, `ship.calm` from main.js)
   and the wind ring loses its arrow and its gold (`windmeters.js`, `hud.js windView.calm`). Calms come and go as before; G for the oars.
   Checked headless: sail fill 1.0 to 0.2, pennant down, ring redrawn, no errors. Not judged at full speed.
+- 2026-12-11: the Cistern's way in can be seen (owner: "make the entry into the tower more visible, currently it's black"; `deepforms.js
+  cisternOut`): the gate is framed in pale worn stone (jambs, lintel, a threshold just awash) that keeps its colour as the dread darkens, and
+  the opening shows the pale haze of the basin inside, coloured from the fog and lit beyond the day (like the Treads' door), not black. The
+  drum's stone is a little lighter too. Checked headless by day, dusk and night; smoke run.

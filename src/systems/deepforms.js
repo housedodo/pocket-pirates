@@ -27,7 +27,7 @@ const r01 = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return 
 // ---- the cistern, outside: ten wall panels round a drum, one left open for the gate (it faces south, +z)
 const N_OUT = 10, N_IN = 40, ARCH_W = 0.5;
 function cisternOut() {
-  const C = DEEP.cistern, b = new Builder(); b.ambient = 0.4; const R = C.R;
+  const C = DEEP.cistern, b = new Builder(); b.ambient = 0.5; const R = C.R;
   for (let i = 1; i < N_OUT; i++) {
     const a = (i / N_OUT) * Math.PI * 2, w = 2 * R * Math.sin(Math.PI / N_OUT) + 0.6;
     b.push(Math.sin(a) * R, -3, Math.cos(a) * R, a); b.box(0, 0, 0, w, 50, 5, STONE[i % 4], TILE.stone); b.pop();
@@ -36,11 +36,19 @@ function cisternOut() {
   }
   const gw = 2 * R * Math.sin(Math.PI / N_OUT) + 0.6;
   b.push(0, 30, R, 0); b.box(0, 0, 0, gw, 17, 5, STONE[2], TILE.stone); b.pop();   // the stone over the gate
+  // the gate is framed in pale worn stone (owner, 2026-12-11: the way in must be seen): jambs, a lintel, a threshold just awash
+  b.darkSame = true;
+  for (const sd of [-1, 1]) { b.box(sd * 7.6, -2, R + 1.6, 2.4, 33, 3, '#b8b2a4', TILE.stone); b.box(sd * 7.6, 30.5, R + 1.9, 3.2, 2, 3.4, '#c8c2b4', TILE.stone); }
+  b.box(0, 30, R + 1.9, 18.4, 3.2, 3.4, '#c4beb0', TILE.stone);
+  b.box(0, -1.2, R + 2.5, 13, 1.0, 4, '#a8a294', TILE.stone);
+  b.darkSame = false;
   for (let k = 0; k < 4; k++) b.box(-7 + k * 4.5, -1.5, R + 7 + r01(k) * 4, 3, 2 + r01(k + 3) * 2, 3, STONE[3], TILE.stone);   // fallen blocks
   b.box(5.2, 1.0, R + 0.9, 0.12, 0.8, 0.12, '#2a2a30', TILE.stone); b.box(5.2, 1.5, R + 1.2, 0.6, 0.1, 0.6, '#2a2a30', TILE.stone);   // a ring bolt
   const g = new THREE.Group(); g.add(new THREE.Mesh(b.geometry(), mats.props));
-  const v = new Builder(); v.ambient = 1; v.quad([-6.4, -1, R - 2.4], [6.4, -1, R - 2.4], [6.4, 30, R - 2.4], [-6.4, 30, R - 2.4], '#07070b', TILE.white);
-  g.add(new THREE.Mesh(v.geometry(), psxMaterial({ vertexColors: true, key: 'DpV' })));   // the dark in the gate
+  // in the gate, not dark but the pale haze of the basin inside, brighter than the day round it (coloured each frame from the fog)
+  const v = new Builder(); v.ambient = 1; v.quad([-6.4, -1, R - 2.4], [6.4, -1, R - 2.4], [6.4, 30, R - 2.4], [-6.4, 30, R - 2.4], '#ffffff', TILE.white);
+  const gateMat = psxMaterial({ color: 0xc8d0cc, key: 'DpV', haze: false, fragmentColor: { head: '', body: 'diffuseColor.rgb /= max(uLight, 0.05);' } });
+  g.add(new THREE.Mesh(v.geometry(), gateMat)); g.userData.gateMat = gateMat;
   return g;
 }
 // ---- the inside: forty panels facing in, each with a black arch, the one at the south left open as the gate
@@ -110,6 +118,7 @@ export function deepTick(dt) {
   } else if (inside && r > C.IN + 30) inside = false;   // a teleport or a load put the ship elsewhere
   const near = r < SHOW_R;
   B.out.visible = near && !inside; B.inn.visible = near && inside;
+  if (B.out.visible && scene.fog) { const gm = B.out.userData.gateMat; gm.color.copy(scene.fog.color).lerp(_c2.set(0xe8ece6), 0.35); }
   if (inside) {
     const n = Math.min(N_IN - 1, Math.max(0, (state.story.cisternIn || 1) - 1));   // arches showing the hour outside: one more each visit
     const A = B.inn.userData, ga = A.arches.geometry.attributes, cols = [ga.color, ga.colorB];
