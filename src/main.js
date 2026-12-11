@@ -1308,6 +1308,7 @@ function frame() {
   if (live && keys.has('KeyR')) rt.pitchT = clamp(rt.pitchT - dt * 0.8, PITCH_MIN, 1.35);
   if (live && keys.has('KeyF')) rt.pitchT = clamp(rt.pitchT + dt * 0.8, PITCH_MIN, 1.35);
   camInput(dt, live, keys); if (live) rumbleTick();   // zoom by keys and pad (G-15); rumble for the anchor and the strain (G-19)
+  ship.calm = weather.calm;   // a dead calm shows on her: the canvas hangs and the pennant drops (ship.js place)
   if (live || params.get('autostart')) ship.update(dt, shipInput, windNow, rt.tNow);
   if (live && dt > 0) { stormAndCalm(dt); tabletopTick(dt); seaGate(dt); clueTick(dt); seamTick(dt); tackTick(dt); seaTick(dt, windNow); oilTick(dt); sailTick(dt, windNow); fogLost(dt); }
   rt.tg = getInteract();   // what E would do here: once a frame (systems/interact.js); the anchor, E and the prompt all read it

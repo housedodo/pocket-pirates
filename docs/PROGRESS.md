@@ -3134,3 +3134,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   fog bank. Dev: `__game.stare('arm' | 'now' | 'reset')`, and Dev Studio > Time and sky > Stare. Checked headless: mouse aim, the
   armed stare moves her off the island she was looking at, no console errors; smoke run. Not judged: how the aim feels with a real
   mouse or pad (headless runs at a tenth of speed).
+- 2026-12-11: a dead calm is easy to read (owner: "sailing with the wind but not moving"; picked "keep it, make it easy to read"). Becalmed
+  (`weather.calm`, the wind down to 8%), the canvas hangs slack, the pennant drops down the mast (`ship.js place`, `ship.calm` from main.js)
+  and the wind ring loses its arrow and its gold (`windmeters.js`, `hud.js windView.calm`). Calms come and go as before; G for the oars.
+  Checked headless: sail fill 1.0 to 0.2, pennant down, ring redrawn, no errors. Not judged at full speed.
