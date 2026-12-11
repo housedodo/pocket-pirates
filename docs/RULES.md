@@ -46,6 +46,10 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
     lamp, window or lantern stays faintly visible through night fog and in the dark, but inside the bank round the Halved Isle nothing past
     the fog is drawn, lit or not (`main.js BANK_FAR`): there is no way out to see.
 
+24f. **The ship never goes under** (owner, 2026-12-11: "the boat should never sink at all"): in any weather and any dread the Gull's deck and
+    rails stay above the sea as it is drawn (`float.js keepDeckDry`, the points in `ship.js hullDeck`); pitch and roll come from the water's
+    slope, and when a steep sea would bury a corner the whole hull is lifted, never let under. Other ships' decks the same, except one going down.
+
 ## Sound
 24b. **Regions differ by their rules, never by words** (`src/regions.js` holds every number): a region's rule must be readable from
     what the player sees there (STYLE 4) and must not explain the story. The demo never gets the Drowned.

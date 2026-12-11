@@ -6,7 +6,7 @@
 //    and sink into the trough, which is what happened far out).
 //  - Pitch and roll follow the slope with a little weight (a softer spring and some overshoot), and are limited so a steep face tips the
 //    bow, never flips it.
-import { waveHeight } from './ocean.js';
+import { waveHeight, drawnWaveHeight } from './ocean.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -27,6 +27,7 @@ export function hullWater(x, z, h, t, wave, L = 7.6, B = 3.8) {   // read over a
   for (let i = 0; i < N; i++) { const A = HA[i], C = HC[i], y = HY[i]; sa += A * (y - mean); saa += A * A; sc += C * (y - mean); scc += C * C; }
   W.mean = mean; W.centre = centre; W.along = sa / (saa || 1); W.across = sc / (scc || 1); W.lo = lo; W.hi = hi;
   W.bow = HY[6]; W.stern = HY[0]; W.side = Math.max(HY[7], HY[8]); W.L = L; W.B = B;   // the water at the ends and the sides (the ends check below)
+  W.x = x; W.z = z; W.h = h; W.t = t; W.amp = wave;   // where and when, for the deck check in rideWaves
   return W;   // one shared result: every caller reads it at once (ship.js, traffic.js) and keeps nothing
 }
 
@@ -72,5 +73,31 @@ export function rideWaves(F, w, dt, extra = {}) {
     const low = F.y - Math.abs(Math.sin(F.r)) * hb, deep = w.side - SUB - low;
     if (deep > 0) { F.y += deep; if (F.vy < 0) F.vy = 0; }
   }
+  if (extra.deck && w.x !== undefined) keepDeckDry(F, w, extra.deck, extra.drawn, extra.dry ?? DRY);
   return F;
+}
+
+// The deck never goes under (owner, 2026-12-11: "it still dives into the water from time to time... the boat should never sink at all").
+// Everything above keeps the hull near the water by its middle, its ends and its sides, read at a few points; in a storm or deep dread the
+// sea is short and steep for her length and a corner of the deck between those points could still sit under a crest (measured: the
+// rail under the drawn sea 7-18% of the time in storms and deep dread). So last of all: the real deck, its corners and the bow, is put
+// where it is drawn (heave, pitch, roll) and checked against the water at each point; if any point is under, the whole hull is lifted
+// until none is. Lifting, not tilting, so the pitch and roll still come from the water's slope. deck: a flat list of local x, y, z.
+// drawn: check against the sea as drawn (the mesh) as well as the true water (the player's ship: what you look at all the time).
+export const DRY = 0.12;   // how far above the water the lowest deck point is kept (units)
+function keepDeckDry(F, w, deck, drawn, dry) {
+  const cp = Math.cos(F.p), sp = Math.sin(F.p), cr = Math.cos(F.r), sr = Math.sin(F.r), ch = Math.cos(-w.h), sh = Math.sin(-w.h);
+  let need = 0;
+  for (let i = 0; i < deck.length; i += 3) {
+    // YXZ: roll about the hull's length, then pitch about its beam, then the heading
+    const lx = deck[i], ly = deck[i + 1], lz = deck[i + 2];
+    const x1 = lx * cr - ly * sr, y1 = lx * sr + ly * cr;
+    const y2 = y1 * cp - lz * sp, z2 = y1 * sp + lz * cp;
+    const wx = w.x + x1 * ch + z2 * sh, wz = w.z - x1 * sh + z2 * ch;
+    let sea = waveHeight(wx, wz, w.t, w.amp);
+    if (drawn) sea = Math.max(sea, drawnWaveHeight(wx, wz, w.t, w.amp));
+    const d = sea + dry - (F.y + y2);
+    if (d > need) need = d;
+  }
+  if (need > 0) { F.y += need; if (F.vy < 0) F.vy = 0; F.dryLift = need; } else F.dryLift = 0;
 }

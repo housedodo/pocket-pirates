@@ -3115,3 +3115,12 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   two to four days apart, only past dread 0.5, in open water (120 from a shore, 500 from the deep places), with about one chance in four
   minutes while that holds. Checked headless: rises, turns away when you come round it, sinks when you lie still; smoke run. Not judged:
   how the sway looks at full speed.
+- 2026-12-11: the Gull never goes under (owner: "it still dives into the water from time to time... the boat should never sink at all"; RULES 24f).
+  Measured first: in storms and deep dread her rail sat under the drawn sea 7-20% of the time in a long offline run (2-7% of frames in the
+  game), worst 2-7 units, because the float kept only a few sampled points above the true water while the sea is drawn on a 5-unit mesh
+  (in a trough the drawn surface lies above the true one) and steep short seas buried the corners between the points. Now, last in
+  `float.js rideWaves`, `keepDeckDry` puts the real deck and rails (`ship.js hullDeck`, 31 points) where they are drawn and lifts the
+  hull until none is under the sea as drawn (`ocean.js drawnWaveHeight`) or the true water; other ships' decks the same (not one going
+  down, not canoes). Pitch and roll are untouched (still up to 36 / 37 degrees in the worst seas). `node scripts/float_checks.mjs`
+  checks it in calm, rain, storm and dread: 0% everywhere. Checked headless in the game too (calm, rain, storm, dread 1, dread 1 with
+  a storm: 0% of frames). Not judged: how the lift feels at full speed; the founder beat (deepseas.js) is unchanged.
