@@ -585,20 +585,22 @@ export class Ship {
     // the sail's belly: full with the wind behind or across, fuller in a gust; pointed too close to the wind it goes slack and
     // flutters (luffs), the canvas shaking
     const luff = clamp((1 - (this.eff ?? 1)) * 1.5, 0, 1) * Math.min(1, this.trim * 3);
-    const fill = (1 - 0.65 * luff) * (1 + 1.4 * ((this.gust || 1) - 1));
+    const calm = this.calm || 0;   // a dead calm (weather.js): no wind in the canvas at all (owner, 2026-12-11: becalmed read as a broken ship)
+    const fill = (1 - 0.65 * luff) * (1 + 1.4 * ((this.gust || 1) - 1)) * (1 - 0.8 * calm);
     this.sailBase = (this.sailBase ?? sgn) + (sgn * fill - (this.sailBase ?? sgn)) * Math.min(1, dt * 2.5);
     const flutter = luff * (Math.sin(t * 19) * 0.22 + Math.sin(t * 31 + 1.3) * 0.12);
     if (this.bulge > 0) this.bulge = Math.max(0, this.bulge - dt);
     this.sail.scale.x = (this.sailBase + flutter) * (1 + 0.25 * Math.sin(Math.PI * (this.bulge || 0) / 0.4));
     this.luff = luff;
-    this.jibBase = (this.jibBase ?? sgn) + (sgn * (1 - 0.6 * (this.luff || 0)) - (this.jibBase ?? sgn)) * Math.min(1, dt * 2.5);   // the flutter used to be added every frame: paused, it grew without end
+    this.jibBase = (this.jibBase ?? sgn) + (sgn * (1 - 0.6 * (this.luff || 0)) * (1 - 0.8 * calm) - (this.jibBase ?? sgn)) * Math.min(1, dt * 2.5);   // the flutter used to be added every frame: paused, it grew without end
     this.jib.scale.x = this.jibBase + (this.luff || 0) * Math.sin(t * 23) * 0.18;
     this.jib.scale.y = flat;
     this.topsail.scale.set(this.jib.scale.x, flat, 1);
     this.jib.position.y = (1 - flat) * 0;
     if (this.torn) this.rags.forEach((m, i) => { m.rotation.x = Math.sin(t * (11 + i * 3) + i * 2) * 0.5 * (0.3 + this.trim); m.rotation.z = Math.sin(t * 7 + i) * 0.25; });
     if (this.tuneWay != null) this.flag.rotation.y = Math.PI - angleDiff(this.heading, this.tuneWay) + Math.sin(t * 9) * 0.05;   // lost in fog with the tune known: the pennant points the way out, almost still (L9)
-    else this.flag.rotation.y = Math.PI - this.rel + Math.sin(t * 9) * 0.18 + (this.wrongSails ? Math.PI : 0);
+    else this.flag.rotation.y = Math.PI - this.rel + Math.sin(t * 9) * 0.18 * (1 - calm) + (this.wrongSails ? Math.PI : 0);
+    this.flag.rotation.order = 'YXZ'; this.flag.rotation.x = 1.25 * calm;   // becalmed, the pennant hangs down the mast
     this.flagBright.visible = !dark;
     this.flagDark.visible = dark;
 

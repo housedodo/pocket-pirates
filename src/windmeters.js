@@ -40,6 +40,7 @@ export function drawWind(c, w, heading, t, jobA) {
     for (let i = 0; i < 96; i++) {
       const a = (i / 96) * 6.2832, eff = 1 - (1 - floor) * smooth(w.wedge || 0.6 * Math.PI, w.wedgeEnd || 0.95 * Math.PI, Math.abs(angDiff(a, w.dir)));
       const [x, y] = at(a, R), [x2, y2] = at(a, R + 1), [x3, y3] = at(a, R - 1);
+      if (w.calm) { dot(x, y, SLOW); dot(x2, y2, SLOW); continue; }   // a dead calm: no fast water anywhere on the ring
       if (eff >= 0.72) { dot(x, y, GOLD); dot(x2, y2, GOLD); dot(x3, y3, GOLD_D); }   // fast: a thick gold arc
       else if (eff >= 0.5) { dot(x, y, CREAM); dot(x2, y2, CREAM); }                  // slower
       else { dot(x, y, SLOW); dot(x2, y2, SLOW); }                                       // the wedge into the wind: crawling
@@ -52,8 +53,7 @@ export function drawWind(c, w, heading, t, jobA) {
     GLYPH_N.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '1') dot(C - 1 + x + 0.5, 6 + y + 0.5, CREAM); }));
     // wind arrow through the middle
     const L = 4 + Math.min(1.3, w.strength) * 2.5, [tx, ty] = at(w.dir, L), [bx, by] = at(w.dir + Math.PI, L);
-    line(bx, by, tx, ty, CREAM);
-    tri(at(w.dir, L + 4), at(w.dir + 0.6, L - 0.5), at(w.dir - 0.6, L - 0.5), CREAM);
+    if (!w.calm) { line(bx, by, tx, ty, CREAM); tri(at(w.dir, L + 4), at(w.dir + 0.6, L - 0.5), at(w.dir - 0.6, L - 0.5), CREAM); }   // becalmed: no arrow
     // bow marker just outside the ring
     tri(at(heading, R + 4.8), at(heading + 0.22, R + 1.6), at(heading - 0.22, R + 1.6), CREAM);
     // mission dot
