@@ -116,7 +116,8 @@ import { plentyLevel, eventOf, harboursTick, feelOf, fedOf } from './systems/har
 import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
 import { seaFrame } from './seaclear.js';
 import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';
-import { megaTick, megaSolids, megaNoLife, megaWind, megaHour, megaHush } from './systems/megaliths.js';   // the four monumental places   // the six named places (namedisles.js)
+import { megaTick, megaSolids, megaNoLife, megaWind, megaHour, megaHush } from './systems/megaliths.js';
+import { avertedSpawn } from './systems/averted.js';   // dev: __game.averted()   // the four monumental places   // the six named places (namedisles.js)
 import { GhostShips } from './ghostships.js';   // the six island ships are ghost ships of legend now (CANON 2026-12-02)
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
@@ -1691,7 +1692,11 @@ window.__game = { ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, le
   later: { after, pending: laterPending }, landedAt: (id) => landedAt(state, id), landThrow: () => landThrow(state, ship.pos), noonPending, ringNoon, saveNow: () => saveNow(), rt, showEnding,   // test hooks   // test hook: story delays on the game's clock
   sectorAt: (x, z) => sectorAt(x, z, state.seed), homeMarks, pennantsAt, completeJobIfHere, farLight: () => U.uFarLight.value.toArray(), raceNow, traffic, abyss, hut, ship, world, state, begin, scene, camera, renderer, wind, weather, fauna, traffic, sea, audio, fishing, combat, objectives, hurtPlayer, openModal, closeModal, buyUpgrade, refreshMods,
 };
-if (DEV) window.__game.spawnCrew = spawnCrew;   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
+if (DEV) window.__game.spawnCrew = spawnCrew;
+if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.averted(), __game.goDeep('cistern' | 'lattice' | 'treads' | 'lintel' | 'colonnade' | 'still')
+  window.__game.averted = () => avertedSpawn(true);
+  window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], lattice: [-925, 2150, 0], treads: [375, 1650, Math.PI], lintel: [2100, 220, 0], colonnade: [-1350, 555, -Math.PI / 2], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
+}   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
 if (DEV) initDevStudio(window.__game,{ devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)
 rt.newVoyage = false;   // New voyage reloads straight into the game, no title in between
 try { rt.newVoyage = sessionStorage.getItem('hoist-new') === '1'; sessionStorage.removeItem('hoist-new'); } catch (e) { /* storage blocked */ }
