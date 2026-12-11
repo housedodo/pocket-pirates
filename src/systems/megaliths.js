@@ -26,6 +26,7 @@ import { scene } from '../core/engine.js';
 import { tod } from '../daynight.js';
 import { smoothstep, clamp, angleDiff } from '../util.js';
 import { deepTick, deepSolids, deepWind, deepHush } from './deepforms.js';   // the two non-Euclidean places
+import { avertedTick } from './averted.js';   // the rare thing of the open deep
 
 const OFF = () => typeof window !== 'undefined' && (window.__BUILD === 'demo');
 /** where they stand (world units) and their calm boxes (half extents, axis aligned) */
@@ -151,7 +152,7 @@ const inBox = (M, x, z, pad = 0) => Math.abs(x - M.x) < M.hx + pad && Math.abs(z
 export function megaTick(dt) {
   if (OFF()) return;
   if (!built) { built = build(); if (!built) return; }
-  deepTick(dt);
+  deepTick(dt); avertedTick(dt);
   const s = G.ship; if (!s) return;
   const px = s.pos.x, pz = s.pos.z;
   // the nearest one sets the sea's uniform (only one is ever close)

@@ -3108,3 +3108,10 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   one another, drawn inside out; under sail it keeps its distance (520), it comes in only while the Gull lies still or it is out of view,
   down to 70; leave its water and it is back where it began. Checked headless: in, against the wall, and out of the Cistern; the Lattice
   holds 520 under sail and closes to 337 after a still spell; smoke run. Not judged: feel, sound, the jump at the gate at full speed.
+- 2026-12-11: **the Averted** (owner: "add the averted but it slowly moves like a snake and does not just appear but slowly emerges";
+  `systems/averted.js`, called from `megaliths.js`): a rare pale neck about 65 high with a hump, bowed away, in the open deep sea. It rises
+  out of the water over about a minute, sways and glides slowly like a swimming snake, and is always turned away from you (it turns only
+  very slowly in view, at once out of view). It sinks if the Gull lies still near it, and after four minutes anyway. At most once a day,
+  two to four days apart, only past dread 0.5, in open water (120 from a shore, 500 from the deep places), with about one chance in four
+  minutes while that holds. Checked headless: rises, turns away when you come round it, sinks when you lie still; smoke run. Not judged:
+  how the sway looks at full speed.
