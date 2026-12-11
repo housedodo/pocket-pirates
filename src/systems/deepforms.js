@@ -42,7 +42,6 @@ function cisternOut() {
   b.box(0, 30, R + 1.9, 18.4, 3.2, 3.4, '#c4beb0', TILE.stone);
   b.box(0, -1.2, R + 2.5, 13, 1.0, 4, '#a8a294', TILE.stone);
   b.darkSame = false;
-  for (let k = 0; k < 4; k++) b.box(-7 + k * 4.5, -1.5, R + 7 + r01(k) * 4, 3, 2 + r01(k + 3) * 2, 3, STONE[3], TILE.stone);   // fallen blocks
   b.box(5.2, 1.0, R + 0.9, 0.12, 0.8, 0.12, '#2a2a30', TILE.stone); b.box(5.2, 1.5, R + 1.2, 0.6, 0.1, 0.6, '#2a2a30', TILE.stone);   // a ring bolt
   const g = new THREE.Group(); g.add(new THREE.Mesh(b.geometry(), mats.props));
   // in the gate, not dark but the pale haze of the basin inside, brighter than the day round it (coloured each frame from the fog)

@@ -3142,6 +3142,8 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   cisternOut`): the gate is framed in pale worn stone (jambs, lintel, a threshold just awash) that keeps its colour as the dread darkens, and
   the opening shows the pale haze of the basin inside, coloured from the fog and lit beyond the day (like the Treads' door), not black. The
   drum's stone is a little lighter too. Checked headless by day, dusk and night; smoke run.
+- 2026-12-11: the four dark fallen blocks in the water before the Cistern's gate are gone (owner: "remove the black stones in front of
+  the entry"); the way in is clear.
 - 2026-12-11: the oars are faster and hold into a storm (owner: "increase the oars speed a little... in strong waters you cannot move with
   the oars at all against the wind"). Rowing speed 2.6 to 3.4 (`ship.js ROW_SPEED`, backing water 0.9 to 1.1); a storm's downwind shove on
   a ship under oars 0.6 to 0.2 of the full (`main.js ROW_HOLD`). Measured headless, rowing 16 game seconds dead into the wind, before to
