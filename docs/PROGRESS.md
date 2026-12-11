@@ -3124,3 +3124,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   down, not canoes). Pitch and roll are untouched (still up to 36 / 37 degrees in the worst seas). `node scripts/float_checks.mjs`
   checks it in calm, rain, storm and dread: 0% everywhere. Checked headless in the game too (calm, rain, storm, dread 1, dread 1 with
   a storm: 0% of frames). Not judged: how the lift feels at full speed; the founder beat (deepseas.js) is unchanged.
+- 2026-12-11: a dead calm is easy to read (owner: "sailing with the wind but not moving"; picked "keep it, make it easy to read"). Becalmed
+  (`weather.calm`, the wind down to 8%), the canvas hangs slack, the pennant drops down the mast (`ship.js place`, `ship.calm` from main.js)
+  and the wind ring loses its arrow and its gold (`windmeters.js`, `hud.js windView.calm`). Calms come and go as before; G for the oars.
+  Checked headless: sail fill 1.0 to 0.2, pennant down, ring redrawn, no errors. Not judged at full speed.
