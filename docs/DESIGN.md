@@ -572,10 +572,10 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
 - **The Colonnade** (-1612, 555), the Dim: 24 six-sided columns, 96 rising to 140, rows 44 closing to 14, leaning in, spaced closer towards
   the dead end (forced perspective), each twisted 30 degrees, light baked from the end. The wind dies by the fourth pair (`rt.megaWind`),
   the music thins away (`rt.megaHush`, `audio.js` hush), a fog sheet closes the end. Columns and the end are solids.
-- **The Treads** (-325, 1842), the Dim: nine treads 150 wide (risers 9, going 26, the first awash: the Gull grounds on its edge), a doorway
+- **The Treads** (375, 1875; was -325, 1842), the Dim: nine treads 150 wide (risers 9, going 26, the first awash: the Gull grounds on its edge), a doorway
   on top to 154. One pale light day and night (no fog by night); the door shows the other half of the day; eleven treads when the
   camera is pulled back past 60. Rope notches, a ring and an unlit lantern on the second riser; a fallen block makes a 24-wide channel.
-- **The Lintel** (-244, -1985), the Lid: uprights 168 high, a lintel to 192, always turned to face the ship (0.2 rad/s at most). In the slot the
+- **The Lintel** (2100, 25; was -244, -1985), the Lid: uprights 168 high, a lintel to 192, always turned to face the ship (0.2 rad/s at most). In the slot the
   sky is drawn half a day off (`megaHour`, main.js `applyTimeOfDay`) and the music stops; out again the first time, the wind turns round and
   swings back over two minutes (`state.story.megaTurn`, `rt.megaTurn`). An unfogged copy of its upper half shows between 160 and 900.
 - The places were moved from the audit doc's first sketch to open water on seed 1337 (no island within 40); the Floor shrank from 640 to 320, and lost its pavement and shaft the same day.

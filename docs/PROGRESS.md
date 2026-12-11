@@ -3097,6 +3097,24 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   now and then most of a minute, sometimes again at once), glances and long looks, a stuttering light that dips and drops out every 40 to 160 ms, a shut
   half way through, and the points jump about inside their halos (now and then a long still stare). Fixed on the way: the stair's pair stood at its foot,
   not its top. Checked headless: opacity and position change through a look, no errors; smoke run. Not judged: how it feels at full speed.
+- 2026-12-10: the four monumental places spread round the deep sea (owner: "distribute the 4 landmarks better"; `systems/megaliths.js MEGA`):
+  the Treads move east to (375, 1875), still Reef water and the Dim; the Lintel moves from the north to the empty east, (2100, 25), still
+  the Lid. The Still Water and the Colonnade stay. Each site is open water at least 180 from a shore and 300 from a named place on seed 1337.
+  The north (-250, -1975) and the south-west (-925, 1600) are kept for the two new non-Euclidean places (designs with the owner).
+- 2026-12-10: two non-Euclidean places (owner: "do the suggested ones", from the design sheet; `systems/deepforms.js`, called from
+  `megaliths.js`). **The Cistern** (the Lid, -250, -1975): a stone drum 44 across with one sea gate; through it the inside is a basin 300
+  across, walls 124 high, forty arches, and the drum is gone; out through the gate you are back at its door. One more arch shows the hour
+  outside on each visit; wind weak and the music thinned inside. **The Lattice** (the Dim, -925, 1600): dark prisms 90 to 150 tall through
+  one another, drawn inside out; under sail it keeps its distance (520), it comes in only while the Gull lies still or it is out of view,
+  down to 70; leave its water and it is back where it began. Checked headless: in, against the wall, and out of the Cistern; the Lattice
+  holds 520 under sail and closes to 337 after a still spell; smoke run. Not judged: feel, sound, the jump at the gate at full speed.
+- 2026-12-11: **the Averted** (owner: "add the averted but it slowly moves like a snake and does not just appear but slowly emerges";
+  `systems/averted.js`, called from `megaliths.js`): a rare pale neck about 65 high with a hump, bowed away, in the open deep sea. It rises
+  out of the water over about a minute, sways and glides slowly like a swimming snake, and is always turned away from you (it turns only
+  very slowly in view, at once out of view). It sinks if the Gull lies still near it, and after four minutes anyway. At most once a day,
+  two to four days apart, only past dread 0.5, in open water (120 from a shore, 500 from the deep places), with about one chance in four
+  minutes while that holds. Checked headless: rises, turns away when you come round it, sinks when you lie still; smoke run. Not judged:
+  how the sway looks at full speed.
 - 2026-12-11: the Gull never goes under (owner: "it still dives into the water from time to time... the boat should never sink at all"; RULES 24f).
   Measured first: in storms and deep dread her rail sat under the drawn sea 7-20% of the time in a long offline run (2-7% of frames in the
   game), worst 2-7 units, because the float kept only a few sampled points above the true water while the sea is drawn on a 5-unit mesh

@@ -16,6 +16,7 @@ import { buildEdgeWorld, disposeEdgeWorld, eyesTick } from './edgeworld.js';
 import { fixedWrecks } from './wrecks.js';
 import { groupSpots } from './shallows.js';
 import { MEGA } from './megaliths.js';
+import { DEEP } from './deepforms.js';
 import { HAVEN_AT, HESK_LIGHT } from '../landmarks.js';
 import { CELL } from '../world.js';
 import { waveHeight, WATER } from '../ocean.js';
@@ -184,7 +185,7 @@ let tryT = 0;
  *  to either side. */
 export function clearFor(ship, world) {
   const R = EDGE.HOLE_R, h = ship.heading, f = [Math.sin(h), -Math.cos(h)], r = [Math.cos(h), Math.sin(h)], span = R + EDGE.SWALLOW + 80;
-  const keep = [...fixedWrecks(world), ...groupSpots(), ...Object.values(MEGA), HAVEN_AT, HESK_LIGHT].map((p) => [p.x, p.z]);
+  const keep = [...fixedWrecks(world), ...groupSpots(), ...Object.values(MEGA), ...Object.values(DEEP), HAVEN_AT, HESK_LIGHT].map((p) => [p.x, p.z]);
   for (const side of [0, -160, 160]) {
     const c = [ship.pos.x + f[0] * (EDGE.AHEAD + R) + r[0] * side, ship.pos.z + f[1] * (EDGE.AHEAD + R) + r[1] * side];
     let ok = !keep.some(([x, z]) => Math.hypot(x - c[0], z - c[1]) < R + EDGE.SWALLOW + 60);
