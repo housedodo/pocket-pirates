@@ -148,6 +148,7 @@ import { seacraftTick, glassE } from './systems/seacraft.js';   // the glass, wo
 import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
 import { initDevStudio } from './ui/devstudio.js';   // F10 (dev builds only)
+import { initSinkCapture, sinkTick } from './systems/sinkcapture.js';   // F2: the sinking capture (dev builds only)
 import { LOCALS, localGames, pig, maraMood, openCard, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, openCave, tabletopTick, signOn, daysLeft, crewLeave, wishDone, initEncounters } from './ui/encounters.js';
 
 // G-REGISTRY START (generated): what main.js lends the modules under it, read at call time
@@ -1418,6 +1419,7 @@ function frame() {
   world.tick(rt.animT, tod);
   places.labelsTick(camera, ship, (state.upgrades.spyglass || 0), state.discovered, window.innerWidth, window.innerHeight, rt.glass > 0.6 /* no names on the water when sailing past (owner 2026-11-18); through the glass, what it looks like (systems/seacraft.js) */, { fogFar: scene.fog.far, table: tableOpen(state) });   // far labels: ?, what it looks like, its name; fade with the fog
   ship.place(vdt, waveT, stage.wave, rt.dark, tod.night);
+  if (DEV) sinkTick(vdt, waveT, stage);   // the rolling record for F2 (systems/sinkcapture.js)
   moonTick(dt);   // the moon's round and her eclipses (systems/moon.js)
   hailTick();   // a hail: they speak in the speech box, then the choices (ui/shiptrade.js)
   voyageTick(dt); newsTick(dt);   // what you know of each harbour, as you last saw it (systems/news.js)
@@ -1707,6 +1709,7 @@ if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.
   window.__game.stare = stareDev;   // the once-a-game stare (systems/stare.js): 'arm' the next look, 'now', 'reset' the flag; no argument reports
   window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], lattice: [-925, 2150, 0], treads: [375, 1650, Math.PI], lintel: [2100, 220, 0], colonnade: [-1350, 555, -Math.PI / 2], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
 }   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
+if (DEV) initSinkCapture({ ship, camera, renderer, weather, wind, world, ocean, toast });
 if (DEV) initDevStudio(window.__game,{ devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)
 rt.newVoyage = false;   // New voyage reloads straight into the game, no title in between
 try { rt.newVoyage = sessionStorage.getItem('hoist-new') === '1'; sessionStorage.removeItem('hoist-new'); } catch (e) { /* storage blocked */ }

@@ -3176,3 +3176,11 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   the Edge, the waking, the diver), **Places** (the six deep places, the Halved Isle, Haven Hesk and Hesk Light with the harbour's stages and
   works, the six wrecks, the three shallows, go to x z), **Story flags** (free and hutKnown ticks, set, read or delete any flag, the list of all).
   Checked headless: every new button runs without an error and lands where it should; the search finds the Cistern in both places; smoke passed.
+
+## Sinking capture, F2 (2026-12-14, dev builds only)
+- Owner: "a button or hotkey that I can use to capture when the ship is under water... so I can send it to you to analyze". `systems/sinkcapture.js`:
+  F2, or the Dev Studio's "Capture sinking (F2)" (quick row and Ship > Float checks), downloads `hoist-sinking-<date>.json` and copies it (without
+  the picture) to the clipboard. It holds the screenshot, position/heading/speed, the float state and keepDeckDry lift, weather, dread, time, seed,
+  build stamp (`vite.config.js __BUILD_STAMP__`), every deck point against the true sea, the CPU's drawn sea and a JS twin of the shader's sea
+  (islands read from `uIsl`, sandbank edges wandering), the hull's own vertices under that sea by height on the hull, the camera and its
+  vertex-snap step at the ship, and the last 20 s at 20 a second. Checked headless from the dev single file opened from disk.

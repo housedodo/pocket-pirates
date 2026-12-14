@@ -38,6 +38,7 @@ import { avertedSpawn, avertedState } from '../systems/averted.js';
 import { STRIKE_EVERY, FIRE_TIME } from '../systems/danger.js';
 import { DEEP } from '../systems/deepforms.js';
 import { HAVEN_ID, LIGHT_ID } from '../systems/foghaven.js';
+import { sinkCapture } from '../systems/sinkcapture.js';
 
 const SLOTS_KEY = 'pocket-pirates-dev-slots-v1', UI_KEY = 'pocket-pirates-dev-studio-ui', NSLOT = 5;
 const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* blocked */ } } };
@@ -214,13 +215,13 @@ function html() {
   return `<div class="dshead"><b>DEV STUDIO</b> <small>F10</small>${B('close', 'x', 'close (F10)')}
     <pre class="dsread"></pre><div class="dsscene"><span class="dsst"></span>${B('leave', 'Leave', 'end the scene, keep what changed')}${B('undo', 'Undo', 'end the scene and put the voyage back as it was before it')}</div>
     <div class="dsrow dsfind"><input id="dsFind" type="search" placeholder="Find (e.g. cistern, storm, oars, stare)" autocomplete="off">${B('secs:1', 'Open all')}${B('secs:0', 'Close all')}</div>
-    <div class="dsrow dsquick">${B('fix', 'Fix all', 'hull, sails, oil, 10 balls')}${B('gold:1000', '+1000g')}${B('wx:Clear', 'Clear')}${B('wx:Storm', 'Storm')}${B('hourq:12', 'Noon')}${B('hourq:23', 'Night')}${B('dreadq:0', 'Dread 0')}${B('dreadq:1', 'Dread 1')}${B('dread:auto', 'Auto')}${B('freeq', 'Lift wall')}${B('stop', 'Stop')}</div></div>
+    <div class="dsrow dsquick">${B('fix', 'Fix all', 'hull, sails, oil, 10 balls')}${B('gold:1000', '+1000g')}${B('wx:Clear', 'Clear')}${B('wx:Storm', 'Storm')}${B('hourq:12', 'Noon')}${B('hourq:23', 'Night')}${B('dreadq:0', 'Dread 0')}${B('dreadq:1', 'Dread 1')}${B('dread:auto', 'Auto')}${B('freeq', 'Lift wall')}${B('stop', 'Stop')}${B('sinkcap', 'Capture sinking (F2)', 'the ship looks under water: save a report (picture, deck vs sea, last 20 s) to Downloads and copy it')}</div></div>
   <div class="dslist">
   ${sec('ship', 'Ship, oars and sail', `<div class="dsrow"><b class="dsv dsl" data-v="shipst"></b></div>
     <div class="dsrow">Oars ${B('oars:1', 'Out')}${B('oars:0', 'In (sets sail)')} Sail ${B('trim:0', '0')}${B('trim:0.5', '1/2')}${B('trim:0.75', '3/4')}${B('trim:1', 'Full')}${B('stop', 'Stop')}</div>
     <div class="dsrow">${B('hull', 'Repair hull')}${B('sails', 'Mend sails')}${B('tear', 'Tear sails')}${B('oil', 'Fill oil')}${B('lamp', 'Lamp on/off')}${B('ammo', '+10 balls')}${B('chain', '+10 chain')}</div>
     <div class="dsrow">${B('hurt:20', 'Hurt 20')}${B('fire:1', 'Deck alight')}${B('fire:0', 'Fire out')}</div>
-    ${sub('Float and collision checks')}<div class="dsrow">${B('wall:cistern', 'Bow on the Cistern drum', 'the black drum: oars must get her off (PR 17)')}${B('wall:land', 'Bow on the nearest shore')}${B('floatchk', 'Float check 20 s', 'storm, dread 1, record the deck lift and the lowest deck clearance')}</div>
+    ${sub('Float and collision checks')}<div class="dsrow">${B('wall:cistern', 'Bow on the Cistern drum', 'the black drum: oars must get her off (PR 17)')}${B('wall:land', 'Bow on the nearest shore')}${B('sinkcap', 'Capture: ship under water (F2)', 'save a report to Downloads and copy it: picture, deck vs sea, last 20 s')}${B('floatchk', 'Float check 20 s', 'storm, dread 1, record the deck lift and the lowest deck clearance')}</div>
     <div class="dsrow"><b class="dsv dsl" data-v="floatchk"></b></div>
     ${sub('Upgrades')}<div class="dsgrid">${up}</div>`)}
   ${sec('money', 'Money and goods', `<div class="dsrow">${B('gold:10', '+10')}${B('gold:100', '+100')}${B('gold:1000', '+1000')}<input id="dsGold" type="number" min="0" step="1">${B('goldset', 'Set')}</div>
@@ -390,6 +391,7 @@ function act(a) {
     fire: () => { rt.fire = +p ? FIRE_TIME : 0; rt.fireTick = 0; },
     wall: () => bowOn(p),
     floatchk: floatCheck,
+    sinkcap: () => sinkCapture(),   // the sinking report (systems/sinkcapture.js): the picture is the 3D view only, the panel is not in it
     follow: () => { if (p === '0') { rt.follow = 0; rt.followT = 0; } else { rt.follow = 1; if (p === 'strike') rt.followT = STRIKE_EVERY; } },
     averted: () => { if (rt.dread < 0.5) rt.forced = 0.6; toast(avertedSpawn(true) ? 'Dev: the Averted rises (slowly) off the bow quarter' : 'Dev: no room for it here', false, 3000); },
     deep: () => { if (gm.goDeep(p)) { freeIfPast(ship.pos.x, ship.pos.z); state.story.peakDread = dreadAtDistance(Math.hypot(ship.pos.x, ship.pos.z)); ship.speed = 0; toast(`Dev: ${p}`, false, 2000); } },
