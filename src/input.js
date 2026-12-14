@@ -59,7 +59,7 @@ export function setDevice(d) {
 const TOK = { E: 'interact', C: 'fish', Space: 'strike', M: 'log', J: 'orders', G: 'oars', L: 'lamp', Q: 'tracker', Y: 'hint', H: 'hud', W: 'sailUp', S: 'sailDown', A: 'steerL', D: 'steerR' };
 /** what each action is called on a pad (docs/DESIGN.md, the controller table); null: no button, the key's name stays */
 export const PAD_NAMES = { interact: 'A', fish: 'X', strike: 'RT', log: 'Y', orders: 'Y', oars: 'LT', lamp: 'L3', tracker: 'View', hint: 'hold View', hud: null,
-  steerL: 'stick left', steerR: 'stick right', sailUp: 'stick up', sailDown: 'stick down', camL: 'LB', camR: 'RB', zoomIn: 'right stick up', zoomOut: 'right stick down', glass: 'hold B' };
+  steerL: 'stick left', steerR: 'stick right', sailUp: 'stick up', sailDown: 'stick down', camL: 'LB', camR: 'RB', camReset: 'R3', tiltUp: 'LB + right stick down', tiltDown: 'LB + right stick up', zoomIn: 'right stick up', zoomOut: 'right stick down', glass: 'hold B' };
 const K = '(?:Space|[ECMJGLQYHWSAD])', SEP = '(?: ?\\/ ?| or )';
 const KEY_RX = new RegExp([
   `(?<=\\[)${K}(?=\\])`,                                         // [E]
@@ -101,7 +101,7 @@ let onText = null;
 /** the F1 help line and the first-voyage line (main.js), for the device in use */
 export function helpText(full) {
   if (device === 'pad') return full
-    ? '<span class="keyed">stick: steer and sails &middot; A interact &middot; X fish &middot; RT strike, fire &middot; LT oars<br>Y log &middot; View tracker (hold: ask Mara) &middot; Start pause &middot; LB / RB, right stick: look and zoom</span>'
+    ? '<span class="keyed">stick: steer and sails &middot; A interact &middot; X fish &middot; RT strike, fire &middot; LT oars<br>Y log &middot; View tracker (hold: ask Mara) &middot; Start pause<br>right stick: look and zoom &middot; LB / RB + right stick: tilt &middot; R3 look ahead</span>'
     : '<span class="keyed">stick: steer and sails &middot; LT oars &middot; A interact<br>Y log &middot; Start pause &middot; right stick: look and zoom</span>';
   const k = actionLabel;
   return full

@@ -3157,3 +3157,9 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   pulled straight toward Tama; with the drum or an island in the way she lay pinned to it for good. Now she feels round it along its
   face (`storybeats.js fogLost`, `ship.blockN`). Measured headless at the drum: lost, rowing and sailing, she was clear and heading home
   within about 25 game seconds (before: still against the wall after 48). Not judged at full speed.
+- 2026-12-14: two control fixes (owner picked 1 and 4 from the controls review). **Oars in sets the sail again**: `ship.setOars` remembers the sail she
+  carried when the oars went out and the crew set it again when they come in ("Oars in, sails up" was untrue: she lay still until W); furled before,
+  three quarters; in a gale at most half (`OARS_IN_GALE` 0.55, under the tearing lines); W or S takes over at once. **The camera on the pad**: the
+  right stick looks round by how far it is pushed (`rt.padLook`), R3 looks ahead (V), and LB or RB held with the right stick up or down tilts the view
+  (`rt.padTilt`, up looks up, as a drag) instead of zooming. Checked headless with a fake pad (half push turns, R3 resets, LB + stick tilts without
+  zooming or turning, the stick alone still zooms, LB alone still looks) and the sail numbers; smoke passed. Not checked: feel on a real pad.

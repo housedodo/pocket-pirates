@@ -12,6 +12,8 @@ import { HULLS, SAILS, FLAGS, byId, DEFAULT_CUSTOM } from './customize.js';
 export const MAX_SPEED = 11;
 /** rowing speed (units/s) in still water; a storm's shove is mostly held off by the oars (main.js stormAndCalm ROW_HOLD) */
 export const ROW_SPEED = 3.4;
+/** the most sail the crew set again when the oars come in during a gale (main.js stormAndCalm tears above 0.6, storybeats.js sailTick strains above 0.55) */
+export const OARS_IN_GALE = 0.55;
 const SECTIONS = [
   { z: 3.0, w: 0.95, deck: 1.0, keel: -0.05 },
   { z: 2.0, w: 1.25, deck: 0.95, keel: -0.3 },
@@ -483,13 +485,20 @@ export class Ship {
     if (g) this.figureGroup.add(new THREE.Mesh(g, mats.hull));
   }
 
+  /** G (main.js): the oars out remember the sail she carried; the oars in set it again, furled or not (a gale: half sail at most, which never tears) */
+  setOars(on, storm = 0) {
+    if (on) { this.trimBefore = this.trim; this.trimWant = null; }
+    else { this.wantFilled = false; const b = this.trimBefore == null || this.trimBefore < 0.2 ? 0.75 : this.trimBefore; this.trimWant = storm > 0.45 ? Math.min(b, OARS_IN_GALE) : b; }
+    this.rowing = on;
+  }
+
   update(dt, input, wind, t) {
     if (this._px !== undefined && Math.hypot(this.pos.x - this._px, this.pos.z - this._pz) > 20) this.vel = null;   // moved by the game (moor, respawn): no leftover momentum
     this.rudder += (input.steer - this.rudder) * Math.min(1, dt * 4);
     this.oarOut = clamp(this.oarOut + (this.rowing ? 1 : -1) * dt * 0.7, 0, 1);
     if (this.anchored) {
       // the anchor is down (going ashore, digging, a line in the water): the sail comes in and the hull stops within a couple of lengths
-      this.trim = Math.max(0, this.trim - dt * 1.6); this.rowIn = 0;
+      this.trim = Math.max(0, this.trim - dt * 1.6); this.rowIn = 0; this.trimWant = null;
       const k = Math.exp(-dt * 2.6); this.speed *= k; this.yaw = (this.yaw || 0) * k;
       if (this.vel) { this.vel.x *= k; this.vel.z *= k; }
       this.heading += (this.yaw || 0) * dt;
@@ -514,6 +523,10 @@ export class Ship {
     this.rowIn = 0;
     if (input.sail > 0 && !(this.sailIn > 0) && this.trim < 0.98) this.bulge = 0.4;   // sheeting in: the canvas fills with a brief bulge (G1)
     this.sailIn = input.sail;
+    if (this.trimWant != null) {   // the oars just came in: the crew set the sail she had before (owner, 2026-12-14); W or S takes over
+      if (input.sail) this.trimWant = null;
+      else { if (!this.wantFilled) { this.wantFilled = true; if (this.trim < this.trimWant - 0.02) this.bulge = 0.4; } this.trim = Math.min(this.trimWant, this.trim + 0.6 * (this.trimMul || 1) * dt); if (this.trim >= this.trimWant) this.trimWant = null; }
+    }
     this.trim = clamp(this.trim + input.sail * 0.6 * (this.trimMul || 1) * dt, 0, 1);
 
     // wind

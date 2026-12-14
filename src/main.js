@@ -731,7 +731,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyH') $('hud').classList.toggle('hidden');
   if (e.code === 'F1') { e.preventDefault(); rt.helpMode = rt.helpMode === 'full' ? 'off' : 'full'; helpEl.innerHTML = helpText(true); helpEl.style.opacity = rt.helpMode === 'full' ? '1' : '0'; }
   if (e.code === 'KeyB' && !rt.modal && rt.started && unlocked(state, 'cannons')) { state.story.shot = state.story.shot === 'chain' ? 'round' : 'chain'; toast(state.story.shot === 'chain' ? `Chain shot loaded (${state.story.chain || 0})` : 'Round shot loaded', false, 2000); audio.play('ui', { vol: 0.3 }); }   // two kinds of shot (combat.js)
-  if (e.code === 'KeyG' && !rt.modal && rt.started && unlocked(state, 'oars')) { ship.rowing = !ship.rowing; toast(ship.rowing ? 'Oars out' : 'Oars in, sails up', false, 2200); if (ship.rowing) objectives.remark('oars', rt.dread); }
+  if (e.code === 'KeyG' && !rt.modal && rt.started && unlocked(state, 'oars')) { ship.setOars(!ship.rowing, weather.storm); toast(ship.rowing ? 'Oars out' : 'Oars in, sails up', false, 2200); if (ship.rowing) objectives.remark('oars', rt.dread); }
   if (e.code === 'KeyQ' && !rt.modal) { settings.tracker = settings.tracker === false; store.set(SETTINGS_KEY, settings); }
   if (e.code === 'KeyT' && !rt.modal) followNext();   // the tracker follows the next order (ui/hud.js)
   if (!DEV) return;   // test keys only with ?dev=1
@@ -1303,11 +1303,13 @@ function frame() {
   shipInput.steer = (keys.has('KeyD') || keys.has('ArrowRight') || touch.R ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') || touch.L ? 1 : 0) || rt.padSteer || 0;   // the pad's stick by its angle (gamepad.js, G-11); keys win
   shipInput.sail = (keys.has('KeyW') || keys.has('ArrowUp') || touch.U ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') || touch.D ? 1 : 0);
   if (!live || digGame.active || rt.lostK > 0.3 || rt.seatPan) { shipInput.steer = 0; shipInput.sail = 0; }   // (lost in fog: the helm does not answer)   // (probing the shore: the keys move over the beach)
-  if (live && (keys.has('KeyZ') || keys.has('KeyX'))) { rt.yawT += ((keys.has('KeyX') ? 1 : 0) - (keys.has('KeyZ') ? 1 : 0)) * dt * 1.8; rt.lastCamInput = rt.tNow; }
+  { const look = (keys.has('KeyX') ? 1 : 0) - (keys.has('KeyZ') ? 1 : 0) || rt.padLook || 0;   // the pad's right stick by how far it is pushed (gamepad.js); keys and bumpers win
+    if (live && look) { rt.yawT += look * dt * 1.8; rt.lastCamInput = rt.tNow; } }
   if (keys.has('KeyV')) { rt.yawT = 0; rt.lastCamInput = rt.tNow; }
   // the camera stays where you put it: it no longer swings back behind the boat by itself (owner 2026-11-18); V resets it
   if (live && keys.has('KeyR')) rt.pitchT = clamp(rt.pitchT - dt * 0.8, PITCH_MIN, 1.35);
   if (live && keys.has('KeyF')) rt.pitchT = clamp(rt.pitchT + dt * 0.8, PITCH_MIN, 1.35);
+  if (live && rt.padTilt) { rt.pitchT = clamp(rt.pitchT + rt.padTilt * dt * 0.8, PITCH_MIN, 1.35); rt.lastCamInput = rt.tNow; }   // LB or RB held + right stick (gamepad.js)
   camInput(dt, live, keys); if (live) rumbleTick();   // zoom by keys and pad (G-15); rumble for the anchor and the strain (G-19)
   ship.calm = weather.calm;   // a dead calm shows on her: the canvas hangs and the pennant drops (ship.js place)
   if (live || params.get('autostart')) ship.update(dt, shipInput, windNow, rt.tNow);
