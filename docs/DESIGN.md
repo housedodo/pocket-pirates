@@ -117,8 +117,9 @@ Other systems: **jobs** (delivery contracts from harbour boards, tracked on the 
   | B | hold: the spyglass (K); while it is up the right stick aims it | back one level, then close |
   | X / Y | fishing (C) / the log (M) | - / the log (M) |
   | RT / LT | strike, fire, go on (Space) / oars (G) | throw, roll, go on (Space) / - |
-  | LB / RB, right stick X | look around (Z / X) | previous / next tab or bookmark |
-  | Right stick Y | zoom (down = out) | - |
+  | LB / RB, right stick X | look around (Z / X; the stick by how far it is pushed) | previous / next tab or bookmark |
+  | Right stick Y | zoom (down = out); with LB or RB held: tilt (up looks up, as a drag does) | - |
+  | Right stick press | look ahead (V) | - |
   | View | tap: tracker (Q); hold 0.6 s: ask Mara (Y) | - |
   | Start | pause | close the pause |
   | Left stick press | lamp (L) | - |

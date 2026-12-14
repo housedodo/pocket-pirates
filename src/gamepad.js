@@ -7,20 +7,21 @@
 //   A  interact (E)    B  spyglass (K, hold)                 B          back one level, then close (Esc)
 //   X  fishing (C)     Y  captain's log (M)        LB / RB    previous / next tab or bookmark (left / right)
 //   RT strike, fire, go on (Space)  LT oars (G)    RT         throw, roll, go on (Space)    Y   the log (M)
-//   LB / RB, right stick X  look around (Z / X)    Start      pause / resume
-//   right stick Y  zoom (rt.padZoom)               the tavern games: A or RT play (Space), stick / d-pad as arrows, X / Y bid / let it go (1 / 2)
+//   LB / RB, right stick X  look around (Z / X; the stick by how far: rt.padLook)   Start      pause / resume
+//   right stick Y  zoom (rt.padZoom); with LB or RB held: tilt (rt.padTilt)
+//   right stick press  look ahead (V)              the tavern games: A or RT play (Space), stick / d-pad as arrows, X / Y bid / let it go (1 / 2)
 //   View  tap: tracker (Q), hold: ask Mara (Y)     left stick press  lantern (L)       Start  pause (Esc)
 import { rt, G } from './core/runtime.js';
 import { setDevice, setPadSource, capturing, device } from './input.js';
 
 /** the numbers a playtester tunes (G-11, G-15, G-02): stick dead zone and curve, zoom dead zone, the View hold, menu repeat */
-export const PAD_TUNE = { dead: 0.15, curve: 1.5, trim: 0.55, digStick: 0.45, look: 0.5, zoomDead: 0.5, hintHold: 0.6, nav: 0.5, repeat0: 0.35, repeat: 0.14 };
+export const PAD_TUNE = { dead: 0.15, curve: 1.5, trim: 0.55, digStick: 0.45, look: 0.5, zoomDead: 0.5, tiltDead: 0.2, hintHold: 0.6, nav: 0.5, repeat0: 0.35, repeat: 0.14 };
 
 const SEA = { 0: 'KeyE', 1: 'KeyK', 2: 'KeyC', 3: 'KeyM', 4: 'KeyZ', 5: 'KeyX', 6: 'KeyG', 7: 'Space', 9: 'Escape', 10: 'KeyL',
-  12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };   // B (1) held: the spyglass (K); View (8) is tap Q / hold Y
+  11: 'KeyV', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };   // R3 (11): look ahead (owner, 2026-12-14); B (1) held: the spyglass (K); View (8) is tap Q / hold Y
 const MENU = { 3: 'KeyM', 4: 'ArrowLeft', 5: 'ArrowRight', 7: 'Space', 9: 'Escape' };   // A, B and the directions are the focus's (below)
 const LOCAL = { 0: 'Space', 1: 'Escape', 2: 'Digit1', 3: 'Digit2', 7: 'Space', 9: 'Escape', 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
-const KEYCHAR = { KeyL: 'l', KeyE: 'e', KeyC: 'c', KeyM: 'm', KeyZ: 'z', KeyX: 'x', KeyG: 'g', KeyK: 'k', KeyQ: 'q', KeyY: 'y', KeyA: 'a', KeyD: 'd', KeyW: 'w', KeyS: 's', Space: ' ', Escape: 'Escape', Digit1: '1', Digit2: '2' };
+const KEYCHAR = { KeyV: 'v', KeyL: 'l', KeyE: 'e', KeyC: 'c', KeyM: 'm', KeyZ: 'z', KeyX: 'x', KeyG: 'g', KeyK: 'k', KeyQ: 'q', KeyY: 'y', KeyA: 'a', KeyD: 'd', KeyW: 'w', KeyS: 's', Space: ' ', Escape: 'Escape', Digit1: '1', Digit2: '2' };
 
 const $ = (id) => document.getElementById(id);
 const shown = (el) => el && (el.classList.contains('show') || el.classList.contains('open'));
@@ -83,14 +84,14 @@ export function installGamepad(onConnect) {
   const set = (code, on) => { if (on && !held.has(code)) { held.add(code); send(code, true); } else if (!on && held.has(code)) { held.delete(code); send(code, false); } };
   const release = () => { for (const code of [...held]) set(code, false); };
   window.addEventListener('gamepadconnected', (e) => { if (onConnect) onConnect(e.gamepad.id); });
-  let pad = null, prevBtn = [], mode = null, stale = new Set(), staleAxes = false, nav = { dir: null, t: 0 }, view = { t: -1, used: false }, last = performance.now();
+  let pad = null, tiltHold = false, prevBtn = [], mode = null, stale = new Set(), staleAxes = false, nav = { dir: null, t: 0 }, view = { t: -1, used: false }, last = performance.now();
   setPadSource(() => pad);
   const poll = () => {
     const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
     const pads = navigator.getGamepads ? navigator.getGamepads() : [];
     pad = [...pads].find((g) => g && g.connected) || null;
     const T = PAD_TUNE;
-    rt.padSteer = 0; rt.padZoom = 0; rt.padGlass = null;
+    rt.padSteer = 0; rt.padZoom = 0; rt.padGlass = null; rt.padLook = 0; rt.padTilt = 0;
     if (pad) {
       const raw = pad.buttons.map((b) => !!b && (b.pressed || b.value > 0.5)), ax = pad.axes.slice(0, 4);
       if (raw.some(Boolean) || ax.some((v) => Math.abs(v) > 0.3)) setDevice('pad');
@@ -135,8 +136,14 @@ export function installGamepad(onConnect) {
           const dz = (v) => Math.abs(v) > T.dead ? Math.sign(v) * Math.pow((Math.abs(v) - T.dead) / (1 - T.dead), T.curve) : 0;
           if (dz(rx) || dz(ry)) rt.padGlass = { x: dz(rx), y: dz(ry) };
         } else {
-        if (rx < -T.look) want.add('KeyZ'); if (rx > T.look) want.add('KeyX');
-        if (Math.abs(ry) > T.zoomDead) rt.padZoom = Math.sign(ry) * (Math.abs(ry) - T.zoomDead) / (1 - T.zoomDead);   // G-15: down = out
+        // the camera on the pad (owner, 2026-12-14): the right stick looks round by how far it is pushed; with LB or RB held, up and down
+        // tilt the view (as a mouse drag does: up looks up) instead of zooming, and the bumper stops turning it until both are let go
+        const bump = btn[4] || btn[5];
+        if (!bump) tiltHold = false;
+        else if (Math.abs(ry) > T.tiltDead) tiltHold = true;
+        if (tiltHold) { want.delete('KeyZ'); want.delete('KeyX'); if (Math.abs(ry) > T.tiltDead) rt.padTilt = Math.sign(ry) * Math.pow((Math.abs(ry) - T.tiltDead) / (1 - T.tiltDead), T.curve); }
+        else if (Math.abs(ry) > T.zoomDead) rt.padZoom = Math.sign(ry) * (Math.abs(ry) - T.zoomDead) / (1 - T.zoomDead);   // G-15: down = out
+        if (Math.abs(rx) > T.dead && !(tiltHold && Math.abs(rx) < T.look)) rt.padLook = Math.sign(rx) * Math.pow((Math.abs(rx) - T.dead) / (1 - T.dead), T.curve);
         }
         if (btn[8]) { if (view.t < 0) { view.t = 0; view.used = false; } view.t += dt; if (!view.used && view.t >= T.hintHold) { view.used = true; tap('KeyY'); } }
         else { if (view.t >= 0 && !view.used) tap('KeyQ'); view.t = -1; }

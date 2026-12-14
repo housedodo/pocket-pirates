@@ -3149,3 +3149,9 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   a ship under oars 0.6 to 0.2 of the full (`main.js ROW_HOLD`). Measured headless, rowing 16 game seconds dead into the wind, before to
   after (units/s): calm 3.7 to 4.1, rain 2.4 to 2.8, storm 1.1 to 2.0, dread 0.9 2.2 to 2.5, dread 0.9 with a strong storm 1.4 to 2.6;
   with the wind 3.4 to 4.3. Currents (`seaplay.js`) still carry her as before. Not judged at full speed.
+- 2026-12-14: two control fixes (owner picked 1 and 4 from the controls review). **Oars in sets the sail again**: `ship.setOars` remembers the sail she
+  carried when the oars went out and the crew set it again when they come in ("Oars in, sails up" was untrue: she lay still until W); furled before,
+  three quarters; in a gale at most half (`OARS_IN_GALE` 0.55, under the tearing lines); W or S takes over at once. **The camera on the pad**: the
+  right stick looks round by how far it is pushed (`rt.padLook`), R3 looks ahead (V), and LB or RB held with the right stick up or down tilts the view
+  (`rt.padTilt`, up looks up, as a drag) instead of zooming. Checked headless with a fake pad (half push turns, R3 resets, LB + stick tilts without
+  zooming or turning, the stick alone still zooms, LB alone still looks) and the sail numbers; smoke passed. Not checked: feel on a real pad.
