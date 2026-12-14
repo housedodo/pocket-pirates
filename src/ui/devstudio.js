@@ -32,6 +32,12 @@ import { stareDev } from '../systems/stare.js';
 import { spawnCrew } from '../systems/raiders.js';
 import { rollFind } from '../finds.js';
 import { LOOKS } from '../chestart.js';
+import { WRECKS, fixedWrecks } from '../systems/wrecks.js';
+import { GROUPS, groupSpots } from '../systems/shallows.js';
+import { avertedSpawn, avertedState } from '../systems/averted.js';
+import { STRIKE_EVERY, FIRE_TIME } from '../systems/danger.js';
+import { DEEP } from '../systems/deepforms.js';
+import { HAVEN_ID, LIGHT_ID } from '../systems/foghaven.js';
 
 const SLOTS_KEY = 'pocket-pirates-dev-slots-v1', UI_KEY = 'pocket-pirates-dev-studio-ui', NSLOT = 5;
 const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* blocked */ } } };
@@ -185,55 +191,82 @@ function copyToReal() {
 }
 
 // ---------------------------------------------------------------- the panel
+// 2026-12-14 (owner: "make it more compact so it is easier to find different things, add everything that could be useful to test"):
+// a search box that filters every button and row, Open all / Close all, a quick row always in view, smaller type, and the sections
+// regrouped (ship, money, danger, time and weather, dread and the strange, places, story flags, missions, clues, digging, scenes, snapshots).
 const B = (act, label, title = '') => `<button data-a="${act}"${title ? ` title="${title}"` : ''}>${label}</button>`;
+const DEEP_GO = [['cistern', 'The Cistern'], ['lattice', 'The Lattice'], ['treads', 'The Treads'], ['lintel', 'The Lintel'], ['colonnade', 'The Colonnade'], ['still', 'Still Water']];
+let searching = false;
+const HAVEN_ST = ['abandoned', 'flicker', 'stirring', 'bustling', 'forsaken'];
 function html() {
-  const up = UPGRADES.map((u) => `<div class="dsrow"><span>${u.name}</span>${B(`up:${u.id}:-1`, '-')}<b class="dsv" data-v="up:${u.id}"></b>${B(`up:${u.id}:1`, '+')}</div>`).join('');
+  const up = UPGRADES.map((u) => `<span class="dsup"><span>${u.name}</span>${B(`up:${u.id}:-1`, '-')}<b class="dsv" data-v="up:${u.id}"></b>${B(`up:${u.id}:1`, '+')}</span>`).join('');
   const goals = MAIN_GOALS.map((g, i) => `<option value="${i}">${i + 1}. ${g.id}: ${g.title}</option>`).join('') + `<option value="${MAIN_GOALS.length}">(all done)</option>`;
   const side = SIDE_GOALS.map((s) => `<label class="dschk"><input type="checkbox" data-side="${s.id}"> ${s.title}</label>`).join('');
   const places = placeList().map(([n], i) => B(`place:${i}`, n)).join('');
   const clues = CLUES.map((c) => `<label class="dschk dsclue" title="${c.line.replace(/"/g, '&quot;')}"><input type="checkbox" data-clue="${c.id}"> ${c.id} <small>${c.region}</small></label>`).join('');
   const caves = Object.keys(CAVES).map((k) => `<option value="${k}">${CAVES[k].name || k}</option>`).join('');
   const endings = Object.keys(ENDINGS).map((id) => B(`end:${id}`, ENDINGS[id].title)).join('');
+  const wrecks = WRECKS.map((w) => B(`wreck:${w.id}`, `Wreck: ${w.name}`, `${w.region}`)).join('');
+  const shallows = GROUPS.map((g) => B(`shoal:${g.id}`, g.name.replace(/^the /, 'The '))).join('');
   const slotRows = Array.from({ length: NSLOT }, (_, i) => `<div class="dsrow dsslot"><input id="dsName${i}" placeholder="Slot ${i + 1}" maxlength="40">${B(`save:${i}`, 'Save')}${B(`load:${i}`, 'Load')}${B(`del:${i}`, 'x', 'forget this slot')}<small data-slot="${i}"></small></div>`).join('');
   const sec = (id, title, body) => `<details data-sec="${id}"><summary>${title}</summary><div class="dsbody">${body}</div></details>`;
+  const sub = (t) => `<div class="dssub">${t}</div>`;
   return `<div class="dshead"><b>DEV STUDIO</b> <small>F10</small>${B('close', 'x', 'close (F10)')}
-    <pre class="dsread"></pre><div class="dsscene"><span class="dsst"></span>${B('leave', 'Leave', 'end the scene, keep what changed')}${B('undo', 'Undo', 'end the scene and put the voyage back as it was before it')}</div></div>
+    <pre class="dsread"></pre><div class="dsscene"><span class="dsst"></span>${B('leave', 'Leave', 'end the scene, keep what changed')}${B('undo', 'Undo', 'end the scene and put the voyage back as it was before it')}</div>
+    <div class="dsrow dsfind"><input id="dsFind" type="search" placeholder="Find (e.g. cistern, storm, oars, stare)" autocomplete="off">${B('secs:1', 'Open all')}${B('secs:0', 'Close all')}</div>
+    <div class="dsrow dsquick">${B('fix', 'Fix all', 'hull, sails, oil, 10 balls')}${B('gold:1000', '+1000g')}${B('wx:Clear', 'Clear')}${B('wx:Storm', 'Storm')}${B('hourq:12', 'Noon')}${B('hourq:23', 'Night')}${B('dreadq:0', 'Dread 0')}${B('dreadq:1', 'Dread 1')}${B('dread:auto', 'Auto')}${B('freeq', 'Lift wall')}${B('stop', 'Stop')}</div></div>
   <div class="dslist">
+  ${sec('ship', 'Ship, oars and sail', `<div class="dsrow"><b class="dsv dsl" data-v="shipst"></b></div>
+    <div class="dsrow">Oars ${B('oars:1', 'Out')}${B('oars:0', 'In (sets sail)')} Sail ${B('trim:0', '0')}${B('trim:0.5', '1/2')}${B('trim:0.75', '3/4')}${B('trim:1', 'Full')}${B('stop', 'Stop')}</div>
+    <div class="dsrow">${B('hull', 'Repair hull')}${B('sails', 'Mend sails')}${B('tear', 'Tear sails')}${B('oil', 'Fill oil')}${B('lamp', 'Lamp on/off')}${B('ammo', '+10 balls')}${B('chain', '+10 chain')}</div>
+    <div class="dsrow">${B('hurt:20', 'Hurt 20')}${B('fire:1', 'Deck alight')}${B('fire:0', 'Fire out')}</div>
+    ${sub('Float and collision checks')}<div class="dsrow">${B('wall:cistern', 'Bow on the Cistern drum', 'the black drum: oars must get her off (PR 17)')}${B('wall:land', 'Bow on the nearest shore')}${B('floatchk', 'Float check 20 s', 'storm, dread 1, record the deck lift and the lowest deck clearance')}</div>
+    <div class="dsrow"><b class="dsv dsl" data-v="floatchk"></b></div>
+    ${sub('Upgrades')}<div class="dsgrid">${up}</div>`)}
   ${sec('money', 'Money and goods', `<div class="dsrow">${B('gold:10', '+10')}${B('gold:100', '+100')}${B('gold:1000', '+1000')}<input id="dsGold" type="number" min="0" step="1">${B('goldset', 'Set')}</div>
-    <div class="dsrow">${B('oil', 'Fill oil')}${B('ammo', '+10 balls')}${B('hull', 'Repair hull')}${B('sails', 'Mend sails')}</div>
-    <div class="dsrow">Raider ${B('raider:schooner', 'Spawn schooner', 'a Reef raider 70 off the beam, coming for you')}${B('raider:galleon', 'Spawn galleon')}${B('chain', '+10 chain shot')}</div>
-    <div class="dsrow">Crew ${B('crew:wolves', 'Red Widow')}${B('crew:tollmen', 'The Toll')}${B('crew:beggars', 'The Patience')}${B('crew:collectors', 'Quiet Hand')}</div>
-    <div class="dsrow">Ghost ships ${['lovibond', 'caleuche', 'dutchman', 'celeste', 'octavius', 'kobenhavn'].map((g) => B(`ghost:${g}`, g)).join('')}</div>
-    ${up}
     <div class="dsrow"><select id="dsFish">${FISH.map((f) => `<option value="${f.id}">${f.name}</option>`).join('')}</select>${B('fish', 'Fish to hold')}</div>
     <div class="dsrow"><select id="dsFruit">${FRUIT_ORDER.map((f) => `<option>${f}</option>`).join('')}</select>${B('fruit', 'Fruit to hold')}${B('loot', 'A treasure')}</div>`)}
-  ${sec('time', 'Time and sky', `<div class="dsrow"><input id="dsHour" type="range" min="0" max="23.75" step="0.25"><b class="dsv" data-v="hour"></b></div>
-    <div class="dsrow">${B('day:-1', '&lt; day')}<b class="dsv" data-v="day"></b>${B('day:1', 'day &gt;')}</div>
-    <div class="dsrow">Water ${B('low:1', 'Next low water night')}</div>
-    <div class="dsrow">Stare ${B('stare:arm', 'Arm', 'the next three-second look through the glass (K) at an island is answered')}${B('stare:now', 'Now', 'answer now: the island in the glass, or the nearest one ahead')}${B('stare:reset', 'Forget', 'clear the once-a-game flag')}</div>
-    <div class="dsrow">${Object.keys(WEATHER).map((w) => B(`wx:${w}`, w)).join('')}</div>
-    <div class="dsrow">${B('calm:1', 'Dead calm')}${B('calm:0', 'Wind back')}</div>
-    <div class="dsrow">Dread <input id="dsDread" type="range" min="0" max="1" step="0.01">${B('dread:auto', 'auto')}<b class="dsv" data-v="dread"></b></div>
-    <div class="dsrow">Night ${B('moon', 'cycle')}<b class="dsv" data-v="moon"></b></div>`)}
+  ${sec('danger', 'Raiders, ghosts and danger', `<div class="dsrow">Raider ${B('raider:schooner', 'Schooner', 'a Reef raider 70 off the beam, coming for you')}${B('raider:galleon', 'Galleon')}</div>
+    <div class="dsrow">Crew ${B('crew:wolves', 'Red Widow')}${B('crew:tollmen', 'The Toll')}${B('crew:beggars', 'The Patience')}${B('crew:collectors', 'Quiet Hand')}</div>
+    <div class="dsrow">Ghost ${['lovibond', 'caleuche', 'dutchman', 'celeste', 'octavius', 'kobenhavn'].map((g) => B(`ghost:${g}`, g)).join('')}</div>
+    <div class="dsrow">The follower ${B('follow:1', 'Up astern')}${B('follow:strike', 'Strike now')}${B('follow:0', 'Gone')}</div>`)}
+  ${sec('time', 'Time and weather', `<div class="dsrow"><input id="dsHour" type="range" min="0" max="23.75" step="0.25"><b class="dsv" data-v="hour"></b>${B('day:-1', '&lt; day')}<b class="dsv" data-v="day"></b>${B('day:1', 'day &gt;')}</div>
+    <div class="dsrow">${[6, 9, 12, 17, 19, 22, 2].map((h) => B(`hourq:${h}`, `${String(h).padStart(2, '0')}:00`)).join('')}</div>
+    <div class="dsrow">Water ${B('low:1', 'Next low water night')} Night ${B('moon', 'cycle')}<b class="dsv" data-v="moon"></b></div>
+    <div class="dsrow">Weather ${Object.keys(WEATHER).map((w) => B(`wx:${w}`, w)).join('')}</div>
+    <div class="dsrow">Wind ${B('calm:1', 'Dead calm')}${B('calm:0', 'Wind back')}<b class="dsv dsl" data-v="wx"></b></div>`)}
+  ${sec('dread', 'Dread and the strange', `<div class="dsrow">Dread <input id="dsDread" type="range" min="0" max="1" step="0.01">${B('dread:auto', 'auto')}<b class="dsv" data-v="dread"></b></div>
+    <div class="dsrow">${[0, 0.25, 0.5, 0.68, 0.85, 1].map((d) => B(`dreadq:${d}`, `${d}`)).join('')}</div>
+    <div class="dsrow">Stare ${B('stare:arm', 'Arm', 'the next three-second look through the glass (K) at an island is answered')}${B('stare:now', 'Now', 'answer now: the island in the glass, or the nearest one ahead')}${B('stare:reset', 'Forget', 'clear the once-a-game flag')}<b class="dsv dsl" data-v="stare"></b></div>
+    <div class="dsrow">The Averted ${B('averted', 'Summon', 'rises slowly off the bow quarter (sets dread 0.6 if lower)')}<b class="dsv dsl" data-v="averted"></b></div>
+    <div class="dsrow">Scenes ${B('edge', 'The Edge (hole)')}${B('wakeup', 'The waking')}${B('diver', 'The diver')}</div>`)}
+  ${sec('places', 'Places', `<label class="dschk"><input type="checkbox" id="dsFree" checked> lift the fog wall when going past it</label>
+    <div class="dsrow">Go to x <input id="dsGx" type="number" step="10"> z <input id="dsGz" type="number" step="10">${B('goxz', 'Go')}</div>
+    ${sub('The deep places')}<div class="dsgrid">${DEEP_GO.map(([k, n]) => B(`deep:${k}`, n)).join('')}</div>
+    ${sub('The fog: the Halved Isle and Haven Hesk')}<div class="dsgrid">${B('fogp:broken', 'The Halved Isle')}${B('fogp:haven', 'Haven Hesk')}${B('fogp:light', 'Hesk Light')}</div>
+    <div class="dsrow">Haven ${HAVEN_ST.map((s) => B(`haven:${s}`, s)).join('')}${B('haven:works', 'works')}</div>
+    ${sub('Wrecks and shallows')}<div class="dsgrid">${wrecks}${shallows}</div>
+    ${sub('Tama, landmarks and named isles')}<div class="dsgrid">${places}</div>
+    ${sub('One harbour of each region')}<div class="dsgrid" id="dsHarb"></div>`)}
+  ${sec('story', 'Story flags', `<div class="dsrow"><label class="dschk"><input type="checkbox" data-flag="free"> free (fog wall lifted)</label><label class="dschk"><input type="checkbox" data-flag="hutKnown"> hutKnown</label></div>
+    <div class="dsrow"><input id="dsFlagK" placeholder="key" list="dsFlagList"><datalist id="dsFlagList"></datalist><input id="dsFlagV" placeholder="value (JSON or text)">${B('flag:set', 'Set')}${B('flag:del', 'Delete')}${B('flag:read', 'Read')}</div>
+    <pre class="dsflags"></pre>`)}
   ${sec('goals', 'Missions', `<div class="dsrow">${B('goal:-1', '&lt;')}<select id="dsGoal">${goals}</select>${B('goal:1', '&gt;')}</div>
     <div class="dsrow">${B('finish', 'Finish current')}<b class="dsv" data-v="goal"></b></div>
     <div class="dsrow"><label class="dschk"><input type="checkbox" id="dsWall"> chapter fog wall</label><b class="dsv" data-v="wall"></b></div>
     <div class="dsrow">${B('throw', 'Mark first throw done')}${B('unthrow', 'Undo the throws')}</div>
-    <div class="dssub">Side goals</div><div class="dsgrid">${side}</div>`)}
-  ${sec('places', 'Places', `<label class="dschk"><input type="checkbox" id="dsFree" checked> lift the fog wall when going past it</label><div class="dsgrid">${places}</div><div class="dssub">One harbour of each region</div><div class="dsgrid" id="dsHarb"></div>`)}
+    ${sub('Side goals')}<div class="dsgrid">${side}</div>`)}
   ${sec('clues', 'Clues and threads', `<div class="dsrow"><b class="dsv" data-v="levels"></b></div>
     <div class="dsrow">${B('clues:all', 'All seen')}${B('clues:none', 'None seen')}</div><div class="dsgrid">${clues}</div>
-    <div class="dssub">Threads</div><div class="dsrow"><select id="dsThread">${THREAD_IDS.map((t) => `<option>${t}</option>`).join('')}</select>${B('wake', 'Wake')}${B('sleep', 'Sleep')}${B('thgo', 'Go to it')}</div>
+    ${sub('Threads')}<div class="dsrow"><select id="dsThread">${THREAD_IDS.map((t) => `<option>${t}</option>`).join('')}</select>${B('wake', 'Wake')}${B('sleep', 'Sleep')}${B('thgo', 'Go to it')}</div>
     <div class="dsrow"><b class="dsv" data-v="threads"></b></div>`)}
   ${sec('dig', 'Digging and finds', `<div class="dsrow">Chest <select id="dsDigLook">${Array.from({ length: LOOKS }, (_, i) => `<option value="${i}">make ${i + 1}</option>`).join('')}</select>
       Find <select id="dsDigFind">${['none', 'chart', 'goods', 'part', 'page', 'curio', 'oddity', 'cache'].map((f) => `<option>${f}</option>`).join('')}</select></div>
-    <div class="dsrow">Dig here ${B('dig:sand', 'Sand (damp)')}${B('dig:shingle', 'Shingle (gulls)')}${B('dig:dune', 'Dune (bearings)')}${B('dig:mud', 'Mud (bearings)')}</div>
-    <div class="dsrow"><small>The chest is found on the first square you strike; the find is applied when the reveal ends.</small></div>`)}
-  ${sec('scenes', 'Scenes and sequences', `<div class="dssub">At sea</div><div class="dsgrid">${B('edge', 'The Edge')}${B('wakeup', 'The waking')}${B('diver', 'The diver')}
-      ${Object.keys(LOST_CARDS).map((k) => B(`lost:${k}`, LOST_CARDS[k].title || k.replace('lost_', 'Lost: '))).join('')}${B('hut', 'The hut card')}${B('race', 'Sunday race (13:50 off Tama)')}</div>
-    <div class="dsrow"><select id="dsCave">${caves}</select>${B('cave', 'Open scene')}</div>
-    <div class="dssub">The Table and the endings</div><div class="dsgrid">${B('table', 'Arrive at the Table')}${endings}</div>
-    <div class="dssub">After the endings</div><div class="dsgrid">${B('rises:wake', 'Rises: the last waking')}${B('rises:over', 'Rises: game over')}${B('rises:back', 'Back to the table')}
+    <div class="dsrow">Dig here ${B('dig:sand', 'Sand')}${B('dig:shingle', 'Shingle')}${B('dig:dune', 'Dune')}${B('dig:mud', 'Mud')}</div>`)}
+  ${sec('scenes', 'Scenes, the Table and the endings', `${sub('At sea')}<div class="dsgrid">${Object.keys(LOST_CARDS).map((k) => B(`lost:${k}`, LOST_CARDS[k].title || k.replace('lost_', 'Lost: '))).join('')}${B('hut', 'The hut card')}${B('race', 'Sunday race')}</div>
+    <div class="dsrow"><select id="dsCave">${caves}</select>${B('cave', 'Open cave scene')}</div>
+    ${sub('The Table and the endings')}<div class="dsgrid">${B('table', 'Arrive at the Table')}${endings}</div>
+    ${sub('After the endings')}<div class="dsgrid">${B('rises:wake', 'Rises: the last waking')}${B('rises:over', 'Rises: game over')}${B('rises:back', 'Back to the table')}
       ${B('guitar', 'The guitar errand')}${B('unseen:soon', 'Unseen: the turn soon')}${B('unseen:table', 'Unseen: the table ahead')}
       ${B('seat:book', 'Seat: the book')}${B('seat:newcomer', 'Seat: the newcomer')}${B('seat:pan', 'Seat: the last look')}${B('credits', 'Credits')}</div>`)}
   ${sec('snap', 'Snapshots', `<div class="dsrow"><span class="dsv" data-v="sandbox"></span></div>${slotRows}
@@ -241,36 +274,136 @@ function html() {
   </div>`;
 }
 const CSS = `
-#devstudio { position: fixed; right: 12px; top: 12px; bottom: 12px; width: min(500px, 94vw); z-index: calc(var(--z-dev) + 1); display: none; flex-direction: column;
-  background: var(--pxmenu) 0 0 / 32px 32px; image-rendering: pixelated; color: #fff4d8; font: 16px "DotGothic16", monospace;
-  box-shadow: 0 -4px 0 var(--gold-dim), 0 4px 0 var(--gold-dim), -4px 0 0 var(--gold-dim), 4px 0 0 var(--gold-dim), 8px 8px 0 rgba(0,0,0,.5); }
+#devstudio { position: fixed; right: 8px; top: 8px; bottom: 8px; width: min(440px, 94vw); z-index: calc(var(--z-dev) + 1); display: none; flex-direction: column;
+  background: var(--pxmenu) 0 0 / 32px 32px; image-rendering: pixelated; color: #fff4d8; font: 13px "DotGothic16", monospace;
+  box-shadow: 0 -3px 0 var(--gold-dim), 0 3px 0 var(--gold-dim), -3px 0 0 var(--gold-dim), 3px 0 0 var(--gold-dim), 6px 6px 0 rgba(0,0,0,.5); }
 #devstudio.open { display: flex; }
-#devstudio button, #devstudio select, #devstudio input[type=number], #devstudio input:not([type]) { font: 16px "DotGothic16", monospace; color: #fff4d8; background: var(--pxbtn) 0 0 / 32px 32px; border: none; padding: 2px 6px; cursor: pointer;
+#devstudio button, #devstudio select, #devstudio input[type=number], #devstudio input[type=search], #devstudio input:not([type]) { font: 13px "DotGothic16", monospace; color: #fff4d8; background: var(--pxbtn) 0 0 / 32px 32px; border: none; padding: 1px 5px; cursor: pointer;
   box-shadow: 0 -2px 0 var(--gold-dim), 0 2px 0 var(--gold-dim), -2px 0 0 var(--gold-dim), 2px 0 0 var(--gold-dim); }
-#devstudio select, #devstudio input[type=number], #devstudio input:not([type]) { background: #241c4c; max-width: 230px; }
-#devstudio input[type=number] { width: 80px; } #devstudio input:not([type]) { width: 120px; cursor: text; }
+#devstudio select, #devstudio input[type=number], #devstudio input[type=search], #devstudio input:not([type]) { background: #241c4c; max-width: 220px; }
+#devstudio input[type=number] { width: 64px; } #devstudio input:not([type]) { width: 110px; cursor: text; } #devstudio input[type=search] { flex: 1; max-width: none; cursor: text; }
 #devstudio button:hover, #devstudio button:focus-visible { color: #ffd84a; outline: none; }
-#devstudio input[type=range] { width: 160px; accent-color: #ffd84a; } #devstudio input[type=checkbox] { accent-color: #ffd84a; }
-#devstudio .dshead { padding: 8px 12px; border-bottom: 4px solid #3a2a60; } #devstudio .dshead > b { color: #ffd84a; font-weight: 400; }
+#devstudio input[type=range] { width: 130px; accent-color: #ffd84a; } #devstudio input[type=checkbox] { accent-color: #ffd84a; }
+#devstudio .dshead { padding: 6px 10px; border-bottom: 3px solid #3a2a60; } #devstudio .dshead > b { color: #ffd84a; font-weight: 400; }
 #devstudio .dshead > small { color: #c8b890; } #devstudio .dshead > button[data-a=close] { float: right; }
-#devstudio .dsread { margin: 6px 0; font: 14px "DotGothic16", monospace; color: #c8e8ff; white-space: pre-wrap; }
-#devstudio .dsscene { display: flex; gap: 8px; align-items: center; } #devstudio .dsst { flex: 1; color: #c8b890; font-size: 14px; }
+#devstudio .dsread { margin: 4px 0; font: 12px "DotGothic16", monospace; color: #c8e8ff; white-space: pre-wrap; }
+#devstudio .dsscene { display: flex; gap: 6px; align-items: center; } #devstudio .dsst { flex: 1; color: #c8b890; font-size: 12px; }
 #devstudio .dsscene.on .dsst { color: #ff8ad8; }
-#devstudio .dslist { overflow-y: auto; padding: 4px 12px 12px; }
-#devstudio summary { color: #ffd84a; margin: 10px 0 4px; cursor: pointer; list-style: none; } #devstudio summary::before { content: '+ '; } #devstudio details[open] > summary::before { content: '- '; }
-#devstudio .dsrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 5px 0; } #devstudio .dsrow > span:first-child { min-width: 80px; }
-#devstudio .dsv { font-weight: 400; color: #ffd84a; min-width: 28px; text-align: center; } #devstudio .dssub { color: #c8b890; margin: 8px 0 2px; }
-#devstudio .dsgrid { display: flex; flex-wrap: wrap; gap: 6px; } #devstudio .dschk { display: inline-flex; gap: 4px; align-items: center; margin-right: 8px; cursor: pointer; }
-#devstudio .dsclue { min-width: 140px; font-size: 14px; } #devstudio .dsclue small { color: #a898c8; }
-#devstudio .dsslot small { color: #a898c8; font-size: 13px; flex-basis: 100%; }
+#devstudio .dsquick button { font-size: 12px; padding: 0 4px; }
+#devstudio .dslist { overflow-y: auto; padding: 2px 10px 10px; }
+#devstudio summary { color: #ffd84a; margin: 6px 0 2px; cursor: pointer; list-style: none; } #devstudio summary::before { content: '+ '; } #devstudio details[open] > summary::before { content: '- '; }
+#devstudio summary small { color: #a898c8; }
+#devstudio .dsrow { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 3px 0; }
+#devstudio .dsv { font-weight: 400; color: #ffd84a; min-width: 24px; text-align: center; } #devstudio .dsl { text-align: left; font-size: 12px; white-space: pre-wrap; }
+#devstudio .dssub { color: #c8b890; margin: 6px 0 2px; font-size: 12px; border-bottom: 1px solid #3a2a60; }
+#devstudio .dsgrid { display: flex; flex-wrap: wrap; gap: 4px; } #devstudio .dschk { display: inline-flex; gap: 3px; align-items: center; margin-right: 6px; cursor: pointer; }
+#devstudio .dsup { display: inline-flex; gap: 3px; align-items: center; margin-right: 8px; } #devstudio .dsup > span { min-width: 64px; }
+#devstudio .dsclue { min-width: 120px; font-size: 12px; } #devstudio .dsclue small { color: #a898c8; }
+#devstudio .dsslot small { color: #a898c8; font-size: 12px; flex-basis: 100%; }
+#devstudio .dsflags { margin: 4px 0; max-height: 160px; overflow: auto; font: 11px monospace; color: #c8e8ff; white-space: pre-wrap; background: rgba(0,0,0,.25); padding: 4px; }
+#devstudio .dshide { display: none !important; }
 #devtab { position: fixed; left: 0; top: 42%; z-index: var(--z-dev); font: 14px "DotGothic16", monospace; color: #fff4d8; background: #241c4c; border: 0; padding: 6px 4px;
   writing-mode: vertical-rl; cursor: pointer; box-shadow: 0 0 0 2px #3a3070; opacity: .75; } #devtab:hover { opacity: 1; color: #ffd84a; }`;
+
+/** the search box: show only the buttons, ticks and rows whose words (or tooltip) hold the text; open the sections that have one */
+function filter(q) {
+  q = q.trim().toLowerCase(); searching = !!q;
+  const ui = store.get(UI_KEY) || {};
+  el.querySelectorAll('.dshide').forEach((n) => n.classList.remove('dshide'));
+  el.querySelectorAll('.dslist details').forEach((d) => {
+    if (!q) { d.open = !!(ui.secs && ui.secs[d.dataset.sec]); return; }
+    if (d.dataset.sec === 'places') fillHarbours();
+    const has = (n) => `${n.textContent} ${n.title || ''} ${n.dataset.a || ''}`.toLowerCase().includes(q);
+    if (has(d.querySelector('summary'))) { d.open = true; return; }
+    let any = false;
+    d.querySelectorAll('.dsbody > *').forEach((blk) => {
+      if (blk.classList.contains('dssub')) return;
+      const items = [...blk.querySelectorAll('button, .dschk, .dsup')];
+      if (!items.length || [...blk.childNodes].some((c) => c.nodeType === 3 && c.textContent.toLowerCase().includes(q))) {   // a row with no buttons, or its own label ("Oars", "Stare") holds the text
+        if (items.length || has(blk)) any = true; else blk.classList.add('dshide');
+        return;
+      }
+      let hit = false;
+      for (const it of items) { if (it.tagName === 'BUTTON' && it.closest('.dsup')) continue; if (has(it)) hit = true; else it.classList.add('dshide'); }
+      if (hit) any = true; else blk.classList.add('dshide');
+    });
+    d.querySelectorAll('.dsbody > .dssub').forEach((s) => { let n = s.nextElementSibling, vis = false; while (n && !n.classList.contains('dssub')) { if (!n.classList.contains('dshide')) vis = true; n = n.nextElementSibling; } if (!vis) s.classList.add('dshide'); });
+    d.open = any; if (!any) d.classList.add('dshide');
+  });
+}
+
+// ---------------------------------------------------------------- the tests added 2026-12-14
+const freeIfPast = (x, z) => { if (el.querySelector('#dsFree').checked && Math.hypot(x, z) > gateRadius(state, true) - 20) state.story.free = true; };
+function goAt(x, z, h, label) { freeIfPast(x, z); go(x, z, h); toast(`Dev: ${label}`, false, 2000); }
+/** bow on a wall: 3 off the Cistern drum or the nearest shore, facing it, sail set (the oars must get her off: PR 17) */
+function bowOn(kind) {
+  const ship = gm.ship;
+  if (kind === 'cistern') { const C = DEEP.cistern, x = C.x - C.R - 5, z = C.z; goAt(x, z, Math.PI / 2, 'bow on the Cistern drum'); }
+  else {
+    const isl = gm.world.nearest(ship.pos.x, ship.pos.z, 2000); if (!isl) { toast('Dev: no land near', false, 2000); return; }
+    const d = isl.desc, th = Math.atan2(ship.pos.z - d.z, ship.pos.x - d.x), r = shoreR(d, th) + 3, x = d.x + Math.cos(th) * r, z = d.z + Math.sin(th) * r;
+    goAt(x, z, Math.atan2(d.x - x, -(d.z - z)), `bow on ${d.name || d.id}`);
+  }
+  ship.rowing = false; ship.trim = 0.75; ship.trimWant = null;
+}
+let floatRes = '';
+/** 20 s of storm at dread 1: how often and how far float.js lifts the deck clear of the sea, and how she rolls (keepDeckDry, PR 11) */
+function floatCheck() {
+  gm.weather.force = { ...WEATHER.Storm }; rt.devWeather = 3; rt.forced = 1;
+  const t0 = performance.now(); let n = 0, lifted = 0, maxLift = 0, maxRoll = 0, maxPitch = 0;
+  floatRes = 'running 20 s (storm, dread 1)...';
+  const step = () => {
+    const F = gm.ship.float || {};
+    n++; if (F.dryLift > 0) { lifted++; maxLift = Math.max(maxLift, F.dryLift); }
+    maxRoll = Math.max(maxRoll, Math.abs(F.r || 0)); maxPitch = Math.max(maxPitch, Math.abs(F.p || 0));
+    if (performance.now() - t0 < 20000) { requestAnimationFrame(step); return; }
+    const deg = (v) => (v * 180 / Math.PI).toFixed(0);
+    floatRes = `${n} frames: deck lifted clear in ${lifted} (${(100 * lifted / Math.max(1, n)).toFixed(0)}%), most ${maxLift.toFixed(2)}; roll to ${deg(maxRoll)} deg, pitch to ${deg(maxPitch)} deg`;
+    render();
+  };
+  requestAnimationFrame(step);
+}
+function shipLine() {
+  const s = gm.ship, F = s.float || {};
+  return `speed ${(s.speed || 0).toFixed(1)}  sail ${(s.trim || 0).toFixed(2)}${s.trimWant != null ? `>${s.trimWant.toFixed(2)}` : ''}  oars ${s.rowing ? 'out' : 'in'}  hull ${Math.round(state.hp)}/${Math.round(s.mods.maxHp)}
+`
+    + `${state.sailsTorn ? 'sails TORN  ' : ''}${rt.fire > 0 ? `FIRE ${rt.fire.toFixed(1)}  ` : ''}${s.blockT > 0 ? 'pressed on land  ' : ''}${rt.lampOut ? 'lamp out  ' : ''}deck lift ${(F.dryLift || 0).toFixed(2)}  oil ${Math.round(state.oil)} balls ${state.ammo}`;
+}
+const flagVal = (v) => { try { return JSON.parse(v); } catch (e) { return v; } };
 
 // ---------------------------------------------------------------- what each button does
 function act(a) {
   const [k, p, q] = a.split(':'), ship = gm.ship, st = state.story;
   const A = {
     close: () => toggle(false), leave, undo,
+    secs: () => { const f = el.querySelector('#dsFind'); if (f.value) { f.value = ''; filter(''); } el.querySelectorAll('.dslist details').forEach((d) => { d.open = !!+p; }); if (+p) fillHarbours(); },
+    fix: () => { state.hp = ship.mods.maxHp; state.sailsTorn = false; ship.setTorn(false); rt.sailStrain = 0; state.oil = oilCap(state.upgrades); rt.fire = 0; if (state.ammo < 10) state.ammo = 10; },
+    hourq: () => X.devTime(+p),
+    dreadq: () => { rt.forced = +p; },
+    freeq: () => { st.free = true; },
+    stop: () => { ship.speed = 0; ship.vel = null; ship.rowing = false; ship.trim = 0; ship.trimWant = null; },
+    oars: () => { ship.setOars(!!+p, gm.weather.storm); },
+    trim: () => { ship.rowing = false; ship.trim = +p; ship.trimWant = null; },
+    tear: () => { state.sailsTorn = true; ship.setTorn(true); },
+    lamp: () => { st.lampOff = !st.lampOff; },
+    hurt: () => gm.hurtPlayer(+p),
+    fire: () => { rt.fire = +p ? FIRE_TIME : 0; rt.fireTick = 0; },
+    wall: () => bowOn(p),
+    floatchk: floatCheck,
+    follow: () => { if (p === '0') { rt.follow = 0; rt.followT = 0; } else { rt.follow = 1; if (p === 'strike') rt.followT = STRIKE_EVERY; } },
+    averted: () => { if (rt.dread < 0.5) rt.forced = 0.6; toast(avertedSpawn(true) ? 'Dev: the Averted rises (slowly) off the bow quarter' : 'Dev: no room for it here', false, 3000); },
+    deep: () => { if (gm.goDeep(p)) { freeIfPast(ship.pos.x, ship.pos.z); state.story.peakDread = dreadAtDistance(Math.hypot(ship.pos.x, ship.pos.z)); ship.speed = 0; toast(`Dev: ${p}`, false, 2000); } },
+    fogp: () => { if (p === 'broken') arrive(lmDesc(LM.broken), 'the Halved Isle'); else arrive(descAt(p === 'haven' ? HAVEN_ID : LIGHT_ID), p === 'haven' ? 'Haven Hesk' : 'Hesk Light'); },
+    haven: () => { if (p === 'works') gm.fogHaven.works(); else gm.fogHaven.set(p); toast(`Dev: Haven Hesk ${p} (seen as you come in)`, false, 2500); },
+    wreck: () => { const w = fixedWrecks(gm.world).find((o) => o.id === p); if (w) goAt(w.x + 30, w.z, -Math.PI / 2, w.name); else toast('Dev: not placed on this seed', false, 2000); },
+    shoal: () => { const g = groupSpots().find((o) => o.id === p); if (g && g.x < 1e8) goAt(g.x, g.z + 120, 0, p); },
+    goxz: () => { const x = +el.querySelector('#dsGx').value, z = +el.querySelector('#dsGz').value; if (Number.isFinite(x) && Number.isFinite(z)) goAt(x, z, ship.heading, `${x}, ${z}`); },
+    flag: () => {
+      const k = el.querySelector('#dsFlagK').value.trim(), v = el.querySelector('#dsFlagV'); if (!k) return;
+      if (p === 'set') st[k] = flagVal(v.value);
+      else if (p === 'del') delete st[k];
+      else if (p === 'read') v.value = st[k] === undefined ? '' : JSON.stringify(st[k]);
+    },
     gold: () => { state.gold += +p; },
     goldset: () => { const v = parseInt(el.querySelector('#dsGold').value, 10); if (v >= 0) state.gold = v; },
     oil: () => { state.oil = oilCap(state.upgrades); },
@@ -358,6 +491,16 @@ function render() {
   v('moon', `${NIGHT_MODES[rt.nightMode || 0]}${rt.nightMode ? '' : fullMoon() ? ' (full tonight)' : ' (new tonight)'}`);
   v('goal', g ? `${state.goals.i + 1}. ${g.title}` : 'all done');
   const free = !!state.story.free, R = gateRadius(state, true);
+  v('shipst', shipLine()); v('floatchk', floatRes);
+  v('wx', `cloud ${gm.weather.cloud.toFixed(1)} rain ${gm.weather.rain.toFixed(1)} storm ${gm.weather.storm.toFixed(1)} fog ${gm.weather.fog.toFixed(1)}${gm.weather.force ? ' (forced)' : ''}`);
+  const sd = stareDev(); v('stare', sd ? `${sd.stared ? 'used' : 'unused'}${sd.armed ? ', armed' : ''}${sd.looking ? `, on ${sd.looking} ${sd.held}s` : ''}` : '');
+  const av = avertedState(); v('averted', av ? `${Math.round(Math.hypot(av.x - x, av.z - z))} off, risen ${av.rise.toFixed(2)}${av.sinking ? ', sinking' : ''}` : `none (seen ${state.story.avertedSeen || 0}, next day ${state.story.avertedNext ?? '-'})`);
+  el.querySelectorAll('[data-flag]').forEach((c) => { c.checked = !!state.story[c.dataset.flag]; });
+  const fl = el.querySelector('.dsflags'); if (fl && fl.closest('details').open) {
+    const keys = Object.keys(state.story).sort();
+    fl.textContent = keys.map((k) => { let j = JSON.stringify(state.story[k]); if (j && j.length > 70) j = `${j.slice(0, 67)}...`; return `${k}: ${j}`; }).join('\n');
+    const dl = el.querySelector('#dsFlagList'); if (dl.childElementCount !== keys.length) dl.innerHTML = keys.map((k) => `<option value="${k}">`).join('');
+  }
   v('wall', free ? 'lifted' : `at ${R === Infinity ? 'none' : Math.round(R)}`);
   v('levels', `questions ${levels(state).map((n, i) => `Q${i + 1}:${n}`).join(' ')}`);
   v('threads', `awake: ${(state.story.threads || []).join(', ') || 'none yet'}`);
@@ -392,7 +535,7 @@ export function initDevStudio(game, x) {
   const ui = store.get(UI_KEY) || {};
   el.querySelectorAll('details').forEach((d) => {
     d.open = !!(ui.secs && ui.secs[d.dataset.sec]);
-    d.addEventListener('toggle', () => { if (d.open && d.dataset.sec === 'places') fillHarbours(); const u = store.get(UI_KEY) || {}; (u.secs = u.secs || {})[d.dataset.sec] = d.open; store.set(UI_KEY, u); });
+    d.addEventListener('toggle', () => { if (d.open && d.dataset.sec === 'places') fillHarbours(); if (searching) return; const u = store.get(UI_KEY) || {}; (u.secs = u.secs || {})[d.dataset.sec] = d.open; store.set(UI_KEY, u); });
   });
   el.addEventListener('click', (e) => {
     e.stopPropagation();   // the title starts the game on a click; the studio's clicks are its own
@@ -404,6 +547,7 @@ export function initDevStudio(game, x) {
     if (t.id === 'dsGoal') X.devQuest(+t.value);
     else if (t.id === 'dsWall') st.free = !t.checked;
     else if (t.dataset.side) { if (t.checked) state.goals.side[t.dataset.side] = true; else delete state.goals.side[t.dataset.side]; }
+    else if (t.dataset.flag) { if (t.checked) st[t.dataset.flag] = true; else delete st[t.dataset.flag]; }
     else if (t.dataset.clue) { if (t.checked) markSeen(state, t.dataset.clue); else if (st.seen) delete st.seen[t.dataset.clue]; }
     if (t.tagName !== 'INPUT' || t.type !== 'number') t.blur();
     render();
@@ -411,11 +555,15 @@ export function initDevStudio(game, x) {
   el.addEventListener('input', (e) => {
     if (e.target.id === 'dsHour') X.devTime(+e.target.value);
     if (e.target.id === 'dsDread') { rt.forced = +e.target.value; }
+    if (e.target.id === 'dsFind') { filter(e.target.value); return; }
     render();
   });
   // keys typed into the studio stay in it (no steering while a number is typed); F10 and Escape still close it
   el.addEventListener('keydown', (e) => {
     if (e.code === 'F10') return;
+    if (e.code === 'Escape' && e.target.id === 'dsFind' && e.target.value) { e.target.value = ''; filter(''); e.stopPropagation(); return; }
+    if (e.code === 'Enter' && /^dsG[xz]$/.test(e.target.id)) act('goxz');
+    if (e.code === 'Enter' && e.target.id === 'dsFlagV') act('flag:set');
     if (e.code === 'Escape') { toggle(false); e.stopPropagation(); return; }
     if (e.code === 'Enter' && e.target.id === 'dsGold') act('goldset');
     if (/^(INPUT|SELECT)$/.test(e.target.tagName)) e.stopPropagation();

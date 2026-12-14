@@ -3167,3 +3167,12 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   warning toast or splash (`seafeatures.js`, `main.js`). The cell roll they used is kept as open water, so every barrel, bottle and shoal
   stays where it was on seed 1337. Nothing was ever saved for them, so old saves load as before. Captain Ruy now lost his ship on the
   shallows off the Pearl Banks, not to a whirlpool (`passengers.js`, `QUOTES.md`); `DESIGN.md` and the story export no longer list them.
+- 2026-12-14: the Dev Studio is smaller and easier to search (owner: "add the new buildings as a shortcut, make it more compact so it's easier
+  to find different things, add everything that could be useful to test"). A Find box filters every button and row and opens the sections that
+  match; Open all / Close all; a quick row always in view (fix all, gold, clear, storm, noon, night, dread 0/1/auto, lift the wall, stop); smaller
+  type. New sections: **Ship, oars and sail** (live speed, sail, oars, hull, fire, pressed on land, deck lift; oars out/in, sail 0 to full, tear,
+  lamp, hurt, deck alight, bow on the Cistern drum or the nearest shore, a 20 s float check in a storm at dread 1), **Raiders, ghosts and danger**
+  (the follower up astern or striking), **Dread and the strange** (dread presets, the stare with its state, summon the Averted with where it is,
+  the Edge, the waking, the diver), **Places** (the six deep places, the Halved Isle, Haven Hesk and Hesk Light with the harbour's stages and
+  works, the six wrecks, the three shallows, go to x z), **Story flags** (free and hutKnown ticks, set, read or delete any flag, the list of all).
+  Checked headless: every new button runs without an error and lands where it should; the search finds the Cistern in both places; smoke passed.
