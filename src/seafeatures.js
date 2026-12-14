@@ -11,13 +11,13 @@ import { wreckInCell } from './systems/wrecks.js';
 // made once: the frame's tints (task R6)
 // sail into it to pick it up: distance from the ship's centre (SYSTEMS_FEEL G-17; tune by hand; was barrel 4.8, crate 5.2)
 export const PICK_BARREL = 6.0, PICK_CRATE = 6.0, PICK_BOTTLE = 6.5;
-const C_WHITE = new THREE.Color(1, 1, 1), C_WHIRL_DREAD = new THREE.Color(1, 0.4, 0.9), C_SHOAL_NIGHT = new THREE.Color(0.2, 1, 0.9), C_SHOAL_DREAD = new THREE.Color(0.9, 0.3, 1);
+const C_WHITE = new THREE.Color(1, 1, 1), C_SHOAL_NIGHT = new THREE.Color(0.2, 1, 0.9), C_SHOAL_DREAD = new THREE.Color(0.9, 0.3, 1);
 
 // Things floating or hiding between the islands: salvage barrels, messages in bottles,
-// half-sunk wrecks, whirlpools and glowing shoals.
+// half-sunk wrecks and glowing shoals.
 const RADIUS = 3;
 
-let crateGeo, barrelGeo, bottleGeo, glintGeo, wreckExtraGeo, whirlGeo, discGeo;
+let crateGeo, barrelGeo, bottleGeo, glintGeo, wreckExtraGeo, discGeo;
 function geos() {
   if (barrelGeo) return;
   let b = new Builder(); b.doubleSided = true;
@@ -47,26 +47,6 @@ function geos() {
   b.tri([0.2, 3.4, -0.3], [2.2, 2.3, 0.4], [0.3, 1.5, -0.2], '#b9b3a2', TILE.sail);
   b.tri([-0.4, 1.4, 1.5], [-1.6, 1.8, 2.8], [-0.2, 1.1, 2.4], '#8a8472', TILE.sail);
   wreckExtraGeo = b.geometry();
-
-  // spiral whirlpool: dark centre + white arms (RGBA vertex colours)
-  const pos = [], col = [];
-  const push = (x, z, r, g, bl, a) => { pos.push(x, 0, z); col.push(r, g, bl, a); };
-  const segs = 24, R = 9;
-  for (let i = 0; i < segs; i++) {
-    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
-    push(0, 0, 0.02, 0.05, 0.15, 0.9);
-    push(Math.cos(a1) * R, Math.sin(a1) * R, 0.1, 0.3, 0.5, 0);
-    push(Math.cos(a0) * R, Math.sin(a0) * R, 0.1, 0.3, 0.5, 0);
-  }
-  for (let arm = 0; arm < 3; arm++) for (let k = 0; k < 14; k++) {
-    const r0 = 1 + k * 0.6, r1 = 1 + (k + 1) * 0.6, a0 = r0 * 0.55 + arm * 2.094, a1 = r1 * 0.55 + arm * 2.094, w = 0.55 * (1 - k / 16);
-    const P = (r, a, o) => [Math.cos(a) * r + Math.cos(a + 1.57) * o, Math.sin(a) * r + Math.sin(a + 1.57) * o];
-    const A = P(r0, a0, -w), B = P(r0, a0, w), C = P(r1, a1, w), D = P(r1, a1, -w), al = 0.85 * (1 - k / 15);
-    for (const q of [A, B, C, A, C, D]) push(q[0], q[1], 1, 1, 1, al);
-  }
-  whirlGeo = new THREE.BufferGeometry();
-  whirlGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  whirlGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
 
   const dp = [], dc = [], ds = 24, dr = 3;
   for (let r = 0; r < dr; r++) for (let i = 0; i < ds; i++) {
@@ -117,9 +97,7 @@ export class SeaFeatures {
     this.cells = new Map();
     this.onEvent = null;
     geos();
-    this.whirlMat = psxMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, key: 'Wp' });
     this.shoalMat = psxMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, key: 'Sl', fragmentColor: { head: '', body: 'diffuseColor.rgb /= max(uLight, 0.05);' } });
-    this.whirlTold = false;
     this.qcrates = [];
   }
 
@@ -175,8 +153,7 @@ export class SeaFeatures {
         add({ type: 'bottle', id, x: bx, z: bz, mesh: m, glint, phase: rng() * 6, dread });
       }
     } else if (roll < 0.46) {   // nothing: open water (the random wrecks are gone: systems/wrecks.js puts six named ones in fixed places)
-    } else if (roll < 0.54 && dread > 0.08) {
-      add({ type: 'whirl', id: `wp:${cx},${cz}`, x: bx, z: bz, mesh: new THREE.Mesh(whirlGeo, this.whirlMat), dread });
+    } else if (roll < 0.54 && dread > 0.08) {   // open water too: the whirlpools that sat here are gone (2026-12-14); the roll is kept so every other cell stays as it was
     } else if (roll < 0.66) {
       const m = new THREE.Mesh(discGeo, this.shoalMat); m.scale.setScalar(17); m.position.set(bx, 0.55, bz); m.renderOrder = 1;
       add({ type: 'shoal', id: `s:${cx},${cz}`, x: bx, z: bz, mesh: m, dread });
@@ -192,7 +169,6 @@ export class SeaFeatures {
       if (!this.cells.has(k)) this.cells.set(k, this.makeCell(ccx + dx, ccz + dz));
     }
     // colours
-    this.whirlMat.color.setRGB(1, 1, 1).lerp(C_WHIRL_DREAD, smoothstep(0.6, 0.9, stage.dread));
     this.shoalMat.color.copy(stage.shallow).lerp(C_WHITE, 0.3).lerp(C_SHOAL_NIGHT, tod.night * 0.9).lerp(C_SHOAL_DREAD, tod.night * smoothstep(0.55, 0.9, stage.dread) * 0.8);
 
     for (let i = this.qcrates.length - 1; i >= 0; i--) {
@@ -235,18 +211,6 @@ export class SeaFeatures {
             o.mesh.position.y = waveHeight(o.x, o.z, t, wave) * 0.4;
             o.mesh.rotation.z = Math.sin(t * 0.5 + o.x) * 0.03;
             if (!o.salvaged && d < 16 + 6 && (!this.nearWreck || d < this.nearWreck.d)) this.nearWreck = { o, d };
-            break;
-          }
-          case 'whirl': {
-            o.mesh.position.set(o.x, 0.75, o.z);
-            o.mesh.rotation.y -= dt * (1.1 + o.dread);
-            const R = 14;
-            if (d < R && dt > 0) {
-              const k2 = 1 - d / R, nx = (o.x - ship.pos.x) / Math.max(d, 0.1), nz = (o.z - ship.pos.z) / Math.max(d, 0.1);
-              ship.pos.x += (nx * 3.6 - nz * 2.2) * k2 * dt; ship.pos.z += (nz * 3.6 + nx * 2.2) * k2 * dt;
-              ship.speed *= 1 - 0.35 * k2 * dt;
-              if (this.onEvent && !o.told) { o.told = true; this.onEvent({ type: 'whirl', o }); }   // once per whirlpool, until you have left it behind
-            } else if (d > R + 10) o.told = false;
             break;
           }
           case 'shoal': {

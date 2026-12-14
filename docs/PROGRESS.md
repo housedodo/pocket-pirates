@@ -3163,3 +3163,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   right stick looks round by how far it is pushed (`rt.padLook`), R3 looks ahead (V), and LB or RB held with the right stick up or down tilts the view
   (`rt.padTilt`, up looks up, as a drag) instead of zooming. Checked headless with a fake pad (half push turns, R3 resets, LB + stick tilts without
   zooming or turning, the stick alone still zooms, LB alone still looks) and the sail numbers; smoke passed. Not checked: feel on a real pad.
+- 2026-12-14: the whirlpools are gone (owner: "remove the whirlpools from the game"). No spiral on the water, no pull on the keel, no
+  warning toast or splash (`seafeatures.js`, `main.js`). The cell roll they used is kept as open water, so every barrel, bottle and shoal
+  stays where it was on seed 1337. Nothing was ever saved for them, so old saves load as before. Captain Ruy now lost his ship on the
+  shallows off the Pearl Banks, not to a whirlpool (`passengers.js`, `QUOTES.md`); `DESIGN.md` and the story export no longer list them.

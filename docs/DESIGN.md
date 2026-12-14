@@ -51,7 +51,7 @@ If the game outgrows the browser, the design, generators and shaders port over; 
 | `fishing.js` | Fishing mini-game, 10 species with habitats (luck + place + time, no visible markers); the Free Cays' dusk fish |
 | `fishart.js` | The Catch book's pixel portraits of every fish (the Ship's book) |
 | `jobs.js` / `passengers.js` | Delivery jobs, board, passengers; `nearby` respects the fog radius |
-| `fauna.js` / `traffic.js` / `seafeatures.js` / `weather.js` | Wildlife, ships and scheduled events (market, regatta, migration), whirlpools and wrecks, weather fronts |
+| `fauna.js` / `traffic.js` / `seafeatures.js` / `weather.js` | Wildlife, ships and scheduled events (market, regatta, migration), wrecks, weather fronts |
 | `customize.js` | Shipyard: 360 turntable preview, paint, hull, flags, figureheads, try then buy |
 | `combat.js` | Raiders, cannons (bought only, start with 8), hull as 5 planks |
 | `greetings.js` / `hut.js` / `dice3d.js` | Villager greetings (one per day), the dark hut, 3D die |
@@ -75,7 +75,7 @@ They swap at dread 0.5, and terrain colours blend to a second vertex colour set.
 | Harbour life (`world.js`) | people walk the dock, crowds in the square (they go home at night) | silent figures stand at the shore facing the sea |
 | Weather (`weather.js`) | showers | storms, fog banks, lightning that sometimes reveals a shape in the water |
 | Night sky | shooting stars | they fall upward |
-| Sea features (`seafeatures.js`) | salvage barrels, messages in bottles, wrecks to salvage (E, rare: 8% of open cells), glowing shoals, whirlpools | stranger loot and notes, magenta glow |
+| Sea features (`seafeatures.js`) | salvage barrels, messages in bottles, wrecks to salvage (E, rare: 8% of open cells), glowing shoals | stranger loot and notes, magenta glow |
 
 Population is deliberately sparse (at most ~2 ships, a few gulls, rare dolphins/whales) so the sea feels big. Only about a third of harbours and a few lone crags have a lighthouse.
 
@@ -260,7 +260,7 @@ Real audio files (synthesised stand-ins ship now), trading, landing on islands, 
 - Light combat later: ghost ships, sea creatures; cannons
 - Fishing, friendly dolphins/whales early (which turn wrong later)
 - Sanity/Dread meter driven by choices, not just distance; lantern/harbours restore it
-- Storms, fog banks, whirlpools; dread interacting with the night (stranger things after dark)
+- Storms, fog banks; dread interacting with the night (stranger things after dark)
 - Landing on islands (walkable beach/town), cave mouths, interiors
 - Procedural wrecks, message-in-a-bottle lore, a longer logbook
 - Ending(s): seal it, join it, or turn back to a subtly wrong home

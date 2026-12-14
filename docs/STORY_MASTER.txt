@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit bf8e50c on 2026-12-14. 2108 in-game lines carry an ID.
+into the game. Built from commit 0492a23 on 2026-12-14. 2107 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -296,7 +296,7 @@ F1 HOW A PLACE CAN BE FOUND (pick one for each slot)
 
 F2 WHAT A PLACE CAN BE (the building blocks that exist)
   island kinds   harbour, jungle, sandbar, rocky crag, atoll, volcano (rare, big), mangrove; lighthouse on about a third
-  at sea         wrecks (salvage, more at low tide), whirlpools, barrels, bottles, glowing shoals, ghost ships, drifting derelicts,
+  at sea         wrecks (salvage, more at low tide), barrels, bottles, glowing shoals, ghost ships, drifting derelicts,
                  floating market (Friday), regatta (Sunday), whale migration (Thursday), storm fronts, tide passages
   scenes         one-time caves (a node graph with d20 checks), thread scenes (full screen), encounter cards (rare, at sea)
   persons        residents, harbour folk, passengers, crew, keepers, a ship you can hail
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2108 lines.
+line says which file it goes back into. 2107 lines.
 
 
 
@@ -849,7 +849,6 @@ line says which file it goes back into. 2108 lines.
   PAS-0021 | Mags says you are handsome. Tully says you are tired. They are both right.
   PAS-0022 | We have brought fish to sell. Yes, on a boat. Yes, at sea. Do not look at us like that.
   PAS-0023 | a captain without a ship
-  PAS-0024 | Lost mine to a whirlpool off the Pearl Banks. Sail round them, never through. Never.
   PAS-0025 | Raiders fly black flags but sail red hulls. If you see red at dusk, put out your lanterns.
   PAS-0026 | A good crew is worth more than a good ship. Yours seems... spirited.
   PAS-0027 | I had a ship once. Bigger than this. Slower. Sank on a calm day, which is the worst kind of day to sink.
@@ -889,7 +888,6 @@ line says which file it goes back into. 2108 lines.
   PAS-0095 | My brother sailed these waters thirty years. Said the fish here bite on Tuesdays and sulk the rest of the week.
   PAS-0097 | Master Perrin drew a whole island once from a sailor's description. It turned out the sailor had been describing a whale.
   PAS-0098 | It moved, I suppose. Bad luck for the map.
-  PAS-0099 | I lost a ship to a whirlpool off the Pearl Banks. The cook went down still stirring the soup.
   PAS-0100 | Somebody had to finish it.
   PAS-0101 | Our cousin owes us a goat. The goat has been owed for eleven years. It is a very old goat now.
   PAS-0102 | Then you'll want it quickly.
@@ -952,8 +950,13 @@ line says which file it goes back into. 2108 lines.
 ### PAS / ADDED 2026-12-01
   PAS-0149 | The customs men in Port Monay stamped my papers without reading them. Then they kept stamping. I left them at it.
 
+### PAS / ADDED 2026-12-14
+  PAS-0150 | Lost mine on the shallows off the Pearl Banks. Sail round them, never through. Never.
+  PAS-0151 | I lost a ship on the shallows off the Pearl Banks. The cook went down still stirring the soup.
+
 ### PAS / RETIRED (the text is no longer in the game; these IDs are never used again)
     was PAS-0005 | Do you hear the bell, captain? No? Good. Me neither.
+    was PAS-0024 | Lost mine to a whirlpool off the Pearl Banks. Sail round them, never through. Never.
     was PAS-0044 | Sleep is for people who do not have a captain.
     was PAS-0045 | Why is there a cat on the chart table?
     was PAS-0046 | She is navigating. Do not interrupt her.
@@ -997,6 +1000,7 @@ line says which file it goes back into. 2108 lines.
     was PAS-0093 | Still. Room enough for one.
     was PAS-0094 | Which side is downwind, Captain? Never mind. I will guess.
     was PAS-0096 | Today is Thursday. We'll manage.
+    was PAS-0099 | I lost a ship to a whirlpool off the Pearl Banks. The cook went down still stirring the soup.
     was PAS-0128 | The customs men in Perra stamped my papers without reading them. Then they kept stamping. I left them at it.
 
 
@@ -2142,7 +2146,6 @@ line says which file it goes back into. 2108 lines.
 
 ### MAIN / text
   MAIN-0009 | Message in a bottle: "${text}"
-  MAIN-0010 | A whirlpool tugs at the keel! Sail out of it.
 
 ### MAIN / el
   MAIN-0013 | The side goals in your log are always there.
@@ -2926,6 +2929,7 @@ line says which file it goes back into. 2108 lines.
     was MAIN-0004 | Another whale, heading east.
     was MAIN-0005 | A sea turtle, drifting by.
     was MAIN-0006 | A whale surfaces in the distance!
+    was MAIN-0010 | A whirlpool tugs at the keel! Sail out of it.
     was MAIN-0011 | ${from} gave you a treasure riddle for ${d.name}. Saved in your log: Riddles tab.
     was MAIN-0012 | ${from} gave you a riddle. Saved in your log: Riddles tab. Where it points is up to you.
     was MAIN-0019 | [onWin] A natural twenty. Somewhere far below, something is disappointed.

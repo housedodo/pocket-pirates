@@ -25,7 +25,7 @@ const PEOPLE = [
     'We are visiting our cousin. She owes us a goat. It is a long story. The goat is longer.',
     'Best fish soup in the islands is at the far harbour. Worst too. Same pot.', 'Mags says you are handsome. Tully says you are tired. They are both right.', 'We have brought fish to sell. Yes, on a boat. Yes, at sea. Do not look at us like that.'] },
   { name: 'Captain Ruy', who: 'a captain without a ship', lines: [
-    'Lost mine to a whirlpool off the Pearl Banks. Sail round them, never through. Never.',
+    'Lost mine on the shallows off the Pearl Banks. Sail round them, never through. Never.',
     'Raiders fly black flags but sail red hulls. If you see red at dusk, put out your lanterns.',
     'A good crew is worth more than a good ship. Yours seems... spirited.', 'I had a ship once. Bigger than this. Slower. Sank on a calm day, which is the worst kind of day to sink.', 'You let the tide do half the work, captain. I approve. I never did, and look at me.'] },
   { name: 'A quiet woman in grey', who: 'going home', lines: [
@@ -46,7 +46,7 @@ const PEOPLE = [
 const MARA_BANTER = [
   { who: 'Old Wendel', p: 'My brother sailed these waters thirty years. Said the fish here bite on Tuesdays and sulk the rest of the week.', m: 'Today is {day}. We\'ll manage.' },
   { who: 'Pippa Fairweather', p: 'Master Perrin drew a whole island once from a sailor\'s description. It turned out the sailor had been describing a whale.', m: 'It moved, I suppose. Bad luck for the map.' },
-  { who: 'Captain Ruy', p: 'I lost a ship to a whirlpool off the Pearl Banks. The cook went down still stirring the soup.', m: 'Somebody had to finish it.' },
+  { who: 'Captain Ruy', p: 'I lost a ship on the shallows off the Pearl Banks. The cook went down still stirring the soup.', m: 'Somebody had to finish it.' },
   { who: 'Mags & Tully', p: 'Our cousin owes us a goat. The goat has been owed for eleven years. It is a very old goat now.', m: 'Then you\'ll want it quickly.' },
   { who: 'Brother Ansel', p: 'At the lighthouse we count every ship that passes. Last year we counted one more than came back.', m: 'Everyone counts wrong sometimes. Even monks.' },
   { who: 'Pim', p: 'My mum says if you whistle on a boat, the wind comes to see who called.', m: 'Don\'t whistle, then. We have enough wind.' },
