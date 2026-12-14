@@ -501,7 +501,7 @@ F1 HOW A PLACE CAN BE FOUND (pick one for each slot)
 
 F2 WHAT A PLACE CAN BE (the building blocks that exist)
   island kinds   harbour, jungle, sandbar, rocky crag, atoll, volcano (rare, big), mangrove; lighthouse on about a third
-  at sea         wrecks (salvage, more at low tide), whirlpools, barrels, bottles, glowing shoals, ghost ships, drifting derelicts,
+  at sea         wrecks (salvage, more at low tide), barrels, bottles, glowing shoals, ghost ships, drifting derelicts,
                  floating market (Friday), regatta (Sunday), whale migration (Thursday), storm fronts, tide passages
   scenes         one-time caves (a node graph with d20 checks), thread scenes (full screen), encounter cards (rare, at sea)
   persons        residents, harbour folk, passengers, crew, keepers, a ship you can hail

@@ -3149,3 +3149,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   a ship under oars 0.6 to 0.2 of the full (`main.js ROW_HOLD`). Measured headless, rowing 16 game seconds dead into the wind, before to
   after (units/s): calm 3.7 to 4.1, rain 2.4 to 2.8, storm 1.1 to 2.0, dread 0.9 2.2 to 2.5, dread 0.9 with a strong storm 1.4 to 2.6;
   with the wind 3.4 to 4.3. Currents (`seaplay.js`) still carry her as before. Not judged at full speed.
+- 2026-12-14: the whirlpools are gone (owner: "remove the whirlpools from the game"). No spiral on the water, no pull on the keel, no
+  warning toast or splash (`seafeatures.js`, `main.js`). The cell roll they used is kept as open water, so every barrel, bottle and shoal
+  stays where it was on seed 1337. Nothing was ever saved for them, so old saves load as before. Captain Ruy now lost his ship on the
+  shallows off the Pearl Banks, not to a whirlpool (`passengers.js`, `QUOTES.md`); `DESIGN.md` and the story export no longer list them.

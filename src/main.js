@@ -353,9 +353,6 @@ sea.onEvent = (e) => {
     state.notes.push({ text, dark: idx >= 2 }); state.stats.bottles++;
     toast(`Message in a bottle: "${text}"`, idx >= 2, 10000);
     audio.play('bottle');
-  } else if (e.type === 'whirl') {
-    toast('A whirlpool tugs at the keel! Sail out of it.', rt.dread > 0.5);
-    audio.play('splash', { vol: 0.6 });
   }
 };
 
