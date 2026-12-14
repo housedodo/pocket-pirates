@@ -3149,3 +3149,11 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   a ship under oars 0.6 to 0.2 of the full (`main.js ROW_HOLD`). Measured headless, rowing 16 game seconds dead into the wind, before to
   after (units/s): calm 3.7 to 4.1, rain 2.4 to 2.8, storm 1.1 to 2.0, dread 0.9 2.2 to 2.5, dread 0.9 with a strong storm 1.4 to 2.6;
   with the wind 3.4 to 4.3. Currents (`seaplay.js`) still carry her as before. Not judged at full speed.
+- 2026-12-14: a ship against land or a wall gets off it (owner: "when being close to land, object etc, the oars dont move the ship at
+  all", at the black drum). Two causes. (1) The collision (`main.js`, after `world.collide` / `pushOut`) took a tenth of her speed every
+  frame whatever her heading, so on a fast screen the slow-building oars barely moved her; now only the way she makes into the obstacle
+  is taken off (head-on as before, alongside she slides, turned away or backing water nothing), it is per second rather than per frame,
+  and pressed on a shore the oars push off harder (`ship.js`, `blockT`). (2) Lost in the fog past the chapter wall (helm dead), she was
+  pulled straight toward Tama; with the drum or an island in the way she lay pinned to it for good. Now she feels round it along its
+  face (`storybeats.js fogLost`, `ship.blockN`). Measured headless at the drum: lost, rowing and sailing, she was clear and heading home
+  within about 25 game seconds (before: still against the wall after 48). Not judged at full speed.

@@ -91,11 +91,17 @@ export function fogLost(dt) {
   rt.lostWob += dt;
   const hum = isKnown(state, 'hum');   // the two players' tune carries through fog: the helm half answers, and the way home is plain
   rt.tuneWay = hum && rt.gateLost && rt.tuneGap != null ? rt.tuneGap : hum && (out.x || out.z) ? Math.atan2(out.x, -out.z) : null;   // in the wall at night the tune leans to its gap (passes.js)   // steering by the tune (task L9): the bearing of the way out; the night stems lean to it and the pennant points there (never in the demo: nothing is known there)
-  const want = Math.atan2(out.x, -out.z) + (Math.sin(rt.lostWob * 0.7) * 0.6 + Math.sin(rt.lostWob * 1.9) * 0.25) * (hum ? 0.25 : 1);   // aimless, but always bending outward
-  G.ship.heading += angleDiff(G.ship.heading, want) * Math.min(1, dt * (hum ? 1.3 : 0.5));
+  let want = Math.atan2(out.x, -out.z) + (Math.sin(rt.lostWob * 0.7) * 0.6 + Math.sin(rt.lostWob * 1.9) * 0.25) * (hum ? 0.25 : 1);   // aimless, but always bending outward
+  // something between her and the way out (an island, the black drum): she feels her way round it, along its face and a little off it,
+  // instead of lying pinned to it with the helm dead (owner, 2026-12-14: "close to land the oars don't move the ship at all")
+  const N = G.ship.blockN;
+  if (G.ship.blockT > 0 && N) { if (!rt.lostSide) rt.lostSide = (-N[1] * out.x + N[0] * out.z) >= 0 ? 1 : -1; rt.lostRound = 6; }   // the way round that leans homeward; kept until she is well clear
+  else if ((rt.lostRound = Math.max(0, (rt.lostRound || 0) - dt)) <= 0) rt.lostSide = 0;
+  if (rt.lostSide && N) { const sd = rt.lostSide, tx = -N[1] * sd + N[0] * 0.5, tz = N[0] * sd + N[1] * 0.5; want = Math.atan2(tx, -tz); }
+  G.ship.heading += angleDiff(G.ship.heading, want) * Math.min(1, dt * (hum || rt.lostSide ? 1.3 : 0.5));
   G.ship.trim += (0.45 - G.ship.trim) * Math.min(1, dt * 0.8);
   G.ship.speed += (3.2 - G.ship.speed) * Math.min(1, dt * 0.6);
-  G.ship.pos.x += out.x * 1.8 * dt; G.ship.pos.z += out.z * 1.8 * dt;   // and the fog itself lets go of you
+  if (!rt.lostSide) { G.ship.pos.x += out.x * 1.8 * dt; G.ship.pos.z += out.z * 1.8 * dt; }   // and the fog itself lets go of you (not while she works round something)
 }
 export function seamTick(dt) {
   if (window.__BUILD === 'demo') return;

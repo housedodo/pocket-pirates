@@ -503,7 +503,8 @@ export class Ship {
       this.rowIn = this.oarOut >= 1 && this.rowing ? input.sail : 0;
       this.eff = 1; this.rel = angleDiff(this.heading, wind.dir);
       const target = this.rowIn > 0 ? ROW_SPEED * this.mods.speed * (this.rowBoost || 1) : this.rowIn < 0 ? -1.1 : 0;   // (owner, 2026-12-11: "increase the oars speed a little"; was 2.6)
-      this.speed += (target - this.speed) * Math.min(1, (this.rowIn ? 0.45 : 0.25) * dt);
+      if (this.blockT > 0) this.blockT -= dt;
+      this.speed += (target - this.speed) * Math.min(1, (this.rowIn ? (this.blockT > 0 ? 1.4 : 0.45) : 0.25) * dt);   // against a shore the oars push her off hard (main.js sets blockT)
       if (this.rowIn) this.stroke += dt * 3.4 * Math.sign(this.rowIn);
       this.heading += this.rudder * this.mods.turn * 0.55 * dt;
       this.pos.x += Math.sin(this.heading) * this.speed * dt;

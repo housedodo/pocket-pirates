@@ -1325,10 +1325,17 @@ function frame() {
   const solid = [];
   traffic.solids(solid); homeMarks.solids(solid); sea.solids(solid); sighting.solids(solid); secrets.solids(solid); megaSolids(solid); seaFrame(solid.slice().concat(megaNoLife()), namedSolids);   // seaFrame: what the sea's small life keeps clear of (seaclear.js)
   fauna.solids(solid); namedSolids(solid, ship.pos.x, ship.pos.z);
-  if (world.collide(ship.pos, 2.2) | pushOut(ship.pos, 2.2, solid)) {
-    if (ship.speed > 3 && dt > 0) audio.play('bump', { vol: clamp(ship.speed / 10, 0.3, 1) });
-    ship.speed *= 0.9; ship.blockT = 0.8;
-  }
+  { const bx = ship.pos.x, bz = ship.pos.z;
+    if (world.collide(ship.pos, 2.2) | pushOut(ship.pos, 2.2, solid)) {
+      // only the way she makes INTO the obstacle is taken off: pressed bow-on she stops, alongside she slides, and turned away (or backing
+      // water) she pulls clear at once. It used to take a tenth of her speed every frame whatever her heading, so the oars, which build
+      // up slowly, could never get her off a shore (owner, 2026-12-14: "close to land the oars don't move the ship at all")
+      const nx = ship.pos.x - bx, nz = ship.pos.z - bz, nl = Math.hypot(nx, nz);
+      const sg = ship.speed >= 0 ? 1 : -1, into = nl > 1e-6 ? clamp(-(Math.sin(ship.heading) * nx - Math.cos(ship.heading) * nz) * sg / nl, 0, 1) : 0;
+      if (ship.speed > 3 && into > 0.3 && dt > 0) audio.play('bump', { vol: clamp(ship.speed * into / 10, 0.3, 1) });
+      ship.speed *= Math.exp(-6.3 * into * dt);   // head-on: about a tenth a frame at 60 fps, as before
+      ship.blockT = 0.8; if (nl > 1e-6) ship.blockN = [nx / nl, nz / nl];   // which way the obstacle pushed her (storybeats.js fogLost feels round it)
+    } }
 
   // ---- dread + stage palette + time of day
   const dreamsKept = !!(state.story.ending && state.story.ending.id === 'dreams');   // after Good Dreams there is no dread at all, anywhere (owner, 2026-11-19)
