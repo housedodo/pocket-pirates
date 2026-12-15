@@ -184,6 +184,14 @@ export function initMaterials() {
   mats.sail = psxMaterial({ map: a, vertexColors: true, dark: true, grime: true, side: THREE.DoubleSide, key: 'S' });
   mats.shallow = psxMaterial({ haze: false, vertexColors: true, transparent: true, depthWrite: false, key: 'A' });
   mats.foam = psxMaterial({ haze: false, color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, vertexColors: true, key: 'F' });
+  // the collar of foam round an island (art direction 2026-12-15, "more alive"): the swell runs in from upwind, so a brighter band of
+  // white travels across every island's ring along the wind, reaching the windward shore first, and the whole ring is whiter in a heavy
+  // sea. It shares the sea foam's colour (the same Color, retinted by main.js); its own pulse replaces the foam's single beat.
+  mats.shoreFoam = psxMaterial({ haze: false, transparent: true, opacity: 0.62, depthWrite: false, vertexColors: true, key: 'FS',
+    vertex: { head: 'varying vec3 vFW;', begin: '#include <begin_vertex>\nvFW = (modelMatrix * vec4(transformed, 1.0)).xyz;' },
+    fragmentColor: { head: 'varying vec3 vFW; uniform float uTime; uniform float uWave; uniform vec2 uWindDir;',
+      body: 'float sp = 0.5 + 0.5 * sin(uTime * 1.25 - dot(vFW.xz, uWindDir) * 0.16); diffuseColor.a *= mix(0.5, 1.35, sp * sp) * mix(0.75, 1.25, clamp(uWave * 0.7, 0.0, 1.0));' } });
+  mats.shoreFoam.color = mats.foam.color;
   // the hut's island: its shallows are black-green and its foam a dull grey scum (fixed colours, never retinted by the day)
   mats.murkShallow = psxMaterial({ haze: false, color: 0x14201c, vertexColors: true, transparent: true, depthWrite: false, key: 'A' });
   mats.murkFoam = psxMaterial({ haze: false, color: 0x4a5046, transparent: true, opacity: 0.35, depthWrite: false, vertexColors: true, key: 'F' });

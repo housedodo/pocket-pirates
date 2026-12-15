@@ -1727,9 +1727,9 @@ export class Island {
       sh.renderOrder = 1; this.group.add(sh); this.geos.push(sh.geometry);
     }
     if (d.type === 'atoll') { const lg = new THREE.Mesh(buildRing(d, 0.0, 0.56, 0.24, 0.9, 0.9, 30, 3), mats.shallow); lg.renderOrder = 1; this.group.add(lg); this.geos.push(lg.geometry); }
-    const fm = new THREE.Mesh(buildRing(d, 0.95, 1.12, 0.3, 1.0, 0.0, 30, 2), d.blight ? mats.murkFoam : mats.foam);   // the collar of foam where the island meets the sea: wider and brighter, so it reads at a distance
+    const fm = new THREE.Mesh(buildRing(d, 0.95, 1.12, 0.3, 1.0, 0.0, 30, 2), d.blight ? mats.murkFoam : mats.shoreFoam);   // the collar of foam where the island meets the sea: wider and brighter, so it reads at a distance
     fm.renderOrder = 2; this.group.add(fm); this.geos.push(fm.geometry);
-    const wash = new THREE.Mesh(buildRing(d, 1.08, 1.42, 0.28, 0.35, 0.0, 30, 2), d.blight ? mats.murkFoam : mats.foam);   // and a thin pale wash outside it, which fades into the water
+    const wash = new THREE.Mesh(buildRing(d, 1.08, 1.42, 0.28, 0.35, 0.0, 30, 2), d.blight ? mats.murkFoam : mats.shoreFoam);   // and a thin pale wash outside it, which fades into the water
     wash.renderOrder = 2; this.group.add(wash); this.geos.push(wash.geometry);
 
     if (d.type === 'treasure' && d.marker) {
