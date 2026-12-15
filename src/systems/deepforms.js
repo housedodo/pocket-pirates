@@ -115,6 +115,10 @@ function build() {
   if (!mats.props) return null;
   const C = DEEP.cistern, out = cisternOut(), inn = cisternIn(), lat = lattice();
   out.position.set(C.x, 0, C.z); inn.position.set(C.x, 0, C.z); inn.visible = false; lat.visible = false;
+  // a second gate, on the far wall: pale like the first, and gone before you reach it (from the third visit)
+  { const gq = new Builder(); gq.ambient = 1; gq.quad([-6.4, -1, 0], [6.4, -1, 0], [6.4, 30, 0], [-6.4, 30, 0], '#ffffff', TILE.white);
+    const gm = new THREE.Mesh(gq.geometry(), new THREE.MeshBasicMaterial({ color: 0xc8d0cc, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    gm.position.set(0, 0, -(C.IN - 4.9)); gm.visible = false; inn.add(gm); inn.userData.gate2 = gm; }
   const wk = oldWake(); inn.add(wk); inn.userData.wake = wk;
   lat.position.set(DEEP.lattice.x, 0, DEEP.lattice.z);
   scene.add(out, inn, lat);
@@ -135,6 +139,7 @@ function cisternVisit(n) {
 DEEP_DEV['cistern-lag'] = () => { lagCol = new THREE.Color(scene.fog && scene.fog.color.r > 0.4 ? 0x10141c : 0xe8d8b0); cisternVisit(6); };   // the last visit was the other hour
 DEEP_DEV['cistern-tall'] = () => cisternVisit(7);
 DEEP_DEV['cistern-wake'] = () => cisternVisit(3);
+DEEP_DEV['cistern-gate2'] = () => cisternVisit(4);
 DEEP_DEV['cistern-wider'] = (n) => cisternVisit(n || 14);
 export function deepTick(dt) {
   deepDevInstall();
@@ -164,6 +169,8 @@ export function deepTick(dt) {
   }
   if (inside) { const v = (state.story.cisternIn || 1) - 1, T = B.inn.userData.top; T.visible = v > 0; T.scale.y = Math.min(900, 150 * v); }   // each visit the walls go higher
   { const W = B.inn.userData.wake; W.visible = inside && (state.story.cisternIn || 1) > 1; W.rotation.y -= dt * 0.02; }   // never stops, never fades
+  { const G2 = B.inn.userData.gate2, on = inside && (state.story.cisternIn || 1) > 2;
+    if (on) { const d = Math.hypot(dx, dz + (C.IN - 4.9) * bk), o = smoothstep(55 * bk, 130 * bk, d); G2.visible = o > 0.01; G2.material.opacity = o; G2.material.color.copy(B.out.userData.gateMat.color); } else G2.visible = false; }
   rt.deepWind = inside ? 0.35 : 1;
   rt.deepHush = inside ? (1 - smoothstep(40, C.IN * bk - 10, r)) * 0.6 + 0.4 : 0;
   solidsNow.length = 0;
