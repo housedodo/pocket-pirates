@@ -591,7 +591,7 @@ export class Ship {
     rideWaves(F, w, dt, {
       lift: 0.52 - 0.1 * sp - (this.loadSink || 0),   // crates on deck: she sits lower (systems/seacraft.js, one more crate)   // rides higher on the water (was 0.12): the hull's lower planks stay clear of it
       pitch: 0.05 * sp + clamp(this.accS * 0.03, -0.06, 0.06),
-      roll: -Math.sin(this.rel || 0) * 0.16 * (this.eff ?? 1) * this.trim - this.rudder * 0.18 * sp,
+      roll: -Math.sin(this.rel || 0) * 0.22 * (this.eff ?? 1) * this.trim - this.rudder * 0.18 * sp,
       deck: hullKeep(), drawn: true,   // the deck, the hull's colour line and the bowsprit stay above the sea you see, in any storm (float.js keepDeckDry)
     });
     this.root.position.set(p.x, F.y, p.z);

@@ -40,7 +40,7 @@ export function run({ amp, rough, secs = 600, dt = 1 / 60, speed = 8, seed = 1, 
     t += dt; h += dt * 0.08 * Math.sin(t * 0.05 + seed); const sp = speed * (0.6 + 0.4 * Math.sin(t * 0.03));
     x += Math.sin(h) * sp * dt; z += -Math.cos(h) * sp * dt;
     const w = hullWater(x, z, h, t, amp); const spn = Math.min(1.3, sp / 11);
-    rideWaves(F, w, dt, { lift: 0.52 - 0.1 * spn, pitch: 0.05 * spn, roll: -Math.sin(1.2) * 0.16 * 0.8, ...(FIX ? { deck: DECKX, drawn: true } : {}) });
+    rideWaves(F, w, dt, { lift: 0.52 - 0.1 * spn, pitch: 0.05 * spn, roll: -Math.sin(1.2) * 0.22 * 0.8, ...(FIX ? { deck: DECKX, drawn: true } : {}) });
     if (k * dt < 5) continue;   // settle
     n++;
     let lowest = 1e9, lowT = 1e9, fl = 1e9;
