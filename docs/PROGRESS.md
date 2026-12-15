@@ -3207,3 +3207,11 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - Owner follow-ups the same day: S5 counts sea regions only (`clues.js regionsSeen`); Tama never refuses, it remarks (`harbours.js refuseAt`,
   `noQuestions`); the demo build is gone (`single.py` builds dev, full, mobile; RULES 29 retired); the card after the first throw lost
   "TO BE CONTINUED" and "End of the HOIST demo"; the five built HTMLs are untracked (`.gitignore`). Smoke passed.
+
+## 2026-12-15: style and realism audit (report `audit-logs/style_and_realism_audit.md`)
+- Rules: no faux bold/italic (`font-synthesis: none`, RULES 22); the passenger tracker uses the pixel arrow; the mangrove camp line no longer
+  says "lid"; docs brought in line (demo gone, STYLE's Edge is the round hole, duplicate RULES 24b/24c ids now 24g/24h).
+- Look: the dusk haze follows the pink horizon (`daynight.js` 0.5 -> 0.8).
+- Realism: the moon crosses the south, opposite the sun (`daynight.js moonAz`); clear days see further (`palette.js` fogNear 90 -> 130,
+  80 -> 115); dead calms are glassier (`weather.js` 0.75 -> 0.9); pier piles have a wet, weeded band at the waterline (`world.js`).
+- Staged: longer, slower waves and more heel (after PR 20), a higher summer sun at low dread, wind sway, wind chop, shore wash, contact shadows.
