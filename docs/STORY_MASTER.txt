@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit bea383b on 2026-12-15. 2108 in-game lines carry an ID.
+into the game. Built from commit 468f89a on 2026-12-15. 2107 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2108 lines.
+line says which file it goes back into. 2107 lines.
 
 
 
@@ -3453,7 +3453,9 @@ line says which file it goes back into. 2108 lines.
   CARD-0001 | Thank you for sailing.
   CARD-0002 | The die is back on the table.
   CARD-0003 | The die is back on the table. Somewhere, a pen is still writing.
-  CARD-0004 | End of the HOIST demo. Thank you for sailing.
+
+### CARD / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was CARD-0004 | End of the HOIST demo. Thank you for sailing.
 
 
 ####################################################################################################
