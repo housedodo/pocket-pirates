@@ -1234,6 +1234,7 @@ const C_WHITE = new THREE.Color(1, 1, 1), C_FOGWALL = new THREE.Color('#b8c0c4')
 initCamera2();   // (ui/camera.js)
 rt.lastTs = performance.now();
 function frame() {
+  requestAnimationFrame(frame);   // asked first, so one thrown error in a system cannot stop the game for good (lead audit 2026-12-15)
   const nowTs = performance.now();
   const rawDt = Math.min(0.05, (nowTs - rt.lastTs) / 1000);
   rt.lastTs = nowTs;
@@ -1499,7 +1500,8 @@ function frame() {
   mats.foam.color.set(0xffffff).lerp(stage.skyHorizon, 0.25);
   mats.foam.opacity = 0.55 + 0.25 * Math.sin(rt.animT * 1.8);
   mats.beam.color.set('#ffe080').lerp(C_BEAM_DREAD, smoothstep(0.5, 0.8, rt.dread));
-  mats.beam.uniforms.uOp.value = 0.55 * smoothstep(0.35, 0.8, tod.night) * (1 - 0.6 * Math.min(1, weather.fog || 0)); mats.beam.visible = mats.beam.uniforms.uOp.value > 0.01;   // not drawn by day mats.beam.uniforms.uTime.value = rt.tNow;   // only at night; thick fog swallows it
+  mats.beam.uniforms.uOp.value = 0.55 * smoothstep(0.35, 0.8, tod.night) * (1 - 0.6 * Math.min(1, weather.fog || 0)); mats.beam.visible = mats.beam.uniforms.uOp.value > 0.01;   // not drawn by day
+  mats.beam.uniforms.uTime.value = rt.tNow;   // only at night; thick fog swallows it
   mats.wake.color.set(0xffffff).lerp(C_WAKE_NIGHT, tod.night * 0.9).lerp(C_WAKE_DREAD, tod.night * smoothstep(0.55, 0.9, rt.dread) * 0.8);
   sky.update(window.__waterLock ? 0 : dt, camera, stage, wind.dir, tod, { night: nightKey(), cover: Math.max(weather.cloud || 0, weather.rain || 0, weather.storm || 0, (places.bankFog || 0) * 1.1), sun2: abyss.sun2, green: rt.greenK || 0, storm: weather.heavy || 0, stormWall: Math.max(weather.frontAhead || 0, (weather.stormAhead || 0) * 0.9, (weather.storm || 0) * 0.7) });
   if (litAt() < 0.04 && !(rt.eclipse && rt.eclipse.kind === 'solar')) sky.moon.visible = false;   // a new moon: no moon in the sky (an eclipse's dark night keeps her: she goes copper)
@@ -1618,7 +1620,6 @@ function frame() {
   pu.uDither.value = stage.dither; pu.uTint.value.copy(stage.tint);
   if (rt.modal === 'local' && localGames.view) localGames.render(post); else post.render(scene, camera);   // a tavern game shows its own little 3D scene
   if (rt.onRendered) rt.onRendered(renderer.domElement);   // the ending cards take the picture here, before the buffer is cleared (endcards.js)
-  requestAnimationFrame(frame);
 }
 
 // handy for tests / screenshots
