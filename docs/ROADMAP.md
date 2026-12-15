@@ -26,7 +26,7 @@ The demo (Tama, Velto, the first hut throw, no dread) is done and in playtest. T
 ## Next, in order
 1. The owner plays one fresh voyage to the hut and notes: minutes to the hut (target under 45), which of the three small wrong things were noticed, whether the second riddle trip is a chore.
 2. The writer works through `docs/WRITER_TODO.txt`: the ending texts, Perrin's letters, the epilogues, the thread clue lines, the credits.
-2a. A real playtest of the regional rules: are the Crown deadlines fair, is the Drowned belt's wait too long, does the coral read?
+2a. A real playtest of the regional rules: are the Crown deadlines fair, (the Drowned belt and the coral are off with the reefs, 2026-11-26: nothing to judge there until they return)
 3. Make the gentle ending findable: a rumour or a Mara line that points at the music at night.
 4. Decide the open points in `docs/CANON.md` section 8.
 5. Check every screen in the new typeface (harbour, pause, tavern games, the Table) for text that no longer fits.

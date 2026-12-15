@@ -13,8 +13,8 @@ Build it with `python3 scripts/single.py`, ship `pocket-pirates-demo.html` (with
 - [ ] Dead calm: oars dip into the water, wind returns afterwards
 - [ ] Beat to windward (tacking), delivery job, passenger (one is always available), charting counter (x/y)
 - [ ] Second harbour Velto reachable inside the first fog
-- [ ] Regions: sailing out of Home Sound the sea and sky shift slowly (Crown cobalt, Free Cays emerald, Reef jade, Lantern amber), no sudden change at a border; buoys, stilt houses, coral heads and lamp floats by the islands; nothing of the Drowned (grey water, roofs in the sea) anywhere in the demo
-- [ ] Regional rules: a Crown harbour's delivery shows a deadline and the book of ticks; Free Cays stalls shut by day, open at night (in the demo by the hour, storm or not); Reef coral stops the ship and costs hull; Lantern harbours buy oil; each region has a harbour in its Shoals
+- [ ] Regions: sailing out of Home Sound the sea and sky shift slowly (Crown cobalt, Free Cays emerald, Reef jade, Lantern amber), no sudden change at a border; buoys, stilt houses, coral heads (off with the reefs, 2026-11-26) and lamp floats by the islands; nothing of the Drowned (grey water, roofs in the sea) anywhere in the demo
+- [ ] Regional rules: a Crown harbour's delivery shows a deadline and the book of ticks; Free Cays stalls shut by day, open at night (in the demo by the hour, storm or not); Reef coral (off with the reefs, 2026-11-26) stops the ship and costs hull; Lantern harbours buy oil; each region has a harbour in its Shoals
 - [ ] Tavern: dice game, rumour, crew hire, a bed (optional now, no quest)
 - [ ] Fishing: power meter (short = easy, far = big), bite, the bite ring (green / gold marks, three misses lose it), fisherman's log, "ask the fishers"
 - [ ] Raider: fights are not constant, escape works, start ammo 8, ammo only bought
@@ -26,7 +26,7 @@ Build it with `python3 scripts/single.py`, ship `pocket-pirates-demo.html` (with
 - [ ] The diver comes once after the first throw, in open water (no shore close, no fog), even if you dock first; the end card ("To be continued") shows 15 s after he has gone; "Keep sailing" opens nothing new, deliveries etc. still work
 - [ ] Nothing about dread, the Eye or later story is visible anywhere
 - [ ] Hand-made places: the Grey Tooth, Hollowgreen and the Drowned Bell are reachable in chapter I-II; going ashore works and charts the next place; Wick's Rock charts the rest
-- [ ] Reef (Glass Lagoon), breakers (the Ribs) and fog bank (the Halved Isle) keep you out and say which upgrade; Rudder 2 / Hull 2 / Lantern 2 let you in
+- [ ] (The demo is no longer tested, owner 2026-11-28; treat this list as history.) Reef (Glass Lagoon), breakers (the Ribs) and fog bank (the Halved Isle) keep you out and say which upgrade; Rudder 2 / Hull 2 / Lantern 2 let you in
 - [ ] Gusts appear and give a burst when sailed into, and the patch thins out over a few seconds instead of vanishing; currents carry the ship and show on the chart once ridden
 - [ ] The glimpse happens once on the way back from the hut (silence, flat sea, the figure), then Mara asks why you went quiet
 - [ ] Controller: the stick steers by how far it is pushed, A interacts, Y opens the log, Start pauses; B does nothing at sea and backs

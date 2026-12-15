@@ -1,6 +1,7 @@
 // The Drowned waters (2026-11-13, owner; regions.js): the sea breathes. Full game only (the demo never reaches them).
-//   - a shoal belt rings them (regions.js BELT, from Tama): at high water it is a white race that throws a ship back and scrapes
-//     her; at low water it lies quiet and can be crossed. Going in and coming out each want a low tide (a forced stay, never explained)
+//   - OFF with the reefs (core/config.js REEFS_ON, owner 2026-11-26): drownedTick returns at once and the Drowned are open at any hour.
+//     What follows is the belt as it was, kept for when the reefs return: a shoal belt rings them (regions.js BELT, from Tama), a white
+//     race that throws a ship back and scrapes her while shut; on a low-water night (calendar.js lowWater) it would lie quiet and open
 //   - their harbours take no coin (ui/harbour.js, drownedTrade)
 import * as THREE from 'three';
 import { rt, G } from '../core/runtime.js';
