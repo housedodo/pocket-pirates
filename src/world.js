@@ -756,16 +756,19 @@ function darkRuins(d, D) {
     { const p = at(0.2, 0.6, 0.6); if (p) { const n = 7; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, x = p[0] + Math.cos(a) * 2.2, z = p[2] + Math.sin(a) * 2.2;   // a ring of stakes
       D.push(x, terrainHeight(d, x, z) - 0.2, z, a, 1, 1, 1, 0.12, 0); D.box(0, 0, 0, 0.14, 1.4 + rng() * 0.6, 0.14, '#3a2e24', TILE.bark); D.pop(); if (k === 2) crow(D, x, terrainHeight(d, x, z) + 1.6, z, a); } } }
     for (let i = 0; i < 3; i++) { const p = at(0.2, 0.9, 0.5); if (p) D.cyl(p[0], p[1] - 0.1, p[2], 0.3, 0.2, 0.6 + rng() * 0.8, 5, '#1c1612', TILE.bark, true, '#0c0806'); }   // burnt stumps
-    // three cairns in a row down to the shore, the same cairn three times, laid towards one empty patch of open sea (systems/mark.js)
-    // from every picked island, wherever it is; the one nearest the water is capped with a long flat stone along the row. Near the
-    // Mark the rows on different islands meet. Not on a harbour (its quay and houses stand where a row would run). No rng: nothing moves.
+    // four cairns in a row down the beach and into the water, the same cairn four times, about as tall as a man and a half, laid
+    // towards one empty patch of open sea (systems/mark.js) from every picked island, wherever it is. The last stands awash at the
+    // waterline, the swell round its foot, capped with a long flat stone pointing out along the row: seen from a ship offshore, a
+    // finger of stones walking into the sea. Near the Mark the rows on different islands meet. Not on a harbour (its quay and houses
+    // stand where a row would run). No rng: nothing moves. The awash one sits just inside the shore line, so no hull touches it.
     if (d.type !== 'harbour') {
       const th = Math.atan2(MARK.z - d.z, MARK.x - d.x), R = shoreR(d, th), ux = Math.cos(th), uz = Math.sin(th);
-      for (let k = 0; k < 3; k++) {
-        const rho = Math.max(R * 0.2, R - 1.6 - (2 - k) * 2.4), x = ux * rho, z = uz * rho, h = terrainHeight(d, x, z);
-        if (h < 0.3) continue;
-        for (let s = 0; s < 4; s++) D.blob(x, h - 0.1 + s * 0.36, z, 0.8 - s * 0.13, 0.2, 0.75 - s * 0.12, s % 2 ? '#8a8478' : '#a09a8c', TILE.stone, 0.2, s + 3);
-        if (k === 2) { D.push(x, h + 1.32, z, -th); D.box(0, 0, 0, 1.3, 0.12, 0.32, '#a8a294', TILE.stone); D.pop(); }   // the capstone, lying along the row
+      for (const [k, off] of [[0, -6.5], [1, -3.9], [2, -1.4], [3, 0.25]]) {
+        const rho = Math.max(R * 0.2 + k * 1.2, R + off), x = ux * rho, z = uz * rho, h = terrainHeight(d, x, z);
+        if (k < 3 ? h < 0.3 : h < -0.9) continue;
+        const base = h - 0.12;   // on its own ground: the last one's ground is under the water
+        for (let s = 0; s < 7; s++) D.blob(x, base + 0.12 + s * 0.46, z, 0.82 - s * 0.075, 0.26, 0.76 - s * 0.07, s % 2 ? '#bab4a4' : '#d2ccbc', TILE.stone, 0.2, s + 3);   // bleached pale: they stand out from the island's dark ground, seen from a deck
+        if (k === 3) { D.push(x, base + 3.2, z, -th); D.box(0.25, 0, 0, 1.9, 0.14, 0.34, '#d8d2c2', TILE.stone); D.pop(); }   // the capstone, along the row, its long end to sea
       }
     }
   }
