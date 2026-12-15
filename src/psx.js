@@ -88,6 +88,7 @@ export function psxMaterial(opts = {}) {
     let f = shader.fragmentShader;
     if (grime) f = f.replace('#include <common>', `#include <common>
       varying vec3 vGW;
+      uniform float uWave;   // the swell, for the splash band (declared here, not in FRAG_HEAD: the sea's own shader declares it)
       float gh(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }`);
     f = f.replace('#include <common>', `#include <common>\n${FRAG_HEAD}${fragmentColor ? fragmentColor.head : ''}`);
     f = f.replace('#include <map_fragment>', `#include <map_fragment>
@@ -112,6 +113,13 @@ export function psxMaterial(opts = {}) {
           #else
           float low = 0.5 - 0.5 * uTide, wetTop = mix(0.35, 1.7, low);
           #endif
+          #ifndef NO_TIDE
+          // the weathered waterline (art direction 2026-12-15): the swell throws the wet higher than still water would, and its top
+          // is ragged, never a ruled line; a dark weed-and-barnacle hem sits right at the sea on stone and timber (not on sand: warm,
+          // bright faces stay clean); above the wet a sparse pale bloom of dried salt
+          float salty = gh(floor(vGW * 2.2) + 3.0);
+          wetTop += 0.22 * clamp(uWave, 0.0, 2.0) + (gh(floor(vec3(vGW.x, 0.0, vGW.z) * 1.4) + 11.0) - 0.5) * 0.28;
+          #endif
           float wet = 1.0 - smoothstep(wetTop - 0.12, wetTop, vGW.y);
           float wrack = step(wetTop, vGW.y) * (1.0 - step(wetTop + 0.1, vGW.y)) * low;
           #ifdef NO_TIDE
@@ -120,6 +128,15 @@ export function psxMaterial(opts = {}) {
           vec3 g = diffuseColor.rgb * (1.0 - dirt * (1.0 + uDread * 0.8));
           g = mix(g, g * vec3(0.5, 0.46, 0.4), wet * mix(0.45, 0.7, low));
           g = mix(g, g * vec3(1.18, 1.14, 1.04), wrack * 0.6);
+          #ifndef NO_TIDE
+          {
+            float stoneK = (1.0 - smoothstep(0.08, 0.2, diffuseColor.r - diffuseColor.b)) * (1.0 - smoothstep(0.5, 0.7, dot(diffuseColor.rgb, vec3(0.33))));   // grey stone, weathered wood: yes; sand, thatch, whitewash: no
+            float hem = (1.0 - smoothstep(0.18, 0.34, vGW.y)) * step(-1.5, vGW.y) * stoneK;
+            g = mix(g, vec3(0.16, 0.2, 0.12) * uLight, hem * 0.6);   // weed and barnacles: a colour of their own, so it shows on dark stone too
+            float bloom = step(wetTop, vGW.y) * (1.0 - smoothstep(wetTop + 0.15, wetTop + 0.7, vGW.y)) * step(0.62, salty) * stoneK;
+            g = mix(g, vec3(0.74, 0.73, 0.68) * uLight, bloom * 0.3);   // dried salt, pale on any stone
+          }
+          #endif
           diffuseColor.rgb = mix(g, diffuseColor.rgb, glow);
         }
       #endif
