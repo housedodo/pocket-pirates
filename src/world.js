@@ -777,8 +777,10 @@ function darkRuins(d, D) {
 
 // A lamp on a lonely shore (art direction 2026-12-15): on about one quiet island in three out in the Trade Belt and the Slack (dread
 // 0.28 to 0.6, before the islands turn), a lantern on a crooked post near the water is lit at night, a small warm point with a halo,
-// seen as soon as the island is, like a fisher's camp. Come within about 45 of the shore and it is out; it is lit again once the ship is
-// 140 off (so it may be seen coming back on astern), and it never goes out while you are far. Nobody is ever there. Not on harbours, the hut, named or hand-made places; its own rng, so nothing on the island moves.
+// seen as soon as the island is, like a fisher's camp. Come within about 45 of the shore and it is out, and it is never lit again: the
+// voyage remembers (state.story.lampsOut, one flag per island, RULES 8; main.js lends the world lampDone/lampDoneSet). It goes out
+// only once it has been seen lit from further off, so a night that falls while the ship lies close never lights it. It never goes
+// out while you are far. Nobody is ever there. Not on harbours, the hut, named or hand-made places; its own rng, so nothing on the island moves.
 // The post is always there (by day an unlit lantern); the light is a night-only state (extra.states, mats.glow: carries through fog).
 let SHIP_X = 1e9, SHIP_Z = 1e9;   // the ship, for the lamp (World.update)
 function lonelyLamp(d, A, extra) {
@@ -800,12 +802,14 @@ function lonelyLamp(d, A, extra) {
     Gl.quad([cx, cy + rad, 0], [cx, cy, rad], [cx, cy - rad, 0], [cx, cy, -rad], col);
   }
   Gl.pop();
-  let on = true;
+  let seen = false;   // lit and seen from further off this night
   (extra.states = extra.states || []).push({ b: Gl, mat: mats.glow, when: (isl) => {
-    if (!isl.lit || isl.isDark) { on = true; return false; }
+    if (!isl.lit || isl.isDark || CUR_WORLD?.lampDone?.(d.id)) { seen = false; return false; }
     const off = Math.hypot(SHIP_X - d.x, SHIP_Z - d.z) - d.r;
-    if (on && off < 45) on = false; else if (!on && off > 140) on = true;
-    return on;
+    if (off > 60) seen = true;
+    else if (!seen) return false;   // night fell with the ship close: never lit
+    else if (off < 45) { CUR_WORLD?.lampDoneSet?.(d.id); return false; }   // out, for good
+    return true;
   } });
 }
 

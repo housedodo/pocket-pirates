@@ -238,6 +238,7 @@ Object.defineProperties(G, {
 setDecorDay(state.dayN); rt.decorDay = state.dayN;   // the Reef's shoals as they lie today (regiondecor.js)
 const world = new World(scene, state.seed, state.dug);
 world.darkOf = (d, dark) => darkOf(d, dark, DARK_THRESHOLD);   // each island turns dark at its own dread (systems/uncanny.js)
+world.lampDone = (id) => !!state.story.lampsOut?.[id]; world.lampDoneSet = (id) => { (state.story.lampsOut ||= {})[id] = 1; };   // the lonely lamps go out once (world.js lonelyLamp)
 setLampRule((d) => lampDead(state, d, nightKey()));   // the Lantern Guild's dead lights (regions.js)
 const ship = new Ship(scene);
 { const hd = world.hutDesc; if (hd) U.uMurk.value.set(hd.x, hd.z, hd.r); }   // the dark water round the hut's island (ocean.js)
