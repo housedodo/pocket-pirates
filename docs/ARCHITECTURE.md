@@ -19,8 +19,8 @@ systems/lullaby.js      the Two Players keep the Free Cays quiet; where they are
 systems/lostsailors.js  the sailors who went mad (deep dread)
 systems/edge.js         the Edge sequence
 systems/regionlook.js   each region's own light, blended slowly across borders (called once a frame after sampleStage)
-systems/reef.js         the Reef: coral that hurts, shoals laid out again each dawn, storm wrecks that go at the next low water
-systems/drowned.js      the Drowned: the shoal belt that only opens at low water
+systems/reef.js         the Reef: storm wrecks that go the next day, the stake with no wreck; coral and the daily re-laying are off with `REEFS_ON`
+systems/drowned.js      the Drowned: the shoal belt race (all of it off with `REEFS_ON`; the tick returns at once)
 ui/harbour.js           the harbour screens: board, market, tavern, shipwright, greetings, letters, companions, tutorial marks
 ui/shiptrade.js         hailing other ships and trading with them
 ui/shipyard.js          the shipyard turntable (cosmetics)
