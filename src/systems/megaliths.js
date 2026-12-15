@@ -91,6 +91,8 @@ function buildExtraColumn() {
   b.pop();
   const m = new THREE.Mesh(b.geometry(), mats.props); m.visible = false; return m;
 }
+let treadsDown = false;
+DEEP_DEV['treads-below'] = () => { treadsDown = true; const s = G.ship, T = MEGA.treads; if (s) { s.pos.x = T.x; s.pos.z = T.z - 200; } };   // (needs night: __game time to 0.0 / 0.9)
 let xcDeep = false, xcOn = false, xcCount = 0;
 function extraColumn(px, pz, depth, inside) {
   const m = built.colonnade.userData.extra, [ex, ez] = colonnadeAt(XCOL_S(), colonnadePairs()[6].gap / 2 + 6);
@@ -139,7 +141,11 @@ function buildTreadsGroup() {
   const doorMat = psxMaterial({ color: 0xe07a4a, key: 'MgD', haze: false, side: THREE.DoubleSide, fragmentColor: { head: '', body: 'diffuseColor.rgb /= max(uLight, 0.05);' } });
   const db = new Builder(); db.ambient = 1; db.quad([-13, top, zb], [13, top, zb], [13, top + 72, zb], [-13, top + 72, zb], '#ffffff', TILE.white);
   const door = new THREE.Mesh(db.geometry(), doorMat);
-  g.add(m9, m11, props, door); g.userData = { m9, m11, doorMat, z0, L, lit, litNight };
+  // more treads going down into the sea than the sea is deep: pale strips under the surface, seaward of the first tread (shown some nights)
+  const sb = new Builder(); sb.ambient = 1; const down = [];
+  for (let k = 1; k <= 5; k++) { const y = TREAD.first - 0.6 - k * 2.6, z = z0 - k * 26; sb.quad([-75, y, z], [75, y, z], [75, y, z + 26], [-75, y, z + 26], '#ffffff', TILE.white); }
+  const below = new THREE.Mesh(sb.geometry(), new THREE.MeshBasicMaterial({ color: 0xcfe0e8, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide })); below.visible = false;
+  g.add(m9, m11, props, door, below); g.userData = { below, m9, m11, doorMat, z0, L, lit, litNight };
   return g;
 }
 
@@ -193,6 +199,7 @@ export function megaTick(dt) {
   // the treads: eleven when seen from far back, the door shows the other half of the day
   { const T = built.treads.userData, far = (rt.zoom || 0) > 60; T.m9.visible = !far; T.m11.visible = far;
     const night = (tod.night || 0) > 0.5; T.doorMat.color.set(night ? 0x8ac0f0 : 0xd8784a);
+    { const on = night && (treadsDown || r01(Math.floor(state.dayN || 0) * 5.3) > 0.55), o = T.below.material.opacity += ((on ? 0.5 : 0) - T.below.material.opacity) * Math.min(1, dt * 0.5); T.below.visible = o > 0.01; }   // about two nights in five
     const want = night ? T.litNight : T.lit; if (T.m9.material !== want) { T.m9.material = want; T.m11.material = want; } }
   // the lintel turns to face the ship (it is the same from either side, so it never turns more than a quarter round)
   { const L = MEGA.lintel, g = built.lintel, f = built.lintelFar, want = Math.atan2(px - L.x, pz - L.z);
