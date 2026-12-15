@@ -3184,3 +3184,10 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   build stamp (`vite.config.js __BUILD_STAMP__`), every deck point against the true sea, the CPU's drawn sea and a JS twin of the shader's sea
   (islands read from `uIsl`, sandbank edges wandering), the hull's own vertices under that sea by height on the hull, the camera and its
   vertex-snap step at the ship, and the last 20 s at 20 a second. Checked headless from the dev single file opened from disk.
+
+## The Gull no longer looks sunk in steep seas (2026-12-15)
+- The owner's three F2 captures (dread 0.86-0.97, open sea): the deck never went under (lowest 0.12, the keepDeckDry margin), but the water
+  stood over the whole upper colour band of the hull, up to the planking, and the bowsprit and stem dipped 0.4-0.66 into the sea ahead.
+  Offline the colour line was under the drawn sea 20-30% of the time in storms and dread, 10% at full speed in a calm.
+- `ship.js hullKeep`: the deck points plus the colour line down each side (kept 0.1 clear) and the bowsprit tip; float_checks now reads them
+  and passes with 0% in every case. Cost: in the biggest seas the hull hangs clear of a trough a little more often (keel 0.3+ clear 47% -> 51% in full dread).

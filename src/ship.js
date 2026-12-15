@@ -39,6 +39,19 @@ export function hullDeck(sx = 1, sy = 1, sz = 1) {
   }
   return DECKS.get(key);
 }
+/** the player's ship: the deck above, and also the hull's colour line down each side and the bowsprit tip (owner's captures, 2026-12-15:
+ *  the deck stayed dry but in a steep sea the water climbed over the whole upper band and lapped at the planking, so she looked sunk; the
+ *  line was under the drawn sea 20-30% of the time in storms and deep dread, 10% at speed in a calm). The water is kept SIDE_M below that
+ *  line; the points are lowered so keepDeckDry's one margin (DRY) gives that. scripts/float_checks.mjs reads the same line. */
+export const SIDE_M = 0.1;
+let KEEP = null;
+export function hullKeep(dry = 0.12) {
+  if (KEEP) return KEEP;
+  const a = hullDeck().slice(), dn = SIDE_M - dry;
+  for (const s of SECTIONS.slice(0, -1)) { const mid = (s.deck + s.keel) / 2; for (const sd of [1, -1]) a.push(sd * s.w * 0.92, mid - dn, s.z); }   // the colour line (buildHull's mr / ml)
+  a.push(0, 2.05 - dn, -6.0);   // the bowsprit's tip (it reaches about 6 forward and 2 up)
+  return (KEEP = a);
+}
 
 const mulHex = (hex, k) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
 // the stern lantern (owner, 2026-11-26: picked a of three): an iron-framed lantern with a peaked cap, held out over the transom on a
@@ -579,7 +592,7 @@ export class Ship {
       lift: 0.52 - 0.1 * sp - (this.loadSink || 0),   // crates on deck: she sits lower (systems/seacraft.js, one more crate)   // rides higher on the water (was 0.12): the hull's lower planks stay clear of it
       pitch: 0.05 * sp + clamp(this.accS * 0.03, -0.06, 0.06),
       roll: -Math.sin(this.rel || 0) * 0.16 * (this.eff ?? 1) * this.trim - this.rudder * 0.18 * sp,
-      deck: hullDeck(), drawn: true,   // the deck stays above the sea you see, in any storm (float.js keepDeckDry)
+      deck: hullKeep(), drawn: true,   // the deck, the hull's colour line and the bowsprit stay above the sea you see, in any storm (float.js keepDeckDry)
     });
     this.root.position.set(p.x, F.y, p.z);
     this.root.rotation.set(F.p, -h, F.r);

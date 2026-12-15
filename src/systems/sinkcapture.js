@@ -10,7 +10,7 @@ import { rt } from '../core/runtime.js';
 import { U } from '../psx.js';
 import { WATER, NISL, OPEN_SEA, SWELL_CAP, waveHeight, drawnWaveHeight, seaScale, shoreAt } from '../ocean.js';
 import { shoreCalm } from '../seawater.js';
-import { hullDeck } from '../ship.js';
+import { hullDeck, hullKeep } from '../ship.js';
 import { DRY } from '../float.js';
 import * as THREE from 'three';
 
@@ -48,7 +48,7 @@ function gpuDrawn(x, z, t, amp) {
 const V = new THREE.Vector3(), M = new THREE.Matrix4();
 /** the deck points (float.js keepDeckDry's list) where they are DRAWN (the hull's real world matrix), each against the three seas */
 function deckPoints(full) {
-  const s = C.ship, t = frame.waveT, amp = frame.wave, deck = hullDeck(), out = [];
+  const s = C.ship, t = frame.waveT, amp = frame.wave, deck = hullKeep(), nDeck = hullDeck().length, out = [];
   s.root.updateMatrixWorld(true);
   let mT = 1e9, mD = 1e9, mG = 1e9;
   for (let i = 0; i < deck.length; i += 3) {
@@ -56,7 +56,7 @@ function deckPoints(full) {
     const tr = waveHeight(V.x, V.z, t, amp), dr = drawnWaveHeight(V.x, V.z, t, amp), gp = gpuDrawn(V.x, V.z, t, amp);
     const a = V.y - tr, b = V.y - dr, c = V.y - gp;
     mT = Math.min(mT, a); mD = Math.min(mD, b); mG = Math.min(mG, c);
-    if (full) out.push({ local: [deck[i], deck[i + 1], deck[i + 2]].map(r3), world: [r3(V.x), r3(V.y), r3(V.z)], seaTrue: r3(tr), seaDrawnCpu: r3(dr), seaDrawnGpuTwin: r3(gp), clearTrue: r3(a), clearDrawnCpu: r3(b), clearDrawnGpuTwin: r3(c) });
+    if (full) out.push({ kind: i < nDeck ? 'deck' : i === deck.length - 3 ? 'bowsprit' : 'side line', local: [deck[i], deck[i + 1], deck[i + 2]].map(r3), world: [r3(V.x), r3(V.y), r3(V.z)], seaTrue: r3(tr), seaDrawnCpu: r3(dr), seaDrawnGpuTwin: r3(gp), clearTrue: r3(a), clearDrawnCpu: r3(b), clearDrawnGpuTwin: r3(c) });
   }
   return { minTrue: mT, minDrawn: mD, minGpu: mG, points: out };
 }

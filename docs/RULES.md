@@ -49,6 +49,8 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 24f. **The ship never goes under** (owner, 2026-12-11: "the boat should never sink at all"): in any weather and any dread the Gull's deck and
     rails stay above the sea as it is drawn (`float.js keepDeckDry`, the points in `ship.js hullDeck`); pitch and roll come from the water's
     slope, and when a steep sea would bury a corner the whole hull is lifted, never let under. Other ships' decks the same, except one going down.
+    Since 2026-12-15 (the owner's F2 captures) the Gull also keeps her hull's colour line and bowsprit tip clear (`ship.js hullKeep`): a dry deck
+    with the water over the whole upper band still read as sunk. `node scripts/float_checks.mjs` fails if either is ever under.
 
 ## Sound
 24b. **Regions differ by their rules, never by words** (`src/regions.js` holds every number): a region's rule must be readable from
