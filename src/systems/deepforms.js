@@ -15,6 +15,7 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { scene, camera } from '../core/engine.js';
 import { smoothstep, clamp } from '../util.js';
+import { DEEP_DEV, deepDevInstall } from './deepbeats.js';
 
 export const DEEP = {
   cistern: { x: -250, z: -1975, R: 22, IN: 150, GATE: 11.5 },
@@ -101,20 +102,30 @@ function build() {
 }
 
 const solidsNow = [];
+/** the basin's width factor: 3 per cent wider each visit, to 40 (dev: __game.deep('cistern-wider')) */
+const basinK = () => Math.min(1.4, 1 + 0.03 * Math.max(0, (state.story.cisternIn || 1) - 1));
 const _d = new THREE.Vector3(), _c1 = new THREE.Color(), _c2 = new THREE.Color();
-let inside = false, latD = DEEP.lattice.FAR, latHome = true;
+let inside = false, bk = 1, latD = DEEP.lattice.FAR, latHome = true;
 /** megaliths.js megaTick, every frame */
+/** dev: put the Gull at the drum's gate as if it were her nth visit (the next tick takes her in) */
+function cisternVisit(n) {
+  const C = DEEP.cistern, s = G.ship; if (!s) return;
+  inside = false; state.story.cisternIn = Math.max(0, (n || 6) - 1); s.pos.x = C.x; s.pos.z = C.z + C.R - 8;
+}
+DEEP_DEV['cistern-wider'] = (n) => cisternVisit(n || 14);
 export function deepTick(dt) {
+  deepDevInstall();
   if (!B) { B = build(); if (!B) return; }
   const s = G.ship; if (!s) return;
   const C = DEEP.cistern, dx = s.pos.x - C.x, dz = s.pos.z - C.z, r = Math.hypot(dx, dz);
   // ---- the cistern: through the gate one way and the other
   if (!inside && r < C.R - 6 && dz > 0) {   // in at the drum's gate: you are at the basin's gate
-    inside = true; const k = (C.IN - 10) / Math.max(r, 0.01); s.pos.x = C.x + dx * k; s.pos.z = C.z + dz * k;
     state.story.cisternIn = (state.story.cisternIn || 0) + 1;
-  } else if (inside && r > C.IN - 4 && dz > 0 && Math.abs(dx) < C.GATE + 4) {   // out at the basin's gate: you are at the drum's door
+    bk = basinK(); B.inn.scale.set(bk, 1, bk);   // each visit the basin is a little wider than the last (never seen to change: set as you come in)
+    inside = true; const k = (C.IN * bk - 10) / Math.max(r, 0.01); s.pos.x = C.x + dx * k; s.pos.z = C.z + dz * k;
+  } else if (inside && r > C.IN * bk - 4 && dz > 0 && Math.abs(dx) < (C.GATE + 4) * bk) {   // out at the basin's gate: you are at the drum's door
     inside = false; const k = (C.R + 8) / Math.max(r, 0.01); s.pos.x = C.x + dx * k; s.pos.z = C.z + dz * k;
-  } else if (inside && r > C.IN + 30) inside = false;   // a teleport or a load put the ship elsewhere
+  } else if (inside && r > C.IN * bk + 30) inside = false;   // a teleport or a load put the ship elsewhere
   const near = r < SHOW_R;
   B.out.visible = near && !inside; B.inn.visible = near && inside;
   if (B.out.visible && scene.fog) { const gm = B.out.userData.gateMat; gm.color.copy(scene.fog.color).lerp(_c2.set(0xe8ece6), 0.35); }
@@ -126,11 +137,11 @@ export function deepTick(dt) {
     for (const col of cols) col.needsUpdate = true;
   }
   rt.deepWind = inside ? 0.35 : 1;
-  rt.deepHush = inside ? (1 - smoothstep(40, C.IN - 10, r)) * 0.6 + 0.4 : 0;
+  rt.deepHush = inside ? (1 - smoothstep(40, C.IN * bk - 10, r)) * 0.6 + 0.4 : 0;
   solidsNow.length = 0;
-  if (r < 260) {
-    if (inside) for (let i = 1; i < N_IN; i++) { const a = (i / N_IN) * Math.PI * 2, rr = (C.IN + 2) * Math.cos(Math.PI / N_IN);
-      solidsNow.push({ x: C.x + Math.sin(a) * rr, z: C.z + Math.cos(a) * rr, ax: Math.cos(a), az: -Math.sin(a), hl: (C.IN + 2) * Math.sin(Math.PI / N_IN) + 0.5, r: 3 }); }
+  if (r < 260 + C.IN * (bk - 1)) {
+    if (inside) for (let i = 1; i < N_IN; i++) { const a = (i / N_IN) * Math.PI * 2, rr = (C.IN * bk + 2) * Math.cos(Math.PI / N_IN);
+      solidsNow.push({ x: C.x + Math.sin(a) * rr, z: C.z + Math.cos(a) * rr, ax: Math.cos(a), az: -Math.sin(a), hl: (C.IN * bk + 2) * Math.sin(Math.PI / N_IN) + 0.5, r: 3 }); }
     else for (let i = 1; i < N_OUT; i++) { const a = (i / N_OUT) * Math.PI * 2; solidsNow.push({ x: C.x + Math.sin(a) * C.R, z: C.z + Math.cos(a) * C.R, ax: Math.cos(a), az: -Math.sin(a), hl: C.R * Math.sin(Math.PI / N_OUT) + 0.3, r: 3 }); }
   }
   // ---- the lattice
