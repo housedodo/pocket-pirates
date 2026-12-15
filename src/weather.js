@@ -163,7 +163,7 @@ export class Weather {
     stage.fogFar = Math.max(40, stage.fogFar * (1 - 0.75 * this.fog));   // (the rain is counted above)
     stage.fogNear = Math.max(6, stage.fogNear * (1 - 0.85 * this.fog));   // in thick fog even the near shapes go
     if (this.redSky > 0.02) { stage.skyHorizon.lerp(RED_SKY, this.redSky * 0.6); stage.skyTop.lerp(RED_TOP, this.redSky * 0.35); stage.fog.lerp(RED_SKY, this.redSky * 0.3); }
-    stage.wave *= 1 - 0.75 * this.calm;
+    stage.wave *= 1 - 0.9 * this.calm;   // a dead calm is glassy, only a long low swell left (was 0.75; style and realism audit 2026-12-15)
     if (this.rainU) this.rainU.uC.value.copy(stage.fog).lerp(stage.skyHorizon, 0.5).lerp(WHITE, (0.22 + 0.1 * (1 - this.heavy)) * (1 - 0.8 * night));   // at night the rain is hardly lighter than the dark (audit)   // the rain is the haze's colour, a little lighter (before the lightning)
     const fl = this.flash * (settings.comfort.flash ? 1 : 0.12);   // comfort: lightning only brightens the sky a little (G4)
     if (fl > 0) {
