@@ -33,7 +33,8 @@ export const RUMOUR_P = 0.3;
 
 export const tradeOn = (d) => !DEMO() && d && d.region !== 'drowned';
 const week = () => Math.floor((state.dayN || 0) / 7);
-const drift = (region, good) => 1 + (mulberry32(hash2(week(), region.length * 31 + good.length, (state.seed || 1) + 77))() - 0.5) * 2 * DRIFT;
+const strHash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };   // (the name's length alone made home, free and reef drift as one, and coir with salt)
+const drift = (region, good) => 1 + (mulberry32(hash2(week(), strHash(region) * 31 + strHash(good), (state.seed || 1) + 77))() - 0.5) * 2 * DRIFT;
 // the market remembers (owner, 2026-11-28: "selling lowers the local price and it recovers over days"): each crate sold in a water
 // pushes that good's price there down, each bought pushes it up; the push fades by RECOVER a day. Kept per water (state.story.market).
 export const SELL_PUSH = 0.07, BUY_PUSH = 0.05, PUSH_MIN = -0.45, PUSH_MAX = 0.4, RECOVER = 0.06;
