@@ -1,6 +1,8 @@
 import { TILE } from './textures.js';
 
 // Small builder props split out of world.js (2026-12-15, pure move): the clutter of a lived-in place, bunting, and the harbour's sea props.
+export const pickCol = (rng, arr) => arr[Math.floor(rng() * arr.length) % arr.length];
+export const SHIRTS = ['#d24a3e', '#3c78c8', '#e8c040', '#2f9a8a', '#c86a2a', '#9a6ad0', '#f0f0e8'];
 
 
 // ---- grubby little clutter: the stuff that makes a place look lived-in (and a bit dirty)

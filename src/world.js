@@ -19,7 +19,7 @@ import { FLORA, plantIsland, palmStands } from './flora.js';
 
 import { NAMED_SEED, NAMED_FORCED, NAMED_STYLES, shapeNamed, nmHeight, nmColor, nmDecor, bindNamed } from './namedisles.js';
 import { forcedCells, shapeLandmark, cutShore, lmHeight, lmColor, lmDecor, LM_DARK } from './landmarks.js';
-import { barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
+import { pickCol, SHIRTS, barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
 export const CELL = 110;
 let LAMP_DEAD = () => false;
 /** which lighthouses are dark although the night is (the Lantern Guild's dead lights, relit by the captain: main.js) */
@@ -442,7 +442,6 @@ function house(A, B, x, y, z, ry, rng) {
     B.pop();
   }
 }
-const pickCol = (rng, arr) => arr[Math.floor(rng() * arr.length) % arr.length];
 
 // ---- villagers: six low-poly looks. Feet at y, facing +z (local), about 1.6 tall.
 // people are a bit smaller than real life next to the chunky houses: an adult is ~1.4 units, a door ~1.8
@@ -744,7 +743,6 @@ function mushroom(D, x, y, z, s = 1) {
   D.blob(x, y + 0.85 * s, z, 0.6 * s, 0.34 * s, 0.6 * s, '#ffffff', TILE.spore, 0.1, x * 3 + z);
 }
 
-const SHIRTS = ['#d24a3e', '#3c78c8', '#e8c040', '#2f9a8a', '#c86a2a', '#9a6ad0', '#f0f0e8'];
 const SKINS = ['#e8b88a', '#c98e64', '#8a5a3a', '#f2cfa8'];
 function person(b, x, y, z, rng, col, hat = true) {
   b.push(x, y, z, 0, VSCALE); x = 0; y = 0; z = 0;
