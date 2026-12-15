@@ -730,8 +730,9 @@ function darkRuins(d, D) {
       D.box(0, 1.65, 0, 3.2, 0.03, 0.03, '#8a7a62'); for (const k of [-0.9, 0.1, 0.8]) D.box(k, 1.2, 0, 0.45, 0.6 + rng() * 0.3, 0.03, k > 0 ? '#7a6a5a' : '#8a7058', TILE.white); D.pop(); } }
     if (rng() < 0.6) { const p = at(0.8, 0.95, 0.2); if (p) D.blob(p[0], p[1] + 0.1, p[2], 1.1, 0.35, 0.8, '#6a6450', TILE.rope, 0.35, 4); }   // a heap of net, nobody mending it
     // left in the middle of the work (art direction 2026-12-15), drawn last so nothing above moves: a net half mended on its frame
-    // with the needle still in it and the stool pushed back; a cold fire with the pot still hanging over it
-    if (rng() < 0.75) { const p = at(0.45, 0.82, 0.5); if (p) { D.push(p[0], p[1] - 0.05, p[2], rng() * 6);
+    // with the needle still in it and the stool pushed back; a cold fire with the pot still hanging over it. Both at the top of the
+    // beach, square to the water (local +z out to sea), where a passing deck sees them face on
+    if (rng() < 0.75) { const p = at(0.78, 0.9, 0.35); if (p) { D.push(p[0], p[1] - 0.05, p[2], Math.PI / 2 - p[3]);
       for (const sx of [-1.15, 1.15]) D.box(sx, 0, 0, 0.12, 1.8, 0.12, '#6a5a42', TILE.bark);
       D.box(0, 1.68, 0, 2.5, 0.09, 0.09, '#6a5a42', TILE.bark);
       for (let k = 0; k < 5; k++) D.box(-1.05 + k * 0.28, 0.2, 0, 0.035, 1.44, 0.035, '#9c9274');   // the mended half, a mesh of cord down to the ground
@@ -739,9 +740,9 @@ function darkRuins(d, D) {
       for (let k = 0; k < 4; k++) D.box(0.2 + k * 0.26, 1.64 - (0.35 + (k % 2) * 0.25), 0, 0.035, 0.35 + (k % 2) * 0.25, 0.035, '#8a826a');   // the half nobody finished: cords hanging loose
       D.box(0.42, 1.36, 0, 0.5, 0.035, 0.035, '#8a826a');
       D.box(0.12, 0.95, 0.05, 0.06, 0.32, 0.03, '#c8b890', TILE.bone);   // the netting needle, left in
-      D.push(0.4, 0, 0.95, 0.5, 1, 1, 1, 0, 0.35); D.box(0, 0, 0, 0.5, 0.45, 0.45, '#5a4a36', TILE.planks); D.pop();   // the stool, pushed back
+      D.push(0.4, 0, -0.95, 0.5, 1, 1, 1, 0, 0.35); D.box(0, 0, 0, 0.5, 0.45, 0.45, '#5a4a36', TILE.planks); D.pop();   // the stool, pushed back (the land side: whoever sat here looked out through the net)
       D.pop(); } }
-    if (rng() < 0.6) { const p = at(0.3, 0.72, 0.6); if (p) { D.push(p[0], p[1] - 0.05, p[2], rng() * 6);
+    if (rng() < 0.6) { const p = at(0.74, 0.88, 0.35); if (p) { D.push(p[0], p[1] - 0.05, p[2], Math.PI / 2 - p[3]);
       D.blob(0, 0, 0, 0.75, 0.14, 0.75, '#1c1612', TILE.bark, 0.3, 7);   // the ash, long cold
       for (const sx of [-0.75, 0.75]) D.box(sx, 0, 0, 0.09, 1.3, 0.09, '#4a3a2a', TILE.bark);
       D.box(0, 1.22, 0, 1.7, 0.07, 0.07, '#4a3a2a', TILE.bark);
