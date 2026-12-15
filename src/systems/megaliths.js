@@ -1,5 +1,5 @@
 // The four monumental places (owner, 2026-12-10: "build them and they are exceptions to the rules": RULES 24b and 24c do not hold for
-// them). Wordless scenery, not clues: no text, no chart mark, no Mara line. Full game only (RULES 29). Designs and numbers: the scale
+// them). Wordless scenery, not clues: no text, no chart mark, no Mara line. Designs and numbers: the scale
 // audit doc (one unit is about 1.3 m; the Gull is 6.9 long, 2.8 wide, her masthead 7.9 above the water). Placed in open water on seed
 // 1337 (searched 2026-12-10: no island within 40 of any of them). Spread round the deep sea the same day (owner: "distribute them
 // better"): the Treads moved east from (-325, 1842) and the Lintel from the north (-244, -1985) to the empty east, each still in its

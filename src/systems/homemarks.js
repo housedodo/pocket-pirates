@@ -18,7 +18,7 @@ const MARK_INSIDE = HOME_SOUND_R - 40;     // marks keep inside the Sound
 const MARK_CLEAR = 35;                     // open water round a mark (from any shore; the most open point on each line is taken)
 const MARK_APART = 120;                    // marks stand apart from each other
 const KESTREL_CLEAR = 40;                  // never on the Kestrel's two lines: that transit stays the only one with a ship under it
-const PIER_CLEAR = 60;                     // never by a harbour (RULES 24c: the main pier is the captain's)
+const PIER_CLEAR = 60;                     // never by a harbour (RULES 24h: the main pier is the captain's)
 const HOME_OFF = 70;                       // where a boat goes in to: this far off its harbour's shore, toward its mark
 const HIDE_R = 150;                        // a boat that is in is only put away when the ship is further off than this
 
