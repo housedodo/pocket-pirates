@@ -209,7 +209,8 @@ function doInteract(tg) {
   if (tg.kind === 'supper') { if (!rt.dig) startSupper(tg); return; }   // the keeper's supper (lantern.js)
   if (tg.kind === 'relight') {   // the Lantern Guild's dead light: oil from your lamp, and the keeper pays and marks the waters
     if (state.oil < RELIGHT_OIL) { toast(`The lamp needs ${RELIGHT_OIL} oil. You have ${Math.floor(state.oil)}.`, false, 3500); return; }
-    const d = tg.isl.desc; state.oil -= RELIGHT_OIL; mark('lantern', 1);   // the Guild remembers (systems/standing.js) (state.story.relit = state.story.relit || {})[d.id] = nightKey(); state.gold += RELIGHT_PAY;
+    const d = tg.isl.desc; state.oil -= RELIGHT_OIL; mark('lantern', 1);   // the Guild remembers (systems/standing.js)
+    (state.story.relit = state.story.relit || {})[d.id] = nightKey(); state.gold += RELIGHT_PAY;
     const k = G.revealAround(d.x, d.z); tg.isl.setLit(G.world.lit); G.audio.play('discover', { vol: 0.5 });
     toast(`The light is burning again. The keeper pays ${RELIGHT_PAY} gold${k ? ` and marks ${k} island${k > 1 ? 's' : ''} on your chart` : ''}.`, false, 6000);
     if (firstTime(state, 'relitLog')) { state.notes.push({ text: RELIT_LOG, dark: false }); setTimeout(() => toast(RELIT_LOG, false, 7000), 6500); if (rt.dread < HUSH.lantern) setTimeout(() => { if (!G.objectives.mate.busy) G.objectives.mate.say(RELIT_MARA); }, 2500); }   // L-19 (customs.js)
