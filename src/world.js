@@ -836,7 +836,7 @@ function heskLight(A, D, extra, d, rng) {
   for (const dz of [-0.55, 0.55]) { A.box(hx - 1.08, hy + 1.9, hz + dz, 0.4, 0.42, 0.42, WH, TILE.wall); A.box(hx - 1.08, hy + 2.32, hz + dz, 0.5, 0.12, 0.5, ROOF, TILE.roof); }   // the dormers
   A.box(hx + 0.6, hy + 2.3, hz - 0.6, 0.3, 0.9, 0.3, STONE, TILE.stone);   // the chimney
   // the shed down by the landing
-  const sx = tx + 2.5, sz = tz - 5.2, sy = g(sx, sz) - 0.1; A.box(sx, sy, sz, 1.5, 1.05, 1.2, '#6e655a', TILE.planks); A.gable(sx, sy + 1.05, sz, 1.7, 0.55, 1.4, ROOF, TILE.roof, '#6e655a');
+  const sx = tx + 2.5, sz = tz - 5.2, sy = g(sx, sz) - 0.1; A.box(sx, sy, sz, 1.5, 1.45, 1.2, '#6e655a', TILE.planks); A.gable(sx, sy + 1.45, sz, 1.7, 0.55, 1.4, ROOF, TILE.roof, '#6e655a');
   // stones along the shore
   for (let i = 0; i < 9; i++) { const th = rng() * 6.283, rr = d.r * (0.7 + rng() * 0.25), x = Math.cos(th) * rr, z = Math.sin(th) * rr; A.blob(x, g(x, z) - 0.3, z, 0.6 + rng() * 0.7, 0.35 + rng() * 0.4, 0.6 + rng() * 0.6, rng() < 0.5 ? '#5e5a54' : '#4a4744', TILE.stone, 0.35, i); }
   // her boat, pulled up on the stones below the shed, and her chair by the tower door (state props: foghaven.js sets isl.havenGone)
