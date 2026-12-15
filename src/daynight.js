@@ -64,7 +64,7 @@ export function applyTimeOfDay(stage, t, dread) {
   tod.sunAz = (0.5 - t) * Math.PI * 2;
   tod.sunElev = sh >= 0 ? sh * 1.0 * elevScale : sh * 0.8;
   { const mt = moonTime(t), msh = Math.sin((mt - 0.25) * Math.PI * 2);   // the moon on her own clock (systems/moon.js): she rises later each night
-    tod.moonAz = (0.5 - mt) * Math.PI * 2; tod.moonElev = msh >= 0 ? msh * elevScale : msh * 0.8; }
+    tod.moonAz = mt * Math.PI * 2; tod.moonElev = msh >= 0 ? msh * elevScale : msh * 0.8; }   // moonAz: she rises east like the sun but crosses the south, opposite a summer sun (was (0.5 - mt); audit 2026-12-15)
   { const e = eclipseNow(); tod.eclipse = e;   // the sun's eclipse: dusk at noon, the stars out
     if (e && e.kind === 'solar' && e.k > 0) { const ek = e.k * (e.total ? 1 : 0.45) * day;
       stage.skyTop.lerp(NIGHT_TOP, ek * 0.8); stage.skyHorizon.lerp(DUSK_HOR, ek * 0.5).lerp(NIGHT_HOR, ek * 0.5); stage.fog.lerp(NIGHT_FOG, ek * 0.6);
