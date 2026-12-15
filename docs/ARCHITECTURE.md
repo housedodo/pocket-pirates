@@ -14,7 +14,7 @@ systems/home.js         home is gentle: a low throw is not felt in Home Sound; t
 systems/noonbell.js     Tama's noon bell: it swings once per stroke and sounds the band's bell at the top of the swing
 systems/later.js        story delays on the game's clock: after(seconds, fn), ticked once a frame; never in a menu, waits out the quiet
 systems/interact.js     what E does where the ship is (getInteract, once a frame into rt.tg), doing it (tryInteract), going ashore, the anchor
-systems/storybeats.js   chapter notes, the fog wall and being lost, sea gates, seams and clues, lamp oil, torn sails, tacking, the hull, the demo end
+systems/storybeats.js   chapter notes, the fog wall and being lost, sea gates, seams and clues, lamp oil, torn sails, tacking, the hull, the end card
 systems/lullaby.js      the Two Players keep the Free Cays quiet; where they are, for the music
 systems/lostsailors.js  the sailors who went mad (deep dread)
 systems/edge.js         the Edge sequence

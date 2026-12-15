@@ -58,7 +58,6 @@ look changes on purpose, update `docs/STYLE.md` in the same commit. Design's are
   glowing pods and caps, black monoliths; the only style where anything glows). Never only purple orbs.
 - Birds: gulls thin out, then crows gather (5 to 28). Strata: warm-saturated (S0) to cold (S3) to bruised teal (S4) to bone on
   violet-black (S5); magenta only S4+.
-- The demo build has no dread at all.
 
 ## 5. Traps (learned the hard way)
 - **Texture multiplies colour.** A light paint on `TILE.planks` comes out brown. For a painted hull use `map: null` on its material, or
