@@ -3226,3 +3226,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - `node scripts/bow_checks.mjs` (offline, seconds): at full speed about 12 bursts a minute in a calm, 30 in a storm, 27 in the deep,
   43 in the deep in a storm; at 4 u/s almost none. Checked in headless stills in a clear-day rough sea; the motion and feel are not judged.
 
+- Owner, same day ("improve on the wave realism as you see fit and let the followers shadow disappear by day"): `ocean.js` SEA_LONG 0.7
+  (main swell and roller trains 1.43x longer), CHOP 0.7 (the short chop), WR 0.628 -> 0.9; heights unchanged. Fair rms slope 16.3 -> 11.7 deg,
+  storm 30 -> 23 deg, storm period 18.8 -> 12.8 s; float checks pass, the keel leaves the water far less (storm 46 -> 34% of frames).
+  Heel 0.16 -> 0.22 rad (`ship.js`). The follower's shadow fades in only after dusk (`danger.js`, `tod.night`).
