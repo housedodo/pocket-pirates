@@ -7,7 +7,6 @@ export function deepDevInstall() {
   installed = true;
   window.__game.deep = (k, a) => { const f = DEEP_DEV[k]; if (!f) return Object.keys(DEEP_DEV); f(a); return k; };
 }
-export const OFF = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 
 // ---- Still Water: a single ring of ripple on the dead flat water, with nothing to make it. One at most each time you come into the
 // still water, on about half of the visits, somewhere between 40 and 170 seconds in; a long way off, it spreads 14 seconds and is gone.

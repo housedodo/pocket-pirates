@@ -6,19 +6,18 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { plentyLevel, eventOf } from './harbours.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const SEE_R = 260;   // a harbour's smoke, flags and quay can be made out from this far (world units, from its middle)
 const book = () => state.story.news || (state.story.news = {});
 const now = () => (state.dayN || 0) + (state.time || 0);
 /** write down what harbour d is like now: how = 'seen' | 'docked' | 'heard'; at = when it was so (defaults to now) */
 export function learn(d, how, at = now()) {
-  if (DEMO() || !d || d.type !== 'harbour') return;
+  if (!d || d.type !== 'harbour') return;
   book()[d.id] = { at, plenty: plentyLevel(d), event: eventOf(d), how };
 }
 /** every second or so (main.js): harbours in sight are seen as they are */
 let acc = 0;
 export function newsTick(dt) {
-  if (DEMO() || !G.world || !G.ship || rt.boat) return;
+  if (!G.world || !G.ship || rt.boat) return;
   acc += dt; if (acc < 1) return; acc = 0;
   const S = G.ship.pos, B = book();
   for (const isl of G.world.islands.values()) {
@@ -37,7 +36,7 @@ function ago(at) {
 }
 /** the chart card's line for harbour d, or null if you know nothing of it */
 export function newsLine(d) {
-  const b = !DEMO() && d && book()[d.id]; if (!b) return null;
+  const b = d && book()[d.id]; if (!b) return null;
   const what = b.event ? EVENT[b.event] : PLENTY[b.plenty] || PLENTY[0];
   const how = b.how === 'heard' ? 'Heard' : b.how === 'docked' ? 'Ashore' : 'Seen';
   const when = ago(b.at);
@@ -45,7 +44,6 @@ export function newsLine(d) {
 }
 /** a hailed ship's harbour news (ui/shiptrade.js): up to two known harbours near her, as they were when she left them; a line, or null */
 export function hailNews(sh, rng) {
-  if (DEMO()) return null;
   const B = book(), deep = (rt.dread || 0) >= 0.55;
   const near = Object.keys(state.discovered).map((id) => { const [cx, cz] = id.split(',').map(Number); return G.world.desc(cx, cz); })
     .filter((d) => d && d.type === 'harbour' && !(B[d.id] && now() - B[d.id].at < 0.5))

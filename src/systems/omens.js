@@ -9,7 +9,7 @@
 // The Averted, the holding and mirror sails, the ghost wake and the follower are other things: no omen starts while any of them is up.
 // Rarity: none before dread 0.25 and none in home water below 0.45; only on open sea (90 from a shore); a quiet of 7 minutes at 0.25
 // shrinking to 3 at 0.9 between two of them, and then about one chance in fifty each second; the same one never twice running.
-// Never in the demo (main.js gates the call). Nothing is saved: they are ambient, not story (the first of each is not a flag).
+// Nothing is saved: they are ambient, not story (the first of each is not a flag).
 // Dev: __game.omen('school' | 'horizon' | 'glitter' | 'hung' | 'gull' | 'still') forces one now; no argument lists them and what is up.
 import * as THREE from 'three';
 import { rt, G } from '../core/runtime.js';

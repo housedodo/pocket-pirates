@@ -223,15 +223,15 @@ function doInteract(tg) {
   if (tg.kind === 'harbour') {
     const d = tg.isl.desc, rep = repOf(state, d.id);
     rep.region = d.region;   // its water's name counts toward it (systems/standing.js)
-    { const bl = window.__BUILD !== 'demo' && dockBlocked(d); if (bl) { toast(bl, false, 7000); backHint(); return; } }
+    { const bl = dockBlocked(d); if (bl) { toast(bl, false, 7000); backHint(); return; } }
     if (havenDock(d)) { backHint(); return; }
     worksDock(d);   // the great works: the quay mends her, the bell's night cheers the crew (systems/foghaven.js)   // the fog harbour: her note, and nobody to take your line once she is gone (systems/foghaven.js)   // a blockade: nobody comes out (systems/harbours.js)
-    if (window.__BUILD !== 'demo' && refuses(d, rep)) {   // the empty quay: nobody takes your line until what is owed is paid (a thriving harbour sooner, a dying one never: harbours.js refuseAt)
+    if (refuses(d, rep)) {   // the empty quay: nobody takes your line until what is owed is paid (a thriving harbour sooner, a dying one never: harbours.js refuseAt)
       if (rt.oweAsk === d.id && rt.tNow - (rt.oweAskT || 0) < 30) {   /* E again soon after being told: pay (a later visit is told again first) */ const g = payOwed(d.region); if (g) { rt.oweAsk = null; G.audio.play('buy'); toast(`You pay the harbourmaster ${g} gold. A boy comes down and takes your line.`, false, 6000); } else toast(`They want ${owed(d.region)} gold before anyone will take your line.`, false, 4000); return; }
       rt.oweAsk = d.id; rt.oweAskT = rt.tNow; toast(`${refuseLine(d)} (E again: pay what they say is owed, ${owed(d.region)} gold.)`, false, 7000); backHint(); return;
     }
     rt.backDoor = null; learn(d, 'docked');   // the chart's news of it (news.js)
-    { const nq = window.__BUILD !== 'demo' && noQuestions(d, rep); if (nq) setTimeout(() => toast(nq, (d.dread || 0) >= 0.55, 6500), 2200); }
+    { const nq = noQuestions(d, rep); if (nq) setTimeout(() => toast(nq, (d.dread || 0) >= 0.55, 6500), 2200); }
     { const et = eclipseTalk(); if (et) setTimeout(() => toast(et, false, 7000), 3600); }   // the quay talks of the eclipse (systems/moon.js)   // a dying harbour asks nothing (harbours.js)
     const now = state.dayN + state.time;   // game days (task R8); a save from before kept a wall-clock time here, which reads as long ago
     if (!(rep.last < 1e6) || now - rep.last > VISIT_GAP) rep.visits++;
@@ -254,23 +254,23 @@ function doInteract(tg) {
       if (cur && cur.id === 'perrin' && d.id === '0,-1' && !state.story.perrinNote && !state.story.letterP2) state.story.letterP2 = 'wait';   // the note waits as a letter; the player takes it
       if (perrinLetterDock(d)) setTimeout(() => toast(LETTER_HANDED, false, 9000), 1600);   // Perrin's sealed letter goes ashore (systems/storybeats.js)
       say = pierWord(d, !!(cur && cur.id === 'gossip')); }   // the hut's way: certain while "Ask around" is open, now and then once the bottles talk (systems/hutword.js, T2)
-    const g = state.greet, h = state.hut, told = state.story.rollSeen || 0, ending = state.story.demoEnd === 'pending' && !(window.__BUILD === 'demo' && state.story.endVoice), free = g.lastDay !== state.dayN || ending;   // one voice a day, wherever you dock
+    const g = state.greet, h = state.hut, told = state.story.rollSeen || 0, ending = state.story.demoEnd === 'pending', free = g.lastDay !== state.dayN || ending;   // one voice a day, wherever you dock
     if (!say && free && h && h.rolls.length > told) {   // someone already knows: always after the first throw, then now and then (E6: a chance, and not two within ROLL_GREET_GAP days)
       state.story.rollSeen = h.rolls.length;
       const last = state.story.rollGreetDay;
       if (told === 0 || ending || (Math.random() < ROLL_GREET_P && !(last != null && state.dayN - last < ROLL_GREET_GAP))) { state.story.rollGreetDay = state.dayN; say = rollGreeting(h.rolls[h.rolls.length - 1].n, state.time * 24, Math.random); if (ending) say.endsDemo = true; }
     }
     if (!say && ending && h && h.rolls.length) { say = rollGreeting(h.rolls[h.rolls.length - 1].n, state.time * 24, Math.random); say.endsDemo = true; state.story.rollSeen = h.rolls.length; }
-    if (!say && window.__BUILD !== 'demo') say = letterRumour(state, G.objectives.pending ? null : G.objectives.current, d, state.time * 24);   // asking around for Perrin's letter (systems/perrin.js)
-    if (!say && free && window.__BUILD !== 'demo') say = namedPier(d);   // Caravan Reef: the pier always has one rumour
-    const cold = window.__BUILD !== 'demo' && state.hut && state.hut.rolls && state.hut.rolls.length && friendLevel(rep) < 1 && refuseAt(d) != null;   // (a dying harbour talks to anyone)   // after the first throw, low standing: nobody tells you anything
-    if (!say && free && window.__BUILD !== 'demo' && !cold) say = placeRumour(state, d, state.time * 24);
+    if (!say) say = letterRumour(state, G.objectives.pending ? null : G.objectives.current, d, state.time * 24);   // asking around for Perrin's letter (systems/perrin.js)
+    if (!say && free) say = namedPier(d);   // Caravan Reef: the pier always has one rumour
+    const cold = state.hut && state.hut.rolls && state.hut.rolls.length && friendLevel(rep) < 1 && refuseAt(d) != null;   // (a dying harbour talks to anyone)   // after the first throw, low standing: nobody tells you anything
+    if (!say && free && !cold) say = placeRumour(state, d, state.time * 24);
     if (cold && !handOn('gobetween') && free && (state.story.coldDay !== state.dayN)) { state.story.coldDay = state.dayN; setTimeout(() => aside('Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.', false, 6000), 3400); }
-    if (handOn('gobetween') && window.__BUILD !== 'demo') { const h = placeRumour(state, d, state.time * 24, true); if (h) setTimeout(() => toast(`Nell comes back from the quay: "${h.text}"`, false, 8000), 4200); }   // the go-between (systems/hands.js)
-    if (!say && free && window.__BUILD !== 'demo') say = pilotSaying(d);
-    if (!say && free && window.__BUILD !== 'demo') say = rGreeting(d);   // lore connection C: when R. came through (rletters.js)   // how a way through is heard of (systems/passes.js, T4)   // asking around never runs out (T6 c, systems/perrin.js)
+    if (handOn('gobetween')) { const h = placeRumour(state, d, state.time * 24, true); if (h) setTimeout(() => toast(`Nell comes back from the quay: "${h.text}"`, false, 8000), 4200); }   // the go-between (systems/hands.js)
+    if (!say && free) say = pilotSaying(d);
+    if (!say && free) say = rGreeting(d);   // lore connection C: when R. came through (rletters.js)   // how a way through is heard of (systems/passes.js, T4)   // asking around never runs out (T6 c, systems/perrin.js)
     if (!say && free && G.laterOK()) say = renamedGreeting(state, d, Math.random);   // a place that was not always called that (D3)
-    if (!say && free && G.laterOK() && window.__BUILD !== 'demo' && !state.story.lullRumour && sectorAt(d.x, d.z, state.seed).faction.id === 'free') { state.story.lullRumour = 1; say = { speaker: 'oldsalt', text: 'In the Cays they say the dark keeps quiet while somebody plays.', story: true }; }   // points at the Two Players (the gentle ending)
+    if (!say && free && G.laterOK() && !state.story.lullRumour && sectorAt(d.x, d.z, state.seed).faction.id === 'free') { state.story.lullRumour = 1; say = { speaker: 'oldsalt', text: 'In the Cays they say the dark keeps quiet while somebody plays.', story: true }; }   // points at the Two Players (the gentle ending)
     if (!say && free && !state.story.tellGreet && G.lateTell() && Math.random() < 0.5) { state.story.tellGreet = 1; say = { speaker: 'harbourmaster', text: 'Captain. Just yourself again? I will put you down as one.', story: true }; }   // a tell: they greet only you
     if (!say && free && G.laterOK() && isOpen(state, 'tab', 'tavern') && Math.random() < 0.6 * talkative()) say = life.gossipAt(state, d);
     const hr = state.time * 24, cx = { region: regionAt(d.x, d.z, state.seed), hour: hr, night: hr >= 19 || hr < 5, dusk: hr >= 17 && hr < 20, evening: hr >= 17 || hr < 2, storm: G.weather.storm > 0.5, still: G.weather.storm < 0.3, fog: G.weather.fog > 0.4, lane: !!(rt.lane && rt.tNow - rt.lane.t < 90), job: !!state.job, dread: rt.dread, visits: rep.visits };
@@ -278,9 +278,9 @@ function doInteract(tg) {
     { const mr = G.laterOK() ? maraAt(state, d, cx) : null; if (mr) setTimeout(() => G.objectives.mate.aside(mr), 2600); }   // Mara, once per region, while the water is light (L-34)
     if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < talkative()) say = G.taleAt(d);
     if (!say && free && G.laterOK()) say = tradeRumour(d);
-    if (!say && free && G.laterOK() && window.__BUILD !== 'demo') say = wreckRumour(G.world, d);   // a wreck in its water (wrecks.js)   // where a good price is this week (trade.js)
+    if (!say && free && G.laterOK()) say = wreckRumour(G.world, d);   // a wreck in its water (wrecks.js)   // where a good price is this week (trade.js)
     if (!say && free && G.laterOK() && (g.day[d.id] == null || Math.random() < 0.3 * talkative())) say = pickGreeting({ hour: state.time * 24, weather: G.weather.label, dread: rt.dread, rnd: Math.random, custom: d.custom, event: isFestival(d) ? 'festival' : isMarketDay() ? 'market' : isLanternNight() ? 'lantern' : null, boat: (() => { const b = boatStatus(d, state.dayN, rt.dread, state.seed); return b.today === 'stayed' ? 'stayed' : b.yesterday === 'lost' ? 'lost' : null; })() });
-    if (!say && free && window.__BUILD !== 'demo') { const tl = G.threads.harbourLine(d); if (tl) say = { speaker: 'fisher', text: tl, dark: true, story: true }; }
+    if (!say && free) { const tl = G.threads.harbourLine(d); if (tl) say = { speaker: 'fisher', text: tl, dark: true, story: true }; }
     if (laneArrival(state, d, rt.lane && rt.tNow - rt.lane.t < 90 ? rt.lane : null)) setTimeout(() => aside('In by the buoys. The harbourmaster ticks a line in the book.', false, 4500), 1400);   // the Crown's record (regions.js)
     if (d.region === 'reef' && state.story.bounty) { const b = state.story.bounty; state.gold += b; state.story.bounty = 0; setTimeout(() => toast(`The Brotherhood pays the bounty: +${b} gold. "${BOUNTY_DEBT}"`, false, 6000), 1600); }   // raiders sunk in Reef waters (regions.js)
     rt.harbourIsl = tg.isl; rt.hbTab = d.services ? 'market' : 'board'; G.frameVillage(d); G.autosave();
@@ -393,12 +393,11 @@ function doInteract(tg) {
 export function goAshore(tg) {
   const d = tg.isl.desc;
   rt.dig = { key: tg.key, t: 0, label: 'Going ashore...', need: 2.6, done: () => {
-    if (d.lm === 'table' && tableOpen(state) && !state.story.ending && window.__BUILD !== 'demo') { G.places.visit(d.lm, state, {}); G.openTable(true); return; }
+    if (d.lm === 'table' && tableOpen(state) && !state.story.ending) { G.places.visit(d.lm, state, {}); G.openTable(true); return; }
     const r = G.places.visit(d.lm, state, { night: tod.night > 0.45, calm: G.weather.calm > 0.5, still: G.weather.storm < 0.3, tide: waterAt(), mara: true });   // still: the Two Players play on any night without a storm
     if (!r) return;
     if (r.clue) G.seeClue(r.clue);   // the ledger takes it; no popup (docs/WORLD_REDESIGN.md 6.7)
-    const demo = window.__BUILD === 'demo';
-    let text = r.dark && demo ? r.text.split('. ')[0] + '.' : r.text;
+    const text = r.text;
     const bits = [];
     if (r.gold) { const g = Math.round((r.gold[0] + Math.random() * (r.gold[1] - r.gold[0])) * (r.first ? 1 : G.ship.mods.lootMul)); state.gold += g; bits.push(`+${g} gold`); G.audio.play('treasure'); }
     if (r.ammo) { state.ammo += r.ammo; bits.push(`+${r.ammo} cannonballs`); }
@@ -415,7 +414,7 @@ export function goAshore(tg) {
       if (d.lm === 'keeper' && !r.first && state.hut && state.hut.rolls.length) chestAdd('slips', w);   // lore micro 2: left on Wick's step
       if ((d.lm === 'teo' || d.lm === 'ilse') && r.nothing && r.clue && state.story.lm2 && state.story.lm2[d.lm]) chestAdd('cayssails', w); }
     if (r.note) state.notes.push({ text: r.note, dark: false });
-    toast(text + (bits.length ? ` (${bits.join(', ')})` : ''), !!r.dark && !demo, 9000);
+    toast(text + (bits.length ? ` (${bits.join(', ')})` : ''), !!r.dark, 9000);
     if (r.first) state.stats.places = (state.stats.places || 0) + 1;
   } };
 }

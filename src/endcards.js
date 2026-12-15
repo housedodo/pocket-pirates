@@ -12,7 +12,7 @@ import { CARDS } from './endcards_data.js';
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 /** the card for an ending (a data URL), or null (the painted still stays) */
-export const cardFor = (id) => (window.__BUILD === 'demo' ? null : CARDS[id] || null);
+export const cardFor = (id) => CARDS[id] || null;
 
 /** the Table's island, if it is near */
 function tableDesc() {
@@ -23,7 +23,7 @@ function tableDesc() {
 /** Good Dreams, as its card shows it: the Gull at anchor off the Table, side on with her bow to the right, sails in, a calm clear night;
  *  the camera on the island's side of her, looking out to sea (the angle the card was painted from: the game's own side view) */
 export function dreamsSetup() {
-  const d = tableDesc(), ship = G.ship; if (!d || window.__BUILD === 'demo') return false;
+  const d = tableDesc(), ship = G.ship; if (!d) return false;
   const R = shoreR(d, 0) + 26;
   ship.pos.set(d.x + R, 0, d.z + 8); ship.heading = Math.PI; ship.speed = 0; ship.trim = 0; ship.vel = null; ship.yaw = 0;
   state.time = 0.775;   // the end of dusk: still light enough to see the Gull and the Table as the card shows them, and the night comes on as it does (owner, 2026-11-19: the hand-back was far darker than the card)

@@ -8,7 +8,7 @@
 //              from 0.75 there is no bird, and the log slowly swings round to point at the ship.
 //   jellyfish: each pulses on its own; from 0.5 they pulse together and their night light turns cold; from 0.7 the bloom keeps
 //              pace a little off the ship's side (never touching it, slower than the ship).
-// Nothing shows while the Edge runs (the sea is cut off at its lip). The demo has no dread, so it only ever shows the first of each. `?sea=0` (seawater.js) turns them off.
+// Nothing shows while the Edge runs (the sea is cut off at its lip). `?sea=0` (seawater.js) turns them off.
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';

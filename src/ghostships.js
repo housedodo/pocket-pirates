@@ -140,7 +140,7 @@ export class GhostShips {
   /** opts: { world, region(x, z) -> region id, canSpeak() -> bool, say(text) } */
   constructor(scene, opts = {}) {
     this.scene = scene; this.o = opts; this.built = {}; this.cur = null; this.done = {}; this.clock = 0; this.scan = 0;
-    this.on = typeof window !== 'undefined' && window.__BUILD !== 'demo' && state.seed === NAMED_SEED;
+    this.on = state.seed === NAMED_SEED;
   }
   /** the ghost's ship, built the first time and kept (hidden) afterwards */
   get(id) {

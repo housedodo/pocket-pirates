@@ -52,7 +52,7 @@ export function regionLook(stage, pos, dt, dread, seed) {
   const sw = {};   // the region's water (seawater.js), faded like the colours
   let k = 0, wm = 0; for (const c of COLS) mix.c[c].setRGB(0, 0, 0); for (const n of NUMS) mix.n[n] = 0;
   for (const id of IDS) {
-    const f = cur.w[id] * (id === 'drowned' ? (window.__BUILD === 'demo' ? 0 : 1) : fade); if (f < 1e-4) continue;   // the demo has no deep
+    const f = cur.w[id] * (id === 'drowned' ? 1 : fade); if (f < 1e-4) continue;
     const L = LOOKS[id]; k += f; sw[id] = f;
     for (const c of COLS) mix.c[c].r += L[c].r * f, mix.c[c].g += L[c].g * f, mix.c[c].b += L[c].b * f;
     for (const n of NUMS) mix.n[n] += L[n] * f;

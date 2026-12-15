@@ -21,7 +21,6 @@ import { cargo, GOODS } from './trade.js';
 import { chestAdd } from '../chest.js';
 import { waveHeight } from '../ocean.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const HAVEN_ID = '-12,-3', LIGHT_ID = '-13,-2';   // the harbour, and Hesper's rock with the light (world.js FORCED)                 // its cell (world.js FORCED); the Halved Isle is next door at -11,-2
 export const HAVEN = { x: -1355, z: -300, r: 27, name: 'Haven Hesk' };   // inside the bank (BARRIERS.broken R 210, centre -1231,-217)
 
@@ -50,7 +49,7 @@ const OPENS = { abandoned: [], flicker: [], stirring: ['market', 'jobs'], bustli
 /** ui/harbour.js, main.js: is this part of a harbour open (always true for any other harbour) */
 export function havenOpen(d, what) {
   if (d && d.services) return d.services.includes(what);   // a named trading port that offers only some services (namedisles.js: Caravan Reef)
-  if (!havenOn() || !isHaven(d)) return true;
+  if (!isHaven(d)) return true;
   return OPENS[haven().stage].includes(what);
 }
 const BEAT = {   // a line once, the first time the harbour is this well (on docking)
@@ -63,7 +62,6 @@ export const NOTE = 'Captain. The oil ran out and I lit the lamp anyway, and it 
 const S = () => { const f = state.story.fogh || (state.story.fogh = { given: 0, food: 0, hands: [], met: false, gone: false, goneAt: null, note: false, beats: {}, warned: false }); if (!f.hands) f.hands = []; return f; };
 const now = () => (state.dayN || 0) + (state.time || 0);
 export const isHaven = (d) => !!(d && d.id === HAVEN_ID && d.type === 'harbour');
-export const havenOn = () => !DEMO();
 
 /** the whole state, derived (cheap; called every frame) */
 export function haven() {
@@ -86,7 +84,7 @@ export function haven() {
 /** harbours.js plentyLevel: the haven's plenty is its stage, not the usual sum */
 export const havenPlenty = () => haven().plenty;
 /** places.js: the bank is gone (a ship sails in without the lantern) */
-export const fogLifted = () => havenOn() && haven().fogDensity < LIFT_AT;
+export const fogLifted = () => haven().fogDensity < LIFT_AT;
 
 /** each frame (main.js, after world.setLit): neglect may take her; the light dims and stutters with the harbour */
 let acc = 0, urlDone = false;
@@ -96,7 +94,7 @@ function urlFlag() {   // tests: ?foghaven=abandoned|flicker|stirring|bustling|f
   if (q) havenDebug.set(q);
 }
 export function havenTick(dt) {
-  if (!havenOn() || !G.world) return;
+  if (!G.world) return;
   if (!urlDone) { urlDone = true; urlFlag(); }
   rt.haven = { ...haven(), lifted: fogLifted(), glass: workDone('glass'), home: havenHome() };
   worksTick();   // places.js (the bank), world.js (her chair) read this
@@ -157,7 +155,7 @@ function rowersTick(dt, h) {
 
 /** docking (systems/interact.js): returns true when nobody takes your line (the lost harbour); first time there, her note */
 export function havenDock(d) {
-  if (!havenOn() || !isHaven(d)) return false;
+  if (!isHaven(d)) return false;
   const f = S();
   if (f.gone) {
     if (!f.note) {
@@ -198,7 +196,7 @@ function spoken(h) {
   return '"You can see the whole bay from the gallery now. I had forgotten how small it is."';
 }
 export function havenRows(d) {
-  if (!havenOn() || !isHaven(d) || S().gone) return '';
+  if (!isHaven(d) || S().gone) return '';
   const h = haven(), food = foodToGive(), hand = handToStay();
   let html = `<div class="sec">HESPER, WHO KEEPS THE LIGHT</div><small>${spoken(h)}</small>`;
   if (h.r >= 0.999) return html + worksRows();   // back: the great works (below)
@@ -242,7 +240,7 @@ export const WORKS = {
 };
 const W = () => { const f = S(); return f.works || (f.works = {}); };
 export const workDone = (id) => W()[id] != null;   // (the day it was done; day 0 counts)
-export const havenHome = () => havenOn() && !S().gone && workDone('quay') && workDone('glass') && workDone('bell');
+export const havenHome = () => !S().gone && workDone('quay') && workDone('glass') && workDone('bell');
 function worksRows() {
   const c = cargo(); let html = '<div class="sec">THE WORKS</div>';
   for (const [id, w] of Object.entries(WORKS)) {
@@ -263,7 +261,7 @@ function worksAct(id) {
 }
 /** systems/interact.js on docking here: the quay makes her sound; the bell's night does the crew good */
 export function worksDock(d) {
-  if (!havenOn() || !isHaven(d) || S().gone) return;
+  if (!isHaven(d) || S().gone) return;
   if (workDone('quay') && G.ship && state.hp < G.ship.mods.maxHp) { state.hp = G.ship.mods.maxHp; toast('The masons look her over and caulk what the sea opened. Hesper will not take money for it.', false, 6000); }
   if (workDone('bell') && state.story.mood != null) state.story.mood = Math.min(1, state.story.mood + 0.15);
 }

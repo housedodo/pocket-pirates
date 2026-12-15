@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 5e7ce51 on 2026-12-15. 2109 in-game lines carry an ID.
+into the game. Built from commit bea383b on 2026-12-15. 2108 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2109 lines.
+line says which file it goes back into. 2108 lines.
 
 
 
@@ -2481,7 +2481,6 @@ line says which file it goes back into. 2109 lines.
   MAIN-0215 | Captain... look at our chart. There is a hut on it now. I did not draw it. Did you?
 
 ### MAIN / showDemoEnd
-  MAIN-0216 | Keep sailing: everything inside the fog is still yours to do.
   MAIN-0217 | The fog thins. The sea is yours.
 
 ### MAIN / o
@@ -2952,6 +2951,7 @@ line says which file it goes back into. 2109 lines.
     was MAIN-0148 | a forecast and a rumour of the sea
     was MAIN-0212 | Perrin: "Be a dear and check my chart. ${d.name}, ${state.story.check.dir} of Tama, should have ${detail}. Nobody has been there to tell me, so I need eyes. Bring back my compass if you find it. It's the one that's wrong."
     was MAIN-0213 | The harbourmaster hands you a folded note from Old Perrin. (Journal)
+    was MAIN-0216 | Keep sailing: everything inside the fog is still yours to do.
     was MAIN-0231 | The Gull went under. A fisherman dragged you to ${tgt.name}. You lost ${lost} gold; the hull is repaired.
     was MAIN-0233 | The tide is out, Captain. Keep off the shallows, and the wrecks give up more at low water.
     was MAIN-0236 | The crew came back empty-handed. Hold still!

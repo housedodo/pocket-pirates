@@ -15,7 +15,6 @@ import { fixedWrecks, revealWreck } from './systems/wrecks.js';
 import { oilCap } from './oil.js';
 
 export const FIND_CHANCE = 0.4;
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 
 // keepsakes for the sea chest: all remnants (sold for a little, or kept)
 const CURIOS = {
@@ -58,7 +57,7 @@ const notYet = (ids) => ids.filter((id) => !(state.story.chest || []).some((x) =
 
 /** one find for the chest on island `d` (or null: coin alone). Nothing is changed until `.apply()`. */
 export function rollFind({ world, d, region, dark, first, force }) {   // force: the dev panel asks for one kind (chart, goods, part, page, curio, oddity, cache)
-  if (!force && (first || DEMO() || Math.random() >= FIND_CHANCE)) return null;
+  if (!force && (first || Math.random() >= FIND_CHANCE)) return null;
   const kinds = [];
   const wreck = world ? fixedWrecks(world).filter((w) => !state.rumoured['wreck:' + w.id] && !(state.collected && state.collected.has && state.collected.has('fw:' + w.id)) && w.id !== 'husband' && w.id !== 'gull')
     .sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z))[0] : null;

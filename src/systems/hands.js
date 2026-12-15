@@ -9,7 +9,6 @@ import { G } from '../core/runtime.js';
 import { toast } from '../ui/dom.js';
 import { pxi } from '../pixelui.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const HANDS_MAX = 2;
 const deliveriesIn = (region) => Object.entries(state.rep || {}).reduce((a, [id, r]) => { const [cx, cz] = id.split(',').map(Number), d = G.world && G.world.desc(cx, cz); return a + (d && d.region === region ? r.deliveries || 0 : 0); }, 0);
 const deliveries = () => Object.values(state.rep || {}).reduce((a, r) => a + (r.deliveries || 0), 0);
@@ -46,19 +45,17 @@ const LATER = {
 };
 /** systems/voyage.js voyageDock: a hand's later line, once */
 export function handLater() {
-  if (DEMO()) return null;
   for (const id of handsAboard()) { const h = H()[id]; if (h.said || (state.dayN || 0) - (h.day || 0) < LATER_DAYS) continue; h.said = true; return `${HANDS[id].name}: ${LATER[id]}`; }
   return null;
 }
 const H = () => state.story.hands || (state.story.hands = {});
-export const handOn = (id) => !DEMO() && !!(H()[id] && H()[id].aboard);
+export const handOn = (id) => !!(H()[id] && H()[id].aboard);
 export const handsAboard = () => Object.keys(HANDS).filter(handOn);
 /** main.js refreshMods: what the hands change in the ship's numbers */
 export function handMods(m) { if (handOn('gunner')) m.reload *= 0.8; return m; }
 const hereOK = (id, d) => { const h = H()[id]; if (h && h.at) return h.at === d.id; const w = HANDS[id].where; return !w || w === d.region || (w === 'home' && d.id === '0,-1'); };
 /** the tavern's rows (ui/harbour.js): who is here to sign on, who can be left here */
 export function handRows(d) {
-  if (DEMO()) return '';
   let html = '';
   for (const [id, h] of Object.entries(HANDS)) {
     if (h.off && h.off()) continue;

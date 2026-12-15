@@ -10,10 +10,7 @@ import { stageOf } from './palette.js';
 export const MUSIC_BANDS = [0.36, 0.45, 0.52, 0.64, 0.78, 0.9];
 
 // Master switch for all sound (files in public/audio/, else the synthesised fallback).
-export const AUDIO_ENABLED = !(typeof window !== 'undefined' && window.__SILENT);   // the demo ships with sound too (without the dread-stage cues, see DEMO_SKIP); the silent build sets __SILENT
-// cues the demo never plays (no dread there): left out of the demo file and never loaded, to keep it small and spoiler-free
 const VARY = new Set(['buy', 'cast', 'bite', 'catch', 'card']);   // one-shots that come in runs: a little pitch drift each time
-const DEMO_SKIP = new Set(['deepbell', 'fog_note', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck']);   // full game only: the Bell Below thread, and the dread stems (the demo has no dread)
 
 export const CUES = {
   loops: [
@@ -88,7 +85,7 @@ export class AudioBus {
   }
 
   async start() {
-    if (!AUDIO_ENABLED || this.ctx) return;
+    if (this.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     this.ctx = new AC();
@@ -113,7 +110,6 @@ export class AudioBus {
     // one-shots first (cheap), then ambience, then music, yielding between cues so the game stays smooth
     const order = [...CUES.oneShots, 'sea', 'rain', 'rain_2', 'rain_storm', 'gulls', 'coast', 'forest', ...LAYERS, ...TAVERN, ...HUT];
     for (const k of order) {
-      if (window.__BUILD === 'demo' && DEMO_SKIP.has(k)) continue;
       await this.load(k);
       if (CUES.loops.includes(k)) this.startLoop(k);
       await tick();
@@ -210,7 +206,6 @@ export class AudioBus {
    *  one-note tone's pitch; `pan` -1..1 */
   chime(key, { vol = 1, freq = null, pan = 0 } = {}) {
     const notes = TONES[key]; if (!notes || !CUES.oneShots.includes(key)) return;
-    if (window.__BUILD === 'demo' && DEMO_SKIP.has(key)) return;
     for (const [f, dur, v, delay] of notes) {
       const go = () => this._note(freq || f, { dur, vol: v * vol * this.v(key), pan });
       if (delay) setTimeout(go, delay); else go();

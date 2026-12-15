@@ -54,7 +54,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 
 ## Sound
 24b. **Regions differ by their rules, never by words** (`src/regions.js` holds every number): a region's rule must be readable from
-    what the player sees there (STYLE 4) and must not explain the story. The demo never gets the Drowned.
+    what the player sees there (STYLE 4) and must not explain the story.
 24e. **A named harbour may narrow its services** (2026-12-02): `NAMED.<id>.services` (and `noLamps`) in `namedisles.js`; `havenOpen` and `ui/harbour.js SV` honour it. A patron's story keeps the board it needs.
 24c. **The main pier is the captain's** (2026-11-14): nothing is moored at it or placed beside it; a harbour's own boats use its side jetty.
 25. **Only cues listed in `CUES.oneShots` (`src/audio.js`) play.** Silence elsewhere is on purpose. Adding a cue means adding it there and to `docs/AUDIO.md`.
@@ -63,7 +63,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 28. **A sound that carries story needs a silent twin.** What the sound shows must also be visible; a player with the sound off must still be able to notice.
 
 ## Code
-29. **The demo build is a different game.** `window.__BUILD === 'demo'`: no dread, the chapter fog wall, no caves, no threads, no Table, no test tools. Anything from after the hut must be gated out of it. Check before every demo rebuild that nothing new leaks.
+29. **RETIRED 2026-12-15.** Was: the demo build is a different game. The owner decided on 2026-12-15: "remove that"; the demo build, its code paths (`window.__BUILD === 'demo'`, `DEMO`), its build targets and `docs/DEMO_CHECKLIST.md` are gone. Nothing needs gating out of a demo any more. The number stays so older notes still point at it.
 30. **Goals are asked for by id, never by number.** Outside `objectives.js`, "how far along" is `goalReached(state, 'tavern')` (or `goalIdx(id)`); `GATE` in `gates.js` and `OIL_FROM` hold goal ids. The saved `state.goals.i` is still an index: adding, removing or moving a goal needs a save migration (`state.goals.v`, in `src/core/state.js`) so an old save lands on the matching goal; `chapterOf` and the `ch` of each goal decide `GATES` and `UNLOCK`.
 31. **Old saves must load.** New state goes in `state.story` with a safe default when absent (a container's empty shape goes in `STORY_SHAPE`, `core/state.js`). Never rename a saved key without a migration.
 32. **Clues are the only story ledger.** A clue is a row in `src/clues.js`; seeing it sets `state.story.seen[id]`; what it grants is a capability, never a popup. Question levels are derived, never stored.
@@ -75,14 +75,12 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 
 ## Working
 37. **After a change:** build (`npx vite build`), look at it in the headless browser, commit, push. Say what was verified and what was not.
-38. **The single-file games are rebuilt only when asked** (`npx vite build && python3 scripts/single.py`). After a rebuild, open the demo file once and check it starts, the fonts are in, and nothing from rule 29 shows.
+38. **The single-file games are rebuilt only when asked** (`npx vite build && python3 scripts/single.py`). After a rebuild, open the full file once and check it starts and the fonts are in.
 38a. **The standalone app (Electron, `electron/`) is built only when the owner asks** (2026-11-13). Never pack or send a new app on your own, not even after rebuilding the single-file games. How to build it when asked: `electron/README.md`.
-39. **Checks that exist:** `npm run smoke` (`scripts/smoke.cjs`: boots the full game headless (the demo only with `SMOKE_DEMO=1`; owner, 2026-11-28: "from now on, only check the full game and not the demo anymore"; earlier: the full game and the demo with its own dev server, fails on any console error, sails 60 game seconds, opens the log, runs `clueLint`, checks the R1 guard and that the demo is closed; about 3 minutes; run it before every commit that touches code), `scripts/world_checks.cjs` (the strata walls; needs the dev server and a quiet machine, it is timing-based) and `scripts/art_checks.cjs`. `node scripts/spacing_checks.cjs` (2026-12-01: shore gap >= 24, harbours >= 160 apart, a named place's ring >= 60 clear, widest open water <= 460, neighbour hop p90 <= 260; four seeds; needs the dev server).
-39a. **Only the full game is checked** (owner, 2026-11-28): smoke, screenshots and playthrough checks run the full game. The demo is not tested unless the owner asks; its rules (29) still stand for anything written. Never run two headless checks at once (they starve each other and time out): run smoke alone, or on a snapshot copy of the repo.
+39. **Checks that exist:** `npm run smoke` (`scripts/smoke.cjs`: boots the full game headless with its own dev server, fails on any console error, sails 60 game seconds, opens the log, runs `clueLint`, checks the R1 guard (the demo run was dropped 2026-12-15); about 3 minutes; run it before every commit that touches code), `scripts/world_checks.cjs` (the strata walls; needs the dev server and a quiet machine, it is timing-based) and `scripts/art_checks.cjs`. `node scripts/spacing_checks.cjs` (2026-12-01: shore gap >= 24, harbours >= 160 apart, a named place's ring >= 60 clear, widest open water <= 460, neighbour hop p90 <= 260; four seeds; needs the dev server).
+39a. **Only the full game is checked** (owner, 2026-11-28): smoke, screenshots and playthrough checks run the full game. Never run two headless checks at once (they starve each other and time out): run smoke alone, or on a snapshot copy of the repo.
 40. **The headless browser runs at about a tenth of real speed.** Wait on game state, not on wall-clock time. Never judge feel, latency or sound from it; say so.
-41. **Every change ends in the docs:** `PROGRESS.md` (what landed), and whichever of `CANON.md`, `STYLE.md`, `DESIGN.md`, `AUDIO.md`, `DEMO_CHECKLIST.md` it touches. A doc that is wrong is a bug.
+41. **Every change ends in the docs:** `PROGRESS.md` (what landed), and whichever of `CANON.md`, `STYLE.md`, `DESIGN.md`, `AUDIO.md` it touches. A doc that is wrong is a bug.
 
-## Before shipping the demo
-- The owner plays one fresh voyage to the hut (target: under 45 minutes) and notes which of the three small wrong things were noticed (the third oar was cut, CANON 2026-11-12).
+## Before shipping
 - The font licence files are read and kept (Pirata One, Jersey 10, DotGothic16: SIL Open Font License as recorded; not yet opened and checked).
-- `docs/DEMO_CHECKLIST.md` from top to bottom.

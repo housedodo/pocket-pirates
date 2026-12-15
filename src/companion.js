@@ -5,7 +5,7 @@ import { mats } from './psx.js';
 
 // A little ship's companion that wanders the deck now and then: a cat or a gull. Purely for company: it does not talk,
 // is never needed for anything and never changes with dread (the wrong things stay elsewhere). Prototype for the concept
-// sketch (dev hook `__game.companion('cat' | 'gull')`); not part of the demo yet.
+// sketch (dev hook `__game.companion('cat' | 'gull')`); not in the game yet.
 const mesh = (b) => new THREE.Mesh(b.geometry(), mats.props);
 const part = (build, x, y, z) => { const b = new Builder(); build(b); const m = mesh(b); m.position.set(x, y, z); return m; };
 

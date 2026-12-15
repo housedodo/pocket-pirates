@@ -11,7 +11,7 @@
 //           has been a few days. Long without, gums bleed and the work is slow; longer, a hand is too sick to stand and is put aboard
 //           a passing boat for home. Rats get into the bread locker now and then, unless the ship's cat is aboard. Shown only in
 //           Mara's words and the Ship's book.
-//   nerves  night far from land (after the first throw; never in the demo): alone in the dark, small wrong things gather (rt.nerves,
+//   nerves  night far from land (after the first throw): alone in the dark, small wrong things gather (rt.nerves,
 //           not saved). A light that keeps pace astern and is gone when you turn to it; a bell with no ship; a count of the crew that
 //           comes out one too many. The lamp, a full crew and good spirits keep it back; the dawn clears it.
 import * as THREE from 'three';
@@ -25,7 +25,6 @@ import { handLeaves, handLater } from './hands.js';
 import { pierWord } from './conduct.js';
 import { sellable } from '../jobs.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 // ---- the numbers (tune by hand)
 export const STORE_MAX = 6, STORE_START = 4;                  // days of food and of water the casks hold; a new voyage starts with
 export const STORE_BURN = 1, STORE_HAND = 0.25;               // days used per game day, and how much more each hired hand eats
@@ -64,11 +63,11 @@ export const band = (m = mood()) => BANDS.find(([k]) => m >= k)[1];
 const nowD = () => (state.dayN || 0) + (state.time || 0);
 /** days since fresh food (a harbour, fruit) */
 export const freshDays = () => { if (state.story.fresh == null) state.story.fresh = nowD(); return Math.max(0, nowD() - state.story.fresh); };
-export const sick = () => !DEMO() && freshDays() >= SICK_AT;
+export const sick = () => freshDays() >= SICK_AT;
 const fruitAboard = () => Object.keys(state.fruit || {}).find((k) => state.fruit[k] > 0);
 const spareFruit = () => { const f = sellable(state).fruit; return Object.keys(f).find((k) => f[k] > 0); };   // fruit no commission is waiting for
 /** main.js refreshMods: the crew's spirits in the work */
-export function moodMods(m) { if (DEMO()) return m; const w = WORK[band()]; m.digTime *= w[0]; m.reload *= w[1]; m.speed *= SAIL_WORK[band()]; m.turn *= SAIL_WORK[band()] > 0.9 ? 1 : 0.88; if (sick()) { m.digTime *= SICK_WORK[0]; m.reload *= SICK_WORK[1]; } return m; }
+export function moodMods(m) { const w = WORK[band()]; m.digTime *= w[0]; m.reload *= w[1]; m.speed *= SAIL_WORK[band()]; m.turn *= SAIL_WORK[band()] > 0.9 ? 1 : 0.88; if (sick()) { m.digTime *= SICK_WORK[0]; m.reload *= SICK_WORK[1]; } return m; }
 const bump = (d) => { state.story.mood = clamp(mood() + d, 0, 1); };
 
 // ---- docking (systems/interact.js): spirits up; a hand at the end of his rope goes ashore
@@ -94,7 +93,6 @@ const DAYS = ['none', 'a day', 'two days', 'three days', 'four days', 'five days
 const daysWord = (n) => DAYS[Math.max(0, Math.min(6, Math.floor(n + 0.2)))];
 /** the Ship's book (logbook.js): [html, bind] */
 export function partCrew(h3, ent) {
-  if (DEMO()) return null;
   const S = stores(), b = band();
   const how = { glad: 'In good spirits. Somebody sings below.', steady: 'Steady. They do what is asked.', quiet: 'Quiet. Too long at sea.', sullen: 'Sullen. The work is slow.' }[b];
   const fd = freshDays(), hale = fd >= LOSE_AT ? 'Sick. Some cannot stand.' : fd >= SICK_AT ? 'Gums bleeding. They need fruit.' : fd >= FRESH_EAT + 1 && !fruitAboard() ? 'Hale, for now. Nothing fresh aboard.' : 'Hale.';
@@ -114,7 +112,7 @@ function nervesTick(dt) {
   const dark = tod.night > 0.6 && !rt.modal && !rt.boat;
   const nk = state.dayN + (state.time < 0.5 ? -0.5 : 0);   // one night spans midnight
   if (N.night !== nk) { N.night = nk; N.done = {}; }
-  const on = !DEMO() && after && dark && far;
+  const on = after && dark && far;
   let rise = NERVE_RISE * (S.flame ? 0.5 : 1) * (band() === 'glad' ? 0.7 : 1) * (1 - 0.2 * ((state.crew && state.crew.length) || 0));
   rt.nerves = clamp((rt.nerves || 0) + (on ? rise : -NERVE_FALL * (tod.night < 0.2 ? 4 : 1)) * dt, 0, 1);
   const n = rt.nerves;
@@ -170,7 +168,7 @@ function healthTick(days) {
 // ---- each frame (main.js)
 const seen = { fish: null, fruit: null, sunk: null, chest: null, rest: null, grove: null };
 export function voyageTick(dt) {
-  if (DEMO() || !rt.started) return;
+  if (!rt.started) return;
   const S = stores(), st = state.stats, days = dt / DAY_LENGTH;
   if (seen.fish == null) Object.assign(seen, { fish: st.fish || 0, fruit: st.fruitPicked || 0, sunk: st.sunk || 0, chest: st.treasures || 0, rest: state.story.restDay, grove: state.story.lm && state.story.lm.grove });
   const live = !rt.modal || rt.modal === 'dive';

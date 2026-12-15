@@ -11,7 +11,6 @@
 //             deep dread and well away from land, a long dark shape comes up under the water and keeps pace behind the ship. It never
 //             shows itself. A ship under way with her lamp lit it only follows; one that lies still, or sails dark at night, it strikes from
 //             below: the hull, the crew's nerve. Shallow water near an island, or the dawn, sends it down. A better lantern keeps it further off.
-// Full game only (the demo has its own, gentler sea).
 import { isKnown } from '../clues.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -21,7 +20,6 @@ import { cargo } from './trade.js';
 import * as THREE from 'three';
 import { scene } from '../core/engine.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 // ---- the numbers (tune by hand)
 export const REGION_THREAT = { home: 0.6, free: 0.85, crown: 1.0, lantern: 1.0, reef: 1.25, drowned: 1.3 };
 export const DAY_GROWTH = 0.5, DAY_FULL = 30;            // threat rises by half again over the first 30 days
@@ -34,17 +32,16 @@ export const BOARD_GOLD = 0.15;                           // the share of the go
 export const threatAt = (region) => (REGION_THREAT[region] || 1) * (1 + DAY_GROWTH * Math.min(1, (state.dayN || 0) / DAY_FULL));
 /** traffic.js: a raider is armed for her water (her hull grows with the threat) */
 export function armRaider(s) {
-  if (DEMO()) return;
   const th = threatAt((s.faction && s.faction.id) || 'free');
   s.threat = th; s.maxHp = s.hp = Math.round(s.hp * (0.8 + 0.4 * th));
 }
 /** combat.js: her shot (damage, spread) and the time to her next one */
-export const raiderShot = (s) => { const th = DEMO() ? 0.8 : (s.threat || 1); return { dmg: (HIT[0] + Math.random() * (HIT[1] - HIT[0])) * th, spreadK: 1 / Math.sqrt(th), cdK: 1 / (0.8 + 0.2 * th) }; };
+export const raiderShot = (s) => { const th = s.threat || 1; return { dmg: (HIT[0] + Math.random() * (HIT[1] - HIT[0])) * th, spreadK: 1 / Math.sqrt(th), cdK: 1 / (0.8 + 0.2 * th) }; };
 
 /** main.js passes this as onHitPlayer: the hurt, and now and then a fire */
 export function playerHit(dmg, owner) {
   hurtPlayer(dmg);
-  if (DEMO() || owner !== 1) return;
+  if (owner !== 1) return;
   const p = Math.max(0.05, FIRE_P - FIRE_HULL * FIRE_P * ((state.upgrades && state.upgrades.hull) || 0));
   if (Math.random() < p && !(rt.fire > 0)) {
     rt.fire = FIRE_TIME; rt.fireTick = 0;
@@ -54,7 +51,6 @@ export function playerHit(dmg, owner) {
 
 /** each frame (main.js, after combat.update) */
 export function dangerTick(dt) {
-  if (DEMO()) return;
   const ship = G.ship; if (!ship) return;
   if (rt.fire > 0) {   // the fire: hull burns, smoke rises from the deck; rain, hands and a sound hull put it out sooner
     const hands = 1 + 0.25 * ((state.upgrades && state.upgrades.crew) || 0) + 0.2 * ((state.upgrades && state.upgrades.hull) || 0);
@@ -102,7 +98,7 @@ function shadowMesh() {
   shadow.renderOrder = 3; scene.add(shadow); return shadow;
 }
 export function followerTick(dt) {
-  if (DEMO() || !G.ship || !G.world) return;
+  if (!G.ship || !G.world) return;
   const ship = G.ship, dread = rt.dread || 0, night = G.daynight ? G.daynight.night : ((state.time || 0) > 0.8 || (state.time || 0) < 0.2);
   const land = G.world.nearest && G.world.nearest(ship.pos.x, ship.pos.z, FOLLOW_LAND);
   const dawn = (state.time || 0) > 0.22 && (state.time || 0) < 0.3;
@@ -138,13 +134,11 @@ export const deeds = () => state.story.deeds || (state.story.deeds = {});
 const deed = (k, n = 1) => { const D = deeds(); D[k] = (D[k] || 0) + n; };
 /** traffic.js: she has struck her colours and is running */
 export function raiderSubmits(s) {
-  if (DEMO()) return;
   toast('She strikes her colours and runs for it. Let her go, or run her down.', false, 6500);
   if (G.objectives && G.objectives.mate && !rt.mercySaid) { rt.mercySaid = true; setTimeout(() => G.objectives.mate.say('She has struck, Captain. Your call.'), 1800); }
 }
 /** traffic.js: she got away, struck and unhunted */
 export function raiderSpared(s) {
-  if (DEMO()) return;
   deed('spared'); standingMark(s, 1);
   if (state.story.mood != null) state.story.mood = Math.min(1, state.story.mood + 0.05);
   toast('She is hull down and gone. You let her go.', false, 5000);

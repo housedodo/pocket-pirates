@@ -1,10 +1,8 @@
 """Build the single-file games from dist/ (run after `npx vite build`):  python3 scripts/single.py
-  pocket-pirates-demo.html  for playing and sharing: sound on (without the dread-stage cues), no mixer, no test tools
-  pocket-pirates-demo-silent.html  the demo with no sound at all (no files, no synth), small
   pocket-pirates-dev.html   for working: every sound in public/audio + volumes.json, the mixer (F8) and test tools on
   pocket-pirates-full.html  for playtesting the whole game: every sound, no mixer, no test tools, URL flags ignored
   pocket-pirates-mobile.html  the full game for phones (touch controls always on, a smaller interface, pinch to zoom)
-With names (demo, silent, dev, full) only those are built, e.g. `python3 scripts/single.py full`."""
+With names (dev, full, mobile) only those are built, e.g. `python3 scripts/single.py full`."""
 import base64, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,19 +25,14 @@ def build(boot):
   out = re.sub(r'<link rel="stylesheet" crossorigin href="([^"]+)">', lambda m: '<style>' + open(P(m.group(1))).read() + '</style>', out)
   return re.sub(r'url\((fonts/[^)]+\.woff2)\)', lambda m: 'url(data:font/woff2;base64,' + b64(os.path.join(ROOT, 'public', m.group(1))) + ')', out)
 
-# cues the demo never plays (no dread there): not shipped in the demo file
-DEMO_SKIP = {'deepbell', 's2_bass', 's2_drums', 's2_guitar', 's2_pluck', 'nd_pluck', 'nd_shaperbox', 'nd_strings', 'nd_bell', 'nd_pad', 's3_bass', 's3_bell', 's3_pluck'}   # keep in step with DEMO_SKIP in src/audio.js
-demo_sounds = {k: v for k, v in sounds.items() if k not in DEMO_SKIP}
 for name, boot in [
-    ('pocket-pirates-demo.html', f"<script>window.__BUILD='demo';window.__AUDIO={json.dumps(demo_sounds)};window.__VOLUMES={json.dumps(volumes)};</script>"),
-    ('pocket-pirates-demo-silent.html', "<script>window.__BUILD='demo';window.__SILENT=true;window.__AUDIO={};window.__VOLUMES={};</script>"),
     ('pocket-pirates-dev.html', f"<script>window.__BUILD='dev';window.__AUDIO={json.dumps(sounds)};window.__VOLUMES={json.dumps(volumes)};</script>"),
     ('pocket-pirates-full.html', f"<script>window.__BUILD='full';window.__AUDIO={json.dumps(sounds)};window.__VOLUMES={json.dumps(volumes)};</script>"),
     ('pocket-pirates-mobile.html', f"<script>window.__BUILD='full';window.__MOBILE=true;window.__AUDIO={json.dumps(sounds)};window.__VOLUMES={json.dumps(volumes)};</script>"),   # the full game for phones: touch controls, a smaller interface, pinch to zoom
 ]:
   want = sys.argv[1:]
-  if want and not any(name == f'pocket-pirates-{w}.html' or (w == 'silent' and name.endswith('demo-silent.html')) for w in want): continue
+  if want and not any(name == f'pocket-pirates-{w}.html' for w in want): continue
   out = build(boot)
   open(os.path.join(ROOT, name), 'w').write(out)
   print(f'{name}: {len(out) / 1e6:.1f} MB')
-print(f'({len(sounds)} sounds in the dev build, {len(demo_sounds)} in the demo, {len(volumes)} volume settings)')
+print(f'({len(sounds)} sounds, {len(volumes)} volume settings)')

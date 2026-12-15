@@ -77,7 +77,7 @@ export function edgePull(e, d) {
 /** start it now (dev: __game.edge()); the trigger below calls this once a voyage. run: a saved run to pick up again.
  *  The hole's middle is AHEAD + HOLE_R straight ahead of the ship (or at: [x, z], the place clearFor chose) */
 export function startEdge(ship, fadeEl, run = null, at = null) {
-  if (rt.edge || window.__BUILD === 'demo') return false;
+  if (rt.edge) return false;
   const R = EDGE.HOLE_R, h = run ? run.h : ship.heading, f = [Math.sin(h), -Math.cos(h)], r = [Math.cos(h), Math.sin(h)];
   let c = run ? run.c : at;
   if (!c && run && run.lip) c = [run.lip[0] + f[0] * R, run.lip[1] + f[1] * R];   // a run saved before the hole (2026-12-10): its lip becomes the rim

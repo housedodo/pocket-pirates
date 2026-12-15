@@ -8,7 +8,7 @@
 //     empty and goes up empty. Once a day per light. The Guild's people tend lamps, not nets (regions.js sellMul).
 //   C4 (owner, 2026-11-18): on a dead light the keeper is on his gallery at dusk all the same, in the dark: no lantern, no wave, and
 //     he does not follow the ship. E there brings nothing (he looks at the dark lamp); relighting it (interact.js) still works.
-// Nothing here is said in words but one line of Mara's, once. Demo-safe: no dread, nothing from after the hut.
+// Nothing here is said in words but one line of Mara's, once.
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';

@@ -20,10 +20,10 @@ export const CHAPTERS = [
   { n: 'V', title: 'Strange notes', act: 'Loose talk' },
   { n: 'VI', title: 'The table', act: 'Loose talk' },
 ];
-/** how far from Tama the fog lets you sail, per chapter (the demo ends after chapter VI) */
+/** how far from Tama the fog lets you sail, per chapter */
 export const GATES = [430, 430, 820, 1250, 1650, 1650];
 /** the chapter a system opens in */
-export const UNLOCK = { fish: 1, oars: 2, passengers: 2, crew: 3, dice: 3, haggle: 3, cards: 3, cannons: 3 };   // the demo shows every part of the game, so nothing opens after it ends
+export const UNLOCK = { fish: 1, oars: 2, passengers: 2, crew: 3, dice: 3, haggle: 3, cards: 3, cannons: 3 };
 
 export const MAIN_GOALS = [
   {
@@ -276,7 +276,6 @@ export function strataGate(state, tideFalling) {
 }
 export const gateRadius = (state, tideFalling) => {
   if (state.story.free) return Infinity;
-  if (typeof window !== 'undefined' && window.__BUILD === 'demo') return GATES[Math.min(GATES.length - 1, chapterOf(state))];   // the demo keeps its chapter fog
   const ch = chapterOf(state);
   // until the first throw the wall is the chapter's, however well the ship is fitted (CANON 2026-11-13; owner 2026-11-16, G-28).
   // A save whose ship already lies outside is lost in the fog and drifts back toward Tama like any ship past the wall (seaGate).
@@ -420,7 +419,7 @@ export class Objectives {
     this.stall = 0;        // seconds without progress: Mara nudges after a while
   }
   get state() { return this.d.state; }
-  get current() { const g = MAIN_GOALS[this.state.goals.i] || null; return g && g.full && typeof window !== 'undefined' && window.__BUILD === 'demo' ? null : g; }   // the demo ends at the hut
+  get current() { return MAIN_GOALS[this.state.goals.i] || null; }
 
   start() {
     const g = this.state.goals;
