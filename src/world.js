@@ -8,7 +8,7 @@ import { lean, form, bandTint, isleBand, shoreK, formHeight, bandRock, bandSpire
 import * as THREE from 'three';
 import { Builder, darken } from './builder.js';
 import { TILE } from './textures.js';
-import { mats, psxMaterial } from './psx.js';
+import { mats, psxMaterial, U } from './psx.js';
 import { hash2, mulberry32, fbm, clamp, angleDiff, smoothstep } from './util.js';
 import { dreadAtDistance } from './palette.js';
 import { MARK } from './systems/mark.js';   // the empty patch of sea the picked islands' cairns are laid towards (darkRuins)
@@ -544,8 +544,6 @@ function lanternMan(b, x, y, z, ry, rng) {
   villager(b, x, y, z, ry, rng, 'oldsalt');
   b.push(x, y, z, ry); b.box(0.36, 0.55, 0.12, 0.05, 0.3, 0.05, '#3a3036', TILE.stone); b.box(0.36, 0.36, 0.12, 0.14, 0.17, 0.14, '#ffd890', TILE.glow); b.pop();
 }
-function smoke(b, x, y, z, n = 4) { for (let i = 0; i < n; i++) b.blob(x + i * 0.3, y + i * 0.8, z + Math.sin(i) * 0.3, 0.3 + i * 0.16, 0.25 + i * 0.12, 0.3 + i * 0.16, i < 2 ? '#a8a4a6' : '#d0ccce', TILE.white, 0.35, i + x); }
-
 // ---- house kinds (all face +z local, base at y)
 export const HOUSES = ['cottage', 'townhouse', 'stilt', 'round', 'tavern', 'warehouse', 'belltower', 'colonial', 'planter', 'thatch', 'church'];
 // the Caribbean palette (colonial towns, as in the old pirate games): warm terracotta, palm thatch, pastel and whitewashed walls, bright shutters
@@ -1619,8 +1617,7 @@ function decorate(d, rng, A, B, D, extra) {
           const fx = Math.sin(tv.ry), fz = Math.cos(tv.ry);
           for (let i = 0; i < n(9); i++) { const a = (rng() - 0.5) * 2.4, r = 2.6 + rng() * 3, dx = Math.sin(tv.ry + a) * r, dz = Math.cos(tv.ry + a) * r; villager(cr.evening, tv.x + dx, yy, tv.z + dz, Math.atan2(-dx, -dz), rng, pickCol(rng, ['fisher', 'oldsalt', 'docker', 'market', 'harbourmaster'])); }
           for (const side of [-1, 1]) { const lx = tv.x + fx * 4 + fz * side * 2, lz = tv.z + fz * 4 - fx * side * 2; cr.evening.box(lx, yy, lz, 0.12, 2.0, 0.12, '#3a3036', TILE.bark); cr.evening.box(lx, yy + 2.0, lz, 0.32, 0.36, 0.32, '#ffffff', TILE.glow); }
-          cr.evening.push(tv.x, yy, tv.z, tv.ry); smoke(cr.evening, -1.56, 5.2, -0.76, 5); cr.evening.pop();
-          cr.dawn.push(tv.x, yy, tv.z, tv.ry); smoke(cr.dawn, -1.56, 5.2, -0.76, 3); cr.dawn.pop();
+          { const c = Math.cos(tv.ry), s = Math.sin(tv.ry); extra.smokeAt = [tv.x + c * -1.56 + s * -0.76, yy + 5.2, tv.z - s * -1.56 + c * -0.76]; }   // the chimney: its smoke is drawn live (Island, puffs)
         }
         // night: empty streets, one watchman with a lantern near the dock (none at all in a sleepy village)
         if (lively > 0.3 && !d.noLamps) { const [x, z] = dockAt(Rp * 0.45, 1.2); lanternMan(cr.night, x, yy, z, -dockTh, rng); }
@@ -1763,6 +1760,21 @@ export class Island {
       isl.phase = phase;
       for (const [k, m] of Object.entries(isl.crowd)) { const rule = LAYER_RULES[k]; m.visible = !isl.isDark && !isl.landed && (rule ? rule(isl, phase, d) : k === phase && (isl.plenty ?? 0) > -2 && isl.event !== 'fever'); }   // nobody about in a dying harbour or one with fever (harbourState)   // landed: where a low throw landed, the quay is empty
     });
+    if (extra.smokeAt && this.crowd.evening) {   // the tavern's chimney smoke (art direction 2026-12-15, "more alive"): puffs that rise, drift
+      // downwind (the wind's own direction), swell and then shrink away, while the evening or the dawn crowd is about. Was a still stack.
+      const pb = new Builder(); pb.blob(0, 0, 0, 1, 0.82, 1, '#c4c0c2', TILE.white, 0.35, 5); const geo = pb.geometry(); this.geos.push(geo);
+      const puffs = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(geo, mats.props); m.visible = false; this.group.add(m); return m; });
+      const [sx, sy, sz] = extra.smokeAt;
+      this.anim.push((t, isl) => {
+        const eve = isl.crowd.evening.visible, on = eve || !!isl.crowd.dawn?.visible, n = eve ? 6 : 4, wx = U.uWindDir.value.x, wz = U.uWindDir.value.y;
+        for (let i = 0; i < puffs.length; i++) {
+          const m = puffs[i]; m.visible = on && i < n; if (!m.visible) continue;
+          const a = (t * 0.11 + i / n) % 1, k = (0.22 + a * 0.6) * Math.min(1, (1 - a) * 3.5);   // its age: grows as it rises, gone at the top
+          m.position.set(sx + wx * a * a * 3.4, sy + a * 5, sz + wz * a * a * 3.4);   // straight up at first, then bent over by the wind
+          m.scale.set(k, k, k); m.rotation.y = i * 1.7 + a;
+        }
+      });
+    }
     this.walkers = [];
     for (const w of extra.walkers || []) {
       const pb = new Builder();
