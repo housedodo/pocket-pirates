@@ -4,7 +4,6 @@ import { litAt } from '../systems/moon.js';
 import { clamp } from '../util.js';
 import { U } from '../psx.js';
 import { OCEAN_STYLES } from '../ocean.js';
-import { AUDIO_ENABLED } from '../audio.js';
 import { Mixer } from '../mixer.js';
 import { SoundStudio } from '../studio.js';
 import { tod, LAMPS, NIGHT_SET, NIGHT_MODES } from '../daynight.js';
@@ -129,7 +128,6 @@ export function initPause1() {
 /** boot code that ran at this point in main.js; main.js calls it in the same place */
 export function initPause2() {
   // ---------------------------------------------------------------- pause menu
-  if (!AUDIO_ENABLED) $('pbSoundMenu').style.display = 'none';
   rt.volT = 0;
   for (const r of $('pbVols').querySelectorAll('.pvol')) {   // the player's own volume sliders
     const inp = r.querySelector('input'), k = inp.dataset.k;

@@ -2,7 +2,7 @@
 // leave them on the harbour until next time"; "the boat is a third way to access it"; "make one more clue per region only be reached by
 // boat or bell, and if you don't have the clue, you cannot proceed"). The design is docs/proposals/DIVE_AND_BOAT.md; the models src/gear.js.
 //   Bought at any harbour's shipwright (GEAR). Aboard, each costs a little speed (GEAR_DRAG); left at a harbour it waits there, and only
-//   that harbour gives it back (state.story.gearAt). Full game only: the demo has neither.
+//   that harbour gives it back (state.story.gearAt).
 //   SITES: one per region, each reached only by the bell (down) or the boat (in). Its clue (clues.js, gear: true) is what reads the region
 //   (clues.js regionSeen): without it the region does not count, and the sea past 1950 and that region's letter do not open.
 //   The bell: E at a site where the water shows something (a ring of bubbles) lowers it, then its own screen: the view out of the port,
@@ -30,7 +30,6 @@ import { tooRough } from './deepseas.js';
 import { refuses, eventOf, isNight, stairOf } from './harbours.js';
 import { siteShelf, shallowsTick, shallowsInteract, shallowsFind, shallowsState } from './shallows.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 
 // ---- buying: the two cards at the shipwright (ui/harbour.js)
 export const GEAR = [
@@ -65,7 +64,6 @@ export const takeBack = (id) => { delete gearAt()[id]; if (id === 'boat') { dele
 export const washedUp = (id) => id === 'boat' && gearAt().boatWashed != null;
 /** the speed the gear costs (main.js refreshMods multiplies by it) */
 export const gearDrag = () => 1 - (aboard('bell') ? GEAR_DRAG.bell : 0) - (aboard('boat') ? GEAR_DRAG.boat : 0);
-export const gearOn = () => !DEMO();
 
 // ---- the sites: one per region (the clue rows are in clues.js, `gear: true`). Placed off a landmark of that region's water.
 export const SITES = [
@@ -191,7 +189,6 @@ function shutHarbour(range) {
   const d = h.desc; return refuses(d, state.rep[d.id] || { visits: 0, deliveries: 0, region: d.region }) || eventOf(d) === 'blockade' ? h : null;
 }
 export function gearInteract(inBoatMode) {
-  if (!gearOn()) return null;
   if (inBoatMode) {
     const B = rt.boat;
     if (Math.hypot(G.ship.pos.x - B.ax, G.ship.pos.z - B.az) < BACK_R) return { kind: 'gear', key: 'gear:back', act: 'back', prompt: '[E] Climb back aboard the Gull' };
@@ -406,7 +403,7 @@ function towPlace(S) {   // behind her, at the end of the line, pointing after h
   T.x = S.pos.x + bx * (3.6 + TOW_LEN * 0.9); T.z = S.pos.z + bz * (3.6 + TOW_LEN * 0.9); T.vx = T.vz = 0; T.h = S.heading; T.F = {};
 }
 function towBoat(dt, t, wave) {
-  const S = G.ship, want = aboard('boat') && !rt.boat && gearOn();
+  const S = G.ship, want = aboard('boat') && !rt.boat;
   if (!want) { if (T.mesh) { T.mesh.visible = false; for (const r of T.rope) r.visible = false; } T.on = false; return; }
   if (!T.mesh) towMake();
   if (!T.on || Math.hypot(T.x - S.pos.x, T.z - S.pos.z) > TOW_LEN + 30) { towPlace(S); T.on = true; }
@@ -462,7 +459,6 @@ function towBoat(dt, t, wave) {
 export const towState = () => ({ x: T.x, z: T.z, h: T.h, taut: T.taut, on: T.on });
 
 export function gearTick(dt, t, wave = 1) {
-  if (!gearOn()) return;
   towTick(dt);
   if (!tick0) { tick0 = true; buildMarks(); }
   const S = G.ship, H = S.gear;
@@ -473,7 +469,7 @@ export function gearTick(dt, t, wave = 1) {
     H.drop += (want - H.drop) * Math.min(1, dt * 1.2); H.place();
   }
   towBoat(dt, t, wave);
-  if (gearOn()) shallowsTick(dt, t);   // shelves, the three island groups (systems/shallows.js)
+  shallowsTick(dt, t);   // shelves, the three island groups (systems/shallows.js)
   for (const g of marks) { g.position.y = Math.sin(t * 0.9 + g.userData.bob) * 0.12; g.visible = Math.hypot(g.position.x - S.pos.x, g.position.z - S.pos.z) < 500; }
   const B = rt.boat; if (!B) return;
   S.rowing = true; S.oarOut = 1;

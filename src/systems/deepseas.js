@@ -2,23 +2,22 @@
 // top of the stage's own (DEEP_SWELL); burying her bow at speed there ships green water (a shudder, way lost, the helm slow for a moment).
 // The towed boat can be swamped there and is gone (buy another); the rowing boat cannot be put in the water in big seas (gearplay.js).
 // In the deepest water (FOUNDER_DREAD) a storm works at the hull; if it gives out there, or she is sunk there, she founders, and the
-// captain wakes at Tama at dawn, the Gull at the pier, dry. The cargo and the towed boat are gone; nothing else is said. Not in the demo.
+// captain wakes at Tama at dawn, the Gull at the pier, dry. The cargo and the towed boat are gone; nothing else is said.
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { toast, $ } from '../ui/dom.js';
 import { smoothstep } from '../util.js';
 import { aboard } from './gearplay.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const DEEP_FROM = 0.65, DEEP_SWELL = 0.4, SWAMP_EVERY = 70, FOUNDER_DREAD = 0.85, STORM_WORK = 6;   // dread; added swell; mean s; dread; s per point of hull
 /** main.js: the swell, made bigger in deep water */
-export const deepSwell = (dread) => (DEMO() ? 1 : 1 + DEEP_SWELL * smoothstep(DEEP_FROM, 0.9, dread));
-const deep = () => !DEMO() && (rt.dread || 0) >= DEEP_FROM;
+export const deepSwell = (dread) => 1 + DEEP_SWELL * smoothstep(DEEP_FROM, 0.9, dread);
+const deep = () => (rt.dread || 0) >= DEEP_FROM;
 /** the rowing boat cannot be launched (gearplay.js) */
 export const tooRough = () => deep() && (G.weather.storm > 0.3 || (rt.dread || 0) > 0.75);
 let greenT = 0, workT = 0;
 export function deepTick(dt) {
-  if (DEMO() || !rt.started || rt.modal || !G.ship) return;
+  if (!rt.started || rt.modal || !G.ship) return;
   const S = G.ship, F = S.float;
   if (greenT > 0) { greenT -= dt; S.yaw = (S.yaw || 0) * 0.9; }
   if (!deep()) return;
@@ -40,7 +39,7 @@ export function deepTick(dt) {
   }
 }
 /** storybeats.sinkPlayer asks first: in the deepest water she founders instead */
-export const foundersHere = () => !DEMO() && (rt.dread || 0) >= FOUNDER_DREAD;
+export const foundersHere = () => (rt.dread || 0) >= FOUNDER_DREAD;
 const LINES = ['The sea comes over the rail and does not go back.', 'Somebody is ringing the bell. Nobody is at the bell.', '', 'Tama. Morning. The Gull at her pier, dry, her lines made fast in a hand that is not yours.'];
 export function founder() {
   if (rt.founding) return; rt.founding = true;

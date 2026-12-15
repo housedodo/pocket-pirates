@@ -19,7 +19,6 @@
 import * as THREE from 'three';
 import { rt, G } from '../core/runtime.js';
 import { state } from '../core/state.js';
-import { DEMO } from '../core/config.js';
 import { scene } from '../core/engine.js';
 import { tod } from '../daynight.js';
 import { waveHeight } from '../ocean.js';
@@ -33,7 +32,7 @@ import { toast } from '../ui/dom.js';
 import { stareTick } from './stare.js';
 import { device } from '../input.js';
 
-const on = () => !DEMO && rt.started && !rt.titleScene;
+const on = () => rt.started && !rt.titleScene;
 
 // ---------------------------------------------------------------- the glass (improvements 2 and 10)
 export const GLASS_FOV = (spy) => 26 - 4 * (spy || 0);   // degrees: the eye's 62 narrows to this
@@ -158,7 +157,7 @@ function tickDark(dt) {
 export const SALVAGE_ROUND = 8, SALVAGE_ROUNDS = 4, SETTLE_P = 0.1, SALVAGE_DAY = 4;
 /** getInteract (interact.js): a derelict in reach */
 export function derelictNear() {
-  if (DEMO || !G.traffic) return null;
+  if (!G.traffic) return null;
   const S = G.ship;
   for (const s of G.traffic.ships) if (s.mode === 'derelict' && !s.sinking && (s.searched || 0) < SALVAGE_ROUNDS && Math.hypot(s.x - S.pos.x, s.z - S.pos.z) - 2 * ((s.root && s.root.scale.x) || 1) < 24)   // the old one-press boarding (ui/shiptrade.js) is this now
     return { kind: 'derelict', key: 'der' + s.id, s, prompt: s.searched ? '[E] Search her deeper' : '[E] Search her' };
@@ -213,7 +212,7 @@ function tickDeck(dt) {
 export function seacraftTick(dt, rawDt, live) {
   tickGlass(rawDt);
   stareTick(dt, live);
-  if (DEMO || !G.ship) return;
+  if (!G.ship) return;
   tickWrack(dt);
   if (!live || !(dt > 0)) return;
   rt.salvage = !!(rt.dig && /^der/.test(rt.dig.key || ''));   // aboard a derelict: lying still draws the follower sooner (danger.js)

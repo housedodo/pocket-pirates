@@ -1,4 +1,4 @@
-// The Drowned waters (2026-11-13, owner; regions.js): the sea breathes. Full game only (the demo never reaches them).
+// The Drowned waters (2026-11-13, owner; regions.js): the sea breathes.
 //   - OFF with the reefs (core/config.js REEFS_ON, owner 2026-11-26): drownedTick returns at once and the Drowned are open at any hour.
 //     What follows is the belt as it was, kept for when the reefs return: a shoal belt rings them (regions.js BELT, from Tama), a white
 //     race that throws a ship back and scrapes her while shut; on a low-water night (calendar.js lowWater) it would lie quiet and open
@@ -37,7 +37,6 @@ function build() {   // white water along the belt near the ship: flat foam patc
 }
 
 export function drownedTick(dt, t, wave) {
-  if (window.__BUILD === 'demo') return;
   if (!REEFS_ON) return;   // the belt is a reef: off with the reefs (owner, 2026-11-26: "the reefs are still following me, remove them completely";
                            // its foam and teeth were laid round the ship's own bearing, so they moved with her). The Drowned are open at any tide meanwhile
   const p = G.ship.pos, r = Math.hypot(p.x, p.z), near = Math.abs(r - (BELT[0] + BELT[1]) / 2) < 260;

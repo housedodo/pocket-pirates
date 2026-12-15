@@ -78,7 +78,6 @@ export const STAKE_CLEAR = 300, STAKE_CLEAR_MIN = 150;   // wanted clear of ever
 export const STAKE_WRECK_OFF = 7;   // its wreck comes up this far from the stake
 const STAKE_SEEN = 520;   // drawn within this of the ship
 let stake = null, placeT = 0;
-const isFull = () => typeof window === 'undefined' || window.__BUILD !== 'demo';
 function stakeWreck(k) {
   const a = (Math.abs(Math.round(k.x * 7 + k.z * 13)) % 628) / 100;
   return { id: `stake:${Math.round(k.x)},${Math.round(k.z)}`, x: k.x + Math.cos(a) * STAKE_WRECK_OFF, z: k.z + Math.sin(a) * STAKE_WRECK_OFF, seed: Math.abs(Math.round(k.x * 31 + k.z)) % 1e6, stake: true, risen: !!k.risen };
@@ -108,7 +107,6 @@ function stakeMesh() {
   g.userData.rag = rag; return g;
 }
 function stakeTick(dt) {
-  if (!isFull()) return;
   const ship = G.ship;
   let k = state.story.reefStake;
   if (!k) {   // placed once, the first time the ship is out in Reef water after the first throw

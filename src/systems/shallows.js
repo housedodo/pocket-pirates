@@ -8,7 +8,6 @@
 //            the Sandbar Cays (Free Cays): three low sand cays and a stilt hut between them, empty, the kettle warm;
 //            the Mangroves (Reef waters): three dark tangles on their roots, channels between, fireflies at night, a camp in the middle;
 //            the Tide Rocks (Crown waters): three rocks the low tide joins with sand spits; in the middle a stone only the low water shows.
-//   Full game only; the demo has neither the boat nor these.
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -24,7 +23,6 @@ import { lowWater, waterAt } from './calendar.js';
 import { handOn } from './hands.js';
 import { SANDBANKS_ON } from '../core/config.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const GROUND_PAD = 1.5;   // the Gull's keel finds the shelf this far inside its edge
 const shelves = [];              // [x, z, r]: every disc, in the world
 let built = false, groups = [];
@@ -47,7 +45,7 @@ function chain(ox, oz, ang, pts, rng) {
 const banks = [];   // { x, z, r }
 function addBank(discs) {
   for (const d of discs) shelves.push(d);
-  if (DEMO() || !discs.length) return;
+  if (!discs.length) return;
   let cx = 0, cz = 0; for (const [x, z] of discs) { cx += x; cz += z; } cx /= discs.length; cz /= discs.length;
   let R = 0; for (const [x, z, r] of discs) R = Math.max(R, Math.hypot(x - cx, z - cz) + r);
   banks.push({ x: cx, z: cz, r: R });
@@ -173,7 +171,6 @@ export function siteShelf(id, ox, oz, ang) {
 
 function build() {
   built = true;
-  if (DEMO()) return;
   for (const g of GROUPS) { const at = placeGroup(g); if (at) groups.push(buildGroup(g, at)); }
 }
 /** main.js: the shelves near (x, z) for the sea's shallow water, as [x, z, r, dist] */
@@ -187,7 +184,6 @@ let lastFloat = null, groundT = -99;
 /** each frame (gearplay.js): the Gull grounds on a shelf; the boat goes over shelves but not through islets (or the spits at low tide) */
 export function shallowsTick(dt, t) {
   if (!built) build();
-  if (DEMO()) return;
   const S = G.ship, boat = !!rt.boat;
   if (!boat) {
     let hit = null, best = 0;

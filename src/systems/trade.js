@@ -5,7 +5,6 @@
 import { state } from '../core/state.js';
 import { hash2, mulberry32 } from '../util.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const GOODS = {
   cloth: { name: 'Bolts of cloth', one: 'cloth', from: 'crown', base: 22 },
   coir:  { name: 'Coir rope', one: 'coir rope', from: 'free', base: 18 },
@@ -31,7 +30,7 @@ export const MADE_MUL = 0.55, WANT_MUL = 1.75, DRIFT = 0.22, SELL_CUT = 0.9;   /
 export const HOLD = 4, HOLD_HULL = 2;     // crates the hold takes, and more per hull level
 export const RUMOUR_P = 0.3;
 
-export const tradeOn = (d) => !DEMO() && d && d.region !== 'drowned';
+export const tradeOn = (d) => d && d.region !== 'drowned';
 const week = () => Math.floor((state.dayN || 0) / 7);
 const strHash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };   // (the name's length alone made home, free and reef drift as one, and coir with salt)
 const drift = (region, good) => 1 + (mulberry32(hash2(week(), strHash(region) * 31 + strHash(good), (state.seed || 1) + 77))() - 0.5) * 2 * DRIFT;

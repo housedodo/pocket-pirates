@@ -21,7 +21,6 @@
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { DEMO } from '../core/config.js';
 import { scene } from '../core/engine.js';
 import { CELL, hasLighthouse, terrainHeight, shoreR } from '../world.js';
 import { BARRIERS } from '../landmarks.js';
@@ -47,7 +46,7 @@ export const SLICK_GAPS = 4, SLICK_HALF = 16;
 export const LAMP_EYES = 6, LAMP_AIM = 0.1, LAMP_SEE = 450;   // s with the lamp out; rad off the harbour's bearing; how far a light is seen
 export const RIBS_SET = 34, RIBS_LULL = 9;     // s: one set of breakers and the lull that ends it
 
-const on = () => !DEMO && !!(state.hut && state.hut.rolls && state.hut.rolls.length);
+const on = () => !!(state.hut && state.hut.rolls && state.hut.rolls.length);
 const night = () => tod.night > 0.4;
 let made = null;
 /** the wall's still lights, gaps and slicks for this voyage's sea (made once per seed) */

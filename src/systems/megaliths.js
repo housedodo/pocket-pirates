@@ -29,7 +29,6 @@ import { deepTick, deepSolids, deepWind, deepHush } from './deepforms.js';   // 
 import { DEEP_DEV, stillRing, stillRingNow } from './deepbeats.js';   // the wordless beats (dev calls: __game.deep(...))
 import { avertedTick } from './averted.js';   // the rare thing of the open deep
 
-const OFF = () => typeof window !== 'undefined' && (window.__BUILD === 'demo');
 /** where they stand (world units) and their calm boxes (half extents, axis aligned) */
 export const MEGA = {
   floor:     { x: 780,   z: -1299, hx: 160, hz: 160, calm: 0 },
@@ -199,7 +198,6 @@ const _c = new THREE.Color();
 const inBox = (M, x, z, pad = 0) => Math.abs(x - M.x) < M.hx + pad && Math.abs(z - M.z) < M.hz + pad;
 /** main.js, every frame: builds them the first time, shows the near ones, sets the sea's calm box, and runs what they do */
 export function megaTick(dt) {
-  if (OFF()) return;
   if (!built) { built = build(); if (!built) return; }
   deepTick(dt); avertedTick(dt);
   const s = G.ship; if (!s) return;
@@ -262,17 +260,16 @@ export function megaTick(dt) {
   }
 }
 /** main.js: what the ship cannot sail through, near the nearest one */
-export function megaSolids(list) { if (!OFF()) { for (const o of solidsNow) list.push(o); deepSolids(list); } }
+export function megaSolids(list) { for (const o of solidsNow) list.push(o); deepSolids(list); }
 /** main.js: the sea's small life keeps out of the still water too */
-export function megaNoLife() { const F = MEGA.floor; return OFF() || near !== 'floor' ? [] : [{ x: F.x, z: F.z, r: F.hx * 1.3 }]; }
+export function megaNoLife() { const F = MEGA.floor; return near !== 'floor' ? [] : [{ x: F.x, z: F.z, r: F.hx * 1.3 }]; }
 /** main.js: the felt wind (the colonnade stills it) and the turned wind after the lintel (eased back over two minutes) */
 export function megaWind(wind) {
-  if (OFF()) return;
   if (rt.megaTurn > 0) wind.raw += Math.PI * smoothstep(0, 0.3, rt.megaTurn);
   if (rt.megaWind !== undefined && rt.megaWind < 1) wind.strength *= rt.megaWind;
   if (deepWind() < 1) wind.strength *= deepWind();
 }
 /** main.js: the hour the sky is drawn at (the lintel's slot shows the other half of the day) */
-export const megaHour = (t) => (OFF() ? t : (t + (rt.megaHour || 0)) % 1);
+export const megaHour = (t) => (t + (rt.megaHour || 0)) % 1;
 /** main.js -> audio: 0..1, how far the music has been taken away */
-export const megaHush = () => (OFF() ? 0 : Math.max(rt.megaHush || 0, deepHush()));
+export const megaHush = () => Math.max(rt.megaHush || 0, deepHush());
