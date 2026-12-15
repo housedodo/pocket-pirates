@@ -3204,3 +3204,6 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - The Cistern and the four places (`systems/deepbeats.js`): wider basin and higher walls each visit, the lagging hour, the old wake, the
   second gate; Still Water's ring, the Colonnade's extra column, the Treads below at night, the Lintel's other hour. Dev: `__game.deep()`.
 - Smoke passed; 14 forced scenes ran without console errors; look and feel not yet seen in a real browser.
+- Owner follow-ups the same day: S5 counts sea regions only (`clues.js regionsSeen`); Tama never refuses, it remarks (`harbours.js refuseAt`,
+  `noQuestions`); the demo build is gone (`single.py` builds dev, full, mobile; RULES 29 retired); the card after the first throw lost
+  "TO BE CONTINUED" and "End of the HOIST demo"; the five built HTMLs are untracked (`.gitignore`). Smoke passed.
