@@ -228,7 +228,7 @@ export function shallowsTick(dt, t) {
 // ---- what the boat finds in the middle of each group (E, from the boat)
 const FIND = {
   cays: { prompt: '[E] Climb the ladder', once: 'Nobody. A kettle on the stove, still warm. Two cups on the table, one turned down. The bunk is made, tight, the way you make a bunk for someone else.', again: 'The kettle is still warm.' },
-  mangrove: { prompt: '[E] Go ashore at the camp', once: 'A cold fire, a hammock, a tin of biscuit with the lid on. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.', again: 'The fire is cold. The marks on the stake have not gone on.' },
+  mangrove: { prompt: '[E] Go ashore at the camp', once: 'A cold fire, a hammock, a tin of biscuit, unopened. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.', again: 'The fire is cold. The marks on the stake have not gone on.' },
   tide: { prompt: '[E] Look at the stone', once: 'An old mooring stone with an iron ring, worn bright on one side. Somebody has tied up here at the bottom of the tide, often, for a long time. The knot is still on the ring.', again: 'The knot is still on the ring.', low: true },
 };
 export function shallowsInteract() {

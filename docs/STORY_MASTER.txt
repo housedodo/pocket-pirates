@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 468f89a on 2026-12-15. 2107 in-game lines carry an ID.
+into the game. Built from commit 9892d5d on 2026-12-15. 2107 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -2748,7 +2748,6 @@ line says which file it goes back into. 2107 lines.
   MAIN-0433 | She grounds with a long creak. The water here is too shallow for the Gull.
   MAIN-0434 | Nobody. A kettle on the stove, still warm. Two cups on the table, one turned down. The bunk is made, tight, the way you make a bunk for someone else.
   MAIN-0435 | The kettle is still warm.
-  MAIN-0436 | A cold fire, a hammock, a tin of biscuit with the lid on. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
   MAIN-0437 | The fire is cold. The marks on the stake have not gone on.
   MAIN-0438 | An old mooring stone with an iron ring, worn bright on one side. Somebody has tied up here at the bottom of the tide, often, for a long time. The knot is still on the ring.
   MAIN-0439 | The knot is still on the ring.
@@ -2924,6 +2923,9 @@ line says which file it goes back into. 2107 lines.
 ### MAIN / ADDED 2026-12-15
   MAIN-0588 | Nell comes back from the quay: "${h.text}"
 
+### MAIN / ADDED 2026-12-15
+  MAIN-0589 | A cold fire, a hammock, a tin of biscuit, unopened. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2978,6 +2980,7 @@ line says which file it goes back into. 2107 lines.
     was MAIN-0420 | Nobody comes down to take your line. On the lighthouse steps her chair stands empty, a note under the lamp.
     was MAIN-0426 | "${hand} has three roofs back on. Sabe in Galra taught me the wick, when he could still see. Tell him the light is going."
     was MAIN-0427 | "Sabe in Galra taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
+    was MAIN-0436 | A cold fire, a hammock, a tin of biscuit with the lid on. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
     was MAIN-0459 | Hesper comes down the steps with a roll of canvas under her arm. "The old lamp-room hangings. Sails, if you want them. The light does not need them now."
     was MAIN-0465 | A man in a good coat is waiting at the foot of the gangplank with a box of papers. "Ambrose Teague. The guilds send me to keep your charters straight. I need very little room." He takes less than that, and the hold seems bigger for it.
     was MAIN-0551 | Out of the silt inside the ring of stones. Palm-sized, and warm on one side only.
