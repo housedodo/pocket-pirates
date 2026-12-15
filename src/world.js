@@ -53,13 +53,13 @@ const FORCED = {
   '1,0': null,
   '-2,-1': { type: 'harbour', x: -232, z: -128, r: 30 },   // a second harbour inside the first fog radius, so early errands have somewhere to go
   '-1,0': { type: 'sandbar', x: -112, z: 30 },
-  // the fog harbour beside the Halved Isle (systems/foghaven.js; owner, 2026-11-26), inside its fog bank; full game only, the demo keeps open water
+  // the fog harbour beside the Halved Isle (systems/foghaven.js; owner, 2026-11-26), inside its fog bank
   // and one more island in the fog (owner, 2026-11-26: "the area should be bigger and cover one more island"), the bank's far side
-  '-11,-1': typeof window !== 'undefined' && window.__BUILD === 'demo' ? null : { type: 'jungle', x: -1180, z: -95 },
+  '-11,-1': { type: 'jungle', x: -1180, z: -95 },
   // (owner, 2026-11-27: "distance the Halved Isle and Haven Hesk more"): the harbour across the bank from the isle, about 150 apart, and
   // Hesper's light on a rock of its own beyond it ("like the one in the film The Lighthouse, on a small island, with the rowing boat she used")
-  '-12,-3': typeof window !== 'undefined' && window.__BUILD === 'demo' ? null : { type: 'harbour', x: -1355, z: -300, r: 27, name: 'Haven Hesk', dockTh: 3.73, fogHaven: true },
-  '-13,-2': typeof window !== 'undefined' && window.__BUILD === 'demo' ? null : { type: 'rocky', x: -1412, z: -232, r: 10, name: 'Hesk Light', heskLight: true },
+  '-12,-3': { type: 'harbour', x: -1355, z: -300, r: 27, name: 'Haven Hesk', dockTh: 3.73, fogHaven: true },
+  '-13,-2': { type: 'rocky', x: -1412, z: -232, r: 10, name: 'Hesk Light', heskLight: true },
 };
 // the hand-made places (landmarks.js) and the open water round them; the starter cells above win
 // BEFORE: the same cells as they were before the clue places moved (D3, 2026-11-18; landmarks.js LM_BEFORE). The rolls that decide
@@ -150,7 +150,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   if (!forced && type === 'harbour' && !harbourWins(cx, cz, seed)) type = 'jungle';
   const x = forced ? forced.x : cx * CELL + (rng() - 0.5) * 50;
   const z = forced ? forced.z : cz * CELL + (rng() - 0.5) * 50;
-  const dread = forced && forced.dread != null && window.__BUILD !== 'demo' ? forced.dread : dreadAtDistance(Math.hypot(x, z));   // a place can be given its stratum on purpose (a distance lie); never in the demo (no dread)
+  const dread = forced && forced.dread != null ? forced.dread : dreadAtDistance(Math.hypot(x, z));   // a place can be given its stratum on purpose (a distance lie)
   let r = { sandbar: 6 + rng() * 5, jungle: 15 + rng() * 8, rocky: 11 + rng() * 6, treasure: 15 + rng() * 5, harbour: 22 + rng() * 5 }[type];
   if (forced && forced.r) r = forced.r;
   const H = { sandbar: 0.9, jungle: 5.5 + rng() * 3.5, rocky: 8 + rng() * 5, treasure: 3 + rng(), harbour: 1.15 }[type];   // peaks clear the masthead (7.9): scale audit 2026-12-10

@@ -214,7 +214,6 @@ const RENAMED = [
 ];
 /** an old salt on the pier of harbour d, about a place seen elsewhere; or null. Marks it told. */
 export function renamedGreeting(state, d, rnd) {
-  if (typeof window !== 'undefined' && window.__BUILD === 'demo') return null;
   const seen = (state.story && state.story.seen) || {}, told = state.story.renamed || (state.story.renamed = {});
   const row = RENAMED.find((x) => !told[x.id] && seen[x.clue] && x.where.includes(d.region));
   if (!row || rnd() > 0.5) return null;

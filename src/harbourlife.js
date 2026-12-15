@@ -287,7 +287,6 @@ export const FRAG_EARLIER = [
   { src: 'An old fisher\'s memory', text: 'An old fisher mending in the sun says that when he was small there were two moons, one behind the other. "Nobody else remembers," he says. "I stopped saying."' },
   { src: 'A small painting in the chapel', text: 'A small painting, very old: a street that runs down to the water, not along it. A bell over the roofs. The third door is blue. Nobody here knows what town it is.', mara: true },
 ];
-const EARLIER_ON = () => typeof window === 'undefined' || window.__BUILD !== 'demo';
 const FAR = 600;   // a harbour this far from Tama (0, -118) may keep one of the earlier dreams
 /** the fragment this harbour holds (or null once taken). Shown once the harbour knows you: two of a resident step,
  * its game and its dish, and only once the story has reached its later chapters (ok) */
@@ -296,7 +295,7 @@ export function fragmentAt(state, d, ok) {
   if (!ok || L.fragAt[d.id]) return null;
   const known = (L.arcs[d.id] && L.arcs[d.id].step > 0 ? 1 : 0) + (L.played[d.id] != null ? 1 : 0) + (L.ate[d.id] != null ? 1 : 0);
   if (known < 2) return { locked: true };
-  if (EARLIER_ON() && Math.hypot(d.x, d.z + 118) > FAR) {   // far out: the next of the earlier dreams, while any is left
+  if (Math.hypot(d.x, d.z + 118) > FAR) {   // far out: the next of the earlier dreams, while any is left
     const next = FRAG_EARLIER.find((e) => !L.frags.some((x) => x.text === e.text));
     if (next && !(next.mara && (state.story.maraMem || 0) < 3)) return { ...next, style: 'earlier' };   // her village's painting waits until she has remembered the blue door herself (the cohesion review, 2026-11-28)
   }
@@ -310,4 +309,4 @@ export function takeFragment(state, d, f) {
   state.notes.push({ text: `${f.src}, ${d.name}: ${f.text}`, dark: true });
   return L.frags.length;
 }
-export const FRAG_TOTAL = Object.keys(FRAG_BY_STYLE).length + FRAG_SPARE.length + (EARLIER_ON() ? FRAG_EARLIER.length : 0);
+export const FRAG_TOTAL = Object.keys(FRAG_BY_STYLE).length + FRAG_SPARE.length + FRAG_EARLIER.length;

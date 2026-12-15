@@ -95,7 +95,7 @@ const REGION = {
   lantern: [['GUILD ASKS FOR MORE OIL', 'Every lamp to be lit an hour earlier this season. No reason given.'], ['GUILD LAMPS BURN ALL DAY', 'The guild asks that nobody put them out. For any reason.']],
   drowned: [['FOG FOR THE THIRD WEEK', 'Fishers are asked to call out their names on the way home.'], ['BELLS HEARD UNDER THE WATER', 'The fishers stopped rowing to listen. Some are still listening.']],
 };
-// the lore bible's paper items (2026-11-18, drafts): more of the region's own news in the light weeks; full = not in the demo (RULES 29)
+// the lore bible's paper items (2026-11-18, drafts): more of the region's own news in the light weeks; g tags kept as data
 const REGION_MORE = {
   crown: [{ g: 'any', h: 'CLERK RETIRES AFTER FORTY YEARS', t: 'He says he never once reached the bottom of a page.' },   // L-08
     { g: 'full', h: 'RECKONING DAY AT THE FORT', t: 'The Guild\'s books and ours were compared. They did not agree. They never have.' }],   // L-11
@@ -137,7 +137,7 @@ const NOTICE = [
 
 /** print this week's paper for harbour d. ctx: { dread, faction, factionName, frontOn, harbourName } */
 export function printPaper(state, d, ctx) {
-  const stage = window.__BUILD === 'demo' ? 0 : stageOf(ctx.dread), week = weekOf(state);   // the demo is a different game: no dread, so only the cosy paper (RULES 29)
+  const stage = stageOf(ctx.dread), week = weekOf(state);
   const rng = mulberry32(hash2((d.seed | 0) + 101, week, state.seed | 0));
   const name = pick(rng, NAMES), H = d.name;
   const fill = (t) => t.replace(/\{N\}/g, name).replace(/\{H\}/g, H);
@@ -149,15 +149,15 @@ export function printPaper(state, d, ctx) {
     const f = (s) => s.replace(/\{W\}/g, W).replace(/\{G\}/g, deed.game || 'contest');
     news.push({ h: f(h).toUpperCase(), t: f(t) });
   }
-  const full = window.__BUILD !== 'demo', more = (REGION_MORE[ctx.faction] || []).filter((x) => full || x.g === 'any');
+  const more = REGION_MORE[ctx.faction] || [];
   if (stage < 2 && more.length && rng() < 0.5) { const x = pick(rng, more); news.push({ h: x.h, t: x.t }); }
   else if (stage < 4) { const r = REGION[ctx.faction] || REGION.crown; news.push({ h: r[stage >= 2 ? 1 : 0][0], t: r[stage >= 2 ? 1 : 0][1] }); }
-  const pool = SEA[faceBand(stage)].concat(stage < 2 && full ? SEA_FULL : []);
+  const pool = SEA[faceBand(stage)].concat(stage < 2 ? SEA_FULL : []);
   while (news.length < 3 && pool.length) news.push(((x) => ({ h: x[0], t: x[1] }))(pool.splice(Math.floor(rng() * pool.length), 1)[0]));
   const date = `${WEEKDAYS[state.dayN % 7]}, week ${week + 1}`;
   let fi = Math.floor(rng() * FACES[faceBand(stage)].length);
   if (faceBand(stage) === 0 && fi === BLUE) { if (L.blueSaid) fi = (fi + 1) % FACES[0].length; else L.blueSaid = 1; }   // L-40 C
-  const face = FACES[faceBand(stage)][fi], nm = (NOTICE_MORE[ctx.faction] || []).filter((x) => full || x.g === 'any');
+  const face = FACES[faceBand(stage)][fi], nm = NOTICE_MORE[ctx.faction] || [];
   const notice = stage < 2 && rng() < 0.4 ? (nm.length && rng() < 0.6 ? pick(rng, nm).t : PRESS) : pick(rng, NOTICE[stage]);
   return {
     week, stage, at: H,

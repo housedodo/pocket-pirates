@@ -127,7 +127,7 @@ export class SeaPlay {
     // the drift is shown (main.js: a faint wake the way she goes, a creak, Mara once)
     const still = ship.trim < 0.15 && ship.speed < 1.2, dk = still ? DRIFT_STILL : 1;
     let dx = cur.x * cutK * curK * dk, dz = cur.z * cutK * curK * dk;
-    if (ctx.slack) { const sl = slackAt(ship.pos.x, ship.pos.z); dx += sl.x * dk; dz += sl.z * dk; }   // the Slack's outward drift
+    { const sl = slackAt(ship.pos.x, ship.pos.z); dx += sl.x * dk; dz += sl.z * dk; }   // the Slack's outward drift
     ship.pos.x += dx * dt; ship.pos.z += dz * dt;
     ship.drift = still ? { x: dx, z: dz } : null;
     if (cutK < 0.5) cur.k = 0;
