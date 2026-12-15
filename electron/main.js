@@ -1,4 +1,4 @@
-// HOIST as a standalone app: one window that plays the single-file demo (game/index.html, copied from pocket-pirates-demo.html by
+// HOIST as a standalone app: one window that plays the single-file full game (game/index.html, copied from pocket-pirates-full.html by
 // pack.js). Saves live in the app's own storage (localStorage under the user's app data). F11 or the game's Fullscreen button for fullscreen.
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');

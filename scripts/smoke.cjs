@@ -1,6 +1,6 @@
-// Smoke test (task R9): `npm run smoke`. Boots the full game headless (the demo only with SMOKE_DEMO=1, owner 2026-11-28), fails on any console error, sails
+// Smoke test (task R9): `npm run smoke`. Boots the full game headless, fails on any console error, sails
 // 60 game seconds, opens and closes the log, runs the clue lint, goes ashore on a landmark with no VISITS row (the R1 guard),
-// checks the demo is closed (R2: test flags, the later places, the clue ledger) and that story delays wait out the pause menu (R7). Starts its own Vite dev server.
+// checks that story delays wait out the pause menu (R7). Starts its own Vite dev server.
 // Headless runs at about a tenth of real speed: every wait is on game state, never on the clock. Takes a few minutes.
 // Nothing here judges feel or sound.
 const path = require('path');
@@ -22,10 +22,9 @@ async function lint() {
   for (const w of bad.warnings) console.log(`warn lint: ${w}`);   // a clue's place in another region's water (G-30): the owner's call, never a failure
 }
 
-async function boot(browser, base, demo, flags) {
+async function boot(browser, base, flags) {
   const ctx = await browser.newContext({ viewport: { width: 640, height: 360 } });
   const p = await ctx.newPage();
-  if (demo) await p.addInitScript(() => { window.__BUILD = 'demo'; });
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
@@ -74,36 +73,14 @@ async function ashoreWithoutVisit(who, p) {
   check(who, prompt && went, `went ashore on the Grey Tooth with no visit row (prompt ${prompt}, landed ${went})`);
 }
 
-/** the demo is closed (R2): test flags do nothing, the later places are open water, nothing is recorded in the ledger */
-async function demoClosed(who, p) {
-  await p.waitForFunction(() => window.__game.state.time > 0, null, { timeout: WAIT });
-  const a = await p.evaluate(() => { const g = window.__game; return { dread: g.dread, devbar: !!document.getElementById('devbar'), threads: g.state.story.threads || [], street: !!g.world.desc(13, 9), table: !!g.world.desc(13, -18), bell: !!g.world.desc(1, 2) }; });
-  check(who, a.dread === 0, `?dread=0.9 is ignored (dread ${a.dread})`);
-  check(who, !a.devbar, '?dev=1 shows no dev bar');
-  check(who, a.threads.length === 0, `?threads=all wakes nothing (${JSON.stringify(a.threads)})`);
-  check(who, !a.street && !a.table && a.bell, `the Sunken Street and the Table are open water, the Drowned Bell is there (${a.street}, ${a.table}, ${a.bell})`);
-  await p.evaluate(() => { const g = window.__game; g.state.goals.i = 15; g.teleport(1450, 1000, 0); });   // the Sunken Street (moved into Drowned water, owner 2026-11-18, D3)
-  await p.waitForFunction(() => Math.hypot(window.__game.ship.pos.x - 1450, window.__game.ship.pos.z - 1000) < 40, null, { timeout: WAIT }).catch(() => {});
-  await p.waitForTimeout(3000);
-  const s = await p.evaluate(() => ({ dread: window.__game.dread, labels: [...document.querySelectorAll('.farlabel')].filter((e) => e.style.display !== 'none').length }));
-  check(who, s.dread === 0 && s.labels === 0, `at the Sunken Street's position dread ${s.dread}, ${s.labels} far labels`);
-  await p.evaluate(() => window.__game.teleport(80, 226, 0));   // just off the Drowned Bell (80, 240)
-  await p.waitForFunction(() => /ashore/i.test((document.getElementById('prompt') || {}).textContent || ''), null, { timeout: WAIT }).catch(() => {});
-  await p.keyboard.press('e');
-  const went = await p.waitForFunction(() => (window.__game.state.story.lm || {}).bell !== undefined, null, { timeout: WAIT * 2 }).then(() => true, () => false);
-  const seen = await p.evaluate(() => Object.keys(window.__game.state.story.seen || {}));
-  check(who, went && seen.length === 0, `ashore at the Drowned Bell records no clue (landed ${went}, seen ${JSON.stringify(seen)})`);
-}
-
-async function run(browser, base, demo) {
-  const who = demo ? 'demo' : 'full';
-  const { p, ctx, errs } = await boot(browser, base, demo, demo ? '&dev=1&dread=0.9&threads=all' : '');
+async function run(browser, base) {
+  const who = 'full';
+  const { p, ctx, errs } = await boot(browser, base, '');
   try {
     check(who, true, 'boots');
-    if (demo) await demoClosed(who, p);
     await sailAndLog(who, p);
-    if (!demo) await laterWaits(who, p);
-    if (!demo) await ashoreWithoutVisit(who, p);
+    await laterWaits(who, p);
+    await ashoreWithoutVisit(who, p);
   } catch (e) { check(who, false, `threw: ${e.message.split('\n')[0]}`); }
   check(who, errs.length === 0, errs.length ? `console errors: ${errs.slice(0, 5).join(' | ')}` : 'no console errors');
   await ctx.close();
@@ -117,7 +94,7 @@ async function run(browser, base, demo) {
   await server.listen();
   const addr = server.httpServer.address(), base = `http://127.0.0.1:${addr.port}`;
   const browser = await chromium.launch({ args: ARGS, ...(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}) });
-  try { await run(browser, base, false); if (process.env.SMOKE_DEMO) await run(browser, base, true); }   // the full game only (owner, 2026-11-28: "only check the full game and not the demo anymore"); SMOKE_DEMO=1 adds the demo
+  try { await run(browser, base); }
   finally { await browser.close(); await server.close(); }
   console.log(`\n${fails.length ? `SMOKE FAILED (${fails.length})` : 'SMOKE PASSED'} in ${Math.round((Date.now() - started) / 1000)} s`);
   process.exit(fails.length ? 1 : 0);

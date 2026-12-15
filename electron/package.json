@@ -2,7 +2,7 @@
   "name": "hoist",
   "productName": "HOIST",
   "version": "0.1.0",
-  "description": "HOIST: a small pirate game (demo)",
+  "description": "HOIST: a small pirate game",
   "main": "main.js",
   "private": true,
   "scripts": {
