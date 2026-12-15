@@ -734,8 +734,10 @@ function darkRuins(d, D) {
     if (rng() < 0.75) { const p = at(0.45, 0.82, 0.5); if (p) { D.push(p[0], p[1] - 0.05, p[2], rng() * 6);
       for (const sx of [-1.15, 1.15]) D.box(sx, 0, 0, 0.12, 1.8, 0.12, '#6a5a42', TILE.bark);
       D.box(0, 1.68, 0, 2.5, 0.09, 0.09, '#6a5a42', TILE.bark);
-      D.box(-0.5, 0.2, 0, 1.25, 1.45, 0.03, '#7a725a', TILE.rope);    // the mended half, down to the ground
-      D.box(0.55, 1.05, 0, 0.95, 0.6, 0.03, '#6a6450', TILE.rope);    // the half nobody finished, hanging short
+      for (let k = 0; k < 5; k++) D.box(-1.05 + k * 0.28, 0.2, 0, 0.035, 1.44, 0.035, '#9c9274');   // the mended half, a mesh of cord down to the ground
+      for (let k = 0; k < 5; k++) D.box(-0.5, 0.25 + k * 0.32, 0, 1.15, 0.035, 0.035, '#9c9274');
+      for (let k = 0; k < 4; k++) D.box(0.2 + k * 0.26, 1.64 - (0.35 + (k % 2) * 0.25), 0, 0.035, 0.35 + (k % 2) * 0.25, 0.035, '#8a826a');   // the half nobody finished: cords hanging loose
+      D.box(0.42, 1.36, 0, 0.5, 0.035, 0.035, '#8a826a');
       D.box(0.12, 0.95, 0.05, 0.06, 0.32, 0.03, '#c8b890', TILE.bone);   // the netting needle, left in
       D.push(0.4, 0, 0.95, 0.5, 1, 1, 1, 0, 0.35); D.box(0, 0, 0, 0.5, 0.45, 0.45, '#5a4a36', TILE.planks); D.pop();   // the stool, pushed back
       D.pop(); } }
