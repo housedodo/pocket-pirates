@@ -75,7 +75,10 @@ purple and magenta cosmic horror as dread rises.
   design keeps the palette (uDeep, uShallow), the shallows tint, the murk and the rough-sea blend, and dithers its light.
 - **Waves:** low and gentle by land, bigger in the open sea (`seaScale`).
 - **Wake:** a V of broken foam behind the stern (Kelvin-like spread), a churned strip, bow white water by speed; flat quads on
-  the waves, never particles in the air.
+  the waves. The bow white water lives with the sea (owner, 2026-12-15): pressed into a face it swells and a lip stands up the stem,
+  lifted clear on a crest it thins. **Bow spray** is the one thing in the air: when the bow drives into a wave (`float.js bowSea`) a burst of
+  hard-edged white diamonds is thrown out from both sides of the stem, arcs and falls back (`spray.js`, the player's ship only); more with
+  a harder hit and more way, little in a calm, often in a storm or the deep.
 - **Shores:** foam lines rolling in and breaking in stretches, seabed (sand, rock, weed) dithered through the shallows, fish
   shadows; rain rings on the surface.
 - **Storm wall:** a cloud bank in the sky with rain curtains under it, never a dark mass sitting on the sea (it read as land).

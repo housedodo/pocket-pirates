@@ -3191,3 +3191,14 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   Offline the colour line was under the drawn sea 20-30% of the time in storms and dread, 10% at full speed in a calm.
 - `ship.js hullKeep`: the deck points plus the colour line down each side (kept 0.1 clear) and the bowsprit tip; float_checks now reads them
   and passes with 0% in every case. Cost: in the biggest seas the hull hangs clear of a trough a little more often (keel 0.3+ clear 47% -> 51% in full dread).
+
+## The bow meets the sea (2026-12-15)
+- Owner: "make the water and waves interact with the front of the boat ... just like real life boats do"; of seven options he picked the
+  spray burst and the living bow wave (no sound, no impact nod, no change to how she floats; RULES 24f untouched, float_checks still 0%).
+- `float.js bowSea`: each frame, how deep the stem's foot stands in the drawn sea against its own recent level, and how fast the water climbs
+  it. `push` (0..1) swells the bow wave (`wake.js`: longer, wider, brighter, and a lip standing up the stem); a climb past 3.2 u/s at a
+  quarter speed or more is a `hit` that throws spray (`spray.js`, 12-46 flecks, one pooled mesh, wind leans them downwind). It replaces the
+  three flat foam discs that lay on the water when the bow dropped.
+- `node scripts/bow_checks.mjs` (offline, seconds): at full speed about 12 bursts a minute in a calm, 30 in a storm, 27 in the deep,
+  43 in the deep in a storm; at 4 u/s almost none. Checked in headless stills in a clear-day rough sea; the motion and feel are not judged.
+

@@ -3,7 +3,7 @@ import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats, psxMaterial } from './psx.js';
 import { waveHeight } from './ocean.js';
-import { hullWater, rideWaves } from './float.js';
+import { hullWater, rideWaves, bowSea } from './float.js';
 import { clamp, lerp, smoothstep, angleDiff } from './util.js';
 import { computeMods } from './upgrades.js';
 import { makeGear } from './gear.js';
@@ -596,12 +596,9 @@ export class Ship {
     });
     this.root.position.set(p.x, F.y, p.z);
     this.root.rotation.set(F.p, -h, F.r);
-    // the bow slams into a trough at speed: spray thrown up at the bow
-    this.slamT = Math.max(0, (this.slamT || 0) - dt);
-    if (F.vp < -0.09 && sp > 0.35 && this.slamT <= 0) {
-      this.slamT = 0.6;
-      for (let n = 0; n < 3; n++) { const pf = this.puffs.find((q) => q.life <= 0); if (!pf) break; const sd = n - 1, bx = p.x + fx * 2.9 + rx * sd * 0.7, bz = p.z + fz * 2.9 + rz * sd * 0.7; pf.m.position.set(bx, waveHeight(bx, bz, t, wave) + 0.5, bz); pf.life = pf.max = 0.9; pf.size = 0.7 + Math.random() * 0.5 * sp; pf.m.visible = true; }
-    }
+    // the bow meets the sea (float.js bowSea): how hard the stem is pressed into a face (the bow wave, wake.js) and when it drives into one
+    // (spray, spray.js). Replaces the three flat foam discs that lay on the water when the bow dropped (2026-12-15).
+    this.bow = bowSea(this.bow || {}, F, w, sp, dt);
 
     // sails follow the wind
     let sgn = this.rel >= 0 ? 1 : -1;

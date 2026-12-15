@@ -101,3 +101,30 @@ function keepDeckDry(F, w, deck, drawn, dry) {
   }
   if (need > 0) { F.y += need; if (F.vy < 0) F.vy = 0; F.dryLift = need; } else F.dryLift = 0;
 }
+
+// The bow meeting the sea (owner, 2026-12-15: "make the water and waves interact with the front of the boat ... just like real life boats").
+// Read every frame after rideWaves: how deep the stem's foot is in the sea you see, against its own recent level (so a hull that rides high
+// on purpose still reads), and how fast the water is climbing it. push (0..1): the stem pressed into a face, which swells the bow wave
+// (wake.js); hit (0..1, one frame): the bow driving into a wave, which throws spray (spray.js). B is the caller's state object.
+export const BOW_STEM = [0, 0.1, -3.7];   // the stem's foot, in the Gull's own frame (ship.js SECTIONS: the stem at z -3.9)
+export const BOW_HIT = 3.2, BOW_HIT_SPAN = 4, BOW_GAP = 0.45;   // units/s the water must climb the stem to throw spray; the span to full; seconds between
+export function bowSea(B, F, w, sp, dt, stem = BOW_STEM) {
+  const cp = Math.cos(F.p), spn = Math.sin(F.p), cr = Math.cos(F.r), sr = Math.sin(F.r), ch = Math.cos(-w.h), sh = Math.sin(-w.h);
+  const [lx, ly, lz] = stem;
+  const x1 = lx * cr - ly * sr, y1 = lx * sr + ly * cr, y2 = y1 * cp - lz * spn, z2 = y1 * spn + lz * cp;
+  const wx = w.x + x1 * ch + z2 * sh, wz = w.z - x1 * sh + z2 * ch;
+  const sea = Math.max(waveHeight(wx, wz, w.t, w.amp), drawnWaveHeight(wx, wz, w.t, w.amp));
+  const d = sea - (F.y + y2);   // + : the water stands higher up the stem
+  const dtc = Math.min(dt, 0.05);
+  if (!B.init || Math.abs(d - B.prev) > 3) { B.init = true; B.base = d; B.prev = d; B.rate = 0; B.push = 0; B.gap = 0; }
+  B.base += (d - B.base) * Math.min(1, dtc / 2.5);
+  if (dtc > 0) B.rate += ((d - B.prev) / dtc - B.rate) * Math.min(1, dtc * 14);
+  B.prev = d;
+  const rel = d - B.base, go = clamp((sp - 0.12) / 0.3, 0, 1);
+  const tp = clamp((rel + 0.1) / 0.55, 0, 1) * go;
+  B.push += (tp - B.push) * Math.min(1, dtc * (tp > B.push ? 9 : 3));   // swells fast, falls back slower
+  B.gap = Math.max(0, B.gap - dt); B.hit = 0;
+  if (B.rate > BOW_HIT && sp > 0.25 && B.gap <= 0) { B.hit = clamp((B.rate - BOW_HIT) / BOW_HIT_SPAN, 0.15, 1) * (0.45 + 0.55 * Math.min(1, sp)); B.gap = BOW_GAP; }
+  B.x = wx; B.z = wz; B.sea = sea; B.rel = rel;
+  return B;
+}
