@@ -6,6 +6,7 @@ import { waveHeight } from './ocean.js';
 import { smoothstep, lerp, clamp, mulberry32 } from './util.js';
 import { SeaLife } from './sealife.js';
 import { shoreR, terrainHeight } from './world.js';
+import { Wildlife } from './wildlife.js';   // frigatebird, pelicans, manta, the school (2026-12-15)
 import { seaClear, seaClearSeg } from './seaclear.js';   // open water for every animal (owner, 2026-12-02: dolphins circled into the Shimmering Depths)
 
 // Sea life that goes wrong as dread rises:
@@ -132,6 +133,8 @@ export class Fauna {
     cg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(8 * 4).fill(1), 4));
     this.splashes = Array.from({ length: 14 }, () => { const m = new THREE.Mesh(cg, mats.foam); m.visible = false; m.renderOrder = 2; scene.add(m); return { m, life: 0 }; });
     this.gullTimer = 4; this.nearBird = 1e9;
+    this.wild = new Wildlife(scene, world, this);
+    this.stillT = 0;   // the omen 'all still' (systems/omens.js): while above 0 every animal keeps its last pose
     this.life = new SeaLife(scene, world);   // weed, logs, jellyfish on the open sea (sealife.js)
   }
 
@@ -175,7 +178,8 @@ export class Fauna {
 
   update(dt, t, ctx) {
     const { ship, dread, wave, audio } = ctx;
-    this.t = t;
+    if (this.stillT > 0) { this.stillT -= dt; dt = 0; t = this.t; } else this.t = t;   // all at once, nothing moves; then all at once, it does
+    this.wild.update(dt, t, ctx);
     const sx = ship.pos.x, sz = ship.pos.z;
     const fwdx = Math.sin(ship.heading), fwdz = -Math.cos(ship.heading), rx = Math.cos(ship.heading), rz = Math.sin(ship.heading);
 
