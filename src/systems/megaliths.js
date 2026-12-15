@@ -75,9 +75,33 @@ function buildColonnade() {
   fb.push(ex, -1, ez, Math.atan2(nz, -nx) + Math.PI / 2); fb.quad([-20, 0, 0], [20, 0, 0], [20, 60, 0], [-20, 60, 0], '#d4dcd8', TILE.white); fb.pop();
   const wall = new THREE.Mesh(fb.geometry(), psxMaterial({ vertexColors: true, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, key: 'MgW', haze: false }));
   const g = new THREE.Group(); g.add(mesh, wall);
+  g.userData.extra = buildExtraColumn(); g.add(g.userData.extra);
   g.rotation.y = LIGHT_TH - Math.PI;   // the end to the west, the mouth to the east
   return g;
 }
+// one more column than there were: between the sixth and seventh pairs, on the south side, shown only on the way back out (every other return)
+const XCOL_S = () => { const P = colonnadePairs(); return (P[6].s + P[7].s) / 2; };
+function buildExtraColumn() {
+  const P = colonnadePairs(), a = P[6], c = P[7], t = 0.5, gap = (a.gap + c.gap) / 2, h = (a.h + c.h) / 2, lean = (a.lean + c.lean) / 2;
+  const b = new Builder(); b.ambient = 0.45; const ux = Math.cos(LIGHT_TH), uz = Math.sin(LIGHT_TH), nx = -uz, nz = ux, sd = 1;
+  const off = sd * (gap / 2 + 6), x = ux * XCOL_S() + nx * off, z = uz * XCOL_S() + nz * off;
+  b.push(x, -3, z, Math.atan2(sd * nz, -sd * nx), 1, 1, 1, 0, -lean);
+  const segs = 8, sh = (h + 3) / segs;
+  for (let k = 0; k < segs; k++) { b.push(0, k * sh, 0, (k * 3.75 * Math.PI) / 180 + 6.5 * t * 2, 1, 1, 1, 0, 0); b.cyl(0, 0, 0, 6.2 - k * 0.12, 6.2 - (k + 1) * 0.12, sh + 0.05, 6, STONE[(k + 2) % 4], TILE.stone, k === segs - 1); b.pop(); }
+  b.pop();
+  const m = new THREE.Mesh(b.geometry(), mats.props); m.visible = false; return m;
+}
+let xcDeep = false, xcOn = false, xcCount = 0;
+function extraColumn(px, pz, depth, inside) {
+  const m = built.colonnade.userData.extra, [ex, ez] = colonnadeAt(XCOL_S(), colonnadePairs()[6].gap / 2 + 6);
+  if (!inside) { xcDeep = false; xcOn = false; }
+  else if (depth > 200) xcDeep = true;
+  else if (xcDeep && !xcOn && depth < XCOL_S() - colonnadePairs()[0].s - 40 && Math.hypot(px - ex, pz - ez) > 24) {   // it is behind her now
+    xcDeep = false; if (r01(++xcCount * 3.3) > 0.5) xcOn = true;
+  }
+  m.visible = xcOn;
+}
+DEEP_DEV['colonnade-extra'] = () => { const s = G.ship; if (!s) return; xcOn = true; const C = MEGA.colonnade; s.pos.x = C.x - colonnadePairs()[0].s - 110; s.pos.z = C.z; };   // inside, near the mouth, the column already there
 /** world position of a point given along the colonnade's axis (s, + towards the end) and across it (off) */
 function colonnadeAt(s, off) { const M = MEGA.colonnade; return [M.x - s, M.z - off]; }
 
@@ -192,12 +216,14 @@ export function megaTick(dt) {
     const F = MEGA.floor, fd = Math.max(Math.abs(px - F.x) - F.hx, Math.abs(pz - F.z) - F.hz);   // the still water: no wind at all inside it
     stillRing(dt, s, F, fd < 0);
     if (fd < 40) rt.megaWind = Math.min(rt.megaWind, smoothstep(-20, 40, fd));
-    if (inside) rt.megaHush = Math.max(rt.megaHush || 0, smoothstep(20, 300, depth)); }
+    if (inside) rt.megaHush = Math.max(rt.megaHush || 0, smoothstep(20, 300, depth));
+    extraColumn(px, pz, depth, inside); }
   // what the ship cannot sail through
   solidsNow.length = 0;
   if (bd < 600) {
     if (near === 'colonnade') {
       for (const p of colonnadePairs()) for (const sd of [-1, 1]) { const off = sd * (p.gap / 2 + 6); const [x, z] = colonnadeAt(p.s, off); solidsNow.push({ x, z, r: 6.5 }); }
+      if (xcOn) { const [xx, xz] = colonnadeAt(XCOL_S(), colonnadePairs()[6].gap / 2 + 6); solidsNow.push({ x: xx, z: xz, r: 6.5 }); }
       const e = colonnadePairs()[11], [ex, ez] = colonnadeAt(e.s + 3, 0); solidsNow.push({ x: ex, z: ez, ax: 0, az: 1, hl: 14, r: 4 });
     } else if (near === 'treads') {
       const T = MEGA.treads, h = TREAD.w / 2, L = TREAD.go * 9;
