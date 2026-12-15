@@ -11,6 +11,7 @@ import { TILE } from './textures.js';
 import { mats, psxMaterial } from './psx.js';
 import { hash2, mulberry32, fbm, clamp, angleDiff, smoothstep } from './util.js';
 import { dreadAtDistance } from './palette.js';
+import { MARK } from './systems/mark.js';   // the empty patch of sea the picked islands' cairns are laid towards (darkRuins)
 import { makeName, makePuzzle } from './lore.js';
 import { FRUITS, fruitOf } from './fruit.js';
 import { arcIdOf, ARCS } from './harbourlife.js';
@@ -753,6 +754,18 @@ function darkRuins(d, D) {
     { const p = at(0.2, 0.6, 0.6); if (p) { const n = 7; for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2, x = p[0] + Math.cos(a) * 2.2, z = p[2] + Math.sin(a) * 2.2;   // a ring of stakes
       D.push(x, terrainHeight(d, x, z) - 0.2, z, a, 1, 1, 1, 0.12, 0); D.box(0, 0, 0, 0.14, 1.4 + rng() * 0.6, 0.14, '#3a2e24', TILE.bark); D.pop(); if (k === 2) crow(D, x, terrainHeight(d, x, z) + 1.6, z, a); } } }
     for (let i = 0; i < 3; i++) { const p = at(0.2, 0.9, 0.5); if (p) D.cyl(p[0], p[1] - 0.1, p[2], 0.3, 0.2, 0.6 + rng() * 0.8, 5, '#1c1612', TILE.bark, true, '#0c0806'); }   // burnt stumps
+    // three cairns in a row down to the shore, the same cairn three times, laid towards one empty patch of open sea (systems/mark.js)
+    // from every picked island, wherever it is; the one nearest the water is capped with a long flat stone along the row. Near the
+    // Mark the rows on different islands meet. Not on a harbour (its quay and houses stand where a row would run). No rng: nothing moves.
+    if (d.type !== 'harbour') {
+      const th = Math.atan2(MARK.z - d.z, MARK.x - d.x), R = shoreR(d, th), ux = Math.cos(th), uz = Math.sin(th);
+      for (let k = 0; k < 3; k++) {
+        const rho = Math.max(R * 0.2, R - 1.6 - (2 - k) * 2.4), x = ux * rho, z = uz * rho, h = terrainHeight(d, x, z);
+        if (h < 0.3) continue;
+        for (let s = 0; s < 4; s++) D.blob(x, h - 0.1 + s * 0.36, z, 0.8 - s * 0.13, 0.2, 0.75 - s * 0.12, s % 2 ? '#8a8478' : '#a09a8c', TILE.stone, 0.2, s + 3);
+        if (k === 2) { D.push(x, h + 1.32, z, -th); D.box(0, 0, 0, 1.3, 0.12, 0.32, '#a8a294', TILE.stone); D.pop(); }   // the capstone, lying along the row
+      }
+    }
   }
 }
 
