@@ -73,6 +73,13 @@ export function sellAll(region, good, mul = 1) {
   g = Math.round(g); state.gold += g; delete cargo()[good];
   state.stats.trades = (state.stats.trades || 0) + n; return g;
 }
+/** what sellAll would pay for everything of `good` in the hold now (each crate sold lowers the next one's price), without selling it; ui/harbour.js shows this on the button */
+export function sellQuote(region, good, mul = 1) {
+  const n = cargo()[good] || 0; if (!n) return 0;
+  const b = basePrice(region, good), p0 = pressure(region, good); let v = p0, g = 0;
+  for (let i = 0; i < n; i++) { g += Math.max(1, Math.round(Math.max(2, Math.round(b * (1 + v))) * SELL_CUT)) * mul; v = Math.max(PUSH_MIN, Math.min(PUSH_MAX, v - SELL_PUSH)); }
+  return Math.round(g);
+}
 const RNAME = { crown: 'the Crown harbours', free: 'the Cays', reef: 'the Reef', lantern: 'the Guild harbours', home: 'Tama' };
 const LINES = [
   (g, r) => `${g} is fetching a fine price in ${r} this week. Somebody will get rich, and it will not be me.`,
