@@ -144,6 +144,7 @@ const VIEW_FAR = 1.25, VIEW_NEAR = 1.2;   // the whole sea's view distance over 
 function moonSeen(w) { const L = NIGHT_VIEWS[NIGHT_SET.view].light, m = clamp((L - 0.08) / (0.36 - 0.08), 0, 1); return m * (1 - 0.7 * clamp(Math.max(w.rain || 0, w.fog || 0, w.storm || 0), 0, 1)); }
 import { raceTick, holdRegatta, raceNow } from './systems/race.js';
 import { uncannyLook, uncannyTick, oarStroke, darkOf } from './systems/uncanny.js';
+import { omenTick } from './systems/omens.js';   // wildlife-events: six text-free omens (dev: __game.omen('school'|'horizon'|'glitter'|'hung'|'gull'|'still'))
 import { seacraftTick, glassE } from './systems/seacraft.js';   // the glass, working water, the wrack, running dark, salvage, deck cargo   // the slow-burn drift and the pursuit (owner, 2026-12-10)
 import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
@@ -1318,6 +1319,7 @@ function frame() {
   if (live && dt > 0 && window.__BUILD !== 'demo') edgeTick({ dt, dread: rt.dread, ship, quiet: eventQuiet() || !!rt.modal || rt.lostK > 0.01 || !!rt.gateLost || weather.calm > 0.5, world,
     fadeEl: $('fade'), onDone: (way) => { rt.quietUntil = rt.tNow + 30; if (way === 'over') abyss.wake('edge'); } });   // the Edge, once, at the deepest dread; over the lip, you wake off Tama
   uncannyTick(dt, { live: live && window.__BUILD !== 'demo' }); seacraftTick(dt, rawDt, live);   // the ghost wake, the holding sail, look astern (systems/uncanny.js)
+  if (live && dt > 0 && window.__BUILD !== 'demo') omenTick({ dt, quiet: eventQuiet() || !!rt.modal || !!rt.edge });   // omens: wrong small things in empty water (systems/omens.js)
   if (live && dt > 0 && window.__BUILD !== 'demo') lostTick({ dt, dread: rt.dread, sighting, ship, world, quiet: eventQuiet() || !!rt.modal || !!rt.edge });   // the sailors who went mad
   if (live && dt > 0) { const t0 = world.desc(0, -1); homeTick({ dt, tamaDist: t0 ? Math.hypot(ship.pos.x - t0.x, ship.pos.z - t0.z) : 1e9, ringing: noonPending() > 0, hour: state.time * 24 }); }   // home is gentle: the noon hush and the noon slack (demo too)
   if (live && dt > 0 && window.__BUILD !== 'demo') lullabyTick({ dt, free: !!freeCaysNow(), night: tod.night, storm: weather.storm });   // the Two Players keep the Cays quiet

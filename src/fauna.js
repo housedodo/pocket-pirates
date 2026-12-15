@@ -43,7 +43,7 @@ function whaleGeo() {
 /** a flying bird, facing +z, its right wing out along +x from the shoulder at the origin (the left is the same, mirrored).
  *  gull: white, a grey mantle, black wingtips, an orange beak, a short pale tail; crow: black all over, a heavy dark beak, a fanned
  *  tail, and the ragged wingtip of a crow: four primaries spread like fingers */
-function birdModel(kind) {
+export function birdModel(kind) {
   const B = new Builder(), W = new Builder(); B.doubleSided = W.doubleSided = true; B.darkSame = W.darkSame = true; B.grime = W.grime = 0;
   if (kind === 'gull') {
     B.blob(0, -0.05, 0.05, 0.13, 0.12, 0.42, '#f6f4ee', TILE.white, 0.06, 2); B.blob(0, 0.02, 0.44, 0.09, 0.09, 0.11, '#f6f4ee', TILE.white, 0.05, 3);

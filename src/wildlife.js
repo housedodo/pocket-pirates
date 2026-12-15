@@ -55,14 +55,14 @@ const fishGeo = () => mk((b) => {
 const _tmp = new THREE.Object3D();
 
 // ---------------------------------------------------------------- a flier: a body and two wings, built once
-function winged(scene, bodyGeo, wingGeo, mat, scale) {
+export function winged(scene, bodyGeo, wingGeo, mat, scale) {
   const g = new THREE.Group(); g.rotation.order = 'YXZ'; g.scale.setScalar(scale); g.visible = false;
   const body = new THREE.Mesh(bodyGeo, mat), wR = new THREE.Mesh(wingGeo, mat), wL = new THREE.Mesh(wingGeo, mat);
   wL.scale.x = -1; g.add(body, wR, wL); scene.add(g);
   body.frustumCulled = wR.frustumCulled = wL.frustumCulled = false;
   return { g, wR, wL, body };
 }
-const flap = (m, a) => { m.wR.rotation.z = a; m.wL.rotation.z = -a; };
+export const flap = (m, a) => { m.wR.rotation.z = a; m.wL.rotation.z = -a; };
 
 // ---------------------------------------------------------------- the school
 const NF = 18;
