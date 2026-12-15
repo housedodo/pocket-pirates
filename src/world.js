@@ -1464,6 +1464,7 @@ function decorate(d, rng, A, B, D, extra) {
       A.push(0, 0, 0, ry);
       A.box(0, 0.62, zc, 2.8, 0.22, z1 - z0, '#ffffff', TILE.planks);
       for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -1.8, z, 0.17, 0.15, 2.9, 5, '#ffffff', TILE.bark);
+      for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -0.15, z, 0.2, 0.2, 0.7, 5, '#2f3a2c', TILE.bark);   // the wet, weeded band where the piles meet the sea (no rng: the layout is unchanged; style and realism audit 2026-12-15)
       for (let z = z0 + 6; z < z1 - 2; z += 7) {
         const sx = rng() > 0.5 ? 1 : -1;
         A.cyl(sx * 0.9, 0.84, z, 0.5, 0.5, 0.9, 6, '#ffffff', TILE.planks);
