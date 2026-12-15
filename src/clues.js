@@ -80,9 +80,11 @@ export const levels = (state) => [1, 2, 3, 4, 5, 6, 7].map((q) => level(state, q
  *  (met anywhere in deep dread) has none and counts with any clue */
 const GEAR_OF = Object.fromEntries(CLUES.filter((c) => c.gear).map((c) => [c.region, c.id]));
 export const regionRead = (state, r) => (GEAR_OF[r] ? hasSeen(state, GEAR_OF[r]) : CLUES.some((c) => c.region === r && hasSeen(state, c.id)));
-/** distinct regions read: the chart is readable once three are */
+/** distinct sea regions read: the chart is readable once three are. Tama and the deep do not count (owner, 2026-12-15: "sea regions
+ *  only"; every captain reads home at the start, and any deep clue used to count, so one far voyage could open the Lid) */
+const NOT_A_SEA = new Set(['home', 'deep']);
 export function regionsSeen(state) {
-  return new Set(CLUES.filter((c) => hasSeen(state, c.id) && regionRead(state, c.region)).map((c) => c.region)).size;
+  return new Set(CLUES.filter((c) => !NOT_A_SEA.has(c.region) && hasSeen(state, c.id) && regionRead(state, c.region)).map((c) => c.region)).size;
 }
 /** is a capability known? (gates.js uses this for buttons, routes and chart marks) */
 export const isKnown = (state, cap) => CLUES.some((c) => c.cap === cap && hasSeen(state, c.id));
