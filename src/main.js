@@ -118,6 +118,7 @@ import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
 import { seaFrame } from './seaclear.js';
 import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';
 import { megaTick, megaSolids, megaNoLife, megaWind, megaHour, megaHush } from './systems/megaliths.js';
+import { markTick } from './systems/markbirds.js';   // the gulls over the empty patch of sea (systems/mark.js)
 import { stareDev } from './systems/stare.js';   // dev: __game.stare('arm' | 'now' | 'reset')
 import { avertedSpawn } from './systems/averted.js';   // dev: __game.averted()   // the four monumental places   // the six named places (namedisles.js)
 import { GhostShips } from './ghostships.js';   // the six island ships are ghost ships of legend now (CANON 2026-12-02)
@@ -1258,7 +1259,7 @@ function frame() {
     if (pt < 0.5 && state.time >= 0.5) noonBells();
     if (lowWater() && !state.hints['low:moon'] && laterOK() && !objectives.pending && !objectives.mate.busy && !eventQuiet()) { state.hints['low:moon'] = true; objectives.mate.say('The sea has gone out a long way tonight, Captain. It does that round a new moon, and a full one.'); }   // no tides: the sea draws back on those nights (systems/calendar.js)
     if (pt < 0.27 && state.time >= 0.27) weekMorning(); }
-  wind.update(dt); megaTick(dt); megaWind(wind);
+  wind.update(dt); megaTick(dt); megaWind(wind); markTick(dt);
   if (dt > 0) { state.buffs.speed = Math.max(0, state.buffs.speed - dt); state.buffs.dig = Math.max(0, state.buffs.dig - dt); }
   ship.buff = (state.buffs.speed > 0 ? 1.15 : 1) * (life.meal(state) === 'pie' ? 1.06 : 1);
   { const m = life.meal(state); ship.trimMul = m === 'bread' ? 1.7 : 1; ship.lampBoost = m === 'tea' ? 1.6 : 1; }   // the house dish you ate (harbourlife.js)
