@@ -166,11 +166,28 @@ function buildLintel(far) {
   return new THREE.Mesh(b.geometry(), mats.props);
 }
 
+// the sky through the lintel is another hour: on about one approach in three a sheet of the other half of the day fills the gap, from
+// 420 out to 90 (it thins away before you can pass through)
+let sheetOn = false, sheetN = 0, sheetFar = true;
+function lintelSheet() {
+  const q = new Builder(); q.ambient = 1; q.quad([-31.5, 24, 0], [31.5, 24, 0], [31.5, 168, 0], [-31.5, 168, 0], '#ffffff', TILE.white);
+  const m = new THREE.Mesh(q.geometry(), new THREE.MeshBasicMaterial({ color: 0xe8dcc0, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.visible = false; return m;
+}
+function lintelBeat(g, dist) {
+  const m = g.userData.sheet;
+  if (dist > 520) sheetFar = true;
+  if (dist < 420 && sheetFar) { sheetFar = false; sheetOn = r01(++sheetN * 4.7 + (state.dayN || 0)) > 0.66; }
+  const o = sheetOn ? smoothstep(420, 360, dist) * smoothstep(70, 130, dist) : 0;
+  m.visible = o > 0.01; m.material.opacity = o;
+  m.material.color.set((tod.night || 0) > 0.5 ? 0xe8dcc0 : 0x0a1024);   // the other half of the day
+}
+DEEP_DEV['lintel-sky'] = () => { const s = G.ship, L = MEGA.lintel; if (!s) return; sheetFar = false; sheetOn = true; s.pos.x = L.x; s.pos.z = L.z + 260; };
 function build() {
   if (!mats.props) return null;
   const add = (id, obj) => { const M = MEGA[id]; obj.position.set(M.x, 0, M.z); obj.visible = false; scene.add(obj); return obj; };
   const B = { floor: add('floor', new THREE.Group()), colonnade: add('colonnade', buildColonnade()), treads: add('treads', buildTreadsGroup()),
     lintel: add('lintel', buildLintel(false)), lintelFar: add('lintel', buildLintel(true)) };
+  B.lintel.userData.sheet = lintelSheet(); B.lintel.add(B.lintel.userData.sheet);
   B.lintelFar.scale.setScalar(1.012);   // drawn just over the near one, never fighting it
   return B;
 }
@@ -206,7 +223,7 @@ export function megaTick(dt) {
     if (!g.userData.aimed) { g.userData.aimed = true; g.rotation.y = want; }   // it has always been facing you
     let d = angleDiff(g.rotation.y, want); if (d > Math.PI / 2) d -= Math.PI; if (d < -Math.PI / 2) d += Math.PI;   // (util: b - a)
     g.rotation.y += clamp(d, -0.2 * dt, 0.2 * dt); f.rotation.y = g.rotation.y;
-    const dist = Math.hypot(px - L.x, pz - L.z); f.visible = dist > 160 && dist < 900;
+    const dist = Math.hypot(px - L.x, pz - L.z); lintelBeat(g, dist); f.visible = dist > 160 && dist < 900;
     if (scene.fog) f.material.color.copy(_c.copy(scene.fog.color).multiplyScalar(0.62));
     // in the slot under the lintel: the hour flips, the music stops; out again the first time, the wind has turned round
     const c = Math.cos(g.rotation.y), sn = Math.sin(g.rotation.y), dx = px - L.x, dz = pz - L.z, lx = dx * c - dz * sn, lz = dx * sn + dz * c;
