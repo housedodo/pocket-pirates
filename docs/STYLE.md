@@ -159,16 +159,24 @@ purple and magenta cosmic horror as dread rises.
   (`vec3(0.16, 0.2, 0.12)`, 0 to 0.34 above it) on grey stone and weathered timber only (warm or bright faces stay clean); above the wet,
   a sparse pale bloom of dried salt (`vec3(0.74, 0.73, 0.68)`, 30%, in a dithered band 0.15 to 0.7 above it).
 - **Abandoned islands keep the work that was interrupted**: a net half mended on its frame (a mesh of cord, loose cords on the unfinished
-  half, the needle in it, the stool pushed back) and a cold fire with the pot still hanging. Things stopped, not things wrecked.
-- **Picked islands lay three identical cairns in a row** down to the shore, the seaward one capped with a long flat stone along the row,
-  all towards one empty patch of sea in the Dim's west (`systems/mark.js MARK`). One row is nothing; two rows meeting is the wrongness.
+  half, the needle in it, the stool pushed back on the land side) and a cold fire with the pot still hanging, both at the top of the
+  beach, square to the water, where a deck sees them face on. Things stopped, not things wrecked.
+- **Picked islands lay four identical cairns in a row** down the beach and into the water, each seven pale stones about 3.3 high, the
+  last one awash at the waterline and capped with a long flat stone pointing out to sea, all towards one empty patch of sea in the Dim's
+  west (`systems/mark.js MARK`). Pale so they stand off the island's dark ground from a deck. One row is nothing; two rows meeting is the wrongness.
 - **Over that patch seven gulls circle and never come down** (`systems/markbirds.js`): pale gulls where the crows took over long ago,
-  high, silent, banked into the turn, one going the other way. Nothing under them.
+  low (5 to 8.5, inside the ship camera's frame), silent, banked into the turn, one going the other way; by day each casts a dark
+  chevron on the water along the sun (unfogged, fading from 140 to 260 off). Nothing under them.
 - **A lamp on a lonely shore** (`world.js lonelyLamp`): about one quiet island in three in the Trade Belt and the Slack has a lantern on a
-  crooked post, lit at night with a halo like a ship's lantern; it is out by the time the ship is 45 off the shore and lit again at 140.
+  crooked post, lit at night with a halo like a ship's lantern; come within 45 of the shore and it is out, and never lit again
+  (`state.story.lampsOut`). It goes out only once it has been seen lit from further off.
   A small light needs a halo to be seen at all past about 100 (a 0.3 box is under one pixel at 170): the rule for any new lamp.
 - None of these is marked, named, logged or explained, and none makes a sound. Each has an ordinary reading first (a fisher called away,
   cairns for a landing, gulls over a shoal, someone blowing out a lamp); the second look is the horror.
+- **Things move with the weather** (2026-12-15): palm fronds bend downwind and flutter (`psx.js` sway, `Builder.sway` marks a leaf with
+  a whole number added to u; the atlas repeats), more in a heavy sea; the abandoned palms' dead fronds move too, the dry fronds and the
+  wrong claws stay still. The tavern's smoke is live puffs that rise, bend over with the wind and shrink away. The collar of foam round
+  each island (`mats.shoreFoam`) brightens in a band that travels along the wind, windward shore first.
 
 ## 4. Colour and mood
 - The sea is low-poly and faceted: a fine wave mesh with small chop, light banded in ~6 steps by facing to the sun,

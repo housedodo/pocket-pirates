@@ -604,9 +604,11 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
 
 ## Wordless wrongness in the scenery (2026-12-15; `src/systems/mark.js`, `src/systems/markbirds.js`, `world.js darkRuins`, `lonelyLamp`)
 - **The Mark** (-1594, -427): open water in the Dim's west, at least 230 from any shore, far from the monumental places and the two kept
-  spots. Every picked island (not a harbour) lays three cairns along its bearing to it, so near it the rows meet. Seven gulls circle over it
-  (radius 11 to 26, height 13 to 22), drawn within 700; not in fauna's flock, so they make no sound and nothing else knows them.
+  spots. Every picked island (not a harbour) lays four cairns along its bearing to it, from 6.5 inland to 0.25 past the shore line (the
+  last one awash, inside the ship's collision line), so near it the rows meet. Seven gulls circle over it (radius 12 to 27, height 5 to
+  8.5), drawn within 700, each with a shadow on the water by day; not in fauna's flock, so they make no sound and nothing else knows them.
 - **The lamp**: quiet islands (not a harbour, atoll, the hut, Hesk, a named or hand-made place), dread 0.28 to 0.6, `hsh(x, z, 9) <= 0.27`
-  (16 of 51 on seed 1337). Lit at night in the bright mood only; out once the ship is 45 off the shore, lit again at 140. Its own rng.
-- No state is saved and no flag is set: none of it is a story beat (RULES 8 is about beats; this is the world as it is).
+  (16 of 51 on seed 1337). Lit at night in the bright mood only; once it has been seen lit from more than 60 off, it is out when the ship
+  comes within 45 of the shore, and never lit again: `state.story.lampsOut[id]` (RULES 8: a wrong thing happens once). Its own rng.
+- The rest saves nothing: the cairns, the gear and the gulls are the world as it is, not beats.
 

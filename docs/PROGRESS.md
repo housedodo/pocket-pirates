@@ -3242,4 +3242,15 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   someone beside it. Nothing explains either.
 - Verified: build at every commit; `npm run smoke` passed; before/after stills in headless swiftshader. Not verified: a real GPU, motion,
   how the gulls' circling and the lamp going out feel at real speed.
+- Seen from the ship (the owner asked whether the world felt more alive and whether the horror could be seen when it should): from the
+  game's own camera only the lamp read. Five follow-ups, each its own commit: the Mark's gulls fly low (5 to 8.5) and cast dark chevrons
+  on the water by day; the cairns are four, about 3.3 tall and pale, the last one awash at the waterline pointing out to sea; the
+  half-mended net and the cold fire stand at the top of the beach facing the water; the lamp goes out once and is never lit again
+  (`state.story.lampsOut`, RULES 8); palm fronds sway with the wind (`psx.js` sway, `Builder.sway`, the atlas repeats), the tavern's
+  smoke is live puffs that drift downwind, and the shore foam brightens in a band that travels along the wind (`mats.shoreFoam`).
+  Verified: build at every commit, `npm run smoke` passed at the end, ship-camera stills (gulls and shadows read at 30 off, the gulls
+  alone at 60; the cairn row reads from the side at 30; the gear is small from the high camera and reads from low on the water), the
+  lamp's state (lit at 170 and 70, out at 22, still out at 190, the flag saved; a night falling with the ship close never lights it),
+  two-frame diffs for the fronds and the foam. Not verified: motion at real speed on a real GPU (the sway's strength and the smoke's
+  pace are judged from stills).
 

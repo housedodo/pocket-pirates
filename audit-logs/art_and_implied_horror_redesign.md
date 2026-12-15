@@ -105,3 +105,35 @@ Each change is one commit and touches nothing the others depend on, except: **re
 | Everything here | `git revert` the commits above newest first, or reset the branch to `59f2ae0` |
 After any revert: `npx vite build`, `npm run smoke`, and take the docs rows out (STYLE "Weathering and quiet wrongness", the PROGRESS
 section, the CANON row of 2026-12-15 "Implied horror in the scenery", the AREAS and DESIGN rows).
+
+## 6. Seen from the ship: five follow-ups (2026-12-15)
+The owner asked whether the world felt more alive, and whether the horror could be seen when it was meant to be. Checked from the
+game's own ship camera (no override, `playcam`): only the lamp read. The gulls flew above the frame, the cairn rows were
+too small and grey to read as a row, the gear stood inland at random angles. Not more alive, only more lived-in. Five fixes, each one commit:
+
+| Commit | Change | Files | Checked from the ship |
+|---|---|---|---|
+| `872cdbc` | Gulls lower (5 to 8.5), fauna's watcher size, a dark chevron shadow each on the water along the sun (day only, unfogged, fading 140 to 260 off) | `src/systems/markbirds.js` | gulls and shadows read at 30 off (`6_mark_gulls_shipcam_30.png`); at 60 the gulls read, the shadows faintly |
+| `e779e1f` | Cairns: four of seven pale stones (about 3.3 tall), from 6.5 inland to the waterline; the last awash, capped with a long stone pointing out to sea | `src/world.js` | the row reads from the side at 30 (`7_cairns_tall_awash_side.png`, `7_cairns_shipcam_30.png`); from straight down the bearing it foreshortens |
+| `67149e2` | Net frame and cold fire at the top of the beach, square to the water, the stool on the land side | `src/world.js` | face on from low on the water (`8_gear_beach_top_from_sea.png`); small from the high ship camera at 12 to 22 off |
+| `9602f33` | The lamp goes out once and is never lit again (`state.story.lampsOut`, RULES 8); only after it has been seen lit from more than 60 off | `src/world.js`, `src/core/state.js`, `src/main.js` (one line) | state: lit at 170 and 70, out at 22, still out at 190, flag saved; night falling with the ship close never lights it |
+| `c928625` | Palm fronds sway with the wind (`Builder.sway`, the atlas repeats, `psx.js` sway on `mats.props`) | `src/builder.js`, `src/textures.js`, `src/psx.js`, `src/world.js`, `src/flora.js` | two-frame diff on Tama: the fronds move, nothing else in the props does |
+| `9cf8abd` | Tavern smoke: six live puffs rising, bending downwind, shrinking away (evening six, dawn four) | `src/world.js` | two frames at dusk on the nearest harbour (`9_tavern_smoke_puffs.png`) |
+| `9b08c66` | Shore foam: its own material (same colour), a bright band travelling along the wind, whiter in a heavy sea | `src/psx.js`, `src/world.js` | two-frame diff on Tama: the collar changes, spouts and splashes untouched |
+
+`npm run smoke` passed after all of them (201 s, no console errors). Not verified: motion at real speed on a real GPU (sway strength,
+smoke pace and foam beat are judged from stills and diffs); how far off the gull shadows read on a bright day in other water.
+
+### Rollback (follow-ups)
+Each is one commit. `872cdbc` sits on `0ceecc7`, `e779e1f` on `8786d5b`, `67149e2` on `34f3e69`, `9602f33` on `51304a7`: revert the
+follow-up first to go back to the first version, or both to remove the thing. `c928625`, `9cf8abd` and `9b08c66` stand alone.
+| To undo | Command |
+|---|---|
+| Gulls back high, no shadows | `git revert 872cdbc` |
+| Cairns back to three, short, inland | `git revert e779e1f` |
+| Gear back inland | `git revert 67149e2` |
+| Lamp relights again at 140 | `git revert 9602f33` (the `lampsOut` key left in old saves is harmless) |
+| Fronds still | `git revert c928625` |
+| Smoke back to a still stack | `git revert 9cf8abd` |
+| Foam back to the sea foam's single beat | `git revert 9b08c66` |
+After any revert: `npx vite build`, `npm run smoke`, and correct the STYLE, PROGRESS, CANON and DESIGN lines of 2026-12-15.
