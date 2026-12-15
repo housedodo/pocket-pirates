@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 2e061d7 on 2026-12-15. 2107 in-game lines carry an ID.
+into the game. Built from commit 5e7ce51 on 2026-12-15. 2109 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2107 lines.
+line says which file it goes back into. 2109 lines.
 
 
 
@@ -3822,6 +3822,10 @@ line says which file it goes back into. 2107 lines.
   HBR-0030 | Nobody asks where you have been. Nobody here asks anything any more.
   HBR-0031 | The harbourmaster has your name in his book. Nobody takes your line until it is settled.
   HBR-0032 | Nobody comes down to take your line. The harbourmaster watches from a window.
+
+### HBR / ADDED 2026-12-15
+  HBR-0033 | Tama takes your line, as it always will. Nobody writes in the harbourmaster's book any more.
+  HBR-0034 | Tama takes your line, as it always will. The harbourmaster has his book under his arm and does not open it.
 
 
 ####################################################################################################

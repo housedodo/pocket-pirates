@@ -188,15 +188,17 @@ export const feelOf = (d) => (DEMO() || !d ? FEEL[0] : rt.backDoor && rt.backDoo
 // ---- the law (idea 2): the level at or below which this harbour will not take your line, or null if it takes anyone's
 export function refuseAt(d) {
   if (DEMO() || !d) return null;
-  if (d.id === '0,-1') return REFUSE_AT;   // home is home
+  if (d.id === '0,-1') return null;   // home is home: Tama never turns you away, it only remarks on it (owner, 2026-12-15; noQuestions)
   const p = plentyLevel(d);
   return p >= 2 ? REFUSE_AT + 1 : p <= -1 ? null : REFUSE_AT;
 }
 export const refuses = (d, rep) => { const t = refuseAt(d); return t != null && friendLevel(rep) <= t; };
 /** a dying harbour asks nothing: a line on docking, once a day, when they would have turned you away anywhere else */
 export function noQuestions(d, rep) {
-  if (DEMO() || refuseAt(d) != null || friendLevel(rep) > REFUSE_AT + 1) return null;
+  if (DEMO() || refuseAt(d) != null || friendLevel(rep) > REFUSE_AT + (d.id === '0,-1' ? 0 : 1)) return null;
   const Q = state.story.noQ || (state.story.noQ = {}); if (Q[d.id] === state.dayN) return null; Q[d.id] = state.dayN;
+  if (d.id === '0,-1') return (d.dread || 0) >= 0.55 ? 'Tama takes your line, as it always will. Nobody writes in the harbourmaster\'s book any more.'
+    : 'Tama takes your line, as it always will. The harbourmaster has his book under his arm and does not open it.';   // home where any other harbour would refuse you (owner, 2026-12-15)
   return (d.dread || 0) >= 0.55 ? 'They are glad to see you. Everyone on the quay stops to watch you tie up, and they are so glad.'
     : 'Nobody asks where you have been. Nobody here asks anything any more.';
 }
