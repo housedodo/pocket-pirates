@@ -266,7 +266,7 @@ function doInteract(tg) {
     const cold = window.__BUILD !== 'demo' && state.hut && state.hut.rolls && state.hut.rolls.length && friendLevel(rep) < 1 && refuseAt(d) != null;   // (a dying harbour talks to anyone)   // after the first throw, low standing: nobody tells you anything
     if (!say && free && window.__BUILD !== 'demo' && !cold) say = placeRumour(state, d, state.time * 24);
     if (cold && !handOn('gobetween') && free && (state.story.coldDay !== state.dayN)) { state.story.coldDay = state.dayN; setTimeout(() => aside('Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.', false, 6000), 3400); }
-    if (handOn('gobetween') && window.__BUILD !== 'demo') { const h = placeRumour(state, d, state.time * 24, true); if (h) setTimeout(() => toast(`Ines comes back from the quay: "${h.text}"`, false, 8000), 4200); }   // the go-between (systems/hands.js)
+    if (handOn('gobetween') && window.__BUILD !== 'demo') { const h = placeRumour(state, d, state.time * 24, true); if (h) setTimeout(() => toast(`Nell comes back from the quay: "${h.text}"`, false, 8000), 4200); }   // the go-between (systems/hands.js)
     if (!say && free && window.__BUILD !== 'demo') say = pilotSaying(d);
     if (!say && free && window.__BUILD !== 'demo') say = rGreeting(d);   // lore connection C: when R. came through (rletters.js)   // how a way through is heard of (systems/passes.js, T4)   // asking around never runs out (T6 c, systems/perrin.js)
     if (!say && free && G.laterOK()) say = renamedGreeting(state, d, Math.random);   // a place that was not always called that (D3)
