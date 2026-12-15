@@ -12,6 +12,7 @@ const pick = (a, k) => a[Math.floor(k * a.length) % a.length];
 
 /** a crown of feather fronds at (px, py, pz): n fronds of length L, drooping by droop, green col (B), with dry ones under it (A) */
 function fronds(A, B, px, py, pz, n, L, col, droop, seed, dry = 2) {
+  B.sway = true;   // the green fronds move with the wind (psx.js sway); the dry ones under them hang still
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + h01(px, pz, seed + i) * 0.5, dx = Math.cos(a), dz = Math.sin(a), sx = -dz, sz = dx, l = L * (0.85 + h01(pz, px, i) * 0.3);
     const mid = [px + dx * l * 0.5, py + 0.45 * L * 0.3, pz + dz * l * 0.5], tip = [px + dx * l, py - droop * l, pz + dz * l];
@@ -19,6 +20,7 @@ function fronds(A, B, px, py, pz, n, L, col, droop, seed, dry = 2) {
     B.tri([px, py, pz], [mid[0] + sx * w, mid[1], mid[2] + sz * w], tip, i % 3 === 1 ? shade(col, 1.12) : col, TILE.leaf, [[0.5, 0], [0, 0.45], [0.5, 1]]);
     B.tri([px, py, pz], tip, [mid[0] - sx * w, mid[1], mid[2] - sz * w], col, TILE.leaf, [[0.5, 0], [0.5, 1], [1, 0.45]]);
   }
+  B.sway = false;
   for (let i = 0; i < dry; i++) {   // a dry frond or two hanging under the crown (they stay when the green goes)
     const a = i * 2.6 + seed, dx = Math.cos(a), dz = Math.sin(a);
     A.tri([px, py - 0.1, pz], [px + dx * 0.4 - dz * 0.2, py - 0.2, pz + dz * 0.4 + dx * 0.2], [px + dx * 0.55, py - L * 0.6, pz + dz * 0.55], '#8a7250', TILE.leaf, [[0.5, 0], [0, 0.5], [0.5, 1]]);

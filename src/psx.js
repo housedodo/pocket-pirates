@@ -61,11 +61,27 @@ export const getGrit = () => grit || (grit = makeGrit());
  *  - optional second vertex colour set ("colorB") that the world swaps to as dread rises
  *  - global light level multiplies everything except glowing texels (windows, lanterns, eyes)
  */
+// Leaves in the wind (art direction 2026-12-15, "more alive"): a frond the builder marked (builder.js sway: a whole number 2..6 added
+// to its u; the atlas repeats, so the texel is the same) bends downwind, more at the tip than the root, with the sea's swell as the wind's
+// strength, a slow gust that runs across the island and a quick flutter. Stepped like everything else (uTime is 12 a second). The
+// uniforms are declared here and not in VERT_HEAD: the sea's own shader declares uTime and uWave.
+const SWAY_HEAD = /* glsl */`uniform float uTime; uniform float uWave; uniform vec2 uWindDir;`;
+const SWAY_BODY = /* glsl */`
+  if (uv.x > 1.5) {
+    float sw = (floor(uv.x) - 2.0) * 0.25;   // 0 at the root, 1 at the tip
+    vec3 swp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+    float gust = 0.55 + 0.45 * sin(uTime * 0.8 - dot(swp.xz, uWindDir) * 0.09);
+    float flut = sin(uTime * 3.3 + swp.x * 0.7 + swp.z * 0.53);
+    float sa = clamp(0.35 + uWave * 0.55, 0.35, 1.2) * sw * sw;
+    transformed.xz += uWindDir * sa * (0.42 * gust + 0.08 * flut) + vec2(-uWindDir.y, uWindDir.x) * sa * 0.07 * flut;
+    transformed.y += sa * (0.1 * flut - 0.12 * gust);
+  }`;
+
 export function psxMaterial(opts = {}) {
-  const { dark = false, grime = false, notide = false, haze = true, vertex, fragmentColor, key = '', ...params } = opts;
+  const { dark = false, grime = false, notide = false, haze = true, sway = false, vertex, fragmentColor, key = '', ...params } = opts;
   const m = new THREE.MeshBasicMaterial(params);
-  if (dark || grime || !haze) m.defines = Object.assign({}, dark ? { USE_DARKCOL: '' } : {}, grime ? { USE_GRIME: '' } : {}, notide ? { NO_TIDE: '' } : {}, haze ? {} : { NO_HAZE: '' });
-  m.customProgramCacheKey = () => `psx${dark ? 'D' : ''}${grime ? 'G' : ''}${notide ? 'N' : ''}${haze ? '' : 'H'}${key}`;
+  if (dark || grime || !haze || sway) m.defines = Object.assign({}, dark ? { USE_DARKCOL: '' } : {}, grime ? { USE_GRIME: '' } : {}, notide ? { NO_TIDE: '' } : {}, haze ? {} : { NO_HAZE: '' }, sway ? { USE_SWAY: '' } : {});
+  m.customProgramCacheKey = () => `psx${dark ? 'D' : ''}${grime ? 'G' : ''}${notide ? 'N' : ''}${haze ? '' : 'H'}${sway ? 'W' : ''}${key}`;
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, U);
     let v = shader.vertexShader;
@@ -73,6 +89,7 @@ export function psxMaterial(opts = {}) {
     if (vertex && vertex.begin) v = v.replace('#include <begin_vertex>', vertex.begin);
     if (dark) v = v.replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_DARKCOL\nvColor = vec4(mix(color.rgb, colorB, smoothstep(0.3, 0.85, uDread)), 1.0);\n#endif');
     if (grime) v = v.replace('#include <common>', '#include <common>\nvarying vec3 vGW;');
+    if (sway) v = v.replace('#include <common>', `#include <common>\n${SWAY_HEAD}`).replace('#include <project_vertex>', `${SWAY_BODY}\n#include <project_vertex>`);
     v = v.replace('#include <project_vertex>', `#include <project_vertex>
       ${grime ? 'vGW = (modelMatrix * vec4(transformed, 1.0)).xyz;' : ''}
       #ifndef NO_HAZE
@@ -161,7 +178,7 @@ export const mats = {};
 export function initMaterials() {
   const a = getAtlas();
   mats.terrain = psxMaterial({ map: getGrit(), vertexColors: true, dark: true, grime: true });
-  mats.props = psxMaterial({ map: a, vertexColors: true, dark: true, grime: true, alphaTest: 0.5, side: THREE.DoubleSide });
+  mats.props = psxMaterial({ map: a, vertexColors: true, dark: true, grime: true, sway: true, alphaTest: 0.5, side: THREE.DoubleSide });
   mats.hull = psxMaterial({ map: a, vertexColors: true, dark: true, grime: true, notide: true, alphaTest: 0.5, side: THREE.DoubleSide });   // ships: no tide band (they float)
   mats.flagP = psxMaterial({ map: a, vertexColors: true, dark: true, alphaTest: 0.5, side: THREE.DoubleSide });
   mats.sail = psxMaterial({ map: a, vertexColors: true, dark: true, grime: true, side: THREE.DoubleSide, key: 'S' });

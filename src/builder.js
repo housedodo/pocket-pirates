@@ -73,7 +73,8 @@ export class Builder {
       this.c.push(cr, cg, cbl);
       this.cb.push(dr, dg, db);
       if (this.uvFn) { const [u, v] = this.uvFn(_v[i]); this.uv.push(u, v); }
-      else this.uv.push(u0 + uvs[i][0] * du, v0 + uvs[i][1] * du);
+      else this.uv.push(u0 + uvs[i][0] * du + (this.sway ? 2 + Math.round(uvs[i][1] * 4) : 0), v0 + uvs[i][1] * du);   // sway: a whole number added to u marks
+      // a leaf for the wind (psx.js sway; the atlas repeats, so it samples the same texel): 2 at the root, 6 at the tip (the tile's v)
     }
     return this;
   }

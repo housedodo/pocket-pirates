@@ -364,6 +364,7 @@ export function palm(A, B, D, x, y, z, rng, s = 1) {
     py += 0.95 * s;
   }
   const n = 7;
+  B.sway = true;   // the fronds move with the wind (psx.js sway)
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + rng() * 0.4;
     const dx = Math.cos(a), dz = Math.sin(a), sx = -dz, sz = dx, L = (2.3 + rng() * 0.6) * s;
@@ -374,10 +375,13 @@ export function palm(A, B, D, x, y, z, rng, s = 1) {
     B.tri(base, mid, tip, '#ffffff', TILE.leaf, [[0.5, 0], [0, 0.45], [0.5, 1]]);
     B.tri(base, tip, mid2, '#ffffff', TILE.leaf, [[0.5, 0], [0.5, 1], [1, 0.45]]);
   }
+  B.sway = false;
   // the dark crown, by the island's ruin style (owner, 2026-11-23: "not everything purple orbs... it should look run down or scary")
   if (DSTYLE === 'abandoned') {   // dead: brown fronds hanging straight down, a few gone
+    D.sway = true;   // they still move in the wind, hanging
     for (let i = 0; i < 6; i++) { if (hsh(x, z, i) < 0.3) continue; const a = (i / 6) * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a), L = 1.9 * s;
       D.tri([px, py, pz], [px + dx * 0.5 * s - dz * 0.3, py - 0.1 * s, pz + dz * 0.5 * s + dx * 0.3], [px + dx * 0.8 * s, py - L, pz + dz * 0.8 * s], '#7a6448', TILE.leaf, [[0.5, 0], [0, 0.5], [0.5, 1]]); }
+    D.sway = false;
     if (hsh(x, z, 9) < 0.25) crow(D, px + 0.3 * s, py + 0.05, pz, hsh(x, z, 3) * 6);
     return;
   }

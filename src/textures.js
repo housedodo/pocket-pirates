@@ -162,6 +162,7 @@ export function makeAtlas() {
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
   tex.generateMipmaps = false;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;   // the leaves that sway carry a whole number added to u (builder.js sway); in-tile uvs are unchanged
   tex.colorSpace = THREE.NoColorSpace;
   return tex;
 }
