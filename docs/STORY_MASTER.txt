@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 0492a23 on 2026-12-14. 2107 in-game lines carry an ID.
+into the game. Built from commit 2e061d7 on 2026-12-15. 2107 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -2709,7 +2709,6 @@ line says which file it goes back into. 2107 lines.
   MAIN-0401 | You pay the harbourmaster ${g} gold. A boy comes down and takes your line.
   MAIN-0402 | They want ${owed(d.region)} gold before anyone will take your line.
   MAIN-0404 | Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.
-  MAIN-0405 | Ines comes back from the quay: "${h.text}"
 
 ### MAIN / ADDED 2026-11-25
   MAIN-0406 | There is a water stair round the far side, Captain. Nobody watches it after dark.
@@ -2923,6 +2922,9 @@ line says which file it goes back into. 2107 lines.
   MAIN-0586 | The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed. (Ship's book)
   MAIN-0587 | The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.
 
+### MAIN / ADDED 2026-12-15
+  MAIN-0588 | Nell comes back from the quay: "${h.text}"
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2971,6 +2973,7 @@ line says which file it goes back into. 2107 lines.
     was MAIN-0352 | At the bottom of the tide the wall leaves a road of glass water. Miss the hour and it takes your planks.
     was MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.
     was MAIN-0403 | Nobody comes down to take your line. The harbourmaster watches from a window. (E again: pay what they say is owed, ${owed(d.region)} gold.)
+    was MAIN-0405 | Ines comes back from the quay: "${h.text}"
     was MAIN-0415 | The Gull went under. A fisherman dragged you to ${tgt.name}. You lost ${lost} gold${hold ? ', and the hold is empty' : ''}; the stores are gone, the hull is patched.
     was MAIN-0420 | Nobody comes down to take your line. On the lighthouse steps her chair stands empty, a note under the lamp.
     was MAIN-0426 | "${hand} has three roofs back on. Sabe in Galra taught me the wick, when he could still see. Tell him the light is going."
