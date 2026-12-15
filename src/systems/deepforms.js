@@ -105,13 +105,14 @@ const solidsNow = [];
 /** the basin's width factor: 3 per cent wider each visit, to 40 (dev: __game.deep('cistern-wider')) */
 const basinK = () => Math.min(1.4, 1 + 0.03 * Math.max(0, (state.story.cisternIn || 1) - 1));
 const _d = new THREE.Vector3(), _c1 = new THREE.Color(), _c2 = new THREE.Color();
-let inside = false, bk = 1, latD = DEEP.lattice.FAR, latHome = true;
+let lagCol = null, inside = false, bk = 1, latD = DEEP.lattice.FAR, latHome = true;
 /** megaliths.js megaTick, every frame */
 /** dev: put the Gull at the drum's gate as if it were her nth visit (the next tick takes her in) */
 function cisternVisit(n) {
   const C = DEEP.cistern, s = G.ship; if (!s) return;
   inside = false; state.story.cisternIn = Math.max(0, (n || 6) - 1); s.pos.x = C.x; s.pos.z = C.z + C.R - 8;
 }
+DEEP_DEV['cistern-lag'] = () => { lagCol = new THREE.Color(scene.fog && scene.fog.color.r > 0.4 ? 0x10141c : 0xe8d8b0); cisternVisit(6); };   // the last visit was the other hour
 DEEP_DEV['cistern-wider'] = (n) => cisternVisit(n || 14);
 export function deepTick(dt) {
   deepDevInstall();
@@ -133,6 +134,9 @@ export function deepTick(dt) {
     const n = Math.min(N_IN - 1, Math.max(0, (state.story.cisternIn || 1) - 1));   // arches showing the hour outside: one more each visit
     const A = B.inn.userData, ga = A.arches.geometry.attributes, cols = [ga.color, ga.colorB];
     _c1.copy(scene.fog ? scene.fog.color : _c1.set(0x8090a0)).multiplyScalar(1.15); _c2.set(0x0a0a10);
+    // the hour lags: the arches keep the light of the last time you were here and come round to the outside's over about a minute
+    if (!lagCol) lagCol = _c1.clone(); else lagCol.lerp(_c1, Math.min(1, dt * 0.04));
+    _c1.copy(lagCol);
     for (let q = 0; q < N_IN - 1; q++) { const c = q < n ? _c1 : _c2; for (const col of cols) for (let v = 0; v < A.per; v++) col.setXYZ(q * A.per + v, c.r, c.g, c.b); }
     for (const col of cols) col.needsUpdate = true;
   }
