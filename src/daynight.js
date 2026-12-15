@@ -50,7 +50,7 @@ export function applyTimeOfDay(stage, t, dread) {
 
   stage.skyTop.lerp(NIGHT_TOP, nm * 0.96).lerp(DUSK_TOP, tw * 0.35);
   stage.skyHorizon.lerp(NIGHT_HOR, nm * 0.92).lerp(DUSK_HOR, tw * 0.75);
-  stage.fog.lerp(NIGHT_FOG, nm * 0.96).lerp(DUSK_FOG, tw * 0.5);
+  stage.fog.lerp(NIGHT_FOG, nm * 0.96).lerp(DUSK_FOG, tw * 0.8);
   stage.sun.lerp(DUSK_SUN, tw * 0.8);
   stage.cloud.multiplyScalar((0.35 + 0.65 * day) * (1 - night * (1 - Math.min(1, 0.4 + 2.2 * NIGHT_VIEWS[NIGHT_SET.view].light))));   // on a new moon the clouds are dark too
   { const nl = NIGHT_VIEWS[NIGHT_SET.view].light; stage.light = Math.max(nl, stage.light * (nl + 0.02 + (0.98 - nl) * day)); }
