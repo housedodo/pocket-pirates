@@ -26,6 +26,7 @@ import { scene } from '../core/engine.js';
 import { tod } from '../daynight.js';
 import { smoothstep, clamp, angleDiff } from '../util.js';
 import { deepTick, deepSolids, deepWind, deepHush } from './deepforms.js';   // the two non-Euclidean places
+import { DEEP_DEV, stillRing, stillRingNow } from './deepbeats.js';   // the wordless beats (dev calls: __game.deep(...))
 import { avertedTick } from './averted.js';   // the rare thing of the open deep
 
 const OFF = () => typeof window !== 'undefined' && (window.__BUILD === 'demo');
@@ -144,6 +145,7 @@ function build() {
   return B;
 }
 
+DEEP_DEV['still-ring'] = () => { const s = G.ship, F = MEGA.floor; if (!s) return; if (Math.hypot(s.pos.x - F.x, s.pos.z - F.z) > 100) { s.pos.x = F.x; s.pos.z = F.z - 40; } stillRingNow(s, F); };
 // ---- each frame
 let near = null, wasSlot = false;
 const _c = new THREE.Color();
@@ -188,6 +190,7 @@ export function megaTick(dt) {
     const inside = inBox(C, px, pz, 8);
     rt.megaWind = inside ? 1 - smoothstep(0, 110, depth) : 1;
     const F = MEGA.floor, fd = Math.max(Math.abs(px - F.x) - F.hx, Math.abs(pz - F.z) - F.hz);   // the still water: no wind at all inside it
+    stillRing(dt, s, F, fd < 0);
     if (fd < 40) rt.megaWind = Math.min(rt.megaWind, smoothstep(-20, 40, fd));
     if (inside) rt.megaHush = Math.max(rt.megaHush || 0, smoothstep(20, 300, depth)); }
   // what the ship cannot sail through
