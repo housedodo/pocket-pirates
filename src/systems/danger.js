@@ -11,6 +11,7 @@
 //             deep dread and well away from land, a long dark shape comes up under the water and keeps pace behind the ship. It never
 //             shows itself. A ship under way with her lamp lit it only follows; one that lies still, or sails dark at night, it strikes from
 //             below: the hull, the crew's nerve. Shallow water near an island, or the dawn, sends it down. A better lantern keeps it further off.
+import { tod } from '../daynight.js';   // the follower's shadow is seen only after dusk
 import { isKnown } from '../clues.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -111,7 +112,8 @@ export function followerTick(dt) {
   const h = ship.heading, t = rt.tNow || 0;
   m.position.set(ship.pos.x - Math.sin(h) * back + Math.cos(h) * Math.sin(t * 0.13) * 6, -1.6, ship.pos.z + Math.cos(h) * back + Math.sin(h) * Math.sin(t * 0.13) * 6);
   m.rotation.y = -h + Math.sin(t * 0.21) * 0.15;
-  m.material.opacity = 0.42 * rt.follow;
+  { const n = tod.night ?? (night ? 1 : 0), k = Math.min(1, Math.max(0, (n - 0.3) / 0.5)), dk = k * k * (3 - 2 * k);
+    m.material.opacity = 0.42 * rt.follow * dk; m.visible = dk > 0.01; }   // by day it is not seen at all, only after dusk (owner, 2026-12-15); it still follows and strikes
   const exposed = (ship.speed || 0) < FOLLOW_SLOW || ship.anchored || (night && rt.lampOut);
   rt.followT = exposed ? (rt.followT || 0) + dt * rt.follow : Math.max(0, (rt.followT || 0) - dt * 0.5);
   if (rt.followT >= STRIKE_EVERY) {
