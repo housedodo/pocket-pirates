@@ -157,7 +157,8 @@ export function spawnCrew(id, x, z, st) {   // st: a livery key (only 'a' since 
   if (x == null) { const a = S.heading + (Math.random() - 0.5) * 1.6, d = 200; x = S.pos.x + Math.sin(a) * d; z = S.pos.z - Math.cos(a) * d; }
   const derelict = id === 'wolves' && C(id).beat === 2 && rt.dread >= 0.6;   // her last beat: found adrift, far out
   const s = G.traffic.spawnAt(def.kind, def.faction, x, z, Math.atan2(S.pos.x - x, -(S.pos.z - z)), derelict ? 'derelict' : 'live', derelict ? 0.8 : null, def.hostile && !derelict);
-  s.crew = id; s.name = def.name.replace(/^the /, '');   // 'Red Widow': the prompt says "Hail the Red Widow" s.special = 'crew'; s.maxHp *= 1.4; s.hp = s.maxHp;
+  s.crew = id; s.name = def.name.replace(/^the /, '');   // 'Red Widow': the prompt says "Hail the Red Widow"
+  s.special = 'crew'; s.maxHp *= 1.4; s.hp = s.maxHp;   // (a named ship is no ordinary traffic and carries more hull)
   dress(s, id, st || SHIP_STYLE);
   const c = C(id); c.met++; c.day = state.dayN + state.time;
   if (derelict) s.crewDerelict = true;

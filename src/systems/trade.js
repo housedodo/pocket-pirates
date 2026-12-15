@@ -33,7 +33,8 @@ export const RUMOUR_P = 0.3;
 
 export const tradeOn = (d) => !DEMO() && d && d.region !== 'drowned';
 const week = () => Math.floor((state.dayN || 0) / 7);
-const drift = (region, good) => 1 + (mulberry32(hash2(week(), region.length * 31 + good.length, (state.seed || 1) + 77))() - 0.5) * 2 * DRIFT;
+const strHash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };   // (the name's length alone made home, free and reef drift as one, and coir with salt)
+const drift = (region, good) => 1 + (mulberry32(hash2(week(), strHash(region) * 31 + strHash(good), (state.seed || 1) + 77))() - 0.5) * 2 * DRIFT;
 // the market remembers (owner, 2026-11-28: "selling lowers the local price and it recovers over days"): each crate sold in a water
 // pushes that good's price there down, each bought pushes it up; the push fades by RECOVER a day. Kept per water (state.story.market).
 export const SELL_PUSH = 0.07, BUY_PUSH = 0.05, PUSH_MIN = -0.45, PUSH_MAX = 0.4, RECOVER = 0.06;
@@ -71,6 +72,13 @@ export function sellAll(region, good, mul = 1) {
   let g = 0; for (let i = 0; i < n; i++) { g += sellPrice(region, good) * mul; push(region, good, -SELL_PUSH); }   // each crate sold lowers the next one's price
   g = Math.round(g); state.gold += g; delete cargo()[good];
   state.stats.trades = (state.stats.trades || 0) + n; return g;
+}
+/** what sellAll would pay for everything of `good` in the hold now (each crate sold lowers the next one's price), without selling it; ui/harbour.js shows this on the button */
+export function sellQuote(region, good, mul = 1) {
+  const n = cargo()[good] || 0; if (!n) return 0;
+  const b = basePrice(region, good), p0 = pressure(region, good); let v = p0, g = 0;
+  for (let i = 0; i < n; i++) { g += Math.max(1, Math.round(Math.max(2, Math.round(b * (1 + v))) * SELL_CUT)) * mul; v = Math.max(PUSH_MIN, Math.min(PUSH_MAX, v - SELL_PUSH)); }
+  return Math.round(g);
 }
 const RNAME = { crown: 'the Crown harbours', free: 'the Cays', reef: 'the Reef', lantern: 'the Guild harbours', home: 'Tama' };
 const LINES = [
