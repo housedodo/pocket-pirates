@@ -26,6 +26,7 @@ import { scene } from '../core/engine.js';
 import { tod } from '../daynight.js';
 import { smoothstep, clamp, angleDiff } from '../util.js';
 import { deepTick, deepSolids, deepWind, deepHush } from './deepforms.js';   // the two non-Euclidean places
+import { DEEP_DEV, stillRing, stillRingNow } from './deepbeats.js';   // the wordless beats (dev calls: __game.deep(...))
 import { avertedTick } from './averted.js';   // the rare thing of the open deep
 
 const OFF = () => typeof window !== 'undefined' && (window.__BUILD === 'demo');
@@ -74,9 +75,35 @@ function buildColonnade() {
   fb.push(ex, -1, ez, Math.atan2(nz, -nx) + Math.PI / 2); fb.quad([-20, 0, 0], [20, 0, 0], [20, 60, 0], [-20, 60, 0], '#d4dcd8', TILE.white); fb.pop();
   const wall = new THREE.Mesh(fb.geometry(), psxMaterial({ vertexColors: true, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, key: 'MgW', haze: false }));
   const g = new THREE.Group(); g.add(mesh, wall);
+  g.userData.extra = buildExtraColumn(); g.add(g.userData.extra);
   g.rotation.y = LIGHT_TH - Math.PI;   // the end to the west, the mouth to the east
   return g;
 }
+// one more column than there were: between the sixth and seventh pairs, on the south side, shown only on the way back out (every other return)
+const XCOL_S = () => { const P = colonnadePairs(); return (P[6].s + P[7].s) / 2; };
+function buildExtraColumn() {
+  const P = colonnadePairs(), a = P[6], c = P[7], t = 0.5, gap = (a.gap + c.gap) / 2, h = (a.h + c.h) / 2, lean = (a.lean + c.lean) / 2;
+  const b = new Builder(); b.ambient = 0.45; const ux = Math.cos(LIGHT_TH), uz = Math.sin(LIGHT_TH), nx = -uz, nz = ux, sd = 1;
+  const off = sd * (gap / 2 + 6), x = ux * XCOL_S() + nx * off, z = uz * XCOL_S() + nz * off;
+  b.push(x, -3, z, Math.atan2(sd * nz, -sd * nx), 1, 1, 1, 0, -lean);
+  const segs = 8, sh = (h + 3) / segs;
+  for (let k = 0; k < segs; k++) { b.push(0, k * sh, 0, (k * 3.75 * Math.PI) / 180 + 6.5 * t * 2, 1, 1, 1, 0, 0); b.cyl(0, 0, 0, 6.2 - k * 0.12, 6.2 - (k + 1) * 0.12, sh + 0.05, 6, STONE[(k + 2) % 4], TILE.stone, k === segs - 1); b.pop(); }
+  b.pop();
+  const m = new THREE.Mesh(b.geometry(), mats.props); m.visible = false; return m;
+}
+let treadsDown = false;
+DEEP_DEV['treads-below'] = () => { treadsDown = true; const s = G.ship, T = MEGA.treads; if (s) { s.pos.x = T.x; s.pos.z = T.z - 200; } };   // (needs night: __game time to 0.0 / 0.9)
+let xcDeep = false, xcOn = false, xcCount = 0;
+function extraColumn(px, pz, depth, inside) {
+  const m = built.colonnade.userData.extra, [ex, ez] = colonnadeAt(XCOL_S(), colonnadePairs()[6].gap / 2 + 6);
+  if (!inside) { xcDeep = false; xcOn = false; }
+  else if (depth > 200) xcDeep = true;
+  else if (xcDeep && !xcOn && depth < XCOL_S() - colonnadePairs()[0].s - 40 && Math.hypot(px - ex, pz - ez) > 24) {   // it is behind her now
+    xcDeep = false; if (r01(++xcCount * 3.3) > 0.5) xcOn = true;
+  }
+  m.visible = xcOn;
+}
+DEEP_DEV['colonnade-extra'] = () => { const s = G.ship; if (!s) return; xcOn = true; const C = MEGA.colonnade; s.pos.x = C.x - colonnadePairs()[0].s - 110; s.pos.z = C.z; };   // inside, near the mouth, the column already there
 /** world position of a point given along the colonnade's axis (s, + towards the end) and across it (off) */
 function colonnadeAt(s, off) { const M = MEGA.colonnade; return [M.x - s, M.z - off]; }
 
@@ -114,7 +141,11 @@ function buildTreadsGroup() {
   const doorMat = psxMaterial({ color: 0xe07a4a, key: 'MgD', haze: false, side: THREE.DoubleSide, fragmentColor: { head: '', body: 'diffuseColor.rgb /= max(uLight, 0.05);' } });
   const db = new Builder(); db.ambient = 1; db.quad([-13, top, zb], [13, top, zb], [13, top + 72, zb], [-13, top + 72, zb], '#ffffff', TILE.white);
   const door = new THREE.Mesh(db.geometry(), doorMat);
-  g.add(m9, m11, props, door); g.userData = { m9, m11, doorMat, z0, L, lit, litNight };
+  // more treads going down into the sea than the sea is deep: pale strips under the surface, seaward of the first tread (shown some nights)
+  const sb = new Builder(); sb.ambient = 1; const down = [];
+  for (let k = 1; k <= 5; k++) { const y = TREAD.first - 0.6 - k * 2.6, z = z0 - k * 26; sb.quad([-75, y, z], [75, y, z], [75, y, z + 26], [-75, y, z + 26], '#ffffff', TILE.white); }
+  const below = new THREE.Mesh(sb.geometry(), new THREE.MeshBasicMaterial({ color: 0xcfe0e8, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide })); below.visible = false;
+  g.add(m9, m11, props, door, below); g.userData = { below, m9, m11, doorMat, z0, L, lit, litNight };
   return g;
 }
 
@@ -135,15 +166,33 @@ function buildLintel(far) {
   return new THREE.Mesh(b.geometry(), mats.props);
 }
 
+// the sky through the lintel is another hour: on about one approach in three a sheet of the other half of the day fills the gap, from
+// 420 out to 90 (it thins away before you can pass through)
+let sheetOn = false, sheetN = 0, sheetFar = true;
+function lintelSheet() {
+  const q = new Builder(); q.ambient = 1; q.quad([-31.5, 24, 0], [31.5, 24, 0], [31.5, 168, 0], [-31.5, 168, 0], '#ffffff', TILE.white);
+  const m = new THREE.Mesh(q.geometry(), new THREE.MeshBasicMaterial({ color: 0xe8dcc0, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.visible = false; return m;
+}
+function lintelBeat(g, dist) {
+  const m = g.userData.sheet;
+  if (dist > 520) sheetFar = true;
+  if (dist < 420 && sheetFar) { sheetFar = false; sheetOn = r01(++sheetN * 4.7 + (state.dayN || 0)) > 0.66; }
+  const o = sheetOn ? smoothstep(420, 360, dist) * smoothstep(70, 130, dist) : 0;
+  m.visible = o > 0.01; m.material.opacity = o;
+  m.material.color.set((tod.night || 0) > 0.5 ? 0xe8dcc0 : 0x0a1024);   // the other half of the day
+}
+DEEP_DEV['lintel-sky'] = () => { const s = G.ship, L = MEGA.lintel; if (!s) return; sheetFar = false; sheetOn = true; s.pos.x = L.x; s.pos.z = L.z + 260; };
 function build() {
   if (!mats.props) return null;
   const add = (id, obj) => { const M = MEGA[id]; obj.position.set(M.x, 0, M.z); obj.visible = false; scene.add(obj); return obj; };
   const B = { floor: add('floor', new THREE.Group()), colonnade: add('colonnade', buildColonnade()), treads: add('treads', buildTreadsGroup()),
     lintel: add('lintel', buildLintel(false)), lintelFar: add('lintel', buildLintel(true)) };
+  B.lintel.userData.sheet = lintelSheet(); B.lintel.add(B.lintel.userData.sheet);
   B.lintelFar.scale.setScalar(1.012);   // drawn just over the near one, never fighting it
   return B;
 }
 
+DEEP_DEV['still-ring'] = () => { const s = G.ship, F = MEGA.floor; if (!s) return; if (Math.hypot(s.pos.x - F.x, s.pos.z - F.z) > 100) { s.pos.x = F.x; s.pos.z = F.z - 40; } stillRingNow(s, F); };
 // ---- each frame
 let near = null, wasSlot = false;
 const _c = new THREE.Color();
@@ -167,13 +216,14 @@ export function megaTick(dt) {
   // the treads: eleven when seen from far back, the door shows the other half of the day
   { const T = built.treads.userData, far = (rt.zoom || 0) > 60; T.m9.visible = !far; T.m11.visible = far;
     const night = (tod.night || 0) > 0.5; T.doorMat.color.set(night ? 0x8ac0f0 : 0xd8784a);
+    { const on = night && (treadsDown || r01(Math.floor(state.dayN || 0) * 5.3) > 0.55), o = T.below.material.opacity += ((on ? 0.5 : 0) - T.below.material.opacity) * Math.min(1, dt * 0.5); T.below.visible = o > 0.01; }   // about two nights in five
     const want = night ? T.litNight : T.lit; if (T.m9.material !== want) { T.m9.material = want; T.m11.material = want; } }
   // the lintel turns to face the ship (it is the same from either side, so it never turns more than a quarter round)
   { const L = MEGA.lintel, g = built.lintel, f = built.lintelFar, want = Math.atan2(px - L.x, pz - L.z);
     if (!g.userData.aimed) { g.userData.aimed = true; g.rotation.y = want; }   // it has always been facing you
     let d = angleDiff(g.rotation.y, want); if (d > Math.PI / 2) d -= Math.PI; if (d < -Math.PI / 2) d += Math.PI;   // (util: b - a)
     g.rotation.y += clamp(d, -0.2 * dt, 0.2 * dt); f.rotation.y = g.rotation.y;
-    const dist = Math.hypot(px - L.x, pz - L.z); f.visible = dist > 160 && dist < 900;
+    const dist = Math.hypot(px - L.x, pz - L.z); lintelBeat(g, dist); f.visible = dist > 160 && dist < 900;
     if (scene.fog) f.material.color.copy(_c.copy(scene.fog.color).multiplyScalar(0.62));
     // in the slot under the lintel: the hour flips, the music stops; out again the first time, the wind has turned round
     const c = Math.cos(g.rotation.y), sn = Math.sin(g.rotation.y), dx = px - L.x, dz = pz - L.z, lx = dx * c - dz * sn, lz = dx * sn + dz * c;
@@ -188,13 +238,16 @@ export function megaTick(dt) {
     const inside = inBox(C, px, pz, 8);
     rt.megaWind = inside ? 1 - smoothstep(0, 110, depth) : 1;
     const F = MEGA.floor, fd = Math.max(Math.abs(px - F.x) - F.hx, Math.abs(pz - F.z) - F.hz);   // the still water: no wind at all inside it
+    stillRing(dt, s, F, fd < 0);
     if (fd < 40) rt.megaWind = Math.min(rt.megaWind, smoothstep(-20, 40, fd));
-    if (inside) rt.megaHush = Math.max(rt.megaHush || 0, smoothstep(20, 300, depth)); }
+    if (inside) rt.megaHush = Math.max(rt.megaHush || 0, smoothstep(20, 300, depth));
+    extraColumn(px, pz, depth, inside); }
   // what the ship cannot sail through
   solidsNow.length = 0;
   if (bd < 600) {
     if (near === 'colonnade') {
       for (const p of colonnadePairs()) for (const sd of [-1, 1]) { const off = sd * (p.gap / 2 + 6); const [x, z] = colonnadeAt(p.s, off); solidsNow.push({ x, z, r: 6.5 }); }
+      if (xcOn) { const [xx, xz] = colonnadeAt(XCOL_S(), colonnadePairs()[6].gap / 2 + 6); solidsNow.push({ x: xx, z: xz, r: 6.5 }); }
       const e = colonnadePairs()[11], [ex, ez] = colonnadeAt(e.s + 3, 0); solidsNow.push({ x: ex, z: ez, ax: 0, az: 1, hl: 14, r: 4 });
     } else if (near === 'treads') {
       const T = MEGA.treads, h = TREAD.w / 2, L = TREAD.go * 9;
