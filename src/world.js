@@ -769,6 +769,40 @@ function darkRuins(d, D) {
   }
 }
 
+// A lamp on a lonely shore (art direction 2026-12-15): on about one quiet island in three out in the Trade Belt and the Slack (dread
+// 0.28 to 0.6, before the islands turn), a lantern on a crooked post near the water is lit at night, a small warm point with a halo,
+// seen as soon as the island is, like a fisher's camp. Come within about 45 of the shore and it is out; it is lit again once the ship is
+// 140 off (so it may be seen coming back on astern), and it never goes out while you are far. Nobody is ever there. Not on harbours, the hut, named or hand-made places; its own rng, so nothing on the island moves.
+// The post is always there (by day an unlit lantern); the light is a night-only state (extra.states, mats.glow: carries through fog).
+let SHIP_X = 1e9, SHIP_Z = 1e9;   // the ship, for the lamp (World.update)
+function lonelyLamp(d, A, extra) {
+  if (d.type === 'harbour' || d.type === 'atoll' || d.fogHaven || d.heskLight || d.hut) return;
+  if ((d.dread || 0) < 0.28 || (d.dread || 0) >= 0.6 || hsh(d.x, d.z, 9) > 0.27) return;
+  const r = mulberry32((d.seed * 977 + 5) >>> 0), p = spot(d, r, 0.72, 0.88, 0.3, 40); if (!p) return;
+  const face = p[3];   // the arm reaches out over the water
+  A.push(p[0], p[1] - 0.15, p[2], -face, 1, 1, 1, 0.07, 0.05);
+  A.box(0, 0, 0, 0.16, 2.4, 0.16, '#5a4a36', TILE.bark);
+  A.box(0.32, 2.2, 0, 0.7, 0.1, 0.1, '#5a4a36', TILE.bark);
+  A.box(0.6, 1.72, 0, 0.32, 0.38, 0.32, '#2a2622');   // the lantern's iron, dark by day
+  A.box(0.6, 2.1, 0, 0.2, 0.08, 0.2, '#2a2622');
+  A.pop();
+  const Gl = new Builder(); Gl.push(p[0], p[1] - 0.15, p[2], -face, 1, 1, 1, 0.07, 0.05); Gl.box(0.6, 1.76, 0, 0.26, 0.3, 0.34, '#ffd890'); Gl.box(0.6, 1.76, 0, 0.34, 0.3, 0.26, '#ffd890');
+  Gl.doubleSided = true;   // a halo like another ship's lantern (traffic.js): crossed diamonds, faint outside, so it reads from far off
+  for (const [rad, col] of [[2.4, '#3a2408'], [1.2, '#6a4614']]) {
+    const cx = 0.6, cy = 1.76;
+    Gl.quad([cx, cy + rad, 0], [cx + rad, cy, 0], [cx, cy - rad, 0], [cx - rad, cy, 0], col);
+    Gl.quad([cx, cy + rad, 0], [cx, cy, rad], [cx, cy - rad, 0], [cx, cy, -rad], col);
+  }
+  Gl.pop();
+  let on = true;
+  (extra.states = extra.states || []).push({ b: Gl, mat: mats.glow, when: (isl) => {
+    if (!isl.lit || isl.isDark) { on = true; return false; }
+    const off = Math.hypot(SHIP_X - d.x, SHIP_Z - d.z) - d.r;
+    if (on && off < 45) on = false; else if (!on && off > 140) on = true;
+    return on;
+  } });
+}
+
 function mushroom(D, x, y, z, s = 1) {
   if (DSTYLE !== 'wrong') { D.blob(x, y + 0.15 * s, z, 0.4 * s, 0.14 * s, 0.32 * s, '#a89a80', TILE.bone, 0.2, x * 3 + z); return; }   // pale bracket fungus, nothing lit
   D.cyl(x, y, z, 0.16 * s, 0.12 * s, 0.8 * s, 5, '#d8d0e0', TILE.bone, false);
@@ -1612,6 +1646,7 @@ function decorate(d, rng, A, B, D, extra) {
   }
   plantIsland(d, { A, B, D, spot, terrainHeight, shoreR, angleDiff, rng: mulberry32((d.seed * 7 + 911) >>> 0) });   // the region's plants (flora.js), on their own rng
   darkRuins(d, D);   // the run-down things of its dark mood (DSTYLE)
+  lonelyLamp(d, A, extra);   // a lamp on a lonely shore that is out by the time you get there
 }
 
 // ---------------------------------------------------------------------------
@@ -1872,6 +1907,7 @@ export class World {
   }
   update(px, pz, dark, budget = 2) {
     const ccx = Math.round(px / CELL), ccz = Math.round(pz / CELL);
+    SHIP_X = px; SHIP_Z = pz;   // lonelyLamp
     let built = 0;
     this.dark = dark;
     for (let dz = -LOAD_R; dz <= LOAD_R && built < budget; dz++) {
