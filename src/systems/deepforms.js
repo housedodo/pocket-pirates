@@ -73,7 +73,14 @@ function cisternIn() {
     ab.quad([cx - ux * w / 2, 5, cz - uz * w / 2], [cx + ux * w / 2, 5, cz + uz * w / 2], [cx + ux * w / 2, 35, cz + uz * w / 2], [cx - ux * w / 2, 35, cz - uz * w / 2], '#ffffff', TILE.white);
   }
   const geo = ab.geometry(), arches = new THREE.Mesh(geo, psxMaterial({ vertexColors: true, key: 'DpA', haze: false, side: THREE.DoubleSide, fragmentColor: { head: '', body: 'diffuseColor.rgb /= max(uLight, 0.05);' } }));
-  g.add(arches); g.userData = { arches, per: geo.attributes.position.count / order.length };
+  g.add(arches);
+  // the walls go on up past the sky the outside allows: an open drum from the rim to its top, stone going to black (taller each visit)
+  const tg = new THREE.CylinderGeometry(R - 3.6, R - 3.6, 1, 40, 1, true); tg.translate(0, 0.5, 0);
+  const tc = []; for (let i = 0; i < tg.attributes.position.count; i++) { const t = tg.attributes.position.getY(i); tc.push(0.2 * (1 - t) + 0.01, 0.19 * (1 - t) + 0.01, 0.23 * (1 - t) + 0.015); }
+  tg.setAttribute('color', new THREE.Float32BufferAttribute(tc, 3));
+  const top = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }));
+  top.position.y = 124; top.visible = false; g.add(top);
+  g.userData = { arches, top, per: geo.attributes.position.count / order.length };
   return g;
 }
 
@@ -113,6 +120,7 @@ function cisternVisit(n) {
   inside = false; state.story.cisternIn = Math.max(0, (n || 6) - 1); s.pos.x = C.x; s.pos.z = C.z + C.R - 8;
 }
 DEEP_DEV['cistern-lag'] = () => { lagCol = new THREE.Color(scene.fog && scene.fog.color.r > 0.4 ? 0x10141c : 0xe8d8b0); cisternVisit(6); };   // the last visit was the other hour
+DEEP_DEV['cistern-tall'] = () => cisternVisit(7);
 DEEP_DEV['cistern-wider'] = (n) => cisternVisit(n || 14);
 export function deepTick(dt) {
   deepDevInstall();
@@ -140,6 +148,7 @@ export function deepTick(dt) {
     for (let q = 0; q < N_IN - 1; q++) { const c = q < n ? _c1 : _c2; for (const col of cols) for (let v = 0; v < A.per; v++) col.setXYZ(q * A.per + v, c.r, c.g, c.b); }
     for (const col of cols) col.needsUpdate = true;
   }
+  if (inside) { const v = (state.story.cisternIn || 1) - 1, T = B.inn.userData.top; T.visible = v > 0; T.scale.y = Math.min(900, 150 * v); }   // each visit the walls go higher
   rt.deepWind = inside ? 0.35 : 1;
   rt.deepHush = inside ? (1 - smoothstep(40, C.IN * bk - 10, r)) * 0.6 + 0.4 : 0;
   solidsNow.length = 0;
