@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 0492a23 on 2026-12-14. 2107 in-game lines carry an ID.
+into the game. Built from commit 9892d5d on 2026-12-15. 2107 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -2481,7 +2481,6 @@ line says which file it goes back into. 2107 lines.
   MAIN-0215 | Captain... look at our chart. There is a hut on it now. I did not draw it. Did you?
 
 ### MAIN / showDemoEnd
-  MAIN-0216 | Keep sailing: everything inside the fog is still yours to do.
   MAIN-0217 | The fog thins. The sea is yours.
 
 ### MAIN / o
@@ -2709,7 +2708,6 @@ line says which file it goes back into. 2107 lines.
   MAIN-0401 | You pay the harbourmaster ${g} gold. A boy comes down and takes your line.
   MAIN-0402 | They want ${owed(d.region)} gold before anyone will take your line.
   MAIN-0404 | Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.
-  MAIN-0405 | Ines comes back from the quay: "${h.text}"
 
 ### MAIN / ADDED 2026-11-25
   MAIN-0406 | There is a water stair round the far side, Captain. Nobody watches it after dark.
@@ -2750,7 +2748,6 @@ line says which file it goes back into. 2107 lines.
   MAIN-0433 | She grounds with a long creak. The water here is too shallow for the Gull.
   MAIN-0434 | Nobody. A kettle on the stove, still warm. Two cups on the table, one turned down. The bunk is made, tight, the way you make a bunk for someone else.
   MAIN-0435 | The kettle is still warm.
-  MAIN-0436 | A cold fire, a hammock, a tin of biscuit with the lid on. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
   MAIN-0437 | The fire is cold. The marks on the stake have not gone on.
   MAIN-0438 | An old mooring stone with an iron ring, worn bright on one side. Somebody has tied up here at the bottom of the tide, often, for a long time. The knot is still on the ring.
   MAIN-0439 | The knot is still on the ring.
@@ -2923,6 +2920,12 @@ line says which file it goes back into. 2107 lines.
   MAIN-0586 | The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed. (Ship's book)
   MAIN-0587 | The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.
 
+### MAIN / ADDED 2026-12-15
+  MAIN-0588 | Nell comes back from the quay: "${h.text}"
+
+### MAIN / ADDED 2026-12-15
+  MAIN-0589 | A cold fire, a hammock, a tin of biscuit, unopened. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2950,6 +2953,7 @@ line says which file it goes back into. 2107 lines.
     was MAIN-0148 | a forecast and a rumour of the sea
     was MAIN-0212 | Perrin: "Be a dear and check my chart. ${d.name}, ${state.story.check.dir} of Tama, should have ${detail}. Nobody has been there to tell me, so I need eyes. Bring back my compass if you find it. It's the one that's wrong."
     was MAIN-0213 | The harbourmaster hands you a folded note from Old Perrin. (Journal)
+    was MAIN-0216 | Keep sailing: everything inside the fog is still yours to do.
     was MAIN-0231 | The Gull went under. A fisherman dragged you to ${tgt.name}. You lost ${lost} gold; the hull is repaired.
     was MAIN-0233 | The tide is out, Captain. Keep off the shallows, and the wrecks give up more at low water.
     was MAIN-0236 | The crew came back empty-handed. Hold still!
@@ -2971,10 +2975,12 @@ line says which file it goes back into. 2107 lines.
     was MAIN-0352 | At the bottom of the tide the wall leaves a road of glass water. Miss the hour and it takes your planks.
     was MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.
     was MAIN-0403 | Nobody comes down to take your line. The harbourmaster watches from a window. (E again: pay what they say is owed, ${owed(d.region)} gold.)
+    was MAIN-0405 | Ines comes back from the quay: "${h.text}"
     was MAIN-0415 | The Gull went under. A fisherman dragged you to ${tgt.name}. You lost ${lost} gold${hold ? ', and the hold is empty' : ''}; the stores are gone, the hull is patched.
     was MAIN-0420 | Nobody comes down to take your line. On the lighthouse steps her chair stands empty, a note under the lamp.
     was MAIN-0426 | "${hand} has three roofs back on. Sabe in Galra taught me the wick, when he could still see. Tell him the light is going."
     was MAIN-0427 | "Sabe in Galra taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
+    was MAIN-0436 | A cold fire, a hammock, a tin of biscuit with the lid on. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
     was MAIN-0459 | Hesper comes down the steps with a roll of canvas under her arm. "The old lamp-room hangings. Sails, if you want them. The light does not need them now."
     was MAIN-0465 | A man in a good coat is waiting at the foot of the gangplank with a box of papers. "Ambrose Teague. The guilds send me to keep your charters straight. I need very little room." He takes less than that, and the hold seems bigger for it.
     was MAIN-0551 | Out of the silt inside the ring of stones. Palm-sized, and warm on one side only.
@@ -3450,7 +3456,9 @@ line says which file it goes back into. 2107 lines.
   CARD-0001 | Thank you for sailing.
   CARD-0002 | The die is back on the table.
   CARD-0003 | The die is back on the table. Somewhere, a pen is still writing.
-  CARD-0004 | End of the HOIST demo. Thank you for sailing.
+
+### CARD / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was CARD-0004 | End of the HOIST demo. Thank you for sailing.
 
 
 ####################################################################################################
@@ -3819,6 +3827,10 @@ line says which file it goes back into. 2107 lines.
   HBR-0030 | Nobody asks where you have been. Nobody here asks anything any more.
   HBR-0031 | The harbourmaster has your name in his book. Nobody takes your line until it is settled.
   HBR-0032 | Nobody comes down to take your line. The harbourmaster watches from a window.
+
+### HBR / ADDED 2026-12-15
+  HBR-0033 | Tama takes your line, as it always will. Nobody writes in the harbourmaster's book any more.
+  HBR-0034 | Tama takes your line, as it always will. The harbourmaster has his book under his arm and does not open it.
 
 
 ####################################################################################################

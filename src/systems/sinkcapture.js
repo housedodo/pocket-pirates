@@ -1,4 +1,4 @@
-// The sinking capture (dev builds only, like the Dev Studio, RULES 29). Owner, 2026-12-14: "a button or hotkey that I can use to capture
+// The sinking capture (dev builds only, like the Dev Studio). Owner, 2026-12-14: "a button or hotkey that I can use to capture
 // when the ship is under water and it gets written somewhere so I can send it to you to analyze, why it still happens".
 // F2 (or the Dev Studio's "Capture: ship under water") writes one file, hoist-sinking-<date>.json, to the downloads and copies the same
 // report (without the picture) to the clipboard. It holds: the screenshot, where and how she lies, the weather and the sea, dread and the

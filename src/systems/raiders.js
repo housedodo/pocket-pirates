@@ -10,7 +10,7 @@
 //              They ask for water, a patch kit, a little coin. Refused, they follow, and at night they may try to take it.
 //   collectors the Quiet Hand (deep water only): a clean white ship with too many lanterns and slack grey sails. Never hostile, never
 //              hurt. Asks for a thing from the sea chest by name. Refused, she keeps you company.
-// State: state.story.crews[id] = { met, beat, day, ... }. Full game only; never in the demo; never before the cannons.
+// State: state.story.crews[id] = { met, beat, day, ... }. Never before the cannons.
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -27,7 +27,6 @@ import { handOn } from './hands.js';
 import { mark } from './standing.js';
 import { revealWreck } from './wrecks.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const CREW_GAP = 1.5, CREW_TRY = 25, CREW_P = 0.14;   // days before the same crew comes again; s between tries; the chance a try finds one
 // (owner, 2026-12-02) the Red Widow is always faster than the Gull: 12% and 3 knots over whatever way the Gull has on, so no sails, wind or gust
 // lets you outrun her (the Gull tops out near 14 in play, about 24 with every bonus). Her turn rate is unchanged: a captain can still dodge a broadside.
@@ -157,7 +156,8 @@ export function spawnCrew(id, x, z, st) {   // st: a livery key (only 'a' since 
   if (x == null) { const a = S.heading + (Math.random() - 0.5) * 1.6, d = 200; x = S.pos.x + Math.sin(a) * d; z = S.pos.z - Math.cos(a) * d; }
   const derelict = id === 'wolves' && C(id).beat === 2 && rt.dread >= 0.6;   // her last beat: found adrift, far out
   const s = G.traffic.spawnAt(def.kind, def.faction, x, z, Math.atan2(S.pos.x - x, -(S.pos.z - z)), derelict ? 'derelict' : 'live', derelict ? 0.8 : null, def.hostile && !derelict);
-  s.crew = id; s.name = def.name.replace(/^the /, '');   // 'Red Widow': the prompt says "Hail the Red Widow" s.special = 'crew'; s.maxHp *= 1.4; s.hp = s.maxHp;
+  s.crew = id; s.name = def.name.replace(/^the /, '');   // 'Red Widow': the prompt says "Hail the Red Widow"
+  s.special = 'crew'; s.maxHp *= 1.4; s.hp = s.maxHp;   // (a named ship is no ordinary traffic and carries more hull)
   dress(s, id, st || SHIP_STYLE);
   const c = C(id); c.met++; c.day = state.dayN + state.time;
   if (derelict) s.crewDerelict = true;
@@ -167,7 +167,7 @@ export function spawnCrew(id, x, z, st) {   // st: a livery key (only 'a' since 
 /** each frame (main.js): bring one in now and then; each kind keeps its own way of coming at you */
 const COMPANY_T = 75;   // seconds she keeps company, unanswered, before she leaves (modals do not count)
 export function crewTick(dt) {
-  if (DEMO() || !G.traffic || !rt.started || rt.modal) return;
+  if (!G.traffic || !rt.started || rt.modal) return;
   if (!unlocked(state, 'cannons')) return;   // no raiders of any kind before the cannons
   const S = G.ship, on = crewShip();
   if (!on) {

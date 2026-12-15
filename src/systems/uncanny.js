@@ -12,11 +12,11 @@
 //             What follows is still while you look at it, and gains a little while you look away (look astern).
 //
 // rt.unc (0..1) is the eased scalar: ((dread - 0.10) / 0.90) ^ 2.6, slewed over about 25 s. ?unc=0..1 forces it (a test flag, RULES 35).
-// Never in the demo (RULES 29). Wrong moments that happen once keep their flag in state.story.unc (RULES 8, 31).
+// Wrong moments that happen once keep their flag in state.story.unc (RULES 8, 31).
 import * as THREE from 'three';
 import { rt, G } from '../core/runtime.js';
 import { state } from '../core/state.js';
-import { params, DEMO } from '../core/config.js';
+import { params } from '../core/config.js';
 import { scene, camera, post } from '../core/engine.js';
 import { U } from '../psx.js';
 import { tod } from '../daynight.js';
@@ -46,7 +46,6 @@ function breath(t) {
 }
 export function uncannyLook(stage, dt) {
   const pu = post.material.uniforms;
-  if (DEMO) { rt.unc = 0; rt.drain = 0; if (pu.uDrain) pu.uDrain.value = 0; return; }
   const target = FORCED !== null ? FORCED : uncOf(rt.dread);
   rt.unc += (target - rt.unc) * (params.get('shot') || FORCED !== null ? 1 : Math.min(1, dt / U_TAU));
   const u = rt.unc, d = rt.dread || 0, b = breath(rt.tNow || 0), a = 0.03 + 0.25 * u;
@@ -104,7 +103,7 @@ function ringMesh() {
 
 /** U1: one oar stroke answered a beat late and softer, once, with a ripple off the quarter (its silent twin, RULES 28). main.js calls this on each stroke. */
 export function oarStroke() {
-  if (DEMO || story().oar) return;
+  if (story().oar) return;
   const d = rt.dread || 0;
   if (d < 0.12 || d > 0.45 || quietNow()) return;
   if (hash2(Math.floor((rt.tNow || 0) / 7), day(), 61) % 9) return;   // not every stroke: about one stretch of rowing in nine
@@ -204,11 +203,11 @@ function tickTama() {
   if (Math.hypot(G.ship.pos.x - t0.x, G.ship.pos.z - t0.z) < 420) return;
   story().gate = day() + 1; setTamaGate(true); G.world.refresh((d) => d.id === '0,-1');
 }
-if (!DEMO && state.story && state.story.unc && state.story.unc.gate) setTamaGate(true);   // an old voyage that has seen it: open from the start
+if (state.story && state.story.unc && state.story.unc.gate) setTamaGate(true);   // an old voyage that has seen it: open from the start
 
 /** once a frame: ctx { dt, live, quiet } */
 export function uncannyTick(dt, ctx = {}) {
-  if (DEMO || !G.ship || !(dt > 0)) return;
+  if (!G.ship || !(dt > 0)) return;
   const ship = G.ship, d = rt.dread || 0, now = rt.tNow || 0;
   lagAcc += dt;
   if (lagAcc >= 0.1) { lagAcc = 0; lag.push({ x: ship.pos.x, z: ship.pos.z, h: ship.heading, s: ship.speed, t: now }); while (lag.length > 220) lag.shift(); }
@@ -248,7 +247,6 @@ export function uncannyCue(kind) {
 /** the dark islands come one at a time (the 0.5 cliff spread out): each island turns at its own dread, within 0.07 of DARK_THRESHOLD */
 export const DARK_JITTER = 0.07;
 export function darkOf(d, dark, threshold = 0.5) {
-  if (DEMO) return dark;
   const j = ((hash2(Math.round(d.x), Math.round(d.z), 913) % 1000) / 1000 - 0.5) * 2 * DARK_JITTER;
   return (rt.dread || 0) > threshold + j;
 }

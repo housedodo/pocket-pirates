@@ -30,7 +30,6 @@ import { isHaven, havenPlenty, havenRows, havenAct, havenOpen } from './foghaven
 import { namedFeel } from './namedplaces.js';
 import { charterRows, charterAct } from './charter.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const EVENT_DAYS = 3, EVENT_P = 18, NEGLECT_FROM = 21, NEGLECT_PER_DAY = 0.25, STEP_DAYS = 3;   // slow on purpose (owner, 2026-11-25: "make sure it does not change that fast, otherwise it would be a chore"): three weeks away before it starts, and the level moves one step every three days at most
 export const PAY = { fire: 20, fever: 35, blockade: 45, island: 5, wreck: 25, sketch: 10, lifeline: 12 };
 const idHash = (id) => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return h; };
@@ -41,7 +40,7 @@ let OVR = null;
 export const harbourOverride = (o) => { OVR = o; };
 export function plentyLevel(d) {
   if (OVR) return OVR.plenty;
-  if (isHaven(d) && !DEMO()) return havenPlenty();   // the fog harbour: how far it has come back (systems/foghaven.js)
+  if (isHaven(d)) return havenPlenty();   // the fog harbour: how far it has come back (systems/foghaven.js)
   const r = state.rep[d.id];
   let lv = 0;
   if (r) {
@@ -52,7 +51,6 @@ export function plentyLevel(d) {
     if (target !== m.lv && (state.dayN || 0) - m.day >= STEP_DAYS) { m.lv += Math.sign(target - m.lv); m.day = state.dayN || 0; }   // a step at a time
     lv = m.lv;
   }
-  if (DEMO()) return Math.max(0, lv);
   const k = d.dread || 0;   // in deep water the growth runs backwards
   if (k >= 0.7) lv = Math.min(lv, 0) - 2; else if (k >= 0.55) lv = Math.min(lv, 0) - 1;
   return Math.max(-2, Math.min(3, lv));
@@ -61,7 +59,7 @@ const hev = () => state.story.hev || (state.story.hev = {});
 /** the event at harbour d now ('fire' | 'fever' | 'blockade' | 'feast') or null */
 export function eventOf(d) {
   if (OVR) return OVR.event;
-  if (DEMO() || !d || isHaven(d) || !goalReached(state, 'harbour')) return null;   // the fog harbour has trouble enough
+  if (!d || isHaven(d) || !goalReached(state, 'harbour')) return null;   // the fog harbour has trouble enough
   const w = Math.floor((state.dayN || 0) / EVENT_DAYS), E = hev()[d.id];
   if (E && E.w === w) return E.done ? null : E.kind;
   if (E && !E.done && E.seen && state.rep[d.id]) state.rep[d.id].scar = (state.rep[d.id].scar || 0) + 1;   // trouble you saw and left: it marks the place
@@ -96,7 +94,7 @@ function spawnBlockader(d) {
 }
 /** each frame (main.js): a blockade lifts when her raider is gone */
 export function harboursTick() {
-  if (DEMO() || !G.traffic || !G.world) return;
+  if (!G.traffic || !G.world) return;
   for (const [id, E] of Object.entries(hev())) {
     if (E.kind !== 'blockade' || E.done) continue;
     const s = G.traffic.ships.find((q) => q.blockFor === id);
@@ -111,7 +109,6 @@ export function harboursTick() {
 // ---- the board (ui/harbour.js): the harbour's trouble, the customs house, a morning's work
 const fruitCount = () => Object.values(sellable(state).fruit).reduce((a, b) => a + b, 0);   // spare fruit only: an errand's stays aboard
 export function harbourRows(d) {
-  if (DEMO()) return '';
   let html = '';
   if (rt.backDoor === d.id) return html;   // nobody at the board at night
   html += havenRows(d);   // Hesper and what she needs (systems/foghaven.js)
@@ -182,21 +179,23 @@ export const NIGHT = { buy: 1, sell: 0.8, music: 0, hire: false, dice: false, ga
   tavern: 'In by the kitchen door. They let you stand by the fire, and nobody says your name.',
   market: 'One man at the back of the fish shed buys what you have. He does not ask where it came from, and he does not pay much.',
   wright: 'The yard is locked and dark. A dog behind the gate knows you are there.' };
-/** what this harbour is like ashore today (the demo and harbours before the story reach them: as ordinary) */
-export const feelOf = (d) => (DEMO() || !d ? FEEL[0] : rt.backDoor && rt.backDoor === d.id ? NIGHT : namedFeel(d, FEEL[plentyLevel(d)] || FEEL[0]));   // Gloomhaven's prices follow the moon (systems/namedplaces.js)
+/** what this harbour is like ashore today (harbours before the story reach them: as ordinary) */
+export const feelOf = (d) => (!d ? FEEL[0] : rt.backDoor && rt.backDoor === d.id ? NIGHT : namedFeel(d, FEEL[plentyLevel(d)] || FEEL[0]));   // Gloomhaven's prices follow the moon (systems/namedplaces.js)
 
 // ---- the law (idea 2): the level at or below which this harbour will not take your line, or null if it takes anyone's
 export function refuseAt(d) {
-  if (DEMO() || !d) return null;
-  if (d.id === '0,-1') return REFUSE_AT;   // home is home
+  if (!d) return null;
+  if (d.id === '0,-1') return null;   // home is home: Tama never turns you away, it only remarks on it (owner, 2026-12-15; noQuestions)
   const p = plentyLevel(d);
   return p >= 2 ? REFUSE_AT + 1 : p <= -1 ? null : REFUSE_AT;
 }
 export const refuses = (d, rep) => { const t = refuseAt(d); return t != null && friendLevel(rep) <= t; };
 /** a dying harbour asks nothing: a line on docking, once a day, when they would have turned you away anywhere else */
 export function noQuestions(d, rep) {
-  if (DEMO() || refuseAt(d) != null || friendLevel(rep) > REFUSE_AT + 1) return null;
+  if (refuseAt(d) != null || friendLevel(rep) > REFUSE_AT + (d.id === '0,-1' ? 0 : 1)) return null;
   const Q = state.story.noQ || (state.story.noQ = {}); if (Q[d.id] === state.dayN) return null; Q[d.id] = state.dayN;
+  if (d.id === '0,-1') return (d.dread || 0) >= 0.55 ? 'Tama takes your line, as it always will. Nobody writes in the harbourmaster\'s book any more.'
+    : 'Tama takes your line, as it always will. The harbourmaster has his book under his arm and does not open it.';   // home where any other harbour would refuse you (owner, 2026-12-15)
   return (d.dread || 0) >= 0.55 ? 'They are glad to see you. Everyone on the quay stops to watch you tie up, and they are so glad.'
     : 'Nobody asks where you have been. Nobody here asks anything any more.';
 }

@@ -3191,3 +3191,27 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   Offline the colour line was under the drawn sea 20-30% of the time in storms and dread, 10% at full speed in a calm.
 - `ship.js hullKeep`: the deck points plus the colour line down each side (kept 0.1 clear) and the bowsprit tip; float_checks now reads them
   and passes with 0% in every case. Cost: in the biggest seas the hull hangs clear of a trough a little more often (keel 0.3+ clear 47% -> 51% in full dread).
+
+## 2026-12-15: lead audit and expansion (six lanes; report `audit-logs/2026-12-15/LEAD_REPORT.md`)
+- Bugs where code sat after a `//`: the Guild relight now pays and is remembered (`interact.js`), named raider crews get their 1.4x hull
+  (`raiders.js`), the lighthouse beam dust moves (`main.js`). The go-between's quay line says Nell. The frame loop asks for the next frame
+  first, so one thrown error no longer freezes the game. The harbour sell button shows the true payout (`trade.js sellQuote`). Weekly price
+  drift is hashed by name. A save just after the fourth charter no longer loses the charter master. Reef dawn rebuild sits behind `REEFS_ON`.
+- `world.js` split: props to `worldprops.js`, Tama's finish to `tamapolish.js` (seed 1337 world identical, node-checked).
+- Scale: Hesk Light's shed wall 1.05 -> 1.45, stilt house door 1.2 -> 1.4.
+- Wildlife (`wildlife.js`): frigatebird, pelicans plunging on a school, manta leap, a surface school. Six wordless omens (`systems/omens.js`):
+  the school that turns to face you, the high horizon, the moonless glitter, hung gulls, the Gull afar, all still. Dev: `__game.omen()`.
+- The Cistern and the four places (`systems/deepbeats.js`): wider basin and higher walls each visit, the lagging hour, the old wake, the
+  second gate; Still Water's ring, the Colonnade's extra column, the Treads below at night, the Lintel's other hour. Dev: `__game.deep()`.
+- Smoke passed; 14 forced scenes ran without console errors; look and feel not yet seen in a real browser.
+- Owner follow-ups the same day: S5 counts sea regions only (`clues.js regionsSeen`); Tama never refuses, it remarks (`harbours.js refuseAt`,
+  `noQuestions`); the demo build is gone (`single.py` builds dev, full, mobile; RULES 29 retired); the card after the first throw lost
+  "TO BE CONTINUED" and "End of the HOIST demo"; the five built HTMLs are untracked (`.gitignore`). Smoke passed.
+
+## 2026-12-15: style and realism audit (report `audit-logs/style_and_realism_audit.md`)
+- Rules: no faux bold/italic (`font-synthesis: none`, RULES 22); the passenger tracker uses the pixel arrow; the mangrove camp line no longer
+  says "lid"; docs brought in line (demo gone, STYLE's Edge is the round hole, duplicate RULES 24b/24c ids now 24g/24h).
+- Look: the dusk haze follows the pink horizon (`daynight.js` 0.5 -> 0.8).
+- Realism: the moon crosses the south, opposite the sun (`daynight.js moonAz`); clear days see further (`palette.js` fogNear 90 -> 130,
+  80 -> 115); dead calms are glassier (`weather.js` 0.75 -> 0.9); pier piles have a wet, weeded band at the waterline (`world.js`).
+- Staged: longer, slower waves and more heel (after PR 20), a higher summer sun at low dread, wind sway, wind chop, shore wash, contact shadows.

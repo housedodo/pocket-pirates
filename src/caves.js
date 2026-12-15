@@ -148,7 +148,7 @@ export class Caves {
     this.scene = scene; this.world = world; this.state = state; this.live = new Map(); this.sinking = [];
     this.forced = {};
   }
-  /** the demo's three guaranteed caves: the nearest rocky/volcanic/jungle isles 150-700 from Tama (cell 0,-1), so every part can be tried */
+  /** the three guaranteed caves: the nearest rocky/volcanic/jungle isles 150-700 from Tama (cell 0,-1), so every part can be tried */
   force(home, n = 2) {
     const list = [];
     for (let cx = -9; cx <= 9; cx++) for (let cz = -10; cz <= 8; cz++) {

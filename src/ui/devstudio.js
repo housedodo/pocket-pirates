@@ -1,10 +1,10 @@
-// The Dev Studio (dev builds only: ?dev=1 or the dev single file; never the demo or the playtest build, RULES 29). F10 or the DEV
+// The Dev Studio (dev builds only: ?dev=1 or the dev single file; never the playtest build). F10 or the DEV
 // tab opens it. A panel to go through the whole game back and forth: gold and goods, time and sky, the goals, places, clues and
 // threads, every scene and ending, and snapshots of the whole voyage. It pauses nothing by itself.
 // Every scene started here first copies the voyage aside (the "before" copy) and pauses the autosave; Undo puts the copy back in
 // place, Leave ends the scene and keeps what changed. A loaded snapshot plays in a sandbox (core/config.js DEV_LIVE_KEY): the real
 // save is never written unless "Copy into the real save" is pressed. Nothing here is player-facing text.
-import { DEV, DEMO, PLAYTEST, store, session, REAL_SAVE_KEY, DEV_LIVE_KEY } from '../core/config.js';
+import { DEV, PLAYTEST, store, session, REAL_SAVE_KEY, DEV_LIVE_KEY } from '../core/config.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { MAIN_GOALS, SIDE_GOALS, gateRadius } from '../objectives.js';
@@ -528,7 +528,7 @@ function toggle(on = !el.classList.contains('open')) {
 
 /** boot (main.js, dev builds only): gm is window.__game (the test hook), x the few dev functions main.js keeps (devQuest, devTime, setCalm, saveData) */
 export function initDevStudio(game, x) {
-  if (!DEV || DEMO || PLAYTEST || window.__BUILD === 'demo') return;
+  if (!DEV || PLAYTEST) return;
   gm = game; X = x;
   const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);
   el = document.createElement('div'); el.id = 'devstudio'; el.innerHTML = html(); document.body.appendChild(el);

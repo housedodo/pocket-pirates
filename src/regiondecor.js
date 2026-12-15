@@ -29,7 +29,6 @@ const ALWAYS = () => true;
 export function regionDecor(d, A, extra, h) {
   const reg = d.region;
   if (!reg || d.lm || d.blight || Math.hypot(d.x, d.z) < 480) return;
-  if (reg === 'drowned' && typeof window !== 'undefined' && window.__BUILD === 'demo') return;   // the demo has no deep
   const rng = mulberry32((d.seed || 1) * 7919 + 13);
   const st = (b, when, mat) => (extra.states = extra.states || []).push({ b, when, mat });
   const mk = () => { const b = new A.constructor(); b.grime = 0; b.ambient = 1; return b; };   // lamps: flat, full colour

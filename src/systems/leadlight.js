@@ -12,13 +12,11 @@
 // lane is narrowest at the light's end. No text: nothing says any of this. Full game only.
 import { state } from '../core/state.js';
 import { G } from '../core/runtime.js';
-import { DEMO } from '../core/config.js';
 import { LM, BARRIERS } from '../landmarks.js';
 import { CELL, hasLighthouse } from '../world.js';
 import { lampDead } from '../regions.js';
 import { nightKey } from './calendar.js';
 
-export const LEAD_ON = !DEMO;   // was the trial ?leadlight=1; kept (owner, 2026-11-19: T4 "build all of them")
 export const LEAD_HALF = 0.06;        // rad (about 3.4 degrees) either side of the line, in the fog: some 25 units wide at the bank
 export const LEAD_SEEK = 520;         // the leader is the nearest Guild light within this of the isle, outside the bank
 
@@ -54,7 +52,7 @@ function leaderLit() {
 }
 /** Places.tick asks this inside a fog bank the ship is not fitted for: does the ship keep the helm here? */
 export function leadPass(lm, ship) {
-  if (!LEAD_ON || lm !== 'broken') return false;
+  if (lm !== 'broken') return false;
   const L = leaderDesc();
   if (!L || !(state.story.rhythm && state.story.rhythm[L.id]) || !leaderLit()) return false;
   if (offLine(ship.pos.x, ship.pos.z) > LEAD_HALF) return false;
@@ -63,7 +61,6 @@ export function leadPass(lm, ship) {
 }
 /** once a frame (main.js): the leader's beam lies still and points at the isle (world.js reads isl.lead) */
 export function leadTick() {
-  if (!LEAD_ON) return;
   const L = leaderDesc(); if (!L) return;
   const isl = G.world.islands.get(L.id);
   if (!isl) return;

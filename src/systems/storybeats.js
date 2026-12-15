@@ -1,5 +1,5 @@
 // Story beats at sea: the chapter notes, the fog wall and being lost in it, the sea gates, the seams and clues noticed by being somewhere,
-// lamp oil, torn sails, tacking, the hull (hurt, sinking), and the demo's end. Called from main.js frame() and the harbour screens.
+// lamp oil, torn sails, tacking, the hull (hurt, sinking), and the end of the first chapter. Called from main.js frame() and the harbour screens.
 import { raiderHunted } from './danger.js';
 import { onRoad } from './charter.js';
 import { havenHome, HAVEN } from './foghaven.js';
@@ -31,7 +31,7 @@ import { wallPass, crossWall, tuneGapWay, barrierPass } from './passes.js';
 
 export let WHITE_MIST, oilOn;   // set by the init function(s) below, at the point in boot where main.js had them
 
-// ---------------------------------------------------------------- story: chapter beats, the fog wall, the demo end
+// ---------------------------------------------------------------- story: chapter beats, the fog wall, the first chapter's end
 export const HUT_NOTES = [
   'If you find the black hut, do not sit down. I sat down. - R.',
   'She has a book. My name is in it now. Twice. She let me throw once. It came up {fate}. It will come up {fate} for you too. - R.',
@@ -104,7 +104,6 @@ export function fogLost(dt) {
   if (!rt.lostSide) { G.ship.pos.x += out.x * 1.8 * dt; G.ship.pos.z += out.z * 1.8 * dt; }   // and the fog itself lets go of you (not while she works round something)
 }
 export function seamTick(dt) {
-  if (window.__BUILD === 'demo') return;
   const d = Math.hypot(G.ship.pos.x, G.ship.pos.z), ang = Math.atan2(G.ship.pos.z, G.ship.pos.x) * 180 / Math.PI;
   if (rt.seamT <= 0 && d > 1925 && d < 2000 && ang > 28 && ang < 52 && (state.story.reach || 0) > 1500) { rt.seamT = 4; rt.seamDone = false; }
   if (rt.seamT > 0) {
@@ -115,12 +114,12 @@ export function seamTick(dt) {
   else if (d < 1000 && rt.wasDeep) { rt.wasDeep = false; state.story.epoch = (state.story.epoch || 0) + 1; bumpSectors(state.story.epoch); }
 }
 export function clueTick(dt) {
-  if (!state.story || G.onbQuiet() || window.__BUILD === 'demo') return;   // the demo keeps no ledger
+  if (!state.story || G.onbQuiet()) return;
   const slow = G.ship.speed < 1.2, hour = state.time * 24;
   const at = (lm, R) => Math.hypot(G.ship.pos.x - LM[lm].x, G.ship.pos.z - LM[lm].z) < R;
   const dwell = (k, on, T) => { rt.clueDwell[k] = on ? (rt.clueDwell[k] || 0) + dt : 0; return rt.clueDwell[k] >= T; };
   if (dwell('bells', slow && Math.hypot(G.ship.pos.x, G.ship.pos.z) < 150 && hour > 11.8 && hour < 12.4 && state.hut && state.hut.rolls.length > 0, 6)) G.seeClue('CL-C3-a');
-  if (window.__BUILD !== 'demo') { const l = maraRemembers(state, dt, G.laterOK() && !G.objectives.mate.busy && !G.objectives.pending && !rt.modal && !G.eventQuiet() && !G.world.nearest(G.ship.pos.x, G.ship.pos.z, 60)); if (l) G.objectives.mate.say(l); }   // her village comes back to her a piece at a time (table.js); the third piece is the blue door, some time after the Sunken Street
+  { const l = maraRemembers(state, dt, G.laterOK() && !G.objectives.mate.busy && !G.objectives.pending && !rt.modal && !G.eventQuiet() && !G.world.nearest(G.ship.pos.x, G.ship.pos.z, 60)); if (l) G.objectives.mate.say(l); }   // her village comes back to her a piece at a time (table.js); the third piece is the blue door, some time after the Sunken Street
   if (isKnown(state, 'rest') && slow && tod.night > 0.4 && state.story.peakDread > 0) state.story.peakDread = Math.max(0, state.story.peakDread - 0.004 * dt);   // the crew rest on deck (CL-F2-a): the worst you have sailed into fades a little while you lie still at night
   if (dwell('players', slow && tod.night > 0.45 && G.weather.storm < 0.3 && (at('teo', 300) || at('ilse', 300)), 10)) G.seeClue('CL-F1-a');
   if ((rt.threadClueT = (rt.threadClueT || 0) - dt) <= 0) { rt.threadClueT = 3; threadClues(); }
@@ -131,7 +130,6 @@ const THREAD_MET = {
   house: (t) => t.visits > 0, captain: (t) => t.stage && t.stage !== 'none', hollow: (t) => t.w > 0 || t.accepted,
 };
 function threadClues() {
-  if (window.__BUILD === 'demo') return;
   const tp = state.story.tp || {};
   for (const id in THREAD_MET) if (tp[id] && THREAD_MET[id](tp[id])) G.seeClue('CL-T-' + id);
   if (state.story.colour && state.story.colour.found) G.seeClue('CL-T-colour');
@@ -158,7 +156,7 @@ export function seaGate(dt) {
   }
 }
 export function seaTick(dt, windNow) {
-  const ev = G.seaplay.update(dt, { ship: G.ship, wind: windNow, t: G.abyss.waveTime(Math.floor(rt.animT * 12) / 12), wave: rt.seaWave, night: tod.night, calm: G.weather.calm > 0.5, on: !G.onbQuiet() && !G.ship.rowing && rt.lostK < 0.1 && rt.homeSlack < 0.5, curMul: slackLanes(), slack: window.__BUILD !== 'demo', fogEdge, gustLong: life.meal(state) === 'curry' });
+  const ev = G.seaplay.update(dt, { ship: G.ship, wind: windNow, t: G.abyss.waveTime(Math.floor(rt.animT * 12) / 12), wave: rt.seaWave, night: tod.night, calm: G.weather.calm > 0.5, on: !G.onbQuiet() && !G.ship.rowing && rt.lostK < 0.1 && rt.homeSlack < 0.5, curMul: slackLanes(), fogEdge, gustLong: life.meal(state) === 'curry' });
   if (ev.gust && !state.hints.gust) { state.hints.gust = true; toast('Caught a gust! Steer into the dark patches on the water to fill the sails.', false, 5500); }
   if (ev.lane !== rt.laneShown) {
     rt.laneShown = ev.lane;
@@ -179,8 +177,8 @@ function lampBurn() {
   let near = false; for (const isl of G.world.islands.values()) { const a = isl.desc.lampAt; if (a && Math.hypot(a.x - p.x, a.z - p.z) < 260 && !lampDead(state, isl.desc, nightKey())) { near = true; break; } }
   return lampBurnMul(reg, near);
 }
-/** the lantern's flame while it burns (ship.js draws it): its shape follows the dread; the demo has none, so there it never changes */
-const flame = (needed) => { rt.lampFlame = needed && !rt.lampOut ? flameShape(window.__BUILD === 'demo' ? 0 : rt.dread) : null; };
+/** the lantern's flame while it burns (ship.js draws it): its shape follows the dread */
+const flame = (needed) => { rt.lampFlame = needed && !rt.lampOut ? flameShape(rt.dread) : null; };
 export function oilTick(dt) {
   const cap = oilCap(state.upgrades);
   const off = !!state.story.lampOff, needed = lanternLit(oilCtx());   // L puts the lantern out by hand (saves oil, sail by moonlight)
@@ -277,8 +275,7 @@ export function sinkPlayer() {
 export function initStoryBeats() {
   $('demoGo').addEventListener('click', () => {
     $('demoend').classList.remove('show');
-    if (window.__BUILD === 'demo') toast('Keep sailing: everything inside the fog is still yours to do.', false, 5000);   // the demo opens nothing more
-    else { state.story.free = true; toast('The fog thins. The sea is yours.', false, 5000); }
+    state.story.free = true; toast('The fog thins. The sea is yours.', false, 5000);
   });
   rt.gateFog = 0, rt.gateToastT = 0, rt.musingT = 120, rt.gateLost = null, rt.lostK = 0, rt.lostWob = 0;
   /** clues that are noticed by being somewhere, stopped, at the right time (docs/WORLD_REDESIGN.md 6.2): Tama's noon bells, the Two Players across the water */

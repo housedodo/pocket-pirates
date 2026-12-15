@@ -25,7 +25,7 @@ export const EVENTS = {
   castaway: {}, stowaway: {}, rowboat: {}, shoal: {},
   calm: { minDread: 0.4 },
 };
-/** which event comes next (the demo keeps to the cosy ones) */
+/** which event comes next */
 export function drawEvent(dread, seen) {
   const pool = Object.entries(EVENTS).filter(([id, e]) => dread >= (e.minDread || 0) && !seen.includes(id)).map(([id]) => id);
   const all = Object.entries(EVENTS).filter(([, e]) => dread >= (e.minDread || 0)).map(([id]) => id);

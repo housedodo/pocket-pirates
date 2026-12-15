@@ -4,7 +4,7 @@
 // Kestrel's own language, taught on something harmless first. From 06:00 to 15:00 a Tama or Velto boat lies at anchor on each
 // mark; at 15:00 it goes home and the water is empty. Within MARK_R of a mark the bite comes sooner and snapper, bream and grouper
 // bite as if in their own water at their own hour (fishing.js habitatFit, env.mark). No marker, no word: the boats, always in the
-// same three places, and the two things in line when you sit where they sat. Demo-safe: nothing here is strange.
+// same three places, and the two things in line when you sit where they sat.
 import { mulberry32, lerp } from '../util.js';
 import { waveHeight } from '../ocean.js';
 import { LM } from '../landmarks.js';
@@ -18,7 +18,7 @@ const MARK_INSIDE = HOME_SOUND_R - 40;     // marks keep inside the Sound
 const MARK_CLEAR = 35;                     // open water round a mark (from any shore; the most open point on each line is taken)
 const MARK_APART = 120;                    // marks stand apart from each other
 const KESTREL_CLEAR = 40;                  // never on the Kestrel's two lines: that transit stays the only one with a ship under it
-const PIER_CLEAR = 60;                     // never by a harbour (RULES 24c: the main pier is the captain's)
+const PIER_CLEAR = 60;                     // never by a harbour (RULES 24h: the main pier is the captain's)
 const HOME_OFF = 70;                       // where a boat goes in to: this far off its harbour's shore, toward its mark
 const HIDE_R = 150;                        // a boat that is in is only put away when the ship is further off than this
 

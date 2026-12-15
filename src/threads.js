@@ -12,7 +12,7 @@ import './threadscenes.js';   // registers the scenes in CAVES
 // MULTIPLE PATHS (Story Bible): optional dark threads built on old horror tales. This file is the first one, as a prototype:
 //   THE COLOUR (after "The Colour Out of Space"). One patch of sea by an atoll is a shade wrong. Fish caught in it are huge, bright and
 //   tasteless; it creeps a little further every day and jumps along the trade routes; it can be sealed (a short scene), sold, or let spread.
-// Full game only (never in the demo). In this prototype the Colour is always awake; the planned "3 of 7 threads per voyage" comes later.
+// In this prototype the Colour is always awake; the planned "3 of 7 threads per voyage" comes later.
 export const COLOUR = '#c24cff';
 const MAX_PATCHES = 4, GROW = 4, CAP = 95, SEG = 28, RINGS = 7;
 
@@ -141,7 +141,7 @@ export class Threads {
   /** the world's hue: 0..0.3, rising while it spreads, fading once sealed */
   get worldTint() { return this.tint; }
 
-  /** called every frame in the full game; `on` is false in the demo and during the quiet opening */
+  /** called every frame in the full game; `on` is false during the quiet opening */
   update(dt, ship, on, t, amp, say) {
     this.on = on;
     if (on && this.api) this.each((m) => m.update && m.update({ ship, t, amp, dt, api: this.api }));

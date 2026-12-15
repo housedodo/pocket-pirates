@@ -27,12 +27,10 @@ export const RACE_START_R = 45, RACE_ROUND_R = 40, RACE_FINISH_R = 25;   // star
 export const RACE_PURSE = 30, RACE_PURSE_EACH = 10;   // the purse for beating one boat, and for each other one (30 to 60)
 
 // ---- what a harbour's market pays and charges (ui/harbour.js market)
-const isNight = (hour) => hour >= 19 || hour < 5;
 /** the Cays are quiet while somebody plays (task L5, CANON 2026-11-12): everything safe about their night follows the music
- *  (lull: rt.lullK, systems/lullaby.js), not the hour, so on a storm night nobody plays and the night is unprotected. The demo has
- *  no players: there the hour decides, as it always did. */
+ *  (lull: rt.lullK, systems/lullaby.js), not the hour, so on a storm night nobody plays and the night is unprotected. */
 export const CAYS_PLAYING = 0.5;
-export const caysQuiet = (lull, hour, demo) => (demo ? isNight(hour) : lull > CAYS_PLAYING);
+export const caysQuiet = (lull) => lull > CAYS_PLAYING;
 /** the sale price of fish or fruit here: each region pays more for what it lacks; the Cays' market is busiest while they play. quiet: caysQuiet() */
 export function sellMul(d, kind, quiet) {
   const r = d.region;

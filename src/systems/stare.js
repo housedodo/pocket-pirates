@@ -11,7 +11,6 @@
 import * as THREE from 'three';
 import { rt, G } from '../core/runtime.js';
 import { state } from '../core/state.js';
-import { DEMO } from '../core/config.js';
 import { camera, scene } from '../core/engine.js';
 import { shoreR } from '../world.js';
 import { LM, BARRIERS } from '../landmarks.js';
@@ -85,7 +84,7 @@ function answer(isl, force) {
 
 /** once a frame from seacraftTick: the look held on one island, and the roll */
 export function stareTick(dt, live) {
-  if (DEMO || busy || !live || !(dt > 0) || !G.ship || !G.world) return;
+  if (busy || !live || !(dt > 0) || !G.ship || !G.world) return;
   if (rt.glass < 0.85 || rt.edge || rt.founding || rt.modal || (state.story.stared && !armed)) { cur = null; held = 0; return; }
   const seen = inGlass();
   if (!seen || !cur || seen.isl !== cur) { cur = seen ? seen.isl : null; held = 0; return; }

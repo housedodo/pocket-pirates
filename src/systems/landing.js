@@ -2,10 +2,10 @@
 // pays for it somewhere"; question 4). On a low throw one harbour the ship is not at is chosen and written on the throw (rolls[i].where).
 // For two days that harbour's fishing boat goes out and does not come back, its quay is empty, and only its prices rise; the cost no
 // longer lands on the player everywhere. Nobody says why. Full game only. Home (Tama) is never chosen: home is where it is kept gentle.
-import { params, DEMO } from '../core/config.js';
+import { params } from '../core/config.js';
 import { hash2 } from '../util.js';
 
-export const LANDING = !DEMO && params.has('landing');
+export const LANDING = params.has('landing');
 const DAYS = 1;   // the day of the throw and the next
 
 /** on a low throw (hut.js onFail, after the roll is recorded): choose where it lands and write it on the throw */

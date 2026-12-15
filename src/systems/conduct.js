@@ -13,7 +13,6 @@
 import { state } from '../core/state.js';
 import { haven } from './foghaven.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const CLEAN_MERCY = 30, HEAVY_HARM = 20, HEAVY_HUNTED = 3, WEIGHT_PER = 12;   // tune by hand
 
 export function record(st = state) {
@@ -34,10 +33,9 @@ export function scores(st = state) {
   return { mercy, harm, r };
 }
 /** table.js: conduct's own weight on the last throw (-2..2), added to the book's */
-export function conductWeight(st = state) { if (DEMO()) return 0; const { mercy, harm } = scores(st); return Math.max(-2, Math.min(2, Math.round((mercy - harm) / WEIGHT_PER))); }
+export function conductWeight(st = state) { const { mercy, harm } = scores(st); return Math.max(-2, Math.min(2, Math.round((mercy - harm) / WEIGHT_PER))); }
 /** 'clean' | 'heavy' | null: an end of the scale */
 export function extreme(st = state) {
-  if (DEMO()) return null;
   const { mercy, harm, r } = scores(st);
   if (r.hunted >= HEAVY_HUNTED || harm >= HEAVY_HARM) return 'heavy';
   if (harm === 0 && mercy >= CLEAN_MERCY) return 'clean';
@@ -62,7 +60,7 @@ export function reading(st = state) {
 }
 /** systems/voyage.js voyageDock: now and then a harbour says what is said of you (after the first throw), once per harbour */
 export function pierWord(d) {
-  if (DEMO() || !d || !(state.hut && state.hut.rolls && state.hut.rolls.length) || Math.random() > 0.15) return null;
+  if (!d || !(state.hut && state.hut.rolls && state.hut.rolls.length) || Math.random() > 0.15) return null;
   const heard = state.story.pierWord || (state.story.pierWord = {}); if (heard[d.id]) return null;
   const { mercy, harm, r } = scores();
   let t = null;

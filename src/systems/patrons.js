@@ -16,7 +16,6 @@ import { nearby, makeCrates, repOf, bearingName } from '../jobs.js';
 import { pierOf } from '../world.js';
 import { findLook } from '../chest.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const STEP_PAY = [40, 60, 95];   // gold for each step (more with the harbour's dread, below)
 const FIRST = ['Ada', 'Bastien', 'Celia', 'Dorin', 'Esme', 'Fergus', 'Greta', 'Hollis', 'Ivo', 'Josette', 'Kasimir', 'Lune', 'Moss', 'Nadia', 'Oren', 'Pell', 'Rosalind', 'Silas', 'Tamsin', 'Ulla', 'Wendell', 'Yara'];
 const LAST = ['Brack', 'Corrie', 'Danvers', 'Ellery', 'Fenn', 'Gale', 'Harrow', 'Ives', 'Keel', 'Lorne', 'Marrow', 'Nettle', 'Orme', 'Pike', 'Quill', 'Rook', 'Sallow', 'Thorne', 'Vane', 'Wray'];
@@ -57,7 +56,7 @@ const STORY_IDS = Object.keys(STORIES);
 
 /** the patron of harbour d (seeded: the same person every game on the same map), or null */
 export function patronOf(d) {
-  if (DEMO() || !d || d.type !== 'harbour' || d.region === 'drowned' || d.fogHaven) return null;
+  if (!d || d.type !== 'harbour' || d.region === 'drowned' || d.fogHaven) return null;
   const r = mulberry32(hash2(d.seed || 1, 41, 9));
   return { name: `${FIRST[Math.floor(r() * FIRST.length)]} ${LAST[Math.floor(r() * LAST.length)]}`, story: STORY_IDS[Math.floor(r() * STORY_IDS.length)] };
 }

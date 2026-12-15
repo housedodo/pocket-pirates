@@ -3,13 +3,11 @@
 //  - SAY: one villager line on docking, from the harbour's region (an ordinary custom; the second look is the player's). Each once a voyage.
 //  - SIGHT: one thing seen on the quay, on the harbourmaster's board (a place laid nearest the sea, the old hitch, a chalk tally...).
 //  - MARA: one remark per region, each once; she stops making it as the dread rises (L-34: her silences say more than a line).
-// Never explains, never resolves a storyline, never names her village. Gates (RULES 6, 29): 'any' (also the demo), 'full' (not the
-// demo), 'hut' (full game, after the first throw: only then a candle, a twenty). Nothing here raises a question's level (RULES 32).
+// Never explains, never resolves a storyline, never names her village. Gates (RULES 6): 'any' and 'full' (always open), 'hut' (full game, after the first throw: only then a candle, a twenty). Nothing here raises a question's level (RULES 32).
 import { hash2 } from './util.js';
 
-const demo = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
-export const afterHut = (state) => !demo() && !!(state.hut && state.hut.rolls && state.hut.rolls.length);
-const open = (state, g) => g === 'any' || (g === 'full' ? !demo() : afterHut(state));
+export const afterHut = (state) => !!(state.hut && state.hut.rolls && state.hut.rolls.length);
+const open = (state, g) => g === 'any' || g === 'full' || afterHut(state);
 const said = (state) => (state.story.cust = state.story.cust || {});
 const TAMA = '0,-1', VELTO = '-2,-1';
 
@@ -121,12 +119,12 @@ const WASH_SIGHT = 'Market day. They are washing the chalk off the harbour wall.
 /** the lines seen on this harbour's quay today: [{ text, dark }]. x: { region, market } */
 export function sightsAt(state, d, x) {
   const out = [], pool = (SIGHT[x.region] || []).filter((s) => open(state, s.g));
-  if (x.region === 'drowned' && !demo()) {   // L-24: the chalk tally of what they kept (regions.js drownedTake keeps it)
+  if (x.region === 'drowned') {   // L-24: the chalk tally of what they kept (regions.js drownedTake keeps it)
     const k = (state.story.drownedKept || []).slice(-3).map((it) => (it.fish ? 'a fish' : it.fruit ? 'some fruit' : it.loot ? it.loot.name.replace(/^From the [a-z ]+: /, '').toLowerCase() : 'something'));
     if (k.length) out.push({ text: `A chalk board on the quay: ${k.map((w) => `KEPT: ${w}.`).join(' ')}`, dark: true });
   }
   const H = (state.story.hitch = state.story.hitch || {}), key = `${d.id}@${state.dayN}`;
-  if (HITCH[x.region] && !demo() && (!H[x.region] || H[x.region] === key)) { H[x.region] = key; out.push({ text: HITCH[x.region] }); }
+  if (HITCH[x.region] && (!H[x.region] || H[x.region] === key)) { H[x.region] = key; out.push({ text: HITCH[x.region] }); }
   else if (pool.length) out.push({ text: pool[Math.abs(hash2(d.seed | 0, state.dayN, 61)) % pool.length].text });
   if (x.market && d.style === 'market') out.push({ text: MARKET_SIGHT });
   else if (x.market && Math.abs(hash2(d.seed | 0, state.dayN, 62)) % 3 === 0) out.push({ text: WASH_SIGHT });

@@ -7,6 +7,7 @@
   <title>Hoist</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%231b86c6%27/%3E%3Cpath d=%27M7 2h1v9H7zM8 3l5 6H8z%27 fill=%27%23fff4d8%27/%3E%3Cpath d=%27M3 11h10l-2 3H5z%27 fill=%27%23a0542c%27/%3E%3C/svg%3E" />
   <style>
+    html { font-synthesis: none; }   /* RULES 22: no faux bold or italic from the browser (style and realism audit 2026-12-15) */
     :root { --ink: #fff7d6; --shadow: #1a1230; --panel: rgba(18, 14, 40, .62); --edge: rgba(255, 247, 214, .35);
       /* the interface's tokens (P2, 2026-11-14): use these, never the hex. --ink is the cream text colour (kept), --ink-dark the brown ink */
       --gold: #ffd23a; --gold-dim: #c9a85c; --paper: #f4ead0; --paper-2: #ecdcb0; --ink-dark: #2a1608; --ink-brown: #2c1a0c; --horror: #ff70d0; --edge-navy: #120c1c;
@@ -333,7 +334,7 @@
     /* HB-LAYOUT END */
     /* HB-SKIN START: the pinned-notices board (owner, 2026-12-02; D2 cork and twine chosen of three trials): a cork board in a wood frame, each job a
        paper note with a stepped torn edge held by twine; gold only on the board's own headers, tab highlights and rings (never gold text on paper:
-       ink, and brick red #7a2a1a for pay and counts). ui/harbourlayout.js sets `hbs` on #harbour (full game and dev, not the demo); the sprites
+       ink, and brick red #7a2a1a for pay and counts). ui/harbourlayout.js sets `hbs` on #harbour; the sprites
        and tiles are in pixelui.js. */
     /* the board and its header, the sub-tabs, the pager */
     #harbour.hbs #hbWide { background: var(--pxgrain) 0 0 / 32px 32px, repeating-linear-gradient(180deg, #6a4424 0 2px, #5a3a1e 2px 37px, #3a2412 37px 40px); image-rendering: pixelated; border: 4px solid var(--ink-brown); box-shadow: 6px 6px 0 rgba(0,0,0,.5), inset 0 0 0 2px #8a5a30; color: var(--paper); }
@@ -952,7 +953,7 @@
   <div id="pig" class="modal"><div class="menu" id="pigWide"><h2>DICE AT THE TAVERN</h2><div class="pigrow"><div><b>You</b><br><span id="pigMe">0</span></div><canvas id="pigCv"></canvas><div><b id="pigOpp"></b><br><span id="pigThem">0</span></div></div><p class="quote" id="pigLog"></p><button id="pigRoll">Roll [Space]</button><button id="pigHold">Hold [H]</button><button id="pigLeave">Leave [E]</button></div></div>
 <div id="ending"><img id="endArt" alt=""><h1></h1><div></div><span class="endbtns"><button id="endGo">Keep sailing</button><button id="endTitle">End the voyage</button></span></div>
 <div id="credits"><div class="roll"><h1>HOIST</h1><p>A voyage.</p><p>Thank you for sailing.</p><small>The die is back on the table.</small></div></div>
-<div id="demoend"><h1>TO BE CONTINUED</h1><p>The die is back on the table. Somewhere, a pen is still writing.</p><small>End of the HOIST demo. Thank you for sailing.</small><button id="demoGo">Keep sailing</button></div>
+<div id="demoend"><p>The die is back on the table. Somewhere, a pen is still writing.</p><button id="demoGo">Keep sailing</button></div>
   <div id="mixer"><div class="mxhead"><b>SOUND MIXER</b><small>100% = as the file is. Play / solo to hear a sound; green rows are playing in the game right now.</small>
     <div class="mxbtns"><button id="mixSave">Save volumes.json</button><button id="mixZero" title="Every sound to 0%, then raise them one by one">All to 0%</button><button id="mixReset">Reset all</button><button id="mixClose">Close (F8)</button></div></div><div id="mixList"></div></div>
   <div id="roll"><canvas id="rollCv"></canvas><b id="rollLbl"></b><small id="rollMod"></small><div id="rollRes"></div></div>

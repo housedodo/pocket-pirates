@@ -57,13 +57,12 @@ export const CLUES = [
 ];
 export const CLUE = Object.fromEntries(CLUES.map((c) => [c.id, c]));
 
-const DEMO_BUILD = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 const seenOf = (state) => (state.story && state.story.seen) || {};
 export const hasSeen = (state, id) => seenOf(state)[id] !== undefined;
 
 /** set a clue seen (once). Returns the clue the first time, else null. The caller writes the log line. */
 export function markSeen(state, id) {
-  const c = CLUE[id]; if (!c || DEMO_BUILD()) return null;   // the demo keeps no ledger (RULES 29)
+  const c = CLUE[id]; if (!c) return null;
   const s = (state.story.seen = state.story.seen || {});
   if (s[id] !== undefined) return null;
   s[id] = state.dayN || 0;
@@ -81,12 +80,14 @@ export const levels = (state) => [1, 2, 3, 4, 5, 6, 7].map((q) => level(state, q
  *  (met anywhere in deep dread) has none and counts with any clue */
 const GEAR_OF = Object.fromEntries(CLUES.filter((c) => c.gear).map((c) => [c.region, c.id]));
 export const regionRead = (state, r) => (GEAR_OF[r] ? hasSeen(state, GEAR_OF[r]) : CLUES.some((c) => c.region === r && hasSeen(state, c.id)));
-/** distinct regions read: the chart is readable once three are */
+/** distinct sea regions read: the chart is readable once three are. Tama and the deep do not count (owner, 2026-12-15: "sea regions
+ *  only"; every captain reads home at the start, and any deep clue used to count, so one far voyage could open the Lid) */
+const NOT_A_SEA = new Set(['home', 'deep']);
 export function regionsSeen(state) {
-  return new Set(CLUES.filter((c) => hasSeen(state, c.id) && regionRead(state, c.region)).map((c) => c.region)).size;
+  return new Set(CLUES.filter((c) => !NOT_A_SEA.has(c.region) && hasSeen(state, c.id) && regionRead(state, c.region)).map((c) => c.region)).size;
 }
 /** is a capability known? (gates.js uses this for buttons, routes and chart marks) */
-export const isKnown = (state, cap) => !DEMO_BUILD() && CLUES.some((c) => c.cap === cap && hasSeen(state, c.id));   // nothing is known in the demo: no capability acts there
+export const isKnown = (state, cap) => CLUES.some((c) => c.cap === cap && hasSeen(state, c.id));
 /** the table by the water shows on the chart once ANY three questions have reached level 2 */
 export const d3Open = (state) => levels(state).filter((n) => n >= 2).length >= 3;
 /** is this region read? (Perrin's letters after the hut): its bell-or-boat clue seen (regionRead) */

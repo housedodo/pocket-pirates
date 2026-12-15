@@ -109,11 +109,11 @@ export function openCave(site) {
 export function tabletopTick(dt) {
   // encounter signs: rare, out on open water, never in weather, never part of any story
   G.sighting.update(dt, rt.tNow, G.ship);
-  G.caves.update(dt, G.ship, window.__BUILD !== 'demo' && G.laterOK() && rt.dread < 0.5);   // caves are a full-game feature: not in the demo build
+  G.caves.update(dt, G.ship, G.laterOK() && rt.dread < 0.5);
   if (unlocked(state, 'cards') && !G.sighting.active && G.ship.speed > 2 && rt.dread < 0.95 && G.weather.fog < 0.3 && G.weather.storm < 0.3 && !G.world.nearest(G.ship.pos.x, G.ship.pos.z, 90) && !G.fishing.active) {
     rt.cardT -= dt;
     if (rt.cardT <= 0) {
-      const card = eventCard(drawEvent(window.__BUILD === 'demo' ? 0 : rt.dread, state.cardsSeen));   // the sea's small events (systems/seaevents.js); the demo keeps to the cosy ones
+      const card = eventCard(drawEvent(rt.dread, state.cardsSeen));   // the sea's small events (systems/seaevents.js)
       if (card && G.sighting.spawn(card, G.ship, G.world)) { state.cardsSeen.push(card.id); if (state.cardsSeen.length > 5) state.cardsSeen.shift(); rt.cardT = 1500 + Math.random() * 1000; }
       else rt.cardT = 30;
     }

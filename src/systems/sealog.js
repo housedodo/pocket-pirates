@@ -2,7 +2,7 @@
 // sketch in the Ship's book, the first time, with the day and the water. No count to complete, no reward: a page that fills by looking.
 // Two frames stay blank until deep water shows what goes in them (the long shadow under the keel, the cold lights below); they are
 // never labelled until then. Fed by fauna.js onSpot (dolphins, turtles, whales, migration, flying fish) and sealife.js (rt.seaSpot:
-// weed, a log with its bird, jellyfish). Full game and demo alike, but the demo never reaches the deep two (it has no dread).
+// weed, a log with its bird, jellyfish).
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { regionAt } from '../regions.js';
@@ -36,7 +36,6 @@ export function seaSpot(what, dread = rt.dread || 0) {
   if (what === 'jelly' && dread >= 0.5) what = 'lights';     // their light turns cold, and they keep pace (sealife.js)
   if (what === 'log') return;                                 // a log with no bird is only a log
   const e = SEALOG.find((x) => x.id === what); if (!e || log()[what]) return;
-  if (e.deep && typeof window !== 'undefined' && window.__BUILD === 'demo') return;
   log()[what] = { day: state.dayN, w: G.ship ? regionAt(G.ship.pos.x, G.ship.pos.z, state.seed) : '' };
 }
 rt.seaSpot = seaSpot;

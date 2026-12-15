@@ -14,13 +14,13 @@ systems/home.js         home is gentle: a low throw is not felt in Home Sound; t
 systems/noonbell.js     Tama's noon bell: it swings once per stroke and sounds the band's bell at the top of the swing
 systems/later.js        story delays on the game's clock: after(seconds, fn), ticked once a frame; never in a menu, waits out the quiet
 systems/interact.js     what E does where the ship is (getInteract, once a frame into rt.tg), doing it (tryInteract), going ashore, the anchor
-systems/storybeats.js   chapter notes, the fog wall and being lost, sea gates, seams and clues, lamp oil, torn sails, tacking, the hull, the demo end
+systems/storybeats.js   chapter notes, the fog wall and being lost, sea gates, seams and clues, lamp oil, torn sails, tacking, the hull, the end card
 systems/lullaby.js      the Two Players keep the Free Cays quiet; where they are, for the music
 systems/lostsailors.js  the sailors who went mad (deep dread)
 systems/edge.js         the Edge sequence
 systems/regionlook.js   each region's own light, blended slowly across borders (called once a frame after sampleStage)
-systems/reef.js         the Reef: coral that hurts, shoals laid out again each dawn, storm wrecks that go at the next low water
-systems/drowned.js      the Drowned: the shoal belt that only opens at low water
+systems/reef.js         the Reef: storm wrecks that go the next day, the stake with no wreck; coral and the daily re-laying are off with `REEFS_ON`
+systems/drowned.js      the Drowned: the shoal belt race (all of it off with `REEFS_ON`; the tick returns at once)
 ui/harbour.js           the harbour screens: board, market, tavern, shipwright, greetings, letters, companions, tutorial marks
 ui/shiptrade.js         hailing other ships and trading with them
 ui/shipyard.js          the shipyard turntable (cosmetics)

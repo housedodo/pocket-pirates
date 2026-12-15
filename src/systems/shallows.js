@@ -8,7 +8,6 @@
 //            the Sandbar Cays (Free Cays): three low sand cays and a stilt hut between them, empty, the kettle warm;
 //            the Mangroves (Reef waters): three dark tangles on their roots, channels between, fireflies at night, a camp in the middle;
 //            the Tide Rocks (Crown waters): three rocks the low tide joins with sand spits; in the middle a stone only the low water shows.
-//   Full game only; the demo has neither the boat nor these.
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -24,7 +23,6 @@ import { lowWater, waterAt } from './calendar.js';
 import { handOn } from './hands.js';
 import { SANDBANKS_ON } from '../core/config.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const GROUND_PAD = 1.5;   // the Gull's keel finds the shelf this far inside its edge
 const shelves = [];              // [x, z, r]: every disc, in the world
 let built = false, groups = [];
@@ -47,7 +45,7 @@ function chain(ox, oz, ang, pts, rng) {
 const banks = [];   // { x, z, r }
 function addBank(discs) {
   for (const d of discs) shelves.push(d);
-  if (DEMO() || !discs.length) return;
+  if (!discs.length) return;
   let cx = 0, cz = 0; for (const [x, z] of discs) { cx += x; cz += z; } cx /= discs.length; cz /= discs.length;
   let R = 0; for (const [x, z, r] of discs) R = Math.max(R, Math.hypot(x - cx, z - cz) + r);
   banks.push({ x: cx, z: cz, r: R });
@@ -173,7 +171,6 @@ export function siteShelf(id, ox, oz, ang) {
 
 function build() {
   built = true;
-  if (DEMO()) return;
   for (const g of GROUPS) { const at = placeGroup(g); if (at) groups.push(buildGroup(g, at)); }
 }
 /** main.js: the shelves near (x, z) for the sea's shallow water, as [x, z, r, dist] */
@@ -187,7 +184,6 @@ let lastFloat = null, groundT = -99;
 /** each frame (gearplay.js): the Gull grounds on a shelf; the boat goes over shelves but not through islets (or the spits at low tide) */
 export function shallowsTick(dt, t) {
   if (!built) build();
-  if (DEMO()) return;
   const S = G.ship, boat = !!rt.boat;
   if (!boat) {
     let hit = null, best = 0;
@@ -232,7 +228,7 @@ export function shallowsTick(dt, t) {
 // ---- what the boat finds in the middle of each group (E, from the boat)
 const FIND = {
   cays: { prompt: '[E] Climb the ladder', once: 'Nobody. A kettle on the stove, still warm. Two cups on the table, one turned down. The bunk is made, tight, the way you make a bunk for someone else.', again: 'The kettle is still warm.' },
-  mangrove: { prompt: '[E] Go ashore at the camp', once: 'A cold fire, a hammock, a tin of biscuit with the lid on. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.', again: 'The fire is cold. The marks on the stake have not gone on.' },
+  mangrove: { prompt: '[E] Go ashore at the camp', once: 'A cold fire, a hammock, a tin of biscuit, unopened. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.', again: 'The fire is cold. The marks on the stake have not gone on.' },
   tide: { prompt: '[E] Look at the stone', once: 'An old mooring stone with an iron ring, worn bright on one side. Somebody has tied up here at the bottom of the tide, often, for a long time. The knot is still on the ring.', again: 'The knot is still on the ring.', low: true },
 };
 export function shallowsInteract() {

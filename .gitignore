@@ -6,3 +6,6 @@ electron/out
 electron/game
 tools/hoist/build/
 .claude/worktrees
+
+# built single-file games (scripts/single.py), made on demand, not tracked (owner, 2026-12-15)
+/pocket-pirates-*.html

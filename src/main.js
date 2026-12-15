@@ -77,7 +77,7 @@ import { firstTime, CUSTOMS_SLIP } from './customs.js';
 import './newspaper.js';
 import './localgames.js';
 // the core layers (config <- state <- engine) and the small shared systems; see docs/ARCHITECTURE.md
-import { params, store, saved, PINNED, DEV, DEMO, settings, session, SAVE_KEY, SETTINGS_KEY, THREADS_KEY } from './core/config.js';
+import { params, store, saved, PINNED, DEV, settings, session, SAVE_KEY, SETTINGS_KEY, THREADS_KEY } from './core/config.js';
 import { state, trimState } from './core/state.js';
 import { rt, G } from './core/runtime.js';
 import { renderer, post, scene, camera, ocean, sky } from './core/engine.js';
@@ -132,7 +132,7 @@ import { homeShift, homeTick, homeLook, HOME_R, HOME_OUT } from './systems/home.
 import { HomeMarks } from './systems/homemarks.js';
 import { lineLate, laneOars, pennantsAt } from './systems/crown.js';
 import { farLightTick, LIGHTS_LINE, LAMP_OUT_FAR } from './systems/farlights.js';
-const GLIMPSE_WAIT = 30, DEMO_END_AFTER = 15, OPEN_WATER = 90;   // seconds of open sailing before the diver; the demo's end card after he goes; clear of every shore by this much
+const GLIMPSE_WAIT = 30, OPEN_WATER = 90;   // seconds of open sailing before the diver; clear of every shore by this much
 /** true when no shore is within OPEN_WATER and no fog closes in: the diver needs the open sea round him */
 function openWater(p) {
   if (rt.gateFog > 0.05 || places.fog > 0.05 || (places.bankFog || 0) > 0.05 || rt.lostK > 0.05) return false;
@@ -144,6 +144,7 @@ const VIEW_FAR = 1.25, VIEW_NEAR = 1.2;   // the whole sea's view distance over 
 function moonSeen(w) { const L = NIGHT_VIEWS[NIGHT_SET.view].light, m = clamp((L - 0.08) / (0.36 - 0.08), 0, 1); return m * (1 - 0.7 * clamp(Math.max(w.rain || 0, w.fog || 0, w.storm || 0), 0, 1)); }
 import { raceTick, holdRegatta, raceNow } from './systems/race.js';
 import { uncannyLook, uncannyTick, oarStroke, darkOf } from './systems/uncanny.js';
+import { omenTick } from './systems/omens.js';   // wildlife-events: six text-free omens (dev: __game.omen('school'|'horizon'|'glitter'|'hung'|'gull'|'still'))
 import { seacraftTick, glassE } from './systems/seacraft.js';   // the glass, working water, the wrack, running dark, salvage, deck cargo   // the slow-burn drift and the pursuit (owner, 2026-12-10)
 import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
@@ -258,7 +259,7 @@ rt.quietUntil = 0;   // tNow
 /** the small tells that only the captain has company (CANON 2026-11-12: nobody sees or hears Mara but the captain): each once,
  *  full game only, after the first throw at the hut, never inside the quiet window. Nobody remarks on them. */
 setToastHold(() => !rt.modal && (glimpse.active || !!rt.edge || (state.story.demoEnd === 'pending' && !state.story.glimpse) || rt.tNow < rt.quietUntil));   // messages wait (ui/dom.js)
-function lateTell() { return window.__BUILD !== 'demo' && !!(state.hut && state.hut.rolls.length) && !eventQuiet(); }
+function lateTell() { return !!(state.hut && state.hut.rolls.length) && !eventQuiet(); }
 function eventQuiet() {
   const st = state.story;
   return glimpse.active || (st.demoEnd === 'pending' && !st.glimpse) || rt.tNow < rt.quietUntil || endQuiet();   // and the Table's approach, the turned world (systems/endgame.js)
@@ -272,7 +273,7 @@ const homeMarks = new HomeMarks(scene, world, traffic, state.seed, secrets.kestr
 traffic.onCustoms = () => {   // a Crown customs cutter has looked in the hold (regions.js)
   const j = state.job;
   if (j && j.dark) { state.job = null; crownLine(state, 'black'); toast(`A customs cutter comes alongside and takes the ${j.item}. A black line in the Crown's book.`, true, 7000); }
-  else { state.gold += 5; toast('A customs cutter comes alongside, looks in the hold and stamps your papers. +5 gold.', false, 5000); if (window.__BUILD !== 'demo' && firstTime(state, 'slip')) state.notes.push({ text: CUSTOMS_SLIP, dark: false }); }   // the slip, kept in the log (customs.js, L-08)
+  else { state.gold += 5; toast('A customs cutter comes alongside, looks in the hold and stamps your papers. +5 gold.', false, 5000); if (firstTime(state, 'slip')) state.notes.push({ text: CUSTOMS_SLIP, dark: false }); }   // the slip, kept in the log (customs.js, L-08)
   audio.play('ui', { vol: 0.5 });
 };
 const sea = new SeaFeatures(scene, world, state.seed, state.collected);
@@ -283,7 +284,6 @@ const caves = new Caves(scene, world, state);
 const threads = new Threads(scene, world, state);
 // the Tide of Threads: which threads this voyage has awake. In the dev build the title screen can choose (or ?threads=colour,bell / all / none)
 function threadChoice() {
-  if (DEMO) return [];   // the demo has no threads: ?threads is ignored and none wake
   const q = params.get('threads');
   if (q) return q === 'all' ? [...THREAD_IDS] : q === 'none' ? [] : q === 'seeded' ? null : q.split(',').filter((id) => THREAD_IDS.includes(id));
   if (DEV) { const c = store.get(THREADS_KEY); if (c && c.mode === 'chosen') return c.ids || []; if (c && c.mode === 'none') return []; }
@@ -634,7 +634,7 @@ initTitle1();   // (ui/title.js)
 
 initPause1();   // (ui/pause.js)
 initTitle2();   // (ui/title.js)
-rt.forced = params.has('dread') && !DEMO ? clamp(parseFloat(params.get('dread')), 0, 1) : null;   // ?dread is a test flag: never in the demo
+rt.forced = params.has('dread') ? clamp(parseFloat(params.get('dread')), 0, 1) : null;   // ?dread is a test flag
 
 window.addEventListener('pointerdown', () => skipIntro());
 window.addEventListener('keydown', (e) => {
@@ -831,7 +831,6 @@ initHud();   // (ui/hud.js)
 /** the dread the captain feels: by distance, but never reset by turning back (peak hysteresis), and a little more at night from the Trade Belt on */
 function felt() {
   const dist = dreadAtDistance(Math.hypot(ship.pos.x, ship.pos.z));
-  if (window.__BUILD === 'demo') return dist;
   const st = state.story; if (dist > (st.peakDread || 0)) st.peakDread = dist;
   const nightK = strataIndex(Math.hypot(ship.pos.x, ship.pos.z)) >= 2 ? 0.05 * clamp(tod.night, 0, 1) : 0;
   const r = Math.hypot(ship.pos.x, ship.pos.z), atSea = smoothstep(HOME_R, HOME_OUT, r);   // the floor holds at sea and lets go in Home Sound: back at Tama it is home again (owner, 2026-11-23: stage 1 never came back)
@@ -1053,7 +1052,7 @@ function taleAt(d) {
 // ---------------------------------------------------------------- the Table by the Water: the end of a voyage (table.js)
 function openTable(arrive = false) {
   if (arrive) snapshotTable();
-  if (!rt.bookRead && window.__BUILD !== 'demo') {   // before anything else, Mara reads the page aloud (systems/conduct.js; owner 2026-11-28: "she reads the book aloud")
+  if (!rt.bookRead) {   // before anything else, Mara reads the page aloud (systems/conduct.js; owner 2026-11-28: "she reads the book aloud")
     rt.bookRead = true; rt.cardBusy = false; openModal('card'); audio.play('card'); rt.tableCard = true;
     renderCard({ icon: 'pip', art: paintStill('table', `table|${tableGctx().edge}`), title: 'THE BOOK', dark: true, text: `The book lies open at a page in a hand you know. Mara picks it up before you can, and reads it out, slowly, like a list of stores. ${conductReading(state).join(' ')}`,
       choices: [{ label: 'Go on', id: 'read' }] }, () => { closeModal(true); openTable(); });
@@ -1233,6 +1232,7 @@ const C_WHITE = new THREE.Color(1, 1, 1), C_FOGWALL = new THREE.Color('#b8c0c4')
 initCamera2();   // (ui/camera.js)
 rt.lastTs = performance.now();
 function frame() {
+  requestAnimationFrame(frame);   // asked first, so one thrown error in a system cannot stop the game for good (lead audit 2026-12-15)
   const nowTs = performance.now();
   const rawDt = Math.min(0.05, (nowTs - rt.lastTs) / 1000);
   rt.lastTs = nowTs;
@@ -1288,10 +1288,6 @@ function frame() {
       if (rt.glimpseWait > GLIMPSE_WAIT && !objectives.mate.busy) { state.story.glimpse = 1; glimpse.start(ship); }
     }
     if (live && glimpse.update(dt)) { rt.quietUntil = rt.tNow + 30; after(2.5, () => objectives.mate.say('Captain? You went quiet.'), { quiet: false }); }
-    if (DEMO && live && state.story.glimpse && !glimpse.active && state.story.demoEnd === 'pending') {   // the demo ends 15 s after the diver has gone (owner, 2026-12-02)
-      rt.demoEndWait = (rt.demoEndWait || 0) + dt;
-      if (rt.demoEndWait > DEMO_END_AFTER) { state.story.demoEnd = 'done'; showDemoEnd(); }
-    }
     audio.hush(Math.max(glimpse.k * 0.97, rt.edgeHush || 0, rt.tableHush));   // the glimpse, the Edge (systems/edge.js), the Table's approach (systems/endgame.js)
   }
   const windNow = { dir: wind.dir, strength: Math.min(1.4, wind.strength * (1 + 0.25 * weather.storm)) * (1 - 0.92 * weather.calm) * (1 - glimpse.k) };
@@ -1315,13 +1311,14 @@ function frame() {
   rt.tg = getInteract();   // what E would do here: once a frame (systems/interact.js); the anchor, E and the prompt all read it
   if (live) { anchorTick(); oarTick(dt); }
   if (live && Math.floor(rt.tNow * 0.7) !== Math.floor((rt.tNow - dt) * 0.7)) flushToasts();   // a held message every 1.4 s, once the quiet is over
-  if (live && dt > 0 && window.__BUILD !== 'demo') edgeTick({ dt, dread: rt.dread, ship, quiet: eventQuiet() || !!rt.modal || rt.lostK > 0.01 || !!rt.gateLost || weather.calm > 0.5, world,
+  if (live && dt > 0) edgeTick({ dt, dread: rt.dread, ship, quiet: eventQuiet() || !!rt.modal || rt.lostK > 0.01 || !!rt.gateLost || weather.calm > 0.5, world,
     fadeEl: $('fade'), onDone: (way) => { rt.quietUntil = rt.tNow + 30; if (way === 'over') abyss.wake('edge'); } });   // the Edge, once, at the deepest dread; over the lip, you wake off Tama
-  uncannyTick(dt, { live: live && window.__BUILD !== 'demo' }); seacraftTick(dt, rawDt, live);   // the ghost wake, the holding sail, look astern (systems/uncanny.js)
-  if (live && dt > 0 && window.__BUILD !== 'demo') lostTick({ dt, dread: rt.dread, sighting, ship, world, quiet: eventQuiet() || !!rt.modal || !!rt.edge });   // the sailors who went mad
-  if (live && dt > 0) { const t0 = world.desc(0, -1); homeTick({ dt, tamaDist: t0 ? Math.hypot(ship.pos.x - t0.x, ship.pos.z - t0.z) : 1e9, ringing: noonPending() > 0, hour: state.time * 24 }); }   // home is gentle: the noon hush and the noon slack (demo too)
-  if (live && dt > 0 && window.__BUILD !== 'demo') lullabyTick({ dt, free: !!freeCaysNow(), night: tod.night, storm: weather.storm });   // the Two Players keep the Cays quiet
-  if (window.__BUILD !== 'demo') { ritualTick(rawDt, ship); if (live && dt > 0) { guitarTick(dt, ship, tod.night); unseenTick(dt, ship); } }   // what the endings leave behind (systems/endgame.js)
+  uncannyTick(dt, { live }); seacraftTick(dt, rawDt, live);   // the ghost wake, the holding sail, look astern (systems/uncanny.js)
+  if (live && dt > 0) omenTick({ dt, quiet: eventQuiet() || !!rt.modal || !!rt.edge });   // omens: wrong small things in empty water (systems/omens.js)
+  if (live && dt > 0) lostTick({ dt, dread: rt.dread, sighting, ship, world, quiet: eventQuiet() || !!rt.modal || !!rt.edge });   // the sailors who went mad
+  if (live && dt > 0) { const t0 = world.desc(0, -1); homeTick({ dt, tamaDist: t0 ? Math.hypot(ship.pos.x - t0.x, ship.pos.z - t0.z) : 1e9, ringing: noonPending() > 0, hour: state.time * 24 }); }   // home is gentle: the noon hush and the noon slack
+  if (live && dt > 0) lullabyTick({ dt, free: !!freeCaysNow(), night: tod.night, storm: weather.storm });   // the Two Players keep the Cays quiet
+  ritualTick(rawDt, ship); if (live && dt > 0) { guitarTick(dt, ship, tod.night); unseenTick(dt, ship); }   // what the endings leave behind (systems/endgame.js)
   const solid = [];
   traffic.solids(solid); homeMarks.solids(solid); sea.solids(solid); sighting.solids(solid); secrets.solids(solid); megaSolids(solid); seaFrame(solid.slice().concat(megaNoLife()), namedSolids);   // seaFrame: what the sea's small life keeps clear of (seaclear.js)
   fauna.solids(solid); namedSolids(solid, ship.pos.x, ship.pos.z);
@@ -1339,7 +1336,7 @@ function frame() {
 
   // ---- dread + stage palette + time of day
   const dreamsKept = !!(state.story.ending && state.story.ending.id === 'dreams');   // after Good Dreams there is no dread at all, anywhere (owner, 2026-11-19)
-  const target = rt.forced !== null ? rt.forced : dreamsKept ? 0 : unseenDread(guitarDread(lullDread(clamp(felt() + (window.__BUILD === 'demo' ? 0 : homeShift(dreamShift(), Math.hypot(ship.pos.x, ship.pos.z))), 0, 1))));   // the Cays' night quiet holds it down (systems/lullaby.js); the guitar's night, the Unseen Throw's turn (systems/endgame.js)
+  const target = rt.forced !== null ? rt.forced : dreamsKept ? 0 : unseenDread(guitarDread(lullDread(clamp(felt() + homeShift(dreamShift(), Math.hypot(ship.pos.x, ship.pos.z)), 0, 1))));   // the Cays' night quiet holds it down (systems/lullaby.js); the guitar's night, the Unseen Throw's turn (systems/endgame.js)
   rt.dread += (target - rt.dread) * Math.min(1, rawDt * (rt.forced !== null ? 1.2 : 0.4));
   if (params.get('shot')) rt.dread = target;
   if (rt.glitchT > 0) { rt.glitchT -= rawDt; rt.dread = settings.comfort.flash ? 1 : rt.preGlitch; if (rt.glitchT <= 0) { rt.dread = rt.preGlitch; hutEl.classList.remove('glitching'); } } // the hut's bad throw
@@ -1376,7 +1373,7 @@ function frame() {
     const k = smoothstep(0, 0.85, places.bankFog); stage.fogFar += (BANK_FAR - stage.fogFar) * k; stage.fogNear += (BANK_NEAR - stage.fogNear) * k;
   }
   if (fogK > 0.2) { const k = smoothstep(0.2, 0.9, fogK); stage.skyHorizon.lerp(stage.fog, k * 0.95); stage.skyTop.lerp(stage.fog, k * 0.85); }   // deep in it, the sky goes too: nothing above the fog to see
-  abyss.update(dt, { dread: DEMO ? 0 : rt.dread, live, camera, camYaw: rt.camYaw, ch: rt.camHeading + rt.camYaw });
+  abyss.update(dt, { dread: rt.dread, live, camera, camYaw: rt.camYaw, ch: rt.camHeading + rt.camYaw });
   stage.wave *= abyss.waveMul;
   const waveT = abyss.waveTime(stepT);
   if (glimpse.active) glimpse.fig.position.y = waveHeight(glimpse.fig.position.x, glimpse.fig.position.z, waveT, rt.seaWave);   // the diver stands ON the swell
@@ -1434,7 +1431,7 @@ function frame() {
       if (rt.creakT <= 0) { rt.creakT = 7 + Math.random() * 6; audio.play('bump', { vol: 0.1, rate: 0.55 }); }   // the hull creaks as the water turns her
       if (!state.story.driftTold && !objectives.mate.busy) { state.story.driftTold = true; objectives.mate.say('The current has her, Captain. Sails up, or she goes where the water goes.'); }
     } }
-  const lifeCtx = { light: Math.min(1, 0.25 + stage.light * 0.9), freeze: glimpse.k > 0.3 ? 0 : null, ship, dread: rt.dread, wave: stage.wave, audio, wind: windNow, stage, tod, faction: sec.faction.id, quiet: caysQuiet(rt.lullK, state.time * 24, DEMO), sched: { wd: weekday(), hour: state.time * 24, dayN: state.dayN, dread: rt.dread, landed: (id) => landedAt(state, id) } };
+  const lifeCtx = { light: Math.min(1, 0.25 + stage.light * 0.9), freeze: glimpse.k > 0.3 ? 0 : null, ship, dread: rt.dread, wave: stage.wave, audio, wind: windNow, stage, tod, faction: sec.faction.id, quiet: caysQuiet(rt.lullK), sched: { wd: weekday(), hour: state.time * 24, dayN: state.dayN, dread: rt.dread, landed: (id) => landedAt(state, id) } };
   if (live) { state.stats.dist += ship.speed * dt; if (ship.rowing) state.stats.rowed = (state.stats.rowed || 0) + ship.speed * dt; }
   { const cg = objectives.current; if (cg && cg.id === 'calm' && state.goals.started) weather.calmHold = Math.max(weather.calmHold, 8); }   // the calm lasts until you have rowed and fished
   windfx.update(vdt, rt.animT, windNow.dir, windNow.strength, ship.pos, tod.night, Math.min(1, weather.rain * 1.5), stage.fogNear, stage.fogFar);
@@ -1466,7 +1463,7 @@ function frame() {
   }
   fauna.quiet = !laterOK();
   fauna.update(vdt, waveT, lifeCtx);
-  threads.update(vdt, ship, window.__BUILD !== 'demo' && laterOK(), waveT, lifeCtx.wave, (txt) => { if (!objectives.mate.busy && !eventQuiet()) objectives.mate.say(txt); });
+  threads.update(vdt, ship, laterOK(), waveT, lifeCtx.wave, (txt) => { if (!objectives.mate.busy && !eventQuiet()) objectives.mate.say(txt); });
   for (const k of ['_pet', '_pet2']) if (window.__game[k]) window.__game[k].update(vdt);
   for (const c of Object.values(companions)) { c.m.g.visible = c.fly > 0 || rt.dread < 0.6; if (c.m.g.visible) c.update(vdt); }
   traffic.update(dt, waveT, lifeCtx);
@@ -1497,7 +1494,8 @@ function frame() {
   mats.foam.color.set(0xffffff).lerp(stage.skyHorizon, 0.25);
   mats.foam.opacity = 0.55 + 0.25 * Math.sin(rt.animT * 1.8);
   mats.beam.color.set('#ffe080').lerp(C_BEAM_DREAD, smoothstep(0.5, 0.8, rt.dread));
-  mats.beam.uniforms.uOp.value = 0.55 * smoothstep(0.35, 0.8, tod.night) * (1 - 0.6 * Math.min(1, weather.fog || 0)); mats.beam.visible = mats.beam.uniforms.uOp.value > 0.01;   // not drawn by day mats.beam.uniforms.uTime.value = rt.tNow;   // only at night; thick fog swallows it
+  mats.beam.uniforms.uOp.value = 0.55 * smoothstep(0.35, 0.8, tod.night) * (1 - 0.6 * Math.min(1, weather.fog || 0)); mats.beam.visible = mats.beam.uniforms.uOp.value > 0.01;   // not drawn by day
+  mats.beam.uniforms.uTime.value = rt.tNow;   // only at night; thick fog swallows it
   mats.wake.color.set(0xffffff).lerp(C_WAKE_NIGHT, tod.night * 0.9).lerp(C_WAKE_DREAD, tod.night * smoothstep(0.55, 0.9, rt.dread) * 0.8);
   sky.update(window.__waterLock ? 0 : dt, camera, stage, wind.dir, tod, { night: nightKey(), cover: Math.max(weather.cloud || 0, weather.rain || 0, weather.storm || 0, (places.bankFog || 0) * 1.1), sun2: abyss.sun2, green: rt.greenK || 0, storm: weather.heavy || 0, stormWall: Math.max(weather.frontAhead || 0, (weather.stormAhead || 0) * 0.9, (weather.storm || 0) * 0.7) });
   if (litAt() < 0.04 && !(rt.eclipse && rt.eclipse.kind === 'solar')) sky.moon.visible = false;   // a new moon: no moon in the sky (an eclipse's dark night keeps her: she goes copper)
@@ -1599,7 +1597,7 @@ function frame() {
   audio.hutUpdate(rawDt, hutMusicTarget());   // the hut's theme, first visit only
   audio.tavernUpdate(rawDt, (rt.modal === 'pig' || (rt.modal === 'harbour' && rt.hbTab === 'tavern') ? 1 : ashore ? 0.35 : 0) * (rt.harbourIsl ? feelOf(rt.harbourIsl.desc).music : 1));   // a dying harbour's tavern is quiet, then silent; a thriving one louder (systems/harbours.js)   // tavern music through the wall
   if (live) {
-    audio.update(dt, { dread: rt.dread, speed: ship.speed / 11, night: tod.night, freecays: freeCaysNow(), players: window.__BUILD === 'demo' ? null : playersEar(ship), lull: rt.lullK || 0, guitar: rt.guitarK, steer: tunePan(ship.heading, rt.tuneWay), wind: wind.strength, rain: weather.rain, storm: weather.storm, gulls: gullLevel(tod.night),
+    audio.update(dt, { dread: rt.dread, speed: ship.speed / 11, night: tod.night, freecays: freeCaysNow(), players: playersEar(ship), lull: rt.lullK || 0, guitar: rt.guitarK, steer: tunePan(ship.heading, rt.tuneWay), wind: wind.strength, rain: weather.rain, storm: weather.storm, gulls: gullLevel(tod.night),
       quests: state.goals.i, open: openSea(), battle: inBattle(), hush: megaHush() });
   } else if (rt.titleScene) {   // the title: the band of the bright sea, calm and open
     audio.update(rawDt, { dread: 0, speed: 0.2, night: tod.night, freecays: 0, players: null, lull: 0, wind: 0.5, rain: 0, storm: 0, gulls: 0.3, quests: 6, open: 1, battle: false });
@@ -1616,7 +1614,6 @@ function frame() {
   pu.uDither.value = stage.dither; pu.uTint.value.copy(stage.tint);
   if (rt.modal === 'local' && localGames.view) localGames.render(post); else post.render(scene, camera);   // a tavern game shows its own little 3D scene
   if (rt.onRendered) rt.onRendered(renderer.domElement);   // the ending cards take the picture here, before the buffer is cleared (endcards.js)
-  requestAnimationFrame(frame);
 }
 
 // handy for tests / screenshots

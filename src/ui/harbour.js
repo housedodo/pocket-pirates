@@ -17,9 +17,9 @@ import { localMul, noWater } from '../systems/namedplaces.js';
 import { handRows, bindHandRows, handOn } from '../systems/hands.js';
 import { harbourRows, bindHarbourRows, feastAt, feelOf, noteSold } from '../systems/harbours.js';
 import { havenOpen } from '../systems/foghaven.js';
-import { GOODS, tradeOn, price as tradePrice, sellPrice, cargo, carried, room, buy as tradeBuy, sellAll, DECK } from '../systems/trade.js';
+import { GOODS, tradeOn, price as tradePrice, sellPrice, cargo, carried, room, buy as tradeBuy, sellAll, sellQuote, DECK } from '../systems/trade.js';
 import { CHAIN_COST } from '../combat.js';
-import { GEAR, gearOn, aboard, leftAt, leave, takeBack, inBoat, washedUp, soldHere, priceHere, SOLD_IN, SOLD_ELSEWHERE } from '../systems/gearplay.js';
+import { GEAR, aboard, leftAt, leave, takeBack, inBoat, washedUp, soldHere, priceHere, SOLD_IN, SOLD_ELSEWHERE } from '../systems/gearplay.js';
 import { TRAITS, crewForHire, rollCheck } from '../tabletop.js';
 import { FISH, HABITAT } from '../fishing.js';
 import { oilCap } from '../oil.js';
@@ -246,7 +246,7 @@ function renderHarbourPane() {
       G.audio.play('buy'); renderHarbour(); });
   } else if (rt.hbTab === 'market') {
     const hg = state.haggle && state.haggle.id === d.id && state.haggle.day === state.dayN ? state.haggle : null, hm = (hg ? hg.mult : 1) * (feastAt(d) ? 1.2 : 1) * FL.sell / G.dreamCost(d.id) * (isMarketDay() ? 1.25 : 1) * (G.threads.touched(d) ? 1.15 : 1) * G.threads.priceMul(d);
-    const quiet = caysQuiet(rt.lullK, state.time * 24, window.__BUILD === 'demo'), shut = d.region === 'free' && !quiet;   // are the Cays quiet (somebody plays)? Their stalls open then (regions.js, L5)
+    const quiet = caysQuiet(rt.lullK), shut = d.region === 'free' && !quiet;   // are the Cays quiet (somebody plays)? Their stalls open then (regions.js, L5)
     const sale = sellable(state);   // what an errand in hand needs stays aboard (G-08)
     const fishVal = Math.round(sale.fish.reduce((a, f) => a + f.value, 0) * 0.7 * (1 + 0.05 * lvl) * hm * (isFestival(d) ? 1.5 : 1) * sellMul(d, 'fish', quiet));
     const fruitList = Object.entries(sale.fruit).filter(([, n]) => n > 0);
@@ -267,7 +267,7 @@ function renderHarbourPane() {
     if (unlocked(state, 'cannons') && FL.ammo && SV('ammo')) html += `<div class="sec">BUY</div><div class="qrow"><div><b>${pxi('ball')} 10 cannonballs</b><br><small>you have ${state.ammo}</small></div><button id="buyAmmo" ${state.gold >= ammoCost ? '' : 'disabled'}>${ammoCost}g</button></div>`;
     const chainCost = Math.ceil(CHAIN_COST * discount(rep) * G.costMul() * buyMul(d, 'ammo'));
     if (unlocked(state, 'cannons') && FL.ammo && SV('ammo')) html += `<div class="qrow"><div><b>${pxi('chain')} 10 chain shot</b><br><small>you have ${state.story.chain || 0}: two balls on a chain, for masts and rigging (B to load)</small></div><button id="buyChain" ${state.gold >= chainCost ? '' : 'disabled'}>${chainCost}g</button></div>`;
-    const storeMul = discount(rep) * G.costMul() * localMul(d, 'stores'), nw = noWater(d), sn = window.__BUILD === 'demo' || FL.back || !SV('stores') ? null : storesNeed(FL.stores), sNeed = sn ? sn.food + (nw ? 0 : sn.water) : 0, sCost = sn ? Math.ceil(sNeed * STORE_PRICE * storeMul) : 0;   // (Saltwrack's quay is cheaper; Dagon's water is not for the casks: systems/namedplaces.js)   // food and water (systems/voyage.js)
+    const storeMul = discount(rep) * G.costMul() * localMul(d, 'stores'), nw = noWater(d), sn = FL.back || !SV('stores') ? null : storesNeed(FL.stores), sNeed = sn ? sn.food + (nw ? 0 : sn.water) : 0, sCost = sn ? Math.ceil(sNeed * STORE_PRICE * storeMul) : 0;   // (Saltwrack's quay is cheaper; Dagon's water is not for the casks: systems/namedplaces.js)   // food and water (systems/voyage.js)
     if (sn) html += `<div class="sec">STORES</div><div class="qrow"><div><b>${pxi('crate')} Food and water</b><br><small>${sNeed < 0.5 ? 'the casks and the bread locker are full' : nw ? 'biscuit and salt pork for the locker' : 'biscuit, salt pork and fresh water, to fill the casks'}</small></div>${sNeed < 0.5 ? '<button disabled>Full</button>' : `<button id="buyStores" ${state.gold >= sCost ? '' : 'disabled'}>${sCost}g</button>`}</div>`;
     if (tradeOn(d)) {   // trade runs (systems/trade.js): a crate at a time
       html += `<div class="sec">CARGO</div><small>The hold: ${Math.min(carried(), room())} of ${room()} crates.${carried() > room() ? ` ${carried() - room()} more lashed on deck: she sits low.` : ''}</small>`;
@@ -277,7 +277,7 @@ function renderHarbourPane() {
         if (!sells && !(cargo()[k] > 0)) continue;
         const tk = handOn('trader') ? [0.9, 1.1] : [1, 1];   // the trader aboard (systems/hands.js)
         const pb = Math.ceil(tradePrice(d.region, k) * discount(rep) * tk[0] * FL.buy), ps = Math.round(sellPrice(d.region, k) * hm * tk[1]), have = cargo()[k] || 0;
-        html += `<div class="qrow"><div><b>${pxi('crate')} ${gd.name}</b><br><small>${have ? `${have} aboard · ` : ''}${!sells ? (gd.found ? 'found, not sold' : 'none to be had here') : `${gd.from === d.region ? (gd.luxury ? 'fine goods, made here' : 'made here') : 'buy'} ${pb}g`} · sell ${ps}g</small></div><span>${have ? `<button data-tsell="${k}">+${ps * have}g</button>` : ''}${!sells ? '' : `<button data-tbuy="${k}" ${state.gold >= pb && carried() < room() + DECK ? '' : 'disabled'}>${carried() >= room() ? 'On deck' : 'Buy 1'}</button>`}</span></div>`;
+        html += `<div class="qrow"><div><b>${pxi('crate')} ${gd.name}</b><br><small>${have ? `${have} aboard · ` : ''}${!sells ? (gd.found ? 'found, not sold' : 'none to be had here') : `${gd.from === d.region ? (gd.luxury ? 'fine goods, made here' : 'made here') : 'buy'} ${pb}g`} · sell ${ps}g</small></div><span>${have ? `<button data-tsell="${k}">+${sellQuote(d.region, k, hm * tk[1] * charterSell(d.region))}g</button>` : ''}${!sells ? '' : `<button data-tbuy="${k}" ${state.gold >= pb && carried() < room() + DECK ? '' : 'disabled'}>${carried() >= room() ? 'On deck' : 'Buy 1'}</button>`}</span></div>`;
       }
     }
     if (G.oilOn() && !FL.back && SV('kit')) { const kc = Math.ceil(35 * discount(rep) * G.costMul() * buyMul(d, 'kit') * localMul(d, 'kit')); html += `<div class="sec">SAILCLOTH</div><div class="qrow"><div><b>${pxi('sail')} Sail patch kit</b> <span class="kits">${[0, 1, 2].map((k) => `<i class="${k < state.patchKits ? 'on' : ''}"></i>`).join('')}</span><br><small>${state.patchKits} aboard, room for 3: mends a torn sail at sea</small></div>${state.patchKits < 3 ? `<button id="buyKit" ${state.gold >= kc ? '' : 'disabled'}>${kc}g</button>` : '<button disabled>Full</button>'}</div>`; }
@@ -336,7 +336,7 @@ function renderHarbourPane() {
       const asked = state.fishAsk[d.id] === state.dayN, unheard = FISH.filter((f) => !f.dark && !state.fishHeard[f.id]);
       html += `<div class="sec">AT THE QUAY</div><div class="qrow"><div><b>${pxi('fish')} Ask the fishers</b><br><small>${asked ? 'they have said what they will for today' : unheard.length ? 'where does anything bite?' : 'you have heard it all'}</small></div><button id="askFish" ${asked || !unheard.length ? 'disabled' : ''}>Ask</button></div>`;
     }
-    if (window.__BUILD !== 'demo' && G.laterOK() && !asleep) { const cl = G.threads.clueLines(); if (cl.length) html += `<div class="sec">OVERHEARD</div><small>${cl[Math.abs(hash2(d.seed, state.dayN, 5)) % cl.length]}</small>`; }
+    if (G.laterOK() && !asleep) { const cl = G.threads.clueLines(); if (cl.length) html += `<div class="sec">OVERHEARD</div><small>${cl[Math.abs(hash2(d.seed, state.dayN, 5)) % cl.length]}</small>`; }
     if (unlocked(state, 'crew')) { // hands for hire, and dice with the locals
       const hand = FL.hire ? crewForHire(d, state.dayN, state, G.world) : null;   // nobody looks for a berth in a dying harbour
       html += '<div class="sec">AT THE TABLES</div>';
@@ -397,7 +397,7 @@ function renderHarbourPane() {
         <div class="upbuy">${maxed ? '<span class="upmax">MASTERWORK</span>' : `<button data-id="${u.id}" ${can ? '' : 'disabled'}>${pxi('coin')}${cost}</button>${can ? '' : `<small class="short">${cost - state.gold} short</small>`}`}</div>
       </div>`;
     }).join('') + '</div>';
-    if (gearOn()) html += gearCards(d, rep);   // the diving bell and the ship's boat (systems/gearplay.js): bought, taken along or left here
+    html += gearCards(d, rep);   // the diving bell and the ship's boat (systems/gearplay.js): bought, taken along or left here
     pane.innerHTML = html;
     pane.querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', () => buyUpgrade(b.dataset.id)));
     pane.querySelectorAll('button[data-gbuy]').forEach((b) => b.addEventListener('click', () => buyGear(b.dataset.gbuy, d, rep)));
@@ -511,8 +511,7 @@ export function greetAdvance() {
   if (!rt.greetNow) return;
   if (rt.greetNow.timer) { clearInterval(rt.greetNow.timer); rt.greetNow.timer = null; greetText(rt.greetNow.say.text, rt.greetNow.say.slow); $('grMore').classList.add('on'); return; }
   const said = rt.greetNow.say; rt.greetNow = null;
-  if (said.endsDemo && state.story.demoEnd === 'pending' && window.__BUILD === 'demo') state.story.endVoice = 1;   // the demo: someone speaks your number once; the end waits for the diver, out at sea (owner, 2026-12-02)
-  else if (said.endsDemo && state.story.demoEnd === 'pending') {   // someone spoke of the throw: that is where the demo ends
+  if (said.endsDemo && state.story.demoEnd === 'pending') {   // someone spoke of the throw: that is where the demo ends
     state.story.demoEnd = 'done'; G.closeModal(); setTimeout(G.showDemoEnd, 1800); return;
   }
   const isl = rt.harbourIsl; G.closeModal(true); rt.harbourIsl = isl;

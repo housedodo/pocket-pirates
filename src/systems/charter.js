@@ -16,7 +16,6 @@ import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
 import { mats } from '../psx.js';
 
-const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const CHARTERS = {
   crown:   { name: 'The Crown Charter', from: 'the Board of Trade', cost: 1400, ask: 'A clerk unrolls it without looking up. "Sign, and the Crown sells you its plate at any of its harbours. Fourteen hundred."' },
   free:    { name: 'The Cays Charter', from: 'the Council of the Cays', cost: 1000, ask: '"No paper in the Cays. We shake on it, and you pay the musicians. A thousand, and the tobacco is yours anywhere."' },
@@ -26,7 +25,8 @@ export const CHARTERS = {
 export const CHARTER_SELL = 1.08, KNOWN_AT = 2, HOLD_MASTER = 2, ROAD_R = 80, ROAD_STEP = 180;
 const ROAD = [[0, -60], [1450, 1030]];   // Tama's waters to the Sunken Street (landmarks.js 'street')
 const C = () => state.story.charter || (state.story.charter = {});
-export const chartered = (region) => !DEMO() && C()[region] != null;   // (the day it was signed; day 0 counts)
+let masterPending = false;   // the master's arrival is a few seconds after the fourth signing; a save inside that gap used to lose him for good
+export const chartered = (region) => C()[region] != null;   // (the day it was signed; day 0 counts)
 export const chartersAll = () => Object.keys(CHARTERS).every((r) => chartered(r));
 export const charterSell = (region) => (chartered(region) ? CHARTER_SELL : 1);
 export const masterAboard = () => chartersAll() && !!C().master;
@@ -34,7 +34,7 @@ const deliveriesIn = (region) => Object.entries(state.rep || {}).reduce((a, [id,
 
 /** the harbourmaster's board (systems/harbours.js): this water's charter */
 export function charterRows(d) {
-  if (DEMO() || !d || !CHARTERS[d.region] || d.fogHaven) return '';
+  if (!d || !CHARTERS[d.region] || d.fogHaven) return '';
   const ch = CHARTERS[d.region];
   if (chartered(d.region)) return `<div class="sec">CHARTER</div><div class="qrow"><div><b>${pxi('letter')} ${ch.name}</b><br><small>held · ${ch.from}</small></div></div>`;
   const known = deliveriesIn(d.region) >= KNOWN_AT, ok = known && state.gold >= ch.cost;
@@ -46,11 +46,11 @@ export function charterAct(d, k) {
   if (chartered(d.region) || state.gold < ch.cost || deliveriesIn(d.region) < KNOWN_AT) return true;
   state.gold -= ch.cost; C()[d.region] = state.dayN || 0; if (G.audio) G.audio.play('treasure');
   toast(`${ch.name}, from ${ch.from}. It goes in the chest with the ship's papers.`, false, 6000);
-  if (chartersAll() && !C().master) setTimeout(() => {
-    C().master = true; roadBuilt = false;
+  if (chartersAll() && !C().master) { masterPending = true; setTimeout(() => {
+    masterPending = false; C().master = true; roadBuilt = false;
     toast('Ambrose Teague, charter master, comes aboard with a box of papers. Somehow the hold seems bigger.', false, 7000);
     setTimeout(() => { if (G.objectives && G.objectives.mate) G.objectives.mate.say('He says the guilds keep lights on the old road to the Sunken Street. For chartered ships. I did not know there was a road.'); }, 11500);
-  }, 6500);
+  }, 6500); }
   return true;
 }
 
@@ -60,7 +60,8 @@ const segDist = (x, z) => { const [a, b] = ROAD, dx = b[0] - a[0], dz = b[1] - a
 /** 1 on the road (storm harm halved there, no foundering), 0 off it */
 export const onRoad = (x, z) => (masterAboard() && segDist(x, z) < ROAD_R ? 1 : 0);
 export function charterTick() {
-  if (DEMO() || roadBuilt || !masterAboard()) return;
+  if (!masterPending && chartersAll() && !C().master) C().master = true;   // all four signed but the master never came aboard (saved inside the gap): he is aboard now, quietly
+  if (roadBuilt || !masterAboard()) return;
   roadBuilt = true; if (roadMesh) { scene.remove(roadMesh); roadMesh.geometry.dispose(); }
   const [a, b] = ROAD, L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(L / ROAD_STEP), B = new Builder();
   for (let i = 1; i < n; i++) {

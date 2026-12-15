@@ -116,17 +116,17 @@ purple and magenta cosmic horror as dread rises.
   near-black, swell slate, deep navy, reef teal), red snag arcs; beach ground per kind (sand, grey shingle with grey
   stone dots, pale dunes, brown mud with dark sunk squares).
 - **The glimpse figure (the diver):** a rusted deep-sea diver standing upright on the water, once (`src/glimpse.js`, look `a`, 2026-11-12): a dented copper helmet with a cracked front glass and one side pane gone, rust running down a swollen canvas suit, lead boots, both arms hanging limp, the air hose in one run from the back of the helmet down into a loop on the water, cut and open. Scale 0.95 at about 48 off the bow; in view about 11 seconds. Nothing glows on him.
-- **The Edge** (`src/systems/edgeworld.js`, sailed since 2026-11-16; reworked 2026-11-18, owner): the sea rolls over a straight
-  lip in one long smooth curve (22 bands, pale foam to flat black `#07050c`), thin threads of white water riding down the face and a fine
-  haze of short spray streaks going dark as they fall; nothing big falls off it. Past it a curved wall of the dark stands 2400 out round the
-  whole void side, its top just under the horizon, so the dark has no ends (the camera's far plane is pushed to 3200 while the Edge runs).
-  Out in the dark, unfogged and built from the same stone boxes, cylinders and blobs in four greys (`#3c3848`..`#6a6070`): the hooded
-  one with nothing in the hood, a head on its side with one magenta eye (`#ff70d0`, the glow tile), the tower at wrong angles (13
-  storeys) with pin-prick windows, the pillars and the sunk arches. They are far too big (`SIZE` 2.6 to 3.4 times their build, 520 to
-  820 out) and each goes black from the bottom up (`sinkFade`, `SINK`, `LIFT`): where it starts is never seen. Each stands apart along the
-  lip and comes out of the dark (opacity, never a fog colour) only as the ship draws level; the pillars keep one apparent size from
-  anywhere. The pull is pale thin dashes on the water racing to the lip (thicker and faster close in, the current foam's material).
-  The ends of the stretch close in white sea mist (`#e8eef0`), the same white as the mist that takes the ship over.
+- **The Edge** (`src/systems/edgeworld.js`, `edge.js`; a straight lip until 2026-12-10, then, owner: "less blocky and like a big hole", a round hole): 800 across
+  (`EDGE.HOLE_R` 400), the sea rolling over its rim on every side in one smooth curve (192 segments, pale foam to flat black `#07050c`), thin
+  threads of white water down the wall and a fine haze of spray; the far side is always in view (a black bowl under a fogged far rim), so it is
+  finite (the camera's far plane is pushed to 3200 while it runs; the floor lies 1100 down). Out in the dark and over it, unfogged and built from
+  the same stone boxes, cylinders and blobs in four greys (`#5a5266`, `#4a4458`, `#6a6070`, `#3c3848`): the hooded one with its back to the rim and
+  nothing in the hood, a head upside down, a ring and a turning stair standing on nothing, steps hanging, pillars leaning every way, arches on their
+  sides, the tower coming out of the far wall at wrong angles (13 storeys) with pin-prick windows. None is the right way up (`THINGS`); they are far
+  too big (`size` 1 to 3 times their build, set by `THINGS`) and the hood, head, tower, pillars and arches go black from the bottom up (`SINK`): where
+  one starts is never seen. Red points (`#ff2a12`) open and shut in them and in the wall, now and then, never in the hood; each comes out of the dark
+  (opacity, never a fog colour) only as the ship draws level (`REVEAL`). The pull is pale thin dashes on the water racing to the rim (the current
+  foam's material). White sea mist (`#e8eef0`) comes down before the hole and takes the ship over at the end.
 
 ### Harbours, plants and the sea, as of 2026-11-28
 - **One house family per region** (`housefamilies.js`, `world.js REGION_FAMILY`), its tavern, church, bell tower and warehouse included;
@@ -299,7 +299,7 @@ purple and magenta cosmic horror as dread rises.
 - Things worth finding at sea (bottles) flash a small gold glint, never white (white reads as foam).
 - The night the shadow tell fires (once a voyage, after the first throw), the stern lantern lights the main deck warm and one long
   figure's shadow runs forward across it, until dawn. Nobody is drawn on the deck; the shadow is all (task L7).
-- The stern lantern has a flame while it burns (a four-sided glow cone, 0.6 tall): upright and still in home waters, down to 0.45 of its height and leaning up to 0.75 rad at full dread, wavering only once it leans (task L6). It never changes in the demo.
+- The stern lantern has a flame while it burns (a four-sided glow cone, 0.6 tall): upright and still in home waters, down to 0.45 of its height and leaning up to 0.75 rad at full dread, wavering only once it leans (task L6).
 
 - **Feedback stays on the pixel grid** (2026-11-14, task G1). A hit is a hard red frame in three 8 px steps (`#c8402a`, then the
   same at half and at a fifth), on for 140 ms, no blur and no fade; the world holds still for 60 to 80 ms and the camera shakes by

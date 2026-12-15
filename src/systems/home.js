@@ -1,8 +1,8 @@
 // Home is gentle (task L4; CANON section 2: "Tama is home because it is where the sleeper is kept gentle: the bells ring softly").
 // Two things, no text: inside Home Sound the dark a low throw brings is not felt (it comes back as you sail out past the Sound),
 // and while Tama's noon bell swings, the swell within the bell's reach lies down. An ordinary reading for both: home waters
-// are sheltered, and it is the slack of noon. The first is a full-game rule (the demo has no throw-dread at all); the second is
-// only cosy, so the demo has it too.
+// are sheltered, and it is the slack of noon. The first is a rule of the throw; the second is
+// only cosy.
 import { smoothstep } from '../util.js';
 import { rt } from '../core/runtime.js';
 import { SLACK_FROM, SLACK_TO, SLACK_LANES } from '../regions.js';

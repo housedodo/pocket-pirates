@@ -14,7 +14,7 @@ export const SANDBANKS_ON = true;
 export const REAL_SAVE_KEY = 'pocket-pirates-save-v1', DEV_LIVE_KEY = 'pocket-pirates-dev-live';
 /** the Dev Studio's sandbox (ui/devstudio.js; dev builds only): a snapshot was loaded in this tab, so the voyage is read from and saved
  *  to DEV_LIVE_KEY, beside the real save and never over it, until "Back to the real save" */
-const SANDBOX = window.__BUILD !== 'demo' && window.__BUILD !== 'full' && (!!new URLSearchParams(location.search).get('dev') || window.__BUILD === 'dev')
+const SANDBOX = window.__BUILD !== 'full' && (!!new URLSearchParams(location.search).get('dev') || window.__BUILD === 'dev')
   && (() => { try { return sessionStorage.getItem('hoist-dev-sandbox') === '1'; } catch (e) { return false; } })();
 export const SAVE_KEY = SANDBOX ? DEV_LIVE_KEY : REAL_SAVE_KEY;
 export const store = {
@@ -24,9 +24,7 @@ export const store = {
 export const saved = SANDBOX ? store.get(DEV_LIVE_KEY) : params.get('fresh') ? null : store.get(SAVE_KEY);
 /** the URL overrode the voyage (another sea, another place or hour): this session plays it but never writes the save (task R8) */
 export const PINNED = ['seed', 'x', 'z', 'time'].some((k) => params.has(k));
-/** the demo build is a different game (RULES 29): set only by scripts/single.py; undefined under the dev server means the full game */
-export const DEMO = window.__BUILD === 'demo';
-export const DEV = !DEMO && (!!params.get('dev') || window.__BUILD === 'dev');   // ?dev=1: test keys (1-5 dread, 0, [ ], `) and the full-dread effects menu; never in the demo
+export const DEV = !!params.get('dev') || window.__BUILD === 'dev';   // ?dev=1: test keys (1-5 dread, 0, [ ], `) and the full-dread effects menu
 export const settings = Object.assign({ muted: false, musicOff: false, vol: { music: 1, amb: 1, sfx: 1 }, hud: 'classic', tracker: true, abyss: {} }, store.get(SETTINGS_KEY) || {});
 /** comfort (task G4): camera shake and tremor, the picture's wobble and colour split, flashes. Off by default when the system asks
  *  for reduced motion; once the player sets one it is remembered like any other setting */

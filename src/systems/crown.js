@@ -28,7 +28,7 @@ export function laneOars(rowing, say) {
 /** P-CROWN-5: is this offered timed delivery the one whose next line is already black? It picks the first long Crown run offered
  *  once `arrivals` is known, and stays that one offer (the same harbour and serial) until it is taken */
 export function lineAhead(d, j, arrivals) {
-  if (window.__BUILD === 'demo' || !arrivals || !j || !j.timed || state.job) return false;
+  if (!arrivals || !j || !j.timed || state.job) return false;
   const w = state.story.lineAhead, serial = state.serial[d.id] || 0;
   if (w) return !w.taken && w.at === d.id && w.serial === serial;
   if (j.dist < TIGHT_DIST) return false;

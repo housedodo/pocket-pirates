@@ -4,7 +4,7 @@
 import { rt } from './core/runtime.js';
 import { FogBank, FogWall } from './fogbank.js';
 import * as THREE from 'three';
-import { LANDMARKS, LM, BARRIERS, lmHere } from './landmarks.js';
+import { LANDMARKS, LM, BARRIERS } from './landmarks.js';
 const _lv = new THREE.Vector3();   // made once: these run every frame (task R6)
 import { clamp, smoothstep } from './util.js';
 import { tableOpen } from './clues.js';
@@ -123,7 +123,7 @@ export class Places {
     this.toastT = {};
     // the fog bank: a ragged wall of fog standing round the Halved Isle (fogbank.js; owner, 2026-11-26: look a)
     this.bank = new FogBank(scene);   // the low mist round the ship inside it (fogbank.js); the rest is the scene's haze closing in
-    this.wall = LM.broken && lmHere('broken') ? new FogWall(scene, LM.broken.x, LM.broken.z, BARRIERS.broken.R) : null;   // the bank on the horizon, seen from outside (fogbank.js FogWall)
+    this.wall = LM.broken ? new FogWall(scene, LM.broken.x, LM.broken.z, BARRIERS.broken.R) : null;   // the bank on the horizon, seen from outside (fogbank.js FogWall)
     // labels for far shapes
     this.labels = new Map();
     this.layer = document.createElement('div'); this.layer.id = 'farlabels';
@@ -175,7 +175,7 @@ export class Places {
 
   /** go ashore on a landmark. Returns what happened, for main.js to apply */
   visit(lm, state, ctx = {}) {
-    const v = VISITS[lm]; if (!v || !lmHere(lm)) return null;
+    const v = VISITS[lm]; if (!v) return null;
     if (lm === 'table' && !tableOpen(state)) return { text: v.bare, nothing: true };   // the table stands once you have thrown at the hut (or understood three questions)
     if (v.need && !v.need(ctx)) { if (v.when) (state.story.notyet = state.story.notyet || {})[lm] = v.when; return { text: v.no, nothing: true }; }   // K6: the chart keeps a pencil sign of what the sea must be doing               // the sea must be doing the right thing for the clue to be there
     const seen = (state.story.lm = state.story.lm || {});
@@ -190,7 +190,7 @@ export class Places {
   labelsTick(camera, ship, spy, discovered, W, H, show, ctx = {}) {   // ctx: { fogFar, table } (docs/ART_SPEC.md R14, 8.2)
     const range = 170 + 110 * spy, v = _lv;
     for (const l of LANDMARKS) {
-      if ((l.lm === 'table' && !ctx.table) || !lmHere(l.lm)) { const e = this.labels.get(l.lm); if (e) e.style.display = 'none'; continue; }   // the table has no label until it stands (tableOpen, as going ashore: G-26); the demo has no later places
+      if (l.lm === 'table' && !ctx.table) { const e = this.labels.get(l.lm); if (e) e.style.display = 'none'; continue; }   // the table has no label until it stands (tableOpen, as going ashore: G-26)
       let el = this.labels.get(l.lm);
       const d = Math.hypot(l.x - ship.pos.x, l.z - ship.pos.z);
       const known = discovered[l.key];

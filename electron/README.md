@@ -1,6 +1,6 @@
 # HOIST as a standalone app (Electron)
 
-Plays the single-file demo in its own window, no browser needed. Saves stay on that computer.
+Plays the single-file full game in its own window, no browser needed. Saves stay on that computer.
 
     # in the repo root: build the single-file games
     npx vite build && python3 scripts/single.py
@@ -10,4 +10,4 @@ Plays the single-file demo in its own window, no browser needed. Saves stay on t
     npm run pack:mac      # macOS (universal, unsigned: right-click > Open the first time)
     npm run pack:linux    # Linux x64
 
-`node pack.js win32 dev` packs the dev build instead of the demo. Zip the folder in `out/` to send it.
+`node pack.js win32 dev` packs the dev build instead of the full game. Zip the folder in `out/` to send it.

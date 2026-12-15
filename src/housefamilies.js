@@ -108,12 +108,12 @@ function bermuda(A, K, wall, v, s) {
 }
 
 function stilt(A, K, wall, v, s) {
-  const w = 2.4 * s, d = 2.2 * s, up = 0.9, h = 1.35 * s, T = K.trim;
+  const w = 2.4 * s, d = 2.2 * s, up = 0.9, h = 1.55 * s, T = K.trim;
   for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) A.cyl(cx * (w / 2 - 0.1), -0.6, cz * (d / 2 - 0.1), 0.09, 0.08, up + 0.6, 4, T, TILE.bark, false);
   A.box(0, up, 0.35, w + 0.2, 0.1, d + 1.0, '#8a6a48', TILE.planks);   // the floor and the front deck
   A.box(0, up + 0.1, -0.1, w, h, d, wall, TILE.planks, TILE.planks);
   A.push(0, up + 0.1 + h, -0.1, Math.PI / 4); A.cyl(0, 0, 0, Math.max(w, d) * 0.85, 0.15, 1.35 * s, 4, K.roof, TILE.rope, false); A.pop();   // steep hipped thatch
-  A.box(-w * 0.2, up + 0.1, d / 2 - 0.08, 0.5, 1.2, 0.06, '#3a2a1c', TILE.planks);   // the door
+  A.box(-w * 0.2, up + 0.1, d / 2 - 0.08, 0.5, 1.4, 0.06, '#3a2a1c', TILE.planks);   // the door (1.4: a villager with a hat, 1.28, walks in)
   A.box(w * 0.25, up + 0.65, d / 2 - 0.08, 0.4, 0.36, 0.05, '#1e1a16', TILE.planks);   // a window hole
   for (const o of [-0.22, 0.22]) A.box(o, -0.1, d / 2 + 1.0, 0.06, up + 0.1, 0.06, T, TILE.bark);   // the ladder
   for (let i = 0; i < 3; i++) A.box(0, 0.15 + i * 0.3, d / 2 + 1.0, 0.5, 0.05, 0.05, T, TILE.bark);

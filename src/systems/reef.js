@@ -6,6 +6,7 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { setDecorDay } from '../regiondecor.js';
 import { regionAt } from '../regions.js';
+import { REEFS_ON } from '../core/config.js';
 
 import { hurtPlayer } from './storybeats.js';
 import { dreadAtDistance } from '../palette.js';
@@ -23,10 +24,11 @@ export const STORM_WRECK_WAIT = 60;
 export function reefTick(dt) {
   const ship = G.ship;
   // the shoals move at dawn: a new day, the Reef islands are built again from the day's seed
-  if (rt.decorDay !== state.dayN) { rt.decorDay = state.dayN; setDecorDay(state.dayN); G.world.refresh((d) => d.region === 'reef' && !d.lm); }
+  // (quarantined with the reefs, REEFS_ON: the day only moves the coral heads, so with none a new day rebuilt every Reef island for nothing)
+  if (REEFS_ON && rt.decorDay !== state.dayN) { rt.decorDay = state.dayN; setDecorDay(state.dayN); G.world.refresh((d) => d.region === 'reef' && !d.lm); }
   // coral: the islands near the ship carry their heads in d.coral (world coordinates)
   hitT -= dt;
-  if (hitT <= 0 && ship.speed > 1.2) {
+  if (REEFS_ON && hitT <= 0 && ship.speed > 1.2) {   // no coral without the reefs: skip the per-frame island lookup
     const isl = G.world.nearest(ship.pos.x, ship.pos.z, 90);
     const cor = isl && isl.desc.coral;
     if (cor) for (const c of cor) {
@@ -76,7 +78,6 @@ export const STAKE_CLEAR = 300, STAKE_CLEAR_MIN = 150;   // wanted clear of ever
 export const STAKE_WRECK_OFF = 7;   // its wreck comes up this far from the stake
 const STAKE_SEEN = 520;   // drawn within this of the ship
 let stake = null, placeT = 0;
-const isFull = () => typeof window === 'undefined' || window.__BUILD !== 'demo';
 function stakeWreck(k) {
   const a = (Math.abs(Math.round(k.x * 7 + k.z * 13)) % 628) / 100;
   return { id: `stake:${Math.round(k.x)},${Math.round(k.z)}`, x: k.x + Math.cos(a) * STAKE_WRECK_OFF, z: k.z + Math.sin(a) * STAKE_WRECK_OFF, seed: Math.abs(Math.round(k.x * 31 + k.z)) % 1e6, stake: true, risen: !!k.risen };
@@ -106,7 +107,6 @@ function stakeMesh() {
   g.userData.rag = rag; return g;
 }
 function stakeTick(dt) {
-  if (!isFull()) return;
   const ship = G.ship;
   let k = state.story.reefStake;
   if (!k) {   // placed once, the first time the ship is out in Reef water after the first throw

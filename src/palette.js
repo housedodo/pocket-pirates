@@ -7,12 +7,12 @@ const KEYS = [
   { // 1 - Sunny
     d: 0.0, skyTop: '#3a86e0', skyHorizon: '#bfeaff', fog: '#bfeaff', deep: '#1b86c6', shallow: '#4fe0d0',
     sun: '#fff2a8', cloud: '#ffffff', tint: '#ffffff',
-    light: 1.0, sat: 1.18, vig: 0.25, dither: 0.8, fogNear: 90, fogFar: 330, wave: 1.0, snap: 1.0, sunElev: 0.62, sunSize: 1.0, stars: 0,
+    light: 1.0, sat: 1.18, vig: 0.25, dither: 0.8, fogNear: 130, fogFar: 330, wave: 1.0, snap: 1.0, sunElev: 0.62, sunSize: 1.0, stars: 0,
   },
   { // 2 - Off
     d: 0.25, skyTop: '#5490d0', skyHorizon: '#d6e8e0', fog: '#d2e4dc', deep: '#1d7a9e', shallow: '#58c4b8',
     sun: '#fff6c8', cloud: '#f2f4f0', tint: '#fffdf4',
-    light: 0.96, sat: 1.0, vig: 0.35, dither: 0.9, fogNear: 80, fogFar: 300, wave: 1.0, snap: 0.9, sunElev: 0.55, sunSize: 1.0, stars: 0,
+    light: 0.96, sat: 1.0, vig: 0.35, dither: 0.9, fogNear: 115, fogFar: 300, wave: 1.0, snap: 0.9, sunElev: 0.55, sunSize: 1.0, stars: 0,
   },
   { // 3 - Wrong
     d: 0.5, skyTop: '#5a5f9c', skyHorizon: '#c4d196', fog: '#a9bb86', deep: '#1c5a6c', shallow: '#3f8c78',
@@ -83,8 +83,7 @@ export function strataDread(d) {
   const S = STRATA[strataIndex(d)];
   return clamp(S.d0 + (S.d1 - S.d0) * clamp((d - S.r0) / (S.r1 - S.r0), 0, 1), 0, 1);
 }
-/** the demo build is the bright game: no dread by distance at all (the dev build keeps it for testing) */
-export const dreadAtDistance = (d) => (window.__BUILD === 'demo' ? 0 : strataDread(d));
+export const dreadAtDistance = (d) => strataDread(d);
 /** turning back is not a reset: at sea dread never falls below 85% of the worst you have sailed into (peak is 0..1); main.js felt()
  *  lets the floor go inside Home Sound (owner, 2026-11-23) */
 export const dreadWithPeak = (dist, peak) => Math.max(dist, 0.85 * (peak || 0));

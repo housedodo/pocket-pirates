@@ -10,7 +10,7 @@
 //     exception to "dread follows place"): the sea empties, Tama's bell stops, the blank line in the book is filled, Mara asks where
 //     everybody went; then the table stands on the water ahead, a chair pulled out, and the voyage ends
 //   - Your Seat: the book, open, once (every voyage before: too dense to read), then a ship you do not know comes in; credits, title
-// Nothing here exists in the demo (RULES 29). Never explained.
+// Never explained.
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -32,7 +32,6 @@ export const UNSEEN_AFTER = 240;   // game seconds of ordinary sailing after the
 const UNSEEN_RAMP = 150;           // ...and how long it takes to turn
 const UNSEEN_CAP = 0.93;           // as deep as it goes: short of the Eye's own clock (abyss.js counts only above ~0.95)
 const NEAR = 340, AT = 50;         // the arrival builds from NEAR units out and is whole at AT
-const DEMO = typeof window !== 'undefined' && window.__BUILD === 'demo';
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
 rt.tableK = 0; rt.tableHush = 0; rt.unseenK = 0; rt.guitarK = 0; rt.over = false;
@@ -41,7 +40,7 @@ rt.tableK = 0; rt.tableHush = 0; rt.unseenK = 0; rt.guitarK = 0; rt.over = false
 /** each frame (real time: it also eases while the card is open). The approach k is 0 far off, 1 at the table */
 export function ritualTick(dt, ship) {
   let k = 0;
-  if (!DEMO && !state.story.ending && tableOpen(state)) { const t = LM.table; k = 1 - smoothstep(AT, NEAR, Math.hypot(ship.pos.x - t.x, ship.pos.z - t.z)); }
+  if (!state.story.ending && tableOpen(state)) { const t = LM.table; k = 1 - smoothstep(AT, NEAR, Math.hypot(ship.pos.x - t.x, ship.pos.z - t.z)); }
   rt.tableK += (k - rt.tableK) * Math.min(1, dt * 0.6);
   if (rt.tableK < 0.002) rt.tableK = 0;
   rt.tableHush = rt.tableK * 0.75;   // the music and the sea thin out (main.js hands it to audio.hush)
@@ -57,7 +56,7 @@ export const tableGctx = () => ({ k: rt.tableK, edge: state.story.edgeWay === 'o
 
 /** going ashore at the Table: the voyage is copied aside (the save as it is now), so a closed ending can be gone back to */
 export function snapshotTable() {
-  if (DEMO || !G.saveData) return;
+  if (!G.saveData) return;
   const data = G.saveData(); if (data) store.set(TABLE_KEY, data);
 }
 /** the arrival card's extra line and the face the die will show, when this is a return after She Rises; the line is said once */
@@ -118,7 +117,7 @@ function backToTable() {   // the voyage as it was on arriving at the Table; aft
 }
 /** the title: a closed voyage cannot be sailed on; it offers the two ways back instead (ui/title.js startTitle) */
 export function overTitle() {
-  const over = !DEMO && !!state.story.over;
+  const over = !!state.story.over;
   $('tSail').style.display = over ? 'none' : ''; if (over) $('tNew').style.display = 'none';
   BTN.tAgain.style.display = over ? '' : 'none'; BTN.tBack.style.display = over && store.get(TABLE_KEY) ? '' : 'none';
   if (over) setTimeout(() => BTN.tAgain.focus(), 60);
@@ -129,7 +128,7 @@ export function initEndgame() {
   const mk = (id, label, fn, after) => { const b = document.createElement('button'); b.id = id; b.textContent = label; b.style.display = 'none'; after.after(b); b.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); BTN[id] = b; return b; };
   mk('endBack', OVER.back, backToTable, $('endTitle')); mk('endAgain', OVER.again, beginAgain, $('endTitle'));
   mk('tBack', OVER.back, backToTable, $('tSail')); mk('tAgain', OVER.again, beginAgain, $('tSail'));
-  if (state.story.over && !DEMO) rt.over = true;   // the demo never has a closed voyage (RULES 29)
+  if (state.story.over) rt.over = true;
 }
 
 // ---------------------------------------------------------------- The Tune Is Kept: the guitar
@@ -156,7 +155,7 @@ function guitarMesh(ship) {   // built like every other prop (Builder, the props
 /** each frame at sea: dock at Tama takes it aboard; at night it plays (rt.guitarK: 0..1) */
 export function guitarTick(dt, ship, night) {
   const st = state.story;
-  if (DEMO || !st.guitar) return;
+  if (!st.guitar) return;
   if (!guitar) guitar = guitarMesh(ship);
   const aboard = st.guitar === 'aboard';
   guitar.visible = aboard;
@@ -172,7 +171,7 @@ export const guitarDread = (target) => target * (1 - rt.guitarK);
 /** docking (systems/interact.js): Tama's quay has the bundle */
 export function guitarDock(d) {
   const st = state.story;
-  if (DEMO || st.guitar !== 'waiting' || d.id !== '0,-1') return;
+  if (st.guitar !== 'waiting' || d.id !== '0,-1') return;
   st.guitar = 'aboard';
   setTimeout(() => { toast(GUITAR.found, false, 9000); setTimeout(() => G.objectives.mate.say(GUITAR.mara), 3500); }, 1800);
 }
@@ -197,7 +196,7 @@ function tableOnWater() {   // a table standing on the water, laid for two: a ca
 /** each frame at sea (game time) */
 export function unseenTick(dt, ship) {
   const st = state.story, u = st.unseen;
-  if (DEMO || !u || st.over || rt.over) { rt.unseenK = 0; return; }
+  if (!u || st.over || rt.over) { rt.unseenK = 0; return; }
   u.t += dt;
   const test = params.has('unseen'), after = test ? +params.get('unseen') : UNSEEN_AFTER;   // a test run shortens the wait and the turn
   rt.unseenK = clamp01((u.t - after) / (test ? Math.max(5, after * 3) : UNSEEN_RAMP));

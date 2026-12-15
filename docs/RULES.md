@@ -9,7 +9,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 3. **Never resolve a storyline casually.** New beats go in `PROGRESS.md` with their open questions; decisions go in `CANON.md` with the date.
 4. **Only the owner decides canon.** Section 8 of `CANON.md` lists what is open. Ask; never guess; never fill a gap with invented lore.
 5. **Only one ending is happy** (the tune). Do not soften the others.
-6. **Banned in anything the player reads:** lid, eye, sleeper, Lady, "kept soft", "Mara is from". (One exception, owner 2026-11-18: "the Eye" may be named at the very bottom of the dread only, the player's own word for what they see; it has no true name.) Before the hut is known: no "she", "the hut" or a number about it. `clueLint` in `src/clues.js` checks the clue lines; `python3 scripts/story_export.py` checks every exported line and every short string in the code for the banned words, and warns on plural "eyes", number words and glyphs (`--warn` lists them); hold all text to the same rule.
+6. **Banned in anything the player reads:** lid, eye, sleeper, Lady, "kept soft", "Mara is from". (One exception, owner 2026-11-18: "the Eye" may be named at the very bottom of the dread only, the player's own word for what they see; it has no true name. A second, owner 2026-12-02: the ghost ship "Lady Lovibond", a real legend's name, `ghostships.js`.) Before the hut is known: no "she", "the hut" or a number about it. `clueLint` in `src/clues.js` checks the clue lines; `python3 scripts/story_export.py` checks every exported line and every short string in the code for the banned words, and warns on plural "eyes", number words and glyphs (`--warn` lists them); hold all text to the same rule.
 7. **Mara never explains and never confirms.** One or two short lines. At most one remark per clue. She may shrug a wrong thing off; that is the alibi.
 8. **A wrong thing happens once.** One flag in `state.story`, set when it fires. No repeats, no log entry that names it, no achievement.
 9. **Lines are short: one idea each.** No emoji or symbol glyphs in text; icons are pixel sprites (`pxi()` in `src/pixelui.js`).
@@ -22,7 +22,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 13. **Nothing is a locked tab.** A section the story has not reached is not printed. A greyed button stays readable and answers a click with one line.
 14. **The slip is always in this order: what, where, which way and how long.** The same on the HUD, on Orders and on the chart. The third line is there only when the captain has a mark of their own (RULES 11, 2026-11-19).
 15. **Distances are units** ("west · 232"), the same plain number everywhere the player reads them: the board, the slip, Orders, the chart (`etaText` in `ui/hud.js`). Not minutes: sailing time made it feel like a fetch game (owner, 2026-11-13).
-16. **The HUD stays wordless.** The HUD shows time, place and the slip; gold shows only in Orders and where it is spent: the harbour, the shipyard, the ship screen (owner, 2026-12-02). A new gauge names itself once (`nameMeter`), then is silent.
+16. **The HUD stays wordless.** The HUD shows time, place and the slip; gold shows only in Orders and where it is spent: the harbour, the shipyard, the ship screen (owner, 2026-12-02). A new gauge names itself once (`nameMeter`), then is silent. Exception (owner, 2026-12-15): the short banners LAND HO, CHAPTER n, NEW ORDERS and Orders kept, and the key-hint lines, may stay; no other words join them.
 17. **Mara's box never covers the ship** or the water ahead of the bow: bottom left at sea, under the book in the log.
 18. **E works under way.** Anything that needs the ship still drops the anchor first and starts by itself (`HEAVE_KINDS`, `anchorTick`). Never ask the player to stop by hand, and never cancel an action because the ship drifted.
 19. **A letter is shown where it is taken.** Do not send the player to another screen to read what they were just handed.
@@ -53,17 +53,17 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
     with the water over the whole upper band still read as sunk. `node scripts/float_checks.mjs` fails if either is ever under.
 
 ## Sound
-24b. **Regions differ by their rules, never by words** (`src/regions.js` holds every number): a region's rule must be readable from
-    what the player sees there (STYLE 4) and must not explain the story. The demo never gets the Drowned.
+24g. **Regions differ by their rules, never by words** (`src/regions.js` holds every number): a region's rule must be readable from
+    what the player sees there (STYLE 4) and must not explain the story.
 24e. **A named harbour may narrow its services** (2026-12-02): `NAMED.<id>.services` (and `noLamps`) in `namedisles.js`; `havenOpen` and `ui/harbour.js SV` honour it. A patron's story keeps the board it needs.
-24c. **The main pier is the captain's** (2026-11-14): nothing is moored at it or placed beside it; a harbour's own boats use its side jetty.
+24h. **The main pier is the captain's** (2026-11-14): nothing is moored at it or placed beside it; a harbour's own boats use its side jetty.
 25. **Only cues listed in `CUES.oneShots` (`src/audio.js`) play.** Silence elsewhere is on purpose. Adding a cue means adding it there and to `docs/AUDIO.md`.
 26. **The music is stems from one session, all the same length, tempo and key** (16 bars at 99 BPM, 4/4, F minor; `src/layers.js`, `docs/AUDIO.md`): the band, then the stage-2 stems, then the stage-3 stems (`s3_*`, in place of `music_3` since 2026-11-15), then nothing in the deepest dread. Horror by removing and bending, never by adding a scare. (The older "five loops, 6/8, 125 BPM" is out of date: owner, 2026-11-14.)
 27. **WAV masters stay with the composer; the game ships ogg** (`scripts/studio_ogg.py`). Everything music-related lives in this repository: the `.ogg` files and HOIST with its renderer (`tools/hoist/`, owner 2026-11-15); from Chaos_Grain only HOIST was taken. Volumes live in `public/audio/volumes.json`.
 28. **A sound that carries story needs a silent twin.** What the sound shows must also be visible; a player with the sound off must still be able to notice.
 
 ## Code
-29. **The demo build is a different game.** `window.__BUILD === 'demo'`: no dread, the chapter fog wall, no caves, no threads, no Table, no test tools. Anything from after the hut must be gated out of it. Check before every demo rebuild that nothing new leaks.
+29. **RETIRED 2026-12-15.** Was: the demo build is a different game. The owner decided on 2026-12-15: "remove that"; the demo build, its code paths (`window.__BUILD === 'demo'`, `DEMO`), its build targets and `docs/DEMO_CHECKLIST.md` are gone. Nothing needs gating out of a demo any more. The number stays so older notes still point at it.
 30. **Goals are asked for by id, never by number.** Outside `objectives.js`, "how far along" is `goalReached(state, 'tavern')` (or `goalIdx(id)`); `GATE` in `gates.js` and `OIL_FROM` hold goal ids. The saved `state.goals.i` is still an index: adding, removing or moving a goal needs a save migration (`state.goals.v`, in `src/core/state.js`) so an old save lands on the matching goal; `chapterOf` and the `ch` of each goal decide `GATES` and `UNLOCK`.
 31. **Old saves must load.** New state goes in `state.story` with a safe default when absent (a container's empty shape goes in `STORY_SHAPE`, `core/state.js`). Never rename a saved key without a migration.
 32. **Clues are the only story ledger.** A clue is a row in `src/clues.js`; seeing it sets `state.story.seen[id]`; what it grants is a capability, never a popup. Question levels are derived, never stored.
@@ -75,14 +75,12 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 
 ## Working
 37. **After a change:** build (`npx vite build`), look at it in the headless browser, commit, push. Say what was verified and what was not.
-38. **The single-file games are rebuilt only when asked** (`npx vite build && python3 scripts/single.py`). After a rebuild, open the demo file once and check it starts, the fonts are in, and nothing from rule 29 shows.
+38. **The single-file games are rebuilt only when asked** (`npx vite build && python3 scripts/single.py`). After a rebuild, open the full file once and check it starts and the fonts are in.
 38a. **The standalone app (Electron, `electron/`) is built only when the owner asks** (2026-11-13). Never pack or send a new app on your own, not even after rebuilding the single-file games. How to build it when asked: `electron/README.md`.
-39. **Checks that exist:** `npm run smoke` (`scripts/smoke.cjs`: boots the full game headless (the demo only with `SMOKE_DEMO=1`; owner, 2026-11-28: "from now on, only check the full game and not the demo anymore"; earlier: the full game and the demo with its own dev server, fails on any console error, sails 60 game seconds, opens the log, runs `clueLint`, checks the R1 guard and that the demo is closed; about 3 minutes; run it before every commit that touches code), `scripts/world_checks.cjs` (the strata walls; needs the dev server and a quiet machine, it is timing-based) and `scripts/art_checks.cjs`. `node scripts/spacing_checks.cjs` (2026-12-01: shore gap >= 24, harbours >= 160 apart, a named place's ring >= 60 clear, widest open water <= 460, neighbour hop p90 <= 260; four seeds; needs the dev server).
-39a. **Only the full game is checked** (owner, 2026-11-28): smoke, screenshots and playthrough checks run the full game. The demo is not tested unless the owner asks; its rules (29) still stand for anything written. Never run two headless checks at once (they starve each other and time out): run smoke alone, or on a snapshot copy of the repo.
+39. **Checks that exist:** `npm run smoke` (`scripts/smoke.cjs`: boots the full game headless with its own dev server, fails on any console error, sails 60 game seconds, opens the log, runs `clueLint`, checks the R1 guard (the demo run was dropped 2026-12-15); about 3 minutes; run it before every commit that touches code), `scripts/world_checks.cjs` (the strata walls; needs the dev server and a quiet machine, it is timing-based) and `scripts/art_checks.cjs`. `node scripts/spacing_checks.cjs` (2026-12-01: shore gap >= 24, harbours >= 160 apart, a named place's ring >= 60 clear, widest open water <= 460, neighbour hop p90 <= 260; four seeds; needs the dev server).
+39a. **Only the full game is checked** (owner, 2026-11-28): smoke, screenshots and playthrough checks run the full game. Never run two headless checks at once (they starve each other and time out): run smoke alone, or on a snapshot copy of the repo.
 40. **The headless browser runs at about a tenth of real speed.** Wait on game state, not on wall-clock time. Never judge feel, latency or sound from it; say so.
-41. **Every change ends in the docs:** `PROGRESS.md` (what landed), and whichever of `CANON.md`, `STYLE.md`, `DESIGN.md`, `AUDIO.md`, `DEMO_CHECKLIST.md` it touches. A doc that is wrong is a bug.
+41. **Every change ends in the docs:** `PROGRESS.md` (what landed), and whichever of `CANON.md`, `STYLE.md`, `DESIGN.md`, `AUDIO.md` it touches. A doc that is wrong is a bug.
 
-## Before shipping the demo
-- The owner plays one fresh voyage to the hut (target: under 45 minutes) and notes which of the three small wrong things were noticed (the third oar was cut, CANON 2026-11-12).
+## Before shipping
 - The font licence files are read and kept (Pirata One, Jersey 10, DotGothic16: SIL Open Font License as recorded; not yet opened and checked).
-- `docs/DEMO_CHECKLIST.md` from top to bottom.

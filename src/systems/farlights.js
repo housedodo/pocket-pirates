@@ -3,7 +3,7 @@
 // moment, as eyes do, the far lights come up brighter than before and carry further through the dark, while the water round the ship
 // goes black (the lamp-out dark is storybeats/main.js's, unchanged). It is everywhere, but in the Cays it pays: a lit shore and a safe
 // dark. In Lantern water the dark is the danger. The shader side is one uniform (psx.js uFarLight). Mara says one line, once, the
-// first time it happens in Cays water at night. Demo-safe.
+// first time it happens in Cays water at night.
 import { U } from '../psx.js';
 import { chestHas } from '../chest.js';
 import { clamp } from '../util.js';

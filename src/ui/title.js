@@ -70,7 +70,7 @@ export function begin() {
   rt.started = true;
   endTitle();
   titleEl.style.display = 'none';
-  if (state.story.over && window.__BUILD !== 'demo') { gameOver(state.story.over); return; }   // a closed voyage (systems/endgame.js)
+  if (state.story.over) { gameOver(state.story.over); return; }   // a closed voyage (systems/endgame.js)
   G.audio.start();
   if (introWanted()) { rt.introT = 0; document.body.classList.add('intro'); }
   else if (!params.get('nomate')) G.objectives.start();

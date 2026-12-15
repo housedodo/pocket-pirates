@@ -316,7 +316,7 @@ export function layoutHarbour(rerender) {
 }
 
 // ---------------------------------------------------------------- the board's look: pinned notices on cork (owner, 2026-12-02)
-// The CSS is the HB-SKIN block in index.html; the pin, seal and twine sprites and the cork and grain tiles are in pixelui.js. The demo wears it too (2026-12-02: the store page shows the board).
+// The CSS is the HB-SKIN block in index.html; the pin, seal and twine sprites and the cork and grain tiles are in pixelui.js.
 function paintSkin() {
   $('harbour').classList.add('hbs');
 }

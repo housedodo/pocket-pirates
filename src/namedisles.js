@@ -9,12 +9,11 @@
 //   Dagon's Rest      drowned harbour: two carved fish-head guardians at the entrance, domed and monolithic stone houses
 // The cells are forced one by one (NOT through landmarks.js place(), which would turn the eight cells round into open water) and are
 // never put into world.js BEFORE, so the rolls that decide which neighbouring harbours stand (harbourWins) read the rolled world.
-// Full game only (RULES 29): in the demo the cells stay as they rolled. Lines are drafts (RULES 4), short, never explaining (RULES 1).
+// Lines are drafts (RULES 4), short, never explaining (RULES 1).
 import * as THREE from 'three';
 import { TILE } from './textures.js';
 import { smoothstep as sm, hash2, angleDiff } from './util.js';
 
-const DEMO = typeof window !== 'undefined' && window.__BUILD === 'demo';
 let W = null;   // world.js hands its shoreR over (bindNamed): this file never imports world.js, so the two can load in either order
 export const bindNamed = (fns) => { W = fns; };
 /** the world they belong to: the cells are the rolled islands of seed 1337 (the default); any other seed is rolled as ever */
@@ -48,11 +47,8 @@ export const NAMED = {
     blurb: 'Two carved fish-heads at the harbour mouth and a quiet quay of stone. Nothing is bought here. The water is not for the casks.',
     lines: { dock: ['Every window faces the water.', 'Nobody on the quay looks at the sea. Nobody looks at you, either.'], water: 'A woman at the well shakes her head at your casks. She does not say why.' } },
 };
-export const NAMED_BY_KEY = Object.fromEntries(Object.values(NAMED).map((n) => [n.key, n]));
-/** for world.js FORCED: the six cells, forced one by one (full game only) */
-export const NAMED_FORCED = DEMO ? {} : Object.fromEntries(Object.values(NAMED).map((n) => [n.key, { type: n.type, x: n.x, z: n.z, r: n.r, named: n.id, name: n.name }]));
-/** the list the ships read (islandships.js / traffic.js): `ship` is the id of the hull that belongs to the place */
-export const NAMED_ISLES = Object.values(NAMED).map((n) => ({ id: n.id, ship: n.ship, key: n.key, name: n.name, x: n.x, z: n.z, kind: n.kind }));
+/** for world.js FORCED: the six cells, forced one by one */
+export const NAMED_FORCED = Object.fromEntries(Object.values(NAMED).map((n) => [n.key, { type: n.type, x: n.x, z: n.z, r: n.r, named: n.id, name: n.name }]));
 
 /** describeCell hands the rolled descriptor over: the place's own shape, its harbour's look, its name */
 export function shapeNamed(d, id) {

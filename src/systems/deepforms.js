@@ -1,5 +1,5 @@
 // Two non-Euclidean places (owner, 2026-12-10: "do the suggested ones", from the design sheet of the same day). Like the four in
-// megaliths.js they are wordless scenery, exceptions to RULES 24b and 24c, full game only (RULES 29): no text, no chart mark, no Mara line.
+// megaliths.js they are wordless scenery, exceptions to RULES 24b and 24c: no text, no chart mark, no Mara line.
 //   cistern  the Lid, north (-250, -1975): a squat stone drum 44 across, one sea gate a little wider than the Gull. Through the gate the
 //            inside is a round basin 300 across, walls 124 high, forty black arches; the drum is gone. Out through the gate and you are
 //            back at the drum's door. Each visit one more arch shows the hour outside. The wind is weak inside, the music thins.
@@ -15,6 +15,7 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { scene, camera } from '../core/engine.js';
 import { smoothstep, clamp } from '../util.js';
+import { DEEP_DEV, deepDevInstall } from './deepbeats.js';
 
 export const DEEP = {
   cistern: { x: -250, z: -1975, R: 22, IN: 150, GATE: 11.5 },
@@ -72,7 +73,14 @@ function cisternIn() {
     ab.quad([cx - ux * w / 2, 5, cz - uz * w / 2], [cx + ux * w / 2, 5, cz + uz * w / 2], [cx + ux * w / 2, 35, cz + uz * w / 2], [cx - ux * w / 2, 35, cz - uz * w / 2], '#ffffff', TILE.white);
   }
   const geo = ab.geometry(), arches = new THREE.Mesh(geo, psxMaterial({ vertexColors: true, key: 'DpA', haze: false, side: THREE.DoubleSide, fragmentColor: { head: '', body: 'diffuseColor.rgb /= max(uLight, 0.05);' } }));
-  g.add(arches); g.userData = { arches, per: geo.attributes.position.count / order.length };
+  g.add(arches);
+  // the walls go on up past the sky the outside allows: an open drum from the rim to its top, stone going to black (taller each visit)
+  const tg = new THREE.CylinderGeometry(R - 3.6, R - 3.6, 1, 40, 1, true); tg.translate(0, 0.5, 0);
+  const tc = []; for (let i = 0; i < tg.attributes.position.count; i++) { const t = tg.attributes.position.getY(i); tc.push(0.2 * (1 - t) + 0.01, 0.19 * (1 - t) + 0.01, 0.23 * (1 - t) + 0.015); }
+  tg.setAttribute('color', new THREE.Float32BufferAttribute(tc, 3));
+  const top = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false }));
+  top.position.y = 124; top.visible = false; g.add(top);
+  g.userData = { arches, top, per: geo.attributes.position.count / order.length };
   return g;
 }
 
@@ -90,31 +98,62 @@ function lattice() {
   return g;
 }
 
+// ---- a wake still circling: a spiral of pale foam dashes on the basin's water, from the second visit (the Gull's own, from last time)
+function oldWake() {
+  const pos = [], idx = []; let n = 0;
+  for (let i = 0; i < 46; i++) {
+    const t = i / 45, a = 0.3 + t * 5.2, rad = 125 - t * 80, w = 1.1 + t * 0.9, len = 7;
+    const cx = Math.sin(a) * rad, cz = Math.cos(a) * rad, tx = Math.cos(a), tz = -Math.sin(a), nx = Math.sin(a), nz = Math.cos(a);
+    for (const [u, v] of [[-len, -w], [len, -w], [len, w], [-len, w]]) pos.push(cx + tx * u + nx * v, 0.5, cz + tz * u + nz * v);
+    idx.push(n, n + 2, n + 1, n, n + 3, n + 2); n += 4;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xdde6e2, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+}
 let B = null;
 function build() {
   if (!mats.props) return null;
   const C = DEEP.cistern, out = cisternOut(), inn = cisternIn(), lat = lattice();
   out.position.set(C.x, 0, C.z); inn.position.set(C.x, 0, C.z); inn.visible = false; lat.visible = false;
+  // a second gate, on the far wall: pale like the first, and gone before you reach it (from the third visit)
+  { const gq = new Builder(); gq.ambient = 1; gq.quad([-6.4, -1, 0], [6.4, -1, 0], [6.4, 30, 0], [-6.4, 30, 0], '#ffffff', TILE.white);
+    const gm = new THREE.Mesh(gq.geometry(), new THREE.MeshBasicMaterial({ color: 0xc8d0cc, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    gm.position.set(0, 0, -(C.IN - 4.9)); gm.visible = false; inn.add(gm); inn.userData.gate2 = gm; }
+  const wk = oldWake(); inn.add(wk); inn.userData.wake = wk;
   lat.position.set(DEEP.lattice.x, 0, DEEP.lattice.z);
   scene.add(out, inn, lat);
   return { out, inn, lat, lit: -1 };
 }
 
 const solidsNow = [];
+/** the basin's width factor: 3 per cent wider each visit, to 40 (dev: __game.deep('cistern-wider')) */
+const basinK = () => Math.min(1.4, 1 + 0.03 * Math.max(0, (state.story.cisternIn || 1) - 1));
 const _d = new THREE.Vector3(), _c1 = new THREE.Color(), _c2 = new THREE.Color();
-let inside = false, latD = DEEP.lattice.FAR, latHome = true;
+let lagCol = null, inside = false, bk = 1, latD = DEEP.lattice.FAR, latHome = true;
 /** megaliths.js megaTick, every frame */
+/** dev: put the Gull at the drum's gate as if it were her nth visit (the next tick takes her in) */
+function cisternVisit(n) {
+  const C = DEEP.cistern, s = G.ship; if (!s) return;
+  inside = false; state.story.cisternIn = Math.max(0, (n || 6) - 1); s.pos.x = C.x; s.pos.z = C.z + C.R - 8;
+}
+DEEP_DEV['cistern-lag'] = () => { lagCol = new THREE.Color(scene.fog && scene.fog.color.r > 0.4 ? 0x10141c : 0xe8d8b0); cisternVisit(6); };   // the last visit was the other hour
+DEEP_DEV['cistern-tall'] = () => cisternVisit(7);
+DEEP_DEV['cistern-wake'] = () => cisternVisit(3);
+DEEP_DEV['cistern-gate2'] = () => cisternVisit(4);
+DEEP_DEV['cistern-wider'] = (n) => cisternVisit(n || 14);
 export function deepTick(dt) {
+  deepDevInstall();
   if (!B) { B = build(); if (!B) return; }
   const s = G.ship; if (!s) return;
   const C = DEEP.cistern, dx = s.pos.x - C.x, dz = s.pos.z - C.z, r = Math.hypot(dx, dz);
   // ---- the cistern: through the gate one way and the other
   if (!inside && r < C.R - 6 && dz > 0) {   // in at the drum's gate: you are at the basin's gate
-    inside = true; const k = (C.IN - 10) / Math.max(r, 0.01); s.pos.x = C.x + dx * k; s.pos.z = C.z + dz * k;
     state.story.cisternIn = (state.story.cisternIn || 0) + 1;
-  } else if (inside && r > C.IN - 4 && dz > 0 && Math.abs(dx) < C.GATE + 4) {   // out at the basin's gate: you are at the drum's door
+    bk = basinK(); B.inn.scale.set(bk, 1, bk);   // each visit the basin is a little wider than the last (never seen to change: set as you come in)
+    inside = true; const k = (C.IN * bk - 10) / Math.max(r, 0.01); s.pos.x = C.x + dx * k; s.pos.z = C.z + dz * k;
+  } else if (inside && r > C.IN * bk - 4 && dz > 0 && Math.abs(dx) < (C.GATE + 4) * bk) {   // out at the basin's gate: you are at the drum's door
     inside = false; const k = (C.R + 8) / Math.max(r, 0.01); s.pos.x = C.x + dx * k; s.pos.z = C.z + dz * k;
-  } else if (inside && r > C.IN + 30) inside = false;   // a teleport or a load put the ship elsewhere
+  } else if (inside && r > C.IN * bk + 30) inside = false;   // a teleport or a load put the ship elsewhere
   const near = r < SHOW_R;
   B.out.visible = near && !inside; B.inn.visible = near && inside;
   if (B.out.visible && scene.fog) { const gm = B.out.userData.gateMat; gm.color.copy(scene.fog.color).lerp(_c2.set(0xe8ece6), 0.35); }
@@ -122,15 +161,22 @@ export function deepTick(dt) {
     const n = Math.min(N_IN - 1, Math.max(0, (state.story.cisternIn || 1) - 1));   // arches showing the hour outside: one more each visit
     const A = B.inn.userData, ga = A.arches.geometry.attributes, cols = [ga.color, ga.colorB];
     _c1.copy(scene.fog ? scene.fog.color : _c1.set(0x8090a0)).multiplyScalar(1.15); _c2.set(0x0a0a10);
+    // the hour lags: the arches keep the light of the last time you were here and come round to the outside's over about a minute
+    if (!lagCol) lagCol = _c1.clone(); else lagCol.lerp(_c1, Math.min(1, dt * 0.04));
+    _c1.copy(lagCol);
     for (let q = 0; q < N_IN - 1; q++) { const c = q < n ? _c1 : _c2; for (const col of cols) for (let v = 0; v < A.per; v++) col.setXYZ(q * A.per + v, c.r, c.g, c.b); }
     for (const col of cols) col.needsUpdate = true;
   }
+  if (inside) { const v = (state.story.cisternIn || 1) - 1, T = B.inn.userData.top; T.visible = v > 0; T.scale.y = Math.min(900, 150 * v); }   // each visit the walls go higher
+  { const W = B.inn.userData.wake; W.visible = inside && (state.story.cisternIn || 1) > 1; W.rotation.y -= dt * 0.02; }   // never stops, never fades
+  { const G2 = B.inn.userData.gate2, on = inside && (state.story.cisternIn || 1) > 2;
+    if (on) { const d = Math.hypot(dx, dz + (C.IN - 4.9) * bk), o = smoothstep(55 * bk, 130 * bk, d); G2.visible = o > 0.01; G2.material.opacity = o; G2.material.color.copy(B.out.userData.gateMat.color); } else G2.visible = false; }
   rt.deepWind = inside ? 0.35 : 1;
-  rt.deepHush = inside ? (1 - smoothstep(40, C.IN - 10, r)) * 0.6 + 0.4 : 0;
+  rt.deepHush = inside ? (1 - smoothstep(40, C.IN * bk - 10, r)) * 0.6 + 0.4 : 0;
   solidsNow.length = 0;
-  if (r < 260) {
-    if (inside) for (let i = 1; i < N_IN; i++) { const a = (i / N_IN) * Math.PI * 2, rr = (C.IN + 2) * Math.cos(Math.PI / N_IN);
-      solidsNow.push({ x: C.x + Math.sin(a) * rr, z: C.z + Math.cos(a) * rr, ax: Math.cos(a), az: -Math.sin(a), hl: (C.IN + 2) * Math.sin(Math.PI / N_IN) + 0.5, r: 3 }); }
+  if (r < 260 + C.IN * (bk - 1)) {
+    if (inside) for (let i = 1; i < N_IN; i++) { const a = (i / N_IN) * Math.PI * 2, rr = (C.IN * bk + 2) * Math.cos(Math.PI / N_IN);
+      solidsNow.push({ x: C.x + Math.sin(a) * rr, z: C.z + Math.cos(a) * rr, ax: Math.cos(a), az: -Math.sin(a), hl: (C.IN * bk + 2) * Math.sin(Math.PI / N_IN) + 0.5, r: 3 }); }
     else for (let i = 1; i < N_OUT; i++) { const a = (i / N_OUT) * Math.PI * 2; solidsNow.push({ x: C.x + Math.sin(a) * C.R, z: C.z + Math.cos(a) * C.R, ax: Math.cos(a), az: -Math.sin(a), hl: C.R * Math.sin(Math.PI / N_OUT) + 0.3, r: 3 }); }
   }
   // ---- the lattice
