@@ -7,7 +7,7 @@ came from; the WAV masters stay with the composer (RULES 27).
 the dread stems (`s2_*`, `s3_*`), the recorded sea, rain, storm, thunder and forest, the coast and gulls, and thirteen interface effects (still the
 synthesised placeholders). Everything else the game asks for is silent on purpose (see "One-shots" below). To use your own sound,
 overwrite the file with the same name; to bring a sound back, add its name to `CUES` and its file to `public/audio/`.
-`python3 scripts/single.py` builds the single-file games: `pocket-pirates-dev.html` carries every file in `public/audio/` and `volumes.json` (plus the mixer on F8, the sound studio on F9, the dev bar at the top for the hour and the quest, and the test keys 1-4 dawn/noon/dusk/night, , . quest back/forward, F6 weather, F7 finish the quest); `pocket-pirates-demo.html` carries the same sounds without the dread-stage cues (the `s2_*` and `s3_*` stems and `deepbell`, see `DEMO_SKIP` in `audio.js` and `scripts/single.py`) and has no mixer; `pocket-pirates-demo-silent.html` has no sound at all. Names must match exactly; `.ogg` preferred (`.mp3`/`.wav` also work).
+`python3 scripts/single.py` builds the single-file games: `pocket-pirates-dev.html` carries every file in `public/audio/` and `volumes.json` (plus the mixer on F8, the sound studio on F9, the dev bar at the top for the hour and the quest, and the test keys 1-4 dawn/noon/dusk/night, , . quest back/forward, F6 weather, F7 finish the quest); the demo files were removed 2026-12-15 (RULES 29 retired). Names must match exactly; `.ogg` preferred (`.mp3`/`.wav` also work).
 The pause menu has Sound and Music toggles.
 
 ## Music map (what plays where)
@@ -156,7 +156,7 @@ The owner's `stage_3_Bass`, `stage_3_Bell_bent` and `stage_3_Pluck` (16 bars, 99
 GREY SKIES and THE DEEP (`tools/hoist`: `HoistLayers <stemdir> <outdir> stage3`: bass tide 0.25, dread 0.45, mix 0.40; bell and pluck tide 0.45,
 dread 0.50, mix 0.60-0.65). In from dread 0.52-0.64, out by 0.78-0.9 (then nothing). The bass holds; the bell or the pluck rests for
 20-45 s now and then, so it thins rather than adds. Levels in `volumes.json` (bass 140%, bell 60%, pluck 180%) bring each to about -26 LUFS
-like the stage-2 stems. It is locked to the band, so the battle layer stays on the beat over it. Full game only (`DEMO_SKIP`).
+like the stage-2 stems. It is locked to the band, so the battle layer stays on the beat over it.
 
 ## The night past the bright sea (`nd_*`, in `src/layers.js`; 2026-11-28)
 Owner: "for the night part just play stage 1 night music but with the hoist plugin out on high dread so it sounds more dissonant".
@@ -168,7 +168,7 @@ matches the `n1_*` files within 0.4 LU (the bell came out 1.5 LU hotter: `nd_bel
 - Each is its twin's double: the same moves, breath and place in the stereo field, but weighed by stage 2 instead of stage 1, so the
   two hand over as the dread rises (dread 0.36 to 0.45). In stage 2 the second night band's turn goes to this band too (it has no dark version).
 - At night stage 2's own stems step aside for it (before, only its drums rested); by day stage 2 is unchanged. Stage 3 nights are unchanged.
-- Full game only (`DEMO_SKIP`). F8 mixer: group "Night past the bright sea". Checked headless (levels only, not the sound): stage 1 night
+- F8 mixer: group "Night past the bright sea". Checked headless (levels only, not the sound): stage 1 night
   n1 band, stage 2 night nd band and no s2, stage 2 day s2 band, halfway both bands at about half.
 - Preview: `docs/audio_previews/night_vs_night_high_dread.mp3` (20 s of the night band, then 20 s of the same at high dread).
 
@@ -234,7 +234,7 @@ bell-like notes made when they play (`TONES` and `AudioBus.chime` in `src/audio.
 | `strike_miss` | 196, 0.3, 0.06 | the bite ring: a miss | the red flash |
 | `stone` | 1180 + 1530, 0.35 / 0.25, 0.09 / 0.05 | the dig: the spade hits stone (with a small shake) | the grey hole and the crack pip |
 | `find` | 523, 659, 784 a run 90 ms apart, 0.9, 0.12 | the dig finds the chest | the gold box in the hole |
-| `fog_note` | 349.23, 466.16 or 587.33 (F, B flat, D), 1.6, 0.2 x nearness, panned to the house | the Music out of the Fog: one note every 9 s from the house that is not there (`thread_mods.js`); full game only (`DEMO_SKIP`) | the house and its one lit window |
+| `fog_note` | 349.23, 466.16 or 587.33 (F, B flat, D), 1.6, 0.2 x nearness, panned to the house | the Music out of the Fog: one note every 9 s from the house that is not there (`thread_mods.js`) | the house and its one lit window |
 
 `bell` (owner, 2026-11-14: Tama's bell is the band's bell): one stroke of the band's own bell, cut from `s1_bell.ogg` (the stem strikes
 the same F, with F and A flat partials, every four bars; the stroke at 9.72 s was taken with 5 ms before it, 7 s long, the last 0.8 s faded;
@@ -245,7 +245,7 @@ the top of the bell's swing (`src/systems/noonbell.js`; the swing is its silent 
 one-shot, and the loop renderer would wrap its tail into its head): the Bell Below thread's strokes, which the story asks you to
 count. Played at rate 0.5 to 0.55 (under water: about 8 s long), 2 s apart. Over the reef at low tide, in the scene, and on deck at night
 if you took the bell. Its silent twins: the belfry rocks once per stroke at sea, the scene's picture dims once per stroke, and on deck the stern lantern's flame ducks with each stroke. 85% in
-`volumes.json` (1.4 dB louder than Tama's `bell` as cut). Full game only (`DEMO_SKIP`).
+`volumes.json` (1.4 dB louder than Tama's `bell` as cut).
 
 `oar` (synthesised, no file yet): one soft stroke per pull while rowing, at half volume (PROGRESS: four small wrong things). A recorded `oar.ogg` in `public/audio/` replaces it.
 
@@ -300,10 +300,10 @@ battle layer, the tavern and the stage-3 stems (since 2026-11-15 every piece is 
 Load your own music and sounds, cut them, and say where each plays. Open the game with `?dev=1`, press **F9** (or pause menu, "Sound studio").
 - **Load sounds**: wav / ogg / mp3 / flac, by button or drag and drop. They are kept in this browser (IndexedDB), so they survive a reload.
 - **Cut**: drag on the waveform to pick the part you keep, drag an edge to trim, or type start / end. Fade in / out and gain per sound. Preview once or as a loop; "Save trimmed .wav" writes the cut file.
-- **Placements**: each one links a sound to *where* (situations that must be on / off: title screen, sailing, in harbour, shipyard, hut, cave, chart, log, talking, paused, fishing, raider near, demo end, day, dawn/dusk, night, rain, storm, fog, strong wind, near land, open sea, plus a dread range) and *how* (music / ambience / effects bus, loop or once, volume, fade in / out, how much it hushes the game's own music and ambience). Several can play together; a green row is playing right now.
+- **Placements**: each one links a sound to *where* (situations that must be on / off: title screen, sailing, in harbour, shipyard, hut, cave, chart, log, talking, paused, fishing, raider near, end card, day, dawn/dusk, night, rain, storm, fog, strong wind, near land, open sea, plus a dread range) and *how* (music / ambience / effects bus, loop or once, volume, fade in / out, how much it hushes the game's own music and ambience). Several can play together; a green row is playing right now.
 - **Test a situation**: the chip bar shows the live situation. Click a chip to force a situation (and the dread slider) without moving the ship; "Back to live" returns. "hear" on a placement plays it whatever the situation.
 - **Keep it**: "Export soundtrack" downloads `soundtrack.json` (the placements) and the trimmed WAVs. Put them in `public/audio/studio/` and the studio loads them at start-up when nothing is saved in the browser. "Import soundtrack.json" restores placements.
-- The studio is dev only: it does not exist in the demo build. Shipping a placement for real means turning it into a cue (or moving the loader out of dev) once the placements are final.
+- The studio is dev only: it does not exist in the full or mobile builds. Shipping a placement for real means turning it into a cue (or moving the loader out of dev) once the placements are final.
 
 - Final placements to ogg: put the exported soundtrack.json + WAVs in public/audio/studio/, run `python3 scripts/studio_ogg.py` (needs ffmpeg); it writes .ogg files and updates soundtrack.json.
 - Pop out: the studio header has "Pop out", which moves the panel into its own window (second screen). The game keeps playing and keeps focus behaviour (no auto-pause while it is open); "Dock back" or closing the window returns it. Allow pop-ups for the page.
@@ -335,7 +335,7 @@ in `public/audio/volumes.json` (was 0.4).
 ## Steering by the tune (2026-11-14, task L9)
 Lost in fog with the tune known (`hum`), the night stems (`n1_*`, the pad, and the Free Cays' guitar and violin) pan to where the way out
 lies from the bow (`tunePan` in `src/systems/lullaby.js`: -0.8 hard left to 0.8 hard right, eased over about 0.6 s). The silent twin is
-the pennant, which points the same way and nearly stops fluttering. Without the tune, or in the demo, neither happens.
+the pennant, which points the same way and nearly stops fluttering. Without the tune, neither happens.
 
 ## Brief: sound for the redesigned world (not built; from docs/WORLD_REDESIGN.md and docs/ART_SPEC.md)
 - **Strata, not just dread stages:** the six strata (S0-S5) change at radii 450/800/1150/1550/1950. Keep the stems (same length, tempo, meter and key: 16 bars, 99 BPM, 4/4, F minor) but cross-fade on stratum edges, and let the Slack (S3, windless) thin the mix to almost nothing before the Dim.

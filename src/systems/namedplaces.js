@@ -1,5 +1,5 @@
 // What the six named places DO (owner, 2026-12-01; docs/proposals/world/SIX_ISLANDS.md; the islands themselves are src/namedisles.js).
-// Each hook is small and uses an existing system; nothing here is a number the player reads (RULES 16). Full game only (RULES 29).
+// Each hook is small and uses an existing system; nothing here is a number the player reads (RULES 16).
 //   Saltwrack Point     cheaper stores and sail patches (0.8): `localMul`, read where the harbour prices them (ui/harbour.js); two solid stilt huts on the water (namedSolids)
 //   Caravan Reef        standing does not move its prices (`rep.flat`, jobs.js discount) and the pier always has a rumour (`namedPier`)
 //   Gloomhaven Isle     every price follows the moon, +-15% (`namedFeel`, harbours.js feelOf)

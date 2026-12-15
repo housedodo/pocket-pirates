@@ -9,7 +9,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 3. **Never resolve a storyline casually.** New beats go in `PROGRESS.md` with their open questions; decisions go in `CANON.md` with the date.
 4. **Only the owner decides canon.** Section 8 of `CANON.md` lists what is open. Ask; never guess; never fill a gap with invented lore.
 5. **Only one ending is happy** (the tune). Do not soften the others.
-6. **Banned in anything the player reads:** lid, eye, sleeper, Lady, "kept soft", "Mara is from". (One exception, owner 2026-11-18: "the Eye" may be named at the very bottom of the dread only, the player's own word for what they see; it has no true name.) Before the hut is known: no "she", "the hut" or a number about it. `clueLint` in `src/clues.js` checks the clue lines; `python3 scripts/story_export.py` checks every exported line and every short string in the code for the banned words, and warns on plural "eyes", number words and glyphs (`--warn` lists them); hold all text to the same rule.
+6. **Banned in anything the player reads:** lid, eye, sleeper, Lady, "kept soft", "Mara is from". (One exception, owner 2026-11-18: "the Eye" may be named at the very bottom of the dread only, the player's own word for what they see; it has no true name. A second, owner 2026-12-02: the ghost ship "Lady Lovibond", a real legend's name, `ghostships.js`.) Before the hut is known: no "she", "the hut" or a number about it. `clueLint` in `src/clues.js` checks the clue lines; `python3 scripts/story_export.py` checks every exported line and every short string in the code for the banned words, and warns on plural "eyes", number words and glyphs (`--warn` lists them); hold all text to the same rule.
 7. **Mara never explains and never confirms.** One or two short lines. At most one remark per clue. She may shrug a wrong thing off; that is the alibi.
 8. **A wrong thing happens once.** One flag in `state.story`, set when it fires. No repeats, no log entry that names it, no achievement.
 9. **Lines are short: one idea each.** No emoji or symbol glyphs in text; icons are pixel sprites (`pxi()` in `src/pixelui.js`).
@@ -53,10 +53,10 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
     with the water over the whole upper band still read as sunk. `node scripts/float_checks.mjs` fails if either is ever under.
 
 ## Sound
-24b. **Regions differ by their rules, never by words** (`src/regions.js` holds every number): a region's rule must be readable from
+24g. **Regions differ by their rules, never by words** (`src/regions.js` holds every number): a region's rule must be readable from
     what the player sees there (STYLE 4) and must not explain the story.
 24e. **A named harbour may narrow its services** (2026-12-02): `NAMED.<id>.services` (and `noLamps`) in `namedisles.js`; `havenOpen` and `ui/harbour.js SV` honour it. A patron's story keeps the board it needs.
-24c. **The main pier is the captain's** (2026-11-14): nothing is moored at it or placed beside it; a harbour's own boats use its side jetty.
+24h. **The main pier is the captain's** (2026-11-14): nothing is moored at it or placed beside it; a harbour's own boats use its side jetty.
 25. **Only cues listed in `CUES.oneShots` (`src/audio.js`) play.** Silence elsewhere is on purpose. Adding a cue means adding it there and to `docs/AUDIO.md`.
 26. **The music is stems from one session, all the same length, tempo and key** (16 bars at 99 BPM, 4/4, F minor; `src/layers.js`, `docs/AUDIO.md`): the band, then the stage-2 stems, then the stage-3 stems (`s3_*`, in place of `music_3` since 2026-11-15), then nothing in the deepest dread. Horror by removing and bending, never by adding a scare. (The older "five loops, 6/8, 125 BPM" is out of date: owner, 2026-11-14.)
 27. **WAV masters stay with the composer; the game ships ogg** (`scripts/studio_ogg.py`). Everything music-related lives in this repository: the `.ogg` files and HOIST with its renderer (`tools/hoist/`, owner 2026-11-15); from Chaos_Grain only HOIST was taken. Volumes live in `public/audio/volumes.json`.

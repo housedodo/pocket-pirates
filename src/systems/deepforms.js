@@ -1,5 +1,5 @@
 // Two non-Euclidean places (owner, 2026-12-10: "do the suggested ones", from the design sheet of the same day). Like the four in
-// megaliths.js they are wordless scenery, exceptions to RULES 24b and 24c, full game only (RULES 29): no text, no chart mark, no Mara line.
+// megaliths.js they are wordless scenery, exceptions to RULES 24b and 24c: no text, no chart mark, no Mara line.
 //   cistern  the Lid, north (-250, -1975): a squat stone drum 44 across, one sea gate a little wider than the Gull. Through the gate the
 //            inside is a round basin 300 across, walls 124 high, forty black arches; the drum is gone. Out through the gate and you are
 //            back at the drum's door. Each visit one more arch shows the hour outside. The wind is weak inside, the music thins.
