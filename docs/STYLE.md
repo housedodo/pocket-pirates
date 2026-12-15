@@ -153,6 +153,23 @@ purple and magenta cosmic horror as dread rises.
 - **Danger shows without numbers**: smoke from the deck in a fire, grapnels (Mara), a long dark shape under the water behind the ship in
   the deep dread (`danger.js` follower), the Charter Road's red and white buoys.
 
+### Weathering and quiet wrongness (2026-12-15, art direction)
+- **The waterline** (`psx.js`, every grimed shore, pier, rock and wall; not hulls, not sand): the wet band climbs with the swell
+  (0.22 of `uWave` above still water) and its top is ragged, never a ruled line; a dark weed-and-barnacle hem sits right at the sea
+  (`vec3(0.16, 0.2, 0.12)`, 0 to 0.34 above it) on grey stone and weathered timber only (warm or bright faces stay clean); above the wet,
+  a sparse pale bloom of dried salt (`vec3(0.74, 0.73, 0.68)`, 30%, in a dithered band 0.15 to 0.7 above it).
+- **Abandoned islands keep the work that was interrupted**: a net half mended on its frame (a mesh of cord, loose cords on the unfinished
+  half, the needle in it, the stool pushed back) and a cold fire with the pot still hanging. Things stopped, not things wrecked.
+- **Picked islands lay three identical cairns in a row** down to the shore, the seaward one capped with a long flat stone along the row,
+  all towards one empty patch of sea in the Dim's west (`systems/mark.js MARK`). One row is nothing; two rows meeting is the wrongness.
+- **Over that patch seven gulls circle and never come down** (`systems/markbirds.js`): pale gulls where the crows took over long ago,
+  high, silent, banked into the turn, one going the other way. Nothing under them.
+- **A lamp on a lonely shore** (`world.js lonelyLamp`): about one quiet island in three in the Trade Belt and the Slack has a lantern on a
+  crooked post, lit at night with a halo like a ship's lantern; it is out by the time the ship is 45 off the shore and lit again at 140.
+  A small light needs a halo to be seen at all past about 100 (a 0.3 box is under one pixel at 170): the rule for any new lamp.
+- None of these is marked, named, logged or explained, and none makes a sound. Each has an ordinary reading first (a fisher called away,
+  cairns for a landing, gulls over a shoal, someone blowing out a lamp); the second look is the horror.
+
 ## 4. Colour and mood
 - The sea is low-poly and faceted: a fine wave mesh with small chop, light banded in ~6 steps by facing to the sun,
   deeper troughs and chunky foam flecks on the crests. It should never read as a flat plane.

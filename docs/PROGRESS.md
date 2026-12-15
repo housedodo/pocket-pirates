@@ -3230,3 +3230,16 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   (main swell and roller trains 1.43x longer), CHOP 0.7 (the short chop), WR 0.628 -> 0.9; heights unchanged. Fair rms slope 16.3 -> 11.7 deg,
   storm 30 -> 23 deg, storm period 18.8 -> 12.8 s; float checks pass, the keel leaves the water far less (storm 46 -> 34% of frames).
   Heel 0.16 -> 0.22 rad (`ship.js`). The follower's shadow fades in only after dusk (`danger.js`, `tod.night`).
+
+## Art direction: weathering and implied horror (2026-12-15)
+- Owner's brief: an art, lighting and atmosphere audit, then grounded maritime weathering and wordless, deniable wrongness ("birds
+  circling but never landing", "distant lanterns that extinguish when approached", "identical ruined cairns aligned toward an empty patch
+  of sea", "abandoned gear left mid-task"). Log, findings and rollback: `audit-logs/art_and_implied_horror_redesign.md`.
+- Landed: the weathered waterline (`psx.js`); work left mid-task on abandoned islands (`world.js darkRuins`); the cairn rows and the Mark
+  (`systems/mark.js`, `world.js darkRuins`); the gulls over the Mark (`systems/markbirds.js`); the lamp on a lonely shore (`world.js lonelyLamp`).
+  CANON's section 3 had merge markers left in it (the slow burn and Edge rows); resolved with both rows kept.
+- Open, not decided here: whether the Mark ever becomes a clue (it is scenery, like the monumental places); whether the lamp ever has
+  someone beside it. Nothing explains either.
+- Verified: build at every commit; `npm run smoke` passed; before/after stills in headless swiftshader. Not verified: a real GPU, motion,
+  how the gulls' circling and the lamp going out feel at real speed.
+
