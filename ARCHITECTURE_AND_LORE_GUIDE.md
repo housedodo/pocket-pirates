@@ -11,7 +11,7 @@ If it disagrees with one of them, they are right and this file has a bug: fix it
 **Three things that will get a change rejected:**
 1. Inventing story. Only the owner decides canon (RULES 4). A mechanic may embody a fact already in `CANON.md`; it may never assert a new one.
 2. Explaining. If a line, an effect or an interface element tells the player what a strange thing means, cut it (RULES 1).
-3. Leaking the full game into the demo (RULES 29).
+3. (Retired 2026-12-15: leaking the full game into the demo; there is no demo build.)
 
 ---
 
@@ -119,7 +119,7 @@ Variable timestep, `rawDt = min(0.05, delta)`: below 20 fps the game runs in slo
 8. Shader uniforms, sky, ocean. 9. Camera. 10. Land-ho, discovery, prompt (from `rt.tg`), dig. 11. HUD and audio. 12. Autosave every 4 s. 13. Post pass.
 
 ### Dread: one value, one chain
-- Source: `strataDread(distance from Tama)` in `src/palette.js` (`STRATA`, six strata out to 2400). Zero in the demo.
+- Source: `strataDread(distance from Tama)` in `src/palette.js` (`STRATA`, six strata out to 2400).
 - Felt: `felt()` in `main.js` never falls below 85% of `state.story.peakDread`, and adds 0.05 at night from the Trade Belt out.
 - Target: `rt.forced ?? lullDread(clamp(felt() + homeShift(dreamShift(), dist)))`, eased at 0.4 a second into `rt.dread`.
 - Stage: `Math.min(4, Math.floor(dread * 5))`. Five stages: Sunny, Off, Wrong, Eerie, Cosmic.
@@ -129,7 +129,7 @@ Variable timestep, `rawDt = min(0.05, delta)`: below 20 fps the game runs in slo
 ### Patterns to copy (the only sanctioned ways to add things)
 | To add | Copy | Shape |
 |---|---|---|
-| A per-frame system | `src/systems/lostsailors.js` | `export function xTick({ dt, dread, ship, world, quiet })`; called in step 4 as `if (live && dt > 0 && window.__BUILD !== 'demo') xTick({...})`; runtime values in `rt.x` |
+| A per-frame system | `src/systems/lostsailors.js` | `export function xTick({ dt, dread, ship, world, quiet })`; called in step 4 as `if (live && dt > 0) xTick({...})`; runtime values in `rt.x` |
 | A delayed line | `after(2.5, () => G.objectives.mate.say(...))` (`src/systems/later.js`) | Game seconds; never in a menu; waits out the quiet. Not `setTimeout` |
 | A once-only beat | `src/systems/edge.js` | `if (state.story.x) return; ...; state.story.x = state.dayN;` Respect `eventQuiet()` (the quiet window round the hut and the diver). |
 | A clue | a row in `CLUES`, `src/clues.js` | id `CL-<region letter><n>-a`; seen with `G.seeClue(id)`; place-and-time detection with `dwell(key, cond, seconds)` in `clueTick`; its effect read with `isKnown(state, cap)`. No popup, ever. |
@@ -148,7 +148,7 @@ Variable timestep, `rawDt = min(0.05, delta)`: below 20 fps the game runs in slo
 1. **Never import `main.js`. Never import one `ui/` module from another.** Go through `G`.
 2. **`main.js` does not grow** (RULES 34). A new system is a new file plus a row in `docs/AREAS.md` and `docs/DESIGN.md`.
 3. **Goals by id** (21 goals: 0 sail ... 15 hut, 16 to 20 `perrin_*`). Outside `src/objectives.js` ask `goalReached(state, id)` or `goalIdx(id)`, never a bare number (R4, 2026-11-14; `goalIdx` throws on an unknown id). The save still stores the index `state.goals.i`: moving a goal needs a save migration (`state.goals.v`, currently 3, in `src/core/state.js`). `GATES` and `UNLOCK` go by chapter (`ch`), not by goal.
-4. **The demo is a different game.** `window.__BUILD` is set only by `scripts/single.py`; under the dev server and a plain `vite build` it is undefined, which means *the full game without dev tools*. Anything from after the hut is wrapped in `window.__BUILD !== 'demo'` (`DEMO` from `core/config.js` where that layer is imported). Do not rely on "dread is zero in the demo" as the gate: gate the system. Already gated at the source: URL test flags, the clue ledger (`markSeen`, `isKnown`), the later hand-made places (`lmHere` in `landmarks.js`), threads.
+4. **There is no demo build** (removed 2026-12-15, owner: "remove that"; RULES 29 retired). `window.__BUILD` is `dev`, `full` (also the mobile file) or undefined under the dev server and a plain `vite build`, which means the full game without dev tools.
 5. **`world.nearest()` has a side effect** (it sets `world.lastEdge`); callers depend on call order. Do not reorder calls round it.
 6. **Old saves load.** Test a change that touches state against a save made before it.
 7. **Story delays run on the game's clock:** `after(seconds, fn)` from `src/systems/later.js` (R7, 2026-11-14). It never fires inside a menu and waits out the quiet window (pass `{ quiet: false }` only for a line that answers the quiet itself). A feature module gets it through its api (`threads.bind({ after })`). `setTimeout` is only for animation and for lines of a screen that is open (a harbour's own lines, Mara's line as the log opens).
@@ -251,7 +251,7 @@ The right-hand column names the roadmap task; every L task is **a proposal until
 2. It must have an ordinary reading. A player who never thinks about it must still find it a fair game rule.
 3. It adds no text, or one short line in the game's existing voice. It never names its own cause.
 4. If it is a one-time wrong thing it fires once. If it is a standing rule of the world, it must be readable from what is seen.
-5. Sound and sight together (RULES 28). 6. Gated out of the demo unless it is purely cosy there.
+5. Sound and sight together (RULES 28).
 7. Prefer state the game already keeps and nothing reads: `hut.rolls[].day`, `hut.fails`, `hut.wins`, `hut.skips`, `story.marks`, `story.keeps`, `story.lost`, `story.epoch`, `story.relit`, `story.crown`, the items the Drowned took, `rt.lullK`.
 
 ---
@@ -309,7 +309,7 @@ before building. Each task ends with the workflow in section 6. Sizes: S under a
 ### Before writing code
 1. Read, in this order: `CLAUDE.md`, `docs/CANON.md`, `docs/RULES.md`, `docs/AREAS.md`, then this file. They are short. Then only your area's docs.
 2. Find the task's row in section 5, or, for a task from the owner, find the section 2 pattern it should copy.
-3. Ask three questions. **Does it assert anything about the story that `CANON.md` does not?** Stop and ask. **Does it exist after the hut?** Gate it out of the demo. **Does it add words the player reads?** Hold them to section 1 and plan the story export.
+3. Ask three questions. **Does it assert anything about the story that `CANON.md` does not?** Stop and ask. **Does it add words the player reads?** Hold them to section 1 and plan the story export.
 4. Read the code you will touch before changing it. Lines are long: read past column 200, and look for a `//` with code after it.
 5. If the task crosses areas, say which, and keep each area's edit small.
 
@@ -324,7 +324,7 @@ before building. Each task ends with the workflow in section 6. Sizes: S under a
 2. Dev server: `npx vite --port 5173 --host 127.0.0.1`. Headless Chromium at `/opt/pw-browsers/chromium` with `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`.
 3. URL flags: `autostart=1&fresh=1&shot=1&nomate=1` plus `dread=`, `x=`, `z=`, `seed=`. **`time=` is a fraction of the day from 0 to 1** (0.5 is noon; 11 or 23 both wrap to midnight). `fresh=1` neither reads nor writes the save; `seed=`, `x=`, `z=` or `time=` read it but never write it (`PINNED`, R8).
 4. **Dread 0.9 or more on a fresh save starts the Edge sequence.** To look at deep dread use `dread=0.85`, or set `state.story.edge` first.
-5. The dev server is the full game. To test the demo, set `window.__BUILD = 'demo'` before the page loads (Playwright `addInitScript`). Any change that touches story, clues, places, dread or the HUD is checked in both.
+5. The dev server is the full game. Any change that touches story, clues, places, dread or the HUD is checked there.
 6. Drive and read state through `window.__game` (`state`, `ship`, `dread()`, `setDread`, `setTime`, `teleport`, `openHarbour`, `openTable`, `objectives`, ...). Wait on state, never on the clock: headless runs at about a tenth of real speed.
 7. Screenshot what changed and look at it. For a look change, also take the night and the dread 0.6 versions.
 8. If state changed: load a save from before the change.
@@ -333,7 +333,7 @@ before building. Each task ends with the workflow in section 6. Sizes: S under a
 
 ### Finish
 1. `docs/PROGRESS.md`: a dated entry at the bottom saying what landed, what was verified and what was not.
-2. Whichever of these the change touches, in the same commit: `docs/CANON.md` (a decision, with its date, only as the owner gave it), `docs/RULES.md` (a new rule), `docs/STYLE.md`, `docs/DESIGN.md`, `docs/AUDIO.md`, `docs/DEMO_CHECKLIST.md`, `docs/AREAS.md` (a new file).
+2. Whichever of these the change touches, in the same commit: `docs/CANON.md` (a decision, with its date, only as the owner gave it), `docs/RULES.md` (a new rule), `docs/STYLE.md`, `docs/DESIGN.md`, `docs/AUDIO.md`, `docs/AREAS.md` (a new file).
 3. Commit and push to the working branch. No pull request unless asked. Do not rebuild the single-file games or the Electron app unless asked.
 4. Report in a few lines: what changed, what was verified and how, what was not, and any question for the owner.
 
