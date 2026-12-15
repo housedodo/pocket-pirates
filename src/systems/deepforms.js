@@ -98,11 +98,24 @@ function lattice() {
   return g;
 }
 
+// ---- a wake still circling: a spiral of pale foam dashes on the basin's water, from the second visit (the Gull's own, from last time)
+function oldWake() {
+  const pos = [], idx = []; let n = 0;
+  for (let i = 0; i < 46; i++) {
+    const t = i / 45, a = 0.3 + t * 5.2, rad = 125 - t * 80, w = 1.1 + t * 0.9, len = 7;
+    const cx = Math.sin(a) * rad, cz = Math.cos(a) * rad, tx = Math.cos(a), tz = -Math.sin(a), nx = Math.sin(a), nz = Math.cos(a);
+    for (const [u, v] of [[-len, -w], [len, -w], [len, w], [-len, w]]) pos.push(cx + tx * u + nx * v, 0.5, cz + tz * u + nz * v);
+    idx.push(n, n + 2, n + 1, n, n + 3, n + 2); n += 4;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xdde6e2, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+}
 let B = null;
 function build() {
   if (!mats.props) return null;
   const C = DEEP.cistern, out = cisternOut(), inn = cisternIn(), lat = lattice();
   out.position.set(C.x, 0, C.z); inn.position.set(C.x, 0, C.z); inn.visible = false; lat.visible = false;
+  const wk = oldWake(); inn.add(wk); inn.userData.wake = wk;
   lat.position.set(DEEP.lattice.x, 0, DEEP.lattice.z);
   scene.add(out, inn, lat);
   return { out, inn, lat, lit: -1 };
@@ -121,6 +134,7 @@ function cisternVisit(n) {
 }
 DEEP_DEV['cistern-lag'] = () => { lagCol = new THREE.Color(scene.fog && scene.fog.color.r > 0.4 ? 0x10141c : 0xe8d8b0); cisternVisit(6); };   // the last visit was the other hour
 DEEP_DEV['cistern-tall'] = () => cisternVisit(7);
+DEEP_DEV['cistern-wake'] = () => cisternVisit(3);
 DEEP_DEV['cistern-wider'] = (n) => cisternVisit(n || 14);
 export function deepTick(dt) {
   deepDevInstall();
@@ -149,6 +163,7 @@ export function deepTick(dt) {
     for (const col of cols) col.needsUpdate = true;
   }
   if (inside) { const v = (state.story.cisternIn || 1) - 1, T = B.inn.userData.top; T.visible = v > 0; T.scale.y = Math.min(900, 150 * v); }   // each visit the walls go higher
+  { const W = B.inn.userData.wake; W.visible = inside && (state.story.cisternIn || 1) > 1; W.rotation.y -= dt * 0.02; }   // never stops, never fades
   rt.deepWind = inside ? 0.35 : 1;
   rt.deepHush = inside ? (1 - smoothstep(40, C.IN * bk - 10, r)) * 0.6 + 0.4 : 0;
   solidsNow.length = 0;
