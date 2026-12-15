@@ -6,6 +6,7 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { setDecorDay } from '../regiondecor.js';
 import { regionAt } from '../regions.js';
+import { REEFS_ON } from '../core/config.js';
 
 import { hurtPlayer } from './storybeats.js';
 import { dreadAtDistance } from '../palette.js';
@@ -23,10 +24,11 @@ export const STORM_WRECK_WAIT = 60;
 export function reefTick(dt) {
   const ship = G.ship;
   // the shoals move at dawn: a new day, the Reef islands are built again from the day's seed
-  if (rt.decorDay !== state.dayN) { rt.decorDay = state.dayN; setDecorDay(state.dayN); G.world.refresh((d) => d.region === 'reef' && !d.lm); }
+  // (quarantined with the reefs, REEFS_ON: the day only moves the coral heads, so with none a new day rebuilt every Reef island for nothing)
+  if (REEFS_ON && rt.decorDay !== state.dayN) { rt.decorDay = state.dayN; setDecorDay(state.dayN); G.world.refresh((d) => d.region === 'reef' && !d.lm); }
   // coral: the islands near the ship carry their heads in d.coral (world coordinates)
   hitT -= dt;
-  if (hitT <= 0 && ship.speed > 1.2) {
+  if (REEFS_ON && hitT <= 0 && ship.speed > 1.2) {   // no coral without the reefs: skip the per-frame island lookup
     const isl = G.world.nearest(ship.pos.x, ship.pos.z, 90);
     const cor = isl && isl.desc.coral;
     if (cor) for (const c of cor) {
