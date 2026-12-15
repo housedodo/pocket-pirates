@@ -10,7 +10,7 @@ const LIFE = 4.2;      // seconds a point lives
 const STEP = 0.09;     // seconds between points
 const SEG = N - 1;
 const JUMP = 12;        // units: a stern further than this from the last trail point has jumped, not sailed
-const QUADS = SEG * 3 + 4;   // two arms + the middle strip, plus four bow-wave quads
+const QUADS = SEG * 3 + 6;   // two arms + the middle strip, plus six bow-wave quads (the curl in two pieces and the standing lip, each side)
 
 export class Wake {
   constructor(scene, { len = 5.2, beam = 1.4 } = {}) {
@@ -35,7 +35,7 @@ export class Wake {
   }
   hide(i) { for (let j = 0; j < 4; j++) this.col[i * 16 + j * 4 + 3] = 0; }
 
-  /** s: { pos: {x,z}, heading, speed, max (top speed) }, light: 0..1 (night dims the foam) */
+  /** s: { pos: {x,z}, heading, speed, max (top speed), push (0..1, float.js bowSea: the stem pressed into a face) }, light: 0..1 (night dims the foam) */
   update(dt, t, wave, s, light = 1) {
     const fx = Math.sin(s.heading), fz = -Math.cos(s.heading), rx = -fz, rz = fx;
     const sp = Math.max(0, s.speed), k = Math.min(1, sp / (s.max || 11));
@@ -69,14 +69,22 @@ export class Wake {
       const sw = (p) => this.beam * 0.35 + p.age * 0.5;
       this.quad(q++, [a.x - a.rx * sw(a), y(a.x, a.z), a.z - a.rz * sw(a)], [a.x + a.rx * sw(a), y(a.x, a.z), a.z + a.rz * sw(a)], [b.x + b.rx * sw(b), y(b.x, b.z), b.z + b.rz * sw(b)], [b.x - b.rx * sw(b), y(b.x, b.z), b.z - b.rz * sw(b)], ma, mb);
     }
-    // the bow wave: white water peeling off both sides of the bow, longer and brighter with speed
-    const bx = s.pos.x + fx * this.len * 0.5, bz = s.pos.z + fz * this.len * 0.5, L = 0.6 + 2.6 * k, al = Math.min(0.85, k * 1.1) * light;
+    // the bow wave: white water peeling off both sides of the bow, longer and brighter with speed. It lives with the sea (2026-12-15): when
+    // the stem is pressed into a face (s.push) it swells, reaches further and stands up against the hull in a rolled lip; when the bow lifts
+    // clear on a crest it falls back to a thin curl.
+    const P = Math.max(0, Math.min(1, s.push || 0)), swell = 0.7 + 0.8 * P;
+    const bx = s.pos.x + fx * this.len * 0.5, bz = s.pos.z + fz * this.len * 0.5, L = (0.6 + 2.6 * k) * swell, al = Math.min(0.9, k * 1.1 * (0.8 + 0.4 * P)) * light;
+    const lipH = (0.08 + 0.55 * P) * k;   // how high the white water climbs the stem
     for (const sgn of [-1, 1]) {
       const p0 = [bx, bz], p1 = [bx - fx * L * 0.9 + rx * sgn * (this.beam * 0.5 + L * 0.35), bz - fz * L * 0.9 + rz * sgn * (this.beam * 0.5 + L * 0.35)];
-      const w = 0.25 + 0.3 * k, flick = 0.85 + 0.15 * Math.sin(t * 13 + sgn);
+      const w = (0.25 + 0.3 * k) * (0.8 + 0.6 * P), flick = 0.85 + 0.15 * Math.sin(t * 13 + sgn);
       this.quad(q++, [p0[0], y(p0[0], p0[1]) + 0.05, p0[1]], [p0[0] + rx * sgn * w, y(p0[0], p0[1]) + 0.05, p0[1] + rz * sgn * w], [p1[0] + rx * sgn * w * 1.6, y(p1[0], p1[1]), p1[1] + rz * sgn * w * 1.6], [p1[0], y(p1[0], p1[1]), p1[1]], al * flick, al * 0.15);
       const p2 = [bx - fx * L * 1.7 + rx * sgn * (this.beam * 0.5 + L * 0.65), bz - fz * L * 1.7 + rz * sgn * (this.beam * 0.5 + L * 0.65)];
       this.quad(q++, [p1[0], y(p1[0], p1[1]), p1[1]], [p1[0] + rx * sgn * w * 1.6, y(p1[0], p1[1]), p1[1] + rz * sgn * w * 1.6], [p2[0] + rx * sgn * w * 2, y(p2[0], p2[1]), p2[1] + rz * sgn * w * 2], [p2[0], y(p2[0], p2[1]), p2[1]], al * 0.4, 0);
+      // the lip: a sheet standing on the curl's inner edge, highest at the stem, sinking to nothing a third of the way back, leaning out a little
+      const pm = [bx - fx * L * 0.45 + rx * sgn * (this.beam * 0.5 + L * 0.15), bz - fz * L * 0.45 + rz * sgn * (this.beam * 0.5 + L * 0.15)], lean = 0.12 + 0.25 * P;
+      const y0 = y(p0[0], p0[1]), ym = y(pm[0], pm[1]);
+      this.quad(q++, [p0[0], y0, p0[1]], [p0[0] + rx * sgn * lean, y0 + lipH, p0[1] + rz * sgn * lean], [pm[0] + rx * sgn * lean * 0.6, ym + lipH * 0.35, pm[1] + rz * sgn * lean * 0.6], [pm[0], ym, pm[1]], al * (0.45 + 0.45 * P) * flick, al * 0.2);
     }
     this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.attributes.color.needsUpdate = true;
   }

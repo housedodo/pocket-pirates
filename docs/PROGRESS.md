@@ -3215,3 +3215,14 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - Realism: the moon crosses the south, opposite the sun (`daynight.js moonAz`); clear days see further (`palette.js` fogNear 90 -> 130,
   80 -> 115); dead calms are glassier (`weather.js` 0.75 -> 0.9); pier piles have a wet, weeded band at the waterline (`world.js`).
 - Staged: longer, slower waves and more heel (after PR 20), a higher summer sun at low dread, wind sway, wind chop, shore wash, contact shadows.
+
+## The bow meets the sea (2026-12-15)
+- Owner: "make the water and waves interact with the front of the boat ... just like real life boats do"; of seven options he picked the
+  spray burst and the living bow wave (no sound, no impact nod, no change to how she floats; RULES 24f untouched, float_checks still 0%).
+- `float.js bowSea`: each frame, how deep the stem's foot stands in the drawn sea against its own recent level, and how fast the water climbs
+  it. `push` (0..1) swells the bow wave (`wake.js`: longer, wider, brighter, and a lip standing up the stem); a climb past 3.2 u/s at a
+  quarter speed or more is a `hit` that throws spray (`spray.js`, 12-46 flecks, one pooled mesh, wind leans them downwind). It replaces the
+  three flat foam discs that lay on the water when the bow dropped.
+- `node scripts/bow_checks.mjs` (offline, seconds): at full speed about 12 bursts a minute in a calm, 30 in a storm, 27 in the deep,
+  43 in the deep in a storm; at 4 u/s almost none. Checked in headless stills in a clear-day rough sea; the motion and feel are not judged.
+
