@@ -77,7 +77,7 @@ Magenta is never allowed before dread 4. At most 3 glowing sources on screen in 
 
 ## 4. Sizes and formats (these matter)
 
-Draw at the small size and I scale it up myself. If you give me a big smooth picture I cannot use it.
+Draw at the small size and I scale it up myself. For 3D things, see section 9 for the sheet I need. If you give me a big smooth picture I cannot use it.
 
 | Asset | Pixel size to draw at | Shown at |
 |---|---|---|
@@ -126,7 +126,45 @@ for UI, Pirata One for the title and harbour names. Keep any shop or card text t
 Warm and quiet on top, a little wrong underneath. Short. Never explain the horror. If an image would only work with a caption to
 explain the horror, it is too obvious; make it stranger and smaller instead.
 
-## 9. How to answer
+## 9. How to deliver a model or design (so it can be rebuilt faithfully)
+
+Your pictures are references. The game has no image files: every model is rebuilt in code from boxes, cylinders (4 to 8 sides),
+blobs and gables, then flat shaded and dithered. So give me what a modeller needs, not a pretty painting.
+
+### For every 3D prop, building, ship part or character send ONE sheet with:
+1. **Four views on one flat background, same scale, same ground line:** front, side, back and top. Plus one three-quarter view
+   (from the upper left, slightly above) so the volume is clear. Orthographic, no perspective, no camera tilt in the four views.
+2. **Flat colour only.** Each face a single colour from the palette, or at most two colours in a dither. No gradients, no
+   shine, no cast shadow, no painted detail finer than a 2 px block. Show the lit (top-left) and shaded (bottom-right) faces as
+   two clear tones of the same colour.
+3. **A part list, written out:** every part as a primitive. For example: "hull: box 8 x 2.8 x 1.2, tapered at the bow", "mast:
+   6-sided cylinder, 0.2 wide, 7.9 tall", "canopy: 3 blobs, 1.2 to 1.8 wide". Say which parts are hinged, which move, and which
+   glow.
+4. **Dimensions in world units** (1 unit is about 1.3 m) for the overall width, depth and height, and for any part that must be
+   exact. If unsure, say how tall it is next to a villager (1.28 units) or a door (1.4).
+5. **A colour key:** a row of swatches with the hex code under each, and which part uses which. Only palette colours.
+6. **What reads from far away:** one sentence on the silhouette, and the one detail that must survive.
+7. **Version:** region (Crown, Free Cays, Reef, Lantern, Drowned) and dread (0, 3, 4, 5). If it has several versions, send each
+   as its own row on the sheet, same views, same scale.
+8. **Wear and grime:** where it is dirty, mossy, salted or cracked (a few named spots, not an overall texture).
+
+### For a flat image (icon, portrait, card, tile, sprite)
+- At the true pixel size from section 4, or an exact whole multiple with square pixels and no soft edges, on a flat `#ff00ff`
+  background (or transparent PNG).
+- For a tile: seamless, 64x64, and say which of the 16 atlas slots it replaces.
+- For a sprite sheet: frames in one row, same size, and name each frame ("idle 1", "idle 2", "walk 1" ...).
+- For a card or scene: also give a one-line layout note (what is foreground, middle, back) so I can build it as a live scene.
+
+### For a description only
+Write it in this order: what it is and where it lives in the game, the silhouette, the parts with sizes, the colours with hex
+codes, the region and dread, and what is wrong or strange about it (the horror, kept small).
+
+### Keep it honest
+- Say which parts you are unsure of or have guessed (the back, the underside). I would rather ask than invent.
+- If two views disagree, say which one is right.
+- Do not add anything from the "never do" list to make it look nicer. Simpler is easier to rebuild.
+
+## 10. How to answer
 
 For every request give me:
 1. The image.
