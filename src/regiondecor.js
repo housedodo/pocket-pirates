@@ -29,7 +29,7 @@ const ALWAYS = () => true;
 export function regionDecor(d, A, extra, h) {
   const reg = d.region;
   if (!reg || d.lm || d.blight || Math.hypot(d.x, d.z) < 480) return;
-  if (d.nm === 'mere' || d.nm === 'canopy') return;   // these two named islands carry their own props (namedisles.js): no lamp lane, no stake, no tower
+  if (d.nm === 'mere' || d.nm === 'canopy' || d.nm === 'bentpalm') return;   // these two named islands carry their own props (namedisles.js): no lamp lane, no stake, no tower
   const rng = mulberry32((d.seed || 1) * 7919 + 13);
   const st = (b, when, mat) => (extra.states = extra.states || []).push({ b, when, mat });
   const mk = () => { const b = new A.constructor(); b.grime = 0; b.ambient = 1; return b; };   // lamps: flat, full colour
