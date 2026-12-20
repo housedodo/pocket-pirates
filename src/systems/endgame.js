@@ -241,8 +241,6 @@ export function startSeat(credits, from = 'room') {
   const el = $('ending'); el.classList.remove('show', 'live');
   ['endGo', 'endTitle', 'endAgain', 'endBack'].forEach((id) => { (BTN[id] || $(id)).style.display = 'none'; });
   if (from === 'pan') { startPan(credits); return; }
-  const h = $('hud'); if (h) h.classList.add('hidden');
-  rt.over = true;   // the world holds still behind the room
   seatRoom = runSeatRoom({ lines: [ENDINGS.sit.lines[0], ...SEAT], done: () => { seatRoom = null; if (!stale()) startPan(credits); } });
 }
 

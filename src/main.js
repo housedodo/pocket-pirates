@@ -48,7 +48,7 @@ import './sectors.js';
 import { markSeen, isKnown, levels as clueLevels, tableOpen } from './clues.js';
 import { tableOptions, ENDINGS, EPILOGUE, ARRIVAL, EDGE_ASK } from './table.js';
 import { cardFor, dreamsSetup, unpixelate } from './endcards.js';
-import { humGame, tuneShot, walkBack, endScenesTick, releaseLive } from './systems/endscenes.js';   // the three endings that are played, not shown (owner 2026-12-20)
+import { humGame, playShot, walkBack, endScenesTick, releaseLive } from './systems/endscenes.js';   // the three endings that are played, not shown (owner 2026-12-20)
 import { ritualTick, ritualLook, tableGctx, snapshotTable, tableAgain, tableThrow, onEnding, gameOver, initEndgame, guitarTick, guitarDread, unseenTick, unseenDread, bellsStopped, endQuiet, seatPanTick, startSeat } from './systems/endgame.js';
 import { paintStill } from './cavescene.js';
 import { Objectives, MUSINGS, MAIN_GOALS, unlocked, gateRadius, chapterOf, goalText, goalReached } from './objectives.js';
@@ -1103,7 +1103,9 @@ function showEnding(id, roll = null, played = false) {
   onEnding(id, roll);   // what it sets going, and which buttons it has (systems/endgame.js)
   audio.play('ending'); autosave();
   // three endings are played, not shown a card (owner, 2026-12-20; systems/endscenes.js, seatroom.js)
-  if (id === 'tune') { el.querySelector('div').innerHTML = ''; tuneShot(e.lines, () => el.classList.add('live', 'show')); return; }   // a live shot of the Gull, the line over it, then the buttons
+  if (id === 'tune' || id === 'sleep' || id === 'dreams' || id === 'rises' || id === 'clean' || id === 'heavy') {   // a live scene each, the line over it, then the card's buttons over the live view (systems/endscenes.js SHOTS)
+    rt.endCard = null; el.querySelector('div').innerHTML = ''; playShot(id, e.lines, () => el.classList.add('live', 'show')); return;
+  }
   if (id === 'leave') { walkBack(e.lines[0]); return; }   // the ship takes you away by herself, the Table shrinking in her stern
   if (id === 'sit') { startSeat(rollCredits); return; }   // the room, then the last look from the hut (systems/endgame.js)
   el.classList.add('show');
@@ -1116,7 +1118,8 @@ $('endTitle').addEventListener('click', rollCredits);
 initEndgame();   // the closed endings' buttons on this card and the title (systems/endgame.js)
 $('endGo').addEventListener('click', () => {
   const e = state.story.ending; $('ending').classList.remove('show', 'live'); if (!e) return;
-  if (e.id === 'tune') releaseLive();   // the scripted shot lets go of the camera and the helm
+  if (e.id === 'rises' || e.id === 'heavy') releaseLive(); else if (e.id === 'tune' || e.id === 'sleep') releaseLive(); else if (e.id === 'dreams' || e.id === 'clean') releaseLive(3);   // the scripted scene lets go of the camera and the helm
+  if (e.id === 'heavy') { gameOver('heavy'); return; }   // the voyage is closed: the still, and the two ways back (systems/endgame.js)
   if (e.id === 'rises') { abyss.solo = 'leviathan'; rt.forced = 1; abyss.startEnding(true); return; }   // the Eye opens, and nobody wakes: the voyage is over
   if (e.id === 'sit') { startSeat(rollCredits); return; }   // the book, then a ship you do not know (systems/endgame.js)
   if (e.id === 'sleep' || e.id === 'tune') {   // the sea is quiet again: morning, off Tama, as if you had only been out for the night (Good Dreams: nothing changes)
@@ -1255,7 +1258,7 @@ function frame() {
   if (rt.seatPan) seatPanTick(rawDt);   // Your Seat's last look: the world running faster and faster (systems/endgame.js)
   const live = rt.started && !rt.modal && rt.introT < 0 && !rt.over;   // rt.over: a closed voyage (systems/endgame.js)
   const stop = rt.hitstop > 0; if (stop) rt.hitstop -= rawDt;   // hitstop: the world holds still for a blink after a hit (storybeats.js hurtPlayer)
-  const dt = (live && !stop ? rawDt : 0) * (rt.seatPan ? rt.seatPan.speed : 1);   // simulation time: frozen while a menu is open; Your Seat's pan runs it fast
+  const dt = (live && !stop ? rawDt : 0) * (rt.seatPan ? rt.seatPan.speed : rt.endSpeed || 1);   // simulation time: frozen while a menu is open; Your Seat's pan runs it fast
   const ashore = rt.modal === 'harbour' || rt.modal === 'greet' || rt.modal === 'yard';
   const vdt = live || ashore || rt.titleScene ? rawDt : 0;  // ashore the world keeps moving (people, gulls, waves) while the clock stands still
   rt.tNow += dt; rt.animT += vdt;

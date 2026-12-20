@@ -688,8 +688,15 @@
     #humGame { position: fixed; inset: 0; z-index: var(--z-ending); background: rgba(6,4,14,0); opacity: 0; transition: opacity 1.4s steps(7), background 1.4s steps(7); cursor: pointer; touch-action: none; }
     #humGame.on { opacity: 1; background: rgba(6,4,14,.9); } #humGame.end { opacity: 0; background: rgba(6,4,14,0); }
     #humGame i { position: absolute; width: 2.2vmin; height: 3.2vmin; margin: -1.6vmin 0 0 -1.1vmin; background: #2a2440; image-rendering: pixelated; transition: background .4s steps(3); }
-    #humGame i.next { background: #ffb050; animation: humbreath 1.8s steps(4) infinite; } #humGame i.lit { background: #ffe08a; box-shadow: 0 0 0 .6vmin rgba(255,176,80,.28); }
-    @keyframes humbreath { 50% { transform: scale(1.5); background: #ffe08a; } }
+    #humGame i.next { background: #ffb050; animation: humbreath 1.8s steps(4) infinite; } #humGame i.lit { background: #ffe08a; box-shadow: 0 0 0 .6vmin rgba(255,176,80,.28); } #humGame i.no { transform: translateX(.5vmin); }
+    #humGame .hmark { position: absolute; width: 3.5vmin; height: 3.5vmin; margin: -1.75vmin 0 0 -1.75vmin; image-rendering: pixelated; } #humGame .hmark.next { animation: humbreath 1.8s steps(4) infinite; }
+    #humGame .hpad { position: absolute; left: 50%; bottom: 7vh; width: 17vmin; height: 17vmin; margin-left: -8.5vmin; }
+    #humGame .hpad b { position: absolute; width: 5.6vmin; height: 5.6vmin; background: #241c4c; box-shadow: 0 0 0 .5vmin #1b1538; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    #humGame .hpad b canvas { width: 3.5vmin; height: 3.5vmin; image-rendering: pixelated; } #humGame .hpad b.hit { background: #ffb050; }
+    #humGame .kU { left: 5.7vmin; top: 0; } #humGame .kL { left: 0; top: 5.7vmin; } #humGame .kD { left: 5.7vmin; top: 11.4vmin; } #humGame .kR { left: 11.4vmin; top: 5.7vmin; }
+    @keyframes humbreath { 50% { transform: scale(1.4); } }
+    body.endlock #toasts, body.endlock #mate { display: none !important; }   /* a played ending is only watched */
+    #seatBlink { position: fixed; inset: 0; background: #05040a; opacity: 0; pointer-events: none; z-index: var(--z-fade); transition: opacity .25s steps(3); } #seatBlink.on { opacity: 1; }
     #endCap, #seatCap { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); width: min(560px, 88vw); text-align: center; z-index: var(--z-credits); pointer-events: none; opacity: 0; transition: opacity .9s steps(6); font: 16px "DotGothic16", monospace; color: #fff4d8; text-shadow: 0 2px 0 #06040e, 0 0 6px #06040e; }
     #endCap.on, #seatCap.on { opacity: 1; }
     #ending.live { background: transparent; } #ending.live #endArt { display: none; } #ending.live .endbtns { background: transparent; }
