@@ -695,6 +695,7 @@
     #humGame .hpad b canvas { width: 3.5vmin; height: 3.5vmin; image-rendering: pixelated; } #humGame .hpad b.hit { background: #ffb050; }
     #humGame .kU { left: 5.7vmin; top: 0; } #humGame .kL { left: 0; top: 5.7vmin; } #humGame .kD { left: 5.7vmin; top: 11.4vmin; } #humGame .kR { left: 11.4vmin; top: 5.7vmin; }
     @keyframes humbreath { 50% { transform: scale(1.4); } }
+    body.endwarm::after { content: ''; position: fixed; inset: 0; z-index: 29; pointer-events: none; background: linear-gradient(#ffe0a0 0%, #ffc890 42%, #ff9a70 50%, #ffd8a0 100%); mix-blend-mode: overlay; opacity: .55; }   /* The Tune Is Kept: warm and safe, gold above the horizon and rose on the water */
     body.endlock #toasts, body.endlock #mate { display: none !important; }   /* a played ending is only watched */
     #seatBlink { position: fixed; inset: 0; background: #05040a; opacity: 0; pointer-events: none; z-index: var(--z-fade); transition: opacity .25s steps(3); } #seatBlink.on { opacity: 1; }
     #endCap, #seatCap { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); width: min(560px, 88vw); text-align: center; z-index: var(--z-credits); pointer-events: none; opacity: 0; transition: opacity .9s steps(6); font: 16px "DotGothic16", monospace; color: #fff4d8; text-shadow: 0 2px 0 #06040e, 0 0 6px #06040e; }

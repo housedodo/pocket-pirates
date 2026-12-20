@@ -119,8 +119,8 @@ const mix = (a, b, k) => a + (b - a) * k;
  *  off the island (P), `d`: the island. time/sky/dread set the light; cam(k, P, d) gives the camera along k = 0..1 over `len` seconds; the
  *  ending's line comes over it, then the card's buttons over the live view. The painted cards (endcards.js) are no longer shown. */
 const SHOTS = {
-  tune: { time: 0.8, ship: true, len: 26,   // a still night: the Gull at anchor, the violin far off; the camera crosses the water to her and rises a little
-    cam: (k, P) => ({ pos: [P.x - 22 + 8 * k, 2.2 + 1.6 * k, P.z - 3.5 + 2.5 * k], look: [P.x, 3.4 + 0.5 * k, P.z - 0.5 * k] }) },
+  tune: { time: 0.7, ship: true, len: 26, dread: 0, force: { cloud: 0.06, rain: 0, storm: 0, fog: 0, calm: 1 }, warm: true,   // safe and warm, no dread at all: the golden hour, the Gull at anchor on a kind sea, the lanterns lit, the violin far off; the camera crosses the water to her and rises a little
+    cam: (k, P) => ({ pos: [P.x - 20 + 7 * k, 2.4 + 1.6 * k, P.z - 3.5 + 2.5 * k], look: [P.x, 3.6 + 0.5 * k, P.z - 0.5 * k] }) },
   dreams: { time: 0.775, ship: true, len: 24,   // the old card's picture, alive: the Gull side on at anchor, the moon's road, nothing happens
     cam: (k, P) => ({ pos: [P.x - 21 + 3 * k, 2.6 + 0.5 * k, P.z - 0.8], look: [P.x, 3.6, P.z] }) },
   sleep: { time: 0.275, ship: true, len: 26, sky: { cloud: 0.15 },   // first light: the sea has breathed out; the island's table, the Gull off the shore; the camera drifts in
@@ -143,6 +143,8 @@ export function playShot(id, lines, onDone) {
   state.time = c.time;
   const w = G.weather; w.calmHold = 240; w.cloud = 0; w.rain = 0; w.storm = 0; w.fog = 0; if (c.sky) Object.assign(w, c.sky);
   if (c.dread != null) rt.forced = c.dread;
+  if (c.force) w.force = { ...c.force };               // the weather is held (the Seat's skies do the same)
+  if (c.warm) document.body.classList.add('endwarm');   // a warm grade over the whole picture: the one ending that is safe
   rt.camHeading = Math.PI; rt.yawT = 0; rt.camYaw = 0;
   const P = ship.pos, T = { t: 0, ships: [], struck: false };
   if (c.ships && G.traffic) {   // hers at anchor off the table; the other comes in from the open water on her, and runs on past
@@ -157,7 +159,7 @@ export function playShot(id, lines, onDone) {
     if (c.ships && !T.struck && T.t > 9) { T.struck = true; rt.shake = 0.5; if (G.audio) G.audio.play('bump', { vol: 1 }); }   // the strike, and the run
   };
   rt.endTick(0);
-  rt.endCleanup = () => { for (const s of T.ships) { const T2 = G.traffic, i = T2 ? T2.ships.indexOf(s) : -1; if (i >= 0) { T2.scene.remove(s.root); if (s.wake) s.wake.dispose(T2.scene); T2.ships.splice(i, 1); } } T.ships = []; ship.root.visible = true; };
+  rt.endCleanup = () => { document.body.classList.remove('endwarm'); if (c.force) w.force = null; if (c.dread === 0) { rt.forced = null; rt.dread = 0.02; } for (const s of T.ships) { const T2 = G.traffic, i = T2 ? T2.ships.indexOf(s) : -1; if (i >= 0) { T2.scene.remove(s.root); if (s.wake) s.wake.dispose(T2.scene); T2.ships.splice(i, 1); } } T.ships = []; ship.root.visible = true; };
   let i = 0;
   const next = () => { if (i < lines.length) caption(lines[i++], 5600, next); else onDone(); };
   setTimeout(next, 3000);
