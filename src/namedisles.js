@@ -46,6 +46,11 @@ export const NAMED = {
     lobes: [0.05, 0.06, 0.03, 4.3, 5.7, 6.1], dockTh: 2.98, custom: 'silent', sleepy: true, region: 'drowned', bare: true,
     blurb: 'Two carved fish-heads at the harbour mouth and a quiet quay of stone. Nothing is bought here. The water is not for the casks.',
     lines: { dock: ['Every window faces the water.', 'Nobody on the quay looks at the sea. Nobody looks at you, either.'], water: 'A woman at the well shakes her head at your casks. She does not say why.' } },
+  // (owner, 2026-12-20: "replace one of the small islands with this one, the drowned canopy": a rolled mangrove isle of the Drowned, cell 13,-11)
+  canopy: { id: 'canopy', ship: null, key: '13,-11', name: 'The Drowned Canopy', kind: 'canopy', type: 'rocky', x: 1430.209668010939, z: -1215.5501102819107, r: 10, H: 11.5,
+    lobes: [0.05, 0.04, 0.03, 0.6, 2.2, 4.1], region: 'drowned', bare: true, alc: 2.44,   // alc: the way the cove and its dark alcove face (towards home)
+    blurb: 'A crooked stack of grey rock under mangroves, with broken columns standing in the shallows. Pale pods hang in the roots. Nothing to land for.',
+    lines: { near: ['Pale pods hang in the roots like lamps. Nobody lit them.'] } },
 };
 /** for world.js FORCED: the six cells, forced one by one */
 export const NAMED_FORCED = Object.fromEntries(Object.values(NAMED).map((n) => [n.key, { type: n.type, x: n.x, z: n.z, r: n.r, named: n.id, name: n.name }]));
@@ -95,6 +100,14 @@ export function nmHeight(d, t, th, n, lx, lz) {
       const quay = 1.15 * (1 - sm(0.7, 0.99, t)) * ramp;
       return Math.max(plinth * (0.94 + 0.12 * n), quay, 0.5 * (1 - sm(0.85, 1, t)));
     }
+    case 'canopy': {   // a stepped, crooked stack: base ledges, a mid terrace, a peak off the middle; a cove cut into the front; shallows all round
+      const u = Math.abs(angleDiff(th, NAMED.canopy.alc)), tp = Math.hypot(lx - 1.3, lz + 1.0) / d.r;
+      const tt = t * (1 + 0.13 * Math.sin(th * 3 + 1.3) + 0.06 * Math.sin(th * 7 + n));   // each tier's edge is crooked
+      const rock = Math.max(3.9 * (1 - sm(0.69, 0.76, tt)), 7.5 * (1 - sm(0.45, 0.51, tt)), d.H * (1 - sm(0.2, 0.27, tp))) * (0.92 + 0.16 * n);
+      const nf = -0.6 + 0.9 * (1 - sm(0.28, 0.5, t)), c = (1 - sm(0.2, 0.3, t * Math.sin(u))) * sm(0.24, 0.3, t * Math.cos(u)) * (u < 1.6 ? 1 : 0);   // the cove: a channel of even width in from the front, water at its mouth, a shelf at its back
+      const sea = -0.55 + 0.85 * (1 - sm(0.72, 0.86, t));
+      return Math.max(rock * (1 - c) + nf * c, sea);
+    }
     default: return null;   // the Depths keep the sandbar's own: a bare dark spit
   }
 }
@@ -113,6 +126,12 @@ export function nmColor(d, hc, slope, noise) {
       if (hc < 1.7 && slope < 0.3) return noise > 0.5 ? col('#6a6866') : col('#5a5a5c');   // the cave's quay
       if (hc > 9 && slope < 0.45) return noise > 0.5 ? col('#3f5a3a') : noise > 0.25 ? col('#34483a') : col('#44444a');
       return slope > 0.45 ? (Math.floor(hc * 0.7) % 2 ? col('#3a3a42') : col('#4a4a52')) : (noise > 0.5 ? col('#4a4a50') : col('#3c3c44'));
+    case 'canopy':
+      if (hc < 0.0) return col('#6f8078');                                    // the seabed in the shallows
+      if (hc < 0.9) return col('#2e2a38');                                    // damp, dark at the waterline
+      if (slope > 0.45) return noise > 0.62 ? col('#7a7290') : noise > 0.3 ? col('#6a6280') : col('#5a5268');
+      if (hc > 1.5 && noise > 0.66) return noise > 0.85 ? col('#4a9a40') : col('#3f7a38');   // a little moss on the flat tops
+      return noise > 0.5 ? col('#6a6280') : col('#5a5268');
     case 'depths': return hc < 0.15 ? col('#26292b') : noise > 0.55 ? col('#3a3e40') : col('#34383a');
     case 'corpse':
       if (hc < 0.6) return col('#1f1f23');
@@ -442,6 +461,77 @@ export function nmDecor(d, rng, A, B, D, extra, h) {
     for (const [a, Rr, c] of [[0.9, 22, '#b8503a'], [2.6, 27, '#e8dcc0'], [4.1, 24, '#b8503a'], [5.5, 44, '#e8dcc0'], [1.9, 46, '#b8503a'], [3.3, 45, '#e8dcc0']]) buoy(A, Math.cos(a) * Rr, Math.sin(a) * Rr, c);
     const disc = new h.Builder(); disc.cyl(0, 0.36, 0, N.ringR - 3, N.ringR - 3, 0.02, 14, '#0e4a50', TILE.white, false);   // the glow on the water: dim, night only
     st(disc, night, h.glow); st(G, night, h.glow);
+    return;
+  }
+  if (d.nm === 'canopy') {   // The Drowned Canopy (owner's design, 2026-12-20): grey stepped rock, mangroves with hanging roots and pods, columns in the shallows
+    const ALC = NAMED.canopy.alc, R = (th) => h.shoreR(d, th), T = (x, z) => h.terrainHeight(d, x, z);
+    const P = (th, t) => { const r = R(th) * t, x = Math.cos(th) * r, z = Math.sin(th) * r; return [x, T(x, z), z]; };
+    const WOOD = '#7a4a24', WET = '#5a3418', LIT = '#6aa456', SHADE = '#4a9a40', MARB = '#9a92a6', MARBD = '#6a6078', DAMP = '#2e2a38';
+    const night = (i) => !!(i.tod && (i.tod.night || 0) + (i.tod.twilight || 0) * 0.8 > 0.22);
+    const pods = [];   // [x, y, z]: the pale hanging pods, drawn solid by day and as a glow at night
+    const column = (x, z, ht, lean = 0, ry = 0, y0 = Math.min(T(x, z), 0.4)) => {   // a six-sided marble column on a damp foot, a flat cap
+      A.push(x, y0 - 0.5, z, ry, 1, 1, 1, lean, 0);
+      A.cyl(0, 0, 0, 0.36, 0.4, 0.5 + 0.6, 6, DAMP, TILE.stone, false);
+      A.cyl(0, 1.1, 0, 0.28, 0.34, ht - 1.1, 6, MARB, TILE.stone, false);
+      A.box(0, ht, 0, 0.8, 0.25, 0.8, '#aaa2b4', TILE.stone);
+      A.pop();
+    };
+    const tree = (x, y, z, s, ph, weep, withPods) => {   // a mangrove on stilt roots: crooked trunk, a lumpy crown, vines and pods under it
+      const lean = (rng() - 0.5) * 0.2, ry = rng() * 6.28, ht = ph * s;
+      A.push(x, y, z, ry, 1, 1, 1, lean, lean * 0.5);
+      A.cyl(0, 0, 0, 0.3 * s, 0.17 * s, ht, 6, WOOD, TILE.bark, false);
+      const nr = 5 + Math.floor(rng() * 3);
+      for (let k = 0; k < nr; k++) {   // stilts flaring from the trunk's foot down into the water or over the rock
+        const a = (k / nr) * 6.283 + rng() * 0.5, rl = (1.5 + rng() * 0.9) * s;
+        A.push(0, 0.9 * s, 0, a, 1, 1, 1, 0, -0.62 - rng() * 0.25);
+        A.cyl(0, -rl, 0, 0.07 * s, 0.12 * s, rl, 4, k % 2 ? WOOD : WET, TILE.bark, false);
+        A.pop();
+      }
+      A.cyl(0, -0.7, 0, 0.4 * s, 0.4 * s, 0.7, 6, WET, TILE.bark, false);   // the waterlogged foot, darker
+      for (let k = 0; k < 4; k++) {   // the crown: three or four lumps, one side heavier
+        const a = k * 1.7 + rng(), rx = (0.6 + rng() * 0.8) * s;
+        A.blob(Math.cos(a) * rx * 0.9, ht + (0.2 + (k % 2) * 0.5) * s, Math.sin(a) * rx * 0.9, (1.15 + rng() * 0.6) * s, (0.65 + rng() * 0.3) * s, (1.05 + rng() * 0.5) * s, k % 2 ? LIT : SHADE, TILE.white, 0.28, k + Math.floor(x));
+      }
+      A.blob(0, ht - 0.15 * s, 0, 1.5 * s, 0.4 * s, 1.4 * s, '#3a7a34', TILE.white, 0.22, 9);   // the dark underside
+      const nv = weep ? 7 : 3;
+      for (let k = 0; k < nv; k++) {   // vines: thin ribbons hanging from the crown
+        const a = rng() * 6.283, rv = (0.5 + rng() * 1.0) * s, len = (1.2 + rng() * 1.6) * s;
+        A.box(Math.cos(a) * rv - 0.07, ht - len + 0.2 * s, Math.sin(a) * rv, 0.15, len, 0.05, k % 2 ? SHADE : LIT, TILE.leaf);
+      }
+      if (withPods) for (let k = 0; k < 2 + Math.floor(rng() * 2); k++) {
+        const a = rng() * 6.283, rv = (0.4 + rng() * 0.7) * s, py = ht - (0.6 + rng() * 0.5) * s;
+        A.box(Math.cos(a) * rv - 0.02, py, Math.sin(a) * rv - 0.02, 0.04, 0.5, 0.04, SHADE, TILE.bark);   // the stem
+        // (the pod is built in the tree's frame, so it hangs where the tree leans)
+        pods.push([ry, lean, x, y, z, Math.cos(a) * rv, py - 0.3, Math.sin(a) * rv]);
+        A.blob(Math.cos(a) * rv, py - 0.3, Math.sin(a) * rv, 0.2, 0.32, 0.2, '#cfe6a0', TILE.white, 0.12, k + 3);
+      }
+      A.pop();
+    };
+    // the rock's own: damp bands, ledges of loose stone
+    for (let i = 0; i < 6; i++) { const th = 0.4 + i * 1.05 + rng() * 0.4; if (Math.abs(angleDiff(th, ALC)) < 0.5) continue; const [x, , z] = P(th, rr(rng, 1.1, 1.3)), s = rr(rng, 0.8, 1.3); A.blob(x, 0.1 + s * 0.2, z, s, s * 0.75, s, '#4a4458', TILE.stone, 0.3, i + 11); A.blob(x, 0.02, z, s * 1.4, 0.1, s * 1.4, '#f2f6f6', TILE.white, 0.3, i); }   // offshore boulders in a foam ring
+    // the trees: three at the peak, two on the terrace, three at the water
+    const spots = [[0.5, 0.06, 1.0, 1.15, 3.2, 1, 1], [3.1, 0.1, 0.9, 1.0, 2.8, 0, 1], [5.2, 0.12, 0.95, 1.05, 3.0, 0, 0], [1.2, 0.38, 0.85, 1.0, 2.4, 1, 1], [4.4, 0.4, 0.9, 0.95, 2.2, 0, 0],
+      [3.6, 0.9, 1.0, 1.0, 2.8, 0, 1], [5.9, 0.95, 1.1, 1.1, 2.6, 1, 1], [0.35, 1.12, 1.2, 1.0, 2.6, 0, 0]];
+    for (const [th, t, , s, ph, weep, wp] of spots) { const [x, y, z] = P(th, t); tree(x, y < 0 ? -0.5 : y, z, s, ph, weep, wp); }
+    // the ruins: an arch across the cove's mouth, columns in the shallows, a few on the ledge and one at the top
+    { const [cx, , cz] = P(ALC, 1.02), ax = Math.sin(ALC), az = -Math.cos(ALC);
+      column(cx + ax * 1.7, cz + az * 1.7, 3.9, 0, ALC); column(cx - ax * 1.7, cz - az * 1.7, 3.4, 0.08, ALC);
+      A.push(cx, 3.5, cz, Math.PI / 2 - ALC, 1, 1, 1, 0, 0.06); A.box(0, 0, 0, 3.4, 0.5, 0.6, MARB, TILE.stone, TILE.stone, SHADE); A.pop();   // the lintel, a little down at one end, moss on top
+      A.blob(cx + ax * 0.3, 3.95, cz + az * 0.3, 0.9, 0.18, 0.4, SHADE, TILE.white, 0.2, 5);
+      for (const [l, f, ht, k] of [[-4.6, 1.12, 3.0, 0], [3.8, 1.2, 2.8, 0], [-6.0, 1.06, 2.6, 0.0], [5.6, 0.98, 3.6, 0.17]]) {   // standing in the water; the last leans, towards the cove
+        const x = cx + ax * l + Math.cos(ALC) * (f - 1.02) * R(ALC), z = cz + az * l + Math.sin(ALC) * (f - 1.02) * R(ALC);
+        column(x, z, ht, k ? -k : 0, Math.atan2(cx - x, cz - z) + (k ? 0 : 0.4));
+      }
+      A.box(cx + Math.cos(ALC) * 0.4, -0.45, cz + Math.sin(ALC) * 0.4 + 0.2, 1.4, 0.35, 0.6, MARBD, TILE.stone);   // a fallen drum under the water
+    }
+    for (const [th, t, ht] of [[ALC + 0.5, 0.58, 2.8], [ALC + 0.75, 0.62, 3.2], [ALC - 0.7, 0.6, 2.6], [0.4, 0.12, 3.0], [0.9, 0.14, 2.6]]) { const [x, y, z] = P(th, t); column(x, z, ht, (rng() - 0.5) * 0.06, rng() * 6, y); }
+    { const [x, y, z] = P(ALC + 0.35, 0.34); A.box(x, y + 0.01, z, 3.0, 0.15, 0.8, '#5a5266', TILE.stone); }   // a worn step to the cove's back
+    // the cave: a flat black face at the back of the cove; there is no wall behind it
+    { const r0 = R(ALC) * 0.4, x = Math.cos(ALC) * r0, z = Math.sin(ALC) * r0; A.push(x, 0.3, z, Math.PI / 2 - ALC); A.box(0, -0.4, 0, 5.2, 4.8, 0.2, '#07050c', TILE.white); A.pop(); }
+    // pods at night: a pale green glow, one group (never more than two glow groups here)
+    const Gp = new h.Builder();
+    for (const [ry, lean, x, y, z, lx, ly, lz] of pods) { Gp.push(x, y, z, ry, 1, 1, 1, lean, lean * 0.5); Gp.blob(lx, ly, lz, 0.26, 0.4, 0.26, '#d8f0b0', TILE.white, 0.12, 4); Gp.pop(); }
+    st(Gp, night, h.glow);
     return;
   }
   if (d.nm === 'corpse') {

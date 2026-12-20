@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 323fe52 on 2026-12-20. 2107 in-game lines carry an ID.
+into the game. Built from commit af63177 on 2026-12-20. 2109 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2107 lines.
+line says which file it goes back into. 2109 lines.
 
 
 
@@ -2925,6 +2925,10 @@ line says which file it goes back into. 2107 lines.
 
 ### MAIN / ADDED 2026-12-15
   MAIN-0589 | A cold fire, a hammock, a tin of biscuit, unopened. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
+
+### MAIN / ADDED 2026-12-20
+  MAIN-0590 | A crooked stack of grey rock under mangroves, with broken columns standing in the shallows. Pale pods hang in the roots. Nothing to land for.
+  MAIN-0591 | Pale pods hang in the roots like lamps. Nobody lit them.
 
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
