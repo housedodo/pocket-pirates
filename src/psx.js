@@ -61,14 +61,14 @@ export const getGrit = () => grit || (grit = makeGrit());
  *  - optional second vertex colour set ("colorB") that the world swaps to as dread rises
  *  - global light level multiplies everything except glowing texels (windows, lanterns, eyes)
  */
-// Leaves in the wind (art direction 2026-12-15, "more alive"): a frond the builder marked (builder.js sway: a whole number 2..6 added
-// to its u; the atlas repeats, so the texel is the same) bends downwind, more at the tip than the root, with the sea's swell as the wind's
+// Leaves in the wind (art direction 2026-12-15, "more alive"): a frond the builder marked (builder.js sway: a weight 0..1 in its own
+// vertex attribute, swayW) bends downwind, more at the tip than the root, with the sea's swell as the wind's
 // strength, a slow gust that runs across the island and a quick flutter. Stepped like everything else (uTime is 12 a second). The
 // uniforms are declared here and not in VERT_HEAD: the sea's own shader declares uTime and uWave.
-const SWAY_HEAD = /* glsl */`uniform float uTime; uniform float uWave; uniform vec2 uWindDir;`;
+const SWAY_HEAD = /* glsl */`uniform float uTime; uniform float uWave; uniform vec2 uWindDir; attribute float swayW;`;
 const SWAY_BODY = /* glsl */`
-  if (uv.x > 1.5) {
-    float sw = (floor(uv.x) - 2.0) * 0.25;   // 0 at the root, 1 at the tip
+  if (swayW > 0.0) {
+    float sw = swayW;   // 0 at the root, 1 at the tip (its own vertex attribute: builder.js)
     vec3 swp = (modelMatrix * vec4(transformed, 1.0)).xyz;
     float gust = 0.55 + 0.45 * sin(uTime * 0.8 - dot(swp.xz, uWindDir) * 0.09);
     float flut = sin(uTime * 3.3 + swp.x * 0.7 + swp.z * 0.53);
