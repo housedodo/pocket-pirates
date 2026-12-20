@@ -3264,3 +3264,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - Hum: `humGame` is a minigame: arrows left/up/right/down = F Ab C Bb, tune L U R D R U D L; pad d-pad and on-screen arrows; no fail.
 - `seatroom.js` rebuilt with `Builder`, atlas tiles, grime, the game's post pass; it floats over the water off the Table; the window shows the real sky, weather and boats, the clock running 4x to 38x.
 - Known: the candle flames and pools read pale, not warm (additive colour in the linear pipeline); Long Sleep's first light is grey, not golden; the Lower in the Water schooner is hard to see at that range. Not verified: motion and sound on a real GPU, the whole flow by hand.
+
+## 2026-12-20: palm fronds striped yellow (fixed), Gemini art prompt
+- Bug: the wind-sway marker (commit c928625) was a whole number added to the uv `u`; it interpolated across each frond triangle and swept the texture over whole atlas tiles (yellow, white, brown stripes). Now `Builder` writes a `swayW` vertex attribute (0 = still, 0.25..1 = weight by height) and `psx.js` reads it. Checked headless on Tama (green fronds, no console errors); `npm run smoke` not re-run after this fix.
+- `docs/GEMINI_ART_PROMPT.md`: a paste-in art-direction prompt for designing sprites and props with Gemini (look, palette, sizes, scale, dread versions, rules).
