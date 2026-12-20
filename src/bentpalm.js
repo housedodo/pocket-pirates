@@ -21,7 +21,10 @@ const lvlStage = (v) => (v < 0.34 ? 0 : v < 0.67 ? 1 : 2);
 export const bentStage = (i) => (override != null ? lvlStage(override) : Math.max(lvlStage((i.gctx && i.gctx.dread) || 0), i.isDark ? 2 : 0));
 
 /** height at polar t (0 centre, 1 shore) and angle th; n = noise 0..1: sand crescent in front, a cove cut into its mouth, a plateau on the back arc */
-export function bentHeight(d, t, th, n) {
+/** the shore line: the cove is open water, so in front the shore falls back to the cove's inner edge (the ship can sail in; the foam outlines the sand) */
+export function bentShore(d, th, R) { return R * (1 - 0.53 * (1 - sm(0.55, 0.8, Math.abs(angleDiff(th, FRONT))))); }
+export function bentHeight(d, tIgnored, th, n, lx, lz) {
+  const t = Math.hypot(lx, lz) / d.r;   // (the shore dips at the cove, so the shape is measured against the island's own radius)
   const u = Math.abs(angleDiff(th, FRONT)), back = sm(0.9, 1.9, u);
   const land = 0.7 * (1 - sm(0.5, 0.93, t)) - 0.55 * sm(0.9, 1.0, t);
   const plateau = (4.4 + 2.4 * n) * back * sm(0.4, 0.47, t) * (1 - sm(0.9, 0.97, t));
@@ -43,18 +46,21 @@ export function bentColor(d, hc, slope, noise) {
 // ---------------------------------------------------------------------------------------------------------------- the props
 const WOOD = ['#a0662e', '#8a5428', '#c8a878'], WOOD_D = ['#5a3418', '#3c3848', '#4a3a40'];
 const STAGES = [0, 1, 2];
+/** the pier: lateral offset from the cove's axis, and its start and end along it (local units); `bentPierHead` is its end in world units */
+export const PIER = { lat: 4.6, r0: 8.6, r1: 19.2 };
+export const bentPierHead = () => ({ x: BENT.x + Math.cos(FRONT) * PIER.r1 - Math.sin(FRONT) * PIER.lat, z: BENT.z + Math.sin(FRONT) * PIER.r1 + Math.cos(FRONT) * PIER.lat });
 /** the props (world.js decorate via namedisles.js nmDecor; h = { terrainHeight, shoreR, Builder, glow }) */
 export function bentDecor(d, rng, A, B, D, extra, h) {
   const st = (b, when, mat) => (extra.states = extra.states || []).push({ b, when, mat });
-  const R = (th) => h.shoreR(d, th), T = (x, z) => h.terrainHeight(d, x, z);
-  const P = (th, t) => { const r = R(th) * t, x = Math.cos(th) * r, z = Math.sin(th) * r; return [x, T(x, z), z]; };
+  const T = (x, z) => h.terrainHeight(d, x, z);
+  const P = (th, t) => { const r = d.r * t, x = Math.cos(th) * r, z = Math.sin(th) * r; return [x, T(x, z), z]; };
   const night = (i) => !!(i.tod && (i.tod.night || 0) + (i.tod.twilight || 0) * 0.8 > 0.22);
   const mk = (flat) => { const b = new h.Builder(); if (flat) b.darkSame = true; return b; };
   const sets = STAGES.map((s) => mk(s > 0));   // one builder per pose, the dark ones keep their own colours in either mood
   const pose = (s, fn) => fn(sets[s], s);
   const ry0 = Math.PI / 2 - FRONT;             // turns local +z to point out of the cove (the door's face)
 
-  // ---- always: the drum's base, the plank ring, the braziers' pedestals, the cliff's vines and loose wedges, the boulders at the cove's mouth
+  // ---- always: the drum's base, the plank ring, the braziers' pedestals, the cliff's vines and loose wedges, the pier
   for (let k = 0; k < 22; k++) {   // the plank ring: flat weathered boards laid radially round an eleven-wide circle
     const a = (k / 22) * 6.283 + 0.07 * (k % 3), x = Math.cos(a) * 5.5, z = Math.sin(a) * 5.5, y = Math.max(0.2, T(x, z)) + 0.02;
     A.push(x, y, z, -a + (k % 4 - 1.5) * 0.03); A.box(-0.7, 0, -0.22, 1.4, 0.15, 0.45, WOOD[k % 3], TILE.planks); A.pop();
@@ -72,10 +78,12 @@ export function bentDecor(d, rng, A, B, D, extra, h) {
     const th = BACK + (k - 6.5) / 6.5 * 1.8 + rng() * 0.1, [x, y, z] = P(th, 0.455), len = 2 + rng() * 2.2;
     A.box(x - 0.07, Math.max(0.6, y - len), z, 0.15, len, 0.05, k % 2 ? '#4a9a40' : '#6aa456', TILE.leaf);
   }
-  for (const [a, t] of [[0.62, 1.12], [-0.62, 1.1], [1.0, 1.18], [-1.0, 1.2], [0.12, 1.28]]) {   // the boulders that frame the cove's mouth, each in its foam
-    const [x, , z] = P(FRONT + a, t), s = 1.2 + rng() * 1.0;
-    A.blob(x, 0.1 + s * 0.3, z, s, s * 0.85, s, '#7a7290', TILE.stone, 0.3, Math.floor(rng() * 9));
-    A.blob(x, 0.02, z, s * 1.45, 0.1, s * 1.45, '#f2f6f6', TILE.white, 0.3, 2);
+  // the pier: along the cove's left side, from the sand out over the water, so a boat lies beside it with the cove's middle left open
+  { const ax = Math.cos(FRONT), az = Math.sin(FRONT), tx = -az, tz = ax, L = PIER.lat;
+    const at = (r, l) => [ax * r + tx * l, az * r + tz * l];
+    for (let k = 0; k < 11; k++) { const [x, z] = at(PIER.r0 + 0.5 + k, L); A.push(x, 0.9, z, ry0); A.box(-1.0, 0, -0.52, 2.0, 0.14, 1.04, WOOD[k % 3], TILE.planks); A.pop(); }   // the deck
+    for (let k = 0; k <= 5; k++) for (const sg of [-1, 1]) { const [x, z] = at(PIER.r0 + k * 2.2, L + sg * 0.95); A.cyl(x, -1.4, z, 0.16, 0.16, 2.45, 5, WOOD_D[0], TILE.bark, false); }   // the piles
+    { const [x, z] = at(PIER.r1 + 0.2, L + 0.95); A.cyl(x, 0.9, z, 0.2, 0.2, 0.7, 5, '#5a3418', TILE.bark, true); }   // a bollard at the head
   }
 
   // ---- by pose

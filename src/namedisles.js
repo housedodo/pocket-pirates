@@ -61,7 +61,7 @@ export const NAMED = {
   bentpalm: { id: 'bentpalm', ship: null, key: BENT.key, name: BENT.name, kind: 'bentpalm', type: 'jungle', x: BENT.x, z: BENT.z, r: BENT.r, H: BENT.H,
     lobes: [0.03, 0.03, 0.02, 0.8, 2.4, 4.4], region: 'free', bare: true,
     blurb: 'A sand crescent round a bright cove, a cliff of palms behind it, and a door standing alone on the sand. Nothing is behind the door.',
-    lines: { near: ['A door stands alone on the sand. Nothing is behind it.'] } },
+    lines: { near: ['A door stands alone on the sand. Nothing is behind it.'], ashore: 'Planks laid round a stone, and on the stone a door, with nothing behind it.' } },
 };
 /** for world.js FORCED: the six cells, forced one by one */
 export const NAMED_FORCED = Object.fromEntries(Object.values(NAMED).map((n) => [n.key, { type: n.type, x: n.x, z: n.z, r: n.r, named: n.id, name: n.name }]));
@@ -111,7 +111,7 @@ export function nmHeight(d, t, th, n, lx, lz) {
       const quay = 1.15 * (1 - sm(0.7, 0.99, t)) * ramp;
       return Math.max(plinth * (0.94 + 0.12 * n), quay, 0.5 * (1 - sm(0.85, 1, t)));
     }
-    case 'bentpalm': return bentHeight(d, t, th, n);
+    case 'bentpalm': return bentHeight(d, t, th, n, lx, lz);
     case 'canopy': {   // a stepped, crooked stack: base ledges, a mid terrace, a peak off the middle; a cove cut into the front; shallows all round
       const u = Math.abs(angleDiff(th, NAMED.canopy.alc)), tp = Math.hypot(lx - 1.55, lz + 1.2) / d.r;
       const tt = t * (1 + 0.13 * Math.sin(th * 3 + 1.3) + 0.06 * Math.sin(th * 7 + n));   // each tier's edge is crooked

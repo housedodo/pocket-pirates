@@ -18,6 +18,7 @@ import { arcIdOf, ARCS } from './harbourlife.js';
 import { harbourKit, familyHouse, familyBuilding, tamaKit } from './housefamilies.js';
 import { FLORA, plantIsland, palmStands } from './flora.js';
 
+import { bentShore } from './bentpalm.js';
 import { NAMED_SEED, NAMED_FORCED, NAMED_STYLES, shapeNamed, nmHeight, nmColor, nmDecor, bindNamed } from './namedisles.js';
 import { forcedCells, shapeLandmark, cutShore, lmHeight, lmColor, lmDecor, LM_DARK } from './landmarks.js';
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
@@ -213,6 +214,7 @@ export function pierOf(d) { if (!d || d.dockTh === undefined) return d ? { x: d.
 export function shoreR(d, th) {
   const L = d.lobes;
   const R = d.r * (1 + L[0] * Math.sin(2 * th + L[3]) + L[1] * Math.sin(3 * th + L[4]) + L[2] * Math.sin(5 * th + L[5])) * (d.elong ? shoreK(d, th) : 1);
+  if (d.nm === 'bentpalm') return bentShore(d, th, R);   // the Bent Palm Cay's cove is open water (bentpalm.js)
   return d.cutTh === undefined ? R : cutShore(d, th, R);
 }
 
