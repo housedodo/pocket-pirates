@@ -48,6 +48,7 @@ import './sectors.js';
 import { markSeen, isKnown, levels as clueLevels, tableOpen } from './clues.js';
 import { tableOptions, ENDINGS, EPILOGUE, ARRIVAL, EDGE_ASK } from './table.js';
 import { cardFor, dreamsSetup, unpixelate } from './endcards.js';
+import { humGame, tuneShot, walkBack, endScenesTick, releaseLive } from './systems/endscenes.js';   // the three endings that are played, not shown (owner 2026-12-20)
 import { ritualTick, ritualLook, tableGctx, snapshotTable, tableAgain, tableThrow, onEnding, gameOver, initEndgame, guitarTick, guitarDread, unseenTick, unseenDread, bellsStopped, endQuiet, seatPanTick, startSeat } from './systems/endgame.js';
 import { paintStill } from './cavescene.js';
 import { Objectives, MUSINGS, MAIN_GOALS, unlocked, gateRadius, chapterOf, goalText, goalReached } from './objectives.js';
@@ -646,6 +647,7 @@ window.addEventListener('keydown', (e) => {
   if (e.target && e.target.closest && e.target.closest('#mixer, #studio') && e.code !== 'F8' && e.code !== 'F9') return;   // arrow keys on a mixer slider move the slider, not the ship
   if (!rt.started && $('thPanel').classList.contains('open')) return;
   if (!rt.started) { if (rt.titleScene) titleKey(e); else begin(); return; }
+  if (rt.endLock) { e.preventDefault(); return; }   // a played ending holds the view: no key acts (systems/endscenes.js; the hum answers on its own listener)
   if (rt.modal === 'card' && rt.tableCard) { e.preventDefault(); return; }   // at the Table no key acts, not E, not Esc, not a number: only the options, by hand (owner, 2026-11-19: an accident must not end a run)
   if (e.code === 'Escape' || e.code === 'KeyP') {
     e.preventDefault();
@@ -1085,19 +1087,26 @@ function openTable(arrive = false) {
   });
   done.style.display = ''; done.textContent = 'Sail on';   // always there: choosing it is going back to the boat without a throw (rt.cardNext above)
 }
-function showEnding(id, roll = null) {
+function showEnding(id, roll = null, played = false) {
   const e = ENDINGS[id]; if (!e) return;
+  if (id === 'tune' && !played) { humGame(audio, () => showEnding(id, roll, true)); return; }   // hum it first: nobody can fail it (systems/endscenes.js)
   state.story.ending = { id, day: state.dayN, n: roll ? roll.total : null };
   const el = $('ending'); el.classList.toggle('dark', !!e.dark);
   el.querySelector('h1').textContent = e.title;
   el.querySelector('div').innerHTML = e.lines.map((l) => `<p>${l}</p>`).join('');
+  el.classList.remove('live');
   $('endArt').src = paintStill('table', `${id}|${tableGctx().edge}`);   // the painted still, if there is no card
   rt.endCard = cardFor(id); if (rt.endCard) $('endArt').src = rt.endCard;   // the ending's card (endcards.js)
   if (id === 'dreams' && rt.endCard && !dreamsSetup()) rt.endCard = null;   // Good Dreams: the Gull where the card shows her
   if (EPILOGUE[id]) state.notes.push({ text: EPILOGUE[id], dark: !!e.dark });   // the Ship's book keeps how it ended
   if (id === 'tune' && audio.layers) audio.layers.keepTune(80);   // the Two Players' own recordings: he starts, she answers
   onEnding(id, roll);   // what it sets going, and which buttons it has (systems/endgame.js)
-  el.classList.add('show'); audio.play('ending'); autosave();
+  audio.play('ending'); autosave();
+  // three endings are played, not shown a card (owner, 2026-12-20; systems/endscenes.js, seatroom.js)
+  if (id === 'tune') { el.querySelector('div').innerHTML = ''; tuneShot(e.lines, () => el.classList.add('live', 'show')); return; }   // a live shot of the Gull, the line over it, then the buttons
+  if (id === 'leave') { walkBack(e.lines[0]); return; }   // the ship takes you away by herself, the Table shrinking in her stern
+  if (id === 'sit') { startSeat(rollCredits); return; }   // the room, then the last look from the hut (systems/endgame.js)
+  el.classList.add('show');
 }
 function rollCredits() {   // end the voyage: the credits, then back to the title (the save keeps the voyage where it ended)
   $('ending').classList.remove('show'); const c = $('credits'); c.classList.add('show');
@@ -1106,7 +1115,8 @@ function rollCredits() {   // end the voyage: the credits, then back to the titl
 $('endTitle').addEventListener('click', rollCredits);
 initEndgame();   // the closed endings' buttons on this card and the title (systems/endgame.js)
 $('endGo').addEventListener('click', () => {
-  const e = state.story.ending; $('ending').classList.remove('show'); if (!e) return;
+  const e = state.story.ending; $('ending').classList.remove('show', 'live'); if (!e) return;
+  if (e.id === 'tune') releaseLive();   // the scripted shot lets go of the camera and the helm
   if (e.id === 'rises') { abyss.solo = 'leviathan'; rt.forced = 1; abyss.startEnding(true); return; }   // the Eye opens, and nobody wakes: the voyage is over
   if (e.id === 'sit') { startSeat(rollCredits); return; }   // the book, then a ship you do not know (systems/endgame.js)
   if (e.id === 'sleep' || e.id === 'tune') {   // the sea is quiet again: morning, off Tama, as if you had only been out for the night (Good Dreams: nothing changes)
@@ -1241,6 +1251,7 @@ function frame() {
   const rawDt = Math.min(0.05, (nowTs - rt.lastTs) / 1000);
   rt.lastTs = nowTs;
   if (rt.introT >= 0) { rt.introT += rawDt; if (rt.introT >= INTRO_DUR) endIntro(); }
+  endScenesTick(rawDt);   // a scripted ending shot: the camera, the ship's own sail (systems/endscenes.js)
   if (rt.seatPan) seatPanTick(rawDt);   // Your Seat's last look: the world running faster and faster (systems/endgame.js)
   const live = rt.started && !rt.modal && rt.introT < 0 && !rt.over;   // rt.over: a closed voyage (systems/endgame.js)
   const stop = rt.hitstop > 0; if (stop) rt.hitstop -= rawDt;   // hitstop: the world holds still for a blink after a hit (storybeats.js hurtPlayer)
@@ -1300,7 +1311,7 @@ function frame() {
   // ---- ship
   shipInput.steer = (keys.has('KeyD') || keys.has('ArrowRight') || touch.R ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') || touch.L ? 1 : 0) || rt.padSteer || 0;   // the pad's stick by its angle (gamepad.js, G-11); keys win
   shipInput.sail = (keys.has('KeyW') || keys.has('ArrowUp') || touch.U ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') || touch.D ? 1 : 0);
-  if (!live || digGame.active || rt.lostK > 0.3 || rt.seatPan) { shipInput.steer = 0; shipInput.sail = 0; }   // (lost in fog: the helm does not answer)   // (probing the shore: the keys move over the beach)
+  if (!live || digGame.active || rt.lostK > 0.3 || rt.seatPan || rt.endLock) { shipInput.steer = 0; shipInput.sail = 0; }   // (lost in fog: the helm does not answer)   // (probing the shore: the keys move over the beach)
   { const look = (keys.has('KeyX') ? 1 : 0) - (keys.has('KeyZ') ? 1 : 0) || rt.padLook || 0;   // the pad's right stick by how far it is pushed (gamepad.js); keys and bumpers win
     if (live && look) { rt.yawT += look * dt * 1.8; rt.lastCamInput = rt.tNow; } }
   if (keys.has('KeyV')) { rt.yawT = 0; rt.lastCamInput = rt.tNow; }

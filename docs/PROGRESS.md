@@ -3254,3 +3254,7 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
   two-frame diffs for the fronds and the foam. Not verified: motion at real speed on a real GPU (the sway's strength and the smoke's
   pace are judged from stills).
 
+## 2026-12-20: three endings played instead of shown
+- The Tune Is Kept: `humGame` (eight flames, click, tap, Space or the pad's A; no fail, answers itself after 16 s), then `tuneShot` (a live night shot of the Gull off the Table, the ending's line over it, then the card's buttons over the live view, `#ending.live`). The Unseen Throw: `walkBack` (the ship sails herself away for 24 s with the camera on the aft deck, then the helm and the camera ease back). Your Seat: `seatroom.js`, a room of its own on a 400 x 225 canvas (visitors, the window's day, candles, someone else's die, your hand writing), then the existing last look from the hut.
+- Scripted endings set `rt.endLock`: no helm, no HUD, no key, no gate fog, the fog drawn back (`rt.endClear`), Mara quiet (`endQuiet`).
+- Open for the owner: the hum's eight notes are a draft; the room's pacing and the number of visitors (6); whether Good Dreams should get the same kind of shot. Verified: build, headless stills of the hum, the Tune shot, the walk-back and the room, no console errors. Not verified: motion, sound and feel at real speed on a real GPU; `npm run smoke`.

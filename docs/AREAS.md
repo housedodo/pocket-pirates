@@ -31,6 +31,7 @@ area only when the task says so or when the change crosses over (then say which 
 
 - `src/ghostships.js` (design and gameplay: the six ghost ships of legend, their PS1 ghost material, when and how they show, the Ship's book's Half seen page), `src/seaclear.js` (gameplay: open water for the sea's animals), `src/islandships.js` (design: the six hulls the ghosts are built from).
 - `src/endcards.js` (design and gameplay): the ending cards made from the game's own scene, and Good Dreams' hand-back to play.
+- `src/systems/endscenes.js` and `src/seatroom.js` (design and gameplay, owner 2026-12-20): the three endings that are played, not shown: the hum and the live night shot (The Tune Is Kept), the ship taking you away from the Table (The Unseen Throw), and the room you can only sit in (Your Seat; `startSeat` in `systems/endgame.js`).
 - Pixel art drafts (design): the **codixel** skill (`.claude/skills/codixel`, MIT, from github.com/mankidev/codixel; owner 2026-11-18: use it for the end cards and later pixel art). Previews first, then the owner approves, then it is ported into `src/cavescene.js` as procedural code (RULES 24: no image files in the game). First use: `docs/proposals/endcards/make.cjs` (`node docs/proposals/endcards/make.cjs <out dir>`).
 
 ## Crossing over

@@ -684,6 +684,15 @@
     #ending .endbtns { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 14px; width: 100%; background: #06040e; flex-shrink: 0; }
     #ending .endbtns button { margin-top: 8px; }
     /* Good Dreams: the card over the whole screen, turning back into the game (endcards.js unpixelate) */
+    /* the played endings (owner 2026-12-20): the hum, a caption over a live shot, the card over a live view */
+    #humGame { position: fixed; inset: 0; z-index: var(--z-ending); background: rgba(6,4,14,0); opacity: 0; transition: opacity 1.4s steps(7), background 1.4s steps(7); cursor: pointer; touch-action: none; }
+    #humGame.on { opacity: 1; background: rgba(6,4,14,.9); } #humGame.end { opacity: 0; background: rgba(6,4,14,0); }
+    #humGame i { position: absolute; width: 2.2vmin; height: 3.2vmin; margin: -1.6vmin 0 0 -1.1vmin; background: #2a2440; image-rendering: pixelated; transition: background .4s steps(3); }
+    #humGame i.next { background: #ffb050; animation: humbreath 1.8s steps(4) infinite; } #humGame i.lit { background: #ffe08a; box-shadow: 0 0 0 .6vmin rgba(255,176,80,.28); }
+    @keyframes humbreath { 50% { transform: scale(1.5); background: #ffe08a; } }
+    #endCap, #seatCap { position: fixed; left: 50%; bottom: 12vh; transform: translateX(-50%); width: min(560px, 88vw); text-align: center; z-index: var(--z-credits); pointer-events: none; opacity: 0; transition: opacity .9s steps(6); font: 16px "DotGothic16", monospace; color: #fff4d8; text-shadow: 0 2px 0 #06040e, 0 0 6px #06040e; }
+    #endCap.on, #seatCap.on { opacity: 1; }
+    #ending.live { background: transparent; } #ending.live #endArt { display: none; } #ending.live .endbtns { background: transparent; }
     #endMorph { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; image-rendering: pixelated; z-index: var(--z-ending); display: none; pointer-events: none; opacity: 1; transition: opacity .6s steps(6); }
     #endMorph.on { display: block; } #endMorph.out { opacity: 0; }
     #cardArt { display: none; width: 100%; max-height: 40vh; object-fit: cover; image-rendering: pixelated; margin-bottom: 12px; box-shadow: 0 0 0 4px var(--ink-brown); } #card.art #cardArt { display: block; } #card.art #cardWide { grid-template-columns: 1fr; } #card.art #cardIcon { display: none; } #card.art #cardArt { grid-column: 1 / -1; }

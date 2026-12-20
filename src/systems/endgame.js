@@ -20,8 +20,8 @@ import { hutSpot } from '../world.js';
 import { tableOpen } from '../clues.js';
 import { smoothstep } from '../util.js';
 import { paintStill } from '../cavescene.js';
-import { cardFor } from '../endcards.js';
-import { finalThrow, AGAIN, OVER, GUITAR, UNSEEN, SEAT } from '../table.js';
+import { runSeatRoom } from '../seatroom.js';
+import { finalThrow, AGAIN, OVER, GUITAR, UNSEEN, SEAT, ENDINGS } from '../table.js';
 import { $, toast } from '../ui/dom.js';
 import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
@@ -34,7 +34,7 @@ const UNSEEN_CAP = 0.93;           // as deep as it goes: short of the Eye's own
 const NEAR = 340, AT = 50;         // the arrival builds from NEAR units out and is whole at AT
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
-rt.tableK = 0; rt.tableHush = 0; rt.unseenK = 0; rt.guitarK = 0; rt.over = false;
+rt.tableK = 0; rt.tableHush = 0; rt.unseenK = 0; rt.guitarK = 0; rt.over = false; rt.endClear = 0; rt.endLock = false;
 
 // ---------------------------------------------------------------- arriving
 /** each frame (real time: it also eases while the card is open). The approach k is 0 far off, 1 at the table */
@@ -42,12 +42,14 @@ export function ritualTick(dt, ship) {
   let k = 0;
   if (!state.story.ending && tableOpen(state)) { const t = LM.table; k = 1 - smoothstep(AT, NEAR, Math.hypot(ship.pos.x - t.x, ship.pos.z - t.z)); }
   rt.tableK += (k - rt.tableK) * Math.min(1, dt * 0.6);
+  rt.endClear += ((rt.endLock ? 1 : 0) - rt.endClear) * Math.min(1, dt * 0.8);   // a scripted ending (endscenes.js) keeps the fog drawn back for as long as it holds the view
+  if (rt.endClear < 0.002) rt.endClear = 0;
   if (rt.tableK < 0.002) rt.tableK = 0;
   rt.tableHush = rt.tableK * 0.75;   // the music and the sea thin out (main.js hands it to audio.hush)
 }
 /** the fog draws back as you come (after the stage's own fog is set) */
 export function ritualLook(stage) {
-  const k = rt.tableK; if (k <= 0) return;
+  const k = Math.max(rt.tableK, rt.endClear); if (k <= 0) return;
   stage.fogNear += (Math.max(stage.fogNear, 90) - stage.fogNear) * k;
   stage.fogFar += (Math.max(stage.fogFar, 460) - stage.fogFar) * k;
 }
@@ -226,40 +228,22 @@ export const unseenDread = (target) => (rt.unseenK > 0 ? Math.max(target, rt.uns
 /** Tama's bell does not ring once the world has turned (main.js noonBells) */
 export const bellsStopped = () => rt.unseenK > 0;
 /** Mara and the small talk hold their tongue: the arrival, and the turned world */
-export const endQuiet = () => rt.tableK > 0.15 || rt.unseenK > 0;
+export const endQuiet = () => rt.tableK > 0.15 || rt.unseenK > 0 || !!rt.endLock;
 
 // ---------------------------------------------------------------- Your Seat
-let seatGen = 0;   // a newer start (or endgameReset) makes the pages' timers of an older one stop
-/** after the ending card: the book, open, once (every voyage before); then a ship you do not know comes in; credits, title.
- *  from: 'newcomer' or 'pan' starts at that step (the Dev Studio, ui/devstudio.js) */
-export function startSeat(credits, from = 'book') {
+let seatGen = 0;   // a newer start (or endgameReset) makes the room's end and the pan of an older one stop
+let seatRoom = null;
+/** you sit down, and the room plays (seatroom.js: nothing you do changes it); then the world goes on from the hut (startPan), credits, title.
+ *  from: 'pan' starts at the last look (the Dev Studio, ui/devstudio.js); anything else starts in the room */
+export function startSeat(credits, from = 'room') {
   const gen = ++seatGen, stale = () => gen !== seatGen;
   const st = state.story; st.over = 'sit'; if (G.saveNow) G.saveNow();
-  const el = $('ending'), art = $('endArt'), txt = el.querySelector('div'), h1 = el.querySelector('h1');
-  el.classList.add('dark'); h1.textContent = ''; txt.innerHTML = '';
+  const el = $('ending'); el.classList.remove('show', 'live');
   ['endGo', 'endTitle', 'endAgain', 'endBack'].forEach((id) => { (BTN[id] || $(id)).style.display = 'none'; });
-  el.classList.add('show');
-  let page = 0;
-  const turn = () => {   // the pages go by faster and faster; nothing on them can be read
-    if (stale()) return;
-    art.src = paintStill('book', String(page));
-    page++;
-    if (page < 26) setTimeout(turn, Math.max(140, 1300 - page * 90));
-    else setTimeout(newcomer, 1600);
-  };
-  const newcomer = () => {
-    if (stale()) return;
-    art.src = cardFor('sit') || paintStill('table', 'seat');   // the ending's own card, the same picture (owner, 2026-11-19)
-    let i = 0;
-    const next = () => {
-      if (stale()) return;
-      if (i < SEAT.length) { const p = document.createElement('p'); p.textContent = SEAT[i++]; txt.appendChild(p); setTimeout(next, 3200); return; }
-      const b = BTN.endGo || $('endGo'); b.textContent = OVER.go; b.style.display = '';
-      b.addEventListener('click', (e) => { if (stale()) return; e.stopImmediatePropagation(); startPan(credits); }, { once: true, capture: true });
-    };
-    setTimeout(next, 1400);
-  };
-  if (from === 'pan') startPan(credits); else if (from === 'newcomer') newcomer(); else turn();
+  if (from === 'pan') { startPan(credits); return; }
+  const h = $('hud'); if (h) h.classList.add('hidden');
+  rt.over = true;   // the world holds still behind the room
+  seatRoom = runSeatRoom({ lines: [ENDINGS.sit.lines[0], ...SEAT], done: () => { seatRoom = null; if (!stale()) startPan(credits); } });
 }
 
 // ---------------------------------------------------------------- Your Seat: the last look (owner 2026-11-18)
@@ -341,7 +325,7 @@ function endPan() {
 /** dev (ui/devstudio.js): put back what the endings set going in this session: the table on the water, the last look, the closed
  *  voyage's lock, the empty sea, the cards. The story flags themselves are the Dev Studio's to restore */
 export function endgameReset() {
-  seatGen++;
+  seatGen++; if (seatRoom) { seatRoom.stop(); seatRoom = null; }
   if (ahead) { if (ahead.parent) ahead.parent.remove(ahead); ahead = null; }
   endPan(); rt.over = false; rt.unseenK = 0; rt.tableK = 0; rt.tableHush = 0;
   if (G.traffic) G.traffic.none = false;

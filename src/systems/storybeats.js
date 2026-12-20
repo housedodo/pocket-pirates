@@ -135,7 +135,7 @@ function threadClues() {
   if (state.story.colour && state.story.colour.found) G.seeClue('CL-T-colour');
 }
 export function seaGate(dt) {
-  if (rt.seatPan) { rt.gateLost = null; rt.gateFog = 0; return; }   // Your Seat's last look: the world is only watched (systems/endgame.js)
+  if (rt.seatPan || rt.endLock) { rt.gateLost = null; rt.gateFog = 0; return; }   // Your Seat's last look: the world is only watched (systems/endgame.js)
   const R = gateRadius(state, true), d = Math.hypot(G.ship.pos.x, G.ship.pos.z);
   const how = R !== Infinity && d > R - 200 ? wallPass(R) : null;   // a way through the wall the ship is on (systems/passes.js, T4)
   if ((d < R || how) && d > (state.story.reach || 0)) state.story.reach = d;   // how far you have really sailed: a stratum, once entered, stays open
