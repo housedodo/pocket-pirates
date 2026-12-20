@@ -96,5 +96,5 @@ export function namedSolids(out, px, pz) {
 export function namedTick() {
   if (OFF() || !G.ship) return;
   const sn = S().seen;
-  for (const id of ['depths', 'corpse', 'canopy']) if (!sn[id] && dist(id) < 85 && NAMED[id].lines.near && aside(NAMED[id].lines.near[0], true, 6500)) sn[id] = 1;
+  for (const id of ['depths', 'corpse', 'canopy', 'mere']) if (!sn[id] && dist(id) < 85 && NAMED[id].lines.near && aside(NAMED[id].lines.near[0], true, 6500)) sn[id] = 1;
 }
