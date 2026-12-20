@@ -560,7 +560,11 @@ export function nmDecor(d, rng, A, B, D, extra, h) {
     const P = (th, t) => { const r = R(th) * t, x = Math.cos(th) * r, z = Math.sin(th) * r; return [x, T(x, z), z]; };
     const WOOD = '#7a4a24', WET = '#5a3418', LIT = '#6aa456', SHADE = '#4a9a40', DRY = '#7a5a30', DAMP = '#2e2a38', ROCK = '#6a6280';
     const clear = (th, w = 0.4) => Math.abs(angleDiff(th, M.ent)) > w && Math.abs(angleDiff(th, M.arch)) > w + 0.1;
-    A.cyl(0, 0.3, 0, R(0) * 0.5, R(0) * 0.5, 0.06, 10, '#07050c', TILE.white, true, '#07050c');   // the pool: flat black, over the water, nothing in it
+    // the pool: flat colour over the water, nothing in it. Black at the heart, and band by band (stepped, never smooth) a deeper and then a lighter teal
+    // out to the ring, so the dark comes in from the bright rim instead of being cut out of it (owner, 2026-12-20)
+    [[0.54, '#2a8a90'], [0.49, '#1f6f7e'], [0.44, '#17546a'], [0.39, '#103c54'], [0.34, '#0b2638'], [0.29, '#08141f'], [0.22, '#07050c']].forEach(([f, c], i) => {
+      A.cyl(0, 0.3 + i * 0.02, 0, R(0) * f, R(0) * f, 0.06, 10, c, TILE.white, true, c);
+    });
     const tree = (x, y, z, s) => {   // a gnarled oak: a twisted trunk leaning out or over the pool, two or three branches, small crowns on the tips
       const lean = 0.12 + rng() * 0.2, ry = rng() * 6.28, ht = (2.0 + rng() * 1.2) * s;
       A.push(x, y - 0.3, z, ry, 1, 1, 1, lean, lean * 0.6);
