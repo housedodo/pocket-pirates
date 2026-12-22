@@ -3289,3 +3289,5 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 
 ## 2026-12-22: The Eclipse Rift (She Rises sky)
 `src/eclipserift.js`: a 320x180 pixel renderer (nine palette colours, 4x4 Bayer dither, no blur or gradients), nearest-neighbour upscaled. `setEndingPhase('opening'|'loop'|'ending_lock', t)`, `eclipseOpenAmount`, `pinpointActive`; uses `eclipse_rift_sheet.png` (6 frames) if present, else draws procedurally. Shown over the live view in the She Rises ending (`endscenes.js riftOverlay`), locked when the lines end.
+
+The loop and the lock now use the painted six-frame sheet (`src/eclipserift_sheet.js`, embedded as a data URI like the end cards; Gemini's frame timeline); the opening stays procedural and dissolves into it by a 0.5s ordered-dither. The Gull is drawn over the sheet so she keeps her bob.

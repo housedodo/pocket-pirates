@@ -1,13 +1,14 @@
 // The Eclipse Rift: the ending sky of "She Rises", drawn as a 320x180 pixel picture and scaled up with nearest-neighbour.
 // No blur, no bloom, no gradients: every pixel is one of nine palette colours, and every soft edge is a 4x4 Bayer dither.
-// A sheet (eclipse_rift_sheet.png, 6 frames of 320x180 in a row) is used if it loads; otherwise the same picture is drawn
-// by the deterministic renderer below, so it always looks identical.
+// The opening is drawn by the renderer below; the loop and the lock are the painted six-frame sheet (eclipserift_sheet.js, embedded),
+// and the renderer draws the loop too if the sheet is not there.
 //
 //   const rift = createEclipseRift(canvas);          // canvas gets 320x180 and image-rendering: pixelated
 //   rift.setEndingPhase('opening' | 'loop' | 'ending_lock', t);   // t in seconds inside the phase
 //   rift.eclipseOpenAmount  // 0..1, for the audio / credits to follow
 //   rift.pinpointActive     // true while the red point is lit (false in its two-frame dropout)
 
+import { RIFT_SHEET } from './eclipserift_sheet.js';
 export const W = 320, H = 180;
 export const PAL = { void: '#07050c', ink: '#1b1538', dusk: '#241c4c', slate: '#3c3848', haze: '#4a4458', gold: '#ecd69c', ivory: '#f4ecd0', red: '#ff2a12' };
 const hex = (s) => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
@@ -137,9 +138,8 @@ function paintSea(img, s, t) {
   }
 }
 
-function paintBoat(img, t) {
+function paintBoat(img, t, ink = C.void) {
   const bob = Math.round(Math.sin(t * 0.8)), ox = BOAT_X, oy = BOAT_Y + bob;   // one pixel, slowly: the Gull ignores the sky
-  const ink = C.void;
   // hull: a low shallow bowl, 14 wide; mast and a triangular sail leaning aft
   for (let x = -7; x <= 7; x++) px(img, ox + x, oy, ink);
   for (let x = -6; x <= 6; x++) px(img, ox + x, oy + 1, ink);
@@ -166,27 +166,48 @@ export function renderRift(img, phase, t) {
   return s;
 }
 
-/** the player: `rift.setEndingPhase(phase, t)` draws it. Pass { sheetUrl } to change the sheet's name. */
+// the loop's six painted frames: which one shows when (seconds into the 6.25s loop), and whether the red point is lit in it
+export const LOOP_TIMELINE = [
+  { frame: 0, end: 1.40, pin: true }, { frame: 1, end: 1.80, pin: true }, { frame: 2, end: 3.00, pin: true },
+  { frame: 3, end: 3.25, pin: false }, { frame: 4, end: 4.75, pin: true }, { frame: 5, end: LOOP_LEN, pin: true },
+];
+export function sheetFrame(phase, t) {
+  if (phase === 'ending_lock') return LOOP_TIMELINE[5];
+  const c = ((t % LOOP_LEN) + LOOP_LEN) % LOOP_LEN;
+  return LOOP_TIMELINE.find((f) => c < f.end) || LOOP_TIMELINE[5];
+}
+
+/** the player: `rift.setEndingPhase(phase, t)` draws it. The opening (0-2s) is always drawn by the procedural renderer; the loop and the
+ *  lock use the painted sheet once it has loaded (the Gull is still drawn over it, so she keeps her own bob) and the procedural loop before that.
+ *  Pass { sheet: url } to use another sheet, or { sheet: null } to stay procedural. */
 export function createEclipseRift(canvas, opts = {}) {
   canvas.width = W; canvas.height = H;
   canvas.style.imageRendering = 'pixelated';
-  const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingEnabled = false;
   const img = ctx.createImageData(W, H);
-  let sheet = null, tried = false;
-  const sheetUrl = opts.sheetUrl === undefined ? 'eclipse_rift_sheet.png' : opts.sheetUrl;
-  if (sheetUrl) { const im = new Image(); im.onload = () => { if (im.width === W * 6 && im.height === H) sheet = im; }; im.onerror = () => {}; im.src = sheetUrl; tried = true; }
+  let sheet = null;
+  const load = (url) => { if (!url) return; const im = new Image(); im.onload = () => { if (im.width === W * 6 && im.height === H) sheet = im; }; im.src = url; };
+  load(opts.sheet === undefined ? RIFT_SHEET : opts.sheet);
   const api = {
     eclipseOpenAmount: 0, pinpointActive: false, usingSheet: false, phase: 'opening', t: 0,
     setEndingPhase(phase, t) {
       api.phase = phase; api.t = t;
-      const s = riftState(phase, t);
       api.eclipseOpenAmount = phase === 'opening' ? Math.min(1, Math.max(0, t / OPEN_LEN)) : 1;
-      api.pinpointActive = !!s.pin;
-      if (sheet) {   // 0-2 opening scar / corona / breach, 3 hold, 4 slit step, 5 dropout
-        const fr = phase === 'opening' ? Math.min(2, Math.floor(t / OPEN_LEN * 3)) : s.tip || !s.pin ? 5 : s.asym ? 4 : 3;
-        ctx.drawImage(sheet, fr * W, 0, W, H, 0, 0, W, H); api.usingSheet = true; return;
+      if (sheet && phase !== 'opening') {
+        const f = sheetFrame(phase, t);
+        ctx.drawImage(sheet, f.frame * W, 0, W, H, 0, 0, W, H);
+        const px2 = ctx.getImageData(0, 0, W, H); paintBoat(px2, t + OPEN_LEN, C.ink);   // lighter than the sheet's black sea, so she reads
+        if (phase === 'loop' && t < 0.5) {   // the first half second: an ordered-dither dissolve from the opening's last picture to the painted sky
+          const from = ctx.createImageData(W, H); renderRift(from, 'opening', OPEN_LEN);
+          for (let y = 0; y < HORIZON + 40; y++) for (let x = 0; x < W; x++) if (t / 0.5 < BAYER[(y & 3) * 4 + (x & 3)]) { const o = (y * W + x) * 4; px2.data[o] = from.data[o]; px2.data[o + 1] = from.data[o + 1]; px2.data[o + 2] = from.data[o + 2]; }
+          paintBoat(px2, t + OPEN_LEN, C.ink);
+        }
+        ctx.putImageData(px2, 0, 0);
+        api.pinpointActive = f.pin; api.usingSheet = true; return;
       }
-      api.usingSheet = false; renderRift(img, phase, t); ctx.putImageData(img, 0, 0);
+      api.usingSheet = false;
+      const s = renderRift(img, phase, t); ctx.putImageData(img, 0, 0);
+      api.pinpointActive = !!s.pin;
     },
   };
   return api;
