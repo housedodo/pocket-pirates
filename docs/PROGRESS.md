@@ -3327,7 +3327,7 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - A painted island costs more to build when it loads: about 80 to 130 ms headless against 25 to 60 before. Watch for a hitch.
 - Verified: build, `npm run smoke`, headless stills (`docs/proposals/world/painted_five.png`). Not verified: night and high dread on the five, motion, shimmer and load time on a real GPU.
 
-## 2026-12-22: Gloomhaven redesigned (on the branch, for the owner to judge)
+## 2026-12-22: Gloomhaven redesigned (on main the same day, owner)
 - `src/gloomrock.js` replaces the stacked roof lumps with an arched vault with hanging teeth, two curved horns over the mouth (a lantern hung from the whole one), banded stacks round the sides and back, three lanterns in the arch; the cliffs are banded in layers. The village, cave channel, pier and lanes are where they were.
 - Verified: build, `npm run smoke`, headless stills (`docs/proposals/world/gloomhaven_redesign.png`). Not verified: high dread, sailing round it by hand (whether the ship or camera clips the horns), motion.
 

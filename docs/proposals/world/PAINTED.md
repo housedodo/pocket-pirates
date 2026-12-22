@@ -11,7 +11,7 @@ Every island not in this table is still in the old look. Seed 1337.
 | Little Fen | `0,-15` | Crown | 2026-12-22 | `painted_five.png` |
 | Port Monia | `-5,-2` | Lantern | 2026-12-22 | `painted_five.png` |
 | Port Perto | `-11,5` | Reef | 2026-12-22 | `painted_five.png` |
-| Gloomhaven Isle | `6,-5` | Crown | 2026-12-22, **on the branch, not on main until the owner says** | `gloomhaven_redesign.png` |
+| Gloomhaven Isle | `6,-5` | Crown | 2026-12-22 | `gloomhaven_redesign.png` |
 
 Gloomhaven is more than painted: its rock is redesigned (`src/gloomrock.js`: one arched vault, two horns, stacks round the back,
 hung lanterns) and it keeps the plain ground mesh, since a ground texture laid from above would smear down its cliffs. The cave
