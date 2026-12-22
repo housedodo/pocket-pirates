@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TILE } from './textures.js';
-import { psxMaterial } from './psx.js';
+import { psxMaterial, U } from './psx.js';
 import { mulberry32, fbm, smoothstep, clamp } from './util.js';
 
 // The painted look: a second atlas with the same tile layout as textures.js but painted with more tones, a ground painted
@@ -151,9 +151,69 @@ function makePaintAtlas() {
   return pixelTexture(c);
 }
 
-let atlas = null, props = null;
+// ---- the sun -------------------------------------------------------------------------------------------------------------
+// The painted islands are lit by the sun (by night the moon) where it stands: every face is re-lit from U.uSunDir, warm where the
+// light falls and cool in the shade, and the cast shadows on painted ground swing from morning to noon to evening. Cloud weakens it.
+export const SUN = { uSunK: { value: 1 }, uSunLow: { value: 0 }, uShadowK: { value: 1 }, uSunW: { value: new THREE.Vector3(0, 1, 0) } };
+const SHADOW_EL = [0.5, 1.0, 0.5], SHADOW_AZ = [1.13, 0, -1.13];   // morning, noon, evening: the three suns the cast shadows are baked for
+const SHADOW_DIRS = SHADOW_AZ.map((az, i) => new THREE.Vector3(Math.sin(az) * Math.cos(SHADOW_EL[i]), Math.sin(SHADOW_EL[i]), -Math.cos(az) * Math.cos(SHADOW_EL[i])));
+
+/** once a frame (sky.js). cover: cloud 0..1 */
+export function paintSun(tod, cover, dread) {
+  const day = smoothstep(-0.05, 0.12, tod.sunElev), moon = smoothstep(-0.02, 0.15, tod.moonElev) * tod.night;
+  const clear = 1 - 0.85 * smoothstep(0.35, 0.85, Math.min(1, cover || 0));
+  const k = (day + (1 - day) * moon * 0.45) * clear * (1 - 0.5 * smoothstep(0.7, 1, dread));
+  SUN.uSunK.value = k; SUN.uShadowK.value = k;
+  SUN.uSunLow.value = day * (1 - smoothstep(0.25, 0.8, tod.sunElev));
+  const az = Math.atan2(Math.sin(tod.sunAz), Math.cos(tod.sunAz));
+  const am = day * clamp(az / SHADOW_AZ[0], 0, 1), pm = day * clamp(az / SHADOW_AZ[2], 0, 1);
+  SUN.uSunW.value.set(am, 1 - am - pm, pm);
+}
+
+/** add the sun to a psx material. base: how the face light was baked into its vertex colours (builder.js). shadow: the ground's mask */
+function sunlit(m, { base, shadow = null }) {
+  const compile = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.customProgramCacheKey = () => `${key}|sun${base}${shadow ? 'S' : ''}`;
+  m.onBeforeCompile = (shader, r) => {
+    compile(shader, r);
+    Object.assign(shader.uniforms, SUN, { uSunDir: U.uSunDir, uSunColor: U.uSunColor }, shadow ? { uShadow: { value: shadow } } : {});
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSunP;')
+      .replace('#include <project_vertex>', `{ vec4 sp = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+      sp = instanceMatrix * sp;
+      #endif
+      vSunP = (modelMatrix * sp).xyz; }
+      #include <project_vertex>`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+      varying vec3 vSunP; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uSunK; uniform float uSunLow;
+      ${shadow ? 'uniform sampler2D uShadow; uniform vec3 uSunW; uniform float uShadowK;' : ''}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec3 n = normalize(cross(dFdx(vSunP), dFdy(vSunP)));
+        if (dot(n, cameraPosition - vSunP) < 0.0) n = -n;   // the face we are looking at
+        const vec3 BAKED = vec3(${LIGHT.x.toFixed(4)}, ${LIGHT.y.toFixed(4)}, ${LIGHT.z.toFixed(4)});
+        float was = ${base}, now = ${base.replace(/BAKED/g, 'uSunDir')};
+        float shadowed = 0.0;
+        ${shadow ? 'shadowed = clamp(dot(texture2D(uShadow, vMapUv).rgb, uSunW), 0.0, 1.0) * uShadowK;' : ''}
+        float face = smoothstep(-0.05, 0.6, dot(n, uSunDir)) * (1.0 - shadowed);
+        vec3 warm = mix(vec3(1.0), uSunColor / max(0.001, max(uSunColor.r, max(uSunColor.g, uSunColor.b))), 0.35 + 0.65 * uSunLow);
+        vec3 lit = mix(1.0, now / was, 0.75) * mix(vec3(0.82, 0.87, 1.04), warm * 1.02, face);
+        diffuseColor.rgb *= mix(vec3(1.0), lit, uSunK * (1.0 - glow));
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(0.6, 0.68, 0.84), shadowed);
+      }`);
+  };
+  return m;
+}
+const MODEL_LIGHT = '(0.5 + 0.55 * max(0.0, dot(n, BAKED)) + 0.08 * n.y)';   // builder.js, its usual ambient
+const GROUND_LIGHT = '(0.55 + 0.58 * max(0.0, dot(n, BAKED)))';               // the painted ground, below
+
+let atlas = null, props = null, plain = null;
+/** the plain faceted ground (steep islands), lit by the sun */
+export const paintTerrainMat = (grit) => (plain = plain || sunlit(psxMaterial({ map: grit, vertexColors: true, dark: true, grime: true, key: 'T' }), { base: MODEL_LIGHT }));
 export const paintMat = () => {
-  if (!props) { atlas = atlas || makePaintAtlas(); props = psxMaterial({ map: atlas, vertexColors: true, dark: true, grime: true, sway: true, alphaTest: 0.5, side: THREE.DoubleSide }); }
+  if (!props) { atlas = atlas || makePaintAtlas(); props = sunlit(psxMaterial({ map: atlas, vertexColors: true, dark: true, grime: true, sway: true, alphaTest: 0.5, side: THREE.DoubleSide }), { base: MODEL_LIGHT }); }
   return props;
 };
 
@@ -208,8 +268,20 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
 
   // what casts: every triangle that stands clear of the ground, pushed along the sun onto it
   const mask = () => { const c = document.createElement('canvas'); c.width = c.height = SIZE; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; return [c, g]; };
-  const [, sun] = mask(), [footC, foot] = mask();
+  const [footC, foot] = mask();
   const tri = (g, pts) => { g.beginPath(); pts.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x + E) * px, (z + E) * px)); g.closePath(); g.fill(); };
+  // the cast shadows are filled by hand, one bit a sun: a canvas was far too slow for three sets
+  const bits = new Uint8Array(SIZE * SIZE);
+  const fill = (bit, pts) => {
+    const [ax, ay, bx, by, cx, cy] = pts.flatMap(([x, z]) => [(x + E) * px, (z + E) * px]);
+    const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), k = area < 0 ? -1 : 1;
+    if (!area) return;
+    for (let y = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(SIZE - 1, Math.ceil(Math.max(ay, by, cy))); y <= y1; y++)
+      for (let x = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(SIZE - 1, Math.ceil(Math.max(ax, bx, cx))), v = y + 0.5; x <= x1; x++) {
+        const u = x + 0.5;
+        if (((bx - ax) * (v - ay) - (by - ay) * (u - ax)) * k >= 0 && ((cx - bx) * (v - by) - (cy - by) * (u - bx)) * k >= 0 && ((ax - cx) * (v - cy) - (ay - cy) * (u - cx)) * k >= 0) bits[y * SIZE + x] |= bit;
+      }
+  };
   const cast = (p, q, r, depth) => {
     if (depth < 5 && Math.max(Math.hypot(p.x - q.x, p.z - q.z), Math.hypot(q.x - r.x, q.z - r.z), Math.hypot(r.x - p.x, r.z - p.z)) > 2.5) {   // a long beam is cut up first: parts of a pier lie under the sand
       const mid = (m, n) => ({ x: (m.x + n.x) / 2, y: (m.y + n.y) / 2, z: (m.z + n.z) / 2 }), pq = mid(p, q), qr = mid(q, r), rp = mid(r, p);
@@ -218,7 +290,7 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
     }
     const v = [p, q, r].map((m) => ({ x: m.x, z: m.z, a: m.y - Math.max(0, hAt(m.x, m.z)) }));
     if (Math.max(v[0].a, v[1].a, v[2].a) < 0.35) return;
-    tri(sun, v.map((m) => { const a = clamp(m.a, 0, 9); return [m.x - (LIGHT.x / LIGHT.y) * a, m.z - (LIGHT.z / LIGHT.y) * a]; }));
+    for (let k = 0; k < 3; k++) { const L = SHADOW_DIRS[k]; fill(1 << k, v.map((m) => { const a = clamp(m.a, 0, 7); return [m.x - (L.x / L.y) * a, m.z - (L.z / L.y) * a]; })); }
     if (Math.min(v[0].a, v[1].a, v[2].a) < 1.4) tri(foot, v.map((m) => [m.x, m.z]));
   };
   for (const b of builders) for (let f = 0; f < b.p.length; f += 9) {
@@ -229,7 +301,7 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
   const small = document.createElement('canvas'); small.width = small.height = SIZE / 6;
   small.getContext('2d').drawImage(footC, 0, 0, small.width, small.height);
   soft.imageSmoothingEnabled = true; soft.drawImage(small, 0, 0, SIZE, SIZE);
-  const S = sun.getImageData(0, 0, SIZE, SIZE).data, F = soft.getImageData(0, 0, SIZE, SIZE).data;
+  const F = soft.getImageData(0, 0, SIZE, SIZE).data;
 
   const c = document.createElement('canvas'); c.width = c.height = SIZE;
   const g = c.getContext('2d'), img = g.createImageData(SIZE, SIZE), out = img.data;
@@ -254,9 +326,9 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
       const ripple = Math.sin(t * 90 + n2 * 9) > 0.94 ? -12 : 0; r += ripple; gg += ripple; b += ripple;
       if (t > beach && t < beach + 0.025 && h > 0.75) { r *= 0.88; gg *= 0.88; b *= 0.86; }   // the lip under the turf
     } else if (pal.grass.includes(col) && t > beach - 0.03) { r += 26; gg += 14; }   // dry edge of the turf
-    // shadow (cool) and contact shade, with dithered edges
-    const sh = S[o + 3] / 255 > 0.5 + dith * 0.3 ? 1 : 0, ao = clamp(F[o + 3] / 255 * 1.5 + dith * 0.18, 0, 1);
-    r *= (1 - sh * 0.42) * (1 - ao * 0.26); gg *= (1 - sh * 0.34) * (1 - ao * 0.26); b *= (1 - sh * 0.18) * (1 - ao * 0.18);
+    // contact shade, with dithered edges (cast shadows move with the sun: the shader puts them on, from the mask)
+    const ao = clamp(F[o + 3] / 255 * 1.5 + dith * 0.18, 0, 1);
+    r *= 1 - ao * 0.26; gg *= 1 - ao * 0.26; b *= 1 - ao * 0.18;
     out[o] = r; out[o + 1] = gg; out[o + 2] = b; out[o + 3] = 255;
   }
   g.putImageData(img, 0, 0);
@@ -284,6 +356,12 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
   geometry.setAttribute('colorB', new THREE.Float32BufferAttribute(colB, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geometry.computeBoundingSphere();
-  const material = psxMaterial({ map, vertexColors: true, dark: true });
-  return { geometry, material, map };
+  const shadowC = document.createElement('canvas'); shadowC.width = shadowC.height = SIZE;   // red: morning, green: noon, blue: evening
+  { const sg = shadowC.getContext('2d'), im = sg.createImageData(SIZE, SIZE);
+    for (let i = 0; i < bits.length; i++) { for (let k = 0; k < 3; k++) im.data[i * 4 + k] = bits[i] & (1 << k) ? 255 : 0; im.data[i * 4 + 3] = 255; }
+    sg.putImageData(im, 0, 0); }
+  const shadow = pixelTexture(shadowC);
+  shadow.wrapS = shadow.wrapT = THREE.ClampToEdgeWrapping;
+  const material = sunlit(psxMaterial({ map, vertexColors: true, dark: true }), { base: GROUND_LIGHT, shadow });
+  return { geometry, material, map, shadow };
 }

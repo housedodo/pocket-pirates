@@ -22,7 +22,7 @@ import { bentShore } from './bentpalm.js';
 import { ribCollide } from './ribcage.js';
 import { NAMED_SEED, NAMED_FORCED, NAMED_STYLES, shapeNamed, nmHeight, nmColor, nmDecor, bindNamed } from './namedisles.js';
 import { forcedCells, shapeLandmark, cutShore, lmHeight, lmColor, lmDecor, LM_DARK } from './landmarks.js';
-import { isPainted, paintMat, paintShade, paintGround } from './painted.js';
+import { isPainted, paintMat, paintTerrainMat, paintShade, paintGround } from './painted.js';
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
 import { pickCol, SHIRTS, barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
 export const CELL = 110;
@@ -1732,13 +1732,14 @@ export class Island {
     if (painted) for (const b of [A, B, D]) paintShade(b, groundAt);
     const add = (builder, mat, order = 0) => {
       if (painted && mat === mats.props) mat = paintMat();
+      else if (painted && mat === mats.terrain) mat = paintTerrainMat(mat.map);
       const m = meshOf(builder, mat);
       if (m) { m.renderOrder = order; this.group.add(m); this.geos.push(m.geometry); }
       return m;
     };
     if (ground) {
       this.group.add(new THREE.Mesh(ground.geometry, ground.material));
-      this.geos.push(ground.geometry, ground.material, ground.map);   // all three are this island's own: disposed with it
+      this.geos.push(ground.geometry, ground.material, ground.map, ground.shadow);   // this island's own: disposed with it
     } else add(terrain, mats.terrain);
     add(A, mats.props);
     if (extra.hutB) { const hm = add(extra.hutB, mats.props); if (hm) { hm.visible = HUT_SHOWN; this.anim.push(() => { hm.visible = HUT_SHOWN; }); } }

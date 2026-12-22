@@ -3331,3 +3331,8 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - `src/gloomrock.js` replaces the stacked roof lumps with an arched vault with hanging teeth, two curved horns over the mouth (a lantern hung from the whole one), banded stacks round the sides and back, three lanterns in the arch; the cliffs are banded in layers. The village, cave channel, pier and lanes are where they were.
 - Verified: build, `npm run smoke`, headless stills (`docs/proposals/world/gloomhaven_redesign.png`). Not verified: high dread, sailing round it by hand (whether the ship or camera clips the horns), motion.
 
+## 2026-12-22: sun shading on the painted islands; a style sheet for the rest
+- `src/painted.js`: painted models and ground are lit from where the sun (by night the moon) stands, warm lit side and cool shade; the ground's cast shadows are baked for morning, noon and evening and blended; cloud and deep dread weaken it. Unpainted islands, ships and the sea are as before.
+- `docs/proposals/world/PAINT_STYLESHEET.md`: how to paint an island to Tama's standard, for when the owner says "rebuild them".
+- Verified: headless stills of Tama and Gloomhaven at four hours and under full cloud; load times (Tama 151 ms, Velto 92 ms headless). Not verified: how the shadows move in real time, frame rate on real hardware, the deep-dread look.
+
