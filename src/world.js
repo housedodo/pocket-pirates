@@ -1508,6 +1508,7 @@ function decorate(d, rng, A, B, D, extra) {
       let placed = 0;
       const housesLog = [], hk = (a, b, x, y, z, ry, r, k) => { housesLog.push([x, z]); return houseKind(a, b, x, y, z, ry, r, k); };
       CUR_FLAG = d.flag; CUR_EXTRA = extra;
+      const calm = isPainted(d), SPARE = new Builder();   // Tama's calm: small clutter is built into a buffer nobody draws, so nothing else moves
       const VS = { d, rng, dockTh, A, B, D, extra, kit: CUR_KIT, houseKind: hk, flag: d.flag, spot, palm, barrel, crateBox, fishRack, fence, ropeCoil, beachedBoat, shoreR, terrainHeight, angleDiff, paint: SD.paint, boatAt, lighthouse, deadTree };
       if (SD.build) SD.build(VS);
       if (d.sh && d.sh.H > 2.6) stairs(VS);                                                  // steps up the ramp from the pier
@@ -1532,7 +1533,7 @@ function decorate(d, rng, A, B, D, extra) {
       for (let i = 0, nl = 2 + Math.floor(rng() * 3); i < nl && housesLog.length; i++) {
         const [hx, hz] = housesLog[Math.floor(rng() * housesLog.length)], a = rng() * 6.28, lx = hx + Math.cos(a) * 4.4, lz = hz + Math.sin(a) * 4.4;
         if (Math.hypot(lx, lz) > shoreR(d, Math.atan2(lz, lx)) * 0.75 || Math.abs(angleDiff(Math.atan2(lz, lx), dockTh)) < 0.4) continue;
-        laundry(VS, lx, lz, a + Math.PI / 2);
+        laundry(calm ? { ...VS, A: SPARE, B: SPARE, D: SPARE } : VS, lx, lz, a + Math.PI / 2);
       }
       // lighthouse opposite the dock (not every harbour has one)
       const lth = dockTh + Math.PI + (rng() - 0.5) * 0.6, lr = shoreR(d, lth) * 0.74;
@@ -1591,12 +1592,13 @@ function decorate(d, rng, A, B, D, extra) {
         if (tamaLook) { const lat = rho * Math.sin(th - dockTh); if (Math.abs(lat) < 5) th = dockTh + (lat < 0 ? -1 : 1) * Math.asin(Math.min(1, 5 / rho)); }   // off the street
         const x = Math.cos(th) * rho, z = Math.sin(th) * rho, k = i % 3;
         const gy = Math.min(d.H - 0.1, terrainHeight(d, x, z) - 0.05);
-        if (k === 0) { barrel(A, x, gy, z, 0.9 + rng() * 0.3); barrel(A, x + 0.8, gy, z + 0.2, 0.8); }
-        else if (k === 1) { crateBox(A, x, gy, z, rng() * 3); crateBox(A, x + 0.1, gy + 0.8, z, rng() * 3, 0.8); }
-        else ropeCoil(A, x, gy, z, 1.1);
+        const A2 = calm && i > 1 ? SPARE : A;
+        if (k === 0) { barrel(A2, x, gy, z, 0.9 + rng() * 0.3); barrel(A2, x + 0.8, gy, z + 0.2, 0.8); }
+        else if (k === 1) { crateBox(A2, x, gy, z, rng() * 3); crateBox(A2, x + 0.1, gy + 0.8, z, rng() * 3, 0.8); }
+        else ropeCoil(A2, x, gy, z, 1.1);
       }
-      for (let i = 0; i < 2; i++) { const th = dockTh + Math.PI * 0.5 + i * Math.PI * 0.9 + rng() * 0.4, rho = shoreR(d, th) * 0.62; fishRack(A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, rng() * 3); }
-      { const th = dockTh - 1.4 - rng() * 0.6, rho = shoreR(d, th) * 0.86; fence(A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, th + 1.57, 5); }
+      for (let i = 0; i < 2; i++) { const th = dockTh + Math.PI * 0.5 + i * Math.PI * 0.9 + rng() * 0.4, rho = shoreR(d, th) * 0.62; fishRack(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, rng() * 3); }
+      { const th = dockTh - 1.4 - rng() * 0.6, rho = shoreR(d, th) * 0.86; fence(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, th + 1.57, 5); }
       { const th = dockTh + 0.7 + rng() * 0.5, rho = shoreR(d, th) * 0.97, h = terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho); if (h > 0.1) beachedBoat(A, Math.cos(th) * rho, h, Math.sin(th) * rho, th + 1.57); }
       // people, by the hour (see villagePhase): who is out depends on the time of day and on the village's mood
       {
@@ -1631,7 +1633,7 @@ function decorate(d, rng, A, B, D, extra) {
         harbourState(d, cr, { yy, R: Rp, dockTh, z1, n, at, dockAt });   // plenty and events (systems/harbours.js)
       }
       PAINT = null; NO_CHILD = false; CUR_FLAG = null; setFin(null); CUR_EXTRA = null; CUR_KIT = null;
-      if (tamaLook) tamaPolish({ ...VS, R, z0, z1, terrainHeight, palm, shoreR }, tamaLook, tamaHouses);   // its own rng: nothing after it moves
+      if (tamaLook) tamaPolish({ ...VS, calm, R, z0, z1, terrainHeight, palm, shoreR }, tamaLook, tamaHouses);   // its own rng: nothing after it moves
       const nW = 11;
       for (let i = 0; i < nW; i++) {
         const th = (i / nW) * Math.PI * 2 + rng() * 0.2, rho = shoreR(d, th) * 0.8;

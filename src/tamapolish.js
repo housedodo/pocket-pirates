@@ -1,3 +1,4 @@
+import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mulberry32, angleDiff } from './util.js';
 import { FLORA } from './flora.js';
@@ -81,6 +82,9 @@ function picketFence(A, x0, x1, gap0, gap1) {   // house-local, along x at z = 0
 }
 export function tamaPolish(S, look, houses) {
   const { d, dockTh, A, B, D, R, z0, z1, terrainHeight, palm, shoreR } = S, r = mulberry32(d.seed + 4242), H = d.H;
+  // the calm Tama (owner, 2026-12-22: "calm tamas clutter"): fewer small things. What is left out is still built, into a
+  // buffer nobody draws (V), so the random draws and everything that stays are where they were.
+  const spare = new Builder(), V = (keep, to = A) => (keep || !calm ? to : spare), calm = !!S.calm;
   const g = (x, z) => Math.min(H, terrainHeight(d, x, z));
   const ax = Math.cos(dockTh), az = Math.sin(dockTh);
   const rP = 6;
@@ -90,7 +94,7 @@ export function tamaPolish(S, look, houses) {
   // the square: a green ringed by a path and flower beds
   A.orient([0, -100, 0]);
   for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; slab(Math.cos(a) * rP, Math.sin(a) * rP, 1.6, 1.3, -a, pal.path[i % 2]); }
-  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + 0.2; if (Math.abs(angleDiff(a, dockTh)) < 0.35) continue; hibiscus(A, Math.cos(a) * (rP - 1.4), H - 0.1, Math.sin(a) * (rP - 1.4), 0.55, ['#e8407a', '#f0c030', '#f4f0e8', '#e85a3a'][i % 4]); }
+  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + 0.2; if (Math.abs(angleDiff(a, dockTh)) < 0.35) continue; hibiscus(V(i % 2 === 0), Math.cos(a) * (rP - 1.4), H - 0.1, Math.sin(a) * (rP - 1.4), 0.55, ['#e8407a', '#f0c030', '#f4f0e8', '#e85a3a'][i % 4]); }
   A.orient(null);
   // paths from every door to the square
   const DX = { cottage: -0.8, townhouse: 0.6, thatch: -0.7 };
@@ -148,14 +152,14 @@ export function tamaPolish(S, look, houses) {
     for (let s = rP + 3.5, k = 0; s < R * tq - 2.5; s += 5, k++) {   // strings across the street
       const [x0, z0] = at(s, -2.5), [x1, z1] = at(s, 2.5); if (nearHouse(x0, z0, 2.0) || nearHouse(x1, z1, 2.0)) continue;
       const y0 = g(x0, z0) - 0.05, y1 = g(x1, z1) - 0.05;
-      B.box(x0, y0, z0, 0.14, 3.6, 0.14, '#6b4a2e', TILE.bark); B.box(x1, y1, z1, 0.14, 3.6, 0.14, '#6b4a2e', TILE.bark);
-      flagLine(B, [x0, y0 + 3.5, z0], [x1, y1 + 3.5, z1], k * 2);
+      V(false, B).box(x0, y0, z0, 0.14, 3.6, 0.14, '#6b4a2e', TILE.bark); V(false, B).box(x1, y1, z1, 0.14, 3.6, 0.14, '#6b4a2e', TILE.bark);
+      flagLine(V(false, B), [x0, y0 + 3.5, z0], [x1, y1 + 3.5, z1], k * 2);
     }
     B.box(0, H - 0.2, 0, 0.2, 5.0, 0.2, '#f4f0e6', TILE.bark); B.box(0, H + 4.8, 0, 0.36, 0.36, 0.36, '#f0c030', TILE.flag);   // the square's tall pole, and a canopy of strings from it
     for (let i = 0; i < 6; i++) {
       const a = dockTh + Math.PI / 6 + i * Math.PI / 3, x = Math.cos(a) * (rP + 0.6), z = Math.sin(a) * (rP + 0.6);
       if (nearHouse(x, z, 1.8)) continue;
-      B.box(x, g(x, z) - 0.05, z, 0.12, 2.9, 0.12, '#6b4a2e', TILE.bark); flagLine(B, [0, H + 4.7, 0], [x, g(x, z) + 2.8, z], i * 3);
+      V(i % 2 === 0, B).box(x, g(x, z) - 0.05, z, 0.12, 2.9, 0.12, '#6b4a2e', TILE.bark); flagLine(V(i % 2 === 0, B), [0, H + 4.7, 0], [x, g(x, z) + 2.8, z], i * 3);
     }
     { const s = R * tq - 0.8, ry = Math.PI / 2 - dockTh, [x, z] = at(s, 0), y = g(x, z) - 0.05;   // the arch: two posts, a curved top, bougainvillea
       A.push(x, y, z, ry); for (const o of [-1.5, 1.5]) A.box(o, 0, 0, 0.22, 2.9, 0.22, '#f4f0e6', TILE.planks);
@@ -168,9 +172,9 @@ export function tamaPolish(S, look, houses) {
   // free ground: grass tufts and flowers where nothing stands
   const free = (x, z) => Math.hypot(x, z) > rP + 1.2 && !nearHouse(x, z, 3.6) && Math.abs(angleDiff(Math.atan2(z, x), dockTh)) * Math.hypot(x, z) > 2.8;
   const tuftCols = ['#3f8a38', '#5aa844', '#4a9a40'];
-  for (let i = 0; i < 90; i++) { const th = r() * 6.283, rr = shoreR(d, th) * (0.2 + r() * 0.62), x = Math.cos(th) * rr, z = Math.sin(th) * rr; if (!free(x, z) || g(x, z) < H - 0.05) continue; tuft(A, x, g(x, z) - 0.05, z, tuftCols[i % 3], r()); if (i % 4 === 0) flowers(A, x + 0.6, g(x, z), z, r); }
+  for (let i = 0; i < 90; i++) { const th = r() * 6.283, rr = shoreR(d, th) * (0.2 + r() * 0.62), x = Math.cos(th) * rr, z = Math.sin(th) * rr; if (!free(x, z) || g(x, z) < H - 0.05) continue; tuft(V(false), x, g(x, z) - 0.05, z, tuftCols[i % 3], r()); if (i % 4 === 0) flowers(V(i % 12 === 0), x + 0.6, g(x, z), z, r); }
   // plants by the houses: a hibiscus or two at the side of each door
-  for (const h of houses) { if (h.kind === 'belltower') continue; const fx = Math.sin(h.ry), fz = Math.cos(h.ry), lxh = fz, lzh = -fx; for (const s of [-1, 1]) { const x = h.x + lxh * s * 3.4 + fx * 1.6, z = h.z + lzh * s * 3.4 + fz * 1.6; if (nearHouse(x, z, 2.4, h)) continue; hibiscus(A, x, g(x, z) - 0.1, z, 0.8, ['#e8407a', '#f0c030', '#e85a3a', '#f4f0e8'][Math.floor(r() * 4)]); } }
+  for (const h of houses) { if (h.kind === 'belltower') continue; const fx = Math.sin(h.ry), fz = Math.cos(h.ry), lxh = fz, lzh = -fx; for (const s of [-1, 1]) { const x = h.x + lxh * s * 3.4 + fx * 1.6, z = h.z + lzh * s * 3.4 + fz * 1.6; if (nearHouse(x, z, 2.4, h)) continue; hibiscus(V(s > 0), x, g(x, z) - 0.1, z, 0.8, ['#e8407a', '#f0c030', '#e85a3a', '#f4f0e8'][Math.floor(r() * 4)]); } }
   // the open ground beyond the houses: kitchen gardens, groves
   const used = [];
   const blocked = (th, t) => (t > 0.7 && Math.abs(angleDiff(th, dockTh)) > 1.0 && Math.abs(angleDiff(th, dockTh)) < 1.85) || (t > 0.5 && Math.abs(angleDiff(th, dockTh + Math.PI)) < 0.5);   // the ruins, the lighthouse
@@ -191,8 +195,8 @@ export function tamaPolish(S, look, houses) {
       A.push(h.x, H - 0.08, h.z, h.ry); A.push(0, 0, fz); const ox = DX[h.kind] || 0; picketFence(A, -3.0, 3.0, ox - 0.8, ox + 0.8); A.pop(); A.pop();
     }
     { const k = pickSpots(1, 0.35, 0.75, 3.5)[0]; if (k) { FLORA.kapok(A, B, D, k[0], g(k[0], k[1]) - 0.05, k[1], 0.85); d.kapokAt = k; } }   // Tama's meeting tree (flora.js; FLORA.md), first to claim its ground
-    pickSpots(12, 0.3, 0.84, 2.6).forEach(([x, z], i) => { const k = i % 3; bloomTree(S, x, g(x, z) - 0.1, z, 0.95 + r() * 0.35, k === 0 ? '#4a9a40' : '#3f8a38', k === 0 ? '#f4f0e8' : k === 1 ? '#e8402e' : '#f0a0c0'); });
-    pickSpots(3, 0.5, 0.7, 4.2).forEach(([x, z, th]) => { A.push(x, g(x, z) - 0.08, z, Math.PI / 2 - th); for (const [hx, hz, hw, hl] of [[0, -2.4, 6.4, 0.8], [-3.2, 0, 0.8, 5.6], [3.2, 0, 0.8, 5.6]]) A.blob(hx, 0.45, hz, hw / 2, 0.55, hl / 2, '#3f8a38', TILE.leaf, 0.15, Math.floor(hx + hz)); for (let j = 0; j < 4; j++) { A.box(0, 0, -1.4 + j * 0.95, 5.2, 0.18, 0.5, '#7a5a3a', TILE.white); A.box(0, 0.18, -1.4 + j * 0.95, 5.0, 0.26, 0.32, j % 2 ? '#5aa844' : '#d8b848', TILE.leaf); } A.pop(); });   // hedged kitchen gardens
+    pickSpots(12, 0.3, 0.84, 2.6).forEach(([x, z], i) => { const k = i % 3; bloomTree(calm && i % 2 ? { A: spare, B: spare, D: spare } : S, x, g(x, z) - 0.1, z, 0.95 + r() * 0.35, k === 0 ? '#4a9a40' : '#3f8a38', k === 0 ? '#f4f0e8' : k === 1 ? '#e8402e' : '#f0a0c0'); });
+    pickSpots(3, 0.5, 0.7, 4.2).forEach(([x, z, th], i) => { const A = V(i === 0); A.push(x, g(x, z) - 0.08, z, Math.PI / 2 - th); for (const [hx, hz, hw, hl] of [[0, -2.4, 6.4, 0.8], [-3.2, 0, 0.8, 5.6], [3.2, 0, 0.8, 5.6]]) A.blob(hx, 0.45, hz, hw / 2, 0.55, hl / 2, '#3f8a38', TILE.leaf, 0.15, Math.floor(hx + hz)); for (let j = 0; j < 4; j++) { A.box(0, 0, -1.4 + j * 0.95, 5.2, 0.18, 0.5, '#7a5a3a', TILE.white); A.box(0, 0.18, -1.4 + j * 0.95, 5.0, 0.26, 0.32, j % 2 ? '#5aa844' : '#d8b848', TILE.leaf); } A.pop(); });   // hedged kitchen gardens
     { // the open ground either side of the street, between the pier and the square: used, not empty (STYLE 8.4). Its own rng (r): the houses do not move
       const nearStreet = (n, rr) => { const out = []; for (let i = 0; i < 240 && out.length < n; i++) { const side = r() < 0.5 ? -1 : 1, th = dockTh + side * (0.2 + r() * 0.45), t = 0.42 + r() * 0.36, R0 = shoreR(d, th) * t, x = Math.cos(th) * R0, z = Math.sin(th) * R0; if (!free(x, z) || nearHouse(x, z, rr + 3) || used.some((u) => Math.hypot(u[0] - x, u[1] - z) < u[2] + rr)) continue; used.push([x, z, rr]); out.push([x, z, th]); } return out; };
       const [wl, nr, kp, st] = nearStreet(4, 2.6);
@@ -200,16 +204,16 @@ export function tamaPolish(S, look, houses) {
         A.push(x, g(x, z) - 0.05, z, -th); for (const sx of [-1, 1]) A.box(sx * len / 2, 0, 0, 0.2, 2.6, 0.2, '#5a3e24', TILE.bark);
         for (let i = 0; i < 4; i++) A.box(-len / 2 + 0.85 + i * (len - 1.7) / 3, 1.0 + (i % 2) * 0.15, 0, 0.72, 1.05 - (i % 2) * 0.2, 0.08, cols[Math.floor(r() * cols.length)], TILE.white);
         A.box(0, 2.45, 0, len, 0.14, 0.14, '#8a6a4a', TILE.rope); A.pop(); }
-      if (nr) fishRack(A, nr[0], g(nr[0], nr[1]) - 0.05, nr[1], Math.PI / 2 - nr[2]);   // nets drying
-      if (kp) { const [x, z, th] = kp; A.push(x, g(x, z) - 0.08, z, Math.PI / 2 - th);   // a kitchen patch, small, hedged on one side
+      if (nr) fishRack(V(false), nr[0], g(nr[0], nr[1]) - 0.05, nr[1], Math.PI / 2 - nr[2]);   // nets drying
+      if (kp) { const [x, z, th] = kp, A = V(false); A.push(x, g(x, z) - 0.08, z, Math.PI / 2 - th);   // a kitchen patch, small, hedged on one side
         A.blob(0, 0.45, -1.6, 2.4, 0.5, 0.4, '#3f8a38', TILE.leaf, 0.15, 7);
         for (let j = 0; j < 3; j++) { A.box(0, 0, -0.9 + j * 0.9, 3.6, 0.18, 0.5, '#7a5a3a', TILE.white); A.box(0, 0.18, -0.9 + j * 0.9, 3.4, 0.26, 0.32, j % 2 ? '#d8b848' : '#5aa844', TILE.leaf); }
         A.pop(); }
-      if (st) { const [x, z, th] = st, y = g(x, z) - 0.05;   // a little stack by the landing
+      if (st) { const [x, z, th] = st, y = g(x, z) - 0.05, A = V(false);   // a little stack by the landing
         barrel(A, x, y, z, 0.95); barrel(A, x + 0.85, y, z + 0.25, 0.85); crateBox(A, x - 0.4, y, z + 1.0, th, 0.9); ropeCoil(A, x + 1.1, y, z - 0.8, 1.0); }
     }
     pickSpots(4, 0.66, 0.86, 2.2).forEach(([x, z]) => palm(A, B, D, x, g(x, z), z, r, 1.0 + r() * 0.4));
     { const [x, z] = quayAt(dockTh + 0.22, 0.86); palm(A, B, D, x, g(x, z), z, r, 1.1 + r() * 0.3); }
-    for (let i = 0; i < 5; i++) { const a = dockTh + Math.PI * 0.6 + i * 0.5, x = Math.cos(a) * (rP + 3), z = Math.sin(a) * (rP + 3); if (nearHouse(x, z, 3)) continue; A.push(x, H - 0.08, z, -a); for (let j = 0; j < 4; j++) A.box(0, 0, (j - 1.5) * 0.55, 1.6, 0.2, 0.32, '#6a4a2c', TILE.white), A.box(0, 0.2, (j - 1.5) * 0.55, 1.4, 0.24, 0.2, j % 2 ? '#5aa844' : '#d8402e', TILE.leaf); A.pop(); }   // vegetable rows
+    for (let i = 0; i < 5; i++) { const a = dockTh + Math.PI * 0.6 + i * 0.5, x = Math.cos(a) * (rP + 3), z = Math.sin(a) * (rP + 3); if (nearHouse(x, z, 3)) continue; const T = V(false); T.push(x, H - 0.08, z, -a); for (let j = 0; j < 4; j++) T.box(0, 0, (j - 1.5) * 0.55, 1.6, 0.2, 0.32, '#6a4a2c', TILE.white), T.box(0, 0.2, (j - 1.5) * 0.55, 1.4, 0.24, 0.2, j % 2 ? '#5aa844' : '#d8402e', TILE.leaf); T.pop(); }   // vegetable rows
   }
 }
