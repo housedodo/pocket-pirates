@@ -3352,3 +3352,5 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - Sea foam: true coastlines for the surf, churned water behind sterns, foam at posts and stacks. Cut after the first stills: rings round still hulls.
 - Baseline before both: `docs/proposals/lead/baseline.json`. It also shows the all-islands painted pass added about 40% triangles to rolled islands (mean 2401 to 3358).
 - Before and after: `docs/proposals/lead/`. Not verified: frame rate on a real graphics card, old saves beside a grown island. The biggest mangrove islands look bare in the middle.
+- Part B, sun shading in four dithered bands, now also on ships, sails, flags and birds (`painted.js sunModel`). Seen in stills at noon, low sun, night and dread 0.8 on two headings. The Gull's hull is about 16% darker at noon. Not seen: the switch back to baked light at the Edge and in endings; the Cistern does not switch.
+- Twin-peaked jungles never grow (one reached 7,736 triangles). Old saves: 928 spots inside grown islands all end in open water (`world.collide`).
