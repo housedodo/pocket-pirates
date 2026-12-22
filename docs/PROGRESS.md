@@ -3348,9 +3348,9 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - Verified: build, `scripts/isle_checks.cjs`, `npm run smoke`. Not verified: the four isles by eye after the removal.
 
 ## 2026-12-22: lead spec, parts A, C and E1 (sizes, foam, baseline)
-- Five sizes for rolled islands: on seed 1337, within 45x45 cells, 46 grown and 85 shrunk, none moved, land +0.27%. `scripts/lead/check_sizes.mjs` checks it; it fails one line by choice (8 half-size sandbars over three seeds use up to 12% more triangles).
+- Five sizes for rolled islands: on seed 1337, within 45x45 cells, 44 grown and 85 shrunk, none moved, land -0.33%. `scripts/lead/check_sizes.mjs` checks it; it fails one line by choice (8 half-size sandbars over three seeds use up to 12% more triangles).
 - Sea foam: true coastlines for the surf, churned water behind sterns, foam at posts and stacks. Cut after the first stills: rings round still hulls.
 - Baseline before both: `docs/proposals/lead/baseline.json`. It also shows the all-islands painted pass added about 40% triangles to rolled islands (mean 2401 to 3358).
 - Before and after: `docs/proposals/lead/`. Not verified: frame rate on a real graphics card, old saves beside a grown island. The biggest mangrove islands look bare in the middle.
 - Part B, sun shading in four dithered bands, now also on ships, sails, flags and birds (`painted.js sunModel`). Seen in stills at noon, low sun, night and dread 0.8 on two headings. The Gull's hull is about 16% darker at noon. Not seen: the switch back to baked light at the Edge and in endings; the Cistern does not switch.
-- Twin-peaked jungles never grow (one reached 7,736 triangles). Old saves: 928 spots inside grown islands all end in open water (`world.collide`).
+- Twin-peaked jungles never grow (one reached 7,736 triangles; the limit in `isle_checks` is 6,790, now at most 6,061). Old saves: 928 spots inside grown islands all end in open water (`world.collide`).
