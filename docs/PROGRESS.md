@@ -3341,3 +3341,8 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - `src/harbourfinish.js`: per water, paving, front yards, landing, pier rails, two lamps, trees, palms, bank grass and one feature. `src/wildfinish.js`: a pass per wild kind; landmarks and named isles get shore stones and tufts only.
 - Verified: all 297 islands within 20 cells build; headless stills of one harbour per water and one island per kind; `npm run smoke`. Load headless: harbours about 150 to 210 ms (worst 297), wild islands 6 to 55 ms. Not verified: the other islands by eye, walking ashore on the changed ones, frame rate on real hardware, motion.
 
+
+## 2026-12-22: lead design spec (design only), and four named isles left as the owner drew them
+- `docs/proposals/LEAD_SPEC.md`: decisions, subagent briefs, sea and foam spec, ships and animals, files and rollback. Nothing in it is built.
+- `src/wildfinish.js`: adds nothing to the Ribcage Atoll, the Bent Palm Cay, the Black Mere or the Drowned Canopy. The all-islands pass had put 518 triangles of stones and grass on the atoll.
+- Verified: build, `scripts/isle_checks.cjs`, `npm run smoke`. Not verified: the four isles by eye after the removal.

@@ -7,6 +7,7 @@ const BANDS = ['#6e6a68', '#8a8480', '#5a5658', '#989088', '#76706c'];
 const RUST = ['#4a2e2a', '#5a3a30', '#2e2226', '#6a4434'];
 
 export function finishWild(d, { A, B, D, terrainHeight, shoreR, palm }) {
+  if (['ribcage', 'bentpalm', 'mere', 'canopy'].includes(d.nm)) return;   // built to the owner's own images and part lists: nothing is added
   const r = mulberry32((d.seed * 29 + 6151) >>> 0), R = d.r;
   const mark = d.marker ? { x: d.marker.x ?? 0, z: d.marker.z ?? 0 } : null;
   const at = (t0, t1, th = r() * 6.283) => { const rr = shoreR(d, th) * (t0 + r() * (t1 - t0)), x = Math.cos(th) * rr, z = Math.sin(th) * rr; return { x, z, th, h: terrainHeight(d, x || 0.001, z) }; };
