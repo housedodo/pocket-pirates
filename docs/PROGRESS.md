@@ -3308,3 +3308,5 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 
 ## 2026-12-22: The Ribcage Atoll
 `src/ribcage.js`, built to the owner's images and part list (island 30 across, pit 14.5, 12 ribs up to 14.5, hut 2.6 x 1.8 x 2.2, their colour key, bone and sand set brighter so the baked light lands near it). Takes the rolled jungle isle at cell -1,4 (446 from home, south). A notch lets the sea in to the pit; nothing is solid beyond the shore line. Not built: the list's horizon islet (real islands stand there), a sea of its own colour (the sea is the region's). No near line or ashore: none was given. The chart blurb is Claude's, for the owner to change. Spacing: 97 clear.
+
+**Ribcage Atoll, three times the size** (2026-12-22, owner): 90 across, ribs up to 43.5, pit 43; hut and crates only 1.8x (people-sized); moved to the rolled atoll at cell 3,7 (850 from home, open water); cell -1,4 has its rolled jungle isle back.
