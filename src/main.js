@@ -1644,7 +1644,7 @@ setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.
 window.__game = { bowSpray, shipWake, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); return true; }, renderHarbour: () => renderHarbour(),
-  audio,
+  audio, abyss,
   objectives, perrinNote, gateRadius: () => gateRadius(state, true), trackTarget: () => trackTarget(), digGame,
   openCard, openTable, edge: () => startEdge(ship, $('fade')), sighting, spawnSight: (id) => { if (LOST_CARDS[id]) return sighting.spawn(LOST_CARDS[id], ship, world, 38, 0.35); return EVENTS[id] ? sighting.spawn(eventCard(id), ship, world) : false; },   // the sea's events (seaevents.js)
   weather,

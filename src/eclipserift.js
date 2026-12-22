@@ -153,7 +153,7 @@ function paintBoat(img, t, ink = C.void) {
 }
 
 /** one whole 320x180 picture into an ImageData, deterministic for (phase, t) */
-export function renderRift(img, phase, t) {
+export function renderRift(img, phase, t, sky = false) {
   const s = riftState(phase, t);
   paintSky(img, s);
   if (s.scarLen > 0 && s.corona <= 0) {   // the opening scar before the corona: a single vertical pixel line
@@ -161,8 +161,7 @@ export function renderRift(img, phase, t) {
     for (let y = -half; y <= half; y++) px(img, CX, CY + y, C.ivory);
   } else paintRift(img, s);
   paintPin(img, s);
-  paintSea(img, s, t);
-  paintBoat(img, phase === 'opening' ? t : t + OPEN_LEN);
+  if (!sky) { paintSea(img, s, t); paintBoat(img, phase === 'opening' ? t : t + OPEN_LEN); }
   return s;
 }
 
@@ -177,14 +176,25 @@ export function sheetFrame(phase, t) {
   return LOOP_TIMELINE.find((f) => c < f.end) || LOOP_TIMELINE[5];
 }
 
+/** sky-only: the sea rows go clear, and the picture's edge dissolves to clear by the same Bayer dither, so it sits in the real sky */
+function skyMask(img) {
+  const d = img.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const nd = Math.hypot((x - CX) / 155, (y - CY) / 85), b = BAYER[(y & 3) * 4 + (x & 3)];
+    const keep = y >= HORIZON ? 0 : nd < 0.72 ? 1 : nd > 1 ? 0 : ((1 - nd) / 0.28 > b ? 1 : 0);
+    d[(y * W + x) * 4 + 3] = keep ? 255 : 0;
+  }
+}
+
 /** the player: `rift.setEndingPhase(phase, t)` draws it. The opening (0-2s) is always drawn by the procedural renderer; the loop and the
  *  lock use the painted sheet once it has loaded (the Gull is still drawn over it, so she keeps her own bob) and the procedural loop before that.
- *  Pass { sheet: url } to use another sheet, or { sheet: null } to stay procedural. */
+ *  Pass { sheet: url } to use another sheet, or { sheet: null } to stay procedural.
+ *  { sky: true }: for the 3D sky (abyss.js): no sea, no Gull, and a dithered clear edge. */
 export function createEclipseRift(canvas, opts = {}) {
   canvas.width = W; canvas.height = H;
   canvas.style.imageRendering = 'pixelated';
   const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.imageSmoothingEnabled = false;
-  const img = ctx.createImageData(W, H);
+  const img = ctx.createImageData(W, H), sky = !!opts.sky;
   let sheet = null;
   const load = (url) => { if (!url) return; const im = new Image(); im.onload = () => { if (im.width === W * 6 && im.height === H) sheet = im; }; im.src = url; };
   load(opts.sheet === undefined ? RIFT_SHEET : opts.sheet);
@@ -196,17 +206,18 @@ export function createEclipseRift(canvas, opts = {}) {
       if (sheet && phase !== 'opening') {
         const f = sheetFrame(phase, t);
         ctx.drawImage(sheet, f.frame * W, 0, W, H, 0, 0, W, H);
-        const px2 = ctx.getImageData(0, 0, W, H); paintBoat(px2, t + OPEN_LEN, C.ink);   // lighter than the sheet's black sea, so she reads
+        const px2 = ctx.getImageData(0, 0, W, H); if (!sky) paintBoat(px2, t + OPEN_LEN, C.ink);   // lighter than the sheet's black sea, so she reads
         if (phase === 'loop' && t < 0.5) {   // the first half second: an ordered-dither dissolve from the opening's last picture to the painted sky
-          const from = ctx.createImageData(W, H); renderRift(from, 'opening', OPEN_LEN);
+          const from = ctx.createImageData(W, H); renderRift(from, 'opening', OPEN_LEN, sky);
           for (let y = 0; y < HORIZON + 40; y++) for (let x = 0; x < W; x++) if (t / 0.5 < BAYER[(y & 3) * 4 + (x & 3)]) { const o = (y * W + x) * 4; px2.data[o] = from.data[o]; px2.data[o + 1] = from.data[o + 1]; px2.data[o + 2] = from.data[o + 2]; }
-          paintBoat(px2, t + OPEN_LEN, C.ink);
+          if (!sky) paintBoat(px2, t + OPEN_LEN, C.ink);
         }
+        if (sky) skyMask(px2);
         ctx.putImageData(px2, 0, 0);
         api.pinpointActive = f.pin; api.usingSheet = true; return;
       }
       api.usingSheet = false;
-      const s = renderRift(img, phase, t); ctx.putImageData(img, 0, 0);
+      const s = renderRift(img, phase, t, sky); if (sky) skyMask(img); ctx.putImageData(img, 0, 0);
       api.pinpointActive = !!s.pin;
     },
   };
