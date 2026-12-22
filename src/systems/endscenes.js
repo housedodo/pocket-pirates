@@ -127,7 +127,7 @@ const SHOTS = {
     cam: (k, P, d) => ({ pos: [P.x + 12 - 5 * k, 3.4 + 0.8 * k, P.z + 6], look: [d.x + 8, 5.5, d.z - 2] }) },
   clean: { time: 0.3, ship: false, len: 24,   // the morning after: only a table, and nobody can say who set it; nothing moves but the light
     cam: (k, P, d) => ({ pos: [P.x - 34 + 7 * k, 3.0, d.z + 14], look: [d.x + 6, 4.6, d.z] }) },
-  rises: { time: 0.97, ship: false, len: 24, dread: 0.78, sky: { cloud: 0.3 },   // the sea goes very flat, all the way out; the camera looks out and down onto it
+  rises: { time: 0.97, ship: true, len: 24, dread: 0.78, sky: { cloud: 0.3 },   // the sea goes very flat, all the way out; the camera looks out and down onto it
     cam: (k, P) => ({ pos: [P.x - 30, 2.4, P.z + 6], look: [P.x + 80, mix(5, 0.2, k), P.z - 12] }) },
   heavy: { time: 0.72, ship: false, len: 26, sky: { cloud: 0.85 }, ships: true,   // dusk, close cloud; two hulls, one at anchor off the table, one running down on her
     cam: (k, P, d) => ({ pos: [P.x - 18, 3.2, P.z + 20], look: [d.x + 36, 3.4 + k, d.z - 14] }) },

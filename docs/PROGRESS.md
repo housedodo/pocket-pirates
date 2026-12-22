@@ -3299,3 +3299,5 @@ The Eye's opening is stretched to 6s and it is fixed in the sky once placed (aby
 She Rises (2026-12-22, owner): no end picture any more (gameOver 'rises' shows none); after the Eye opens a black spreads from it over 30s (abyss.js blackMesh, dithered, behind the rift) until it is the whole sky, held 1.5s, then the title's two ways. The white flash is for the non-final waking only.
 
 She Rises flow (2026-12-22, owner): no card and no button. The scene and its lines play, the camera eases back to the ship (4s), 5s later the Eye opens (main.js showEnding), the sky goes pure black over 30s and a stepped black dims the whole picture (sea, ship) by the end (abyss.js dim), then the title's two ways.
+
+She Rises (2026-12-22, owner): the Gull is in the scene from its first frame (SHOTS.rises ship: true). The Eye opens slowly as a rift over 10s: a scar draws down the sky, parts into a slit, the eclipse and its rings grow out of the slit (eclipserift.js riftState, the sky mask grows with it). The full-screen black is gone: the eye's own dithered black spreads and its dark rings scale up until they cover the whole sky (sea stays).

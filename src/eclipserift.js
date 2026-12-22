@@ -35,15 +35,14 @@ function angNoise(th, seed) {
 /** the state of the picture at one moment: everything the pixel pass needs */
 export function riftState(phase, t) {
   const s = { open: 1, corona: 1, rings: 1, scar: 1, spin: 0, slit: 1, shift: 0, tip: 0, pin: true, lock: false };
-  if (phase === 'opening') {
+  if (phase === 'opening') {   // a rift that opens slowly: a scar draws down the sky, widens to a slit, and the eclipse grows out of the slit
     const k = Math.min(1, Math.max(0, t / OPEN_LEN));
-    s.open = step(k, 24);
-    s.scar = smooth(0, 0.2, k);                                    // 0-0.4s: a one-pixel scar draws itself down the middle
-    s.corona = k < 0.2 ? 0 : 0.18 + 0.82 * smooth(0.2, 0.5, k);    // 0.4-1.0s: the corona snaps out
-    s.corona = step(s.corona, 10); s.rings = step(smooth(0.22, 0.75, k), 10);
-    s.slit = step(smooth(0.5, 1, k), 10);                          // 1.0-2.0s: the rift breaches to full width
-    s.tip = 0; s.pin = k > 0.9; s.spin = k * 0.5;
-    s.scarLen = s.scar;
+    s.open = step(k, 40);
+    s.scarLen = step(smooth(0, 0.4, k), 60);                          // the scar draws itself, top to bottom, slowly
+    s.slit = step(smooth(0.3, 0.85, k), 30);                           // the scar parts into a slit
+    s.corona = k < 0.4 ? 0 : step(smooth(0.4, 0.92, k), 40);           // the eclipse's black grows out of the slit, its corona with it
+    s.rings = step(smooth(0.5, 1, k), 40);                             // and the rings round it, last
+    s.tip = 0; s.pin = k > 0.95; s.spin = k * 0.5;
     return s;
   }
   s.scarLen = 1; s.spin = 0.5 + (phase === 'loop' ? t * 0.02 : 0);
@@ -156,8 +155,8 @@ function paintBoat(img, t, ink = C.void) {
 export function renderRift(img, phase, t, sky = false) {
   const s = riftState(phase, t);
   paintSky(img, s);
-  if (s.scarLen > 0 && s.corona <= 0) {   // the opening scar before the corona: a single vertical pixel line
-    const half = Math.round(RIFT_HALF * s.scarLen * 0.5);
+  if (s.slit <= 0) {   // the opening scar before the slit: a single vertical pixel line
+    const half = Math.round(RIFT_HALF * s.scarLen);
     for (let y = -half; y <= half; y++) px(img, CX, CY + y, C.ivory);
   } else paintRift(img, s);
   paintPin(img, s);
@@ -177,10 +176,10 @@ export function sheetFrame(phase, t) {
 }
 
 /** sky-only: the sea rows go clear, and the picture's edge dissolves to clear by the same Bayer dither, so it sits in the real sky */
-function skyMask(img) {
-  const d = img.data;
+function skyMask(img, s) {
+  const d = img.data, g = s ? Math.min(1, Math.max(0.06, s.corona * 0.9, s.rings)) : 1, gy = s ? s.scarLen : 1;   // while it opens, only what has opened shows
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const nd = Math.hypot((x - CX) / 155, (y - CY) / 85), b = BAYER[(y & 3) * 4 + (x & 3)];
+    const nd = Math.hypot((x - CX) / (155 * g), (y - CY) / (85 * Math.max(g, gy))), b = BAYER[(y & 3) * 4 + (x & 3)];
     const keep = y >= HORIZON ? 0 : nd < 0.72 ? 1 : nd > 1 ? 0 : ((1 - nd) / 0.28 > b ? 1 : 0);
     d[(y * W + x) * 4 + 3] = keep ? 255 : 0;
   }
@@ -212,12 +211,12 @@ export function createEclipseRift(canvas, opts = {}) {
           for (let y = 0; y < HORIZON + 40; y++) for (let x = 0; x < W; x++) if (t / 0.5 < BAYER[(y & 3) * 4 + (x & 3)]) { const o = (y * W + x) * 4; px2.data[o] = from.data[o]; px2.data[o + 1] = from.data[o + 1]; px2.data[o + 2] = from.data[o + 2]; }
           if (!sky) paintBoat(px2, t + OPEN_LEN, C.ink);
         }
-        if (sky) skyMask(px2);
+        if (sky) skyMask(px2, null);
         ctx.putImageData(px2, 0, 0);
         api.pinpointActive = f.pin; api.usingSheet = true; return;
       }
       api.usingSheet = false;
-      const s = renderRift(img, phase, t, sky); if (sky) skyMask(img); ctx.putImageData(img, 0, 0);
+      const s = renderRift(img, phase, t, sky); if (sky) skyMask(img, s); ctx.putImageData(img, 0, 0);
       api.pinpointActive = !!s.pin;
     },
   };
