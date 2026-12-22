@@ -19,6 +19,21 @@ function notch(lx, lz) {
   return along > 0 ? 1 - sm(1.5 * K, 2.3 * K, lat) : 0;
 }
 
+/** the pool in the middle (world units): the sea lies flat and black inside it (ocean.js WATER.pit), and the skull fish bites there */
+export const RIB_POOL = { x: RIB.x, z: RIB.z, r: 7.25 * K };
+export const inRibPool = (x, z) => Math.hypot(x - RIB.x, z - RIB.z) < RIB_POOL.r;
+/** the shore is a ring, not a disc: the ship is free in the pool and in the notch, so she can sail in (world.js collide). lim = the outer shore's limit at this angle */
+export function ribCollide(pos, radius, lim) {
+  const lx = pos.x - RIB.x, lz = pos.z - RIB.z, rho = Math.hypot(lx, lz), inner = 7.0 * K - radius, half = Math.max(0.6, 2.0 * K - radius);
+  const along = lx * Math.cos(NOTCH) + lz * Math.sin(NOTCH), lat = -lx * Math.sin(NOTCH) + lz * Math.cos(NOTCH);
+  if (rho >= lim || rho <= inner || (along > 0 && Math.abs(lat) <= half)) return false;
+  // on the sand: back to whichever water is nearest (the open sea, the pool, or the notch)
+  const k = Math.max(rho, 0.001), dOut = lim - rho, dIn = rho - inner, dNotch = along > 0 ? Math.abs(lat) - half : Infinity;
+  if (dNotch <= dOut && dNotch <= dIn) { const s = (Math.sign(lat) * half - lat); pos.x += -Math.sin(NOTCH) * s; pos.z += Math.cos(NOTCH) * s; }
+  else { const to = dOut < dIn ? lim : inner; pos.x = RIB.x + (lx * to) / k; pos.z = RIB.z + (lz * to) / k; }
+  return true;
+}
+
 /** a flat sand ring round a pit that falls to -3 at once; the notch cut through its front */
 export function ribHeight(d, t, th, n, lx, lz) {
   const base = 0.95 * (1 - sm(0.68, 0.97, t)) - 0.55 * sm(0.93, 1.0, t) + 0.1 * (n - 0.5);
@@ -47,9 +62,6 @@ const RIBS = [
 export function ribDecor(d, rng, A, B, D, extra, h) {
   const T = (x, z) => h.terrainHeight(d, x, z);
   const P = (th, f) => { const r = d.r * f, x = Math.cos(th) * r, z = Math.sin(th) * r; return [x, T(x, z), z]; };
-  // the pit: one flat black disc, 14.5 across, a dim ring at its edge
-  A.cyl(0, 0.68, 0, 7.25 * K, 7.25 * K, 0.06, 28, '#14111c', TILE.white, true, '#14111c');
-  A.cyl(0, 0.71, 0, 6.5 * K, 6.5 * K, 0.06, 28, '#07050c', TILE.white, true, '#07050c');
   // its lip of dark stone, broken where the notch runs in
   for (let k = 0; k < 52; k++) {
     const th = (k / 52) * Math.PI * 2, x = Math.cos(th) * 7.6 * K, z = Math.sin(th) * 7.6 * K;

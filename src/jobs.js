@@ -94,7 +94,7 @@ export function commissionsFor(world, from, serial) {
   for (const k of kinds.slice(0, 2)) {
     const base = { id: `${from.id}#${serial}#${k}`, type: k, giverId: from.id, giverName: from.name };
     if (k === 'fish') {
-      const pool = FISH.filter((f) => !f.night && dread >= f.min - 0.1 && dread <= f.max);
+      const pool = FISH.filter((f) => !f.night && !f.only && dread >= f.min - 0.1 && dread <= f.max);
       const f = pool[Math.floor(rng() * pool.length) % pool.length], n = f.w < 2 ? 1 : 1 + Math.floor(rng() * 3);
       out.push({ ...base, species: f.id, n, reward: Math.min(130, Math.round(12 + f.price * (f.kg[0] + f.kg[1]) / 2 * n * 0.8 + 5 * n)) });
     } else if (k === 'fruit') {

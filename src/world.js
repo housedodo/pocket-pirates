@@ -19,6 +19,7 @@ import { harbourKit, familyHouse, familyBuilding, tamaKit } from './housefamilie
 import { FLORA, plantIsland, palmStands } from './flora.js';
 
 import { bentShore } from './bentpalm.js';
+import { ribCollide } from './ribcage.js';
 import { NAMED_SEED, NAMED_FORCED, NAMED_STYLES, shapeNamed, nmHeight, nmColor, nmDecor, bindNamed } from './namedisles.js';
 import { forcedCells, shapeLandmark, cutShore, lmHeight, lmColor, lmDecor, LM_DARK } from './landmarks.js';
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
@@ -1980,6 +1981,7 @@ export class World {
         if (pushOut(pos, radius, sol)) hit = true;
       }
       const lim = shoreR(d, Math.atan2(dz, dx)) * 1.03 + radius + (this.tide < -0.45 ? 1.8 : 0);   // at low tide the shallows reach further
+      if (d.nm === 'ribcage') { if (ribCollide(pos, radius, lim)) hit = true; continue; }   // a ring with a way in
       if (dist < lim) {
         const k = lim / Math.max(dist, 0.001);
         pos.x = d.x + dx * k; pos.z = d.z + dz * k;

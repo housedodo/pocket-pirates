@@ -48,6 +48,8 @@ import './sectors.js';
 import { markSeen, isKnown, levels as clueLevels, tableOpen } from './clues.js';
 import { tableOptions, ENDINGS, EPILOGUE, ARRIVAL, EDGE_ASK } from './table.js';
 import { cardFor, dreamsSetup, unpixelate } from './endcards.js';
+import { RIB_POOL, inRibPool } from './ribcage.js';
+import { NAMED_SEED } from './namedisles.js';
 import { humGame, playShot, walkBack, endScenesTick, releaseLive, hold } from './systems/endscenes.js';   // the three endings that are played, not shown (owner 2026-12-20)
 import { ritualTick, ritualLook, tableGctx, snapshotTable, tableAgain, tableThrow, onEnding, gameOver, initEndgame, guitarTick, guitarDread, unseenTick, unseenDread, bellsStopped, endQuiet, seatPanTick, startSeat } from './systems/endgame.js';
 import { paintStill } from './cavescene.js';
@@ -433,19 +435,21 @@ const abyss = new Abyss({ scene, ship, world, sky, settings, state, mate: object
   },
   onFinal: () => gameOver('rises') });
 // what kind of water the ship is in, for the fish (never shown to the player)
-const ZONE_LABEL = { wreck: 'over a wreck', lagoon: 'in a ring-island lagoon', mangrove: 'by mangroves', harbour: 'by a harbour', reef: 'off a rocky edge', shallows: 'in the shallows', deep: 'in deep water', open: 'in open water', mid: 'between islands' };
+const ZONE_LABEL = { pit: 'in the pool of the Ribcage Atoll', wreck: 'over a wreck', lagoon: 'in a ring-island lagoon', mangrove: 'by mangroves', harbour: 'by a harbour', reef: 'off a rocky edge', shallows: 'in the shallows', deep: 'in deep water', open: 'in open water', mid: 'between islands' };
 function fishEnv() {
   const x = ship.pos.x, z = ship.pos.z, zones = [];
   world.nearest(x, z, 400); const edge = world.lastEdge;
   const at = (types, r) => !!world.nearest(x, z, r, types);
   if (sea.wreckNear(x, z, 30)) zones.push('wreck');
   if (at(['atoll'], 30)) zones.push('lagoon');
+  if (state.seed === NAMED_SEED && inRibPool(x, z)) zones.length = 0, zones.push('pit');   // the middle of the Ribcage Atoll
   if (at(['mangrove'], 30)) zones.push('mangrove');
   if (at(['harbour'], 45)) zones.push('harbour');
   if (at(['rocky', 'volcano'], 45)) zones.push('reef');
   if (edge < 40) zones.push('shallows');
   if (edge > 230) zones.push('deep'); else if (edge > 110) zones.push('open');
   if (!zones.length) zones.push('mid');
+  if (zones[0] === 'pit') zones.length = 1;
   return { zones, mark: !!homeMarks.atMark(x, z), label: ZONE_LABEL[zones[0]], hour: state.time * 24, rough: weather.storm > 0.3 || weather.rain > 0.55, colour: !!threads.patchAt(x, z, 1), region: regionAt(x, z, state.seed) };
 }
 const fishing = new Fishing(scene, ship, {
@@ -1431,6 +1435,8 @@ function frame() {
     near.sort((a, b) => a[3] - b[3]); near.length = Math.min(near.length, NISL - 10);   // the islands first; up to ten shelves of shallow water after them (systems/shallows.js)
     for (const s of shelvesNear(ship.pos.x, ship.pos.z, 420).sort((a, b) => a[3] - b[3]).slice(0, NISL - near.length)) near.push(s);
     WATER.isl = near.filter((n) => Math.abs(n[2]) > 3);
+    WATER.pit = state.seed === NAMED_SEED && Math.hypot(ship.pos.x - RIB_POOL.x, ship.pos.z - RIB_POOL.z) < 700 ? RIB_POOL : null;   // the Ribcage Atoll's black pool
+    U.uPit.value.set(RIB_POOL.x, RIB_POOL.z, RIB_POOL.r, WATER.pit ? 1 : 0);
     for (let i = 0; i < NISL; i++) { const n = near[i]; U.uIsl.value[i].set(n ? n[0] : 1e6, n ? n[1] : 1e6, n ? n[2] : 0); }
   }
   world.hutShown = hutReached();   // no hut on its island before the story gets there

@@ -25,6 +25,7 @@ export const U = {
   uFarLight: { value: new THREE.Vector3(150, 1, 1) },   // far lights (x: from this far, y: their brightness, z: how much further they carry through fog): systems/farlights.js (P-FREE-3)
   uMega: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },    // the near monumental place's calm box (x, z, half x, half z): systems/megaliths.js
   uMega2: { value: new THREE.Vector4(1, 0, 0, 0) },
+  uPit: { value: new THREE.Vector4(0, 0, 0, 0) },              // the black pool of the Ribcage Atoll (x, z, radius, on): flat and black
   uHole: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },     // the Edge's hole (x, z, radius, how far the swell lies down round its rim 0..1): systems/edge.js     // (the swell's multiplier in the box; y, z, w unused)
   uGust: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1, 0)) },   // gust patches on the water (x, z, radius, strength): seaplay.js   // where the wind blows to (foam streaks)   // the hut's island (x, z, radius): the water round it is dark and murky
 };
