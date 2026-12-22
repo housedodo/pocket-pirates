@@ -4,6 +4,7 @@ import { styleOf, shapeOf, STYLE_DEF, SHAPES, stairs, slopeHouses, flagCloth, ru
 import { pushOut } from './solids.js';
 import { regionDecor } from './regiondecor.js';
 import { SEA_ON } from './seawater.js';
+import { applySize } from './islesize.js';
 import { lean, form, bandTint, isleBand, shoreK, formHeight, bandRock, bandSpire, broadleaf, seaArch } from './isleforms.js';
 import * as THREE from 'three';
 import { Builder, darken } from './builder.js';
@@ -203,6 +204,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
     if (!forced && desc.type === 'rocky' && vr() < 0.7) desc.stacks = 2 + Math.floor(vr() * 3);
     if (!forced) bandTint(desc);
   }
+  if (F === FORCED) applySize(desc, cx, cz, seed, describeCell, shoreR);   // five sizes of rolled island (islesize.js); BEFORE, which settles the hut, stays unsized
   form(desc, cx, cz, seed); if (desc.heskLight) desc.form = null;   // its outline: dune, spit, twin peaks, low canopy, mesa, sea arch (isleforms.js)
   if (type === 'treasure') {
     desc.puzzle = makePuzzle(mulberry32(hash2(cx, cz, seed + 31)), name, dread);
