@@ -3293,3 +3293,5 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 The loop and the lock now use the painted six-frame sheet (`src/eclipserift_sheet.js`, embedded as a data URI like the end cards; Gemini's frame timeline); the opening stays procedural and dissolves into it by a 0.5s ordered-dither. The Gull is drawn over the sheet so she keeps her bob.
 
 **The Eye is now the Eclipse Rift, in the world** (2026-12-22, owner: not a separate scene): `abyss.js` draws it on a plane far out behind the sea (the horizon cuts it), as the old Eye was, from `eclipserift.js` in its `sky` mode (no sea, no Gull, a dithered clear edge), 12 frames a second: opening 2s, then the painted loop. The old Eye's meshes are gone; the full-screen overlay in `endscenes.js` is removed. Test: `__game.abyss` (`solo='leviathan'; startEnding(true)`).
+
+The Eye's opening is stretched to 6s and it is fixed in the sky once placed (abyss.js eyeFix), not following the camera. (2026-12-22)

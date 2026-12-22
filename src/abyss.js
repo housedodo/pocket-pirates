@@ -413,7 +413,7 @@ export class Abyss {
   /** final: She Rises (systems/endgame.js): nobody wakes; the white goes to the end of the voyage (d.onFinal) */
   startEnding(final = false) {
     if (this.ending) return;
-    this.ending = { t: 0, step: 0, final: final === true };
+    this.ending = { t: 0, step: 0, final: final === true }; this.eyeFix = null;
     this.overlay.className = 'show';
     this.overlay.innerHTML = '';
     document.body.classList.add('awakening');
@@ -430,14 +430,16 @@ export class Abyss {
     e.t += dt || 0.016;
     const cam = c.camera;
     this.eye.visible = e.t < 15.5 && !e.from;
-    const fx = Math.sin(c.ch), fz = -Math.cos(c.ch);
-    this.eye.position.set(cam.position.x + fx * 1350, cam.position.y + 235, cam.position.z + fz * 1350);   // behind the sea: the horizon cuts it
-    this.eye.lookAt(cam.position);
-    // the picture moves at its own twelve frames a second: the scar, the corona, the breach (2s), then the loop
+    if (!this.eyeFix) {   // it is put in the sky once, ahead of where you look when it begins, and stays there: the camera moves, it does not
+      const fx = Math.sin(c.ch), fz = -Math.cos(c.ch);
+      this.eyeFix = { x: cam.position.x + fx * 1350, y: cam.position.y + 235, z: cam.position.z + fz * 1350 };   // behind the sea: the horizon cuts it
+      this.eye.position.set(this.eyeFix.x, this.eyeFix.y, this.eyeFix.z); this.eye.lookAt(cam.position);
+    }
+    // the picture moves at its own twelve frames a second: the scar, the corona, the breach (stretched to 6s), then the loop
     const rt12 = Math.floor(e.t * 12) / 12;
     if (this.eye.visible && rt12 !== this.riftT) {
       this.riftT = rt12; const u = rt12 - 0.5;
-      if (u < 2) this.rift.setEndingPhase('opening', Math.max(0, u)); else this.rift.setEndingPhase('loop', u - 2);
+      if (u < 6) this.rift.setEndingPhase('opening', Math.max(0, u) / 3); else this.rift.setEndingPhase('loop', u - 6);
       this.riftTex.needsUpdate = true;
     }
     const say = (text, cls = '') => { const p = document.createElement('p'); p.className = cls; p.textContent = text; this.overlay.appendChild(p); };
