@@ -98,7 +98,8 @@ export function gameOver(kind) {
   const el = $('ending'); el.classList.add('dark');
   el.querySelector('h1').textContent = '';
   el.querySelector('div').innerHTML = (kind === 'unseen' ? UNSEEN.end : []).map((l) => `<p>${l}</p>`).join('');
-  $('endArt').src = paintStill('table', kind === 'unseen' ? 'pulled' : kind === 'sit' ? 'seat' : 'gone');
+  if (kind === 'rises') { $('endArt').removeAttribute('src'); $('endArt').style.display = 'none'; }   // She Rises: no picture, only the dark the sky has become (owner, 2026-12-22)
+  else { $('endArt').style.display = ''; $('endArt').src = paintStill('table', kind === 'unseen' ? 'pulled' : kind === 'sit' ? 'seat' : 'gone'); }
   endButtons('over');
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   $('fade').classList.remove('on');
@@ -241,8 +242,6 @@ export function startSeat(credits, from = 'room') {
   const el = $('ending'); el.classList.remove('show', 'live');
   ['endGo', 'endTitle', 'endAgain', 'endBack'].forEach((id) => { (BTN[id] || $(id)).style.display = 'none'; });
   if (from === 'pan') { startPan(credits); return; }
-  const h = $('hud'); if (h) h.classList.add('hidden');
-  rt.over = true;   // the world holds still behind the room
   seatRoom = runSeatRoom({ lines: [ENDINGS.sit.lines[0], ...SEAT], done: () => { seatRoom = null; if (!stale()) startPan(credits); } });
 }
 

@@ -3259,8 +3259,61 @@ frame and wide map; moon phases and the Eye's shape (not in the summary list).
 - Scripted endings set `rt.endLock`: no helm, no HUD, no key, no gate fog, the fog drawn back (`rt.endClear`), Mara quiet (`endQuiet`).
 - Open for the owner: the hum's eight notes are a draft; the room's pacing and the number of visitors (6); whether Good Dreams should get the same kind of shot. Verified: build, headless stills of the hum, the Tune shot, the walk-back and the room, no console errors. Not verified: motion, sound and feel at real speed on a real GPU; `npm run smoke`.
 
+## 2026-12-20 (later): a scene for every ending, the hum with arrows, the Seat room in the game's kit
+- `systems/endscenes.js SHOTS`: live scenes for tune, dreams, sleep, clean, rises, heavy (time, sky, dread, camera path, ships); the endings' own lines come over them and the card's buttons after (`#ending.live`). Lower in the Water now goes to the game-over still. `rt.endLock` also hides toasts and Mara (`body.endlock`).
+- Hum: `humGame` is a minigame: arrows left/up/right/down = F Ab C Bb, tune L U R D R U D L; pad d-pad and on-screen arrows; no fail.
+- `seatroom.js` rebuilt with `Builder`, atlas tiles, grime, the game's post pass; it floats over the water off the Table; the window shows the real sky, weather and boats, the clock running 4x to 38x.
+- Known: the candle flames and pools read pale, not warm (additive colour in the linear pipeline); Long Sleep's first light is grey, not golden; the Lower in the Water schooner is hard to see at that range. Not verified: motion and sound on a real GPU, the whole flow by hand.
+
+## 2026-12-20: palm fronds striped yellow (fixed), Gemini art prompt
+- Bug: the wind-sway marker (commit c928625) was a whole number added to the uv `u`; it interpolated across each frond triangle and swept the texture over whole atlas tiles (yellow, white, brown stripes). Now `Builder` writes a `swayW` vertex attribute (0 = still, 0.25..1 = weight by height) and `psx.js` reads it. Checked headless on Tama (green fronds, no console errors); `npm run smoke` not re-run after this fix.
+- `docs/GEMINI_ART_PROMPT.md`: a paste-in art-direction prompt for designing sprites and props with Gemini (look, palette, sizes, scale, dread versions, rules).
+
+## 2026-12-20: The Drowned Canopy (a seventh named island)
+- Built from the owner's concept sheet and part list: `src/namedisles.js` `canopy` (cell 13,-11 of seed 1337, replacing a rolled Drowned mangrove isle; `nmHeight` three tiers off the middle plus an even-width cove cut in the front, `nmColor` grey rock and a little moss, `nmDecor` eight mangroves with stilts, vines and pods, ruin columns in the shallows and on the ledges, a lintel across the cove mouth, a flat black face for the alcove, a night glow for the pods). `namedplaces.js` gives it its near line; `spacing_checks.cjs` now expects seven.
+- Checked headless on swiftshader (front, cove, back, top views, no console errors; the island clear of its neighbours by 155). The spacing check's other failures (Caravan Reef 22, neighbour hops, seeds 2024 and 90210) are the same as before this change. Not judged: the pod glow at night, how it reads from the Gull's deck at real speed, solid columns (the ship can sail through the ruins in the shallows).
+
+## 2026-12-20: The Black Mere, and both islands moved near home and made bigger
+- `namedisles.js`: `mere` (cell -5,-1, a ring of rock with a gap facing home, a slab arch behind, a peak rear-right, a flat black pool disc, 14 gnarled trees, 7 blooms of two petal rings tipped to the pool, lily pads). `canopy` moved from cell 13,-11 (S4) to cell 0,5 (Rock Bela, 530 from home) and both scaled by 1.2 (`K`). `regiondecor.js` leaves both alone (no lamp lane, stake or tower). `namedplaces.js` gives both a near line. `spacing_checks.cjs` expects eight.
+- Checked headless on swiftshader (front, three-quarter, top, back; no console errors); the spacing check's only failures are the ones it had before (Caravan Reef 22, neighbour hops, other seeds). Not judged: night, real-speed feel, the blooms' read from the deck. The ruins and the Mere's rim are not solid. The old rolled island at 13,-11 is back.
+- The Black Mere's pool now fades in seven flat bands from bright teal at the ring to black at its heart (owner: no cut between dark and bright). Smoke passed.
+
+## 2026-12-20: The Bent Palm Cay (two looks, one footprint)
+- `src/bentpalm.js` (new; imported by `namedisles.js`): terrain (`bentHeight`: sand crescent, a cove cut into the front, a plateau on the back arc), colours, and `bentDecor`: shared props always (plank ring, brazier pedestals, vines, cliff wedges, boulders at the cove's mouth) and three pose sets in `extra.states` (palms, drum, door, tipped wedges, dark cove, void plane). `bentStage(i)` picks the pose from `world.gctx.dread` (added in `main.js`) and `isl.isDark`; `setDreadLevel(level)` / `window.__bentDread(level)` overrides it for testing. `regiondecor.js` leaves it alone; `namedplaces.js` gives it a near line; the spacing check expects nine.
+- Checked headless on swiftshader: cosy pose, middle pose and (with the dread forced to 0.85) the dark pose; no console errors; 123 clear of its neighbours; the spacing check's failures are those it had before. Not judged: night with the braziers, real-speed feel, how the cove reads for anchoring (nothing stops a boat coming in; nothing is solid on the island's props).
+- Known rough edges: the pose change is a switch between three built poses, not a smooth morph; the plateau is a flat table with its rock face hidden by the wedges; the cove reads smaller than the sheets' 20 by 16.
+
+## 2026-12-20: The Bent Palm Cay is dockable
+- The five boulders at the cove's mouth are gone. `world.js shoreR` asks `bentpalm.js bentShore` so the shore falls back to the cove's inner edge in front (the foam outlines the sand and `collide` lets the ship in); `bentHeight` now measures against the island's own radius. A timber pier (deck, piles, bollard) runs along the cove's left side, clear of its middle. `namedplaces.js bentInteract / bentAshore` (wired in `interact.js` like the Depths' bell): within 15 of the pier head, "[E] Tie up at the pier", a 2.6 s walk ashore and one line. Seed 1337 only.
+- Checked headless: the Gull parked beside the pier head at 17 from the island's middle, the prompt shown, the pier and cove in a screenshot, no console errors. Not judged: steering into the cove by hand, a berth for two or three boats at once (nothing is solid there), the pier in the dark pose.
+
+## 2026-12-22: The Eclipse Rift (She Rises sky)
+`src/eclipserift.js`: a 320x180 pixel renderer (nine palette colours, 4x4 Bayer dither, no blur or gradients), nearest-neighbour upscaled. `setEndingPhase('opening'|'loop'|'ending_lock', t)`, `eclipseOpenAmount`, `pinpointActive`; uses `eclipse_rift_sheet.png` (6 frames) if present, else draws procedurally. Shown over the live view in the She Rises ending (`endscenes.js riftOverlay`), locked when the lines end.
+
+The loop and the lock now use the painted six-frame sheet (`src/eclipserift_sheet.js`, embedded as a data URI like the end cards; Gemini's frame timeline); the opening stays procedural and dissolves into it by a 0.5s ordered-dither. The Gull is drawn over the sheet so she keeps her bob.
+
+**The Eye is now the Eclipse Rift, in the world** (2026-12-22, owner: not a separate scene): `abyss.js` draws it on a plane far out behind the sea (the horizon cuts it), as the old Eye was, from `eclipserift.js` in its `sky` mode (no sea, no Gull, a dithered clear edge), 12 frames a second: opening 2s, then the painted loop. The old Eye's meshes are gone; the full-screen overlay in `endscenes.js` is removed. Test: `__game.abyss` (`solo='leviathan'; startEnding(true)`).
+
+The Eye's opening is stretched to 6s and it is fixed in the sky once placed (abyss.js eyeFix), not following the camera. (2026-12-22)
+
+She Rises (2026-12-22, owner): no end picture any more (gameOver 'rises' shows none); after the Eye opens a black spreads from it over 30s (abyss.js blackMesh, dithered, behind the rift) until it is the whole sky, held 1.5s, then the title's two ways. The white flash is for the non-final waking only.
+
+She Rises flow (2026-12-22, owner): no card and no button. The scene and its lines play, the camera eases back to the ship (4s), 5s later the Eye opens (main.js showEnding), the sky goes pure black over 30s and a stepped black dims the whole picture (sea, ship) by the end (abyss.js dim), then the title's two ways.
+
+She Rises (2026-12-22, owner): the Gull is in the scene from its first frame (SHOTS.rises ship: true). The Eye opens slowly as a rift over 10s: a scar draws down the sky, parts into a slit, the eclipse and its rings grow out of the slit (eclipserift.js riftState, the sky mask grows with it). The full-screen black is gone: the eye's own dithered black spreads and its dark rings scale up until they cover the whole sky (sea stays).
+
+She Rises: the black is now a sky dome that rides with the camera (abyss.js dome): covered by angle from the Eye, wandering and dithered, it creeps round both sides and meets behind the player over 30s. (2026-12-22, owner)
+
+She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again): the screen goes down into the black, then the ordinary waking: morning off Tama, dread 0, calm clear weather, the voyage open again (st.over cleared; main.js onRise, abyss.js). NOTE for CANON: She Rises is no longer a closed ending.
+
+## 2026-12-22: The Ribcage Atoll
+`src/ribcage.js`, built to the owner's images and part list (island 30 across, pit 14.5, 12 ribs up to 14.5, hut 2.6 x 1.8 x 2.2, their colour key, bone and sand set brighter so the baked light lands near it). Takes the rolled jungle isle at cell -1,4 (446 from home, south). A notch lets the sea in to the pit; nothing is solid beyond the shore line. Not built: the list's horizon islet (real islands stand there), a sea of its own colour (the sea is the region's). No near line or ashore: none was given. The chart blurb is Claude's, for the owner to change. Spacing: 97 clear.
+
+**Ribcage Atoll, three times the size** (2026-12-22, owner): 90 across, ribs up to 43.5, pit 43; hut and crates only 1.8x (people-sized); moved to the rolled atoll at cell 3,7 (850 from home, open water); cell -1,4 has its rolled jungle isle back.
+
+**The skull fish** (2026-12-22, owner): `FISH` id `skullfish` (`only: 'pit'`), portrait in `fishart.js`. The Gull sails into the Ribcage Atoll through its notch (`ribcage.js ribCollide`, used by `world.js collide`); the black pool is now drawn and flattened by the sea itself (`ocean.js WATER.pit`, `uPit`), not a disc. Errands never ask for a fish with `only`.
+
 ## 2026-12-22: a painted look, trial on Tama
 - The owner asked to try the style of two reference pictures (pixel-textured low-poly) on Harbour Tama. `src/painted.js`: a second atlas with the same tiles painted with more tones, a ground texture painted per island (ragged beach, calmer turf, cast and contact shadows baked from what stands on it), and a dark-foot, warm-top gradient on every model. The ground's triangles and every prop are where they were. `?painted=0` shows the old look (not in the full game, where the trial is on).
-- Fixed on the way, every island: since the wind sway (2026-12-15) palm fronds swept the whole atlas and drew as yellow and white stripes (`psx.js` SWAY_BODY takes the wind mark off the texture coordinate).
 - Not done in the trial: bigger landmark silhouettes, less clutter, shadows on the water, the ship and people. Not decided: whether it rolls out; `STYLE.md` is unchanged until it is.
 - Verified: build, `npm run smoke`, headless stills before and after (`docs/proposals/world/tama_painted_trial.png`, `tama_painted_night_street.png`) by day, dusk, night and high dread. Not verified: motion, shimmer and load time on a real GPU.

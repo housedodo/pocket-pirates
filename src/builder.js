@@ -18,7 +18,7 @@ const toColor = (c) => (c instanceof THREE.Color ? c : _col.set(c));
 
 export class Builder {
   constructor() {
-    this.p = []; this.c = []; this.cb = []; this.uv = [];
+    this.p = []; this.c = []; this.cb = []; this.uv = []; this.sw = [];
     this.stack = [new THREE.Matrix4()];
     this.doubleSided = false;
     this.darkSame = false; // true: the dark-mood colour equals the normal colour (for dark-only props)
@@ -73,8 +73,11 @@ export class Builder {
       this.c.push(cr, cg, cbl);
       this.cb.push(dr, dg, db);
       if (this.uvFn) { const [u, v] = this.uvFn(_v[i]); this.uv.push(u, v); }
-      else this.uv.push(u0 + uvs[i][0] * du + (this.sway ? 2 + Math.round(uvs[i][1] * 4) : 0), v0 + uvs[i][1] * du);   // sway: a whole number added to u marks
-      // a leaf for the wind (psx.js sway; the atlas repeats, so it samples the same texel): 2 at the root, 6 at the tip (the tile's v)
+      else this.uv.push(u0 + uvs[i][0] * du, v0 + uvs[i][1] * du);
+      // a leaf for the wind (psx.js sway): its weight is its own vertex attribute, 0 at the root to 1 at the tip (the tile's v). (It used to be a
+      // whole number added to u, which the triangle interpolated: the texture then swept across whole atlas tiles and the fronds came out striped
+      // yellow, white and brown, 2026-12-20.)
+      this.sw.push(this.sway ? Math.round(uvs[i][1] * 4) / 4 : 0);
     }
     return this;
   }
@@ -144,6 +147,7 @@ export class Builder {
     g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     g.setAttribute('colorB', new THREE.Float32BufferAttribute(this.cb, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    g.setAttribute('swayW', new THREE.Float32BufferAttribute(this.sw, 1));
     g.computeBoundingSphere();
     return g;
   }

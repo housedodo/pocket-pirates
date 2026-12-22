@@ -77,7 +77,7 @@ function check(isl, seed) {
     if (o.harbHand.length) console.log(`      (hand-made pairs, not counted: ${o.harbHand.join('; ')})`);
     if (seed === 1337) {
       const bad = o.named.filter((q) => q.gap < LIM.named);
-      rec(o.named.length === 6 && !bad.length, `seed ${seed}: each of the six named places >= ${LIM.named} clear of its ring or decor edge (${o.named.map((q) => `${q.name} ${q.gap.toFixed(0)}`).join(', ')})`);
+      rec(o.named.length === 10 && !bad.length, `seed ${seed}: each of the ten named places >= ${LIM.named} clear of its ring or decor edge (${o.named.map((q) => `${q.name} ${q.gap.toFixed(0)}`).join(', ')})`);
     }
     rec(o.open.r <= LIM.open, `seed ${seed}: widest open water inside r 1950 is radius ${o.open.r.toFixed(0)} at (${o.open.x},${o.open.z}) (limit ${LIM.open})`);
     const hb = Object.entries(o.hops).filter(([, v]) => v.p90 > LIM.hop);

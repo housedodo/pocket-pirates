@@ -25,6 +25,7 @@ export const U = {
   uFarLight: { value: new THREE.Vector3(150, 1, 1) },   // far lights (x: from this far, y: their brightness, z: how much further they carry through fog): systems/farlights.js (P-FREE-3)
   uMega: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },    // the near monumental place's calm box (x, z, half x, half z): systems/megaliths.js
   uMega2: { value: new THREE.Vector4(1, 0, 0, 0) },
+  uPit: { value: new THREE.Vector4(0, 0, 0, 0) },              // the black pool of the Ribcage Atoll (x, z, radius, on): flat and black
   uHole: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },     // the Edge's hole (x, z, radius, how far the swell lies down round its rim 0..1): systems/edge.js     // (the swell's multiplier in the box; y, z, w unused)
   uGust: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1, 0)) },   // gust patches on the water (x, z, radius, strength): seaplay.js   // where the wind blows to (foam streaks)   // the hut's island (x, z, radius): the water round it is dark and murky
 };
@@ -61,17 +62,14 @@ export const getGrit = () => grit || (grit = makeGrit());
  *  - optional second vertex colour set ("colorB") that the world swaps to as dread rises
  *  - global light level multiplies everything except glowing texels (windows, lanterns, eyes)
  */
-// Leaves in the wind (art direction 2026-12-15, "more alive"): a frond the builder marked (builder.js sway: a whole number 2..6 added
-// to its u; the atlas repeats, so the texel is the same) bends downwind, more at the tip than the root, with the sea's swell as the wind's
+// Leaves in the wind (art direction 2026-12-15, "more alive"): a frond the builder marked (builder.js sway: a weight 0..1 in its own
+// vertex attribute, swayW) bends downwind, more at the tip than the root, with the sea's swell as the wind's
 // strength, a slow gust that runs across the island and a quick flutter. Stepped like everything else (uTime is 12 a second). The
 // uniforms are declared here and not in VERT_HEAD: the sea's own shader declares uTime and uWave.
-const SWAY_HEAD = /* glsl */`uniform float uTime; uniform float uWave; uniform vec2 uWindDir;`;
+const SWAY_HEAD = /* glsl */`uniform float uTime; uniform float uWave; uniform vec2 uWindDir; attribute float swayW;`;
 const SWAY_BODY = /* glsl */`
-  if (uv.x > 1.5) {
-    #ifdef USE_MAP
-    vMapUv.x -= floor(uv.x);   // take the wind mark off before the pixels are drawn: left on, a frond sweeps the whole atlas (striped palms)
-    #endif
-    float sw = (floor(uv.x) - 2.0) * 0.25;   // 0 at the root, 1 at the tip
+  if (swayW > 0.0) {
+    float sw = swayW;   // 0 at the root, 1 at the tip (its own vertex attribute: builder.js)
     vec3 swp = (modelMatrix * vec4(transformed, 1.0)).xyz;
     float gust = 0.55 + 0.45 * sin(uTime * 0.8 - dot(swp.xz, uWindDir) * 0.09);
     float flut = sin(uTime * 3.3 + swp.x * 0.7 + swp.z * 0.53);

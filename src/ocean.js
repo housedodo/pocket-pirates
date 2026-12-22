@@ -8,11 +8,13 @@ const CELL = 5, SEG = 150, SIZE = CELL * SEG;
 //  - the toon swell (calm, bright, faceted), and
 //  - the dark rollers (long steep swells, inky water, foam streaks), which the sea slowly grows into with distance, dread and storms (WATER.rough, 0..1, eased in main.js over about 25 seconds).
 // Near any island the water turns lighter and shallower (WATER.isl, the nearest twelve islands) and the swell flattens a little. Same formulas on the CPU (ship, fauna) and the GPU.
-export const WATER = { rough: 0, isl: [], mega: null, hole: null };   // hole: the Edge's hole { x, z, r, k } (systems/edge.js)   // isl: [[x, z, radius], ...]; mega: the near monumental place's calm box (systems/megaliths.js)
+export const WATER = { rough: 0, isl: [], mega: null, hole: null, pit: null };   // hole: the Edge's hole { x, z, r, k } (systems/edge.js)   // isl: [[x, z, radius], ...]; mega: the near monumental place's calm box (systems/megaliths.js)
 /** 1 in the open .. k inside the near monumental place's box, over 60 units (the same on the GPU: megaCalmF) */
 export function megaCalm(x, z) { const M = WATER.mega; if (!M) return 1; const d = Math.max(Math.abs(x - M.x) - M.hx, Math.abs(z - M.z) - M.hz); return 1 + (M.k - 1) * (1 - sstep(0, 60, d)); }
 /** 1 in the open .. nearly flat at the Edge's rim, over 160 units: the sea lies down as it runs into the hole (GPU: holeCalmF) */
 export function holeCalm(x, z) { const H = WATER.hole; if (!H) return 1; return 1 - 0.92 * H.k * (1 - sstep(0, 160, Math.hypot(x - H.x, z - H.z) - H.r)); }
+/** flat inside a black pool ({x, z, r}), easing up to the sea's own height over 8 units outside it (GPU: pitCalmF) */
+export function pitCalm(x, z) { const P = WATER.pit; return P ? 0.06 + 0.94 * sstep(0, 8, Math.hypot(x - P.x, z - P.z) - P.r) : 1; }
 export const NISL = 20;   // the nearest islands and shallow shelves (systems/shallows.js)
 const W = 1.2566371, WR = 0.9;           // swell speed, roller speed (rad/s; rollers were 0.628: a 20 s storm period, now about 14 s like a real gale sea)
 /** How much longer the main swell and roller trains are than before (style and realism audit, 2026-12-15): at the same pace a longer wave runs
@@ -66,7 +68,7 @@ export function waveHeight(x, z, t, amp = 1) {
   // sets: a slow travelling pattern of bigger and smaller waves (about 0.5x to 1.45x), so even a calm sea is never even
   const G = (0.5 + 0.5 * wsin(0.031 * x + 0.017 * z - 0.45 * t)) * (0.6 + 0.4 * wsin(0.013 * x - 0.021 * z + 0.3 * t + 2.0));
   const big = 0.22 * wsin(L * (0.11 * px + 0.07 * pz) + 0.6 * W * t) * G;   // a longer swell that rolls through with the big sets
-  const H = amp * ((sw + big) * (1 - r) * (0.5 + 0.95 * G) + h * r) * seaScale(x, z) * shoreCalm(shoreAt(x, z)) * megaCalm(x, z) * holeCalm(x, z);   // the swell lies down by a shore (seawater.js)
+  const H = amp * ((sw + big) * (1 - r) * (0.5 + 0.95 * G) + h * r) * seaScale(x, z) * shoreCalm(shoreAt(x, z)) * megaCalm(x, z) * holeCalm(x, z) * pitCalm(x, z);   // the swell lies down by a shore (seawater.js)
   return H / Math.sqrt(1 + (H / SWELL_CAP) * (H / SWELL_CAP));   // the very biggest swells are eased (never above about 9), calm and middle seas are untouched
 }
 
@@ -87,7 +89,8 @@ float isd(vec2 p, vec3 I){ vec2 q = p - I.xy; float d = length(q) - abs(I.z) * 1
 float shoreF(vec2 p){ float s = 0.0; for (int i = 0; i < ${NISL}; i++) { s = max(s, 1.0 - smoothstep(0.0, 40.0, isd(p, uIsl[i]))); } return s; }
 float landNear(vec2 p){ float s = 0.0; for (int i = 0; i < ${NISL}; i++) { s = max(s, 1.0 - smoothstep(15.0, 260.0, isd(p, uIsl[i]))); } return s; }`;
 const GLSL_WAVEFN = /* glsl */`
-uniform float uTime; uniform float uWave; uniform vec4 uMega; uniform vec4 uMega2; uniform vec4 uHole;
+uniform float uTime; uniform float uWave; uniform vec4 uMega; uniform vec4 uMega2; uniform vec4 uHole; uniform vec4 uPit;
+float pitCalmF(vec2 p){ return mix(1.0, 0.06 + 0.94 * smoothstep(0.0, 8.0, length(p - uPit.xy) - uPit.z), uPit.w); }
 float holeCalmF(vec2 p){ return 1.0 - 0.92 * uHole.w * (1.0 - smoothstep(0.0, 160.0, length(p - uHole.xy) - uHole.z)); }
 float megaBoxD(vec2 p){ return max(abs(p.x - uMega.x) - uMega.z, abs(p.y - uMega.y) - uMega.w); }
 float megaCalmF(vec2 p){ return mix(1.0, uMega2.x, 1.0 - smoothstep(0.0, 60.0, megaBoxD(p))); }
@@ -112,7 +115,7 @@ float waveH(vec2 p){
   }
   float G = (0.5 + 0.5 * sin(0.031 * p.x + 0.017 * p.y - 0.45 * t)) * (0.6 + 0.4 * sin(0.013 * p.x - 0.021 * p.y + 0.3 * t + 2.0));   // sets of bigger and smaller waves
   float big = 0.22 * sin(SL * (0.11 * q.x + 0.07 * q.y) + 0.6 * WS * t) * G;
-  float Hh = uWave * (mix((sw + big) * (0.5 + 0.95 * G), h, uRough)) * (0.35 + 1.35 * ${OPEN_SEA.toFixed(2)} * (1.0 - landNear(p))) * shoreCalmF(p) * megaCalmF(p) * holeCalmF(p);   // low by land, big in the open sea, lying down by a shore
+  float Hh = uWave * (mix((sw + big) * (0.5 + 0.95 * G), h, uRough)) * (0.35 + 1.35 * ${OPEN_SEA.toFixed(2)} * (1.0 - landNear(p))) * shoreCalmF(p) * megaCalmF(p) * holeCalmF(p) * pitCalmF(p);   // low by land, big in the open sea, lying down by a shore
   return Hh * inversesqrt(1.0 + (Hh / ${SWELL_CAP.toFixed(1)}) * (Hh / ${SWELL_CAP.toFixed(1)}));   // the very biggest swells are eased (same as the CPU)
 }`;
 const GLSL_WAVE = GLSL_WAVEFN + '\nvarying vec3 vWP;';
@@ -317,6 +320,13 @@ export class Ocean {
             float gq = floor(gk * 3.0 + bay4(gl_FragCoord.xy)) / 3.0;                  // dithered, like the rest of the water
             float rip = step(0.62, vn(vWP.xz * 1.7 + uWindDir * uTime * 0.8));          // small fast ripples inside the patch
             outc = mix(outc, outc * vec3(0.66, 0.72, 0.8) + rip * 0.05 * uLight, gq * 0.75);
+          }
+          if (uPit.w > 0.0) {   // the Ribcage Atoll's pool: black water, a dim blue lip stepped in to black, nothing reflected in it (src/ribcage.js)
+            float pd = length(vWP.xz - uPit.xy) / max(uPit.z, 0.001);
+            if (pd < 1.04) {
+              float st = floor(clamp((pd - 0.72) / 0.32, 0.0, 1.0) * 3.0 + bay4(gl_FragCoord.xy)) / 3.0;
+              outc = mix(vec3(0.027, 0.020, 0.047), vec3(0.085, 0.12, 0.19), st * 0.8);
+            }
           }
           // round the hut's island: no turquoise. Dark, still, murky water, olive-black with drifting scum, the light dying in it;
           // it thickens towards the shore and fades out over about 90 units, smoothly

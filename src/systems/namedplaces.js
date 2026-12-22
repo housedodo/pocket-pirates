@@ -17,6 +17,7 @@ import { aboard } from './gearplay.js';
 import { chestAdd, findLook } from '../chest.js';
 import { placeRumour } from './perrin.js';
 import { tradeRumour } from './trade.js';
+import { bentPierHead } from '../bentpalm.js';
 import { NAMED, NAMED_SEED, ringStone, guardianSpots, saltSolids } from '../namedisles.js';
 
 const OFF = () => state.seed !== NAMED_SEED;   // only in the world they take over (namedisles.js)
@@ -60,6 +61,16 @@ export function depthsInteract() {
   if (OFF() || dist('depths') > IN_R) return null;
   return { kind: 'gear', key: 'gear:depths', act: 'depths', prompt: aboard('bell') ? '[E] Lower the bell' : '[E] Look down into the water' };
 }
+/** the Bent Palm Cay's pier: lie beside its head and go ashore (a short walk, one line; what the door is, is not said) */
+export function bentInteract() {
+  if (OFF()) return null;
+  const h = bentPierHead();
+  return Math.hypot(G.ship.pos.x - h.x, G.ship.pos.z - h.z) < 15 ? { kind: 'gear', key: 'gear:bentpier', act: 'bentpier', prompt: '[E] Tie up at the pier' } : null;
+}
+export function bentAshore() {
+  if (rt.dig) return;
+  rt.dig = { key: 'bentpier', t: 0, label: 'Going ashore...', need: 2.6, done: () => { toast(NAMED.bentpalm.lines.ashore, false, 7000); } };
+}
 export function namedDive() {
   const N = NAMED.depths.lines, hr = state.time * 24;
   if (!aboard('bell')) { toast(N.nobell, false, 4000); return; }
@@ -96,5 +107,5 @@ export function namedSolids(out, px, pz) {
 export function namedTick() {
   if (OFF() || !G.ship) return;
   const sn = S().seen;
-  for (const id of ['depths', 'corpse']) if (!sn[id] && dist(id) < 85 && NAMED[id].lines.near && aside(NAMED[id].lines.near[0], true, 6500)) sn[id] = 1;
+  for (const id of ['depths', 'corpse', 'canopy', 'mere', 'bentpalm']) if (!sn[id] && dist(id) < 85 && NAMED[id].lines.near && aside(NAMED[id].lines.near[0], true, 6500)) sn[id] = 1;
 }

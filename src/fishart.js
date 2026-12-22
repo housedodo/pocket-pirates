@@ -29,6 +29,7 @@ const SPEC = {
   eel:       { len: 64, h: 4.5, peak: 0.5, nose: 0.4, cols: ['#7ac8d0', '#bfeef0', '#e8ffff', '#9adce4'], tail: 'none', dorsal: [0.05, 0.75, 2], pattern: 'glass', eye: [0.94, 1.8], glass: true },
   pike:      { len: 56, h: 7,  peak: 0.45, nose: 0.35, cols: ['#3a4a1a', '#7a8a3a', '#d8d8a0', '#5a6a2a'], tail: 'fork', dorsal: [0.15, 0.28, 6], pattern: 'eyes', eye: [0.86, 2.4], teeth: true, iris: '#d8c040' },
   key:       { key: true, len: 52, h: 5, cols: ['#8a6a1a', '#d8b040', '#ffe88a', '#a8842a'], eye: [0.9, 2.2] },
+  skullfish: { skull: true, len: 52, h: 10, cols: ['#8a7a58', '#d8c9a0', '#fff2c4', '#4a3a5a'], eye: [0.85, 0] },   // bone all through: src/ribcage.js's ribs, small
   angler:    { len: 40, h: 13, peak: 0.7, nose: 1.0, cols: ['#1a1418', '#3a2a2e', '#5a4a48', '#2a2024'], tail: 'round', dorsal: [0.3, 0.55, 4], pattern: 'barnacles', eye: [0.78, 1.4], angler: true },
   bright:    { len: 42, h: 11, peak: 0.6, nose: 0.7, cols: ['#8a1aff', '#e050ff', '#ffb0ff', '#c030ff'], tail: 'fork', dorsal: [0.25, 0.75, 6], pattern: null, eye: [0.82, 2.8], neon: true, scale: 0.6 },
 };
@@ -47,6 +48,32 @@ function paint(id) {
     const b1 = 0.38 + (dith(x, y) - 0.5) * 0.18, b2 = 0.7 + (dith(x, y) - 0.5) * 0.18;
     return v < b1 ? mixc(back, side, v / b1 * 0.35) : v < b2 ? side : mixc(side, belly, Math.min(1, (v - b2) / 0.2 + 0.4));
   };
+
+  if (S.skull) {   // a fish that is only its bones: a bare skull with an empty socket and a toothed jaw, a spine hung with ribs, torn rags of fin and tail
+    const [shadeC, bone, lit, rag] = S.cols.map(hx), hole = [22, 12, 26], x0 = 8, mid = 17;
+    const disc = (cx, cy2, rx, ry, c) => { for (let y = Math.floor(cy2 - ry); y <= cy2 + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x - cx) / rx, v = (y - cy2) / ry; if (u * u + v * v <= 1) set(x, y, typeof c === 'function' ? c(u, v, x, y) : c); } };
+    const lin = (ax, ay, bx, by, c, a = 1) => { const n = Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay))) || 1; for (let i = 0; i <= n; i++) set(ax + (bx - ax) * i / n, ay + (by - ay) * i / n, c, a); };
+    // the rags first, so the bone lies over them: a torn back fin, a torn tail between its two rays
+    for (let k = 0; k < 6; k++) { const x = 24 + k * 3, top = 7 + Math.abs(k - 3) + (k % 2) * 2; for (let y = top + 1; y < mid - 2; y++) if ((x + y) % 2 === 0 || y > mid - 6) set(x + 1, y, rag, 0.85); lin(x, mid - 2, x - 2, top, shadeC); }
+    for (let i = 0; i < 9; i++) for (let y = mid - i; y <= mid + i; y++) if (Math.abs(y - mid) < i * 0.9 && ((i + y) % 3 !== 0) && !(i > 6 && Math.abs(y - mid) < 3)) set(x0 + 9 - i, y, rag, 0.85);
+    lin(x0 + 10, mid, x0 - 1, mid - 9, bone); lin(x0 + 10, mid, x0 - 1, mid + 9, bone); lin(x0 + 9, mid, x0 + 2, mid - 3, shadeC); lin(x0 + 9, mid, x0 + 2, mid + 4, shadeC);
+    // the spine, knot by knot, and the ribs curving back from it, longest behind the head
+    for (let x = x0 + 9; x <= 46; x++) { const knot = x % 3 !== 0; set(x, mid, knot ? bone : shadeC); set(x, mid + 1, shadeC); if (knot) set(x, mid - 1, lit); }
+    for (let k = 0; k < 6; k++) { const x = 42 - k * 4, len = 9 - k; for (let i = 1; i <= len; i++) { const bend = Math.round(i * i / (len * 2.2)); set(x - bend, mid + 1 + i, i > len - 2 ? shadeC : bone); if (i < len - 1) set(x - bend + 1, mid + 1 + i, shadeC); if (i <= len * 0.55) set(x - bend, mid - 1 - i, bone); } }
+    // the skull: a round crown, a blunt snout, a brow ridge, the socket, a nostril, the gill plate
+    const face = (u, v, x, y) => (v < -0.45 ? lit : v > 0.5 ? shadeC : ((x + y) % 2 === 0 && v > 0.25 ? shadeC : bone));
+    disc(52, 15, 10, 9, face); disc(59, 18, 8, 5, face);
+    for (let x = 45; x <= 48; x++) lin(x, 11 + (x - 45), x - 1, 22, x % 2 ? shadeC : bone);
+    disc(54, 14.5, 3.6, 3.6, hole); lin(50, 10, 57, 10, lit); lin(57, 11, 59, 13, shadeC);
+    set(63, 16, hole); set(64, 16, hole);
+    lin(56, 6, 52, 7, shadeC); lin(52, 7, 53, 9, shadeC);   // an old crack in the crown
+    // the mouth open: the dark of it, teeth from above and below, and the long lower jaw hung under
+    for (let y = 21; y <= 25; y++) for (let x = 50; x <= 65 - (y - 21); x++) set(x, y, hole);
+    for (let x = 52; x <= 65; x += 2) { set(x, 21, lit); if (x % 4 === 0) set(x, 22, lit); }
+    for (let x = 53; x <= 63; x += 2) { set(x, 25, lit); if (x % 4 === 1) set(x, 24, lit); }
+    lin(46, 21, 50, 27, bone); lin(50, 26, 64, 26, bone); lin(50, 27, 63, 27, shadeC); lin(51, 28, 58, 28, shadeC);
+    paintOutline(); return finish();
+  }
 
   if (S.cuttle) {   // a mantle with a frilled fin all round, a W-shaped pupil, arms at the front, zebra stripes on the back
     const rx = S.len / 2, cx = x0 + rx;

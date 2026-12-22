@@ -35,6 +35,8 @@ export const FISH = [
   { id: 'eel', name: 'Glass eel that remembers', w: 4, diff: 0.55, price: 20, kg: [1, 4], min: 0.35, max: 1, dark: true },
   { id: 'pike', name: 'Many-eyed pike', w: 3, diff: 0.7, price: 12, kg: [3, 10], min: 0.5, max: 1, dark: true },
   { id: 'key', name: 'A fish shaped like a key', w: 1, diff: 0.75, price: 60, kg: [0.5, 2], min: 0.55, max: 1, dark: true },
+  // (owner, 2026-12-22: "design a skull fish that could be caught in the middle of the atoll"): only in the Ribcage Atoll's black pool
+  { id: 'skullfish', name: 'Skull fish', w: 16, diff: 0.65, price: 18, kg: [1, 4], min: 0, max: 1, dark: true, only: 'pit' },
   { id: 'angler', name: 'Drowned angler', w: 1.5, diff: 0.9, price: 6, kg: [10, 50], min: 0.7, max: 1, night: true, dark: true },
   // (owner, 2026-11-26: "fish that only bite then"): two that come up only while an eclipse is on (systems/moon.js), near or whole
   { id: 'copperjack', name: 'Copper moonjack', w: 9, diff: 0.55, price: 30, kg: [1, 5], min: 0, max: 1, eclipse: 'lunar' },
@@ -179,7 +181,7 @@ export class Fishing {
   pick(ctx) {
     if (ctx.env && ctx.env.colour && Math.random() < 0.7) { this.env = ctx.env; return BRIGHT_FISH; }   // in the wrong water most bites are the wrong fish
     const ecl = rt.eclipse && rt.eclipse.k > 0.25 ? rt.eclipse.kind : null;   // while an eclipse is on, its fish bite (systems/moon.js)
-    const list = FISH.filter((f) => ctx.dread >= f.min && ctx.dread <= f.max && (!f.night || ctx.night > 0.5) && (!f.eclipse || f.eclipse === ecl));
+    const list = FISH.filter((f) => ctx.dread >= f.min && ctx.dread <= f.max && (!f.night || ctx.night > 0.5) && (!f.eclipse || f.eclipse === ecl) && (!f.only || !!(ctx.env && ctx.env.zones.includes(f.only))));
     this.env = ctx.env || null;
     const far = (this.power || 0.5) - 0.5;   // a long cast favours the big, hard fish; a short one the small, easy ones
     const ws = list.map((f) => f.w * Math.exp(far * 3.2 * (f.diff - 0.45)) * (f.dark ? 0.4 + ctx.dread : (1.25 - ctx.dread * 0.9) * habitatFit(f.id, ctx.env)));
