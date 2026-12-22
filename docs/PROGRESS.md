@@ -3321,3 +3321,9 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 ## 2026-12-22: Tama calmed, and the painted look goes to main
 - The owner: "calm tamas clutter and then push it to main". On Tama only, with the painted look: no grass tufts (the painted turf has its own), half the flowering trees and square flower beds, one hedged garden of three, no vegetable rows, nets, fences or extra stacks, two quayside piles of six, no washing lines between houses (the one by the street stays), no bunting across the street and half of it round the square. What is left out is still built into a buffer nobody draws, so every random draw and everything that stays is where it was. `?painted=0` shows the old, full Tama.
 - Verified: build, `npm run smoke`, headless stills (`docs/proposals/world/tama_calm.png`). Not verified: motion, shimmer and load time on a real GPU.
+
+## 2026-12-22: the painted look on five more harbours
+- Velto, Little Belll, Little Fen, Port Monia, Port Perto, one a water (not the Drowned). The record: `PAINTED_ISLES` in `src/painted.js` and `docs/proposals/world/PAINTED.md`. Each keeps its own ground colours; their village styles' casks, crates, coils, racks and fences are thinned, and washing lines between houses are gone.
+- A painted island costs more to build when it loads: about 80 to 130 ms headless against 25 to 60 before. Watch for a hitch.
+- Verified: build, `npm run smoke`, headless stills (`docs/proposals/world/painted_five.png`). Not verified: night and high dread on the five, motion, shimmer and load time on a real GPU.
+

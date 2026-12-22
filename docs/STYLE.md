@@ -359,7 +359,7 @@ purple and magenta cosmic horror as dread rises.
   the same voices get quieter, repetitive, wrong. Horror is implied, never explained.
 - Mara talks with a typewriter effect and a bobbing portrait. Nobody ever says "Lovecraft" or "cosmic".
 
-**The painted look (Harbour Tama only, owner 2026-12-22; `src/painted.js`):** a second atlas with more tones per tile, one painted ground texture per island (ragged beach, calm turf, baked cast and contact shadows), a dark-foot, warm-top gradient on models, and few small props. Whether other islands get it is not decided.
+**The painted look (`src/painted.js`; on the islands listed in `docs/proposals/world/PAINTED.md`):** a second atlas with more tones per tile, one painted ground texture per island in its own colours (ragged beach, calm turf, layered rock on true cliffs, baked cast and contact shadows), a dark-foot, warm-top gradient on models, and fewer small props. The rest of the islands are still in the old look.
 
 ## 8. Checklist for anything new
 1. Is it drawn small and shown pixelated (or rendered by the low-res 3D pipeline)?

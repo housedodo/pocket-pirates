@@ -3,11 +3,22 @@ import { TILE } from './textures.js';
 import { psxMaterial } from './psx.js';
 import { mulberry32, fbm, smoothstep, clamp } from './util.js';
 
-// The painted look, a trial on Harbour Tama only (owner, 2026-12-22: "trial it on Tama"): a second atlas with the same
-// tile layout as textures.js but painted with more tones, a ground painted per island (with the shadows of what stands on
-// it), and a light-to-dark gradient up every model. ?painted=0 shows the old look (not in the full game).
+// The painted look: a second atlas with the same tile layout as textures.js but painted with more tones, a ground painted
+// per island (with the shadows of what stands on it), a light-to-dark gradient up every model, and fewer small props.
+// ?painted=0 shows the old look (not in the full game).
+
+// THE ISLANDS THAT HAVE IT (the record of what has been changed: docs/proposals/world/PAINTED.md says the same with dates).
+// Every island not listed here is still in the old look.
+export const PAINTED_ISLES = {
+  '0,-1': 'Harbour Tama',      // home, 2026-12-22
+  '-2,-1': 'Harbour Velto',    // home, 2026-12-22
+  '16,-1': 'Little Belll',     // Free Cays, 2026-12-22
+  '0,-15': 'Little Fen',       // Crown, 2026-12-22
+  '-5,-2': 'Port Monia',       // Lantern, 2026-12-22
+  '-11,5': 'Port Perto',       // Reef, 2026-12-22
+};
 export const PAINTED = (() => { try { return window.__BUILD === 'full' || new URLSearchParams(location.search).get('painted') !== '0'; } catch (e) { return true; } })();
-export const isPainted = (d) => PAINTED && d.id === '0,-1';
+export const isPainted = (d) => PAINTED && d.id in PAINTED_ISLES;
 
 const LIGHT = new THREE.Vector3(0.45, 0.8, 0.35).normalize();   // as builder.js
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.47);
@@ -168,14 +179,31 @@ const PAL = {
 const SIZE = 512;
 
 /** the island's ground as one painted texture: sand, grass, rock by height and slope, then the shadows of the builders that stand on it */
-export function paintGround(d, terrain, builders, shoreR, terrainHeight) {
-  const E = d.r * 1.45, px = SIZE / (2 * E);
+/** own: null for Tama's painted colours, or the island's own ground colours { sand, wet, grass } as THREE.Colors (world.js faceColor) */
+export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = null) {
+  let pal = PAL;
+  if (own) {   // the island keeps the colours it had: its two ground tones spread into four, its sand into three
+    const of = (c, k) => [c.r, c.g, c.b].map((v) => Math.min(255, v * 255 * k));
+    const [g1, g2] = own.grass;
+    pal = { ...PAL, sand: [of(own.sand, 0.93), of(own.sand, 1), of(own.sand, 1.07)], wet: of(own.wet, 0.94), deep: of(own.wet, 0.78),
+      grass: [of(g2, 0.84), of(g2, 0.94), of(g1, 0.96), of(g1, 1.04)],
+      rock: [of(own.sand, 0.6), of(own.sand, 0.7), of(own.sand, 0.82)] };   // cliffs: the island's own earth, in layers
+  }
+  let maxR = 0; for (let i = 0; i < 64; i++) maxR = Math.max(maxR, shoreR(d, (i / 64) * Math.PI * 2));
+  const E = Math.max(d.r * 1.45, maxR * 1.32), px = SIZE / (2 * E);
   const N = 160, H = new Float32Array((N + 1) * (N + 1));
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) H[j * (N + 1) + i] = terrainHeight(d, -E + (i / N) * 2 * E || 0.001, -E + (j / N) * 2 * E || 0.001);
-  const hAt = (x, z) => {
+  const sample = (G, x, z) => {
     const fx = clamp((x + E) / (2 * E) * N, 0, N - 0.001), fz = clamp((z + E) / (2 * E) * N, 0, N - 0.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * (N + 1) + i;
-    return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + N + 1] * (1 - u) + H[k + N + 2] * u) * v;
+    return (G[k] * (1 - u) + G[k + 1] * u) * (1 - v) + (G[k + N + 1] * (1 - u) + G[k + N + 2] * u) * v;
   };
+  const hAt = (x, z) => sample(H, x, z);
+  // the two noises too, on the same grid (worked out per pixel they were most of the cost)
+  const G1 = new Float32Array(H.length), G2 = new Float32Array(H.length);
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
+    const x = -E + (i / N) * 2 * E + d.x, z = -E + (j / N) * 2 * E + d.z, k = j * (N + 1) + i;
+    G1[k] = fbm(x * 0.09, z * 0.09, d.seed + 9); G2[k] = fbm(x * 0.33, z * 0.33, d.seed + 21);
+  }
 
   // what casts: every triangle that stands clear of the ground, pushed along the sun onto it
   const mask = () => { const c = document.createElement('canvas'); c.width = c.height = SIZE; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; return [c, g]; };
@@ -205,24 +233,26 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight) {
   const c = document.createElement('canvas'); c.width = c.height = SIZE;
   const g = c.getContext('2d'), img = g.createImageData(SIZE, SIZE), out = img.data;
   const rng = mulberry32((d.seed * 31 + 5) >>> 0);
+  const shore = new Float32Array(1025);   // the shore radius round the island, looked up (worked out per pixel it cost too much)
+  for (let i = 0; i <= 1024; i++) shore[i] = shoreR(d, (i / 1024) * Math.PI * 2 - Math.PI);
+  const pick = (list, v) => list[clamp(Math.floor(v * list.length), 0, list.length - 1)];
   for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) {
     const x = (i + 0.5) / px - E, z = (j + 0.5) / px - E, o = (j * SIZE + i) * 4;
-    const h = hAt(x, z), th = Math.atan2(z, x), t = Math.hypot(x, z) / shoreR(d, th), dith = BAYER[(i & 3) + (j & 3) * 4];
-    const n1 = fbm((x + d.x) * 0.09, (z + d.z) * 0.09, d.seed + 9), n2 = fbm((x + d.x) * 0.33, (z + d.z) * 0.33, d.seed + 21);
-    const slope = Math.hypot(hAt(x + 0.7, z) - h, hAt(x, z + 0.7) - h) / 0.7;
-    const pick = (list, v) => list[clamp(Math.floor(v * list.length), 0, list.length - 1)];
+    const h = hAt(x, z), th = Math.atan2(z, x), t = Math.sqrt(x * x + z * z) / shore[((th + Math.PI) * (1024 / (Math.PI * 2)) + 0.5) | 0], dith = BAYER[(i & 3) + (j & 3) * 4];
+    const n1 = sample(G1, x, z), n2 = sample(G2, x, z);
+    const sx = h > 1.2 ? hAt(x + 0.7, z) - h : 0, sz = h > 1.2 ? hAt(x, z + 0.7) - h : 0, slope = Math.sqrt(sx * sx + sz * sz) / 0.7;   // only high ground can be a cliff
     const beach = 0.83 + (n1 - 0.5) * 0.16 + (n2 - 0.5) * 0.09;   // where the grass gives out, ragged
     let col;
-    if (h < 0.05) col = PAL.deep;
-    else if (h < 0.42 + (n2 - 0.5) * 0.2) col = PAL.wet;
-    else if (slope > 0.75 && h > 1.2) col = pick(PAL.rock, n2 * 1.4 - 0.2 + dith * 0.25 + (Math.floor(h * 2.2) % 2) * 0.12);
-    else if (t > beach + dith * 0.03 || h < 0.75) col = pick(PAL.sand, (n1 - 0.3) * 2.2 + dith * 0.3);
-    else col = pick(PAL.grass, (n1 - 0.28) * 2.1 + (n2 - 0.5) * 0.5 + dith * 0.22);
+    if (h < 0.05) col = pal.deep;
+    else if (h < 0.42 + (n2 - 0.5) * 0.2) col = pal.wet;
+    else if (slope > (own ? 1.7 : 0.75) && h > 1.2) col = pick(pal.rock, own ? (Math.floor(h * 1.5 + n2 * 2.4) % 3) / 3 + 0.1 + dith * 0.12 : n2 * 1.4 - 0.2 + dith * 0.25 + (Math.floor(h * 2.2) % 2) * 0.12);
+    else if ((t > beach + dith * 0.03 && (!own || h < 2.2)) || h < (own ? 0.6 : 0.75)) col = pick(pal.sand, (n1 - 0.3) * 2.2 + dith * 0.3);
+    else col = pick(pal.grass, (n1 - 0.28) * 2.1 + (n2 - 0.5) * 0.5 + dith * 0.22);
     let [r, gg, b] = col;
-    if (col === PAL.wet || col === PAL.deep) { /* calm */ } else if (PAL.sand.includes(col)) {
+    if (col === pal.wet || col === pal.deep) { /* calm */ } else if (pal.sand.includes(col)) {
       const ripple = Math.sin(t * 90 + n2 * 9) > 0.94 ? -12 : 0; r += ripple; gg += ripple; b += ripple;
       if (t > beach && t < beach + 0.025 && h > 0.75) { r *= 0.88; gg *= 0.88; b *= 0.86; }   // the lip under the turf
-    } else if (PAL.grass.includes(col) && t > beach - 0.03) { r += 26; gg += 14; }   // dry edge of the turf
+    } else if (pal.grass.includes(col) && t > beach - 0.03) { r += 26; gg += 14; }   // dry edge of the turf
     // shadow (cool) and contact shade, with dithered edges
     const sh = S[o + 3] / 255 > 0.5 + dith * 0.3 ? 1 : 0, ao = clamp(F[o + 3] / 255 * 1.5 + dith * 0.18, 0, 1);
     r *= (1 - sh * 0.42) * (1 - ao * 0.26); gg *= (1 - sh * 0.34) * (1 - ao * 0.26); b *= (1 - sh * 0.18) * (1 - ao * 0.18);

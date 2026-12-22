@@ -1508,8 +1508,12 @@ function decorate(d, rng, A, B, D, extra) {
       let placed = 0;
       const housesLog = [], hk = (a, b, x, y, z, ry, r, k) => { housesLog.push([x, z]); return houseKind(a, b, x, y, z, ry, r, k); };
       CUR_FLAG = d.flag; CUR_EXTRA = extra;
-      const calm = isPainted(d), SPARE = new Builder();   // Tama's calm: small clutter is built into a buffer nobody draws, so nothing else moves
+      const calm = isPainted(d), SPARE = new Builder();   // the painted islands are calmer: small clutter is built into a buffer nobody draws, so nothing else moves
       const VS = { d, rng, dockTh, A, B, D, extra, kit: CUR_KIT, houseKind: hk, flag: d.flag, spot, palm, barrel, crateBox, fishRack, fence, ropeCoil, beachedBoat, shoreR, terrainHeight, angleDiff, paint: SD.paint, boatAt, lighthouse, deadTree };
+      if (calm && d.id !== '0,-1') {   // the village style's own small things: one cask, crate or coil in three, one rack or fence in two
+        const thin = (fn, k) => { let i = 0; return (b, ...rest) => fn(i++ % k ? SPARE : b, ...rest); };
+        Object.assign(VS, { barrel: thin(barrel, 3), crateBox: thin(crateBox, 3), ropeCoil: thin(ropeCoil, 3), fishRack: thin(fishRack, 2), fence: thin(fence, 2) });
+      }
       if (SD.build) SD.build(VS);
       if (d.sh && d.sh.H > 2.6) stairs(VS);                                                  // steps up the ramp from the pier
       if (d.sh && (d.sh.id === 'terraced' || d.sh.id === 'hill')) slopeHouses(VS, 4 + Math.floor(rng() * 4));   // houses down the slope, on their own levels
@@ -1716,11 +1720,13 @@ export class Island {
     regionDecor(d, A, extra, { shoreR, terrainHeight, desc: (cx, cz) => (CUR_WORLD ? CUR_WORLD.desc(cx, cz) : null), seed: CUR_WORLD ? CUR_WORLD.seed : 0 });
     if (extra.lamp) d.lampAt = { x: d.x + extra.lamp.x, z: d.z + extra.lamp.z, y: extra.lamp.y };   // where its light is (the Guild's lights, oil burn)   // the region's own things on the water (buoys, stilt houses, coral, lamps, roofs)
 
-    const painted = isPainted(d);   // the painted look (painted.js): Tama only, a trial
+    const painted = isPainted(d);   // the painted look (painted.js PAINTED_ISLES)
     const groundAt = (x, z) => Math.max(0, terrainHeight(d, x || 0.001, z));
     let ground = null;
     if (painted) {
-      ground = paintGround(d, terrain, [A, B], shoreR, terrainHeight);   // before the gradient: it only reads the shapes
+      const tone = (h, slope, n) => { const c = new THREE.Color().copy(faceColor(d, h, slope, n)); if (d.hue || d.satK || d.lumK) c.offsetHSL(d.hue, d.satK, d.lumK); return c; };
+      const own = d.id === '0,-1' ? null : { sand: tone(0.4, 0, 0.5), wet: tone(0.05, 0, 0.5), grass: [tone(Math.max(1, d.H), 0, 0.8), tone(Math.max(1, d.H), 0, 0.2)] };
+      ground = paintGround(d, terrain, [A, B], shoreR, terrainHeight, own);   // before the gradient: it only reads the shapes
       for (const b of [A, B, D]) paintShade(b, groundAt);
     }
     const add = (builder, mat, order = 0) => {
