@@ -1723,12 +1723,13 @@ export class Island {
     const painted = isPainted(d);   // the painted look (painted.js PAINTED_ISLES)
     const groundAt = (x, z) => Math.max(0, terrainHeight(d, x || 0.001, z));
     let ground = null;
-    if (painted) {
+    // a cliff keeps the plain ground mesh: a texture laid from above would smear down its walls
+    if (painted && d.nm !== 'gloomhaven') {
       const tone = (h, slope, n) => { const c = new THREE.Color().copy(faceColor(d, h, slope, n)); if (d.hue || d.satK || d.lumK) c.offsetHSL(d.hue, d.satK, d.lumK); return c; };
       const own = d.id === '0,-1' ? null : { sand: tone(0.4, 0, 0.5), wet: tone(0.05, 0, 0.5), grass: [tone(Math.max(1, d.H), 0, 0.8), tone(Math.max(1, d.H), 0, 0.2)] };
       ground = paintGround(d, terrain, [A, B], shoreR, terrainHeight, own);   // before the gradient: it only reads the shapes
-      for (const b of [A, B, D]) paintShade(b, groundAt);
     }
+    if (painted) for (const b of [A, B, D]) paintShade(b, groundAt);
     const add = (builder, mat, order = 0) => {
       if (painted && mat === mats.props) mat = paintMat();
       const m = meshOf(builder, mat);

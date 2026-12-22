@@ -16,6 +16,7 @@ export const PAINTED_ISLES = {
   '0,-15': 'Little Fen',       // Crown, 2026-12-22
   '-5,-2': 'Port Monia',       // Lantern, 2026-12-22
   '-11,5': 'Port Perto',       // Reef, 2026-12-22
+  '6,-5': 'Gloomhaven Isle',   // Crown, 2026-12-22: redesigned rock too (gloomrock.js)
 };
 export const PAINTED = (() => { try { return window.__BUILD === 'full' || new URLSearchParams(location.search).get('painted') !== '0'; } catch (e) { return true; } })();
 export const isPainted = (d) => PAINTED && d.id in PAINTED_ISLES;

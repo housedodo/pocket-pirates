@@ -14,6 +14,9 @@ import * as THREE from 'three';
 import { TILE } from './textures.js';
 import { smoothstep as sm, hash2, angleDiff } from './util.js';
 import { BENT, bentHeight, bentColor, bentDecor } from './bentpalm.js';
+import { gloomRock } from './gloomrock.js';
+import { isPainted } from './painted.js';
+import { Builder } from './builder.js';
 import { RIB, ribHeight, ribColor, ribDecor } from './ribcage.js';
 
 let W = null;   // world.js hands its shoreR over (bindNamed): this file never imports world.js, so the two can load in either order
@@ -153,6 +156,7 @@ export function nmColor(d, hc, slope, noise) {
       if (hc < 0.12) return col('#2e2e32');
       if (hc < 1.7 && slope < 0.3) return noise > 0.5 ? col('#6a6866') : col('#5a5a5c');   // the cave's quay
       if (hc > 9 && slope < 0.45) return noise > 0.5 ? col('#3f5a3a') : noise > 0.25 ? col('#34483a') : col('#44444a');
+      if (isPainted(d) && hc > 1.7) return hc > 10 && slope < 0.8 && noise > 0.45 ? col(noise > 0.62 ? '#5a7a44' : '#3f5f3c') : col(['#454552', '#5c5a66', '#3c3c48', '#6a6670', '#50505c'][Math.floor(hc * 0.42 + noise * 0.8) % 5]);
       return slope > 0.45 ? (Math.floor(hc * 0.7) % 2 ? col('#3a3a42') : col('#4a4a52')) : (noise > 0.5 ? col('#4a4a50') : col('#3c3c44'));
     case 'canopy':
       if (hc < 0.0) return col('#6f8078');                                    // the seabed in the shallows
@@ -358,20 +362,24 @@ export const NAMED_STYLES = {
     name: 'Cave harbour', shapes: ['flat'], ground: null, rMul: 1, lobeMul: 1, paint: { walls: ['#8a8680', '#767a7c', '#6a6a68', '#9a9690'], roofs: ['#3a3a44', '#4a4048', '#5a3a2a'] },
     build(S) {
       const { d, rng, A, B, extra, dockTh } = S, R = S.shoreR(d, dockTh), ry0 = Math.PI / 2 - dockTh, dock = [Math.cos(dockTh) * R, Math.sin(dockTh) * R];
+      // the redesigned rock (gloomrock.js). The old roof, jambs and spires are still built, into a buffer nobody draws (OLD),
+      // so every random draw, and with it the village, is as it was. ?painted=0 shows the old rock.
+      const redo = isPainted(d), OLD = new Builder(), Rk = redo ? OLD : A;
       A.push(0, 0, 0, ry0);
+      if (redo) gloomRock(A, d, R, GLOOM_BACK, GLOOM_W, (th) => S.shoreR(d, th), dockTh);
       const NR = 9, z00 = R * GLOOM_BACK, step = (R * 0.84 - z00) / NR, deep = ['#121216', '#18181e', '#202026', '#2a2a32', '#34343c', '#3e3e46', '#4a4a52', '#56565e', '#62626a'];
       for (let i = 0; i < NR; i++) {   // the cave's roof: thick rock over the channel, from the back wall to the mouth; darker the deeper in
         const z0 = z00 + i * step, z1 = z0 + step + 0.2, zc = (z0 + z1) / 2, hw = R * (GLOOM_W(z1 / R) + 0.1) + 1.2, y0 = 7.0 - 0.25 * (NR - 1 - i) / (NR - 1);
-        A.box(0, y0, zc, hw * 2, 8.5 + (i % 2) * 0.6, z1 - z0, deep[i], TILE.stone, TILE.stone, '#4a4a52');
+        Rk.box(0, y0, zc, hw * 2, 8.5 + (i % 2) * 0.6, z1 - z0, deep[i], TILE.stone, TILE.stone, '#4a4a52');
       }
       { const hw = R * GLOOM_W(GLOOM_BACK) + 1.6; A.box(0, 0.6, z00 - 0.4, hw * 2, 7.2, 1.2, '#0c0c10', TILE.stone); }   // the back wall, barely seen
       for (const f of [-0.3, -0.05, 0.15]) for (const sx of [-1, 1]) { const x = sx * (R * GLOOM_W(f) - 1.0); A.box(x, 1.3, R * f, 0.14, 2.4, 0.14, '#3a2a1c', TILE.bark); A.box(x, 3.7, R * f, 0.26, 0.28, 0.26, '#ffc870', TILE.glow); }   // a few lamps far in: the cave runs on past them
       for (const [row, y, ry, n] of [[0, 8.6, 1.6, 5], [1, 12.0, 2.6, 4], [2, 15.2, 2.2, 3]]) for (let k = 0; k < n; k++) {   // the lintel and the rock face above it: lumps, so the roof never reads as a slab
         const lx = (k - (n - 1) / 2) * (row ? 6.2 : 5.2) + rr(rng, -0.8, 0.8), c = ['#5a5a62', '#4e4e56', '#46464e'][row];
-        A.blob(lx, y + rr(rng, -0.3, 0.5), R * (0.92 - row * 0.04), rr(rng, 3.0, 3.8) + row * 0.4, ry + rr(rng, 0, 0.6), rr(rng, 2.6, 3.2), k % 2 ? c : '#606068', TILE.stone, 0.28, k + 11 + row * 7);
+        Rk.blob(lx, y + rr(rng, -0.3, 0.5), R * (0.92 - row * 0.04), rr(rng, 3.0, 3.8) + row * 0.4, ry + rr(rng, 0, 0.6), rr(rng, 2.6, 3.2), k % 2 ? c : '#606068', TILE.stone, 0.28, k + 11 + row * 7);
       }
-      for (let k = 0; k < 4; k++) A.blob((k - 1.5) * 6.5 + rr(rng, -1, 1), 16.0, R * rr(rng, 0.45, 0.8), rr(rng, 3.2, 4.2), 1.2, rr(rng, 4, 6), k % 2 ? '#3f5a3a' : '#34483a', TILE.stone, 0.3, k + 41);   // moss over the roof's top
-      for (const sx of [-1, 1]) A.blob(sx * (R * 0.96 * Math.sin(0.3) + 2.6), 2.4, R * 0.9, 2.0, 2.6, 2.0, '#5a5a62', TILE.stone, 0.25, 21 + sx);   // the mouth's jambs
+      for (let k = 0; k < 4; k++) Rk.blob((k - 1.5) * 6.5 + rr(rng, -1, 1), 16.0, R * rr(rng, 0.45, 0.8), rr(rng, 3.2, 4.2), 1.2, rr(rng, 4, 6), k % 2 ? '#3f5a3a' : '#34483a', TILE.stone, 0.3, k + 41);   // moss over the roof's top
+      for (const sx of [-1, 1]) Rk.blob(sx * (R * 0.96 * Math.sin(0.3) + 2.6), 2.4, R * 0.9, 2.0, 2.6, 2.0, '#5a5a62', TILE.stone, 0.25, 21 + sx);   // the mouth's jambs
       for (const sx of [-1, 1]) {   // timber props under the roof's lip
         A.box(sx * (R * 0.96 * Math.sin(0.24) + 0.7), 1.3, R * 0.95, 0.4, 5.7, 0.4, '#4a3424', TILE.bark);
         A.box(sx * (R * 0.96 * Math.sin(0.24) + 0.7), 6.7, R * 0.95, 0.9, 0.35, 0.9, '#4a3424', TILE.bark);
@@ -394,9 +402,9 @@ export const NAMED_STYLES = {
       });
       for (let i = 0; i < 16; i++) {   // boulders at the cliff's foot, half in the water, and a few spires on its crown
         const th = dockTh + 0.5 + (i / 16) * (Math.PI * 2 - 1.0), r = S.shoreR(d, th) * rr(rng, 0.97, 1.1), s0 = rr(rng, 1.4, 3.0);
-        A.blob(Math.cos(th) * r, s0 * 0.2, Math.sin(th) * r, s0, s0 * 0.8, s0 * 0.9, i % 2 ? '#34343a' : '#3e3e46', TILE.stone, 0.3, i + 3);
+        A.blob(Math.cos(th) * r, s0 * 0.2, Math.sin(th) * r, s0, s0 * 0.8, s0 * 0.9, i % 2 ? '#34343a' : '#3e3e46', redo ? TILE.white : TILE.stone, 0.3, i + 3);
       }
-      for (let i = 0; i < 5; i++) { const th = dockTh + Math.PI + (rng() - 0.5) * 2.4, [x, z] = polar(S, th, rr(rng, 0.2, 0.6)), y = S.terrainHeight(d, x, z); A.cyl(x, y - 0.5, z, rr(rng, 1.4, 2.2), 0.3, rr(rng, 5, 9), 5, '#3a3a42', TILE.stone, true, '#4a5a44'); }
+      for (let i = 0; i < 5; i++) { const th = dockTh + Math.PI + (rng() - 0.5) * 2.4, [x, z] = polar(S, th, rr(rng, 0.2, 0.6)), y = S.terrainHeight(d, x, z); Rk.cyl(x, y - 0.5, z, rr(rng, 1.4, 2.2), 0.3, rr(rng, 5, 9), 5, '#3a3a42', TILE.stone, true, '#4a5a44'); }
       for (let i = 0; i < 4; i++) S.barrel(A, Math.cos(dockTh + 0.09) * R * (0.6 + i * 0.07), 1.3, Math.sin(dockTh + 0.09) * R * (0.6 + i * 0.07), 1);
       for (let i = 0; i < 3; i++) S.crateBox(A, Math.cos(dockTh - 0.08) * R * (0.5 + i * 0.1), 1.3, Math.sin(dockTh - 0.08) * R * (0.5 + i * 0.1), rng() * 3);
     },
