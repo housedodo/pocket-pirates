@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { psxMaterial } from './psx.js';
+import { sunModel } from './painted.js';
 import { waveHeight } from './ocean.js';
 import { clamp, smoothstep } from './util.js';
 import { seaClear } from './seaclear.js';
@@ -124,10 +125,11 @@ const FAC = { home: 1, free: 1, reef: 1, lantern: 0.8, crown: 0.5, drowned: 0.25
 export class Wildlife {
   constructor(scene, world, fauna) {
     this.world = world; this.fauna = fauna;
-    this.mat = psxMaterial({ vertexColors: true, side: THREE.DoubleSide, key: 'Wl' });
-    this.frig = Array.from({ length: 2 }, () => winged(scene, frigateBody(), frigateWing(), this.mat, 2.3));
-    this.pel = Array.from({ length: 3 }, () => winged(scene, pelicanBody(), pelicanWing(), this.mat, 1.5));
-    this.manta = winged(scene, mantaBody(), mantaWing(), this.mat, 2.3);
+    this.mat = psxMaterial({ vertexColors: true, side: THREE.DoubleSide, key: 'Wl' });   // the fish: as they were, dark shapes
+    const sunMat = sunModel(psxMaterial({ vertexColors: true, side: THREE.DoubleSide, key: 'Wl' }));   // the birds and the manta: lit by the sun
+    this.frig = Array.from({ length: 2 }, () => winged(scene, frigateBody(), frigateWing(), sunMat, 2.3));
+    this.pel = Array.from({ length: 3 }, () => winged(scene, pelicanBody(), pelicanWing(), sunMat, 1.5));
+    this.manta = winged(scene, mantaBody(), mantaWing(), sunMat, 2.3);
     this.school = new School(scene, this.mat);
     this.fRun = null; this.pRun = null; this.mRun = null;
     this.fT = rnd(40, 90); this.pT = rnd(60, 120); this.mT = rnd(80, 150);

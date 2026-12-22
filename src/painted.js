@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TILE } from './textures.js';
 import { psxMaterial, U } from './psx.js';
 import { mulberry32, fbm, smoothstep, clamp } from './util.js';
+import { rt } from './core/runtime.js';
 
 // The painted look: a second atlas with the same tile layout as textures.js but painted with more tones, a ground painted
 // per island (with the shadows of what stands on it), a light-to-dark gradient up every model, and fewer small props.
@@ -145,9 +146,10 @@ function makePaintAtlas() {
 }
 
 // ---- the sun -------------------------------------------------------------------------------------------------------------
-// The painted islands are lit by the sun (by night the moon) where it stands: every face is re-lit from U.uSunDir, warm where the
-// light falls and cool in the shade, and the cast shadows on painted ground swing from morning to noon to evening. Cloud weakens it.
-export const SUN = { uSunK: { value: 1 }, uSunLow: { value: 0 }, uShadowK: { value: 1 }, uSunW: { value: new THREE.Vector3(0, 1, 0) } };
+// The painted islands, the ships and a few animals are lit by the sun (by night the moon) where it stands: every face is re-lit from
+// U.uSunDir, warm where the light falls and cool in the shade, in four bands dithered like the sea's, and the cast shadows on painted
+// ground swing from morning to noon to evening. Cloud weakens it.
+export const SUN = { uSunK: { value: 1 }, uShipK: { value: 1 }, uSunLow: { value: 0 }, uShadowK: { value: 1 }, uSunW: { value: new THREE.Vector3(0, 1, 0) } };
 const SHADOW_EL = [0.5, 1.0, 0.5], SHADOW_AZ = [1.13, 0, -1.13];   // morning, noon, evening: the three suns the cast shadows are baked for
 const SHADOW_DIRS = SHADOW_AZ.map((az, i) => new THREE.Vector3(Math.sin(az) * Math.cos(SHADOW_EL[i]), Math.sin(SHADOW_EL[i]), -Math.cos(az) * Math.cos(SHADOW_EL[i])));
 
@@ -157,48 +159,71 @@ export function paintSun(tod, cover, dread) {
   const clear = 1 - 0.85 * smoothstep(0.35, 0.85, Math.min(1, cover || 0));
   const k = (day + (1 - day) * moon * 0.45) * clear * (1 - 0.5 * smoothstep(0.7, 1, dread));
   SUN.uSunK.value = k; SUN.uShadowK.value = k;
+  SUN.uShipK.value = rt.edge || rt.endTick || rt.seatPan ? 0 : k;   // the Edge, the ending scenes and Your Seat keep ships and birds as baked
   SUN.uSunLow.value = day * (1 - smoothstep(0.25, 0.8, tod.sunElev));
   const az = Math.atan2(Math.sin(tod.sunAz), Math.cos(tod.sunAz));
   const am = day * clamp(az / SHADOW_AZ[0], 0, 1), pm = day * clamp(az / SHADOW_AZ[2], 0, 1);
   SUN.uSunW.value.set(am, 1 - am - pm, pm);
 }
 
-/** add the sun to a psx material. base: how the face light was baked into its vertex colours (builder.js). shadow: the ground's mask */
-function sunlit(m, { base, shadow = null }) {
+/** add the sun to a psx material. base: how the face light was baked into its vertex colours (builder.js). shadow: the ground's mask.
+ *  model: instead of base, for things that move (ships, birds): { amb, two, thru }, the Builder's ambient and doubleSided, and whether
+ *  light comes through from behind (cloth). The light was baked in the model's own space, so it is worked out again there: it turns with her. */
+function sunlit(m, { base, shadow = null, model = null }) {
   const compile = m.onBeforeCompile, key = m.customProgramCacheKey();
-  m.customProgramCacheKey = () => `${key}|sun${base}${shadow ? 'S' : ''}`;
+  const own = model && { uAmb: { value: model.amb }, uTwo: { value: model.two ? 1 : 0 }, uThru: { value: model.thru ? 1 : 0 } };
+  m.customProgramCacheKey = () => `${key}|sun${model ? 'M' : base}${shadow ? 'S' : ''}`;
   m.onBeforeCompile = (shader, r) => {
     compile(shader, r);
-    Object.assign(shader.uniforms, SUN, { uSunDir: U.uSunDir, uSunColor: U.uSunColor }, shadow ? { uShadow: { value: shadow } } : {});
+    Object.assign(shader.uniforms, SUN, { uSunDir: U.uSunDir, uSunColor: U.uSunColor }, shadow ? { uShadow: { value: shadow } } : {}, own ? { ...own, uSunK: SUN.uShipK } : {});
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSunP;')
+      .replace('#include <common>', `#include <common>
+      varying vec3 vSunP;${model ? ' varying mat3 vSunM; varying float vSunMir;' : ''}`)
       .replace('#include <project_vertex>', `{ vec4 sp = vec4(transformed, 1.0);
+      ${model ? 'vSunM = mat3(modelMatrix); vSunMir = 1.0;' : ''}
       #ifdef USE_INSTANCING
       sp = instanceMatrix * sp;
+      ${model ? 'vSunM = vSunM * mat3(instanceMatrix); vSunMir = determinant(mat3(instanceMatrix)) < 0.0 ? -1.0 : 1.0;   // a mirrored wing' : ''}
       #endif
       vSunP = (modelMatrix * sp).xyz; }
       #include <project_vertex>`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
       varying vec3 vSunP; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform float uSunK; uniform float uSunLow;
-      ${shadow ? 'uniform sampler2D uShadow; uniform vec3 uSunW; uniform float uShadowK;' : ''}`)
+      ${model ? 'varying mat3 vSunM; varying float vSunMir; uniform float uAmb; uniform float uTwo; uniform float uThru;' : ''}
+      ${shadow ? 'uniform sampler2D uShadow; uniform vec3 uSunW; uniform float uShadowK;' : ''}
+      float sunBay2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+      float sunBay4(vec2 a) { return sunBay2(0.5 * a) * 0.25 + sunBay2(a); }   // the sea's ordered dither (ocean.js bay4)
+      float sunStep(float v) { return floor(v * 3.0 + sunBay4(gl_FragCoord.xy)) / 3.0; }   // 0..1 in four bands`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec3 n = normalize(cross(dFdx(vSunP), dFdy(vSunP)));
         if (dot(n, cameraPosition - vSunP) < 0.0) n = -n;   // the face we are looking at
         const vec3 BAKED = vec3(${LIGHT.x.toFixed(4)}, ${LIGHT.y.toFixed(4)}, ${LIGHT.z.toFixed(4)});
-        float was = ${base}, now = ${base.replace(/BAKED/g, 'uSunDir')};
-        float shadowed = 0.0;
-        ${shadow ? 'shadowed = clamp(dot(texture2D(uShadow, vMapUv).rgb, uSunW), 0.0, 1.0) * uShadowK;' : ''}
-        float face = smoothstep(-0.05, 0.6, dot(n, uSunDir)) * (1.0 - shadowed);
+        float toSun = dot(n, uSunDir);
+        ${model ? MODEL_WAS : `float was = ${base}, now = ${(base || '').replace('max(0.0, dot(n, BAKED))', 'sunStep(max(0.0, toSun))').replace(/BAKED/g, 'uSunDir')};`}
+        float shade = 0.0;
+        ${shadow ? 'shade = clamp(dot(texture2D(uShadow, vMapUv).rgb, uSunW), 0.0, 1.0) * uShadowK;' : ''}
+        float shadowed = sunStep(shade);
+        float face = sunStep(smoothstep(-0.05, 0.6, toSun) * (1.0 - shade));
         vec3 warm = mix(vec3(1.0), uSunColor / max(0.001, max(uSunColor.r, max(uSunColor.g, uSunColor.b))), 0.35 + 0.65 * uSunLow);
         vec3 lit = mix(1.0, now / was, 0.75) * mix(vec3(0.82, 0.87, 1.04), warm * 1.02, face);
+        ${model ? 'lit = mix(lit, vec3(1.0), 0.4 * uThru);   // thin cloth takes the sun more softly: it never goes dull as she turns' : ''}
         diffuseColor.rgb *= mix(vec3(1.0), lit, uSunK * (1.0 - glow));
         diffuseColor.rgb *= mix(vec3(1.0), vec3(0.6, 0.68, 0.84), shadowed);
       }`);
   };
   return m;
 }
+// builder.js's face light, for a moving model: `was` in the model's own space (the normal taken back into it, by the winding side the
+// Builder saw), `now` in the world, where the sun is. Cloth takes most of the light that falls on its far side.
+const MODEL_WAS = `vec3 o = normalize(n * vSunM) * ((gl_FrontFacing ? 1.0 : -1.0) * vSunMir);
+        float od = dot(o, BAKED);
+        float was = min(1.05, uAmb + (1.05 - uAmb) * mix(max(od, 0.0), abs(od), uTwo) + 0.08 * o.y);
+        toSun = max(toSun, -0.7 * toSun * uThru);
+        float now = min(1.05, uAmb + (1.05 - uAmb) * sunStep(max(0.0, toSun)) + 0.08 * n.y);`;
+/** the sun on a moving model's material (a psxMaterial of its own, never a shared one). With ?painted=0 it is left as it was. */
+export const sunModel = (m, { amb = 0.5, two = true, thru = false } = {}) => (PAINTED ? sunlit(m, { model: { amb, two, thru } }) : m);
 const MODEL_LIGHT = '(0.5 + 0.55 * max(0.0, dot(n, BAKED)) + 0.08 * n.y)';   // builder.js, its usual ambient
 const GROUND_LIGHT = '(0.55 + 0.58 * max(0.0, dot(n, BAKED)))';               // the painted ground, below
 

@@ -362,25 +362,25 @@ export class Ship {
     this.root = new THREE.Group();
     this.root.rotation.order = 'YXZ';
     scene.add(this.root);
-    this.hullMesh = new THREE.Mesh(shipGeos().hull, mats.hull);
-    this.hullLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.hull); this.hullMesh.add(this.hullLook);
-    this.gearLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.hull); this.hullMesh.add(this.gearLook);   // cannons, rudder, lamp, crow's nest, hands
+    this.hullMesh = new THREE.Mesh(shipGeos().hull, mats.gullHull);
+    this.hullLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.gullGear); this.hullMesh.add(this.hullLook);
+    this.gearLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.gullGear); this.hullMesh.add(this.gearLook);   // cannons, rudder, lamp, crow's nest, hands
     this.root.add(this.hullMesh);
     this.figureGroup = new THREE.Group(); this.figureGroup.position.set(0, 1.7, -3.9); this.figureGroup.scale.setScalar(1.05); this.root.add(this.figureGroup);
     this.custom = { ...DEFAULT_CUSTOM };
 
     this.sailPivot = new THREE.Group();
     this.sailPivot.position.set(0, 1.0, -0.3);
-    this.sail = new THREE.Mesh(shipGeos().sail, mats.sail);
-    this.sailLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.sail); this.sail.add(this.sailLook);
-    this.tornLook = new THREE.Mesh(buildTorn(), mats.sail); this.tornLook.visible = false; this.sail.add(this.tornLook);
-    this.rags = [[0.35, 0.2], [0.62, 0.5], [0.2, 0.62]].map(([u, v]) => { const m = new THREE.Mesh(buildRag(), mats.sail); m.position.set(...sailPt(u, v)); m.visible = false; this.sail.add(m); return m; });
+    this.sail = new THREE.Mesh(shipGeos().sail, mats.gullSail);
+    this.sailLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.gullSail); this.sail.add(this.sailLook);
+    this.tornLook = new THREE.Mesh(buildTorn(), mats.gullSail); this.tornLook.visible = false; this.sail.add(this.tornLook);
+    this.rags = [[0.35, 0.2], [0.62, 0.5], [0.2, 0.62]].map(([u, v]) => { const m = new THREE.Mesh(buildRag(), mats.gullSail); m.position.set(...sailPt(u, v)); m.visible = false; this.sail.add(m); return m; });
     this.torn = false;
-    this.topsail = new THREE.Mesh(buildTopsail(), mats.sail); this.topsail.visible = false;
+    this.topsail = new THREE.Mesh(buildTopsail(), mats.gullTopsail); this.topsail.visible = false;
     this.sailPivot.add(this.sail);
     this.root.add(this.sailPivot);
 
-    this.jib = new THREE.Mesh(shipGeos().jib, mats.sail);
+    this.jib = new THREE.Mesh(shipGeos().jib, mats.gullSail);
     this.root.add(this.jib);
     this.root.add(this.topsail);
     // rigging: a forestay to the bowsprit tip, backstays to the stern, shrouds to the rails (thin dark lines, like everything else)
@@ -413,8 +413,8 @@ export class Ship {
       this.flameMesh = meshOf(fl, mats.hull); this.flameMesh.position.set(LAMP_AT.x, LAMP_AT.y, LAMP_AT.z); this.flameMesh.visible = false; this.root.add(this.flameMesh);
       const bl = new Builder(); bl.box(0, 0.05, 0, 0.42, 0.5, 0.42, '#3a5cff', TILE.glow);   // the lamp going blue (systems/danger.js, the clue CL-L1-a): a cold light over the flame
       this.blueLamp = meshOf(bl, mats.glow); this.blueLamp.position.set(LAMP_AT.x, LAMP_AT.y, LAMP_AT.z); this.blueLamp.visible = false; this.root.add(this.blueLamp); }
-    this.flagBright = meshOf(fb, mats.flagP);
-    this.flagDark = meshOf(db, mats.hull);
+    this.flagBright = meshOf(fb, mats.gullFlag);
+    this.flagDark = meshOf(db, mats.gullDarkFlag);
     this.flagDark.visible = false;
     this.flag.add(this.flagBright, this.flagDark);
     this.root.add(this.flag);
@@ -428,7 +428,7 @@ export class Ship {
     const og = ob.geometry();
     for (const side of [-1, 1]) for (const z of [-0.7, 1.1]) {
       const arm = new THREE.Group(); arm.position.set(side * 1.15, 1.25, z);
-      const m = new THREE.Mesh(og, mats.hull); arm.add(m); arm.visible = false;
+      const m = new THREE.Mesh(og, mats.gullGear); arm.add(m); arm.visible = false;
       arm.userData = { side, ph: z * 0.25 };
       this.root.add(arm); this.oarArms.push(arm);
     }
@@ -495,7 +495,7 @@ export class Ship {
     if (this.flagShapeNow !== this.custom.flagshape) { this.flagShapeNow = this.custom.flagshape; this.flagBright.geometry = flagGeo(this.custom.flagshape); }
     for (const ch of [...this.figureGroup.children]) { this.figureGroup.remove(ch); ch.geometry.dispose(); }
     const g = buildFigure(this.custom.figure);
-    if (g) this.figureGroup.add(new THREE.Mesh(g, mats.hull));
+    if (g) this.figureGroup.add(new THREE.Mesh(g, mats.gullHull));
   }
 
   /** G (main.js): the oars out remember the sail she carried; the oars in set it again, furled or not (a gale: half sail at most, which never tears) */
