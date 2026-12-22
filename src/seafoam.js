@@ -1,12 +1,11 @@
 // SEA FOAM (docs/proposals/LEAD_SPEC.md 3). Two things the sea's fragment shader reads (ocean.js), neither of which touches a height:
-//   - the churned water: a window of 128 x 128 units that moves with the Gull in whole texels. Sterns, pier posts, sea stacks and hulls
-//     lying still stamp it 15 times a second of game time, and it fades over 4 seconds (longer as the water gets worse);
+//   - the churned water: a window of 128 x 128 units that moves with the Gull in whole texels. Sterns, pier posts and sea stacks
+//     stamp it 15 times a second of game time, and it fades over 4 seconds (longer as the water gets worse);
 //   - the coast: a row of shore radii for each near island (the uIsl list), so the surf follows bays and points, not a circle.
-// Under the dread, shown and never explained: from the Slack the foam lingers, in the Dim and the Lid it turns to bone, and by a
-// shore the ring round a still hull closes inward instead of opening. `?foam=0` turns it all off.
+// Under the dread, shown and never explained: from the Slack the foam lingers, in the Dim and the Lid it turns to bone.
+// A hull lying still makes none: a ring round her read as a game marker (seen in the first stills; no rings). `?foam=0` turns it all off.
 import { U } from './psx.js';
-import { WATER, NISL, waveHeight, shoreAt, megaCalm, holeCalm, pitCalm, FOAM_ON, FOAM_N, SHORE_A, SHORE_MAX, foamData, shoreData, foamTex, shoreTex } from './ocean.js';
-import { shoreCalm } from './seawater.js';
+import { WATER, NISL, waveHeight, FOAM_ON, FOAM_N, SHORE_A, SHORE_MAX, foamData, shoreData, foamTex, shoreTex } from './ocean.js';
 import { shoreR } from './world.js';
 
 const RATE = 15;               // ticks a second of game time
@@ -16,7 +15,6 @@ const HALF = FOAM_N / 2;
 const SHIPS = 60;              // other ships within this churn the water
 const SPEED_TOP = 11, OTHER_TOP = 10;   // the Gull's top speed (ship.js) and the traffic's (wake.js max)
 const POOL_PAD = 6;            // no stamp in the black pool or this far round it (its inner shore)
-const RING_TICKS = 45;         // one opening (or closing) of the ring round a still hull
 
 const S3 = 0.45, S4 = 0.62;
 const lingerAt = (dread) => (dread >= S4 ? 2 : dread >= S3 ? 1.5 : 1);
@@ -32,7 +30,7 @@ export class SeaFoam {
     this.lx = null; this.lz = null;      // where the Gull was last update
     this.rowKey = new Float64Array(NISL * 3).fill(NaN);
     this.outlines = new WeakMap();       // island -> its 64 radii as bytes
-    this.marks = new WeakMap();          // island -> the rings round its posts and stacks, and its moored rowboat
+    this.marks = new WeakMap();          // island -> the rings round its posts and stacks
     this.cur = null; this.isle = null;   // (the island being looked for, and the one found: no closures made per frame)
     this.findIsle = (isl) => { const d = isl.desc, v = this.cur; if (d.x === v.x && d.z === v.y && d.r === v.z) this.isle = d; };
     this.stampIsle = (isl) => this.isleMarks(isl);
@@ -113,22 +111,19 @@ export class SeaFoam {
       this.put(tx, tz, s);
     }
   }
-  /** a hull lying still: a thin ring at the waterline that opens outward; by a shore in bad water it closes inward instead */
-  still(x, z, hd, a, b) {
-    let grow = (this.tick % RING_TICKS) / RING_TICKS;
-    if (this.dread >= S3 && shoreCalm(shoreAt(x, z)) * megaCalm(x, z) * holeCalm(x, z) * pitCalm(x, z) < 0.75) grow = 1 - grow;
-    this.ring(x, z, Math.sin(hd), -Math.cos(hd), a + grow * 2.5, b + grow * 2.5, 0.25);
-  }
-  /** the water a stern churns: size x size texels, a little ragged */
+  /** the water a stern churns: patches about size texels across that wander from side to side and leave gaps, so the track is never a stripe */
   stern(x, z, size, s) {
-    const tx = Math.round(x - size / 2), tz = Math.round(z - size / 2);
-    for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) this.put(tx + i, tz + j, s * (0.65 + 0.35 * grain(tx + i, tz + j, this.tick)));
+    const sway = Math.sin(this.tick * 0.9) * 0.6 + Math.sin(this.tick * 0.37 + 1) * 0.6, tx = Math.round(x - size / 2 + sway), tz = Math.round(z - size / 2 + sway * 0.7);
+    for (let j = -1; j <= size; j++) for (let i = -1; i <= size; i++) {
+      const inner = i >= 0 && j >= 0 && i < size && j < size, g = grain(tx + i, tz + j, 5);   // (the same texel answers the same each tick, so a gap stays a gap)
+      if (g < (inner ? 0.35 : 0.8)) continue;
+      this.put(tx + i, tz + j, s * (inner ? 0.35 + 0.65 * g : 0.45));
+    }
   }
 
   stamps(ship, world, traffic) {
     const sp = Math.abs(ship.speed), x = ship.pos.x, z = ship.pos.z, fx = Math.sin(ship.heading), fz = -Math.cos(ship.heading);
     if (sp > 0.6) this.stern(x - fx * 2.6, z - fz * 2.6, 2, sp / SPEED_TOP);
-    else this.still(x, z, ship.heading, 4.2, 1.9);
     world.islands.forEach(this.stampIsle);
     if (!traffic) return;
     const S = traffic.ships;
@@ -137,7 +132,6 @@ export class SeaFoam {
       if (s.sinking || s.mode === 'ghost' || Math.abs(s.x - x) > SHIPS || Math.abs(s.z - z) > SHIPS || Math.hypot(s.x - x, s.z - z) > SHIPS) continue;
       const k = s.root ? s.root.scale.x : 1;
       if (s.speed > 0.6) this.stern(s.x - Math.sin(s.heading) * 2.4 * k, s.z + Math.cos(s.heading) * 2.4 * k, 1, 0.5 * s.speed / OTHER_TOP);
-      else this.still(s.x, s.z, s.heading, 2.6 * k, 1.2 * k);
     }
     if (traffic.rboats) traffic.rboats.forEach(this.stampBoat);
   }
@@ -147,7 +141,6 @@ export class SeaFoam {
     if (!b.root.visible || Math.hypot(p.x - x, p.z - z) > SHIPS) return;
     const hd = -b.root.rotation.y;
     if (b.k > 0.02 && b.k < 0.98) this.stern(p.x - Math.sin(hd) * 1.8, p.z + Math.cos(hd) * 1.8, 1, 0.25);
-    else this.still(p.x, p.z, hd, 2, 0.9);
   }
   isleMarks(isl) {
     const d = isl.desc;
@@ -161,7 +154,6 @@ export class SeaFoam {
       const lift = Math.max(-1, Math.min(1, waveHeight(p[0], p[1], this.t, this.wave) / amp));   // the swell at its foot
       this.ring(p[0], p[1], 1, 0, p[2], p[2], 0.45 + 0.15 * lift);
     }
-    if (m.boat) this.still(m.boat[0], m.boat[1], m.boat[2], 1.9, 0.9);
   }
 
   // ---- the coast -------------------------------------------------------------
@@ -191,7 +183,7 @@ export class SeaFoam {
 const shoreByte = (r) => Math.max(1, Math.min(255, Math.round((r / SHORE_MAX) * 255)));
 
 /** what stands in the water round an island, in world units: rings [x, z, radius] round pier posts, sea stacks and a sea arch's outer
- *  foot, and the jetty's rowboat [x, z, heading]. The numbers are world.js decorate()'s own (the pier, the side jetty, seaArch) */
+ *  foot. The numbers are world.js decorate()'s own (the pier, the side jetty, seaArch) */
 export function isleRings(d) {
   const posts = [];
   const post = (th, along, across, r) => {   // along the line out at angle th, `across` to one side of it
@@ -203,14 +195,11 @@ export function isleRings(d) {
     const { z0, z1 } = d.dockGeom;
     for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) post(d.dock.th, z, sx, 1.1);
   }
-  let boat = null;
   const j = d.jetty;
   if (j) {
     for (let z = j.z0 + 2; z < j.z1; z += 3) for (const sx of [-0.9, 0.9]) post(j.th, z, sx, 1);
-    const c = Math.cos(j.th), s = Math.sin(j.th), along = j.z1 - 3, across = 2.4 * j.side;
-    boat = [d.x + c * along + s * across, d.z + s * along - c * across, Math.atan2(c, -s) + 0.15 * j.side];
   }
   if (d.stackAt) for (const [x, z, w] of d.stackAt) posts.push([d.x + x, d.z + z, w * 1.5 + 0.5]);   // sea stacks, [x, z, width] local (world.js, when it records them)
   if (d.form === 'arch' && d.archTh !== undefined) { const r = shoreR(d, d.archTh) + 5; posts.push([d.x + Math.cos(d.archTh) * r, d.z + Math.sin(d.archTh) * r, 2.3]); }
-  return { posts, boat };
+  return { posts };
 }

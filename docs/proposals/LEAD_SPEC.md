@@ -135,7 +135,6 @@ or edit `docs/CANON.md`. Hand back: the diff, what you did not do, and anything 
 | Gull's stern | 2 x 2 texels each tick | speed / top speed |
 | Other ships within 60 | the same, smaller | half |
 | Pier posts, sea stacks, rib feet in the water | ring one texel wide, pulsing with the local swell | 0.3 to 0.6 |
-| Hull lying still | thin ring at the waterline | 0.25 |
 
 Ticks 15 times a second; fades over 4 seconds; edge texels are always zero. Drawn in three dithered steps over the sea's
 colour. The V wake, bow wave and spray stay as quads (`wake.js`, `spray.js`); the window adds the churned water they leave.
@@ -144,7 +143,7 @@ colour. The V wake, bow wave and spray stay as quads (`wake.js`, `spray.js`); th
 - S0 to S2: as above.
 - S3: foam lingers half as long again.
 - S4 and S5: it lingers twice as long and its colour drops to bone.
-- Inside a calm place at S3 or deeper: the ring round a still hull closes inward instead of opening.
+- Cut after the first stills: the ring round a still hull. It read as a game marker, and the game has none.
 
 **Cost limits.** One 16 KB upload at 15 Hz, one 64 x 20 texture, two extra texture reads a pixel near land and one elsewhere,
 no draw calls. The headless machine cannot measure a real graphics card: the owner's own frame rate, phone included, is the gate.
@@ -173,7 +172,7 @@ no draw calls. The headless machine cannot measure a real graphics card: the own
 
 - Rowboat: 3.6 long, 1.6 across, lofted hull as `gear.js buildBoat` does it, in the harbour family's trim colour. It keeps its berth.
 - Wings: inner and outer part, the outer lagging the inner by a quarter beat; gliding holds a shallow M. Told apart in black at 60.
-- Water contact: moored boats get the foam window's still-hull ring. Nothing new floats.
+- Water contact: none added. Nothing new floats.
 - Inspect: a strip per asset, old above new, at eight headings, plus a black silhouette row, in `docs/proposals/lead/`.
 
 ## 5. Files and rollback
