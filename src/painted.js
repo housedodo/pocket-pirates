@@ -1,0 +1,258 @@
+import * as THREE from 'three';
+import { TILE } from './textures.js';
+import { psxMaterial } from './psx.js';
+import { mulberry32, fbm, smoothstep, clamp } from './util.js';
+
+// The painted look, a trial on Harbour Tama only (owner, 2026-12-22: "trial it on Tama"): a second atlas with the same
+// tile layout as textures.js but painted with more tones, a ground painted per island (with the shadows of what stands on
+// it), and a light-to-dark gradient up every model. ?painted=0 shows the old look (not in the full game).
+export const PAINTED = (() => { try { return window.__BUILD === 'full' || new URLSearchParams(location.search).get('painted') !== '0'; } catch (e) { return true; } })();
+export const isPainted = (d) => PAINTED && d.id === '0,-1';
+
+const LIGHT = new THREE.Vector3(0.45, 0.8, 0.35).normalize();   // as builder.js
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.47);
+
+function pixelTexture(c) {
+  const tex = new THREE.CanvasTexture(c);
+  tex.magFilter = tex.minFilter = THREE.NearestFilter;
+  tex.generateMipmaps = false;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.NoColorSpace;
+  return tex;
+}
+
+// ---- the atlas ---------------------------------------------------------------------------------------------------------
+const T = 64, ATLAS = 4;
+function makePaintAtlas() {
+  const c = document.createElement('canvas');
+  c.width = c.height = T * ATLAS;
+  const g = c.getContext('2d');
+  const rng = mulberry32(1337);
+  const R = (a, b) => a + (b - a) * rng(), I = (a, b) => Math.floor(R(a, b));
+  let ox = 0, oy = 0;
+  const on = (t) => { ox = (t % ATLAS) * T; oy = Math.floor(t / ATLAS) * T; };
+  const rect = (x, y, w, h, col) => {   // clipped to the tile
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(T, x + w), y1 = Math.min(T, y + h);
+    if (x1 > x0 && y1 > y0) { g.fillStyle = col; g.fillRect(ox + x0, oy + y0, x1 - x0, y1 - y0); }
+  };
+  const rgb = (r, gg, b, k = 0) => `rgb(${clamp(r + k, 0, 255) | 0},${clamp(gg + k, 0, 255) | 0},${clamp(b + k, 0, 255) | 0})`;
+  // a base that is lighter at the top and darker and a little violet at the foot, mottled in 2px texels
+  const ground = (r, gg, b, { lift = 14, drop = 30, v = 7 } = {}) => {
+    for (let y = 0; y < T; y += 2) for (let x = 0; x < T; x += 2) {
+      const t = y / (T - 2), n = fbm((x + ox) * 0.09, (y + oy) * 0.09, 5) - 0.5;
+      const s = Math.round((lift - (lift + drop) * t + n * 36 + BAYER[((x >> 1) & 3) + ((y >> 1) & 3) * 4] * 12) / 9) * 9 + R(-v, v) * 0.5;
+      rect(x, y, 2, 2, rgb(r + s, gg + s, b + s * 0.85 + Math.max(0, t - 0.6) * 18));
+    }
+  };
+  const speckle = (n, col, w = 2, h = 2) => { for (let i = 0; i < n; i++) rect(I(0, T) & ~1, I(0, T) & ~1, w, h, col); };
+  const crack = (x, y, len, col) => { for (let i = 0; i < len; i++) { rect(x, y, 1, 2, col); rect(x + 1, y, 1, 1, 'rgba(255,246,220,0.35)'); y += 2; x += I(-1, 2); } };
+
+  on(TILE.planks);
+  for (let p = 0, y = 0; y < T; y += 10, p++) {
+    const k = R(-22, 20);
+    for (let yy = 0; yy < 10; yy += 2) for (let x = 0; x < T; x += 2) rect(x, y + yy, 2, 2, rgb(174, 124, 74, k + (yy === 0 ? 24 : yy >= 8 ? -34 : 0) + Math.round((fbm(x * 0.07, p * 3 + yy * 0.1, 9) - 0.5) * 3) * 12));
+    for (let i = 0; i < 3; i++) rect(I(0, T - 12), y + I(3, 7), I(6, 16), 1, rgb(122, 82, 50, k));
+    const sx = (p * 23 + 9) % T; rect(sx, y, 2, 10, 'rgb(72,46,34)'); rect(sx + 2, y + 2, 1, 6, 'rgba(255,230,190,0.4)');
+    rect(sx - 4, y + 3, 2, 2, 'rgb(60,44,40)'); rect(sx + 5, y + 3, 2, 2, 'rgb(60,44,40)');
+  }
+
+  on(TILE.wall);
+  ground(240, 228, 198, { lift: 8, drop: 38, v: 5 });
+  for (let i = 0; i < 9; i++) rect(I(0, 56) & ~1, I(40, 58) & ~1, I(3, 7) * 2, I(1, 4) * 2, 'rgba(128,100,96,0.32)');
+  crack(6, 4, 8, 'rgb(172,150,128)'); crack(56, 34, 9, 'rgb(150,128,112)');
+  for (const [x, y, w, h] of [[0, 0, T, 3], [0, T - 4, T, 4], [0, 0, 3, T], [T - 3, 0, 3, T]]) rect(x, y, w, h, 'rgb(122,82,56)');
+  rect(0, 3, T, 2, 'rgba(70,40,40,0.35)');
+  for (const wx of [9, 39]) {
+    rect(wx - 2, 16, 20, 26, 'rgb(98,62,42)'); rect(wx - 2, 16, 20, 2, 'rgb(150,108,70)'); rect(wx - 3, 42, 22, 3, 'rgb(172,140,106)');
+    rect(wx, 19, 16, 21, 'rgb(255,196,52)'); rect(wx, 19, 16, 5, 'rgb(236,150,44)');
+    rect(wx + 7, 19, 2, 21, 'rgb(98,62,42)'); rect(wx, 29, 16, 2, 'rgb(98,62,42)');
+  }
+
+  on(TILE.roof);   // near-white scalloped shingles, each its own tone (the vertex colour tints them)
+  for (let row = 0, y = 0; y < T; y += 8, row++) for (let x = (row % 2) * 5 - 10; x < T; x += 11) {
+    const k = R(-32, 16);
+    rect(x, y, 11, 8, rgb(226, 222, 218, k)); rect(x + 1, y, 9, 2, rgb(246, 242, 232, k));
+    rect(x, y + 5, 11, 3, rgb(176, 168, 176, k)); rect(x + 2, y + 7, 7, 1, 'rgb(112,100,118)'); rect(x, y, 1, 8, 'rgb(132,122,134)');
+  }
+
+  on(TILE.stone);
+  ground(158, 150, 146, { lift: 12, drop: 24 });
+  for (let row = 0, y = 0; y < T; y += 13, row++) {
+    for (let x = (row % 2) * -9; x < T; x += 19) {
+      const k = R(-20, 18);
+      rect(x, y, 19, 13, `rgba(${k > 0 ? '255,244,222' : '48,38,62'},${(Math.abs(k) / 70).toFixed(2)})`);
+      rect(x + 1, y + 1, 17, 2, 'rgba(255,242,214,0.45)'); rect(x, y, 2, 13, 'rgb(84,74,86)');
+    }
+    rect(0, y + 11, T, 2, 'rgb(84,74,86)');
+  }
+  speckle(10, 'rgb(98,124,58)', 4, 2); crack(22, 4, 6, 'rgb(72,62,72)'); crack(47, 30, 7, 'rgb(72,62,72)');
+
+  on(TILE.leaf);   // a frond: a pale midrib, leaflets in three greens, deeper at the root
+  g.clearRect(ox, oy, T, T);
+  for (let y = 0; y < T; y += 2) {
+    const k = y / T, half = Math.sin(Math.min(1, k * 1.05) * Math.PI) * 0.46 * T * (0.4 + 0.6 * (1 - k * 0.3));
+    for (let x = Math.floor((32 - half) / 2) * 2; x < 32 + half; x += 2) {
+      const dx = x - 32, leaflet = Math.floor((y + Math.abs(dx) * 0.8) / 6) % 3, deep = (1 - k) * -22 + (dx < 0 ? 9 : -9);
+      const tip = Math.abs(dx) > half - 5;
+      const col = Math.abs(dx) < 2 ? rgb(150, 176, 74, deep) : (y + Math.abs(dx) * 0.8) % 12 < 2 ? rgb(34, 82, 46, deep)
+        : tip && leaflet === 1 ? rgb(168, 182, 70) : leaflet === 0 ? rgb(52, 126, 50, deep) : leaflet === 1 ? rgb(76, 154, 56, deep) : rgb(98, 172, 62, deep);
+      rect(x, T - 2 - y, 2, 2, col);
+    }
+  }
+
+  on(TILE.bark);
+  ground(134, 98, 68, { lift: 14, drop: 26 });
+  for (let x = 0; x < T; x += 8) for (let y = 0; y < T; y += 2) { const xx = x + Math.round(Math.sin(y * 0.19 + x) * 1.6); rect(xx, y, 2, 2, 'rgb(76,52,46)'); rect(xx + 2, y, 2, 2, 'rgba(255,226,170,0.28)'); }
+  for (let y = 4; y < T; y += 13) { rect(0, y, T, 2, 'rgba(255,224,168,0.35)'); rect(0, y + 2, T, 2, 'rgba(50,32,36,0.45)'); }
+
+  on(TILE.glow); ground(255, 200, 48, { lift: 4, drop: 4, v: 4 });
+  on(TILE.white); ground(246, 244, 240, { lift: 9, drop: 26, v: 4 });
+
+  on(TILE.sail);
+  ground(240, 230, 206, { lift: 10, drop: 26, v: 4 });
+  for (let y = 10; y < T; y += 14) { rect(0, y, T, 1, 'rgb(182,166,142)'); rect(0, y + 1, T, 1, 'rgb(252,246,228)'); }
+  rect(36, 34, 14, 12, 'rgb(212,192,156)');
+
+  on(TILE.skull);
+  ground(30, 28, 40, { lift: 6, drop: 6, v: 3 });
+  for (const [x, y, w, h] of [[20, 14, 24, 22], [24, 34, 16, 8], [10, 46, 44, 4]]) rect(x, y, w, h, 'rgb(236,232,220)');
+  for (const [x, y, w, h] of [[24, 22, 6, 6], [34, 22, 6, 6], [30, 32, 4, 3]]) rect(x, y, w, h, 'rgb(20,20,28)');
+
+  on(TILE.bone); ground(226, 216, 190, { lift: 12, drop: 40 }); speckle(12, 'rgb(150,134,118)'); crack(20, 10, 10, 'rgb(140,122,108)');
+
+  on(TILE.void);
+  ground(36, 26, 56, { lift: 8, drop: 8, v: 4 });
+  for (let y = 0; y < T; y += 16) rect(0, y, T, 1, 'rgb(72,52,104)');
+  rect(14, 24, 36, 16, 'rgb(14,8,24)'); rect(18, 26, 28, 12, 'rgb(255,236,255)'); rect(26, 24, 12, 16, 'rgb(255,48,200)'); rect(30, 28, 4, 8, 'rgb(20,0,20)');
+
+  on(TILE.flag); ground(214, 56, 48, { lift: 16, drop: 34 });
+  for (let x = 6; x < T; x += 16) { rect(x, 0, 3, T, 'rgba(90,10,30,0.4)'); rect(x + 3, 0, 2, T, 'rgba(255,190,150,0.3)'); }
+
+  on(TILE.rope); ground(194, 164, 106, { lift: 14, drop: 24 });
+  for (let y = 0; y < T; y += 2) for (let x = (y % 8) - 8; x < T; x += 8) rect(x, y, 2, 2, 'rgb(118,90,56)');
+
+  on(TILE.spore); ground(255, 64, 200, { lift: 6, drop: 6 });
+
+  on(TILE.sand);
+  ground(232, 210, 156, { lift: 8, drop: 14, v: 5 });
+  speckle(40, 'rgb(196,166,122)'); speckle(16, 'rgb(250,236,196)'); speckle(7, 'rgb(150,122,100)', 4, 2);
+  return pixelTexture(c);
+}
+
+let atlas = null, props = null;
+export const paintMat = () => {
+  if (!props) { atlas = atlas || makePaintAtlas(); props = psxMaterial({ map: atlas, vertexColors: true, dark: true, grime: true, sway: true, alphaTest: 0.5, side: THREE.DoubleSide }); }
+  return props;
+};
+
+// ---- the gradient up every model ----------------------------------------------------------------------------------------
+/** darken and cool each model's foot and warm its top, per vertex. Flat things lying on the ground (paths, slabs) are left alone. */
+export function paintShade(b, groundAt) {
+  const P = b.p;
+  for (let f = 0; f < P.length; f += 9) {
+    const a = [0, 1, 2].map((i) => P[f + i * 3 + 1] - groundAt(P[f + i * 3], P[f + i * 3 + 2]));
+    if (Math.max(...a) < 0.22) continue;
+    for (let i = 0; i < 3; i++) {
+      const k = smoothstep(0, 2.6, a[i]), m = 0.7 + 0.42 * k, o = f + i * 3;
+      for (const col of [b.c, b.cb]) { col[o] *= m * (1 + 0.05 * k); col[o + 1] *= m; col[o + 2] *= m * (1 + 0.14 * (1 - k)); }
+    }
+  }
+}
+
+// ---- the ground ---------------------------------------------------------------------------------------------------------
+const hex = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
+const PAL = {
+  deep: hex(0x9a9a78), wet: hex(0xbc9c6c), sand: [hex(0xdcbc82), hex(0xe8cc92), hex(0xf2dca4)],
+  grass: [hex(0x3c7c48), hex(0x4a8e4a), hex(0x5c9e50), hex(0x72ac56)], rock: [hex(0x7a6e72), hex(0x968a84), hex(0xb0a494)],
+};
+const SIZE = 512;
+
+/** the island's ground as one painted texture: sand, grass, rock by height and slope, then the shadows of the builders that stand on it */
+export function paintGround(d, terrain, builders, shoreR, terrainHeight) {
+  const E = d.r * 1.45, px = SIZE / (2 * E);
+  const N = 160, H = new Float32Array((N + 1) * (N + 1));
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) H[j * (N + 1) + i] = terrainHeight(d, -E + (i / N) * 2 * E || 0.001, -E + (j / N) * 2 * E || 0.001);
+  const hAt = (x, z) => {
+    const fx = clamp((x + E) / (2 * E) * N, 0, N - 0.001), fz = clamp((z + E) / (2 * E) * N, 0, N - 0.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * (N + 1) + i;
+    return (H[k] * (1 - u) + H[k + 1] * u) * (1 - v) + (H[k + N + 1] * (1 - u) + H[k + N + 2] * u) * v;
+  };
+
+  // what casts: every triangle that stands clear of the ground, pushed along the sun onto it
+  const mask = () => { const c = document.createElement('canvas'); c.width = c.height = SIZE; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; return [c, g]; };
+  const [, sun] = mask(), [footC, foot] = mask();
+  const tri = (g, pts) => { g.beginPath(); pts.forEach(([x, z], i) => g[i ? 'lineTo' : 'moveTo']((x + E) * px, (z + E) * px)); g.closePath(); g.fill(); };
+  const cast = (p, q, r, depth) => {
+    if (depth < 5 && Math.max(Math.hypot(p.x - q.x, p.z - q.z), Math.hypot(q.x - r.x, q.z - r.z), Math.hypot(r.x - p.x, r.z - p.z)) > 2.5) {   // a long beam is cut up first: parts of a pier lie under the sand
+      const mid = (m, n) => ({ x: (m.x + n.x) / 2, y: (m.y + n.y) / 2, z: (m.z + n.z) / 2 }), pq = mid(p, q), qr = mid(q, r), rp = mid(r, p);
+      for (const [a1, b1, c1] of [[p, pq, rp], [pq, q, qr], [rp, qr, r], [pq, qr, rp]]) cast(a1, b1, c1, depth + 1);
+      return;
+    }
+    const v = [p, q, r].map((m) => ({ x: m.x, z: m.z, a: m.y - Math.max(0, hAt(m.x, m.z)) }));
+    if (Math.max(v[0].a, v[1].a, v[2].a) < 0.35) return;
+    tri(sun, v.map((m) => { const a = clamp(m.a, 0, 9); return [m.x - (LIGHT.x / LIGHT.y) * a, m.z - (LIGHT.z / LIGHT.y) * a]; }));
+    if (Math.min(v[0].a, v[1].a, v[2].a) < 1.4) tri(foot, v.map((m) => [m.x, m.z]));
+  };
+  for (const b of builders) for (let f = 0; f < b.p.length; f += 9) {
+    const [p, q, r] = [0, 3, 6].map((i) => ({ x: b.p[f + i], y: b.p[f + i + 1], z: b.p[f + i + 2] }));
+    cast(p, q, r, 0);
+  }
+  const [, soft] = mask();   // the contact shade: the footprints, shrunk and blown up again, so they spread
+  const small = document.createElement('canvas'); small.width = small.height = SIZE / 6;
+  small.getContext('2d').drawImage(footC, 0, 0, small.width, small.height);
+  soft.imageSmoothingEnabled = true; soft.drawImage(small, 0, 0, SIZE, SIZE);
+  const S = sun.getImageData(0, 0, SIZE, SIZE).data, F = soft.getImageData(0, 0, SIZE, SIZE).data;
+
+  const c = document.createElement('canvas'); c.width = c.height = SIZE;
+  const g = c.getContext('2d'), img = g.createImageData(SIZE, SIZE), out = img.data;
+  const rng = mulberry32((d.seed * 31 + 5) >>> 0);
+  for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) {
+    const x = (i + 0.5) / px - E, z = (j + 0.5) / px - E, o = (j * SIZE + i) * 4;
+    const h = hAt(x, z), th = Math.atan2(z, x), t = Math.hypot(x, z) / shoreR(d, th), dith = BAYER[(i & 3) + (j & 3) * 4];
+    const n1 = fbm((x + d.x) * 0.09, (z + d.z) * 0.09, d.seed + 9), n2 = fbm((x + d.x) * 0.33, (z + d.z) * 0.33, d.seed + 21);
+    const slope = Math.hypot(hAt(x + 0.7, z) - h, hAt(x, z + 0.7) - h) / 0.7;
+    const pick = (list, v) => list[clamp(Math.floor(v * list.length), 0, list.length - 1)];
+    const beach = 0.83 + (n1 - 0.5) * 0.16 + (n2 - 0.5) * 0.09;   // where the grass gives out, ragged
+    let col;
+    if (h < 0.05) col = PAL.deep;
+    else if (h < 0.42 + (n2 - 0.5) * 0.2) col = PAL.wet;
+    else if (slope > 0.75 && h > 1.2) col = pick(PAL.rock, n2 * 1.4 - 0.2 + dith * 0.25 + (Math.floor(h * 2.2) % 2) * 0.12);
+    else if (t > beach + dith * 0.03 || h < 0.75) col = pick(PAL.sand, (n1 - 0.3) * 2.2 + dith * 0.3);
+    else col = pick(PAL.grass, (n1 - 0.28) * 2.1 + (n2 - 0.5) * 0.5 + dith * 0.22);
+    let [r, gg, b] = col;
+    if (col === PAL.wet || col === PAL.deep) { /* calm */ } else if (PAL.sand.includes(col)) {
+      const ripple = Math.sin(t * 90 + n2 * 9) > 0.94 ? -12 : 0; r += ripple; gg += ripple; b += ripple;
+      if (t > beach && t < beach + 0.025 && h > 0.75) { r *= 0.88; gg *= 0.88; b *= 0.86; }   // the lip under the turf
+    } else if (PAL.grass.includes(col) && t > beach - 0.03) { r += 26; gg += 14; }   // dry edge of the turf
+    // shadow (cool) and contact shade, with dithered edges
+    const sh = S[o + 3] / 255 > 0.5 + dith * 0.3 ? 1 : 0, ao = clamp(F[o + 3] / 255 * 1.5 + dith * 0.18, 0, 1);
+    r *= (1 - sh * 0.42) * (1 - ao * 0.26); gg *= (1 - sh * 0.34) * (1 - ao * 0.26); b *= (1 - sh * 0.18) * (1 - ao * 0.18);
+    out[o] = r; out[o + 1] = gg; out[o + 2] = b; out[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  // hand strokes: grass blades and pebbles, sparse
+  for (let k = 0; k < 2600; k++) {
+    const i = (rng() * (SIZE - 4)) | 0, j = 3 + ((rng() * (SIZE - 6)) | 0), o = (j * SIZE + i) * 4, grass = out[o + 1] > out[o] + 12, dry = out[o] > out[o + 1] && out[o] > 150;
+    if (grass) { g.fillStyle = 'rgba(30,70,44,0.5)'; g.fillRect(i, j, 1, 3); g.fillRect(i + 2, j + 1, 1, 2); g.fillStyle = 'rgba(206,230,110,0.55)'; g.fillRect(i + 1, j - 2, 1, 3); }
+    else if (dry && k % 3 === 0) { g.fillStyle = 'rgba(122,96,90,0.55)'; g.fillRect(i, j, 2, 2); g.fillStyle = 'rgba(255,242,206,0.7)'; g.fillRect(i, j - 1, 2, 1); }
+  }
+  const map = pixelTexture(c);
+  map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+
+  // the mesh: the plain ground's own triangles (every height as it was), lit per face, the colour all in the texture
+  const pos = terrain.p, col = [], colB = [], uv = [];
+  const a = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  for (let f = 0; f < pos.length; f += 9) {
+    a.fromArray(pos, f); e1.fromArray(pos, f + 3).sub(a); e2.fromArray(pos, f + 6).sub(a);
+    const nrm = e1.cross(e2).normalize(); if (nrm.y < 0) nrm.negate();
+    const sl = 0.55 + 0.58 * Math.max(0, nrm.dot(LIGHT));
+    for (let i = 0; i < 9; i += 3) { col.push(sl, sl, sl * 0.98); colB.push(sl * 0.34, sl * 0.3, sl * 0.42); uv.push((pos[f + i] + E) / (2 * E), 1 - (pos[f + i + 2] + E) / (2 * E)); }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geometry.setAttribute('colorB', new THREE.Float32BufferAttribute(colB, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geometry.computeBoundingSphere();
+  const material = psxMaterial({ map, vertexColors: true, dark: true });
+  return { geometry, material, map };
+}

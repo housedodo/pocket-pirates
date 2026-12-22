@@ -20,6 +20,7 @@ import { FLORA, plantIsland, palmStands } from './flora.js';
 
 import { NAMED_SEED, NAMED_FORCED, NAMED_STYLES, shapeNamed, nmHeight, nmColor, nmDecor, bindNamed } from './namedisles.js';
 import { forcedCells, shapeLandmark, cutShore, lmHeight, lmColor, lmDecor, LM_DARK } from './landmarks.js';
+import { isPainted, paintMat, paintShade, paintGround } from './painted.js';
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
 import { pickCol, SHIRTS, barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
 export const CELL = 110;
@@ -1710,12 +1711,23 @@ export class Island {
     regionDecor(d, A, extra, { shoreR, terrainHeight, desc: (cx, cz) => (CUR_WORLD ? CUR_WORLD.desc(cx, cz) : null), seed: CUR_WORLD ? CUR_WORLD.seed : 0 });
     if (extra.lamp) d.lampAt = { x: d.x + extra.lamp.x, z: d.z + extra.lamp.z, y: extra.lamp.y };   // where its light is (the Guild's lights, oil burn)   // the region's own things on the water (buoys, stilt houses, coral, lamps, roofs)
 
+    const painted = isPainted(d);   // the painted look (painted.js): Tama only, a trial
+    const groundAt = (x, z) => Math.max(0, terrainHeight(d, x || 0.001, z));
+    let ground = null;
+    if (painted) {
+      ground = paintGround(d, terrain, [A, B], shoreR, terrainHeight);   // before the gradient: it only reads the shapes
+      for (const b of [A, B, D]) paintShade(b, groundAt);
+    }
     const add = (builder, mat, order = 0) => {
+      if (painted && mat === mats.props) mat = paintMat();
       const m = meshOf(builder, mat);
       if (m) { m.renderOrder = order; this.group.add(m); this.geos.push(m.geometry); }
       return m;
     };
-    add(terrain, mats.terrain);
+    if (ground) {
+      this.group.add(new THREE.Mesh(ground.geometry, ground.material));
+      this.geos.push(ground.geometry, ground.material, ground.map);   // all three are this island's own: disposed with it
+    } else add(terrain, mats.terrain);
     add(A, mats.props);
     if (extra.hutB) { const hm = add(extra.hutB, mats.props); if (hm) { hm.visible = HUT_SHOWN; this.anim.push(() => { hm.visible = HUT_SHOWN; }); } }
     this.alwaysLit = !!extra.alwaysLit;
