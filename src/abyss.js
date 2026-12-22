@@ -139,12 +139,23 @@ export class Abyss {
     this.riftTex = new THREE.CanvasTexture(this.riftCv); this.riftTex.magFilter = this.riftTex.minFilter = THREE.NearestFilter; this.riftTex.generateMipmaps = false; this.riftTex.colorSpace = THREE.SRGBColorSpace;
     this.riftMesh = new THREE.Mesh(new THREE.PlaneGeometry(2100, 2100 * 9 / 16), new THREE.MeshBasicMaterial({ map: this.riftTex, transparent: true, fog: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
     this.riftMesh.renderOrder = -16; this.riftMesh.position.y = (0.5 - 0.44) * 2100 * 9 / 16;   // the eclipse's middle sits on the group's origin
-    // the black: a 128x72 dithered disc, behind the rift and growing out from it until it is the whole sky (She Rises, 30s)
-    this.blackCv = document.createElement('canvas'); this.blackCv.width = 128; this.blackCv.height = 72; this.blackStep = -1;
-    this.blackTex = new THREE.CanvasTexture(this.blackCv); this.blackTex.magFilter = this.blackTex.minFilter = THREE.NearestFilter; this.blackTex.generateMipmaps = false;
-    this.blackMesh = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600 * 9 / 16), new THREE.MeshBasicMaterial({ map: this.blackTex, transparent: true, fog: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-    this.blackMesh.renderOrder = -17; this.blackMesh.position.z = -2; this.blackMesh.visible = false;
-    this.eye.add(this.blackMesh, this.riftMesh); this.riftT = -1;
+    // the black: a dome over the whole sky (the upper half of a sphere that rides with the camera), covered in black by angle from the Eye, so it
+    // creeps out round both sides and meets behind you (She Rises, 30s). Its edge is a Bayer dither in screen pixels and it wanders as it goes
+    this.dome = new THREE.Mesh(new THREE.SphereGeometry(1300, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2 + 0.03), new THREE.ShaderMaterial({
+      uniforms: { uEye: { value: new THREE.Vector3(0, 0, -1) }, uA: { value: 0 }, uT: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.BackSide, fog: false,
+      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `varying vec3 vD; uniform vec3 uEye; uniform float uA, uT;
+        float bayer(vec2 p){ vec2 q = mod(floor(p), 4.0); float i = q.x + q.y * 4.0;
+          return (mod(i * 7.0, 16.0) + 0.5) / 16.0; }
+        void main(){
+          vec3 d = normalize(vD); float ang = acos(clamp(dot(d, uEye), -1.0, 1.0)), az = atan(d.z, d.x);
+          ang += 0.16 * sin(az * 3.0 + uT * 0.21) + 0.09 * sin(az * 7.0 - uT * 0.33) + 0.05 * sin(az * 13.0 + uT * 0.5);
+          float cov = clamp((uA - ang) / 0.16, 0.0, 1.0);
+          if (cov <= bayer(gl_FragCoord.xy / 3.0)) discard;
+          gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+        }` }));
+    this.dome.renderOrder = -17; this.dome.visible = false; this.dome.frustumCulled = false; scene.add(this.dome);
+    this.eye.add(this.riftMesh); this.riftT = -1;
     this.eye.visible = false; scene.add(this.eye);
     this.overlay = document.createElement('div');
     this.overlay.id = 'awaken';
@@ -447,25 +458,19 @@ export class Abyss {
       if (u < 10) this.rift.setEndingPhase('opening', Math.max(0, u) / 5); else this.rift.setEndingPhase('loop', u - 10);
       this.riftTex.needsUpdate = true;
     }
-    if (e.final) {   // after the breach, 30s: the black spreads from the eye over the whole sky
-      const k = clamp((e.t - 10.5) / 30, 0, 1), st = Math.round(k * 90);
-      const sc = 1 + 1.6 * k * k * (3 - 2 * k); this.riftMesh.scale.setScalar(sc); this.riftMesh.position.y = (0.5 - 0.44) * 2100 * 9 / 16 * sc;   // the eye's own dark rings grow with it, until they are the sky
-      this.blackMesh.visible = st > 0;
-      if (st !== this.blackStep) {
-        this.blackStep = st; const cx = this.blackCv.getContext('2d'), im = cx.createImageData(128, 72), R = st / 90 * 52, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-        for (let y = 0; y < 72; y++) for (let x = 0; x < 128; x++) {
-          const d = Math.hypot(x - 64, (y - 36) * 1.0), edge = (R - d) / 6, on = edge >= 1 || (edge > 0 && edge > (B[(y & 3) * 4 + (x & 3)] + 0.5) / 16);
-          const o = (y * 128 + x) * 4; im.data[o] = 0; im.data[o + 1] = 0; im.data[o + 2] = 0; im.data[o + 3] = on ? 255 : 0;
-        }
-        cx.putImageData(im, 0, 0); this.blackTex.needsUpdate = true;
-      }
+    if (e.final) {   // after the breach, 30s: the black spreads from the eye round the whole sky, and joins behind you
+      const k = clamp((e.t - 10.5) / 30, 0, 1), sm = k * k * (3 - 2 * k);
+      this.riftMesh.scale.setScalar(1 + 1.6 * sm); this.riftMesh.position.y = (0.5 - 0.44) * 2100 * 9 / 16 * (1 + 1.6 * sm);   // its own dark rings grow too
+      this.dome.visible = k > 0; this.dome.position.copy(cam.position);
+      const u = this.dome.material.uniforms; u.uEye.value.set(this.eyeFix.x - cam.position.x, this.eyeFix.y - cam.position.y, this.eyeFix.z - cam.position.z).normalize();
+      u.uA.value = sm * 3.5; u.uT.value = e.t;   // 3.5 rad: past the far side, so the two arms meet
     }
     const say = (text, cls = '') => { const p = document.createElement('p'); p.className = cls; p.textContent = text; this.overlay.appendChild(p); };
     if (e.step === 0 && e.t > 5) { e.step = 1; say('THE EYE OPENS.', 'big'); }
     if (e.step === 1 && e.t > 8.5) { e.step = 2; say('It has watched you since the first harbour.'); }
     if (e.step === 2 && e.t > 11.5) { e.step = 3; say('Your name is in the log twice now. Once in your hand.'); }
     if (e.step === 3 && e.t > 14) { e.step = 4; if (!e.final) this.overlay.classList.add('white'); }
-    if (e.step === 4 && e.t > 42 && e.final) { e.step = 6; this.overlay.className = ''; this.overlay.innerHTML = ''; document.body.classList.remove('awakening'); this.ending = null; this.solo = null; this.fullTime = 0; if (this.d.onFinal) this.d.onFinal(); return; }
+    if (e.step === 4 && e.t > 42 && e.final) { e.step = 6; this.overlay.className = ''; this.overlay.innerHTML = ''; document.body.classList.remove('awakening'); this.ending = null; this.solo = null; this.fullTime = 0; this.dome.visible = false; if (this.d.onFinal) this.d.onFinal(); return; }
     if (e.step === 4 && e.t > 16 && !e.final) { e.step = 5; this.overlay.innerHTML = ''; this.d.onEnding(e.from); say('You wake on the deck. Harbour Tama is in sight and the sea is blue.'); say('Nobody remembers the way back. Nobody asks.'); }
     if (e.step === 5 && e.t > 23) { e.step = 6; this.overlay.className = ''; this.overlay.innerHTML = ''; document.body.classList.remove('awakening'); this.ending = null; this.fullTime = 0; this.solo = null; this.cyc = { id: null, phase: 'rest', t: 30 + Math.random() * 60, len: 1, w: 0, last: 'leviathan' }; }
   }
