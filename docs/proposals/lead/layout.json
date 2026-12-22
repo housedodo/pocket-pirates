@@ -142,7 +142,7 @@
 {"id":"0,13","name":"Rest of Bto","kind":"jungle","rOld":15.08,"rNew":10.86,"gap":86.6},
 {"id":"0,14","name":"Skerry Velra","kind":"rocky","rOld":14.54,"rNew":14.54,"gap":99.9},
 {"id":"1,-10","name":"Port Monay","kind":"harbour","rOld":22.16,"rNew":22.16,"gap":212.7},
-{"id":"1,-7","name":"Crag Velay","kind":"rocky","rOld":15.93,"rNew":21.5,"gap":138.9},
+{"id":"1,-7","name":"Crag Velay","kind":"rocky","rOld":22.93,"rNew":22.93,"gap":138.9},
 {"id":"1,-5","name":"Customs Pier","kind":"sandbar","rOld":12,"rNew":12,"gap":138.9},
 {"id":"1,-1","name":"Hollow Cay Galen","kind":"treasure","rOld":18.09,"rNew":18.09,"gap":143.2},
 {"id":"1,2","name":"The Drowned Bell","kind":"rocky","rOld":8,"rNew":8,"gap":221.1},

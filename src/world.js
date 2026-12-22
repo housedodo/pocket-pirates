@@ -1395,6 +1395,8 @@ function decorate(d, rng, A, B, D, extra) {
   if (T === 'rocky') scatter(4, 0.2, 0.9, 0.3, (p) => mossRock(A, p[0], p[1], p[2], 0.9 + rng() * 0.8, rng));
   if (d.stacks) for (let i = 0; i < d.stacks; i++) {   // sea stacks standing just off the shore, white with spray at the foot
     const th = rng() * 6.283, R = shoreR(d, th) * (1.0 + rng() * 0.08), x = Math.cos(th) * R, z = Math.sin(th) * R, hh = 3 + rng() * 5, w = 0.9 + rng() * 0.8;
+    if (i === 0) d.stackAt = [];
+    d.stackAt.push([x, z, w]);   // where they stand, for the foam round their feet (seafoam.js)
     A.cyl(x, -2, z, w, band >= 2 ? w * 0.75 : w * 0.55, hh + 2, band >= 2 ? 4 : 6, rng() > 0.5 ? '#8a8478' : '#7a746c', TILE.stone, true, '#6e8a52');
     A.blob(x, 0.1, z, w * 1.5, 0.18, w * 1.5, '#f2f6f6', TILE.white, 0.3, i);
   }
