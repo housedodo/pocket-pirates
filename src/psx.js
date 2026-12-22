@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { makeAtlas, makeGrit } from './textures.js';
+import { sunModel } from './painted.js';
 
 // Uniforms shared by every material in the game.
 export const U = {
@@ -183,6 +184,16 @@ export function initMaterials() {
   mats.hull = psxMaterial({ map: a, vertexColors: true, dark: true, grime: true, notide: true, alphaTest: 0.5, side: THREE.DoubleSide });   // ships: no tide band (they float)
   mats.flagP = psxMaterial({ map: a, vertexColors: true, dark: true, alphaTest: 0.5, side: THREE.DoubleSide });
   mats.sail = psxMaterial({ map: a, vertexColors: true, dark: true, grime: true, side: THREE.DoubleSide, key: 'S' });
+  // the Gull's own, lit by the sun where it stands (painted.js sunModel). The three above are shared with other things (the story's
+  // copies of her, a kite) and stay as they were. two / amb: how each was baked (ship.js); thru: cloth, lit from behind too.
+  const gull = (like, o, color) => { const m = sunModel(psxMaterial({ map: a, vertexColors: true, dark: true, alphaTest: like.alphaTest, side: THREE.DoubleSide, ...like.extra }), o); if (color) m.color = color; return m; };
+  const HULL = { alphaTest: 0.5, extra: { grime: true, notide: true } }, SAIL = { alphaTest: 0, extra: { grime: true, key: 'S' } }, FLAG = { alphaTest: 0.5, extra: {} };
+  mats.gullHull = gull(HULL, { two: true });
+  mats.gullGear = gull(HULL, { two: false });   // the fittings, hands and oars: single-sided Builders
+  mats.gullDarkFlag = gull(HULL, { two: true, thru: true });
+  mats.gullSail = gull(SAIL, { amb: 0.8, thru: true }, mats.sail.color);   // the same Color: ship.js tints it
+  mats.gullTopsail = gull(SAIL, { amb: 0.85, thru: true }, mats.sail.color);
+  mats.gullFlag = gull(FLAG, { thru: true }, mats.flagP.color);
   mats.shallow = psxMaterial({ haze: false, vertexColors: true, transparent: true, depthWrite: false, key: 'A' });
   mats.foam = psxMaterial({ haze: false, color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, vertexColors: true, key: 'F' });
   // the collar of foam round an island (art direction 2026-12-15, "more alive"): the swell runs in from upwind, so a brighter band of

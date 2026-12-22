@@ -6,6 +6,7 @@ import { shipGeos, hullDeck } from './ship.js';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats, psxMaterial, getAtlas } from './psx.js';
+import { sunModel } from './painted.js';
 import { waveHeight } from './ocean.js';
 import { hullWater, rideWaves } from './float.js';
 import { Wake } from './wake.js';
@@ -66,14 +67,16 @@ export class Traffic {
     this.nextId = 1;
     this.tmp = new THREE.Vector3();
     const atlas = getAtlas();
-    this.hullMats = {}; this.sailMats = {}; this.flagMats = {};
+    this.hullMats = {}; this.sailMats = {}; this.flagMats = {}; this.plainFlags = {};
     for (const f of Object.values(FACTIONS)) {
-      const hm = psxMaterial({ map: atlas, vertexColors: true, dark: true, alphaTest: 0.5, side: THREE.DoubleSide });
+      const hm = sunModel(psxMaterial({ map: atlas, vertexColors: true, dark: true, alphaTest: 0.5, side: THREE.DoubleSide }));
       hm.color.setRGB(1, 1, 1).lerp(new THREE.Color(...f.tint), 0.3);
-      const sm = psxMaterial({ map: atlas, vertexColors: true, dark: true, side: THREE.DoubleSide, key: 'S' });
+      const sm = sunModel(psxMaterial({ map: atlas, vertexColors: true, dark: true, side: THREE.DoubleSide, key: 'S' }), { amb: 0.8, thru: true });
       sm.color.setRGB(...f.tint);
       const fm = psxMaterial({ map: atlas, vertexColors: true, dark: true, side: THREE.DoubleSide, key: 'S' });
+      sunModel(fm, { thru: true });
       fm.color.set(f.color);
+      this.plainFlags[f.id] = psxMaterial({ map: atlas, vertexColors: true, dark: true, side: THREE.DoubleSide, key: 'S' }); this.plainFlags[f.id].color = fm.color;   // a named raider's flag stays as it was
       this.hullMats[f.id] = hm; this.sailMats[f.id] = sm; this.flagMats[f.id] = fm;
     }
     const ghost = { map: atlas, vertexColors: true, dark: true, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false, color: 0x9fe8d8 };
@@ -276,6 +279,7 @@ export class Traffic {
 
     for (let i = this.ships.length - 1; i >= 0; i--) {
       const s = this.ships[i], K = KINDS[s.kind];
+      if (s.crew && s.flag.material === this.flagMats[s.faction.id]) s.flag.material = this.plainFlags[s.faction.id];   // (hull and sails: systems/raiders.js paints her its own)
       s.age += dt;
       if (s.sinking) { s.sinkT += dt; s.speed *= Math.max(0, 1 - dt); if (s.sinkT > 5) { this.scene.remove(s.root); if (s.wake) s.wake.dispose(this.scene); this.ships.splice(i, 1); continue; } }
       else if (s.hostile) {

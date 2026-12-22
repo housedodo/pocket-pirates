@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats, psxMaterial } from './psx.js';
+import { sunModel } from './painted.js';
 import { waveHeight } from './ocean.js';
 import { hash2, mulberry32, smoothstep } from './util.js';
 import { SEA_ON } from './seawater.js';
@@ -66,13 +67,14 @@ export class SeaLife {
     this.scene = scene; this.world = world; this.items = new Map(); this.scanT = 0; this.t = 0;
     if (!SEA_ON) return;
     this.geo = { weed: weedGeo(), log: logGeo(), bird: birdGeo(), jelly: jellyGeo(), warm: jellyLightGeo('#b05a88'), cold: jellyLightGeo('#6a7890') };
+    this.birdMat = sunModel(psxMaterial({ map: mats.props.map, vertexColors: true, dark: true, grime: true, sway: true, alphaTest: 0.5, side: THREE.DoubleSide }), { two: false });   // the booby: as mats.props, lit by the sun
     this.glowMat = psxMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, key: 'Jg' });
   }
 
   build(kind) {
     const g = new THREE.Group(), o = { g, kind };
     if (kind === 'weed') g.add(new THREE.Mesh(this.geo.weed, mats.props));
-    else if (kind === 'log') { o.log = new THREE.Mesh(this.geo.log, mats.props); o.bird = new THREE.Mesh(this.geo.bird, mats.props); o.bird.position.set(-0.4, 0.3, 0); o.bird.rotation.order = 'YXZ'; g.add(o.log, o.bird); }
+    else if (kind === 'log') { o.log = new THREE.Mesh(this.geo.log, mats.props); o.bird = new THREE.Mesh(this.geo.bird, this.birdMat); o.bird.position.set(-0.4, 0.3, 0); o.bird.rotation.order = 'YXZ'; g.add(o.log, o.bird); }
     else {
       o.jel = JELLY.map(([x, z]) => {
         const m = new THREE.Mesh(this.geo.jelly, mats.props); m.scale.setScalar(1.4); const w = new THREE.Mesh(this.geo.warm, this.glowMat), c = new THREE.Mesh(this.geo.cold, this.glowMat);

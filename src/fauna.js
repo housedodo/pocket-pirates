@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats, psxMaterial } from './psx.js';
+import { sunModel } from './painted.js';
 import { waveHeight } from './ocean.js';
 import { smoothstep, lerp, clamp, mulberry32 } from './util.js';
 import { SeaLife } from './sealife.js';
@@ -71,7 +72,7 @@ export class Fauna {
 
     // two real birds (owner, 2026-11-23: "you changed the model of the normal gulls, do that with the black ones as well"): a gull and a
     // crow, each a body (head, beak, tail) and a pair of wings, instanced; the crows take over as the water darkens (`crow` below)
-    this.birdMat = psxMaterial({ vertexColors: true, side: THREE.DoubleSide, key: 'Bd' });
+    this.birdMat = sunModel(psxMaterial({ vertexColors: true, side: THREE.DoubleSide, key: 'Bd' }));
     const inst = (geo) => { const m = new THREE.InstancedMesh(geo, this.birdMat, NB); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
     this.flocks = { gull: birdModel('gull'), crow: birdModel('crow') };
     for (const f of Object.values(this.flocks)) { f.body = inst(f.bodyGeo); f.wR = inst(f.wingGeo); f.wL = inst(f.wingGeo); }
