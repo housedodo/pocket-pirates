@@ -3303,3 +3303,5 @@ She Rises flow (2026-12-22, owner): no card and no button. The scene and its lin
 She Rises (2026-12-22, owner): the Gull is in the scene from its first frame (SHOTS.rises ship: true). The Eye opens slowly as a rift over 10s: a scar draws down the sky, parts into a slit, the eclipse and its rings grow out of the slit (eclipserift.js riftState, the sky mask grows with it). The full-screen black is gone: the eye's own dithered black spreads and its dark rings scale up until they cover the whole sky (sea stays).
 
 She Rises: the black is now a sky dome that rides with the camera (abyss.js dome): covered by angle from the Eye, wandering and dithered, it creeps round both sides and meets behind the player over 30s. (2026-12-22, owner)
+
+She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again): the screen goes down into the black, then the ordinary waking: morning off Tama, dread 0, calm clear weather, the voyage open again (st.over cleared; main.js onRise, abyss.js). NOTE for CANON: She Rises is no longer a closed ending.

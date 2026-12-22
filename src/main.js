@@ -427,7 +427,11 @@ const abyss = new Abyss({ scene, ship, world, sky, settings, state, mate: object
     const line = from === 'edge' ? edgeWokeLine() : 'Captain? Captain! You were asleep at the wheel. For how long, I... let us just go home.';
     if (line) objectives.mate.say(line);
   },
-  onFinal: () => gameOver('rises') });   // She Rises: nobody wakes (systems/endgame.js)
+  onRise: () => {   // She Rises ends in a waking (owner, 2026-12-22): the voyage is open again, calm weather, no dread, morning off Tama
+    state.story.over = null; rt.over = false; releaseLive(); state.story.peakDread = 0; state.time = 0.3;
+    weather.cloud = 0; weather.rain = 0; weather.storm = 0; weather.fog = 0; weather.calmHold = 300; ship.vel = null; autosave();
+  },
+  onFinal: () => gameOver('rises') });
 // what kind of water the ship is in, for the fish (never shown to the player)
 const ZONE_LABEL = { wreck: 'over a wreck', lagoon: 'in a ring-island lagoon', mangrove: 'by mangroves', harbour: 'by a harbour', reef: 'off a rocky edge', shallows: 'in the shallows', deep: 'in deep water', open: 'in open water', mid: 'between islands' };
 function fishEnv() {

@@ -470,8 +470,12 @@ export class Abyss {
     if (e.step === 1 && e.t > 8.5) { e.step = 2; say('It has watched you since the first harbour.'); }
     if (e.step === 2 && e.t > 11.5) { e.step = 3; say('Your name is in the log twice now. Once in your hand.'); }
     if (e.step === 3 && e.t > 14) { e.step = 4; if (!e.final) this.overlay.classList.add('white'); }
-    if (e.step === 4 && e.t > 42 && e.final) { e.step = 6; this.overlay.className = ''; this.overlay.innerHTML = ''; document.body.classList.remove('awakening'); this.ending = null; this.solo = null; this.fullTime = 0; this.dome.visible = false; if (this.d.onFinal) this.d.onFinal(); return; }
-    if (e.step === 4 && e.t > 16 && !e.final) { e.step = 5; this.overlay.innerHTML = ''; this.d.onEnding(e.from); say('You wake on the deck. Harbour Tama is in sight and the sea is blue.'); say('Nobody remembers the way back. Nobody asks.'); }
+    if (e.final && e.t > 40.5 && !e.dark) { e.dark = true; this.d.fade.classList.add('on'); }   // She Rises: the screen goes down into the black the sky already is
+    if (e.step === 4 && e.t > 42 && e.final) {   // ...and she wakes: the same waking as the others, at Tama, calm (owner, 2026-12-22: no end screen, no Begin again)
+      e.final = false; e.t = 16; this.dome.visible = false; this.eye.visible = false; this.riftMesh.scale.setScalar(1);
+      this.overlay.className = 'show'; this.overlay.innerHTML = ''; if (this.d.onRise) this.d.onRise();
+    }
+    if (e.step === 4 && e.t > 16 && !e.final) { e.step = 5; this.d.fade.classList.remove('on'); this.overlay.innerHTML = ''; this.d.onEnding(e.from); say('You wake on the deck. Harbour Tama is in sight and the sea is blue.'); say('Nobody remembers the way back. Nobody asks.'); }
     if (e.step === 5 && e.t > 23) { e.step = 6; this.overlay.className = ''; this.overlay.innerHTML = ''; document.body.classList.remove('awakening'); this.ending = null; this.fullTime = 0; this.solo = null; this.cyc = { id: null, phase: 'rest', t: 30 + Math.random() * 60, len: 1, w: 0, last: 'leviathan' }; }
   }
 }
