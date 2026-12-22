@@ -73,6 +73,7 @@ import { Glimpse } from './glimpse.js';
 import { installGamepad } from './gamepad.js';
 import { installInput, helpText, rumbleTick } from './input.js';   // remapping, prompts by device, rumble (G-18 to G-20)
 import { Wake } from './wake.js';
+import { SeaFoam } from './seafoam.js';
 import { Spray } from './spray.js';
 import { Secrets, TALES } from './secrets.js';
 import { oilCap } from './oil.js';
@@ -256,6 +257,7 @@ const windfx = new WindFX(scene);
 const places = new Places(scene);    // the hand-made islands: barriers, the fog bank, going ashore, far labels
 const seaplay = new SeaPlay(scene);  // gusts to catch and currents to ride
 const shipWake = new Wake(scene, { len: 5.2, beam: 1.5 });   // the V wake and bow wave (wake.js)
+const seaFoam = new SeaFoam();   // the churned water and the true coast for the surf (seafoam.js)
 const bowSpray = new Spray(scene);   // spray thrown from the stem when the bow drives into a wave (spray.js)
 const secrets = new Secrets(scene, world, state.seed);   // the Kestrel, low-tide wrecks, smoke, the dusk watcher, birds (secrets.js)
 const glimpse = new Glimpse(scene);  // one wrong moment on the way home from the hut
@@ -1458,6 +1460,7 @@ function frame() {
   secrets.update(vdt, waveT, { ship, time: state.time, dayN: state.dayN, tide: -1, wave: stage.wave, light: Math.min(1, 0.25 + stage.light * 0.9), dread: rt.dread, collected: state.collected, windX: Math.sin(wind.dir), windZ: -Math.cos(wind.dir), heading: ship.heading, fogFar: scene.fog.far });
   { const dr = ship.drift, ds = dr && !rt.anchorAt ? Math.hypot(dr.x, dr.z) : 0, drifting = ds > 0.25 && ship.speed < 0.6;   // drifting on a current, sails in: a faint wake the way she goes
     shipWake.update(vdt, waveT, stage.wave, drifting ? { pos: ship.pos, heading: Math.atan2(dr.x, -dr.z), speed: ds * 1.6, max: 11 } : { pos: ship.pos, heading: ship.heading, speed: ship.rowing ? ship.speed * 0.6 : ship.speed, max: 11, push: ship.bow ? ship.bow.push : 0 }, Math.min(1, 0.25 + stage.light * 0.9));
+    seaFoam.update(vdt, waveT, stage.wave, ship, world, traffic, rt.dread);   // empties itself when the ship has jumped (a teleport, a reload)
     bowSpray.update(vdt, waveT, stage.wave, ship, camera, Math.min(1, 0.25 + stage.light * 0.9), { x: Math.sin(wind.dir) * Math.min(1, windNow.strength), z: -Math.cos(wind.dir) * Math.min(1, windNow.strength) });
     rt.driftT = drifting ? (rt.driftT || 0) + dt : 0;
     if (rt.driftT > 4) {
