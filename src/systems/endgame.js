@@ -98,7 +98,8 @@ export function gameOver(kind) {
   const el = $('ending'); el.classList.add('dark');
   el.querySelector('h1').textContent = '';
   el.querySelector('div').innerHTML = (kind === 'unseen' ? UNSEEN.end : []).map((l) => `<p>${l}</p>`).join('');
-  $('endArt').src = paintStill('table', kind === 'unseen' ? 'pulled' : kind === 'sit' ? 'seat' : 'gone');
+  if (kind === 'rises') { $('endArt').removeAttribute('src'); $('endArt').style.display = 'none'; }   // She Rises: no picture, only the dark the sky has become (owner, 2026-12-22)
+  else { $('endArt').style.display = ''; $('endArt').src = paintStill('table', kind === 'unseen' ? 'pulled' : kind === 'sit' ? 'seat' : 'gone'); }
   endButtons('over');
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   $('fade').classList.remove('on');

@@ -139,7 +139,12 @@ export class Abyss {
     this.riftTex = new THREE.CanvasTexture(this.riftCv); this.riftTex.magFilter = this.riftTex.minFilter = THREE.NearestFilter; this.riftTex.generateMipmaps = false; this.riftTex.colorSpace = THREE.SRGBColorSpace;
     this.riftMesh = new THREE.Mesh(new THREE.PlaneGeometry(2100, 2100 * 9 / 16), new THREE.MeshBasicMaterial({ map: this.riftTex, transparent: true, fog: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
     this.riftMesh.renderOrder = -16; this.riftMesh.position.y = (0.5 - 0.44) * 2100 * 9 / 16;   // the eclipse's middle sits on the group's origin
-    this.eye.add(this.riftMesh); this.riftT = -1;
+    // the black: a 128x72 dithered disc, behind the rift and growing out from it until it is the whole sky (She Rises, 30s)
+    this.blackCv = document.createElement('canvas'); this.blackCv.width = 128; this.blackCv.height = 72; this.blackStep = -1;
+    this.blackTex = new THREE.CanvasTexture(this.blackCv); this.blackTex.magFilter = this.blackTex.minFilter = THREE.NearestFilter; this.blackTex.generateMipmaps = false;
+    this.blackMesh = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600 * 9 / 16), new THREE.MeshBasicMaterial({ map: this.blackTex, transparent: true, fog: false, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    this.blackMesh.renderOrder = -17; this.blackMesh.position.z = -2; this.blackMesh.visible = false;
+    this.eye.add(this.blackMesh, this.riftMesh); this.riftT = -1;
     this.eye.visible = false; scene.add(this.eye);
     this.overlay = document.createElement('div');
     this.overlay.id = 'awaken';
@@ -429,7 +434,7 @@ export class Abyss {
     const e = this.ending;
     e.t += dt || 0.016;
     const cam = c.camera;
-    this.eye.visible = e.t < 15.5 && !e.from;
+    this.eye.visible = (e.t < 15.5 || e.final) && !e.from;
     if (!this.eyeFix) {   // it is put in the sky once, ahead of where you look when it begins, and stays there: the camera moves, it does not
       const fx = Math.sin(c.ch), fz = -Math.cos(c.ch);
       this.eyeFix = { x: cam.position.x + fx * 1350, y: cam.position.y + 235, z: cam.position.z + fz * 1350 };   // behind the sea: the horizon cuts it
@@ -442,13 +447,25 @@ export class Abyss {
       if (u < 6) this.rift.setEndingPhase('opening', Math.max(0, u) / 3); else this.rift.setEndingPhase('loop', u - 6);
       this.riftTex.needsUpdate = true;
     }
+    if (e.final) {   // after the breach, 30s: the black spreads from the eye over the whole sky
+      const k = clamp((e.t - 6.5) / 30, 0, 1), st = Math.round(k * 90);
+      this.blackMesh.visible = st > 0;
+      if (st !== this.blackStep) {
+        this.blackStep = st; const cx = this.blackCv.getContext('2d'), im = cx.createImageData(128, 72), R = st / 90 * 52, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+        for (let y = 0; y < 72; y++) for (let x = 0; x < 128; x++) {
+          const d = Math.hypot(x - 64, (y - 36) * 1.0), edge = (R - d) / 6, on = edge >= 1 || (edge > 0 && edge > (B[(y & 3) * 4 + (x & 3)] + 0.5) / 16);
+          const o = (y * 128 + x) * 4; im.data[o] = 4; im.data[o + 1] = 2; im.data[o + 2] = 8; im.data[o + 3] = on ? 255 : 0;
+        }
+        cx.putImageData(im, 0, 0); this.blackTex.needsUpdate = true;
+      }
+    }
     const say = (text, cls = '') => { const p = document.createElement('p'); p.className = cls; p.textContent = text; this.overlay.appendChild(p); };
     if (e.step === 0 && e.t > 5) { e.step = 1; say('THE EYE OPENS.', 'big'); }
     if (e.step === 1 && e.t > 8.5) { e.step = 2; say('It has watched you since the first harbour.'); }
     if (e.step === 2 && e.t > 11.5) { e.step = 3; say('Your name is in the log twice now. Once in your hand.'); }
-    if (e.step === 3 && e.t > 14) { e.step = 4; this.overlay.classList.add('white'); }
-    if (e.step === 4 && e.t > 16 && e.final) { e.step = 6; this.overlay.className = ''; this.overlay.innerHTML = ''; document.body.classList.remove('awakening'); this.ending = null; this.solo = null; this.fullTime = 0; if (this.d.onFinal) this.d.onFinal(); return; }
-    if (e.step === 4 && e.t > 16) { e.step = 5; this.overlay.innerHTML = ''; this.d.onEnding(e.from); say('You wake on the deck. Harbour Tama is in sight and the sea is blue.'); say('Nobody remembers the way back. Nobody asks.'); }
+    if (e.step === 3 && e.t > 14) { e.step = 4; if (!e.final) this.overlay.classList.add('white'); }
+    if (e.step === 4 && e.t > 38 && e.final) { e.step = 6; this.overlay.className = ''; this.overlay.innerHTML = ''; document.body.classList.remove('awakening'); this.ending = null; this.solo = null; this.fullTime = 0; if (this.d.onFinal) this.d.onFinal(); return; }
+    if (e.step === 4 && e.t > 16 && !e.final) { e.step = 5; this.overlay.innerHTML = ''; this.d.onEnding(e.from); say('You wake on the deck. Harbour Tama is in sight and the sea is blue.'); say('Nobody remembers the way back. Nobody asks.'); }
     if (e.step === 5 && e.t > 23) { e.step = 6; this.overlay.className = ''; this.overlay.innerHTML = ''; document.body.classList.remove('awakening'); this.ending = null; this.fullTime = 0; this.solo = null; this.cyc = { id: null, phase: 'rest', t: 30 + Math.random() * 60, len: 1, w: 0, last: 'leviathan' }; }
   }
 }
