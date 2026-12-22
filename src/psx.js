@@ -68,6 +68,9 @@ export const getGrit = () => grit || (grit = makeGrit());
 const SWAY_HEAD = /* glsl */`uniform float uTime; uniform float uWave; uniform vec2 uWindDir;`;
 const SWAY_BODY = /* glsl */`
   if (uv.x > 1.5) {
+    #ifdef USE_MAP
+    vMapUv.x -= floor(uv.x);   // take the wind mark off before the pixels are drawn: left on, a frond sweeps the whole atlas (striped palms)
+    #endif
     float sw = (floor(uv.x) - 2.0) * 0.25;   // 0 at the root, 1 at the tip
     vec3 swp = (modelMatrix * vec4(transformed, 1.0)).xyz;
     float gust = 0.55 + 0.45 * sin(uTime * 0.8 - dot(swp.xz, uWindDir) * 0.09);
