@@ -206,6 +206,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   }
   if (F === FORCED) applySize(desc, cx, cz, seed, describeCell, shoreR);   // five sizes of rolled island (islesize.js); BEFORE, which settles the hut, stays unsized
   form(desc, cx, cz, seed); if (desc.heskLight) desc.form = null;   // its outline: dune, spit, twin peaks, low canopy, mesa, sea arch (isleforms.js)
+  if (!forced && desc.form === 'twin' && desc.r > 23) desc.r = 23;   // (23: the largest a jungle rolls) two peaks on a grown jungle went past the triangle budget (isle_checks)
   if (type === 'treasure') {
     desc.puzzle = makePuzzle(mulberry32(hash2(cx, cz, seed + 31)), name, dread);
     // some beaches face so that the arch's noon shadow falls across them: there the chest lies under its tip (digging.js)
