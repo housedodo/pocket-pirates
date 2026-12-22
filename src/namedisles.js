@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { TILE } from './textures.js';
 import { smoothstep as sm, hash2, angleDiff } from './util.js';
 import { BENT, bentHeight, bentColor, bentDecor } from './bentpalm.js';
+import { RIB, ribHeight, ribColor, ribDecor } from './ribcage.js';
 
 let W = null;   // world.js hands its shoreR over (bindNamed): this file never imports world.js, so the two can load in either order
 export const bindNamed = (fns) => { W = fns; };
@@ -62,6 +63,11 @@ export const NAMED = {
     lobes: [0.03, 0.03, 0.02, 0.8, 2.4, 4.4], region: 'free', bare: true,
     blurb: 'A sand crescent round a bright cove, a cliff of palms behind it, and a door standing alone on the sand. Nothing is behind the door.',
     lines: { near: ['A door stands alone on the sand. Nothing is behind it.'], ashore: 'Planks laid round a stone, and on the stone a door, with nothing behind it.' } },
+  // (owner, 2026-12-22: "replace an island in the south where dread is not that high yet", concept images; called "the ribcage atoll" by the owner): the rolled jungle isle at cell -1,4, 446 from home
+  ribcage: { id: 'ribcage', ship: null, key: RIB.key, name: RIB.name, kind: 'ribcage', type: 'jungle', x: RIB.x, z: RIB.z, r: RIB.r, H: RIB.H,
+    lobes: [0.04, 0.03, 0.03, 1.4, 3.3, 5.0], region: 'reef', bare: true,
+    blurb: 'A ring of great pale ribs round a black pit on a spit of sand, and a small hut with a purple roof. Nothing to land for.',
+    lines: {} },
 };
 /** for world.js FORCED: the six cells, forced one by one */
 export const NAMED_FORCED = Object.fromEntries(Object.values(NAMED).map((n) => [n.key, { type: n.type, x: n.x, z: n.z, r: n.r, named: n.id, name: n.name }]));
@@ -112,6 +118,7 @@ export function nmHeight(d, t, th, n, lx, lz) {
       return Math.max(plinth * (0.94 + 0.12 * n), quay, 0.5 * (1 - sm(0.85, 1, t)));
     }
     case 'bentpalm': return bentHeight(d, t, th, n, lx, lz);
+    case 'ribcage': return ribHeight(d, t, th, n, lx, lz);
     case 'canopy': {   // a stepped, crooked stack: base ledges, a mid terrace, a peak off the middle; a cove cut into the front; shallows all round
       const u = Math.abs(angleDiff(th, NAMED.canopy.alc)), tp = Math.hypot(lx - 1.55, lz + 1.2) / d.r;
       const tt = t * (1 + 0.13 * Math.sin(th * 3 + 1.3) + 0.06 * Math.sin(th * 7 + n));   // each tier's edge is crooked
@@ -154,6 +161,7 @@ export function nmColor(d, hc, slope, noise) {
       if (hc > 1.5 && noise > 0.66) return noise > 0.85 ? col('#4a9a40') : col('#3f7a38');   // a little moss on the flat tops
       return noise > 0.5 ? col('#6a6280') : col('#5a5268');
     case 'bentpalm': { const c = bentColor(d, hc, slope, noise); return c ? col(c) : null; }
+    case 'ribcage': { const c = ribColor(d, hc, slope, noise); return c ? col(c) : null; }
     case 'mere':
       if (hc < -1) return col('#07050c');
       if (hc < 0.0) return col('#6f8078');
@@ -564,6 +572,7 @@ export function nmDecor(d, rng, A, B, D, extra, h) {
     return;
   }
   if (d.nm === 'bentpalm') { bentDecor(d, rng, A, B, D, extra, h); return; }
+  if (d.nm === 'ribcage') { ribDecor(d, rng, A, B, D, extra, h); return; }
   if (d.nm === 'mere') {   // The Black Mere (owner's design, 2026-12-20): a ring of rock round a pool of flat black, gnarled trees, great blooms turned inwards
     const M = NAMED.mere, K = 1.2, R = (th) => h.shoreR(d, th), T = (x, z) => h.terrainHeight(d, x, z);
     const P = (th, t) => { const r = R(th) * t, x = Math.cos(th) * r, z = Math.sin(th) * r; return [x, T(x, z), z]; };

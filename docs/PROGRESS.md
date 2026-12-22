@@ -3305,3 +3305,6 @@ She Rises (2026-12-22, owner): the Gull is in the scene from its first frame (SH
 She Rises: the black is now a sky dome that rides with the camera (abyss.js dome): covered by angle from the Eye, wandering and dithered, it creeps round both sides and meets behind the player over 30s. (2026-12-22, owner)
 
 She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again): the screen goes down into the black, then the ordinary waking: morning off Tama, dread 0, calm clear weather, the voyage open again (st.over cleared; main.js onRise, abyss.js). NOTE for CANON: She Rises is no longer a closed ending.
+
+## 2026-12-22: The Ribcage Atoll
+`src/ribcage.js`, built to the owner's images and part list (island 30 across, pit 14.5, 12 ribs up to 14.5, hut 2.6 x 1.8 x 2.2, their colour key, bone and sand set brighter so the baked light lands near it). Takes the rolled jungle isle at cell -1,4 (446 from home, south). A notch lets the sea in to the pit; nothing is solid beyond the shore line. Not built: the list's horizon islet (real islands stand there), a sea of its own colour (the sea is the region's). No near line or ashore: none was given. The chart blurb is Claude's, for the owner to change. Spacing: 97 clear.
