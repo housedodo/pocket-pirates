@@ -3297,3 +3297,5 @@ The loop and the lock now use the painted six-frame sheet (`src/eclipserift_shee
 The Eye's opening is stretched to 6s and it is fixed in the sky once placed (abyss.js eyeFix), not following the camera. (2026-12-22)
 
 She Rises (2026-12-22, owner): no end picture any more (gameOver 'rises' shows none); after the Eye opens a black spreads from it over 30s (abyss.js blackMesh, dithered, behind the rift) until it is the whole sky, held 1.5s, then the title's two ways. The white flash is for the non-final waking only.
+
+She Rises flow (2026-12-22, owner): no card and no button. The scene and its lines play, the camera eases back to the ship (4s), 5s later the Eye opens (main.js showEnding), the sky goes pure black over 30s and a stepped black dims the whole picture (sea, ship) by the end (abyss.js dim), then the title's two ways.

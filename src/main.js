@@ -48,7 +48,7 @@ import './sectors.js';
 import { markSeen, isKnown, levels as clueLevels, tableOpen } from './clues.js';
 import { tableOptions, ENDINGS, EPILOGUE, ARRIVAL, EDGE_ASK } from './table.js';
 import { cardFor, dreamsSetup, unpixelate } from './endcards.js';
-import { humGame, playShot, walkBack, endScenesTick, releaseLive } from './systems/endscenes.js';   // the three endings that are played, not shown (owner 2026-12-20)
+import { humGame, playShot, walkBack, endScenesTick, releaseLive, hold } from './systems/endscenes.js';   // the three endings that are played, not shown (owner 2026-12-20)
 import { ritualTick, ritualLook, tableGctx, snapshotTable, tableAgain, tableThrow, onEnding, gameOver, initEndgame, guitarTick, guitarDread, unseenTick, unseenDread, bellsStopped, endQuiet, seatPanTick, startSeat } from './systems/endgame.js';
 import { paintStill } from './cavescene.js';
 import { Objectives, MUSINGS, MAIN_GOALS, unlocked, gateRadius, chapterOf, goalText, goalReached } from './objectives.js';
@@ -1103,7 +1103,12 @@ function showEnding(id, roll = null, played = false) {
   onEnding(id, roll);   // what it sets going, and which buttons it has (systems/endgame.js)
   audio.play('ending'); autosave();
   // three endings are played, not shown a card (owner, 2026-12-20; systems/endscenes.js, seatroom.js)
-  if (id === 'tune' || id === 'sleep' || id === 'dreams' || id === 'rises' || id === 'clean' || id === 'heavy') {   // a live scene each, the line over it, then the card's buttons over the live view (systems/endscenes.js SHOTS)
+  if (id === 'rises') {   // no card and no button (owner, 2026-12-22): the scene and its lines, the camera eases back to the ship, five seconds on the Eye opens, and the sky goes black over it (abyss.js)
+    rt.endCard = null; el.querySelector('div').innerHTML = '';
+    playShot(id, e.lines, () => { releaseLive(4); hold(); setTimeout(() => { abyss.solo = 'leviathan'; rt.forced = 1; abyss.startEnding(true); }, 9000); });
+    return;
+  }
+  if (id === 'tune' || id === 'sleep' || id === 'dreams' || id === 'clean' || id === 'heavy') {   // a live scene each, the line over it, then the card's buttons over the live view (systems/endscenes.js SHOTS)
     rt.endCard = null; el.querySelector('div').innerHTML = ''; playShot(id, e.lines, () => el.classList.add('live', 'show')); return;
   }
   if (id === 'leave') { walkBack(e.lines[0]); return; }   // the ship takes you away by herself, the Table shrinking in her stern
