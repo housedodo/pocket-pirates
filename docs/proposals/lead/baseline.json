@@ -1,0 +1,5243 @@
+{
+ "commit": "7c0db07",
+ "method": {
+  "machine": "headless Chromium, SwiftShader (no graphics card): CPU times are only comparable with runs on the same kind of machine; nothing here is a frame rate",
+  "clock": "virtual, 1/30 s a frame, Math.random seeded (scripts/lead/common.cjs)",
+  "stills": "960x540, game camera, ship lying still, clear weather, HUD hidden, story.free; noon 0.5, dusk 0.74, night 0.0, dread08 = forced 0.8 at noon; triangles and draw calls are the whole frame (scene and post pass)",
+  "cpu": "300 frames under sail after 600 frames of warm-up, two separate runs. Wake counts every Wake.update (other ships too), so Traffic includes their share. Ocean.update only moves the mesh: the sea is cost on the graphics card, not measured"
+ },
+ "places": {
+  "tama": {
+   "spot": {
+    "x": 0,
+    "z": -49.1,
+    "heading": 0,
+    "name": "Harbour Tama",
+    "id": "0,-1"
+   },
+   "shots": {
+    "noon": {
+     "drawCalls": 66,
+     "triangles": 85038,
+     "dread": 0.013,
+     "time": 0.502,
+     "islandsLoaded": 13,
+     "modal": null,
+     "ship": [
+      0,
+      -49
+     ]
+    },
+    "dusk": {
+     "drawCalls": 68,
+     "triangles": 85191,
+     "dread": 0.013,
+     "time": 0.742,
+     "islandsLoaded": 13,
+     "modal": null,
+     "ship": [
+      0,
+      -49
+     ]
+    },
+    "night": {
+     "drawCalls": 64,
+     "triangles": 82219,
+     "dread": 0.013,
+     "time": 0.003,
+     "islandsLoaded": 13,
+     "modal": null,
+     "ship": [
+      0,
+      -49
+     ]
+    },
+    "dread08": {
+     "drawCalls": 59,
+     "triangles": 80283,
+     "dread": 0.8,
+     "time": 0.502,
+     "islandsLoaded": 13,
+     "modal": null,
+     "ship": [
+      0,
+      -49
+     ]
+    }
+   },
+   "errors": []
+  },
+  "monay": {
+   "spot": {
+    "x": 92.3,
+    "z": -1052.3,
+    "heading": -0.081,
+    "name": "Port Monay",
+    "id": "1,-10"
+   },
+   "shots": {
+    "noon": {
+     "drawCalls": 62,
+     "triangles": 80211,
+     "dread": 0.405,
+     "time": 0.502,
+     "islandsLoaded": 11,
+     "modal": null,
+     "ship": [
+      92,
+      -1052
+     ]
+    },
+    "dusk": {
+     "drawCalls": 72,
+     "triangles": 82047,
+     "dread": 0.428,
+     "time": 0.742,
+     "islandsLoaded": 11,
+     "modal": null,
+     "ship": [
+      92,
+      -1052
+     ]
+    },
+    "night": {
+     "drawCalls": 69,
+     "triangles": 78752,
+     "dread": 0.455,
+     "time": 0.003,
+     "islandsLoaded": 11,
+     "modal": null,
+     "ship": [
+      92,
+      -1052
+     ]
+    },
+    "dread08": {
+     "drawCalls": 59,
+     "triangles": 73295,
+     "dread": 0.8,
+     "time": 0.502,
+     "islandsLoaded": 11,
+     "modal": null,
+     "ship": [
+      92,
+      -1052
+     ]
+    }
+   },
+   "errors": []
+  },
+  "ribcage": {
+   "spot": {
+    "x": 311.7,
+    "z": 725.6,
+    "heading": 2.843,
+    "name": "The Ribcage Atoll",
+    "id": "3,7"
+   },
+   "shots": {
+    "noon": {
+     "drawCalls": 52,
+     "triangles": 68755,
+     "dread": 0.275,
+     "time": 0.502,
+     "islandsLoaded": 17,
+     "modal": null,
+     "ship": [
+      312,
+      726
+     ]
+    },
+    "dusk": {
+     "drawCalls": 66,
+     "triangles": 68883,
+     "dread": 0.275,
+     "time": 0.742,
+     "islandsLoaded": 17,
+     "modal": null,
+     "ship": [
+      312,
+      726
+     ]
+    },
+    "night": {
+     "drawCalls": 68,
+     "triangles": 68903,
+     "dread": 0.275,
+     "time": 0.003,
+     "islandsLoaded": 17,
+     "modal": null,
+     "ship": [
+      312,
+      726
+     ]
+    },
+    "dread08": {
+     "drawCalls": 54,
+     "triangles": 68486,
+     "dread": 0.8,
+     "time": 0.502,
+     "islandsLoaded": 17,
+     "modal": null,
+     "ship": [
+      312,
+      726
+     ]
+    }
+   },
+   "errors": []
+  },
+  "s3": {
+   "spot": {
+    "x": 707.8,
+    "z": 1149.6,
+    "heading": 2.59,
+    "name": "open sea, S3",
+    "id": null
+   },
+   "shots": {
+    "noon": {
+     "drawCalls": 75,
+     "triangles": 73634,
+     "dread": 0.538,
+     "time": 0.502,
+     "islandsLoaded": 19,
+     "modal": null,
+     "ship": [
+      711,
+      1155
+     ]
+    },
+    "dusk": {
+     "drawCalls": 91,
+     "triangles": 74296,
+     "dread": 0.533,
+     "time": 0.742,
+     "islandsLoaded": 19,
+     "modal": null,
+     "ship": [
+      712,
+      1156
+     ]
+    },
+    "night": {
+     "drawCalls": 91,
+     "triangles": 74296,
+     "dread": 0.527,
+     "time": 0.003,
+     "islandsLoaded": 19,
+     "modal": null,
+     "ship": [
+      713,
+      1158
+     ]
+    },
+    "dread08": {
+     "drawCalls": 70,
+     "triangles": 74244,
+     "dread": 0.8,
+     "time": 0.502,
+     "islandsLoaded": 19,
+     "modal": null,
+     "ship": [
+      714,
+      1159
+     ]
+    }
+   },
+   "errors": []
+  }
+ },
+ "countsRepeat": {
+  "tama": "same triangles and draw calls",
+  "monay": "same triangles and draw calls",
+  "ribcage": "same triangles and draw calls",
+  "s3": "same triangles and draw calls"
+ },
+ "cpu": {
+  "tama": [
+   {
+    "frames": 300,
+    "ocean": {
+     "meanMsPerFrame": 0.0017,
+     "calls": 300
+    },
+    "wake": {
+     "meanMsPerFrame": 0.9697,
+     "calls": 300
+    },
+    "traffic": {
+     "meanMsPerFrame": 0.0387,
+     "calls": 300
+    },
+    "shipSpeed": 10.05,
+    "otherShips": 1,
+    "errors": []
+   },
+   {
+    "frames": 300,
+    "ocean": {
+     "meanMsPerFrame": 0.0013,
+     "calls": 300
+    },
+    "wake": {
+     "meanMsPerFrame": 0.87,
+     "calls": 300
+    },
+    "traffic": {
+     "meanMsPerFrame": 0.0363,
+     "calls": 300
+    },
+    "shipSpeed": 10.05,
+    "otherShips": 1,
+    "errors": []
+   }
+  ],
+  "s3": [
+   {
+    "frames": 300,
+    "ocean": {
+     "meanMsPerFrame": 0,
+     "calls": 300
+    },
+    "wake": {
+     "meanMsPerFrame": 1.683,
+     "calls": 600
+    },
+    "traffic": {
+     "meanMsPerFrame": 0.9247,
+     "calls": 300
+    },
+    "shipSpeed": 8.74,
+    "otherShips": 1,
+    "errors": []
+   },
+   {
+    "frames": 300,
+    "ocean": {
+     "meanMsPerFrame": 0.001,
+     "calls": 300
+    },
+    "wake": {
+     "meanMsPerFrame": 1.5067,
+     "calls": 600
+    },
+    "traffic": {
+     "meanMsPerFrame": 0.811,
+     "calls": 300
+    },
+    "shipSpeed": 8.74,
+    "otherShips": 1,
+    "errors": []
+   }
+  ]
+ },
+ "isles": {
+  "head": {
+   "isle_checks": [
+    "PASS  the same islands in the same cells (1073 before, 1073 now, 3 seas of 45x45 cells, the whole sea out to the Lid)",
+    "PASS  land on the water: 990548 now against 1031558 before (-4.0%)",
+    "PASS  the new forms: at most 6539 triangles and 12 draw calls (budget 2,000 / 4; the old rolled isles reach 6889 / 12)",
+    "      triangles by kind and form (mean): sandbar:spit 2105, mangrove 4122, rocky:mesa 3019, jungle:twin 4837, atoll 4323, jungle 4428, sandbar:dune 2017, rocky 2456, sandbar 2248, jungle:canopy 4070, volcano 2873, rocky:arch 2613",
+    "      before: sandbar 2289, mangrove 4067, rocky 2525, jungle 4602, atoll 4340, volcano 2873",
+    "      forms rolled: {\"rocky:arch\":45,\"sandbar:spit\":71,\"rocky:mesa\":47,\"jungle:twin\":43,\"sandbar:dune\":76,\"jungle:canopy\":44}",
+    "      crown    (111) sandbar 38%, rocky 14%, atoll 13%, jungle 12%, harbour 9%, treasure 9%, mangrove 5%, volcano 1%",
+    "      free     (149) atoll 18%, sandbar 18%, jungle 16%, rocky 13%, harbour 12%, mangrove 11%, treasure 10%, volcano 1%",
+    "      reef     (74) rocky 26%, sandbar 22%, harbour 12%, treasure 11%, atoll 9%, mangrove 8%, jungle 8%, volcano 4%",
+    "      lantern  (121) rocky 35%, jungle 17%, sandbar 14%, harbour 12%, atoll 9%, treasure 7%, mangrove 4%, volcano 3%",
+    "      drowned  (600) sandbar 26%, mangrove 19%, rocky 14%, jungle 13%, treasure 12%, harbour 9%, atoll 8%, volcano 1%",
+    "PASS  the regions' mixes of kinds are further apart (mean distance 0.10 before, 0.22 now)",
+    "",
+    "ISLE CHECKS PASSED",
+    "",
+    "real\t0m43.973s",
+    "user\t0m2.690s",
+    "sys\t0m1.190s"
+   ],
+   "seed1337": {
+    "seed": 1337,
+    "cellsFromHome": 20,
+    "all": {
+     "n": 297,
+     "meanTri": 6284,
+     "maxTri": 33333,
+     "totalTri": 1866373,
+     "maxMeshes": 52
+    },
+    "rolled": {
+     "n": 202,
+     "meanTri": 3358,
+     "maxTri": 6309,
+     "totalTri": 678339,
+     "maxMeshes": 15
+    },
+    "rolledByType": {
+     "jungle": {
+      "n": 43,
+      "meanTri": 4633,
+      "maxTri": 6309,
+      "totalTri": 199240,
+      "maxMeshes": 9
+     },
+     "rocky": {
+      "n": 40,
+      "meanTri": 2603,
+      "maxTri": 3788,
+      "totalTri": 104123,
+      "maxMeshes": 15
+     },
+     "mangrove": {
+      "n": 31,
+      "meanTri": 3940,
+      "maxTri": 4497,
+      "totalTri": 122132,
+      "maxMeshes": 7
+     },
+     "atoll": {
+      "n": 32,
+      "meanTri": 4098,
+      "maxTri": 5126,
+      "totalTri": 131132,
+      "maxMeshes": 10
+     },
+     "sandbar": {
+      "n": 56,
+      "meanTri": 2173,
+      "maxTri": 2982,
+      "totalTri": 121712,
+      "maxMeshes": 9
+     }
+    },
+    "islands": [
+     {
+      "id": "-20,-11",
+      "type": "harbour",
+      "r": 25,
+      "rolled": false,
+      "tri": 28363,
+      "meshes": 40
+     },
+     {
+      "id": "-20,9",
+      "type": "harbour",
+      "r": 23.4,
+      "rolled": false,
+      "tri": 22885,
+      "meshes": 41
+     },
+     {
+      "id": "-20,13",
+      "type": "sandbar",
+      "r": 6.5,
+      "rolled": true,
+      "tri": 1818,
+      "meshes": 8
+     },
+     {
+      "id": "-20,19",
+      "type": "rocky",
+      "r": 12.3,
+      "rolled": true,
+      "tri": 2387,
+      "meshes": 11
+     },
+     {
+      "id": "-19,-15",
+      "type": "jungle",
+      "r": 19.8,
+      "rolled": true,
+      "tri": 4358,
+      "meshes": 8
+     },
+     {
+      "id": "-19,-13",
+      "type": "rocky",
+      "r": 13.6,
+      "rolled": true,
+      "tri": 2166,
+      "meshes": 11
+     },
+     {
+      "id": "-19,-9",
+      "type": "volcano",
+      "r": 30.4,
+      "rolled": false,
+      "tri": 2591,
+      "meshes": 6
+     },
+     {
+      "id": "-19,5",
+      "type": "harbour",
+      "r": 26.3,
+      "rolled": false,
+      "tri": 23354,
+      "meshes": 41
+     },
+     {
+      "id": "-19,8",
+      "type": "mangrove",
+      "r": 16.3,
+      "rolled": true,
+      "tri": 3782,
+      "meshes": 7
+     },
+     {
+      "id": "-19,14",
+      "type": "atoll",
+      "r": 20.6,
+      "rolled": true,
+      "tri": 4159,
+      "meshes": 10
+     },
+     {
+      "id": "-19,18",
+      "type": "harbour",
+      "r": 23.8,
+      "rolled": false,
+      "tri": 24169,
+      "meshes": 32
+     },
+     {
+      "id": "-18,-10",
+      "type": "sandbar",
+      "r": 8.9,
+      "rolled": true,
+      "tri": 1743,
+      "meshes": 8
+     },
+     {
+      "id": "-18,-5",
+      "type": "atoll",
+      "r": 15.9,
+      "rolled": true,
+      "tri": 3924,
+      "meshes": 10
+     },
+     {
+      "id": "-18,6",
+      "type": "atoll",
+      "r": 18.2,
+      "rolled": true,
+      "tri": 3994,
+      "meshes": 10
+     },
+     {
+      "id": "-18,7",
+      "type": "mangrove",
+      "r": 18,
+      "rolled": true,
+      "tri": 3870,
+      "meshes": 7
+     },
+     {
+      "id": "-18,8",
+      "type": "mangrove",
+      "r": 20.5,
+      "rolled": true,
+      "tri": 3984,
+      "meshes": 7
+     },
+     {
+      "id": "-18,16",
+      "type": "treasure",
+      "r": 17.4,
+      "rolled": false,
+      "tri": 4230,
+      "meshes": 8
+     },
+     {
+      "id": "-17,-16",
+      "type": "mangrove",
+      "r": 22.8,
+      "rolled": true,
+      "tri": 4070,
+      "meshes": 7
+     },
+     {
+      "id": "-17,1",
+      "type": "jungle",
+      "r": 19.7,
+      "rolled": true,
+      "tri": 6309,
+      "meshes": 9
+     },
+     {
+      "id": "-17,3",
+      "type": "jungle",
+      "r": 16.4,
+      "rolled": true,
+      "tri": 5140,
+      "meshes": 8
+     },
+     {
+      "id": "-17,9",
+      "type": "sandbar",
+      "r": 8,
+      "rolled": true,
+      "tri": 1921,
+      "meshes": 8
+     },
+     {
+      "id": "-16,-17",
+      "type": "harbour",
+      "r": 25.1,
+      "rolled": false,
+      "tri": 23570,
+      "meshes": 41
+     },
+     {
+      "id": "-16,-10",
+      "type": "atoll",
+      "r": 18,
+      "rolled": true,
+      "tri": 3980,
+      "meshes": 10
+     },
+     {
+      "id": "-16,-9",
+      "type": "rocky",
+      "r": 11.2,
+      "rolled": true,
+      "tri": 2496,
+      "meshes": 8
+     },
+     {
+      "id": "-16,-6",
+      "type": "sandbar",
+      "r": 8.8,
+      "rolled": true,
+      "tri": 2977,
+      "meshes": 8
+     },
+     {
+      "id": "-16,-2",
+      "type": "rocky",
+      "r": 16,
+      "rolled": false,
+      "tri": 4541,
+      "meshes": 14
+     },
+     {
+      "id": "-16,1",
+      "type": "rocky",
+      "r": 7.1,
+      "rolled": true,
+      "tri": 3080,
+      "meshes": 11
+     },
+     {
+      "id": "-16,7",
+      "type": "jungle",
+      "r": 22.3,
+      "rolled": true,
+      "tri": 6159,
+      "meshes": 8
+     },
+     {
+      "id": "-16,14",
+      "type": "jungle",
+      "r": 22.9,
+      "rolled": true,
+      "tri": 3861,
+      "meshes": 8
+     },
+     {
+      "id": "-16,16",
+      "type": "jungle",
+      "r": 16.8,
+      "rolled": true,
+      "tri": 3867,
+      "meshes": 8
+     },
+     {
+      "id": "-16,17",
+      "type": "sandbar",
+      "r": 7.3,
+      "rolled": true,
+      "tri": 1967,
+      "meshes": 8
+     },
+     {
+      "id": "-15,-18",
+      "type": "sandbar",
+      "r": 8.7,
+      "rolled": true,
+      "tri": 2056,
+      "meshes": 8
+     },
+     {
+      "id": "-15,-13",
+      "type": "mangrove",
+      "r": 19.2,
+      "rolled": true,
+      "tri": 3946,
+      "meshes": 7
+     },
+     {
+      "id": "-15,-12",
+      "type": "jungle",
+      "r": 16.5,
+      "rolled": true,
+      "tri": 3533,
+      "meshes": 8
+     },
+     {
+      "id": "-15,-10",
+      "type": "sandbar",
+      "r": 8.6,
+      "rolled": true,
+      "tri": 1729,
+      "meshes": 8
+     },
+     {
+      "id": "-15,-9",
+      "type": "volcano",
+      "r": 30.5,
+      "rolled": false,
+      "tri": 3314,
+      "meshes": 5
+     },
+     {
+      "id": "-15,-6",
+      "type": "sandbar",
+      "r": 6.6,
+      "rolled": true,
+      "tri": 2518,
+      "meshes": 8
+     },
+     {
+      "id": "-15,3",
+      "type": "jungle",
+      "r": 16.7,
+      "rolled": true,
+      "tri": 5218,
+      "meshes": 8
+     },
+     {
+      "id": "-15,8",
+      "type": "atoll",
+      "r": 20.4,
+      "rolled": true,
+      "tri": 5126,
+      "meshes": 9
+     },
+     {
+      "id": "-15,12",
+      "type": "atoll",
+      "r": 20.3,
+      "rolled": true,
+      "tri": 4139,
+      "meshes": 10
+     },
+     {
+      "id": "-15,15",
+      "type": "mangrove",
+      "r": 21.5,
+      "rolled": true,
+      "tri": 4046,
+      "meshes": 7
+     },
+     {
+      "id": "-15,20",
+      "type": "harbour",
+      "r": 24.2,
+      "rolled": false,
+      "tri": 21369,
+      "meshes": 41
+     },
+     {
+      "id": "-14,-19",
+      "type": "jungle",
+      "r": 21,
+      "rolled": true,
+      "tri": 3667,
+      "meshes": 8
+     },
+     {
+      "id": "-14,-18",
+      "type": "jungle",
+      "r": 21.7,
+      "rolled": true,
+      "tri": 4089,
+      "meshes": 8
+     },
+     {
+      "id": "-14,-16",
+      "type": "sandbar",
+      "r": 8.7,
+      "rolled": true,
+      "tri": 1981,
+      "meshes": 8
+     },
+     {
+      "id": "-14,1",
+      "type": "atoll",
+      "r": 15.7,
+      "rolled": true,
+      "tri": 4278,
+      "meshes": 10
+     },
+     {
+      "id": "-14,3",
+      "type": "rocky",
+      "r": 12.7,
+      "rolled": true,
+      "tri": 2340,
+      "meshes": 11
+     },
+     {
+      "id": "-14,10",
+      "type": "mangrove",
+      "r": 17.4,
+      "rolled": true,
+      "tri": 4497,
+      "meshes": 6
+     },
+     {
+      "id": "-14,13",
+      "type": "mangrove",
+      "r": 16.1,
+      "rolled": true,
+      "tri": 3782,
+      "meshes": 7
+     },
+     {
+      "id": "-14,20",
+      "type": "mangrove",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 3778,
+      "meshes": 7
+     },
+     {
+      "id": "-13,-18",
+      "type": "jungle",
+      "r": 18.1,
+      "rolled": true,
+      "tri": 4864,
+      "meshes": 8
+     },
+     {
+      "id": "-13,-15",
+      "type": "sandbar",
+      "r": 6.4,
+      "rolled": true,
+      "tri": 1967,
+      "meshes": 8
+     },
+     {
+      "id": "-13,-7",
+      "type": "rocky",
+      "r": 8,
+      "rolled": false,
+      "tri": 1442,
+      "meshes": 10
+     },
+     {
+      "id": "-13,-2",
+      "type": "rocky",
+      "r": 10,
+      "rolled": true,
+      "tri": 3155,
+      "meshes": 15
+     },
+     {
+      "id": "-13,1",
+      "type": "treasure",
+      "r": 16.3,
+      "rolled": false,
+      "tri": 4753,
+      "meshes": 9
+     },
+     {
+      "id": "-13,3",
+      "type": "sandbar",
+      "r": 8.5,
+      "rolled": true,
+      "tri": 2323,
+      "meshes": 8
+     },
+     {
+      "id": "-13,14",
+      "type": "jungle",
+      "r": 17.1,
+      "rolled": true,
+      "tri": 3617,
+      "meshes": 8
+     },
+     {
+      "id": "-13,20",
+      "type": "atoll",
+      "r": 20.3,
+      "rolled": true,
+      "tri": 4139,
+      "meshes": 10
+     },
+     {
+      "id": "-12,-18",
+      "type": "sandbar",
+      "r": 10.9,
+      "rolled": true,
+      "tri": 2100,
+      "meshes": 8
+     },
+     {
+      "id": "-12,-17",
+      "type": "mangrove",
+      "r": 16.5,
+      "rolled": true,
+      "tri": 3788,
+      "meshes": 7
+     },
+     {
+      "id": "-12,-10",
+      "type": "jungle",
+      "r": 22,
+      "rolled": true,
+      "tri": 5212,
+      "meshes": 7
+     },
+     {
+      "id": "-12,-4",
+      "type": "rocky",
+      "r": 10,
+      "rolled": false,
+      "tri": 1552,
+      "meshes": 9
+     },
+     {
+      "id": "-12,-3",
+      "type": "harbour",
+      "r": 27,
+      "rolled": false,
+      "tri": 24490,
+      "meshes": 45
+     },
+     {
+      "id": "-12,13",
+      "type": "harbour",
+      "r": 21.2,
+      "rolled": false,
+      "tri": 21615,
+      "meshes": 41
+     },
+     {
+      "id": "-12,15",
+      "type": "jungle",
+      "r": 18.1,
+      "rolled": true,
+      "tri": 4198,
+      "meshes": 8
+     },
+     {
+      "id": "-12,17",
+      "type": "jungle",
+      "r": 17.7,
+      "rolled": true,
+      "tri": 3926,
+      "meshes": 8
+     },
+     {
+      "id": "-12,19",
+      "type": "volcano",
+      "r": 33.3,
+      "rolled": false,
+      "tri": 2877,
+      "meshes": 7
+     },
+     {
+      "id": "-11,-20",
+      "type": "atoll",
+      "r": 16.8,
+      "rolled": true,
+      "tri": 3976,
+      "meshes": 10
+     },
+     {
+      "id": "-11,-18",
+      "type": "mangrove",
+      "r": 21.1,
+      "rolled": true,
+      "tri": 4034,
+      "meshes": 7
+     },
+     {
+      "id": "-11,-15",
+      "type": "rocky",
+      "r": 13.1,
+      "rolled": true,
+      "tri": 3403,
+      "meshes": 8
+     },
+     {
+      "id": "-11,-2",
+      "type": "rocky",
+      "r": 26,
+      "rolled": false,
+      "tri": 4725,
+      "meshes": 8
+     },
+     {
+      "id": "-11,-1",
+      "type": "jungle",
+      "r": 22.2,
+      "rolled": true,
+      "tri": 5016,
+      "meshes": 8
+     },
+     {
+      "id": "-11,3",
+      "type": "sandbar",
+      "r": 8,
+      "rolled": false,
+      "tri": 2689,
+      "meshes": 8
+     },
+     {
+      "id": "-11,5",
+      "type": "harbour",
+      "r": 26.8,
+      "rolled": false,
+      "tri": 21592,
+      "meshes": 42
+     },
+     {
+      "id": "-11,14",
+      "type": "rocky",
+      "r": 12.2,
+      "rolled": true,
+      "tri": 2036,
+      "meshes": 10
+     },
+     {
+      "id": "-11,15",
+      "type": "rocky",
+      "r": 11.7,
+      "rolled": true,
+      "tri": 2695,
+      "meshes": 11
+     },
+     {
+      "id": "-11,16",
+      "type": "atoll",
+      "r": 15.6,
+      "rolled": true,
+      "tri": 3821,
+      "meshes": 10
+     },
+     {
+      "id": "-11,18",
+      "type": "sandbar",
+      "r": 10.5,
+      "rolled": true,
+      "tri": 1836,
+      "meshes": 8
+     },
+     {
+      "id": "-10,-17",
+      "type": "harbour",
+      "r": 22.7,
+      "rolled": false,
+      "tri": 22173,
+      "meshes": 41
+     },
+     {
+      "id": "-10,-14",
+      "type": "mangrove",
+      "r": 15.5,
+      "rolled": true,
+      "tri": 3638,
+      "meshes": 6
+     },
+     {
+      "id": "-10,-13",
+      "type": "volcano",
+      "r": 33.5,
+      "rolled": false,
+      "tri": 2840,
+      "meshes": 6
+     },
+     {
+      "id": "-10,-12",
+      "type": "atoll",
+      "r": 15.9,
+      "rolled": true,
+      "tri": 3962,
+      "meshes": 9
+     },
+     {
+      "id": "-10,-11",
+      "type": "sandbar",
+      "r": 8.5,
+      "rolled": true,
+      "tri": 2408,
+      "meshes": 7
+     },
+     {
+      "id": "-10,-9",
+      "type": "volcano",
+      "r": 30.4,
+      "rolled": false,
+      "tri": 2643,
+      "meshes": 6
+     },
+     {
+      "id": "-10,9",
+      "type": "rocky",
+      "r": 14.3,
+      "rolled": true,
+      "tri": 2298,
+      "meshes": 7
+     },
+     {
+      "id": "-10,11",
+      "type": "sandbar",
+      "r": 9.5,
+      "rolled": true,
+      "tri": 1933,
+      "meshes": 7
+     },
+     {
+      "id": "-10,17",
+      "type": "atoll",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 3829,
+      "meshes": 10
+     },
+     {
+      "id": "-9,-16",
+      "type": "jungle",
+      "r": 21.4,
+      "rolled": true,
+      "tri": 3901,
+      "meshes": 8
+     },
+     {
+      "id": "-9,-13",
+      "type": "sandbar",
+      "r": 8,
+      "rolled": true,
+      "tri": 2508,
+      "meshes": 7
+     },
+     {
+      "id": "-9,-12",
+      "type": "sandbar",
+      "r": 8.5,
+      "rolled": true,
+      "tri": 2482,
+      "meshes": 7
+     },
+     {
+      "id": "-9,2",
+      "type": "rocky",
+      "r": 14,
+      "rolled": false,
+      "tri": 1778,
+      "meshes": 8
+     },
+     {
+      "id": "-9,12",
+      "type": "rocky",
+      "r": 14.9,
+      "rolled": true,
+      "tri": 3125,
+      "meshes": 7
+     },
+     {
+      "id": "-8,-17",
+      "type": "sandbar",
+      "r": 8.6,
+      "rolled": true,
+      "tri": 2056,
+      "meshes": 8
+     },
+     {
+      "id": "-8,-16",
+      "type": "mangrove",
+      "r": 18.4,
+      "rolled": true,
+      "tri": 3876,
+      "meshes": 7
+     },
+     {
+      "id": "-8,-12",
+      "type": "harbour",
+      "r": 19.2,
+      "rolled": false,
+      "tri": 22124,
+      "meshes": 42
+     },
+     {
+      "id": "-8,-11",
+      "type": "sandbar",
+      "r": 6,
+      "rolled": true,
+      "tri": 2144,
+      "meshes": 8
+     },
+     {
+      "id": "-8,-8",
+      "type": "sandbar",
+      "r": 10.4,
+      "rolled": true,
+      "tri": 2665,
+      "meshes": 7
+     },
+     {
+      "id": "-8,-2",
+      "type": "harbour",
+      "r": 23.6,
+      "rolled": false,
+      "tri": 26528,
+      "meshes": 39
+     },
+     {
+      "id": "-8,11",
+      "type": "rocky",
+      "r": 12.1,
+      "rolled": true,
+      "tri": 1829,
+      "meshes": 7
+     },
+     {
+      "id": "-8,20",
+      "type": "rocky",
+      "r": 12.2,
+      "rolled": true,
+      "tri": 3363,
+      "meshes": 8
+     },
+     {
+      "id": "-7,-19",
+      "type": "sandbar",
+      "r": 6.6,
+      "rolled": true,
+      "tri": 1832,
+      "meshes": 8
+     },
+     {
+      "id": "-7,-18",
+      "type": "treasure",
+      "r": 20,
+      "rolled": false,
+      "tri": 4331,
+      "meshes": 8
+     },
+     {
+      "id": "-7,7",
+      "type": "atoll",
+      "r": 15.7,
+      "rolled": true,
+      "tri": 3848,
+      "meshes": 9
+     },
+     {
+      "id": "-7,12",
+      "type": "harbour",
+      "r": 25.9,
+      "rolled": false,
+      "tri": 23451,
+      "meshes": 42
+     },
+     {
+      "id": "-7,13",
+      "type": "jungle",
+      "r": 22.7,
+      "rolled": true,
+      "tri": 4874,
+      "meshes": 7
+     },
+     {
+      "id": "-7,18",
+      "type": "rocky",
+      "r": 11.7,
+      "rolled": true,
+      "tri": 2163,
+      "meshes": 8
+     },
+     {
+      "id": "-6,-18",
+      "type": "rocky",
+      "r": 11.8,
+      "rolled": true,
+      "tri": 2496,
+      "meshes": 8
+     },
+     {
+      "id": "-6,-16",
+      "type": "atoll",
+      "r": 16.3,
+      "rolled": true,
+      "tri": 4725,
+      "meshes": 9
+     },
+     {
+      "id": "-6,-14",
+      "type": "atoll",
+      "r": 16.5,
+      "rolled": true,
+      "tri": 4179,
+      "meshes": 9
+     },
+     {
+      "id": "-6,-12",
+      "type": "mangrove",
+      "r": 17.9,
+      "rolled": true,
+      "tri": 3750,
+      "meshes": 7
+     },
+     {
+      "id": "-6,-11",
+      "type": "treasure",
+      "r": 19.5,
+      "rolled": false,
+      "tri": 4853,
+      "meshes": 9
+     },
+     {
+      "id": "-6,15",
+      "type": "rocky",
+      "r": 15,
+      "rolled": true,
+      "tri": 3037,
+      "meshes": 7
+     },
+     {
+      "id": "-6,17",
+      "type": "jungle",
+      "r": 17.4,
+      "rolled": true,
+      "tri": 4618,
+      "meshes": 8
+     },
+     {
+      "id": "-5,-15",
+      "type": "sandbar",
+      "r": 9.6,
+      "rolled": true,
+      "tri": 2429,
+      "meshes": 7
+     },
+     {
+      "id": "-5,-14",
+      "type": "sandbar",
+      "r": 7.8,
+      "rolled": true,
+      "tri": 1771,
+      "meshes": 7
+     },
+     {
+      "id": "-5,-12",
+      "type": "mangrove",
+      "r": 20.3,
+      "rolled": true,
+      "tri": 4018,
+      "meshes": 7
+     },
+     {
+      "id": "-5,-11",
+      "type": "treasure",
+      "r": 17.1,
+      "rolled": false,
+      "tri": 5254,
+      "meshes": 10
+     },
+     {
+      "id": "-5,-2",
+      "type": "harbour",
+      "r": 28.9,
+      "rolled": false,
+      "tri": 27646,
+      "meshes": 44
+     },
+     {
+      "id": "-5,-1",
+      "type": "rocky",
+      "r": 16,
+      "rolled": false,
+      "tri": 4506,
+      "meshes": 4
+     },
+     {
+      "id": "-5,10",
+      "type": "sandbar",
+      "r": 10,
+      "rolled": false,
+      "tri": 1412,
+      "meshes": 7
+     },
+     {
+      "id": "-5,13",
+      "type": "treasure",
+      "r": 18.3,
+      "rolled": false,
+      "tri": 5089,
+      "meshes": 7
+     },
+     {
+      "id": "-5,14",
+      "type": "jungle",
+      "r": 17.2,
+      "rolled": true,
+      "tri": 3638,
+      "meshes": 7
+     },
+     {
+      "id": "-4,12",
+      "type": "rocky",
+      "r": 11.9,
+      "rolled": true,
+      "tri": 2122,
+      "meshes": 8
+     },
+     {
+      "id": "-3,2",
+      "type": "jungle",
+      "r": 17,
+      "rolled": false,
+      "tri": 4922,
+      "meshes": 5
+     },
+     {
+      "id": "-3,3",
+      "type": "sandbar",
+      "r": 15,
+      "rolled": false,
+      "tri": 10536,
+      "meshes": 6
+     },
+     {
+      "id": "-3,5",
+      "type": "harbour",
+      "r": 25.5,
+      "rolled": false,
+      "tri": 21101,
+      "meshes": 43
+     },
+     {
+      "id": "-3,9",
+      "type": "rocky",
+      "r": 14,
+      "rolled": false,
+      "tri": 5146,
+      "meshes": 8
+     },
+     {
+      "id": "-3,12",
+      "type": "rocky",
+      "r": 12.5,
+      "rolled": true,
+      "tri": 2083,
+      "meshes": 7
+     },
+     {
+      "id": "-3,20",
+      "type": "mangrove",
+      "r": 15.6,
+      "rolled": true,
+      "tri": 3784,
+      "meshes": 7
+     },
+     {
+      "id": "-2,-1",
+      "type": "harbour",
+      "r": 30,
+      "rolled": false,
+      "tri": 25134,
+      "meshes": 42
+     },
+     {
+      "id": "-1,-9",
+      "type": "rocky",
+      "r": 16,
+      "rolled": false,
+      "tri": 1516,
+      "meshes": 6
+     },
+     {
+      "id": "-1,0",
+      "type": "sandbar",
+      "r": 6.8,
+      "rolled": true,
+      "tri": 2219,
+      "meshes": 6
+     },
+     {
+      "id": "-1,4",
+      "type": "jungle",
+      "r": 18.1,
+      "rolled": true,
+      "tri": 4325,
+      "meshes": 6
+     },
+     {
+      "id": "-1,10",
+      "type": "mangrove",
+      "r": 20.6,
+      "rolled": true,
+      "tri": 4064,
+      "meshes": 7
+     },
+     {
+      "id": "-1,11",
+      "type": "rocky",
+      "r": 11.8,
+      "rolled": true,
+      "tri": 1961,
+      "meshes": 10
+     },
+     {
+      "id": "0,-15",
+      "type": "harbour",
+      "r": 27.7,
+      "rolled": false,
+      "tri": 26727,
+      "meshes": 52
+     },
+     {
+      "id": "0,-1",
+      "type": "harbour",
+      "r": 38,
+      "rolled": false,
+      "tri": 33333,
+      "meshes": 46
+     },
+     {
+      "id": "0,5",
+      "type": "rocky",
+      "r": 12,
+      "rolled": false,
+      "tri": 4238,
+      "meshes": 5
+     },
+     {
+      "id": "0,6",
+      "type": "harbour",
+      "r": 23.6,
+      "rolled": false,
+      "tri": 23900,
+      "meshes": 46
+     },
+     {
+      "id": "0,8",
+      "type": "mangrove",
+      "r": 16.2,
+      "rolled": true,
+      "tri": 3542,
+      "meshes": 7
+     },
+     {
+      "id": "0,13",
+      "type": "jungle",
+      "r": 15.1,
+      "rolled": true,
+      "tri": 4472,
+      "meshes": 7
+     },
+     {
+      "id": "0,14",
+      "type": "rocky",
+      "r": 14.5,
+      "rolled": true,
+      "tri": 2131,
+      "meshes": 7
+     },
+     {
+      "id": "1,-10",
+      "type": "harbour",
+      "r": 22.2,
+      "rolled": false,
+      "tri": 29042,
+      "meshes": 49
+     },
+     {
+      "id": "1,-7",
+      "type": "rocky",
+      "r": 15.9,
+      "rolled": true,
+      "tri": 3788,
+      "meshes": 6
+     },
+     {
+      "id": "1,-5",
+      "type": "sandbar",
+      "r": 12,
+      "rolled": false,
+      "tri": 1686,
+      "meshes": 6
+     },
+     {
+      "id": "1,-1",
+      "type": "treasure",
+      "r": 18.1,
+      "rolled": false,
+      "tri": 5580,
+      "meshes": 7
+     },
+     {
+      "id": "1,2",
+      "type": "rocky",
+      "r": 8,
+      "rolled": false,
+      "tri": 1709,
+      "meshes": 5
+     },
+     {
+      "id": "1,12",
+      "type": "atoll",
+      "r": 13.1,
+      "rolled": true,
+      "tri": 3982,
+      "meshes": 10
+     },
+     {
+      "id": "1,13",
+      "type": "atoll",
+      "r": 19.2,
+      "rolled": true,
+      "tri": 4065,
+      "meshes": 9
+     },
+     {
+      "id": "2,-15",
+      "type": "jungle",
+      "r": 18.2,
+      "rolled": true,
+      "tri": 4897,
+      "meshes": 7
+     },
+     {
+      "id": "2,13",
+      "type": "rocky",
+      "r": 14.9,
+      "rolled": true,
+      "tri": 3135,
+      "meshes": 7
+     },
+     {
+      "id": "3,-13",
+      "type": "jungle",
+      "r": 21.4,
+      "rolled": true,
+      "tri": 4497,
+      "meshes": 8
+     },
+     {
+      "id": "3,-11",
+      "type": "rocky",
+      "r": 16.3,
+      "rolled": true,
+      "tri": 2216,
+      "meshes": 7
+     },
+     {
+      "id": "3,-6",
+      "type": "sandbar",
+      "r": 8.4,
+      "rolled": true,
+      "tri": 2400,
+      "meshes": 6
+     },
+     {
+      "id": "3,1",
+      "type": "rocky",
+      "r": 15,
+      "rolled": false,
+      "tri": 3010,
+      "meshes": 5
+     },
+     {
+      "id": "3,4",
+      "type": "harbour",
+      "r": 24.5,
+      "rolled": false,
+      "tri": 28767,
+      "meshes": 45
+     },
+     {
+      "id": "3,7",
+      "type": "jungle",
+      "r": 45,
+      "rolled": false,
+      "tri": 4852,
+      "meshes": 4
+     },
+     {
+      "id": "3,12",
+      "type": "harbour",
+      "r": 23.2,
+      "rolled": false,
+      "tri": 24534,
+      "meshes": 46
+     },
+     {
+      "id": "4,-6",
+      "type": "harbour",
+      "r": 30,
+      "rolled": false,
+      "tri": 19679,
+      "meshes": 40
+     },
+     {
+      "id": "4,-3",
+      "type": "rocky",
+      "r": 10,
+      "rolled": false,
+      "tri": 2056,
+      "meshes": 8
+     },
+     {
+      "id": "4,1",
+      "type": "sandbar",
+      "r": 11,
+      "rolled": false,
+      "tri": 1552,
+      "meshes": 6
+     },
+     {
+      "id": "4,12",
+      "type": "atoll",
+      "r": 14,
+      "rolled": true,
+      "tri": 3923,
+      "meshes": 10
+     },
+     {
+      "id": "4,13",
+      "type": "jungle",
+      "r": 19.2,
+      "rolled": true,
+      "tri": 4447,
+      "meshes": 7
+     },
+     {
+      "id": "5,-18",
+      "type": "atoll",
+      "r": 18.9,
+      "rolled": true,
+      "tri": 3992,
+      "meshes": 10
+     },
+     {
+      "id": "5,-11",
+      "type": "jungle",
+      "r": 20.4,
+      "rolled": true,
+      "tri": 4740,
+      "meshes": 7
+     },
+     {
+      "id": "5,-7",
+      "type": "sandbar",
+      "r": 7.4,
+      "rolled": true,
+      "tri": 2283,
+      "meshes": 6
+     },
+     {
+      "id": "5,-6",
+      "type": "rocky",
+      "r": 16.8,
+      "rolled": true,
+      "tri": 3339,
+      "meshes": 7
+     },
+     {
+      "id": "5,-1",
+      "type": "harbour",
+      "r": 25,
+      "rolled": false,
+      "tri": 22668,
+      "meshes": 47
+     },
+     {
+      "id": "5,3",
+      "type": "atoll",
+      "r": 22,
+      "rolled": false,
+      "tri": 4708,
+      "meshes": 8
+     },
+     {
+      "id": "5,5",
+      "type": "jungle",
+      "r": 22,
+      "rolled": false,
+      "tri": 11673,
+      "meshes": 8
+     },
+     {
+      "id": "5,9",
+      "type": "volcano",
+      "r": 30.8,
+      "rolled": false,
+      "tri": 2835,
+      "meshes": 7
+     },
+     {
+      "id": "5,13",
+      "type": "rocky",
+      "r": 13.5,
+      "rolled": true,
+      "tri": 2249,
+      "meshes": 10
+     },
+     {
+      "id": "5,15",
+      "type": "rocky",
+      "r": 16.5,
+      "rolled": true,
+      "tri": 2218,
+      "meshes": 7
+     },
+     {
+      "id": "5,18",
+      "type": "sandbar",
+      "r": 8.3,
+      "rolled": true,
+      "tri": 1981,
+      "meshes": 8
+     },
+     {
+      "id": "5,20",
+      "type": "sandbar",
+      "r": 9,
+      "rolled": true,
+      "tri": 2529,
+      "meshes": 8
+     },
+     {
+      "id": "6,-19",
+      "type": "atoll",
+      "r": 19.3,
+      "rolled": true,
+      "tri": 3998,
+      "meshes": 10
+     },
+     {
+      "id": "6,-5",
+      "type": "harbour",
+      "r": 26,
+      "rolled": false,
+      "tri": 23844,
+      "meshes": 47
+     },
+     {
+      "id": "6,0",
+      "type": "harbour",
+      "r": 21.4,
+      "rolled": false,
+      "tri": 24790,
+      "meshes": 44
+     },
+     {
+      "id": "6,2",
+      "type": "sandbar",
+      "r": 9,
+      "rolled": false,
+      "tri": 1648,
+      "meshes": 9
+     },
+     {
+      "id": "6,16",
+      "type": "sandbar",
+      "r": 6.1,
+      "rolled": true,
+      "tri": 1936,
+      "meshes": 7
+     },
+     {
+      "id": "6,18",
+      "type": "treasure",
+      "r": 17.5,
+      "rolled": false,
+      "tri": 5581,
+      "meshes": 8
+     },
+     {
+      "id": "7,-19",
+      "type": "mangrove",
+      "r": 21.5,
+      "rolled": true,
+      "tri": 3994,
+      "meshes": 7
+     },
+     {
+      "id": "7,-17",
+      "type": "sandbar",
+      "r": 9,
+      "rolled": true,
+      "tri": 1754,
+      "meshes": 8
+     },
+     {
+      "id": "7,-16",
+      "type": "jungle",
+      "r": 15.9,
+      "rolled": true,
+      "tri": 4252,
+      "meshes": 7
+     },
+     {
+      "id": "7,-8",
+      "type": "sandbar",
+      "r": 7.8,
+      "rolled": true,
+      "tri": 2104,
+      "meshes": 8
+     },
+     {
+      "id": "7,-2",
+      "type": "jungle",
+      "r": 16,
+      "rolled": false,
+      "tri": 2045,
+      "meshes": 6
+     },
+     {
+      "id": "7,9",
+      "type": "treasure",
+      "r": 19.1,
+      "rolled": false,
+      "tri": 4653,
+      "meshes": 8
+     },
+     {
+      "id": "7,15",
+      "type": "jungle",
+      "r": 18.7,
+      "rolled": true,
+      "tri": 5080,
+      "meshes": 7
+     },
+     {
+      "id": "7,16",
+      "type": "jungle",
+      "r": 20.8,
+      "rolled": true,
+      "tri": 3453,
+      "meshes": 7
+     },
+     {
+      "id": "8,-8",
+      "type": "harbour",
+      "r": 22.7,
+      "rolled": false,
+      "tri": 25275,
+      "meshes": 42
+     },
+     {
+      "id": "8,-4",
+      "type": "rocky",
+      "r": 13.6,
+      "rolled": true,
+      "tri": 1966,
+      "meshes": 9
+     },
+     {
+      "id": "8,0",
+      "type": "mangrove",
+      "r": 18.8,
+      "rolled": true,
+      "tri": 3752,
+      "meshes": 6
+     },
+     {
+      "id": "8,2",
+      "type": "rocky",
+      "r": 9,
+      "rolled": false,
+      "tri": 1568,
+      "meshes": 6
+     },
+     {
+      "id": "8,7",
+      "type": "atoll",
+      "r": 15.3,
+      "rolled": true,
+      "tri": 4137,
+      "meshes": 10
+     },
+     {
+      "id": "8,12",
+      "type": "mangrove",
+      "r": 16.7,
+      "rolled": true,
+      "tri": 4369,
+      "meshes": 6
+     },
+     {
+      "id": "9,-19",
+      "type": "mangrove",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 3778,
+      "meshes": 7
+     },
+     {
+      "id": "9,-10",
+      "type": "jungle",
+      "r": 22.5,
+      "rolled": true,
+      "tri": 5512,
+      "meshes": 7
+     },
+     {
+      "id": "9,-5",
+      "type": "sandbar",
+      "r": 10.5,
+      "rolled": true,
+      "tri": 1510,
+      "meshes": 6
+     },
+     {
+      "id": "9,-2",
+      "type": "treasure",
+      "r": 18,
+      "rolled": false,
+      "tri": 5998,
+      "meshes": 8
+     },
+     {
+      "id": "9,-1",
+      "type": "mangrove",
+      "r": 16.1,
+      "rolled": true,
+      "tri": 4327,
+      "meshes": 7
+     },
+     {
+      "id": "9,5",
+      "type": "mangrove",
+      "r": 18.5,
+      "rolled": true,
+      "tri": 4427,
+      "meshes": 7
+     },
+     {
+      "id": "9,6",
+      "type": "jungle",
+      "r": 17.4,
+      "rolled": true,
+      "tri": 5415,
+      "meshes": 9
+     },
+     {
+      "id": "9,7",
+      "type": "sandbar",
+      "r": 7.9,
+      "rolled": true,
+      "tri": 2408,
+      "meshes": 9
+     },
+     {
+      "id": "9,8",
+      "type": "mangrove",
+      "r": 15.2,
+      "rolled": true,
+      "tri": 3744,
+      "meshes": 7
+     },
+     {
+      "id": "9,11",
+      "type": "atoll",
+      "r": 13.3,
+      "rolled": true,
+      "tri": 4367,
+      "meshes": 10
+     },
+     {
+      "id": "9,17",
+      "type": "harbour",
+      "r": 25.1,
+      "rolled": false,
+      "tri": 27771,
+      "meshes": 39
+     },
+     {
+      "id": "9,19",
+      "type": "treasure",
+      "r": 16.3,
+      "rolled": false,
+      "tri": 3831,
+      "meshes": 8
+     },
+     {
+      "id": "10,-20",
+      "type": "harbour",
+      "r": 21.5,
+      "rolled": false,
+      "tri": 24380,
+      "meshes": 41
+     },
+     {
+      "id": "10,-13",
+      "type": "volcano",
+      "r": 31.1,
+      "rolled": false,
+      "tri": 3314,
+      "meshes": 5
+     },
+     {
+      "id": "10,-9",
+      "type": "sandbar",
+      "r": 8.3,
+      "rolled": true,
+      "tri": 1857,
+      "meshes": 8
+     },
+     {
+      "id": "10,0",
+      "type": "jungle",
+      "r": 19.3,
+      "rolled": true,
+      "tri": 5077,
+      "meshes": 7
+     },
+     {
+      "id": "10,3",
+      "type": "sandbar",
+      "r": 6.1,
+      "rolled": true,
+      "tri": 2119,
+      "meshes": 7
+     },
+     {
+      "id": "10,8",
+      "type": "harbour",
+      "r": 29.2,
+      "rolled": false,
+      "tri": 26018,
+      "meshes": 44
+     },
+     {
+      "id": "10,12",
+      "type": "jungle",
+      "r": 22.1,
+      "rolled": true,
+      "tri": 5554,
+      "meshes": 8
+     },
+     {
+      "id": "10,13",
+      "type": "mangrove",
+      "r": 22,
+      "rolled": true,
+      "tri": 3906,
+      "meshes": 6
+     },
+     {
+      "id": "11,-14",
+      "type": "sandbar",
+      "r": 9.5,
+      "rolled": true,
+      "tri": 2402,
+      "meshes": 7
+     },
+     {
+      "id": "11,-8",
+      "type": "volcano",
+      "r": 35.8,
+      "rolled": false,
+      "tri": 3200,
+      "meshes": 5
+     },
+     {
+      "id": "11,-7",
+      "type": "treasure",
+      "r": 16.8,
+      "rolled": false,
+      "tri": 4790,
+      "meshes": 7
+     },
+     {
+      "id": "11,-3",
+      "type": "volcano",
+      "r": 34.8,
+      "rolled": false,
+      "tri": 2922,
+      "meshes": 6
+     },
+     {
+      "id": "11,5",
+      "type": "treasure",
+      "r": 16,
+      "rolled": false,
+      "tri": 4469,
+      "meshes": 8
+     },
+     {
+      "id": "11,10",
+      "type": "sandbar",
+      "r": 6.1,
+      "rolled": true,
+      "tri": 2381,
+      "meshes": 8
+     },
+     {
+      "id": "12,-20",
+      "type": "atoll",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 3829,
+      "meshes": 10
+     },
+     {
+      "id": "12,-14",
+      "type": "treasure",
+      "r": 19.9,
+      "rolled": false,
+      "tri": 4493,
+      "meshes": 8
+     },
+     {
+      "id": "12,-10",
+      "type": "sandbar",
+      "r": 7.9,
+      "rolled": true,
+      "tri": 2976,
+      "meshes": 7
+     },
+     {
+      "id": "12,-7",
+      "type": "rocky",
+      "r": 11.9,
+      "rolled": true,
+      "tri": 2075,
+      "meshes": 7
+     },
+     {
+      "id": "12,-4",
+      "type": "rocky",
+      "r": 13.8,
+      "rolled": true,
+      "tri": 2162,
+      "meshes": 7
+     },
+     {
+      "id": "12,-2",
+      "type": "mangrove",
+      "r": 17.6,
+      "rolled": true,
+      "tri": 3844,
+      "meshes": 7
+     },
+     {
+      "id": "12,-1",
+      "type": "jungle",
+      "r": 17.2,
+      "rolled": true,
+      "tri": 5199,
+      "meshes": 7
+     },
+     {
+      "id": "12,0",
+      "type": "treasure",
+      "r": 15,
+      "rolled": false,
+      "tri": 4496,
+      "meshes": 8
+     },
+     {
+      "id": "12,1",
+      "type": "atoll",
+      "r": 13.3,
+      "rolled": true,
+      "tri": 3703,
+      "meshes": 10
+     },
+     {
+      "id": "12,3",
+      "type": "sandbar",
+      "r": 10.7,
+      "rolled": true,
+      "tri": 2982,
+      "meshes": 9
+     },
+     {
+      "id": "12,15",
+      "type": "atoll",
+      "r": 20.5,
+      "rolled": true,
+      "tri": 4145,
+      "meshes": 10
+     },
+     {
+      "id": "13,-18",
+      "type": "sandbar",
+      "r": 12,
+      "rolled": false,
+      "tri": 2050,
+      "meshes": 18
+     },
+     {
+      "id": "13,-15",
+      "type": "mangrove",
+      "r": 15.1,
+      "rolled": true,
+      "tri": 3758,
+      "meshes": 7
+     },
+     {
+      "id": "13,-11",
+      "type": "mangrove",
+      "r": 17.9,
+      "rolled": true,
+      "tri": 4052,
+      "meshes": 6
+     },
+     {
+      "id": "13,-7",
+      "type": "jungle",
+      "r": 20.9,
+      "rolled": true,
+      "tri": 5026,
+      "meshes": 8
+     },
+     {
+      "id": "13,-6",
+      "type": "harbour",
+      "r": 26.2,
+      "rolled": false,
+      "tri": 28716,
+      "meshes": 47
+     },
+     {
+      "id": "13,-3",
+      "type": "harbour",
+      "r": 27,
+      "rolled": false,
+      "tri": 32321,
+      "meshes": 45
+     },
+     {
+      "id": "13,-1",
+      "type": "sandbar",
+      "r": 7.5,
+      "rolled": true,
+      "tri": 2109,
+      "meshes": 7
+     },
+     {
+      "id": "13,1",
+      "type": "atoll",
+      "r": 20.3,
+      "rolled": true,
+      "tri": 4430,
+      "meshes": 10
+     },
+     {
+      "id": "13,7",
+      "type": "harbour",
+      "r": 25.4,
+      "rolled": false,
+      "tri": 27724,
+      "meshes": 44
+     },
+     {
+      "id": "13,9",
+      "type": "sandbar",
+      "r": 14,
+      "rolled": false,
+      "tri": 1498,
+      "meshes": 7
+     },
+     {
+      "id": "13,12",
+      "type": "sandbar",
+      "r": 10.3,
+      "rolled": true,
+      "tri": 2646,
+      "meshes": 7
+     },
+     {
+      "id": "13,16",
+      "type": "rocky",
+      "r": 15.8,
+      "rolled": true,
+      "tri": 2450,
+      "meshes": 11
+     },
+     {
+      "id": "14,-8",
+      "type": "atoll",
+      "r": 15.2,
+      "rolled": true,
+      "tri": 3901,
+      "meshes": 9
+     },
+     {
+      "id": "14,-6",
+      "type": "treasure",
+      "r": 16.7,
+      "rolled": false,
+      "tri": 5588,
+      "meshes": 8
+     },
+     {
+      "id": "14,0",
+      "type": "atoll",
+      "r": 20,
+      "rolled": true,
+      "tri": 4979,
+      "meshes": 10
+     },
+     {
+      "id": "14,1",
+      "type": "jungle",
+      "r": 15.7,
+      "rolled": true,
+      "tri": 5082,
+      "meshes": 7
+     },
+     {
+      "id": "14,3",
+      "type": "rocky",
+      "r": 12.5,
+      "rolled": true,
+      "tri": 2810,
+      "meshes": 7
+     },
+     {
+      "id": "14,4",
+      "type": "harbour",
+      "r": 22.1,
+      "rolled": false,
+      "tri": 28841,
+      "meshes": 47
+     },
+     {
+      "id": "14,6",
+      "type": "atoll",
+      "r": 15.1,
+      "rolled": true,
+      "tri": 4159,
+      "meshes": 10
+     },
+     {
+      "id": "14,15",
+      "type": "sandbar",
+      "r": 8.1,
+      "rolled": true,
+      "tri": 1729,
+      "meshes": 8
+     },
+     {
+      "id": "14,19",
+      "type": "jungle",
+      "r": 15.6,
+      "rolled": true,
+      "tri": 3553,
+      "meshes": 8
+     },
+     {
+      "id": "15,-18",
+      "type": "rocky",
+      "r": 12.7,
+      "rolled": true,
+      "tri": 2068,
+      "meshes": 8
+     },
+     {
+      "id": "15,-16",
+      "type": "sandbar",
+      "r": 7.2,
+      "rolled": true,
+      "tri": 2070,
+      "meshes": 8
+     },
+     {
+      "id": "15,-11",
+      "type": "treasure",
+      "r": 16.6,
+      "rolled": false,
+      "tri": 4132,
+      "meshes": 8
+     },
+     {
+      "id": "15,-7",
+      "type": "atoll",
+      "r": 13.2,
+      "rolled": true,
+      "tri": 3878,
+      "meshes": 10
+     },
+     {
+      "id": "15,0",
+      "type": "rocky",
+      "r": 15.2,
+      "rolled": true,
+      "tri": 3277,
+      "meshes": 8
+     },
+     {
+      "id": "15,8",
+      "type": "jungle",
+      "r": 22.9,
+      "rolled": true,
+      "tri": 4671,
+      "meshes": 7
+     },
+     {
+      "id": "15,11",
+      "type": "sandbar",
+      "r": 7.2,
+      "rolled": true,
+      "tri": 2056,
+      "meshes": 8
+     },
+     {
+      "id": "15,14",
+      "type": "mangrove",
+      "r": 17.5,
+      "rolled": true,
+      "tri": 3872,
+      "meshes": 7
+     },
+     {
+      "id": "15,16",
+      "type": "atoll",
+      "r": 15.8,
+      "rolled": true,
+      "tri": 3910,
+      "meshes": 10
+     },
+     {
+      "id": "15,18",
+      "type": "treasure",
+      "r": 16.6,
+      "rolled": false,
+      "tri": 4059,
+      "meshes": 8
+     },
+     {
+      "id": "16,-12",
+      "type": "rocky",
+      "r": 16.3,
+      "rolled": true,
+      "tri": 3266,
+      "meshes": 8
+     },
+     {
+      "id": "16,-8",
+      "type": "sandbar",
+      "r": 9.8,
+      "rolled": true,
+      "tri": 1755,
+      "meshes": 8
+     },
+     {
+      "id": "16,-3",
+      "type": "jungle",
+      "r": 21.4,
+      "rolled": true,
+      "tri": 5140,
+      "meshes": 7
+     },
+     {
+      "id": "16,-2",
+      "type": "sandbar",
+      "r": 9.8,
+      "rolled": true,
+      "tri": 2735,
+      "meshes": 7
+     },
+     {
+      "id": "16,-1",
+      "type": "harbour",
+      "r": 30.3,
+      "rolled": false,
+      "tri": 25479,
+      "meshes": 45
+     },
+     {
+      "id": "16,0",
+      "type": "treasure",
+      "r": 16,
+      "rolled": false,
+      "tri": 4951,
+      "meshes": 8
+     },
+     {
+      "id": "16,2",
+      "type": "jungle",
+      "r": 18.5,
+      "rolled": true,
+      "tri": 5336,
+      "meshes": 8
+     },
+     {
+      "id": "16,9",
+      "type": "treasure",
+      "r": 17.6,
+      "rolled": false,
+      "tri": 4316,
+      "meshes": 8
+     },
+     {
+      "id": "17,-19",
+      "type": "harbour",
+      "r": 19.1,
+      "rolled": false,
+      "tri": 23318,
+      "meshes": 42
+     },
+     {
+      "id": "17,-1",
+      "type": "treasure",
+      "r": 16.2,
+      "rolled": false,
+      "tri": 5061,
+      "meshes": 7
+     },
+     {
+      "id": "17,6",
+      "type": "sandbar",
+      "r": 7.5,
+      "rolled": true,
+      "tri": 1959,
+      "meshes": 9
+     },
+     {
+      "id": "17,10",
+      "type": "sandbar",
+      "r": 10,
+      "rolled": true,
+      "tri": 2146,
+      "meshes": 8
+     },
+     {
+      "id": "17,11",
+      "type": "harbour",
+      "r": 21.9,
+      "rolled": false,
+      "tri": 26114,
+      "meshes": 36
+     },
+     {
+      "id": "18,-8",
+      "type": "jungle",
+      "r": 22,
+      "rolled": true,
+      "tri": 5504,
+      "meshes": 8
+     },
+     {
+      "id": "18,-6",
+      "type": "rocky",
+      "r": 12.8,
+      "rolled": true,
+      "tri": 3525,
+      "meshes": 8
+     },
+     {
+      "id": "18,3",
+      "type": "rocky",
+      "r": 15.2,
+      "rolled": true,
+      "tri": 2292,
+      "meshes": 8
+     },
+     {
+      "id": "18,6",
+      "type": "mangrove",
+      "r": 21.6,
+      "rolled": true,
+      "tri": 4060,
+      "meshes": 7
+     },
+     {
+      "id": "18,7",
+      "type": "sandbar",
+      "r": 9.7,
+      "rolled": true,
+      "tri": 2950,
+      "meshes": 8
+     },
+     {
+      "id": "18,8",
+      "type": "sandbar",
+      "r": 10.3,
+      "rolled": true,
+      "tri": 2074,
+      "meshes": 8
+     },
+     {
+      "id": "18,9",
+      "type": "jungle",
+      "r": 18.3,
+      "rolled": true,
+      "tri": 3685,
+      "meshes": 8
+     },
+     {
+      "id": "18,10",
+      "type": "rocky",
+      "r": 12.4,
+      "rolled": true,
+      "tri": 2215,
+      "meshes": 8
+     },
+     {
+      "id": "18,11",
+      "type": "sandbar",
+      "r": 9.1,
+      "rolled": true,
+      "tri": 1967,
+      "meshes": 8
+     },
+     {
+      "id": "18,14",
+      "type": "atoll",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 3655,
+      "meshes": 10
+     },
+     {
+      "id": "18,20",
+      "type": "sandbar",
+      "r": 10.2,
+      "rolled": true,
+      "tri": 1741,
+      "meshes": 8
+     },
+     {
+      "id": "19,-18",
+      "type": "jungle",
+      "r": 17.5,
+      "rolled": true,
+      "tri": 4258,
+      "meshes": 8
+     },
+     {
+      "id": "19,-8",
+      "type": "rocky",
+      "r": 16.8,
+      "rolled": true,
+      "tri": 3271,
+      "meshes": 8
+     },
+     {
+      "id": "19,-3",
+      "type": "harbour",
+      "r": 22,
+      "rolled": false,
+      "tri": 17123,
+      "meshes": 37
+     },
+     {
+      "id": "19,4",
+      "type": "harbour",
+      "r": 19.9,
+      "rolled": false,
+      "tri": 22004,
+      "meshes": 32
+     },
+     {
+      "id": "19,11",
+      "type": "sandbar",
+      "r": 9.3,
+      "rolled": true,
+      "tri": 1973,
+      "meshes": 8
+     },
+     {
+      "id": "19,17",
+      "type": "rocky",
+      "r": 14.7,
+      "rolled": true,
+      "tri": 2204,
+      "meshes": 8
+     },
+     {
+      "id": "20,-12",
+      "type": "sandbar",
+      "r": 10.1,
+      "rolled": true,
+      "tri": 1993,
+      "meshes": 8
+     },
+     {
+      "id": "20,13",
+      "type": "sandbar",
+      "r": 10.4,
+      "rolled": true,
+      "tri": 1999,
+      "meshes": 8
+     },
+     {
+      "id": "20,15",
+      "type": "rocky",
+      "r": 15.1,
+      "rolled": true,
+      "tri": 3231,
+      "meshes": 11
+     },
+     {
+      "id": "20,16",
+      "type": "sandbar",
+      "r": 7,
+      "rolled": true,
+      "tri": 2805,
+      "meshes": 8
+     }
+    ]
+   }
+  },
+  "31aa3f6": {
+   "isle_checks": [
+    "PASS  the same islands in the same cells (1073 before, 1073 now, 3 seas of 45x45 cells, the whole sea out to the Lid)",
+    "PASS  land on the water: 990548 now against 1031558 before (-4.0%)",
+    "FAIL  the new forms: at most 5306 triangles and 12 draw calls (budget 2,000 / 4; the old rolled isles reach 5123 / 12)",
+    "      triangles by kind and form (mean): sandbar:spit 1472, mangrove 3218, rocky:mesa 1796, jungle:twin 3132, atoll 3052, jungle 2916, sandbar:dune 1380, rocky 1728, sandbar 1617, jungle:canopy 2978, volcano 1561, rocky:arch 1875",
+    "      before: sandbar 1655, mangrove 3160, rocky 1756, jungle 3024, atoll 3052, volcano 1561",
+    "      forms rolled: {\"rocky:arch\":45,\"sandbar:spit\":71,\"rocky:mesa\":47,\"jungle:twin\":43,\"sandbar:dune\":76,\"jungle:canopy\":44}",
+    "      crown    (111) sandbar 38%, rocky 14%, atoll 13%, jungle 12%, harbour 9%, treasure 9%, mangrove 5%, volcano 1%",
+    "      free     (149) atoll 18%, sandbar 18%, jungle 16%, rocky 13%, harbour 12%, mangrove 11%, treasure 10%, volcano 1%",
+    "      reef     (74) rocky 26%, sandbar 22%, harbour 12%, treasure 11%, atoll 9%, mangrove 8%, jungle 8%, volcano 4%",
+    "      lantern  (121) rocky 35%, jungle 17%, sandbar 14%, harbour 12%, atoll 9%, treasure 7%, mangrove 4%, volcano 3%",
+    "      drowned  (600) sandbar 26%, mangrove 19%, rocky 14%, jungle 13%, treasure 12%, harbour 9%, atoll 8%, volcano 1%",
+    "PASS  the regions' mixes of kinds are further apart (mean distance 0.10 before, 0.22 now)",
+    "",
+    "ISLE CHECKS FAILED (1)"
+   ],
+   "seed1337": {
+    "seed": 1337,
+    "cellsFromHome": 20,
+    "all": {
+     "n": 297,
+     "meanTri": 5051,
+     "maxTri": 33333,
+     "totalTri": 1500016,
+     "maxMeshes": 52
+    },
+    "rolled": {
+     "n": 202,
+     "meanTri": 2401,
+     "maxTri": 4765,
+     "totalTri": 484911,
+     "maxMeshes": 14
+    },
+    "rolledByType": {
+     "jungle": {
+      "n": 43,
+      "meanTri": 3250,
+      "maxTri": 4765,
+      "totalTri": 139748,
+      "maxMeshes": 9
+     },
+     "rocky": {
+      "n": 40,
+      "meanTri": 1760,
+      "maxTri": 2630,
+      "totalTri": 70382,
+      "maxMeshes": 14
+     },
+     "mangrove": {
+      "n": 31,
+      "meanTri": 3103,
+      "maxTri": 3681,
+      "totalTri": 96194,
+      "maxMeshes": 7
+     },
+     "atoll": {
+      "n": 32,
+      "meanTri": 2881,
+      "maxTri": 3646,
+      "totalTri": 92200,
+      "maxMeshes": 10
+     },
+     "sandbar": {
+      "n": 56,
+      "meanTri": 1543,
+      "maxTri": 2350,
+      "totalTri": 86387,
+      "maxMeshes": 9
+     }
+    },
+    "islands": [
+     {
+      "id": "-20,-11",
+      "type": "harbour",
+      "r": 25,
+      "rolled": false,
+      "tri": 26150,
+      "meshes": 40
+     },
+     {
+      "id": "-20,9",
+      "type": "harbour",
+      "r": 23.4,
+      "rolled": false,
+      "tri": 21766,
+      "meshes": 41
+     },
+     {
+      "id": "-20,13",
+      "type": "sandbar",
+      "r": 6.5,
+      "rolled": true,
+      "tri": 1191,
+      "meshes": 8
+     },
+     {
+      "id": "-20,19",
+      "type": "rocky",
+      "r": 12.3,
+      "rolled": true,
+      "tri": 1693,
+      "meshes": 11
+     },
+     {
+      "id": "-19,-15",
+      "type": "jungle",
+      "r": 19.8,
+      "rolled": true,
+      "tri": 2658,
+      "meshes": 8
+     },
+     {
+      "id": "-19,-13",
+      "type": "rocky",
+      "r": 13.6,
+      "rolled": true,
+      "tri": 1458,
+      "meshes": 10
+     },
+     {
+      "id": "-19,-9",
+      "type": "volcano",
+      "r": 30.4,
+      "rolled": false,
+      "tri": 1336,
+      "meshes": 6
+     },
+     {
+      "id": "-19,5",
+      "type": "harbour",
+      "r": 26.3,
+      "rolled": false,
+      "tri": 19899,
+      "meshes": 41
+     },
+     {
+      "id": "-19,8",
+      "type": "mangrove",
+      "r": 16.3,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "-19,14",
+      "type": "atoll",
+      "r": 20.6,
+      "rolled": true,
+      "tri": 2713,
+      "meshes": 10
+     },
+     {
+      "id": "-19,18",
+      "type": "harbour",
+      "r": 23.8,
+      "rolled": false,
+      "tri": 22466,
+      "meshes": 32
+     },
+     {
+      "id": "-18,-10",
+      "type": "sandbar",
+      "r": 8.9,
+      "rolled": true,
+      "tri": 1116,
+      "meshes": 8
+     },
+     {
+      "id": "-18,-5",
+      "type": "atoll",
+      "r": 15.9,
+      "rolled": true,
+      "tri": 2713,
+      "meshes": 10
+     },
+     {
+      "id": "-18,6",
+      "type": "atoll",
+      "r": 18.2,
+      "rolled": true,
+      "tri": 2713,
+      "meshes": 10
+     },
+     {
+      "id": "-18,7",
+      "type": "mangrove",
+      "r": 18,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "-18,8",
+      "type": "mangrove",
+      "r": 20.5,
+      "rolled": true,
+      "tri": 3056,
+      "meshes": 7
+     },
+     {
+      "id": "-18,16",
+      "type": "treasure",
+      "r": 17.4,
+      "rolled": false,
+      "tri": 2755,
+      "meshes": 8
+     },
+     {
+      "id": "-17,-16",
+      "type": "mangrove",
+      "r": 22.8,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "-17,1",
+      "type": "jungle",
+      "r": 19.7,
+      "rolled": true,
+      "tri": 4765,
+      "meshes": 9
+     },
+     {
+      "id": "-17,3",
+      "type": "jungle",
+      "r": 16.4,
+      "rolled": true,
+      "tri": 4147,
+      "meshes": 8
+     },
+     {
+      "id": "-17,9",
+      "type": "sandbar",
+      "r": 8,
+      "rolled": true,
+      "tri": 1294,
+      "meshes": 8
+     },
+     {
+      "id": "-16,-17",
+      "type": "harbour",
+      "r": 25.1,
+      "rolled": false,
+      "tri": 20665,
+      "meshes": 41
+     },
+     {
+      "id": "-16,-10",
+      "type": "atoll",
+      "r": 18,
+      "rolled": true,
+      "tri": 2699,
+      "meshes": 10
+     },
+     {
+      "id": "-16,-9",
+      "type": "rocky",
+      "r": 11.2,
+      "rolled": true,
+      "tri": 1410,
+      "meshes": 7
+     },
+     {
+      "id": "-16,-6",
+      "type": "sandbar",
+      "r": 8.8,
+      "rolled": true,
+      "tri": 2350,
+      "meshes": 8
+     },
+     {
+      "id": "-16,-2",
+      "type": "rocky",
+      "r": 16,
+      "rolled": false,
+      "tri": 4415,
+      "meshes": 13
+     },
+     {
+      "id": "-16,1",
+      "type": "rocky",
+      "r": 7.1,
+      "rolled": true,
+      "tri": 2630,
+      "meshes": 11
+     },
+     {
+      "id": "-16,7",
+      "type": "jungle",
+      "r": 22.3,
+      "rolled": true,
+      "tri": 4264,
+      "meshes": 8
+     },
+     {
+      "id": "-16,14",
+      "type": "jungle",
+      "r": 22.9,
+      "rolled": true,
+      "tri": 2570,
+      "meshes": 8
+     },
+     {
+      "id": "-16,16",
+      "type": "jungle",
+      "r": 16.8,
+      "rolled": true,
+      "tri": 2433,
+      "meshes": 8
+     },
+     {
+      "id": "-16,17",
+      "type": "sandbar",
+      "r": 7.3,
+      "rolled": true,
+      "tri": 1340,
+      "meshes": 8
+     },
+     {
+      "id": "-15,-18",
+      "type": "sandbar",
+      "r": 8.7,
+      "rolled": true,
+      "tri": 1429,
+      "meshes": 8
+     },
+     {
+      "id": "-15,-13",
+      "type": "mangrove",
+      "r": 19.2,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "-15,-12",
+      "type": "jungle",
+      "r": 16.5,
+      "rolled": true,
+      "tri": 2560,
+      "meshes": 8
+     },
+     {
+      "id": "-15,-10",
+      "type": "sandbar",
+      "r": 8.6,
+      "rolled": true,
+      "tri": 1102,
+      "meshes": 8
+     },
+     {
+      "id": "-15,-9",
+      "type": "volcano",
+      "r": 30.5,
+      "rolled": false,
+      "tri": 2059,
+      "meshes": 5
+     },
+     {
+      "id": "-15,-6",
+      "type": "sandbar",
+      "r": 6.6,
+      "rolled": true,
+      "tri": 1891,
+      "meshes": 8
+     },
+     {
+      "id": "-15,3",
+      "type": "jungle",
+      "r": 16.7,
+      "rolled": true,
+      "tri": 4245,
+      "meshes": 8
+     },
+     {
+      "id": "-15,8",
+      "type": "atoll",
+      "r": 20.4,
+      "rolled": true,
+      "tri": 3646,
+      "meshes": 9
+     },
+     {
+      "id": "-15,12",
+      "type": "atoll",
+      "r": 20.3,
+      "rolled": true,
+      "tri": 2699,
+      "meshes": 10
+     },
+     {
+      "id": "-15,15",
+      "type": "mangrove",
+      "r": 21.5,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "-15,20",
+      "type": "harbour",
+      "r": 24.2,
+      "rolled": false,
+      "tri": 18918,
+      "meshes": 41
+     },
+     {
+      "id": "-14,-19",
+      "type": "jungle",
+      "r": 21,
+      "rolled": true,
+      "tri": 2195,
+      "meshes": 8
+     },
+     {
+      "id": "-14,-18",
+      "type": "jungle",
+      "r": 21.7,
+      "rolled": true,
+      "tri": 2856,
+      "meshes": 8
+     },
+     {
+      "id": "-14,-16",
+      "type": "sandbar",
+      "r": 8.7,
+      "rolled": true,
+      "tri": 1354,
+      "meshes": 8
+     },
+     {
+      "id": "-14,1",
+      "type": "atoll",
+      "r": 15.7,
+      "rolled": true,
+      "tri": 3182,
+      "meshes": 10
+     },
+     {
+      "id": "-14,3",
+      "type": "rocky",
+      "r": 12.7,
+      "rolled": true,
+      "tri": 1730,
+      "meshes": 10
+     },
+     {
+      "id": "-14,10",
+      "type": "mangrove",
+      "r": 17.4,
+      "rolled": true,
+      "tri": 3681,
+      "meshes": 6
+     },
+     {
+      "id": "-14,13",
+      "type": "mangrove",
+      "r": 16.1,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "-14,20",
+      "type": "mangrove",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 3056,
+      "meshes": 7
+     },
+     {
+      "id": "-13,-18",
+      "type": "jungle",
+      "r": 18.1,
+      "rolled": true,
+      "tri": 3813,
+      "meshes": 8
+     },
+     {
+      "id": "-13,-15",
+      "type": "sandbar",
+      "r": 6.4,
+      "rolled": true,
+      "tri": 1340,
+      "meshes": 8
+     },
+     {
+      "id": "-13,-7",
+      "type": "rocky",
+      "r": 8,
+      "rolled": false,
+      "tri": 1370,
+      "meshes": 9
+     },
+     {
+      "id": "-13,-2",
+      "type": "rocky",
+      "r": 10,
+      "rolled": true,
+      "tri": 2167,
+      "meshes": 14
+     },
+     {
+      "id": "-13,1",
+      "type": "treasure",
+      "r": 16.3,
+      "rolled": false,
+      "tri": 3370,
+      "meshes": 9
+     },
+     {
+      "id": "-13,3",
+      "type": "sandbar",
+      "r": 8.5,
+      "rolled": true,
+      "tri": 1696,
+      "meshes": 8
+     },
+     {
+      "id": "-13,14",
+      "type": "jungle",
+      "r": 17.1,
+      "rolled": true,
+      "tri": 2598,
+      "meshes": 8
+     },
+     {
+      "id": "-13,20",
+      "type": "atoll",
+      "r": 20.3,
+      "rolled": true,
+      "tri": 2699,
+      "meshes": 10
+     },
+     {
+      "id": "-12,-18",
+      "type": "sandbar",
+      "r": 10.9,
+      "rolled": true,
+      "tri": 1429,
+      "meshes": 8
+     },
+     {
+      "id": "-12,-17",
+      "type": "mangrove",
+      "r": 16.5,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "-12,-10",
+      "type": "jungle",
+      "r": 22,
+      "rolled": true,
+      "tri": 3883,
+      "meshes": 7
+     },
+     {
+      "id": "-12,-4",
+      "type": "rocky",
+      "r": 10,
+      "rolled": false,
+      "tri": 1394,
+      "meshes": 8
+     },
+     {
+      "id": "-12,-3",
+      "type": "harbour",
+      "r": 27,
+      "rolled": false,
+      "tri": 25250,
+      "meshes": 45
+     },
+     {
+      "id": "-12,13",
+      "type": "harbour",
+      "r": 21.2,
+      "rolled": false,
+      "tri": 19514,
+      "meshes": 41
+     },
+     {
+      "id": "-12,15",
+      "type": "jungle",
+      "r": 18.1,
+      "rolled": true,
+      "tri": 2562,
+      "meshes": 8
+     },
+     {
+      "id": "-12,17",
+      "type": "jungle",
+      "r": 17.7,
+      "rolled": true,
+      "tri": 2496,
+      "meshes": 8
+     },
+     {
+      "id": "-12,19",
+      "type": "volcano",
+      "r": 33.3,
+      "rolled": false,
+      "tri": 1542,
+      "meshes": 7
+     },
+     {
+      "id": "-11,-20",
+      "type": "atoll",
+      "r": 16.8,
+      "rolled": true,
+      "tri": 2713,
+      "meshes": 10
+     },
+     {
+      "id": "-11,-18",
+      "type": "mangrove",
+      "r": 21.1,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "-11,-15",
+      "type": "rocky",
+      "r": 13.1,
+      "rolled": true,
+      "tri": 2247,
+      "meshes": 7
+     },
+     {
+      "id": "-11,-2",
+      "type": "rocky",
+      "r": 26,
+      "rolled": false,
+      "tri": 4315,
+      "meshes": 8
+     },
+     {
+      "id": "-11,-1",
+      "type": "jungle",
+      "r": 22.2,
+      "rolled": true,
+      "tri": 3127,
+      "meshes": 8
+     },
+     {
+      "id": "-11,3",
+      "type": "sandbar",
+      "r": 8,
+      "rolled": false,
+      "tri": 2537,
+      "meshes": 7
+     },
+     {
+      "id": "-11,5",
+      "type": "harbour",
+      "r": 26.8,
+      "rolled": false,
+      "tri": 17430,
+      "meshes": 42
+     },
+     {
+      "id": "-11,14",
+      "type": "rocky",
+      "r": 12.2,
+      "rolled": true,
+      "tri": 1432,
+      "meshes": 9
+     },
+     {
+      "id": "-11,15",
+      "type": "rocky",
+      "r": 11.7,
+      "rolled": true,
+      "tri": 1577,
+      "meshes": 11
+     },
+     {
+      "id": "-11,16",
+      "type": "atoll",
+      "r": 15.6,
+      "rolled": true,
+      "tri": 2699,
+      "meshes": 10
+     },
+     {
+      "id": "-11,18",
+      "type": "sandbar",
+      "r": 10.5,
+      "rolled": true,
+      "tri": 1191,
+      "meshes": 8
+     },
+     {
+      "id": "-10,-17",
+      "type": "harbour",
+      "r": 22.7,
+      "rolled": false,
+      "tri": 19824,
+      "meshes": 41
+     },
+     {
+      "id": "-10,-14",
+      "type": "mangrove",
+      "r": 15.5,
+      "rolled": true,
+      "tri": 2910,
+      "meshes": 6
+     },
+     {
+      "id": "-10,-13",
+      "type": "volcano",
+      "r": 33.5,
+      "rolled": false,
+      "tri": 1505,
+      "meshes": 6
+     },
+     {
+      "id": "-10,-12",
+      "type": "atoll",
+      "r": 15.9,
+      "rolled": true,
+      "tri": 2751,
+      "meshes": 9
+     },
+     {
+      "id": "-10,-11",
+      "type": "sandbar",
+      "r": 8.5,
+      "rolled": true,
+      "tri": 1781,
+      "meshes": 7
+     },
+     {
+      "id": "-10,-9",
+      "type": "volcano",
+      "r": 30.4,
+      "rolled": false,
+      "tri": 1388,
+      "meshes": 6
+     },
+     {
+      "id": "-10,9",
+      "type": "rocky",
+      "r": 14.3,
+      "rolled": true,
+      "tri": 1403,
+      "meshes": 7
+     },
+     {
+      "id": "-10,11",
+      "type": "sandbar",
+      "r": 9.5,
+      "rolled": true,
+      "tri": 1300,
+      "meshes": 7
+     },
+     {
+      "id": "-10,17",
+      "type": "atoll",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 2713,
+      "meshes": 10
+     },
+     {
+      "id": "-9,-16",
+      "type": "jungle",
+      "r": 21.4,
+      "rolled": true,
+      "tri": 2668,
+      "meshes": 8
+     },
+     {
+      "id": "-9,-13",
+      "type": "sandbar",
+      "r": 8,
+      "rolled": true,
+      "tri": 1881,
+      "meshes": 7
+     },
+     {
+      "id": "-9,-12",
+      "type": "sandbar",
+      "r": 8.5,
+      "rolled": true,
+      "tri": 1855,
+      "meshes": 7
+     },
+     {
+      "id": "-9,2",
+      "type": "rocky",
+      "r": 14,
+      "rolled": false,
+      "tri": 1564,
+      "meshes": 7
+     },
+     {
+      "id": "-9,12",
+      "type": "rocky",
+      "r": 14.9,
+      "rolled": true,
+      "tri": 2253,
+      "meshes": 7
+     },
+     {
+      "id": "-8,-17",
+      "type": "sandbar",
+      "r": 8.6,
+      "rolled": true,
+      "tri": 1429,
+      "meshes": 8
+     },
+     {
+      "id": "-8,-16",
+      "type": "mangrove",
+      "r": 18.4,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "-8,-12",
+      "type": "harbour",
+      "r": 19.2,
+      "rolled": false,
+      "tri": 18474,
+      "meshes": 42
+     },
+     {
+      "id": "-8,-11",
+      "type": "sandbar",
+      "r": 6,
+      "rolled": true,
+      "tri": 1517,
+      "meshes": 8
+     },
+     {
+      "id": "-8,-8",
+      "type": "sandbar",
+      "r": 10.4,
+      "rolled": true,
+      "tri": 2020,
+      "meshes": 7
+     },
+     {
+      "id": "-8,-2",
+      "type": "harbour",
+      "r": 23.6,
+      "rolled": false,
+      "tri": 22131,
+      "meshes": 39
+     },
+     {
+      "id": "-8,11",
+      "type": "rocky",
+      "r": 12.1,
+      "rolled": true,
+      "tri": 1225,
+      "meshes": 6
+     },
+     {
+      "id": "-8,20",
+      "type": "rocky",
+      "r": 12.2,
+      "rolled": true,
+      "tri": 2239,
+      "meshes": 7
+     },
+     {
+      "id": "-7,-19",
+      "type": "sandbar",
+      "r": 6.6,
+      "rolled": true,
+      "tri": 1205,
+      "meshes": 8
+     },
+     {
+      "id": "-7,-18",
+      "type": "treasure",
+      "r": 20,
+      "rolled": false,
+      "tri": 2726,
+      "meshes": 8
+     },
+     {
+      "id": "-7,7",
+      "type": "atoll",
+      "r": 15.7,
+      "rolled": true,
+      "tri": 2789,
+      "meshes": 9
+     },
+     {
+      "id": "-7,12",
+      "type": "harbour",
+      "r": 25.9,
+      "rolled": false,
+      "tri": 21166,
+      "meshes": 42
+     },
+     {
+      "id": "-7,13",
+      "type": "jungle",
+      "r": 22.7,
+      "rolled": true,
+      "tri": 2979,
+      "meshes": 7
+     },
+     {
+      "id": "-7,18",
+      "type": "rocky",
+      "r": 11.7,
+      "rolled": true,
+      "tri": 1406,
+      "meshes": 7
+     },
+     {
+      "id": "-6,-18",
+      "type": "rocky",
+      "r": 11.8,
+      "rolled": true,
+      "tri": 1378,
+      "meshes": 7
+     },
+     {
+      "id": "-6,-16",
+      "type": "atoll",
+      "r": 16.3,
+      "rolled": true,
+      "tri": 3432,
+      "meshes": 9
+     },
+     {
+      "id": "-6,-14",
+      "type": "atoll",
+      "r": 16.5,
+      "rolled": true,
+      "tri": 3019,
+      "meshes": 9
+     },
+     {
+      "id": "-6,-12",
+      "type": "mangrove",
+      "r": 17.9,
+      "rolled": true,
+      "tri": 2922,
+      "meshes": 7
+     },
+     {
+      "id": "-6,-11",
+      "type": "treasure",
+      "r": 19.5,
+      "rolled": false,
+      "tri": 3294,
+      "meshes": 9
+     },
+     {
+      "id": "-6,15",
+      "type": "rocky",
+      "r": 15,
+      "rolled": true,
+      "tri": 2285,
+      "meshes": 7
+     },
+     {
+      "id": "-6,17",
+      "type": "jungle",
+      "r": 17.4,
+      "rolled": true,
+      "tri": 3008,
+      "meshes": 8
+     },
+     {
+      "id": "-5,-15",
+      "type": "sandbar",
+      "r": 9.6,
+      "rolled": true,
+      "tri": 1796,
+      "meshes": 7
+     },
+     {
+      "id": "-5,-14",
+      "type": "sandbar",
+      "r": 7.8,
+      "rolled": true,
+      "tri": 1144,
+      "meshes": 7
+     },
+     {
+      "id": "-5,-12",
+      "type": "mangrove",
+      "r": 20.3,
+      "rolled": true,
+      "tri": 3090,
+      "meshes": 7
+     },
+     {
+      "id": "-5,-11",
+      "type": "treasure",
+      "r": 17.1,
+      "rolled": false,
+      "tri": 3785,
+      "meshes": 10
+     },
+     {
+      "id": "-5,-2",
+      "type": "harbour",
+      "r": 28.9,
+      "rolled": false,
+      "tri": 20881,
+      "meshes": 44
+     },
+     {
+      "id": "-5,-1",
+      "type": "rocky",
+      "r": 16,
+      "rolled": false,
+      "tri": 4506,
+      "meshes": 4
+     },
+     {
+      "id": "-5,10",
+      "type": "sandbar",
+      "r": 10,
+      "rolled": false,
+      "tri": 1332,
+      "meshes": 7
+     },
+     {
+      "id": "-5,13",
+      "type": "treasure",
+      "r": 18.3,
+      "rolled": false,
+      "tri": 3562,
+      "meshes": 7
+     },
+     {
+      "id": "-5,14",
+      "type": "jungle",
+      "r": 17.2,
+      "rolled": true,
+      "tri": 2619,
+      "meshes": 7
+     },
+     {
+      "id": "-4,12",
+      "type": "rocky",
+      "r": 11.9,
+      "rolled": true,
+      "tri": 1474,
+      "meshes": 8
+     },
+     {
+      "id": "-3,2",
+      "type": "jungle",
+      "r": 17,
+      "rolled": false,
+      "tri": 4644,
+      "meshes": 5
+     },
+     {
+      "id": "-3,3",
+      "type": "sandbar",
+      "r": 15,
+      "rolled": false,
+      "tri": 10296,
+      "meshes": 5
+     },
+     {
+      "id": "-3,5",
+      "type": "harbour",
+      "r": 25.5,
+      "rolled": false,
+      "tri": 18819,
+      "meshes": 43
+     },
+     {
+      "id": "-3,9",
+      "type": "rocky",
+      "r": 14,
+      "rolled": false,
+      "tri": 4932,
+      "meshes": 7
+     },
+     {
+      "id": "-3,12",
+      "type": "rocky",
+      "r": 12.5,
+      "rolled": true,
+      "tri": 1473,
+      "meshes": 7
+     },
+     {
+      "id": "-3,20",
+      "type": "mangrove",
+      "r": 15.6,
+      "rolled": true,
+      "tri": 3056,
+      "meshes": 7
+     },
+     {
+      "id": "-2,-1",
+      "type": "harbour",
+      "r": 30,
+      "rolled": false,
+      "tri": 17798,
+      "meshes": 42
+     },
+     {
+      "id": "-1,-9",
+      "type": "rocky",
+      "r": 16,
+      "rolled": false,
+      "tri": 1350,
+      "meshes": 5
+     },
+     {
+      "id": "-1,0",
+      "type": "sandbar",
+      "r": 6.8,
+      "rolled": true,
+      "tri": 1592,
+      "meshes": 6
+     },
+     {
+      "id": "-1,4",
+      "type": "jungle",
+      "r": 18.1,
+      "rolled": true,
+      "tri": 2769,
+      "meshes": 6
+     },
+     {
+      "id": "-1,10",
+      "type": "mangrove",
+      "r": 20.6,
+      "rolled": true,
+      "tri": 3130,
+      "meshes": 7
+     },
+     {
+      "id": "-1,11",
+      "type": "rocky",
+      "r": 11.8,
+      "rolled": true,
+      "tri": 1363,
+      "meshes": 10
+     },
+     {
+      "id": "0,-15",
+      "type": "harbour",
+      "r": 27.7,
+      "rolled": false,
+      "tri": 20703,
+      "meshes": 52
+     },
+     {
+      "id": "0,-1",
+      "type": "harbour",
+      "r": 38,
+      "rolled": false,
+      "tri": 33333,
+      "meshes": 46
+     },
+     {
+      "id": "0,5",
+      "type": "rocky",
+      "r": 12,
+      "rolled": false,
+      "tri": 4238,
+      "meshes": 5
+     },
+     {
+      "id": "0,6",
+      "type": "harbour",
+      "r": 23.6,
+      "rolled": false,
+      "tri": 21416,
+      "meshes": 46
+     },
+     {
+      "id": "0,8",
+      "type": "mangrove",
+      "r": 16.2,
+      "rolled": true,
+      "tri": 2802,
+      "meshes": 7
+     },
+     {
+      "id": "0,13",
+      "type": "jungle",
+      "r": 15.1,
+      "rolled": true,
+      "tri": 3342,
+      "meshes": 7
+     },
+     {
+      "id": "0,14",
+      "type": "rocky",
+      "r": 14.5,
+      "rolled": true,
+      "tri": 1391,
+      "meshes": 6
+     },
+     {
+      "id": "1,-10",
+      "type": "harbour",
+      "r": 22.2,
+      "rolled": false,
+      "tri": 23230,
+      "meshes": 49
+     },
+     {
+      "id": "1,-7",
+      "type": "rocky",
+      "r": 15.9,
+      "rolled": true,
+      "tri": 2439,
+      "meshes": 6
+     },
+     {
+      "id": "1,-5",
+      "type": "sandbar",
+      "r": 12,
+      "rolled": false,
+      "tri": 1490,
+      "meshes": 5
+     },
+     {
+      "id": "1,-1",
+      "type": "treasure",
+      "r": 18.1,
+      "rolled": false,
+      "tri": 4079,
+      "meshes": 7
+     },
+     {
+      "id": "1,2",
+      "type": "rocky",
+      "r": 8,
+      "rolled": false,
+      "tri": 1637,
+      "meshes": 4
+     },
+     {
+      "id": "1,12",
+      "type": "atoll",
+      "r": 13.1,
+      "rolled": true,
+      "tri": 2967,
+      "meshes": 10
+     },
+     {
+      "id": "1,13",
+      "type": "atoll",
+      "r": 19.2,
+      "rolled": true,
+      "tri": 2849,
+      "meshes": 9
+     },
+     {
+      "id": "2,-15",
+      "type": "jungle",
+      "r": 18.2,
+      "rolled": true,
+      "tri": 3801,
+      "meshes": 7
+     },
+     {
+      "id": "2,13",
+      "type": "rocky",
+      "r": 14.9,
+      "rolled": true,
+      "tri": 1843,
+      "meshes": 7
+     },
+     {
+      "id": "3,-13",
+      "type": "jungle",
+      "r": 21.4,
+      "rolled": true,
+      "tri": 3264,
+      "meshes": 8
+     },
+     {
+      "id": "3,-11",
+      "type": "rocky",
+      "r": 16.3,
+      "rolled": true,
+      "tri": 1336,
+      "meshes": 7
+     },
+     {
+      "id": "3,-6",
+      "type": "sandbar",
+      "r": 8.4,
+      "rolled": true,
+      "tri": 1773,
+      "meshes": 6
+     },
+     {
+      "id": "3,1",
+      "type": "rocky",
+      "r": 15,
+      "rolled": false,
+      "tri": 2890,
+      "meshes": 5
+     },
+     {
+      "id": "3,4",
+      "type": "harbour",
+      "r": 24.5,
+      "rolled": false,
+      "tri": 24107,
+      "meshes": 45
+     },
+     {
+      "id": "3,7",
+      "type": "jungle",
+      "r": 45,
+      "rolled": false,
+      "tri": 4852,
+      "meshes": 4
+     },
+     {
+      "id": "3,12",
+      "type": "harbour",
+      "r": 23.2,
+      "rolled": false,
+      "tri": 19739,
+      "meshes": 46
+     },
+     {
+      "id": "4,-6",
+      "type": "harbour",
+      "r": 30,
+      "rolled": false,
+      "tri": 20153,
+      "meshes": 40
+     },
+     {
+      "id": "4,-3",
+      "type": "rocky",
+      "r": 10,
+      "rolled": false,
+      "tri": 1898,
+      "meshes": 7
+     },
+     {
+      "id": "4,1",
+      "type": "sandbar",
+      "r": 11,
+      "rolled": false,
+      "tri": 1382,
+      "meshes": 5
+     },
+     {
+      "id": "4,12",
+      "type": "atoll",
+      "r": 14,
+      "rolled": true,
+      "tri": 2912,
+      "meshes": 10
+     },
+     {
+      "id": "4,13",
+      "type": "jungle",
+      "r": 19.2,
+      "rolled": true,
+      "tri": 2759,
+      "meshes": 7
+     },
+     {
+      "id": "5,-18",
+      "type": "atoll",
+      "r": 18.9,
+      "rolled": true,
+      "tri": 2699,
+      "meshes": 10
+     },
+     {
+      "id": "5,-11",
+      "type": "jungle",
+      "r": 20.4,
+      "rolled": true,
+      "tri": 3414,
+      "meshes": 7
+     },
+     {
+      "id": "5,-7",
+      "type": "sandbar",
+      "r": 7.4,
+      "rolled": true,
+      "tri": 1656,
+      "meshes": 6
+     },
+     {
+      "id": "5,-6",
+      "type": "rocky",
+      "r": 16.8,
+      "rolled": true,
+      "tri": 1892,
+      "meshes": 7
+     },
+     {
+      "id": "5,-1",
+      "type": "harbour",
+      "r": 25,
+      "rolled": false,
+      "tri": 22922,
+      "meshes": 47
+     },
+     {
+      "id": "5,3",
+      "type": "atoll",
+      "r": 22,
+      "rolled": false,
+      "tri": 4354,
+      "meshes": 8
+     },
+     {
+      "id": "5,5",
+      "type": "jungle",
+      "r": 22,
+      "rolled": false,
+      "tri": 11673,
+      "meshes": 8
+     },
+     {
+      "id": "5,9",
+      "type": "volcano",
+      "r": 30.8,
+      "rolled": false,
+      "tri": 1580,
+      "meshes": 7
+     },
+     {
+      "id": "5,13",
+      "type": "rocky",
+      "r": 13.5,
+      "rolled": true,
+      "tri": 1541,
+      "meshes": 10
+     },
+     {
+      "id": "5,15",
+      "type": "rocky",
+      "r": 16.5,
+      "rolled": true,
+      "tri": 1382,
+      "meshes": 7
+     },
+     {
+      "id": "5,18",
+      "type": "sandbar",
+      "r": 8.3,
+      "rolled": true,
+      "tri": 1354,
+      "meshes": 8
+     },
+     {
+      "id": "5,20",
+      "type": "sandbar",
+      "r": 9,
+      "rolled": true,
+      "tri": 1902,
+      "meshes": 8
+     },
+     {
+      "id": "6,-19",
+      "type": "atoll",
+      "r": 19.3,
+      "rolled": true,
+      "tri": 2699,
+      "meshes": 10
+     },
+     {
+      "id": "6,-5",
+      "type": "harbour",
+      "r": 26,
+      "rolled": false,
+      "tri": 23536,
+      "meshes": 47
+     },
+     {
+      "id": "6,0",
+      "type": "harbour",
+      "r": 21.4,
+      "rolled": false,
+      "tri": 19912,
+      "meshes": 44
+     },
+     {
+      "id": "6,2",
+      "type": "sandbar",
+      "r": 9,
+      "rolled": false,
+      "tri": 1496,
+      "meshes": 8
+     },
+     {
+      "id": "6,16",
+      "type": "sandbar",
+      "r": 6.1,
+      "rolled": true,
+      "tri": 1309,
+      "meshes": 7
+     },
+     {
+      "id": "6,18",
+      "type": "treasure",
+      "r": 17.5,
+      "rolled": false,
+      "tri": 4106,
+      "meshes": 8
+     },
+     {
+      "id": "7,-19",
+      "type": "mangrove",
+      "r": 21.5,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "7,-17",
+      "type": "sandbar",
+      "r": 9,
+      "rolled": true,
+      "tri": 1127,
+      "meshes": 8
+     },
+     {
+      "id": "7,-16",
+      "type": "jungle",
+      "r": 15.9,
+      "rolled": true,
+      "tri": 2790,
+      "meshes": 7
+     },
+     {
+      "id": "7,-8",
+      "type": "sandbar",
+      "r": 7.8,
+      "rolled": true,
+      "tri": 1477,
+      "meshes": 8
+     },
+     {
+      "id": "7,-2",
+      "type": "jungle",
+      "r": 16,
+      "rolled": false,
+      "tri": 1799,
+      "meshes": 6
+     },
+     {
+      "id": "7,9",
+      "type": "treasure",
+      "r": 19.1,
+      "rolled": false,
+      "tri": 3100,
+      "meshes": 8
+     },
+     {
+      "id": "7,15",
+      "type": "jungle",
+      "r": 18.7,
+      "rolled": true,
+      "tri": 4003,
+      "meshes": 7
+     },
+     {
+      "id": "7,16",
+      "type": "jungle",
+      "r": 20.8,
+      "rolled": true,
+      "tri": 2266,
+      "meshes": 7
+     },
+     {
+      "id": "8,-8",
+      "type": "harbour",
+      "r": 22.7,
+      "rolled": false,
+      "tri": 20538,
+      "meshes": 42
+     },
+     {
+      "id": "8,-4",
+      "type": "rocky",
+      "r": 13.6,
+      "rolled": true,
+      "tri": 1238,
+      "meshes": 8
+     },
+     {
+      "id": "8,0",
+      "type": "mangrove",
+      "r": 18.8,
+      "rolled": true,
+      "tri": 2906,
+      "meshes": 6
+     },
+     {
+      "id": "8,2",
+      "type": "rocky",
+      "r": 9,
+      "rolled": false,
+      "tri": 1416,
+      "meshes": 5
+     },
+     {
+      "id": "8,7",
+      "type": "atoll",
+      "r": 15.3,
+      "rolled": true,
+      "tri": 3002,
+      "meshes": 10
+     },
+     {
+      "id": "8,12",
+      "type": "mangrove",
+      "r": 16.7,
+      "rolled": true,
+      "tri": 3617,
+      "meshes": 6
+     },
+     {
+      "id": "9,-19",
+      "type": "mangrove",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 3056,
+      "meshes": 7
+     },
+     {
+      "id": "9,-10",
+      "type": "jungle",
+      "r": 22.5,
+      "rolled": true,
+      "tri": 4227,
+      "meshes": 7
+     },
+     {
+      "id": "9,-5",
+      "type": "sandbar",
+      "r": 10.5,
+      "rolled": true,
+      "tri": 870,
+      "meshes": 6
+     },
+     {
+      "id": "9,-2",
+      "type": "treasure",
+      "r": 18,
+      "rolled": false,
+      "tri": 4497,
+      "meshes": 8
+     },
+     {
+      "id": "9,-1",
+      "type": "mangrove",
+      "r": 16.1,
+      "rolled": true,
+      "tri": 3587,
+      "meshes": 7
+     },
+     {
+      "id": "9,5",
+      "type": "mangrove",
+      "r": 18.5,
+      "rolled": true,
+      "tri": 3587,
+      "meshes": 7
+     },
+     {
+      "id": "9,6",
+      "type": "jungle",
+      "r": 17.4,
+      "rolled": true,
+      "tri": 3845,
+      "meshes": 9
+     },
+     {
+      "id": "9,7",
+      "type": "sandbar",
+      "r": 7.9,
+      "rolled": true,
+      "tri": 1781,
+      "meshes": 9
+     },
+     {
+      "id": "9,8",
+      "type": "mangrove",
+      "r": 15.2,
+      "rolled": true,
+      "tri": 3022,
+      "meshes": 7
+     },
+     {
+      "id": "9,11",
+      "type": "atoll",
+      "r": 13.3,
+      "rolled": true,
+      "tri": 3328,
+      "meshes": 10
+     },
+     {
+      "id": "9,17",
+      "type": "harbour",
+      "r": 25.1,
+      "rolled": false,
+      "tri": 24951,
+      "meshes": 39
+     },
+     {
+      "id": "9,19",
+      "type": "treasure",
+      "r": 16.3,
+      "rolled": false,
+      "tri": 2448,
+      "meshes": 8
+     },
+     {
+      "id": "10,-20",
+      "type": "harbour",
+      "r": 21.5,
+      "rolled": false,
+      "tri": 21885,
+      "meshes": 41
+     },
+     {
+      "id": "10,-13",
+      "type": "volcano",
+      "r": 31.1,
+      "rolled": false,
+      "tri": 2059,
+      "meshes": 5
+     },
+     {
+      "id": "10,-9",
+      "type": "sandbar",
+      "r": 8.3,
+      "rolled": true,
+      "tri": 1230,
+      "meshes": 8
+     },
+     {
+      "id": "10,0",
+      "type": "jungle",
+      "r": 19.3,
+      "rolled": true,
+      "tri": 3968,
+      "meshes": 7
+     },
+     {
+      "id": "10,3",
+      "type": "sandbar",
+      "r": 6.1,
+      "rolled": true,
+      "tri": 1492,
+      "meshes": 7
+     },
+     {
+      "id": "10,8",
+      "type": "harbour",
+      "r": 29.2,
+      "rolled": false,
+      "tri": 21870,
+      "meshes": 44
+     },
+     {
+      "id": "10,12",
+      "type": "jungle",
+      "r": 22.1,
+      "rolled": true,
+      "tri": 3745,
+      "meshes": 8
+     },
+     {
+      "id": "10,13",
+      "type": "mangrove",
+      "r": 22,
+      "rolled": true,
+      "tri": 2896,
+      "meshes": 6
+     },
+     {
+      "id": "11,-14",
+      "type": "sandbar",
+      "r": 9.5,
+      "rolled": true,
+      "tri": 1769,
+      "meshes": 7
+     },
+     {
+      "id": "11,-8",
+      "type": "volcano",
+      "r": 35.8,
+      "rolled": false,
+      "tri": 1865,
+      "meshes": 5
+     },
+     {
+      "id": "11,-7",
+      "type": "treasure",
+      "r": 16.8,
+      "rolled": false,
+      "tri": 3361,
+      "meshes": 7
+     },
+     {
+      "id": "11,-3",
+      "type": "volcano",
+      "r": 34.8,
+      "rolled": false,
+      "tri": 1587,
+      "meshes": 6
+     },
+     {
+      "id": "11,5",
+      "type": "treasure",
+      "r": 16,
+      "rolled": false,
+      "tri": 3092,
+      "meshes": 8
+     },
+     {
+      "id": "11,10",
+      "type": "sandbar",
+      "r": 6.1,
+      "rolled": true,
+      "tri": 1754,
+      "meshes": 8
+     },
+     {
+      "id": "12,-20",
+      "type": "atoll",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 2713,
+      "meshes": 10
+     },
+     {
+      "id": "12,-14",
+      "type": "treasure",
+      "r": 19.9,
+      "rolled": false,
+      "tri": 2888,
+      "meshes": 8
+     },
+     {
+      "id": "12,-10",
+      "type": "sandbar",
+      "r": 7.9,
+      "rolled": true,
+      "tri": 2349,
+      "meshes": 7
+     },
+     {
+      "id": "12,-7",
+      "type": "rocky",
+      "r": 11.9,
+      "rolled": true,
+      "tri": 1452,
+      "meshes": 6
+     },
+     {
+      "id": "12,-4",
+      "type": "rocky",
+      "r": 13.8,
+      "rolled": true,
+      "tri": 1404,
+      "meshes": 6
+     },
+     {
+      "id": "12,-2",
+      "type": "mangrove",
+      "r": 17.6,
+      "rolled": true,
+      "tri": 3022,
+      "meshes": 7
+     },
+     {
+      "id": "12,-1",
+      "type": "jungle",
+      "r": 17.2,
+      "rolled": true,
+      "tri": 3925,
+      "meshes": 7
+     },
+     {
+      "id": "12,0",
+      "type": "treasure",
+      "r": 15,
+      "rolled": false,
+      "tri": 3171,
+      "meshes": 8
+     },
+     {
+      "id": "12,1",
+      "type": "atoll",
+      "r": 13.3,
+      "rolled": true,
+      "tri": 2676,
+      "meshes": 10
+     },
+     {
+      "id": "12,3",
+      "type": "sandbar",
+      "r": 10.7,
+      "rolled": true,
+      "tri": 2317,
+      "meshes": 9
+     },
+     {
+      "id": "12,15",
+      "type": "atoll",
+      "r": 20.5,
+      "rolled": true,
+      "tri": 2699,
+      "meshes": 10
+     },
+     {
+      "id": "13,-18",
+      "type": "sandbar",
+      "r": 12,
+      "rolled": false,
+      "tri": 1854,
+      "meshes": 16
+     },
+     {
+      "id": "13,-15",
+      "type": "mangrove",
+      "r": 15.1,
+      "rolled": true,
+      "tri": 3042,
+      "meshes": 7
+     },
+     {
+      "id": "13,-11",
+      "type": "mangrove",
+      "r": 17.9,
+      "rolled": true,
+      "tri": 3224,
+      "meshes": 6
+     },
+     {
+      "id": "13,-7",
+      "type": "jungle",
+      "r": 20.9,
+      "rolled": true,
+      "tri": 3294,
+      "meshes": 8
+     },
+     {
+      "id": "13,-6",
+      "type": "harbour",
+      "r": 26.2,
+      "rolled": false,
+      "tri": 22585,
+      "meshes": 47
+     },
+     {
+      "id": "13,-3",
+      "type": "harbour",
+      "r": 27,
+      "rolled": false,
+      "tri": 24897,
+      "meshes": 45
+     },
+     {
+      "id": "13,-1",
+      "type": "sandbar",
+      "r": 7.5,
+      "rolled": true,
+      "tri": 1507,
+      "meshes": 7
+     },
+     {
+      "id": "13,1",
+      "type": "atoll",
+      "r": 20.3,
+      "rolled": true,
+      "tri": 2893,
+      "meshes": 10
+     },
+     {
+      "id": "13,7",
+      "type": "harbour",
+      "r": 25.4,
+      "rolled": false,
+      "tri": 22150,
+      "meshes": 44
+     },
+     {
+      "id": "13,9",
+      "type": "sandbar",
+      "r": 14,
+      "rolled": false,
+      "tri": 1398,
+      "meshes": 7
+     },
+     {
+      "id": "13,12",
+      "type": "sandbar",
+      "r": 10.3,
+      "rolled": true,
+      "tri": 2007,
+      "meshes": 7
+     },
+     {
+      "id": "13,16",
+      "type": "rocky",
+      "r": 15.8,
+      "rolled": true,
+      "tri": 1666,
+      "meshes": 10
+     },
+     {
+      "id": "14,-8",
+      "type": "atoll",
+      "r": 15.2,
+      "rolled": true,
+      "tri": 2785,
+      "meshes": 9
+     },
+     {
+      "id": "14,-6",
+      "type": "treasure",
+      "r": 16.7,
+      "rolled": false,
+      "tri": 4165,
+      "meshes": 8
+     },
+     {
+      "id": "14,0",
+      "type": "atoll",
+      "r": 20,
+      "rolled": true,
+      "tri": 3618,
+      "meshes": 10
+     },
+     {
+      "id": "14,1",
+      "type": "jungle",
+      "r": 15.7,
+      "rolled": true,
+      "tri": 4161,
+      "meshes": 7
+     },
+     {
+      "id": "14,3",
+      "type": "rocky",
+      "r": 12.5,
+      "rolled": true,
+      "tri": 2110,
+      "meshes": 7
+     },
+     {
+      "id": "14,4",
+      "type": "harbour",
+      "r": 22.1,
+      "rolled": false,
+      "tri": 24191,
+      "meshes": 47
+     },
+     {
+      "id": "14,6",
+      "type": "atoll",
+      "r": 15.1,
+      "rolled": true,
+      "tri": 3105,
+      "meshes": 10
+     },
+     {
+      "id": "14,15",
+      "type": "sandbar",
+      "r": 8.1,
+      "rolled": true,
+      "tri": 1102,
+      "meshes": 8
+     },
+     {
+      "id": "14,19",
+      "type": "jungle",
+      "r": 15.6,
+      "rolled": true,
+      "tri": 2632,
+      "meshes": 8
+     },
+     {
+      "id": "15,-18",
+      "type": "rocky",
+      "r": 12.7,
+      "rolled": true,
+      "tri": 1438,
+      "meshes": 7
+     },
+     {
+      "id": "15,-16",
+      "type": "sandbar",
+      "r": 7.2,
+      "rolled": true,
+      "tri": 1443,
+      "meshes": 8
+     },
+     {
+      "id": "15,-11",
+      "type": "treasure",
+      "r": 16.6,
+      "rolled": false,
+      "tri": 2709,
+      "meshes": 8
+     },
+     {
+      "id": "15,-7",
+      "type": "atoll",
+      "r": 13.2,
+      "rolled": true,
+      "tri": 2837,
+      "meshes": 10
+     },
+     {
+      "id": "15,0",
+      "type": "rocky",
+      "r": 15.2,
+      "rolled": true,
+      "tri": 2410,
+      "meshes": 8
+     },
+     {
+      "id": "15,8",
+      "type": "jungle",
+      "r": 22.9,
+      "rolled": true,
+      "tri": 2730,
+      "meshes": 7
+     },
+     {
+      "id": "15,11",
+      "type": "sandbar",
+      "r": 7.2,
+      "rolled": true,
+      "tri": 1429,
+      "meshes": 8
+     },
+     {
+      "id": "15,14",
+      "type": "mangrove",
+      "r": 17.5,
+      "rolled": true,
+      "tri": 3056,
+      "meshes": 7
+     },
+     {
+      "id": "15,16",
+      "type": "atoll",
+      "r": 15.8,
+      "rolled": true,
+      "tri": 2699,
+      "meshes": 10
+     },
+     {
+      "id": "15,18",
+      "type": "treasure",
+      "r": 16.6,
+      "rolled": false,
+      "tri": 2636,
+      "meshes": 8
+     },
+     {
+      "id": "16,-12",
+      "type": "rocky",
+      "r": 16.3,
+      "rolled": true,
+      "tri": 2321,
+      "meshes": 7
+     },
+     {
+      "id": "16,-8",
+      "type": "sandbar",
+      "r": 9.8,
+      "rolled": true,
+      "tri": 1116,
+      "meshes": 8
+     },
+     {
+      "id": "16,-3",
+      "type": "jungle",
+      "r": 21.4,
+      "rolled": true,
+      "tri": 3822,
+      "meshes": 7
+     },
+     {
+      "id": "16,-2",
+      "type": "sandbar",
+      "r": 9.8,
+      "rolled": true,
+      "tri": 2102,
+      "meshes": 7
+     },
+     {
+      "id": "16,-1",
+      "type": "harbour",
+      "r": 30.3,
+      "rolled": false,
+      "tri": 20368,
+      "meshes": 45
+     },
+     {
+      "id": "16,0",
+      "type": "treasure",
+      "r": 16,
+      "rolled": false,
+      "tri": 3574,
+      "meshes": 8
+     },
+     {
+      "id": "16,2",
+      "type": "jungle",
+      "r": 18.5,
+      "rolled": true,
+      "tri": 3674,
+      "meshes": 8
+     },
+     {
+      "id": "16,9",
+      "type": "treasure",
+      "r": 17.6,
+      "rolled": false,
+      "tri": 2841,
+      "meshes": 8
+     },
+     {
+      "id": "17,-19",
+      "type": "harbour",
+      "r": 19.1,
+      "rolled": false,
+      "tri": 21245,
+      "meshes": 42
+     },
+     {
+      "id": "17,-1",
+      "type": "treasure",
+      "r": 16.2,
+      "rolled": false,
+      "tri": 3684,
+      "meshes": 7
+     },
+     {
+      "id": "17,6",
+      "type": "sandbar",
+      "r": 7.5,
+      "rolled": true,
+      "tri": 1332,
+      "meshes": 9
+     },
+     {
+      "id": "17,10",
+      "type": "sandbar",
+      "r": 10,
+      "rolled": true,
+      "tri": 1532,
+      "meshes": 8
+     },
+     {
+      "id": "17,11",
+      "type": "harbour",
+      "r": 21.9,
+      "rolled": false,
+      "tri": 23489,
+      "meshes": 36
+     },
+     {
+      "id": "18,-8",
+      "type": "jungle",
+      "r": 22,
+      "rolled": true,
+      "tri": 3615,
+      "meshes": 8
+     },
+     {
+      "id": "18,-6",
+      "type": "rocky",
+      "r": 12.8,
+      "rolled": true,
+      "tri": 2375,
+      "meshes": 7
+     },
+     {
+      "id": "18,3",
+      "type": "rocky",
+      "r": 15.2,
+      "rolled": true,
+      "tri": 1490,
+      "meshes": 7
+     },
+     {
+      "id": "18,6",
+      "type": "mangrove",
+      "r": 21.6,
+      "rolled": true,
+      "tri": 3056,
+      "meshes": 7
+     },
+     {
+      "id": "18,7",
+      "type": "sandbar",
+      "r": 9.7,
+      "rolled": true,
+      "tri": 2317,
+      "meshes": 8
+     },
+     {
+      "id": "18,8",
+      "type": "sandbar",
+      "r": 10.3,
+      "rolled": true,
+      "tri": 1429,
+      "meshes": 8
+     },
+     {
+      "id": "18,9",
+      "type": "jungle",
+      "r": 18.3,
+      "rolled": true,
+      "tri": 2608,
+      "meshes": 8
+     },
+     {
+      "id": "18,10",
+      "type": "rocky",
+      "r": 12.4,
+      "rolled": true,
+      "tri": 1605,
+      "meshes": 8
+     },
+     {
+      "id": "18,11",
+      "type": "sandbar",
+      "r": 9.1,
+      "rolled": true,
+      "tri": 1340,
+      "meshes": 8
+     },
+     {
+      "id": "18,14",
+      "type": "atoll",
+      "r": 15.4,
+      "rolled": true,
+      "tri": 2539,
+      "meshes": 10
+     },
+     {
+      "id": "18,20",
+      "type": "sandbar",
+      "r": 10.2,
+      "rolled": true,
+      "tri": 1102,
+      "meshes": 8
+     },
+     {
+      "id": "19,-18",
+      "type": "jungle",
+      "r": 17.5,
+      "rolled": true,
+      "tri": 2648,
+      "meshes": 8
+     },
+     {
+      "id": "19,-8",
+      "type": "rocky",
+      "r": 16.8,
+      "rolled": true,
+      "tri": 2369,
+      "meshes": 7
+     },
+     {
+      "id": "19,-3",
+      "type": "harbour",
+      "r": 22,
+      "rolled": false,
+      "tri": 17223,
+      "meshes": 37
+     },
+     {
+      "id": "19,4",
+      "type": "harbour",
+      "r": 19.9,
+      "rolled": false,
+      "tri": 19715,
+      "meshes": 32
+     },
+     {
+      "id": "19,11",
+      "type": "sandbar",
+      "r": 9.3,
+      "rolled": true,
+      "tri": 1340,
+      "meshes": 8
+     },
+     {
+      "id": "19,17",
+      "type": "rocky",
+      "r": 14.7,
+      "rolled": true,
+      "tri": 1438,
+      "meshes": 7
+     },
+     {
+      "id": "20,-12",
+      "type": "sandbar",
+      "r": 10.1,
+      "rolled": true,
+      "tri": 1354,
+      "meshes": 8
+     },
+     {
+      "id": "20,13",
+      "type": "sandbar",
+      "r": 10.4,
+      "rolled": true,
+      "tri": 1354,
+      "meshes": 8
+     },
+     {
+      "id": "20,15",
+      "type": "rocky",
+      "r": 15.1,
+      "rolled": true,
+      "tri": 2399,
+      "meshes": 10
+     },
+     {
+      "id": "20,16",
+      "type": "sandbar",
+      "r": 7,
+      "rolled": true,
+      "tri": 2178,
+      "meshes": 8
+     }
+    ]
+   }
+  }
+ }
+}
