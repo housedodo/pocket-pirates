@@ -7,19 +7,12 @@ import { mulberry32, fbm, smoothstep, clamp } from './util.js';
 // per island (with the shadows of what stands on it), a light-to-dark gradient up every model, and fewer small props.
 // ?painted=0 shows the old look (not in the full game).
 
-// THE ISLANDS THAT HAVE IT (the record of what has been changed: docs/proposals/world/PAINTED.md says the same with dates).
-// Every island not listed here is still in the old look.
-export const PAINTED_ISLES = {
-  '0,-1': 'Harbour Tama',      // home, 2026-12-22
-  '-2,-1': 'Harbour Velto',    // home, 2026-12-22
-  '16,-1': 'Little Belll',     // Free Cays, 2026-12-22
-  '0,-15': 'Little Fen',       // Crown, 2026-12-22
-  '-5,-2': 'Port Monia',       // Lantern, 2026-12-22
-  '-11,5': 'Port Perto',       // Reef, 2026-12-22
-  '6,-5': 'Gloomhaven Isle',   // Crown, 2026-12-22: redesigned rock too (gloomrock.js)
-};
+// Every island has it (owner, 2026-12-22: all the islands as Tama was done). Which pass each had: docs/proposals/world/PAINTED.md.
 export const PAINTED = (() => { try { return window.__BUILD === 'full' || new URLSearchParams(location.search).get('painted') !== '0'; } catch (e) { return true; } })();
-export const isPainted = (d) => PAINTED && d.id in PAINTED_ISLES;
+export const isPainted = () => PAINTED;
+/** which islands also get the painted ground. It is laid from above, so it smears down steep walls: cliffs, cones, mud flats and
+ *  the hand-made places keep their faceted ground (and still get the atlas, the gradient and the sun). */
+export const paintsGround = (d) => !d.lm && !d.nm && !['rocky', 'volcano'].includes(d.type) && d.cliffTh === undefined && !['mesa', 'arch', 'peaks'].includes(d.form);
 
 const LIGHT = new THREE.Vector3(0.45, 0.8, 0.35).normalize();   // as builder.js
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.47);
@@ -237,7 +230,7 @@ const PAL = {
   deep: hex(0x9a9a78), wet: hex(0xbc9c6c), sand: [hex(0xdcbc82), hex(0xe8cc92), hex(0xf2dca4)],
   grass: [hex(0x3c7c48), hex(0x4a8e4a), hex(0x5c9e50), hex(0x72ac56)], rock: [hex(0x7a6e72), hex(0x968a84), hex(0xb0a494)],
 };
-const SIZE = 512;
+const TEXEL = 0.22;   // world units to a ground pixel; the texture is sized to the island, so a small one is cheap to paint
 
 /** the island's ground as one painted texture: sand, grass, rock by height and slope, then the shadows of the builders that stand on it */
 /** own: null for Tama's painted colours, or the island's own ground colours { sand, wet, grass } as THREE.Colors (world.js faceColor) */
@@ -251,7 +244,7 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
       rock: [of(own.sand, 0.6), of(own.sand, 0.7), of(own.sand, 0.82)] };   // cliffs: the island's own earth, in layers
   }
   let maxR = 0; for (let i = 0; i < 64; i++) maxR = Math.max(maxR, shoreR(d, (i / 64) * Math.PI * 2));
-  const E = Math.max(d.r * 1.45, maxR * 1.32), px = SIZE / (2 * E);
+  const E = Math.max(d.r * 1.45, maxR * 1.32), SIZE = clamp(Math.round((2 * E) / TEXEL / 8) * 8, 128, 512), px = SIZE / (2 * E);
   const N = 160, H = new Float32Array((N + 1) * (N + 1));
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) H[j * (N + 1) + i] = terrainHeight(d, -E + (i / N) * 2 * E || 0.001, -E + (j / N) * 2 * E || 0.001);
   const sample = (G, x, z) => {
@@ -333,7 +326,7 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
   }
   g.putImageData(img, 0, 0);
   // hand strokes: grass blades and pebbles, sparse
-  for (let k = 0; k < 2600; k++) {
+  for (let k = 0, n = Math.round(2600 * (SIZE / 512) ** 2); k < n; k++) {
     const i = (rng() * (SIZE - 4)) | 0, j = 3 + ((rng() * (SIZE - 6)) | 0), o = (j * SIZE + i) * 4, grass = out[o + 1] > out[o] + 12, dry = out[o] > out[o + 1] && out[o] > 150;
     if (grass) { g.fillStyle = 'rgba(30,70,44,0.5)'; g.fillRect(i, j, 1, 3); g.fillRect(i + 2, j + 1, 1, 2); g.fillStyle = 'rgba(206,230,110,0.55)'; g.fillRect(i + 1, j - 2, 1, 3); }
     else if (dry && k % 3 === 0) { g.fillStyle = 'rgba(122,96,90,0.55)'; g.fillRect(i, j, 2, 2); g.fillStyle = 'rgba(255,242,206,0.7)'; g.fillRect(i, j - 1, 2, 1); }

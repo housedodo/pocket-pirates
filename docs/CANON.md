@@ -153,6 +153,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-22 | **Tama is painted and calmer** (owner, after reference pictures of a pixel-textured low-poly style: "trial it on Tama", then "calm tamas clutter and then push it to main"): painted textures, a painted beach and ground with shadows, fewer small props. Tama only; the other islands are not decided. |
 | 2026-12-22 | **Five more harbours painted** (owner: "do that to 5 more big islands or harbours and mark them so it is noted later"): Velto, Little Belll, Little Fen, Port Monia, Port Perto. The list is `docs/proposals/world/PAINTED.md`. |
 | 2026-12-22 | **Gloomhaven redesigned and the painted islands lit by the sun** (owner: asked whether to push both to main, "Yes please"): Gloomhaven Isle has an arched cave mouth, two horns of rock and hung lanterns (`gloomrock.js`), its village and cave channel unchanged; painted islands are shaded from where the sun stands. Every other island waits for the owner to say "rebuild them". |
+| 2026-12-22 | **Every island is redesigned in the painted style** (owner: "First redesign all islands like tama and in the stylesheet, that havent been updated yet"): harbours get a finish in their own water's materials, wild islands a pass by kind; hand-made places keep their shapes. |
 | earlier | The title is HOIST. The Lady never speaks. Dread follows where you are, never time. The demo has no dread. |
 
 ## 4. The seven questions (the whole mystery)

@@ -22,7 +22,9 @@ import { bentShore } from './bentpalm.js';
 import { ribCollide } from './ribcage.js';
 import { NAMED_SEED, NAMED_FORCED, NAMED_STYLES, shapeNamed, nmHeight, nmColor, nmDecor, bindNamed } from './namedisles.js';
 import { forcedCells, shapeLandmark, cutShore, lmHeight, lmColor, lmDecor, LM_DARK } from './landmarks.js';
-import { isPainted, paintMat, paintTerrainMat, paintShade, paintGround } from './painted.js';
+import { isPainted, paintsGround, paintMat, paintTerrainMat, paintShade, paintGround } from './painted.js';
+import { finishHarbour } from './harbourfinish.js';
+import { finishWild } from './wildfinish.js';
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
 import { pickCol, SHIRTS, barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
 export const CELL = 110;
@@ -1344,8 +1346,8 @@ function weekAndCustoms(d, rng, cr, g) {
 
 function decorate(d, rng, A, B, D, extra) {
   const T = d.type, band = isleBand(d);
-  if (d.nm && d.type !== 'harbour') { nmDecor(d, rng, A, B, D, extra, { terrainHeight, shoreR, deadTree, Builder, glow: mats.glow }); return; }   // the Depths and the Corpse Light (namedisles.js)
-  if (d.lm) { lmDecor(d, rng, A, B, D, extra, { terrainHeight, shoreR, spot, palm, fern, flowers, mossRock, houseKind, person, beachedBoat, washing, crateBox, barrel, driftwood, chest, lighthouse }); return; }
+  if (d.nm && d.type !== 'harbour') { nmDecor(d, rng, A, B, D, extra, { terrainHeight, shoreR, deadTree, Builder, glow: mats.glow }); if (isPainted(d)) finishWild(d, { A, B, D, terrainHeight, shoreR, palm }); return; }   // the Depths and the Corpse Light (namedisles.js)
+  if (d.lm) { lmDecor(d, rng, A, B, D, extra, { terrainHeight, shoreR, spot, palm, fern, flowers, mossRock, houseKind, person, beachedBoat, washing, crateBox, barrel, driftwood, chest, lighthouse }); if (isPainted(d)) finishWild(d, { A, B, D, terrainHeight, shoreR, palm }); return; }
   if (d.blight) { blightDecor(d, rng, A); extra.hutB = new Builder(); darkHut(d, rng, extra.hutB); return; }   // the hut in its own mesh: hidden until the story reaches it
   DSTYLE = darkStyle(d);
   const palms = (n, t0, t1, hMin = 0.8, s0 = 0.9) => {
@@ -1506,7 +1508,15 @@ function decorate(d, rng, A, B, D, extra) {
       NO_CHILD = d.custom === 'nochildren';
       const n = Math.round((6 + Math.floor(rng() * 3)) * Math.max(1, d.r / 25));
       let placed = 0;
-      const housesLog = [], hk = (a, b, x, y, z, ry, r, k) => { housesLog.push([x, z]); return houseKind(a, b, x, y, z, ry, r, k); };
+      const housesLog = [], feet = [];   // feet: each house's footprint as built (its own frame), for the harbour finish
+      const hk = (a, b, x, y, z, ry, r, k) => {
+        housesLog.push([x, z]);
+        const i0 = a.p.length, out = houseKind(a, b, x, y, z, ry, r, k), c = Math.cos(ry), sn = Math.sin(ry);
+        let hw = 0.8, front = 0.8, rad = 1.2;
+        for (let i = i0; i < a.p.length; i += 3) { if (a.p[i + 1] > y + 1.6) continue; const dx = a.p[i] - x, dz = a.p[i + 2] - z; hw = Math.max(hw, Math.abs(dx * c - dz * sn)); front = Math.max(front, dx * sn + dz * c); rad = Math.max(rad, Math.hypot(dx, dz)); }
+        feet.push({ x, z, ry, kind: k, hw: Math.min(hw, 3.6), front: Math.min(front, 3.4), r: Math.min(rad, 4) });
+        return out;
+      };
       CUR_FLAG = d.flag; CUR_EXTRA = extra;
       const calm = isPainted(d), SPARE = new Builder();   // the painted islands are calmer: small clutter is built into a buffer nobody draws, so nothing else moves
       const VS = { d, rng, dockTh, A, B, D, extra, kit: CUR_KIT, houseKind: hk, flag: d.flag, spot, palm, barrel, crateBox, fishRack, fence, ropeCoil, beachedBoat, shoreR, terrainHeight, angleDiff, paint: SD.paint, boatAt, lighthouse, deadTree };
@@ -1638,6 +1648,7 @@ function decorate(d, rng, A, B, D, extra) {
       }
       PAINT = null; NO_CHILD = false; CUR_FLAG = null; setFin(null); CUR_EXTRA = null; CUR_KIT = null;
       if (tamaLook) tamaPolish({ ...VS, calm, R, z0, z1, terrainHeight, palm, shoreR }, tamaLook, tamaHouses);   // its own rng: nothing after it moves
+      else if (calm) finishHarbour({ d, dockTh, A, B, D, R, z0, z1, terrainHeight, shoreR, palm }, feet);
       const nW = 11;
       for (let i = 0; i < nW; i++) {
         const th = (i / nW) * Math.PI * 2 + rng() * 0.2, rho = shoreR(d, th) * 0.8;
@@ -1666,6 +1677,7 @@ function decorate(d, rng, A, B, D, extra) {
     }
   }
   plantIsland(d, { A, B, D, spot, terrainHeight, shoreR, angleDiff, rng: mulberry32((d.seed * 7 + 911) >>> 0) });   // the region's plants (flora.js), on their own rng
+  if (isPainted(d) && d.type !== 'harbour') finishWild(d, { A, B, D, terrainHeight, shoreR, palm });
   darkRuins(d, D);   // the run-down things of its dark mood (DSTYLE)
   lonelyLamp(d, A, extra);   // a lamp on a lonely shore that is out by the time you get there
 }
@@ -1720,11 +1732,10 @@ export class Island {
     regionDecor(d, A, extra, { shoreR, terrainHeight, desc: (cx, cz) => (CUR_WORLD ? CUR_WORLD.desc(cx, cz) : null), seed: CUR_WORLD ? CUR_WORLD.seed : 0 });
     if (extra.lamp) d.lampAt = { x: d.x + extra.lamp.x, z: d.z + extra.lamp.z, y: extra.lamp.y };   // where its light is (the Guild's lights, oil burn)   // the region's own things on the water (buoys, stilt houses, coral, lamps, roofs)
 
-    const painted = isPainted(d);   // the painted look (painted.js PAINTED_ISLES)
+    const painted = isPainted(d);   // the painted look (painted.js)
     const groundAt = (x, z) => Math.max(0, terrainHeight(d, x || 0.001, z));
     let ground = null;
-    // a cliff keeps the plain ground mesh: a texture laid from above would smear down its walls
-    if (painted && d.nm !== 'gloomhaven') {
+    if (painted && paintsGround(d)) {
       const tone = (h, slope, n) => { const c = new THREE.Color().copy(faceColor(d, h, slope, n)); if (d.hue || d.satK || d.lumK) c.offsetHSL(d.hue, d.satK, d.lumK); return c; };
       const own = d.id === '0,-1' ? null : { sand: tone(0.4, 0, 0.5), wet: tone(0.05, 0, 0.5), grass: [tone(Math.max(1, d.H), 0, 0.8), tone(Math.max(1, d.H), 0, 0.2)] };
       ground = paintGround(d, terrain, [A, B], shoreR, terrainHeight, own);   // before the gradient: it only reads the shapes

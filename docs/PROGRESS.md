@@ -3336,3 +3336,8 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - `docs/proposals/world/PAINT_STYLESHEET.md`: how to paint an island to Tama's standard, for when the owner says "rebuild them".
 - Verified: headless stills of Tama and Gloomhaven at four hours and under full cloud; load times (Tama 151 ms, Velto 92 ms headless). Not verified: how the shadows move in real time, frame rate on real hardware, the deep-dread look.
 
+## 2026-12-22: every island painted and finished
+- `src/painted.js`: on for all islands; painted ground on gentle ones, sized to the island.
+- `src/harbourfinish.js`: per water, paving, front yards, landing, pier rails, two lamps, trees, palms, bank grass and one feature. `src/wildfinish.js`: a pass per wild kind; landmarks and named isles get shore stones and tufts only.
+- Verified: all 297 islands within 20 cells build; headless stills of one harbour per water and one island per kind; `npm run smoke`. Load headless: harbours about 150 to 210 ms (worst 297), wild islands 6 to 55 ms. Not verified: the other islands by eye, walking ashore on the changed ones, frame rate on real hardware, motion.
+

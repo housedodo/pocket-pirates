@@ -1,8 +1,8 @@
 # Style sheet: how to give an island the painted look
 
 Read this before painting any island. It records what was done to Harbour Tama, which is the standard every island is held to.
-Owner, 2026-12-22: "I want a detailed change that fits the style just how you changed tama." The one-pass, keep-it-cheap limit
-in `PAINT_ALL_PLAN.md` was for that moment only and no longer applies. **The rebuild still waits for the owner to say "rebuild them".**
+Owner, 2026-12-22: "I want a detailed change that fits the style just how you changed tama." The rebuild of every island was
+asked for the same day; what each kind of island has had, and what is still to do by hand, is in `PAINTED.md`.
 
 ## 1. The aim
 Pixel-textured low-poly: faceted shapes, painted surfaces with several tones each, a warm lit side and a cool shaded side, and

@@ -1,24 +1,22 @@
-# The painted look: which islands have it
+# The painted look: what each island has had
 
-The list the game reads is `PAINTED_ISLES` in `src/painted.js`. Add a row here and a line there together.
-Every island not in this table is still in the old look. Seed 1337.
+Every island is painted (`src/painted.js`): the second atlas, the gradient up each model, the sun, fewer small props, and on
+gentle islands a painted ground. `?painted=0` shows the old look (not in the full game). Seed 1337. How to do it:
+`PAINT_STYLESHEET.md`.
 
-| Island | Id (cell) | Water | Changed | Pictures |
-|---|---|---|---|---|
-| Harbour Tama | `0,-1` | home | 2026-12-22 | `tama_calm.png` |
-| Harbour Velto | `-2,-1` | home | 2026-12-22 | `painted_five.png` |
-| Little Belll | `16,-1` | Free Cays | 2026-12-22 | `painted_five.png` |
-| Little Fen | `0,-15` | Crown | 2026-12-22 | `painted_five.png` |
-| Port Monia | `-5,-2` | Lantern | 2026-12-22 | `painted_five.png` |
-| Port Perto | `-11,5` | Reef | 2026-12-22 | `painted_five.png` |
-| Gloomhaven Isle | `6,-5` | Crown | 2026-12-22 | `gloomhaven_redesign.png` |
+| Islands | Finish | Where it lives | Date |
+|---|---|---|---|
+| Harbour Tama | the garden harbour, by hand | `tamapolish.js` | 2026-12-22 |
+| Gloomhaven Isle | redesigned rock | `gloomrock.js`; pier finish | 2026-12-22 |
+| Other harbours | a finish per water: paving, yards, landing, pier rails, lamps, planting, one feature | `harbourfinish.js` | 2026-12-22 |
+| Named places that are harbours | pier finish only; hand-made otherwise | `harbourfinish.js` | 2026-12-22 |
+| Sandbar, atoll, treasure, jungle, rocky, volcano, mangrove | a pass per kind: wrack and drift, undergrowth, a tall tree, roots and reeds, rock ribs | `wildfinish.js` | 2026-12-22 |
+| Landmarks and the other named isles | shore stones and tufts only; their shapes are as they were | `wildfinish.js` | 2026-12-22 |
+| Haven Hesk, the dark hut island, Hesper's rock | textures and shading only (story places, left bare) | | |
 
-Gloomhaven is more than painted: its rock is redesigned (`src/gloomrock.js`: one arched vault, two horns, stacks round the back,
-hung lanterns) and it keeps the plain ground mesh, since a ground texture laid from above would smear down its cliffs. The cave
-channel, the pier, the houses and what the place does are unchanged; `?painted=0` shows the old rock.
+Velto, Little Belll, Little Fen, Port Monia and Port Perto were painted first (`painted_five.png`) and now have their water's
+finish too.
 
-Not yet: every other harbour (no Drowned one has it), the wild islands, and the other hand-made places (`landmarks.js`, the other named isles).
-
-What "painted" means: the second atlas, the painted ground with cast and contact shadows (each island keeps its own ground
-colours; Tama has its own palette), the gradient up each model, and fewer small props. On the five after Tama the thinning is
-lighter (casks, crates, coils, racks, fences, washing lines); only Tama's own garden finish was thinned by hand.
+## Still to do by hand
+Landmarks and named isles one at a time (the style sheet's full pass, one silhouette and finish each); the tall banks under
+stepped harbours; each harbour's houses (families have their trim, not yet Tama's door frames, sills and climbers).
