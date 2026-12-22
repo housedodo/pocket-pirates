@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { psxMaterial, U } from './psx.js';
 import { GLSL_CALM, GLSL_SEA_HEAD, GLSL_SEA_BODY, shoreCalm } from './seawater.js';
+import { params } from './core/config.js';
 
 const CELL = 5, SEG = 150, SIZE = CELL * SEG;
 
@@ -82,6 +83,46 @@ export function drawnWaveHeight(x, z, t, amp = 1) {
   const hc = waveHeight(X + CELL, Z + CELL, t, amp); return hc + (1 - u) * (hb - hc) + (1 - v) * (hd - hc);
 }
 
+// FOAM (docs/proposals/LEAD_SPEC.md 3): the textures and what the fragment shader makes of them; src/seafoam.js writes them.
+// `?foam=0` leaves every line of it out of the shader, so the sea is drawn exactly as before.
+export const FOAM_ON = params.get('foam') !== '0';
+/** the foam window: FOAM_N x FOAM_N texels, 1 unit each, a byte of strength; its corner in the world is uFoamWin.xy */
+export const FOAM_N = 128;
+/** the shore outline: a row per uIsl entry, SHORE_A radii round it, a byte each = radius / SHORE_MAX */
+export const SHORE_A = 64, SHORE_MAX = 96;
+export const foamData = new Uint8Array(FOAM_N * FOAM_N), shoreData = new Uint8Array(SHORE_A * NISL);
+export const foamTex = new THREE.DataTexture(foamData, FOAM_N, FOAM_N, THREE.RedFormat);   // (nearest, no mipmaps: DataTexture's own settings)
+export const shoreTex = new THREE.DataTexture(shoreData, SHORE_A, NISL, THREE.RedFormat);
+shoreTex.wrapS = THREE.RepeatWrapping; shoreTex.magFilter = shoreTex.minFilter = THREE.LinearFilter;   // smooth round the circle; each row is read at its own centre
+foamTex.needsUpdate = shoreTex.needsUpdate = true;
+U.uFoam = { value: foamTex }; U.uFoamShore = { value: shoreTex };
+U.uFoamWin = { value: new THREE.Vector4(-1e6, -1e6, 0, 0) };   // x, z: the window's corner; z: how far the foam has gone to bone (0..1)
+// the foam's colour: white as the surf has always been, bone (#ecd69c a third of the way to grey) in the Dim and the Lid
+const FOAM_COL = 'mix(vec3(0.94, 0.97, 0.96), vec3(0.83, 0.78, 0.63), uFoamWin.z) * (0.35 + 0.65 * uLight)';
+
+// near land, the islands' loop: the same, and it remembers the nearest island (for its outline) and the nearest sandbank
+const GLSL_NEAR_OLD = `for (int i = 0; i < ${NISL}; i++) { vec3 I = uIsl[i]; float e = isd(vWP.xz, I); sd = min(sd, e); if (I.z >= 0.0) sdI = min(sdI, e); }`;
+const GLSL_NEAR_FOAM = `float fmRow = -1.0, fmSand = 1e4; vec2 fmQ = vec2(0.0);
+          for (int i = 0; i < ${NISL}; i++) { vec3 I = uIsl[i]; float e = isd(vWP.xz, I); sd = min(sd, e); if (I.z >= 0.0) { if (e < sdI) { sdI = e; fmRow = float(i); fmQ = vWP.xz - I.xy; } } else fmSand = min(fmSand, e); }`;
+// the surf follows the coast: the circle distance is swapped for the distance to the true shore at this angle
+const GLSL_SURF_HEAD = `if (fmRow >= 0.0) {
+              float fmR = texture2D(uFoamShore, vec2(atan(fmQ.y, fmQ.x) / 6.2831853, (fmRow + 0.5) / ${NISL.toFixed(1)})).r * ${SHORE_MAX.toFixed(1)};
+              if (fmR > 0.0) { sdI = length(fmQ) - fmR; fmLand = step(0.0, sdI); }
+            }
+            float fmMurk = 1.0 - smoothstep(0.0, 90.0, length(vWP.xz - uMurk.xy) - uMurk.z);
+            `;
+// the churned water: the foam window, in three dithered steps, never on land, in the black pool, the hut's murk or the still water
+const GLSL_WINDOW = `{
+            vec2 fmP = vWP.xz - uFoamWin.xy;
+            float fmV = texture2D(uFoam, fmP / ${FOAM_N.toFixed(1)}).r;   // (outside the window the texture's edge is read, which is always empty)
+            fmV *= 1.0 - smoothstep(${(FOAM_N / 2 - 14).toFixed(1)}, ${(FOAM_N / 2 - 2).toFixed(1)}, length(fmP - ${(FOAM_N / 2).toFixed(1)}));   // thins out toward the rim, so the window has no square edge
+            float fmStill = (1.0 - uMega2.x) * (1.0 - smoothstep(0.0, 60.0, megaBoxD(vWP.xz)));
+            fmV *= fmLand * (1.0 - clamp(mk * 4.0, 0.0, 1.0)) * (1.0 - clamp(fmStill * 4.0, 0.0, 1.0)) * (1.0 - uPit.w * (1.0 - step(uPit.z + 6.0, length(vWP.xz - uPit.xy))));
+            float fmStep = floor(fmV * 3.0 + bay4(gl_FragCoord.xy)) / 3.0;
+            outc = mix(outc, ${FOAM_COL}, fmStep * 0.85);
+          }
+          `;
+
 const GLSL_SHORE = /* glsl */`
 uniform vec3 uIsl[${NISL}]; uniform float uRough; uniform vec3 uSkyHor;
 // a negative radius is a sandbank under the water (systems/shallows.js): its edge wanders (no drawn circle), and it has no surf
@@ -136,7 +177,7 @@ export class Ocean {
                 vWP = wp0.xyz + vec3(0.0, wh, 0.0);`,
       },
       fragmentColor: {
-        head: `varying vec3 vWP; uniform float uMoonPath; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uMurk; uniform float uOcean; uniform vec2 uWindDir; uniform vec4 uGust[4]; uniform float uRain;
+        head: `varying vec3 vWP; uniform float uMoonPath; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uMurk; uniform float uOcean; uniform vec2 uWindDir; uniform vec4 uGust[4]; uniform float uRain;${FOAM_ON ? ' uniform sampler2D uFoam; uniform sampler2D uFoamShore; uniform vec4 uFoamWin;' : ''}
           ${GLSL_WAVEFN}
           float bay2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
           float bay4(vec2 a) { return bay2(0.5 * a) * 0.25 + bay2(a); }   // ordered dither, so smooth light still reads as pixels
@@ -247,7 +288,7 @@ export class Ocean {
           // ---- near land: the seabed shows through the shallows, fish shadows drift over it, and waves roll in and break on the shore
           float sd = 1e4;
           float sdI = 1e4;   // the islands alone: only a real shore has surf
-          for (int i = 0; i < ${NISL}; i++) { vec3 I = uIsl[i]; float e = isd(vWP.xz, I); sd = min(sd, e); if (I.z >= 0.0) sdI = min(sdI, e); }
+          ${FOAM_ON ? 'float fmLand = 1.0; ' + GLSL_NEAR_FOAM : GLSL_NEAR_OLD}
           float dz = bay4(gl_FragCoord.xy);
           if (sd < 45.0) {
             float clear = (1.0 - smoothstep(2.0, 38.0, sd)) * (0.35 + 0.65 * uLight);
@@ -273,11 +314,11 @@ export class Ocean {
               }
             }
             // breakers: lines of foam rolling in toward the shore, broken up, bunching and washing up at the edge
-            float roll = sd / (5.0 + 3.0 * vn(vWP.xz * 0.03)) + uTime * 0.32 + 0.6 * vn(vWP.xz * 0.05);   // uneven spacing, bent lines
+            ${FOAM_ON ? GLSL_SURF_HEAD : ''}float roll = ${FOAM_ON ? 'min(sdI, fmSand)' : 'sd'} / (5.0 + 3.0 * vn(vWP.xz * 0.03)) + uTime * 0.32 + 0.6 * vn(vWP.xz * 0.05);   // uneven spacing, bent lines
             float brk = step(0.88, fract(roll)) * step(0.5, vn(vWP.xz * 0.045 + vec2(uTime * 0.05, 0.0))) * step(0.4, vn(vWP.xz * 0.4 + vec2(uTime * 0.2, 0.0)));   // only stretches of each line break
             float near = 1.0 - smoothstep(2.0, 16.0, sdI);
             float wash = (1.0 - smoothstep(0.0, 3.5 + 1.5 * sin(uTime * 0.6), sdI)) * step(0.35, vn(vWP.xz * 0.5 + uTime * 0.1));
-            outc = mix(outc, vec3(0.94, 0.97, 0.96) * (0.35 + 0.65 * uLight), clamp(brk * near * 0.8 + wash * 0.7, 0.0, 1.0) * (1.0 - smoothstep(-2.0, 1.0, -sd)));
+            outc = mix(outc, ${FOAM_ON ? FOAM_COL : 'vec3(0.94, 0.97, 0.96) * (0.35 + 0.65 * uLight)'}, clamp(brk * near * 0.8 + wash * 0.7, 0.0, 1.0) * (1.0 - smoothstep(-2.0, 1.0, ${FOAM_ON ? '-min(sdI, fmSand))) * (1.0 - clamp(fmMurk * 4.0, 0.0, 1.0))' : '-sd))'});
           }
           { // the still water (systems/megaliths.js): no foam, no streaks, no glitter; one flat dark sheet with the sky laid faintly in it
             float still = (1.0 - uMega2.x) * (1.0 - smoothstep(0.0, 60.0, megaBoxD(vWP.xz)));
@@ -338,7 +379,7 @@ export class Ocean {
             murk = mix(murk, vec3(0.22, 0.22, 0.13), scum * 0.45 * smoothstep(0.3, 1.0, mk));
             outc = mix(outc, murk * uLight, mk * 0.92);
           }
-          #ifdef USE_FOG
+          ${FOAM_ON ? GLSL_WINDOW : ''}#ifdef USE_FOG
           { // the sea's square edge (visual QA 2026-11-19): from a high camera the mesh's rim showed as a diamond against the sky; the last
             // stretch before the rim goes to the fog's own colour, so the sea always ends in fog, however high the view
             vec2 dd = abs(vWP.xz - cameraPosition.xz); float rim = max(dd.x, dd.y);
