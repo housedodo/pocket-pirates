@@ -5,6 +5,7 @@
 //     and the sea goes quiet (walkBack); the helm is yours again when it is a speck, and the world turns a few minutes later (endgame.js)
 //   - Your Seat is seatroom.js (run from endgame.js startSeat)
 // No words of its own: the lines are the endings' own (table.js). The HUD stays off while any of these runs (RULES 16).
+import { createEclipseRift } from '../eclipserift.js';
 import { rt, G } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { LM } from '../landmarks.js';
@@ -133,6 +134,21 @@ const SHOTS = {
     cam: (k, P, d) => ({ pos: [P.x - 18, 3.2, P.z + 20], look: [d.x + 36, 3.4 + k, d.z - 14] }) },
 };
 /** play the scene for an ending, then call onDone (main.js puts the card's buttons over the live view) */
+/** She Rises: the Eclipse Rift pixel picture over the live view (eclipserift.js); opening, then loop, then locked when the lines end */
+function riftOverlay() {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'position:fixed;inset:0;background:#07050c;display:flex;align-items:center;justify-content:center;z-index:28';
+  const cv = document.createElement('canvas'); cv.style.cssText = 'width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;image-rendering:pixelated';
+  wrap.appendChild(cv); document.body.appendChild(wrap);
+  const rift = createEclipseRift(cv), t0 = performance.now(); let locked = false, raf = 0;
+  const frame = () => {
+    const t = (performance.now() - t0) / 1000;
+    if (locked) rift.setEndingPhase('ending_lock', t); else if (t < 2) rift.setEndingPhase('opening', t); else rift.setEndingPhase('loop', t - 2);
+    raf = requestAnimationFrame(frame);
+  };
+  frame(); window.__rift = rift;
+  return { lock: () => { locked = true; }, stop: () => { cancelAnimationFrame(raf); wrap.remove(); } };
+}
 export function playShot(id, lines, onDone) {
   const c = SHOTS[id], d = tableDesc(), ship = G.ship;
   hold();
@@ -158,10 +174,11 @@ export function playShot(id, lines, onDone) {
     rt.camOverride = c.cam(k * k * (3 - 2 * k), P, d);
     if (c.ships && !T.struck && T.t > 9) { T.struck = true; rt.shake = 0.5; if (G.audio) G.audio.play('bump', { vol: 1 }); }   // the strike, and the run
   };
+  const rv = id === 'rises' ? riftOverlay() : null;
   rt.endTick(0);
-  rt.endCleanup = () => { document.body.classList.remove('endwarm'); if (c.force) w.force = null; if (c.dread === 0) { rt.forced = null; rt.dread = 0.02; } for (const s of T.ships) { const T2 = G.traffic, i = T2 ? T2.ships.indexOf(s) : -1; if (i >= 0) { T2.scene.remove(s.root); if (s.wake) s.wake.dispose(T2.scene); T2.ships.splice(i, 1); } } T.ships = []; ship.root.visible = true; };
+  rt.endCleanup = () => { if (rv) rv.stop(); document.body.classList.remove('endwarm'); if (c.force) w.force = null; if (c.dread === 0) { rt.forced = null; rt.dread = 0.02; } for (const s of T.ships) { const T2 = G.traffic, i = T2 ? T2.ships.indexOf(s) : -1; if (i >= 0) { T2.scene.remove(s.root); if (s.wake) s.wake.dispose(T2.scene); T2.ships.splice(i, 1); } } T.ships = []; ship.root.visible = true; };
   let i = 0;
-  const next = () => { if (i < lines.length) caption(lines[i++], 5600, next); else onDone(); };
+  const next = () => { if (i < lines.length) caption(lines[i++], 5600, next); else { if (rv) rv.lock(); onDone(); } };
   setTimeout(next, 3000);
 }
 /** the Tune's shot (kept by its old name) */
