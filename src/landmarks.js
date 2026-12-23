@@ -6,6 +6,7 @@
 //   the Halved Isle inside a fog bank     -> Lantern 2 (a lens lantern cuts the fog)
 // The world (world.js) asks this file for the height, colour and props of a landmark; everything else (charting, landfall,
 // collisions) treats it as its base type.
+import { buildHeight, buildColor, buildFort, buildTower, buildPress, buildShelter, buildCustoms } from './landmarkbuilds.js';
 import * as THREE from 'three';
 import { TILE } from './textures.js';
 import { smoothstep } from './util.js';
@@ -107,7 +108,7 @@ export function lmHeight(d, t, th, n) {
       const cliff = d.H * (0.9 + n * 0.2) * (1 - 0.15 * t);
       return soft + (cliff - soft) * k;
     }
-    default: return null;
+    default: return buildHeight(d, t, th, n);
   }
 }
 
@@ -127,14 +128,14 @@ export function lmColor(d, hc, slope, noise) {
       if (slope > 0.6) { const band = Math.floor(hc * 1.4) % 3; return col(['#9a6a48', '#b8a078', '#7a5a4a'][band]); }   // strata where the island was cut
       return noise > 0.55 ? col('#6a9a48') : noise > 0.3 ? col('#7aa858') : col('#a89a62');
     }
-    default: return null;
+    default: { const c = buildColor(d, hc, slope, noise); return c && col(c); }
   }
 }
 
 const GREENS = ['#2f6a2c', '#3c7a32', '#286028', '#4a8a3a', '#1f5a2a'];
 /** props of a landmark. A = always, B = bright mood, D = dark mood (only used sparingly), h = world.js helpers */
 /** the dark-mood ground colour of each hand-made place (docs/ART_SPEC.md 6): stone goes violet-grey, greens go yellow-grey, bone and bleach */
-export const LM_DARK = { crag: '#5a5262', bell: '#4a4a52', grove: '#4a5a40', keeper: '#8a8478', ribs: '#d8d0c0', lagoon: '#a89aa8', broken: '#8a7e78', namewall: '#e4dcc4', archive: '#c8c2b4', tower: '#0e0c12' };
+export const LM_DARK = { crag: '#5a5262', bell: '#4a4a52', grove: '#4a5a40', keeper: '#8a8478', ribs: '#d8d0c0', lagoon: '#a89aa8', broken: '#8a7e78', namewall: '#e4dcc4', archive: '#c8c2b4', tower: '#0e0c12', press: '#4a423e', ilse: '#5e5862' };
 export function lmDecor(d, rng, A, B, D, extra, h) {
   const mk = () => new A.constructor(), st = (b, when, mat) => (extra.states = extra.states || []).push({ b, when, mat });   // state props (world.js Island)
   const at = (x, z) => h.terrainHeight(d, x, z);
@@ -347,17 +348,10 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
     }
     // ---- the places of the exploration story (docs/WORLD_REDESIGN.md 5.6) in their art (docs/ART_SPEC.md 6).
     // Props that depend on the sea or the story are `states` (built once, shown when `when(isl)` says so).
-    case 'customs': {   // a long grey pier, a white-grey hut roof, a flag on a 5-high pole, a ledger desk; one steady lamp at the pier end by night
-      for (let i = 0; i < 12; i++) A.box(-8 + i * 1.6, 0.5, 0, 1.5, 0.18, 1.8, '#7a7a78', TILE.planks);
-      A.box(9, 0.6, 0, 2.2, 1.8, 2.0, '#9a9a96', TILE.wall); A.box(9, 2.4, 0, 2.6, 0.25, 2.4, '#d8d8d4', TILE.roof);
-      A.cyl(-8.5, 0.4, 0.9, 0.09, 0.09, 5, 6, '#6a4a30', TILE.bark); A.box(-8.1, 4.8, 0.9, 1.4, 0.8, 0.05, '#4a6ac0', TILE.flag, TILE.flag, '#3a3a48');
-      A.box(6, 0.7, 1.1, 1.2, 0.5, 0.7, '#8a6a48', TILE.planks); A.cyl(5.8, 1.2, 1.1, 0.14, 0.12, 0.14, 6, '#f0ece4', TILE.white); A.cyl(6.3, 1.2, 1.1, 0.14, 0.12, 0.14, 6, '#f0ece4', TILE.white);
-      A.cyl(-9.4, 0.4, 0, 0.07, 0.07, 2.6, 4, '#4a4a50', TILE.stone);
-      const L = mk(); L.cyl(-9.4, 3.0, 0, 0.35, 0.35, 0.5, 6, '#ffd060', TILE.glow, false); st(L, (i) => i.tod && i.tod.night > 0.45);
-      break;
-    }
+    case 'customs': buildCustoms(d, A, st, mk); break;
     case 'teo': case 'ilse': {   // a person and a fire each; the fire (1.6 high, flickering) burns only on a calm night, and the two mirror each other
       const teo = d.lm === 'teo', p = P(1.0, 0.3);
+      buildShelter(d, A, at);
       h.person(A, p[0], p[1], p[2], rng, teo ? '#8a4a2a' : '#3a4a6a');
       A.blob(p[0] + 1.4, p[1], p[2], 0.5, 0.18, 0.5, '#3a3430', TILE.stone, 0.2, 3);   // cold logs by day
       if (!teo) { A.cyl(p[0] - 1.6, p[1], p[2], 0.07, 0.07, 3.5, 4, '#5a4636', TILE.bark); A.box(p[0] - 1.6, p[1] + 0.5, p[2] + 0.5, 0.7, 0.08, 0.5, '#6a4a30', TILE.planks); }   // her lamp pole and stool
@@ -402,28 +396,8 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
       for (let n = 1; n <= 3; n++) { const Wm = mk(); for (let k = 0; k < 22; k += 2) Wm.box(-7.2 + k * 0.68, 1 + (rows - 1 - n) * 1.25 - 0.6, 2.03, 0.38, 0.14, 0.04, '#0a0a0e', TILE.stone); st(Wm, (i) => i.gctx.lvl && i.gctx.lvl[2] >= n); }   // the wet rows creep as the question rises
       break;
     }
-    case 'archive': {   // a pale fort with a flag pole, one lit window (1.6 x 1.8) among dark slits; a second window lights as the question rises
-      A.box(0, 0, 0, 9, 7, 7, '#d8d2c4', TILE.wall); A.box(0, 7, 0, 10, 0.5, 8, '#8a8680', TILE.stone);
-      A.box(-2.2, 3.4, 3.55, 1.6, 1.8, 0.1, '#f0d070', TILE.glow);
-      for (let k = 0; k < 3; k++) A.box(0.4 + k * 1.9, 3.4, 3.55, 0.7, 1.4, 0.1, '#2a2630', TILE.stone);
-      A.cyl(3.2, 7.5, 0, 0.1, 0.1, 5, 6, '#6a4a30', TILE.bark); A.box(3.9, 11.6, 0, 1.4, 0.8, 0.05, '#4a6ac0', TILE.flag);
-      const W2 = mk(); W2.box(2.3, 3.4, 3.56, 1.6, 1.8, 0.1, '#f0d070', TILE.glow); st(W2, (i) => i.gctx.lvl && i.gctx.lvl[3] >= 2);
-      break;
-    }
-    case 'press': {   // a fat, short brick chimney (not a lighthouse), one steady plume, a steady blue lamp 1.6 high, two seaward doors once the clue is seen
-      // (2026-11-28, the looks review: "barely any visible chimney or glow at dusk") taller and fatter, banded in dark brick, a second
-      // squat stack, and a column of smoke that leans with the wind high over it; a warm window in the press house
-      A.cyl(0, 0, 0, 2.9, 2.0, 11, 8, '#a0583c', TILE.wall, false); A.cyl(0, 11, 0, 2.3, 2.3, 0.6, 8, '#3a2a26', TILE.stone);
-      for (const y of [2.5, 5.5, 8.5]) A.cyl(0, y, 0, 2.95 - y * 0.08, 2.9 - y * 0.08, 0.35, 8, '#6a3428', TILE.wall, false);
-      A.cyl(-2.6, 0, -1.8, 1.0, 0.8, 5, 6, '#8a4a34', TILE.wall, true);
-      for (let k = 0; k < 7; k++) A.blob(0.5 * k + 0.2 * k * k * 0.1, 12.2 + k * 1.6, -0.15 * k, 1.1 + k * 0.35, 0.8, 1.1 + k * 0.35, k < 2 ? '#8a8682' : '#b8b4b0', TILE.white, 0.25, k);
-      { const Wn = mk(); Wn.box(4.6, 0.8, 2.72, 0.9, 0.7, 0.08, '#ffc870', TILE.glow); st(Wn, () => true, mats.glow); }
-      A.box(3.6, 0, 1, 3.4, 2.2, 3.0, '#d8c8a8', TILE.wall); A.gable(3.6, 2.2, 1, 3.8, 1.2, 3.4, '#a8382c', TILE.roof, '#d8c8a8');
-      A.box(0, 0.2, 2.3, 0.9, 1.4, 0.15, '#241c20', TILE.stone);
-      const Lm = mk(); Lm.box(-3.4, 0.3, 0.5, 0.9, 1.6, 0.9, '#2a5a9a', TILE.white); st(Lm, () => true, mats.glow);   // additive, so the night does not dim it
-      const Dr = mk(); Dr.box(-1.2, 0, 2.5, 0.9, 1.5, 0.12, '#241c20', TILE.stone); Dr.box(1.4, 0, 2.5, 0.9, 1.5, 0.12, '#241c20', TILE.stone); st(Dr, (i) => i.gctx.seen && i.gctx.seen['CL-L1-a'] !== undefined);
-      break;
-    }
+    case 'archive': buildFort(d, A, st, mk, at); break;   // a pale fort, one lit window; a second lights as the question rises
+    case 'press': buildPress(d, A, st, mk, at, mats, h); break;   // a fat brick chimney (not a lighthouse), a steady plume, a steady blue lamp
     case 'wreck': {   // a broken hull: at low water the deck stands bare, at high water it is awash; a mast with a rag to 7
       A.cyl(1.5, 0, 0, 0.12, 0.16, 7, 6, '#4a3626', TILE.bark); A.box(2.2, 6, 0, 1.3, 0.8, 0.05, '#b04a4a', TILE.sail);
       const lo = mk(); lo.push(0, -0.2, 0, 0.5, 1, 1, 1, 0.3, 0.1); lo.box(0, 0.9, 0, 7, 1.7, 2.4, '#5a4636', TILE.planks); lo.pop(); st(lo, (i) => i.tide < -0.3);
@@ -434,15 +408,7 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
       h.lighthouse(A, extra, 0, 0, 0, 1.0, d, 'slim'); extra.alwaysLit = true; extra.beamFixed = true;
       break;
     }
-    case 'tower': {   // a black tapered tower, a slit that glows only when the door is open (calm night), a second slit above it in the dark, one pale shaft
-      A.cyl(0, 0, 0, 3.0, 1.5, d.H, 8, '#18161c', TILE.stone, true, '#2a2830');
-      A.box(0, d.H * 0.55, 1.9, 0.5, 1.2, 0.1, '#0a0a0e', TILE.void); A.box(0, 0.2, 3.1, 1.0, 1.6, 0.2, '#0a0a0e', TILE.void);
-      D.box(0, d.H * 0.8, 1.6, 0.4, 1.0, 0.1, '#0a0a0e', TILE.void);
-      const G = mk(); G.box(0, d.H * 0.55, 1.95, 0.5, 1.2, 0.1, '#e8f060', TILE.glow); st(G, (i) => i.tod && i.tod.night > 0.45 && i.gctx.calm);
-      const R = mk(); R.push(0, d.H * 0.55, 2.2, 0, 1, 1, 1, -1.25, 0); R.cyl(0, 0, 0, 0.15, 1.7, 14, 6, '#1c2810', TILE.white, false); R.pop(); st(R, (i) => i.tod && i.tod.night > 0.45 && i.gctx.calm, mats.glow);   // a pale shaft down into the sea
-      const Dl = mk(); Dl.box(0, 0.2, 3.15, 1.0, 1.6, 0.2, '#3a3a42', TILE.stone); st(Dl, (i) => i.gctx.seen && i.gctx.seen['CL-L3-a'] !== undefined && i.tod && i.tod.night > 0.45);
-      break;
-    }
+    case 'tower': buildTower(d, A, D, st, mk, at, mats, h.shoreR); break;   // black, tapering, a slit that glows only on a calm night
     case 'street': {   // gabled roofs aligned radially at and just under the water; at high water most are gone, a blue door shows only at the lowest water
       const hid = mk();
       for (let i = 0; i < 9; i++) {

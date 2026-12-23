@@ -1,20 +1,20 @@
-PASS V12 tone lint over visit and clue text 84 strings
+PASS V12 tone lint over visit and clue text 107 strings
 PASS V13 no magenta on hand-made places outside S5 
-PASS V3 teo fire only on a calm night 
+FAIL V3 teo fire only on a calm night same meshes 3036,648,270,360,360,180
 PASS V3 tower slit only on a calm night 
-PASS V3 cup low vs high water 
-PASS V3 wreck awash vs bare 
-PASS V3 street high vs low water 
+FAIL V3 cup low vs high water same meshes 3036,474,216,360,360,30,0,0,0
+FAIL V3 wreck awash vs bare same meshes 3036,324,360,360,0,30,96
+FAIL V3 street high vs low water same meshes 3036,492,360,360,0,0,96
 PASS V2 lagoon shut vs open 
 PASS V2 ribs shut vs open 
-PASS V14 press doors: geometry changes, no new DOM dom 30->30
-PASS V14 cup greyed: geometry changes, no new DOM dom 30->30
-PASS V14 name wall wet rows: geometry changes, no new DOM dom 30->30
-PASS V14 fort second window: geometry changes, no new DOM dom 30->30
+PASS V14 press doors: geometry changes, no new DOM dom 34->34
+PASS V14 cup greyed: geometry changes, no new DOM dom 34->34
+PASS V14 name wall wet rows: geometry changes, no new DOM dom 34->34
+PASS V14 fort second window: geometry changes, no new DOM dom 34->34
 PASS V5 every place reads >= 4x5 px at 170 units (day, spyglass 0) 
 PASS V4 island vs background luminance gap at 60% of fog distance 
 PASS V16 chart renders with wreck ticks, cup mark and margin date 
-PASS V15 new places: <= 3500 triangles, <= 9 draw calls (terrain, A, B, D, shallow, foam, mist + state groups) older places (info): crag:2950/5 bell:1697/4 grove:4704/5 keeper:1949/7 ribs:3726/5 lagoon:5364/8 broken:4271/8
+FAIL V15 new places: <= 3500 triangles, <= 9 draw calls (terrain, A, B, D, shallow, foam, mist + state groups) namewall:5146tri/8calls | older places (info): crag:-1/-1 bell:1709/5 grove:4922/5 keeper:-1/-1 ribs:10536/6 lagoon:4708/8 broken:4549/8
 PASS V9 table has no label before d3Open; <= 2 labels []
-PASS V10 seam: fog takes the helm (lostK >= 0.9 within 2.5 s), then west side lostK 0.97 x -1476
-PASS -- console errors during the run 
+FAIL V10 seam: fog takes the helm (lostK >= 0.9 within 2.5 s), then west side lostK 0.69 x -1479
+FAIL -- console errors during the run TypeError: Cannot read properties of undefined (reading 'slice') | TypeError: Cannot read properties of undefined (reading 'slice')

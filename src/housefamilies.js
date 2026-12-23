@@ -19,7 +19,7 @@
 // draws from that. Variety inside: one or two units, an extension (lean-to, hood, deck), shutters open or shut, a little lean.
 import { TILE } from './textures.js';
 
-const shade = (hex, k = 0.82) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+const shade = (hex, k = 0.82) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
 const pick = (a, k) => a[Math.floor(k * a.length) % a.length];
 const h01 = (x, z, s) => { const v = Math.sin(x * 12.9898 + z * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
 export const FAMILY_PALETTES = {
@@ -50,7 +50,65 @@ function cheer(A, K, v, x, y, z, w) {   // a flower box under a window: a painte
 export function familyHouse(A, kit, x, z, big = false) {
   const v = (s) => h01(x, z, s), wall = pick(kit.walls, v(1)), s = big ? 1.25 : 1;
   ({ chattel, gable, bermuda, stilt, classical })[kit.fam](A, kit, wall, v, s);
+  if (kit.fin) FINISH[kit.fam](A, kit, wall, v, s);
 }
+
+// ---- the painted finish of a house, each family in its own materials (owner, 2026-12-23; PAINT_STYLESHEET.md 6): what Tama's houses
+// got (framed and painted doors, sills, corners, steps, something growing up one corner), never Tama's garden everywhere. kit.fin is
+// set by world.js for painted harbours only; Tama and Haven Hesk keep their own. Nothing here reaches beyond the house's steps.
+const FDOORS = { chattel: ['#2f7a8a', '#3c6ec8', '#c8402e', '#e0a830', '#3f8a5a'], gable: ['#2a5a48', '#2a4a7a', '#7a2a28', '#3a3a44'], bermuda: ['#2f7a8a', '#3a6a9a', '#c86a5a'], stilt: ['#4a7a78', '#7a4a34', '#8a7a48'] };
+const climber = (A, x, z, top, sx, leaf, bloom) => {   // up one front corner, a little of it along the eaves; blooms in twos
+  const n = 4, st = (top - 0.25) / n;
+  for (let i = 0; i < n; i++) A.blob(x - sx * (i === n - 1 ? 0.22 : 0.04), 0.3 + (i + 0.5) * st, z, 0.24 + (i === n - 1 ? 0.12 : 0.03 * (i % 2)), st * 0.62, 0.17, i % 2 ? shade(leaf, 1.15) : leaf, TILE.white, 0.3, i);
+  if (bloom) for (let i = 0; i < 3; i++) A.blob(x - sx * [0.1, 0, 0.34][i], 0.55 + i * st * 1.25, z + 0.14, 0.15, 0.13, 0.1, bloom, TILE.white, 0.2, i);
+};
+const FINISH = {
+  chattel(A, K, wall, v, s) {
+    if (K.cheer) return;
+    const w = 2.3 * s, d = 2.5 * s, h = 1.55 * s, b = 0.32, T = K.trim, zf = d / 2;
+    for (const sx of [-1, 1]) A.box(sx * w / 2, b, zf, 0.16, h, 0.16, T, TILE.white);   // corner boards
+    A.box(0, b, zf + 0.08, 0.5, 1.32, 0.05, pick(FDOORS.chattel, v(6)), TILE.white);
+    for (const sx of [-1, 1]) A.box(sx * 0.33, b, zf + 0.07, 0.1, 1.45, 0.1, T, TILE.white); A.box(0, b + 1.4, zf + 0.07, 0.84, 0.12, 0.12, T, TILE.white);
+    for (const sx of [-1, 1]) A.box(sx * w * 0.3 * 1.05, b + 0.45, zf + 0.12, 0.6, 0.09, 0.2, T, TILE.white);   // sills
+    A.box(0, b + h + 1.05 * s - 0.1, 0, 0.26, 0.16, d + 0.35, shade(K.roof, 0.75), TILE.roof);   // the ridge
+    if (v(11) < 0.45) climber(A, (v(12) < 0.5 ? -1 : 1) * (w / 2 + 0.05), zf + 0.1, b + h, v(12) < 0.5 ? -1 : 1, '#3f7a34', pick(['#d83a8a', '#f07030', '#f0c030'], v(13)));
+  },
+  gable(A, K, wall, v, s) {
+    const w = 2.2 * s, d = 2.8 * s, tall = v(2) < 0.55, h = (tall ? 2.9 : 1.9) * s, T = K.trim, zf = d / 2;
+    A.box(0, 0, 0, w + 0.14, 0.34, d + 0.14, '#8a8480', TILE.stone);   // a plinth of grey stone
+    for (const sx of [-1, 1]) for (let i = 0; i < (tall ? 5 : 3); i++) A.box(sx * (w / 2 - 0.02), 0.42 + i * 0.52 * s, zf, i % 2 ? 0.24 : 0.34, 0.3, 0.14, T, TILE.white);   // quoins, long and short
+    A.box(0, 0, zf + 0.09, 0.5, 1.3, 0.06, pick(FDOORS.gable, v(6)), TILE.white); A.box(0, 1.36, zf + 0.1, 0.5, 0.24, 0.05, '#ffd890', TILE.white); A.box(0, 1.6, zf + 0.1, 0.8, 0.12, 0.18, T, TILE.white);   // a painted door, a fanlight, a hood
+    for (let i = 0; i < 2; i++) A.box(0, 0, zf + 0.3 + i * 0.28, 1.1 + i * 0.3, 0.26 - i * 0.12, 0.3, i ? '#4a6a9a' : '#e8e4da', TILE.stone);   // a tiled stoop
+    for (let f = 0; f < (tall ? 2 : 1); f++) for (const sx of (f ? [-0.62, 0, 0.62] : [-0.62, 0.62])) A.box(sx * w * 0.55, 0.46 + f * 1.25 * s, zf + 0.1, 0.54, 0.09, 0.2, '#d8d2c6', TILE.white);   // sills
+    if (tall && v(11) < 0.6) { A.box(0, h + 0.5 * s, zf + 0.3, 0.12, 0.12, 0.9, '#4a3a2c', TILE.bark); A.box(0, h + 0.5 * s - 0.5, zf + 0.62, 0.05, 0.5, 0.05, '#c8b080', TILE.rope); }   // the hoist beam
+    else if (v(12) < 0.5) climber(A, (v(13) < 0.5 ? -1 : 1) * (w / 2 + 0.03), zf + 0.12, h * 0.8, v(13) < 0.5 ? -1 : 1, '#3a6a3c', null);   // ivy, clipped
+    A.box(w * 0.28, h + 0.3, -d * 0.25, 0.4, 1.1, 0.4, '#a85a44', TILE.stone); A.box(w * 0.28, h + 1.4, -d * 0.25, 0.52, 0.12, 0.52, T, TILE.white);   // a chimney behind
+  },
+  bermuda(A, K, wall, v, s) {
+    const w = 2.9 * s, d = 2.5 * s, h = 1.45 * s, T = K.trim, zf = d / 2, dx = -w * 0.18;
+    A.box(0, 0, 0, w + 0.14, 0.26, d + 0.14, '#c8bca4', TILE.stone); A.box(0, h - 0.12, 0, w + 0.12, 0.12, d + 0.12, '#ffffff', TILE.white);
+    for (const o of [-1, 1]) A.box(dx + o * 0.36, 0, zf + 0.06, 0.14, 1.42, 0.12, '#ffffff', TILE.white); A.box(dx, 1.38, zf + 0.06, 0.86, 0.16, 0.16, '#ffffff', TILE.white); A.box(dx, 0, zf + 0.35, 1.0, 0.14, 0.6, '#e8e2d6', TILE.stone);
+    for (const wx of [w * 0.22, -w * 0.4]) { A.box(wx, 0.5, zf + 0.1, 0.52, 0.09, 0.2, '#ffffff', TILE.white); A.box(wx, 1.04, zf + 0.1, 0.62, 0.09, 0.2, '#ffffff', TILE.white); }   // white sill and eyebrow
+    if (v(11) < 0.55) climber(A, w / 2 * (v(2) < 0.5 ? 1 : -1), zf + 0.12, h + 0.2, v(2) < 0.5 ? 1 : -1, '#4a7a48', pick(['#e8407a', '#c078e0', '#f0a0c0'], v(12)));   // bougainvillea, on the corner away from the chimney
+  },
+  stilt(A, K, wall, v, s) {
+    const w = 2.4 * s, d = 2.2 * s, up = 0.9, h = 1.55 * s, T = K.trim, fz = 0.35 + (d + 1.0) / 2, zf = d / 2 - 0.1;
+    for (const sx of [-1, 1]) { A.box(sx * w * 0.5, up + 0.1, fz - 0.1, 0.09, 0.72, 0.09, T, TILE.bark); A.box(sx * w * 0.3, up + 0.72, fz - 0.1, w * 0.42, 0.07, 0.07, '#b8a880', TILE.rope); A.box(sx * w / 2, up + 0.1, zf, 0.13, h, 0.13, T, TILE.bark); }   // a rope rail either side of the ladder, corner posts
+    A.box(-w * 0.2, up + 0.1, zf + 0.06, 0.48, 1.36, 0.05, pick(FDOORS.stilt, v(6)), TILE.white); for (const o of [-0.3, 0.3]) A.box(-w * 0.2 + o, up + 0.1, zf + 0.06, 0.09, 1.45, 0.1, T, TILE.bark);
+    A.box(w * 0.25, up + 0.55, zf + 0.08, 0.56, 0.08, 0.2, T, TILE.planks);
+    A.push(w * 0.25, up + 1.08, zf + 0.1, 0, 1, 1, 1, -0.75, 0); A.box(0, -0.4, 0.02, 0.5, 0.42, 0.05, pick(FDOORS.stilt, v(7)), TILE.white); A.pop();   // a shutter propped open on a stick
+    A.push(0, up + h + 1.18 * s, -0.1, Math.PI / 4); A.cyl(0, 0, 0, 0.42, 0.12, 0.42, 4, shade(K.roof, 0.7), TILE.rope, true); A.pop();   // a bound cap on the thatch
+    if (v(11) < 0.6) for (let i = 0; i < 3; i++) A.blob(w / 2 - 0.1 - i * 0.28, up + 1.45 - (i % 2) * 0.16, zf + 0.14, 0.13, 0.15, 0.13, ['#c8643a', '#d8ccb0', '#4a7a78'][i], TILE.white, 0.1, i);   // floats and gourds hung under the eaves
+    A.push(0, -0.1, fz - 0.2, 0, 1, 1, 1, 0, 0.9); A.box(0.35, -0.55, 0, 0.07, 1.4, 0.07, T, TILE.bark); A.pop();   // a brace between the stilts
+  },
+  classical(A, K, wall, v, s) {   // nobody painted these: bronze gone green round the door, a worn step, dry ivy
+    const w = 2.6 * s, d = 2.6 * s, h = 1.7 * s, zf = d / 2, M = '#e8e2d4';
+    for (const sx of [-1, 1]) { A.box(sx * (w / 2 - 0.08), 0.22, zf, 0.3, h - 0.1, 0.16, M, TILE.white); A.box(sx * (w / 2 - 0.08), 0.22 + h - 0.26, zf + 0.02, 0.42, 0.16, 0.22, M, TILE.white); A.box(sx * 0.39, 0.22, zf + 0.06, 0.14, 1.36, 0.12, K.trim, TILE.white); }   // pilasters; the bronze frame
+    A.box(0, 1.54, zf + 0.06, 1.0, 0.16, 0.18, M, TILE.white); A.box(0, 0, zf + 0.42, 1.3, 0.14, 0.7, '#c2baa8', TILE.stone);
+    for (const sx of [-1, 1]) A.box(sx * w * 0.3, 0.84, zf + 0.06, 0.44, 0.1, 0.16, M, TILE.white);
+    if (v(11) < 0.5) climber(A, (v(4) < 0.5 ? -1 : 1) * (w / 2 + 0.02), zf + 0.1, h, v(4) < 0.5 ? -1 : 1, '#66705a', null);
+  },
+};
 
 function chattel(A, K, wall, v, s) {
   const w = 2.3 * s, d = 2.5 * s, h = 1.55 * s, base = 0.32, T = K.trim, two = v(2) < 0.5, roof = K.roofs ? pick(K.roofs, v(5)) : K.roof;

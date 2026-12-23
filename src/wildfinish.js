@@ -22,6 +22,7 @@ export function finishWild(d, { A, B, D, terrainHeight, shoreR, palm }) {
     each(n(3), 0.76, 0.9, 0.2, 1.4, (p) => log(p, 1.8 + r() * 1.6, '#b0a08a'));
     each(n(6), 0.8, 0.92, 0.1, 1.2, (p, i) => stone(p, 0.3 + r() * 0.4, ['#9a928a', '#857e78', '#b0a89c'][i % 3]));
   };
+  if (d.lm === 'tower' || d.lm === 'press') return;   // black rock and trodden soot: nothing grows
   if (d.lm || d.nm) { each(n(7), 0.8, 0.92, 0.1, 1.2, (p, i) => stone(p, 0.25 + r() * 0.35, ['#8a847c', '#6e6a68'][i % 2])); each(n(24), 0.45, 0.86, 0.5, 30, (p, i) => tuft(B, p, i % 2 ? '#3f8a38' : '#5aa844', 0.9)); return; }
 
   const spurs = (k, cols, hMin) => each(k, 0.58, 0.84, hMin, 30, (p, i) => {   // banded ribs of rock leaning out of the flank: the silhouette
