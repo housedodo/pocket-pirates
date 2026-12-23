@@ -1,0 +1,794 @@
+{
+ "commit": "840e95a",
+ "method": "headless Chromium with SwiftShader, no graphics card: CPU times are not frame rates; virtual 1/30 s clock",
+ "items": [
+  [
+   "build",
+   "pass",
+   "vite build ok"
+  ],
+  [
+   "isle_checks",
+   "pass",
+   "all four lines pass"
+  ],
+  [
+   "check_sizes",
+   "pass",
+   "only the three known \"0.5 isles use fewer triangles\" lines fail (seeds 1337, 11, 2024)"
+  ],
+  [
+   "triangles and draw calls vs baseline",
+   "pass",
+   "triangles down 4.4 to 9.2% in all 16 frames; draw calls within 4 of baseline except tama night 64 to 75, traced to a random Crown galleon (10 lantern glows) that the baseline run did not have"
+  ],
+  [
+   "CPU Ocean, Wake, Traffic",
+   "pass",
+   "differences follow the number of other ships in the run; not like for like"
+  ],
+  [
+   "SeaFoam.update",
+   "pass",
+   "0.019 to 0.026 ms mean a frame (budget 0.3), p95 0.1, max 0.2"
+  ],
+  [
+   "Ribcage notch",
+   "pass",
+   "0 foam texels in the pool"
+  ],
+  [
+   "Tama pier and jetty",
+   "pass",
+   ""
+  ],
+  [
+   "crossing a wake",
+   "pass",
+   ""
+  ],
+  [
+   "teleport",
+   "pass",
+   "0 foam texels one frame after a 28 and a 300 unit jump; the old wake ribbons (wake.js, unchanged) stay where they were"
+  ],
+  [
+   "storm dread 0.8",
+   "pass",
+   "no errors, window foam as designed"
+  ],
+  [
+   "atoll lagoon",
+   "pass",
+   "cell 13,1: no foam in the lagoon"
+  ],
+  [
+   "sandbank",
+   "pass",
+   "no surf on the bank"
+  ],
+  [
+   "Edge light change",
+   "fail (B)",
+   "the Gull changes tone in one frame as the Edge starts: stern panel (147,122,86) to (115,100,81) at noon, (110,80,55) to (94,81,68) at dusk, in clear air before the mist"
+  ],
+  [
+   "named raider beside trader",
+   "pass",
+   "all four crews: 0 sun-lit meshes; traders: 4 sun-lit, 5 glow meshes unlit"
+  ],
+  [
+   "crows sitting",
+   "pass",
+   "10 down on a sandbar, 6 on the rail; folded wing tips reach about where the old ones did"
+  ],
+  [
+   "smoke",
+   "pass",
+   "317 s, no console errors"
+  ],
+  [
+   "#ff2a12",
+   "pass",
+   "only in eclipserift*.js and edgeworld.js"
+  ],
+  [
+   "#ff30c8 / #ff70d0 below 0.62",
+   "pass (none added)",
+   "already before-sizes: fishing ring for dark fish (from dread 0.3), whole solar eclipse corona (from 0.4)"
+  ],
+  [
+   "frozen files vs before-sizes",
+   "pass",
+   "no difference"
+  ],
+  [
+   "waveHeight, drawnWaveHeight, waveH",
+   "pass",
+   "identical"
+  ],
+  [
+   "nearest-neighbour scaling",
+   "pass",
+   "unchanged; new shore lookup texture uses linear filtering, data only"
+  ],
+  [
+   "?foam=0&sizes=0&painted=0",
+   "pass",
+   "starts, no errors"
+  ]
+ ],
+ "places": {
+  "tama": {
+   "noon": {
+    "triangles": [
+     85038,
+     80838
+    ],
+    "drawCalls": [
+     66,
+     67
+    ]
+   },
+   "dusk": {
+    "triangles": [
+     85191,
+     80991
+    ],
+    "drawCalls": [
+     68,
+     69
+    ]
+   },
+   "night": {
+    "triangles": [
+     82219,
+     78619
+    ],
+    "drawCalls": [
+     64,
+     75
+    ]
+   },
+   "dread08": {
+    "triangles": [
+     80283,
+     76083
+    ],
+    "drawCalls": [
+     59,
+     60
+    ]
+   }
+  },
+  "monay": {
+   "noon": {
+    "triangles": [
+     80211,
+     75930
+    ],
+    "drawCalls": [
+     62,
+     62
+    ]
+   },
+   "dusk": {
+    "triangles": [
+     82047,
+     76942
+    ],
+    "drawCalls": [
+     72,
+     68
+    ]
+   },
+   "night": {
+    "triangles": [
+     78752,
+     73647
+    ],
+    "drawCalls": [
+     69,
+     65
+    ]
+   },
+   "dread08": {
+    "triangles": [
+     73295,
+     68190
+    ],
+    "drawCalls": [
+     59,
+     55
+    ]
+   }
+  },
+  "ribcage": {
+   "noon": {
+    "triangles": [
+     68755,
+     64387
+    ],
+    "drawCalls": [
+     52,
+     52
+    ]
+   },
+   "dusk": {
+    "triangles": [
+     68883,
+     64515
+    ],
+    "drawCalls": [
+     66,
+     66
+    ]
+   },
+   "night": {
+    "triangles": [
+     68903,
+     64535
+    ],
+    "drawCalls": [
+     68,
+     68
+    ]
+   },
+   "dread08": {
+    "triangles": [
+     68486,
+     64118
+    ],
+    "drawCalls": [
+     54,
+     54
+    ]
+   }
+  },
+  "s3": {
+   "noon": {
+    "triangles": [
+     73634,
+     68927
+    ],
+    "drawCalls": [
+     75,
+     75
+    ]
+   },
+   "dusk": {
+    "triangles": [
+     74296,
+     69329
+    ],
+    "drawCalls": [
+     91,
+     91
+    ]
+   },
+   "night": {
+    "triangles": [
+     74296,
+     67489
+    ],
+    "drawCalls": [
+     91,
+     89
+    ]
+   },
+   "dread08": {
+    "triangles": [
+     74244,
+     69673
+    ],
+    "drawCalls": [
+     70,
+     70
+    ]
+   }
+  }
+ },
+ "cpu": {
+  "tama": {
+   "baseline": [
+    {
+     "frames": 300,
+     "ocean": {
+      "meanMsPerFrame": 0.0017,
+      "calls": 300
+     },
+     "wake": {
+      "meanMsPerFrame": 0.9697,
+      "calls": 300
+     },
+     "traffic": {
+      "meanMsPerFrame": 0.0387,
+      "calls": 300
+     },
+     "shipSpeed": 10.05,
+     "otherShips": 1,
+     "errors": []
+    },
+    {
+     "frames": 300,
+     "ocean": {
+      "meanMsPerFrame": 0.0013,
+      "calls": 300
+     },
+     "wake": {
+      "meanMsPerFrame": 0.87,
+      "calls": 300
+     },
+     "traffic": {
+      "meanMsPerFrame": 0.0363,
+      "calls": 300
+     },
+     "shipSpeed": 10.05,
+     "otherShips": 1,
+     "errors": []
+    }
+   ],
+   "head": [
+    {
+     "frames": 300,
+     "ocean": {
+      "meanMsPerFrame": 0.0007,
+      "calls": 300
+     },
+     "wake": {
+      "meanMsPerFrame": 1.0727,
+      "calls": 508
+     },
+     "traffic": {
+      "meanMsPerFrame": 0.458,
+      "calls": 300
+     },
+     "shipSpeed": 10.05,
+     "otherShips": 2,
+     "errors": []
+    },
+    {
+     "frames": 300,
+     "ocean": {
+      "meanMsPerFrame": 0.0017,
+      "calls": 300
+     },
+     "wake": {
+      "meanMsPerFrame": 1.0643,
+      "calls": 508
+     },
+     "traffic": {
+      "meanMsPerFrame": 0.457,
+      "calls": 300
+     },
+     "shipSpeed": 10.05,
+     "otherShips": 2,
+     "errors": []
+    }
+   ]
+  },
+  "s3": {
+   "baseline": [
+    {
+     "frames": 300,
+     "ocean": {
+      "meanMsPerFrame": 0,
+      "calls": 300
+     },
+     "wake": {
+      "meanMsPerFrame": 1.683,
+      "calls": 600
+     },
+     "traffic": {
+      "meanMsPerFrame": 0.9247,
+      "calls": 300
+     },
+     "shipSpeed": 8.74,
+     "otherShips": 1,
+     "errors": []
+    },
+    {
+     "frames": 300,
+     "ocean": {
+      "meanMsPerFrame": 0.001,
+      "calls": 300
+     },
+     "wake": {
+      "meanMsPerFrame": 1.5067,
+      "calls": 600
+     },
+     "traffic": {
+      "meanMsPerFrame": 0.811,
+      "calls": 300
+     },
+     "shipSpeed": 8.74,
+     "otherShips": 1,
+     "errors": []
+    }
+   ],
+   "head": [
+    {
+     "frames": 300,
+     "ocean": {
+      "meanMsPerFrame": 0.0003,
+      "calls": 300
+     },
+     "wake": {
+      "meanMsPerFrame": 0.949,
+      "calls": 300
+     },
+     "traffic": {
+      "meanMsPerFrame": 0.1177,
+      "calls": 300
+     },
+     "shipSpeed": 8.76,
+     "otherShips": 1,
+     "errors": []
+    },
+    {
+     "frames": 300,
+     "ocean": {
+      "meanMsPerFrame": 0.0007,
+      "calls": 300
+     },
+     "wake": {
+      "meanMsPerFrame": 1.0893,
+      "calls": 300
+     },
+     "traffic": {
+      "meanMsPerFrame": 0.1347,
+      "calls": 300
+     },
+     "shipSpeed": 8.76,
+     "otherShips": 1,
+     "errors": []
+    }
+   ]
+  }
+ },
+ "seaFoamUpdate": [
+  {
+   "run": 0,
+   "key": "tama",
+   "calls": 300,
+   "meanMsPerFrame": 0.022,
+   "p95": 0.1,
+   "max": 0.2,
+   "speed": 10.05,
+   "errors": []
+  },
+  {
+   "run": 0,
+   "key": "s3",
+   "calls": 300,
+   "meanMsPerFrame": 0.019,
+   "p95": 0.1,
+   "max": 0.2,
+   "speed": 8.76,
+   "errors": []
+  },
+  {
+   "run": 1,
+   "key": "tama",
+   "calls": 300,
+   "meanMsPerFrame": 0.0217,
+   "p95": 0.1,
+   "max": 0.2,
+   "speed": 10.05,
+   "errors": []
+  },
+  {
+   "run": 1,
+   "key": "s3",
+   "calls": 300,
+   "meanMsPerFrame": 0.0247,
+   "p95": 0.1,
+   "max": 0.2,
+   "speed": 8.76,
+   "errors": []
+  }
+ ],
+ "islesSeed1337": {
+  "all": {
+   "n": 297,
+   "meanTri": 6279,
+   "maxTri": 33420,
+   "totalTri": 1864791,
+   "maxMeshes": 52
+  },
+  "rolled": {
+   "n": 202,
+   "meanTri": 3333,
+   "maxTri": 6309,
+   "totalTri": 673364,
+   "maxMeshes": 15
+  }
+ },
+ "edgeCases": {
+  "edge": {
+   "result": {
+    "noon": {
+     "edgeRunning": true
+    },
+    "mid": {
+     "t": 10.5
+    },
+    "dusk": {
+     "edgeRunning": true
+    }
+   },
+   "errors": []
+  },
+  "raider": {
+   "result": {
+    "wolves": {
+     "crew": {
+      "sunMeshes": 0,
+      "bakedMeshes": 14
+     },
+     "trader": {
+      "sunMeshes": 4,
+      "bakedMeshes": 5
+     },
+     "faction": "reef",
+     "bakedExpected": "crew sun=0"
+    },
+    "tollmen": {
+     "crew": {
+      "sunMeshes": 0,
+      "bakedMeshes": 10
+     },
+     "trader": {
+      "sunMeshes": 4,
+      "bakedMeshes": 5
+     },
+     "faction": "crown",
+     "bakedExpected": "crew sun=0"
+    },
+    "beggars": {
+     "crew": {
+      "sunMeshes": 0,
+      "bakedMeshes": 11
+     },
+     "trader": {
+      "sunMeshes": 4,
+      "bakedMeshes": 5
+     },
+     "faction": "free",
+     "bakedExpected": "crew sun=0"
+    },
+    "collectors": {
+     "crew": {
+      "sunMeshes": 0,
+      "bakedMeshes": 14
+     },
+     "trader": {
+      "sunMeshes": 4,
+      "bakedMeshes": 5
+     },
+     "faction": "drowned",
+     "bakedExpected": "crew sun=0"
+    }
+   },
+   "errors": []
+  },
+  "teleport": {
+   "result": {
+    "before": {
+     "texels": 39,
+     "inPool": 0,
+     "farthest": 16.1,
+     "pit": true
+    },
+    "after": {
+     "texels": 0,
+     "inPool": 0,
+     "farthest": 0,
+     "pit": true
+    },
+    "later": {
+     "texels": 14,
+     "inPool": 0,
+     "farthest": 5.5,
+     "pit": true
+    },
+    "farJumpStill": {
+     "texels": 0,
+     "inPool": 0,
+     "farthest": 0,
+     "pit": true
+    }
+   },
+   "errors": []
+  },
+  "ribcage": {
+   "result": {
+    "info": {
+     "r": 45,
+     "pool": 21.75
+    },
+    "track": [
+     {
+      "dist": 52.9,
+      "speed": 5.1,
+      "texels": 18,
+      "inPool": 0,
+      "farthest": 9.7,
+      "pit": true
+     },
+     {
+      "dist": 42.8,
+      "speed": 5.1,
+      "texels": 18,
+      "inPool": 0,
+      "farthest": 10.4,
+      "pit": true
+     },
+     {
+      "dist": 32.6,
+      "speed": 5.1,
+      "texels": 17,
+      "inPool": 0,
+      "farthest": 10.9,
+      "pit": true
+     },
+     {
+      "dist": 22.5,
+      "speed": 5.1,
+      "texels": 9,
+      "inPool": 0,
+      "farthest": 11.1,
+      "pit": true
+     }
+    ]
+   },
+   "errors": []
+  },
+  "pier": {
+   "result": {
+    "info": {
+     "R": 44.8831082767023,
+     "th": 1.5707963267948966
+    },
+    "track": [
+     {
+      "x": 15.22496014885575,
+      "z": -60.96136105110582,
+      "texels": 25,
+      "inPool": 0,
+      "farthest": 11.2,
+      "pit": false
+     },
+     {
+      "x": 3.362882923915727,
+      "z": -56.2507563348731,
+      "texels": 25,
+      "inPool": 0,
+      "farthest": 9.7,
+      "pit": false
+     },
+     {
+      "x": -8.463262284676265,
+      "z": -51.51396149777386,
+      "texels": 23,
+      "inPool": 0,
+      "farthest": 10.7,
+      "pit": false
+     }
+    ]
+   },
+   "errors": []
+  },
+  "sandbank": {
+   "result": {
+    "banks": 5,
+    "b": {
+     "x": -550.0472069428733,
+     "z": 659.9941234541901,
+     "r": 37.606106172628756
+    },
+    "texels": 33,
+    "inPool": 0,
+    "farthest": 14.4,
+    "pit": false
+   },
+   "errors": []
+  },
+  "crows": {
+   "result": {
+    "id": "9,-5",
+    "sitting": 10,
+    "birds": 13,
+    "close": 10,
+    "rail": {
+     "railSitting": 6
+    }
+   },
+   "errors": []
+  },
+  "wakes": {
+   "result": {
+    "track": [
+     {
+      "gull": [
+       711,
+       1136
+      ],
+      "other": [
+       707,
+       1126
+      ],
+      "otherSpeed": 8,
+      "texels": 49,
+      "inPool": 0,
+      "farthest": 25.4,
+      "pit": true
+     },
+     {
+      "gull": [
+       712,
+       1129
+      ],
+      "other": [
+       719,
+       1126
+      ],
+      "otherSpeed": 8,
+      "texels": 57,
+      "inPool": 0,
+      "farthest": 16.2,
+      "pit": true
+     },
+     {
+      "gull": [
+       713,
+       1123
+      ],
+      "other": [
+       731,
+       1126
+      ],
+      "otherSpeed": 8,
+      "texels": 56,
+      "inPool": 0,
+      "farthest": 17,
+      "pit": true
+     }
+    ]
+   },
+   "errors": []
+  },
+  "storm": {
+   "result": {
+    "track": [
+     {
+      "dread": 0.8,
+      "texels": 62,
+      "inPool": 0,
+      "farthest": 29.5,
+      "pit": true
+     },
+     {
+      "dread": 0.8,
+      "texels": 55,
+      "inPool": 0,
+      "farthest": 28.3,
+      "pit": true
+     }
+    ]
+   },
+   "errors": []
+  },
+  "atoll": {
+   "result": {
+    "id": "13,1",
+    "r": 20.34767266502604,
+    "texels": 17,
+    "inPool": 0,
+    "farthest": 6.3,
+    "pit": false
+   },
+   "errors": []
+  }
+ }
+}
