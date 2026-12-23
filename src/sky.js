@@ -383,7 +383,7 @@ void main(){
     // the light that makes glints on the water: sun by day, moon by night
     const dayish = smoothstep(-0.05, 0.12, tod.sunElev);
     U.uSunDir.value.copy(moonDir).lerp(this.sunDirV, dayish).normalize();
-    paintSun(tod, fx.cover, stage.dread);
+    paintSun(tod, fx.cover, stage.dread, dt);
     U.uSkyHor.value.copy(stage.skyHorizon).lerp(stage.fog, 0.5);
     U.uMoonPath.value = (1 - dayish) * smoothstep(-0.02, 0.15, tod.moonElev) * (0.35 + 0.65 * litAt()) * (1 - 0.8 * Math.min(1, fx.cover || 0)) * (1 - smoothstep(0.6, 0.9, stage.dread));   // the moon's road: up, full, clear sky, not the deep dread
     U.uSunColor.value.copy(stage.sun).lerp(C_SUN_NIGHT, 1 - dayish).lerp(C_SUN_DREAD, smoothstep(0.8, 1, stage.dread) * dayish);

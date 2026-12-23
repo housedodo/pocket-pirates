@@ -153,13 +153,16 @@ export const SUN = { uSunK: { value: 1 }, uShipK: { value: 1 }, uSunLow: { value
 const SHADOW_EL = [0.5, 1.0, 0.5], SHADOW_AZ = [1.13, 0, -1.13];   // morning, noon, evening: the three suns the cast shadows are baked for
 const SHADOW_DIRS = SHADOW_AZ.map((az, i) => new THREE.Vector3(Math.sin(az) * Math.cos(SHADOW_EL[i]), Math.sin(SHADOW_EL[i]), -Math.cos(az) * Math.cos(SHADOW_EL[i])));
 
+let shipLit = 1;   // 1 = ships and birds lit by the sun, 0 = as baked; it drifts between them, never jumps
 /** once a frame (sky.js). cover: cloud 0..1 */
-export function paintSun(tod, cover, dread) {
+export function paintSun(tod, cover, dread, dt = 0) {
   const day = smoothstep(-0.05, 0.12, tod.sunElev), moon = smoothstep(-0.02, 0.15, tod.moonElev) * tod.night;
   const clear = 1 - 0.85 * smoothstep(0.35, 0.85, Math.min(1, cover || 0));
   const k = (day + (1 - day) * moon * 0.45) * clear * (1 - 0.5 * smoothstep(0.7, 1, dread));
   SUN.uSunK.value = k; SUN.uShadowK.value = k;
-  SUN.uShipK.value = rt.edge || rt.endTick || rt.seatPan ? 0 : k;   // the Edge, the ending scenes and Your Seat keep ships and birds as baked
+  const lit = rt.edge || rt.endTick || rt.seatPan ? 0 : 1;   // the Edge, the ending scenes and Your Seat keep ships and birds as baked
+  shipLit += clamp(lit - shipLit, -dt / 6, dt / 6);   // over six seconds
+  SUN.uShipK.value = k * smoothstep(0, 1, shipLit);
   SUN.uSunLow.value = day * (1 - smoothstep(0.25, 0.8, tod.sunElev));
   const az = Math.atan2(Math.sin(tod.sunAz), Math.cos(tod.sunAz));
   const am = day * clamp(az / SHADOW_AZ[0], 0, 1), pm = day * clamp(az / SHADOW_AZ[2], 0, 1);
