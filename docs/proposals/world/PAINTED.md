@@ -19,6 +19,7 @@ gentle islands a painted ground. `?painted=0` shows the old look (not in the ful
 Velto, Little Belll, Little Fen, Port Monia and Port Perto were painted first (`painted_five.png`) and now have their water's
 finish too.
 
+Taverns, churches, bell towers and warehouses: done 2026-12-23 (`housefamilies.js FINISH_B`).
+
 ## Still to do by hand
-The other landmarks and named isles, one at a time, where they need it; the tall banks under stepped harbours; the taverns, churches,
-towers and warehouses, which have their family's shape but not yet the houses' finish.
+The other landmarks and named isles, one at a time, where they need it; the tall banks under stepped harbours.

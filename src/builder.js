@@ -130,14 +130,14 @@ export class Builder {
     return this;
   }
   // gable roof: ridge along z, base at y
-  gable(x, y, z, w, h, d, col, tile, endCol) {
+  gable(x, y, z, w, h, d, col, tile, endCol, endTile = TILE.wall) {   // endTile: TILE.wall has lit windows painted in it; TILE.white is a plain end
     const hw = w / 2, hd = d / 2;
     const a = [x - hw, y, z + hd], b = [x + hw, y, z + hd], c = [x + hw, y, z - hd], e = [x - hw, y, z - hd];
     const r0 = [x, y + h, z + hd], r1 = [x, y + h, z - hd];
     this.quad(b, c, r1, r0, col, tile);
     this.quad(e, a, r0, r1, col, tile);
-    this.tri(a, b, r0, endCol, TILE.wall, [[0, 0], [1, 0], [0.5, 0.8]]);
-    this.tri(c, e, r1, endCol, TILE.wall, [[0, 0], [1, 0], [0.5, 0.8]]);
+    this.tri(a, b, r0, endCol, endTile, [[0, 0], [1, 0], [0.5, 0.8]]);
+    this.tri(c, e, r1, endCol, endTile, [[0, 0], [1, 0], [0.5, 0.8]]);
     return this;
   }
   get empty() { return this.p.length === 0; }

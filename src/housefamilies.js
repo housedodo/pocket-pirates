@@ -110,12 +110,13 @@ const FINISH = {
   },
 };
 
+const ends = (K) => (K.plainEnds ? TILE.white : TILE.wall);   // the Free Cays: no windows up under the roof (owner, 2026-12-23)
 function chattel(A, K, wall, v, s) {
   const w = 2.3 * s, d = 2.5 * s, h = 1.55 * s, base = 0.32, T = K.trim, two = v(2) < 0.5, roof = K.roofs ? pick(K.roofs, v(5)) : K.roof;
   const unit = (z0, ww, dd) => {
     A.box(0, base, z0, ww, h, dd, wall, TILE.white, TILE.white);
     for (let i = 1; i < 5; i++) A.box(0, base + i * h / 5, z0 + dd / 2 + 0.01, ww, 0.03, 0.02, shade(wall), TILE.white);   // board lines, a little darker than the paint
-    A.gable(0, base + h, z0, ww + 0.3, 1.05 * s, dd + 0.25, roof, TILE.roof, wall);
+    A.gable(0, base + h, z0, ww + 0.3, 1.05 * s, dd + 0.25, roof, TILE.roof, wall, ends(K));
     A.box(0, base + h - 0.1, z0 + dd / 2 + 0.06, ww + 0.2, 0.12, 0.06, T, TILE.planks);   // fretwork band under the eaves
   };
   for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) A.box(cx * (w / 2 - 0.15), 0, cz * (d / 2 - 0.15), 0.32, base, 0.32, '#8a857c', TILE.stone);   // the stone blocks
@@ -186,7 +187,7 @@ function stilt(A, K, wall, v, s) {
 export function familyBuilding(A, kit, kind, x, z, hooks = {}) {
   const v = (s) => h01(x, z, s), wall = pick(kit.walls, v(1));
   const B = BUILDINGS[kit.fam][kind];
-  if (B) B(A, kit, wall, v, hooks); else familyHouse(A, kit, x, z);
+  if (B) { B(A, kit, wall, v, hooks); if (kit.fin) FINISH_B[kit.fam][kind](A, kit, wall, v); } else familyHouse(A, kit, x, z);
 }
 const DARK = '#24283a', DOOR = '#4a3222';
 function tavernDress(A, K, f) {   // f: { w, d (front face z), y (floor), sign colour }: a hanging sign, two lamps by the door, barrels, a bench
@@ -208,7 +209,7 @@ function chUnit(A, K, wall, ox, oz, w, d, h, rh, base = 0.32) {
   for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) A.box(ox + cx * (w / 2 - 0.15), 0, oz + cz * (d / 2 - 0.15), 0.32, base, 0.32, '#8a857c', TILE.stone);
   A.box(ox, base, oz, w, h, d, wall, TILE.white, TILE.white);
   for (let i = 1; i < 5; i++) A.box(ox, base + i * h / 5, oz + d / 2 + 0.01, w, 0.03, 0.02, shade(wall), TILE.white);
-  A.gable(ox, base + h, oz, w + 0.3, rh, d + 0.25, K.roof, TILE.roof, wall);
+  A.gable(ox, base + h, oz, w + 0.3, rh, d + 0.25, K.roof, TILE.roof, wall, ends(K));
   A.box(ox, base + h - 0.1, oz + d / 2 + 0.06, w + 0.2, 0.12, 0.06, K.trim, TILE.planks);
 }
 function shutters(A, cx, y, z, T, open) {
@@ -513,3 +514,207 @@ BUILDINGS.classical.warehouse = (A, K, wall) => {   // a horreum: a long stone s
   for (let i = 0; i < 3; i++) A.cyl(w / 2 + 0.6, 0, -1 - i * 0.7, 0.28, 0.2, 0.75, 6, '#b06a48', TILE.white, true);   // amphorae
 };
 
+// ---- the painted finish of the other buildings (owner, 2026-12-23: "Fix the other buildings"): the same hand as FINISH gives the houses
+// beside them, in each family's own materials. Laid over the building as it stands, so its size, door and bell stay where they were.
+const leafDoor = (A, x, y, z, w, h, col, frame, tile = TILE.white) => {   // a painted leaf in a standing frame
+  A.box(x, y, z, w, h, 0.05, col, tile);
+  for (const o of [-1, 1]) A.box(x + o * (w / 2 + 0.06), y, z, 0.12, h + 0.04, 0.12, frame, TILE.white);
+  A.box(x, y + h, z, w + 0.36, 0.13, 0.16, frame, TILE.white);
+};
+const strap = (A, x, y, z, w, h, col) => {   // a double door: the meeting line, two straps and a brace on each leaf
+  A.box(x, y, z, 0.05, h, 0.05, col, TILE.white);
+  for (const k of [0.18, 0.74]) A.box(x, y + h * k, z, w, 0.1, 0.05, col, TILE.white);
+  for (const o of [-1, 1]) { A.push(x + o * w / 4, y + h * 0.5, z, 0, 1, 1, 1, 0, o * 0.62); A.box(0, -h * 0.3, 0, 0.08, h * 0.6, 0.04, col, TILE.white); A.pop(); }
+};
+const cross = (A, y, z, w, h, col, tile) => { const a = Math.atan2(w, h), l = Math.hypot(w, h); for (const o of [-1, 1]) { A.push(0, y + h / 2, z, 0, 1, 1, 1, 0, o * a); A.box(0, -l / 2, 0, 0.08, l, 0.06, col, tile); A.pop(); } };
+const quoins = (A, xs, z, y0, h, col) => { for (const x of xs) for (let i = 0, n = Math.floor(h / 0.52); i < n; i++) A.box(x, y0 + i * 0.52, z, i % 2 ? 0.24 : 0.36, 0.3, 0.14, col, TILE.white); };
+const ridge = (A, x, y, z, d, col) => A.box(x, y, z, 0.26, 0.16, d, shade(col, 0.75), TILE.roof);
+const floats = (A, x, y, z, n = 4, dx = 0.3) => { for (let i = 0; i < n; i++) A.blob(x + i * dx, y - (i % 2) * 0.16, z, 0.13, 0.15, 0.13, ['#c8643a', '#d8ccb0', '#4a7a78', '#e0b050'][i % 4], TILE.white, 0.1, i); };
+const lash = (A, x, y, z, r = 0.24) => A.box(x, y, z, r, 0.2, r, '#c8b080', TILE.rope);
+const crossed = (A, y, z, T) => { for (const o of [-1, 1]) { A.push(0, y, z, 0, 1, 1, 1, 0, o * 0.7); A.box(0, -0.5, 0, 0.09, 1.3, 0.09, T, TILE.bark); A.pop(); } };   // two poles crossed and tied over the ridge
+const MARBLE = '#e8e2d4', IVY = '#66705a', STONE = '#8a8480';
+
+const FINISH_B = {
+  chattel: {
+    tavern(A, K, wall, v) {
+      const T = K.trim, zf = 1.5, rail = pick(FDOORS.chattel, v(7));
+      for (const x of [-2.4, 0, 2.4]) A.box(x, 0.32, zf, 0.16, 1.8, 0.16, T, TILE.white);
+      [-1.2, 1.2].forEach((x, i) => { leafDoor(A, x, 0.44, zf + 0.09, 0.5, 1.26, pick(FDOORS.chattel, (v(6) + i * 0.4) % 1), T); ridge(A, x, 0.32 + 1.8 + 1.05, 0, 3.35, K.roof); });
+      for (const x of [-0.4, 2.0]) A.box(x, 0.84, zf + 0.12, 0.6, 0.09, 0.2, T, TILE.white);
+      for (const x of [-1.55, 1.55]) { A.box(x, 1.12, zf + 1.4, 1.5, 0.1, 0.1, rail, TILE.white); for (let i = 0; i < 4; i++) A.box(x - 0.54 + i * 0.36, 0.44, zf + 1.4, 0.07, 0.68, 0.07, T, TILE.white); }   // the gallery rail
+      A.box(0, 0, zf + 1.68, 1.3, 0.22, 0.4, '#9a958a', TILE.stone);   // the step up, in the middle bay
+      climber(A, 2.4, zf + 1.5, 2.0, 1, '#3f7a34', pick(['#d83a8a', '#f07030', '#f0c030'], v(13)));
+    },
+    church(A, K, wall, v) {
+      const w = 3.0, d = 5.2, b = 0.35, zf = d / 2, C = shade(pick(K.walls, v(5)), 0.86);   // white boards, so the trim takes one of the harbour's paints
+      for (const sx of [-1, 1]) for (const z of [zf, -zf]) A.box(sx * w / 2, b, z, 0.18, 2.3, 0.18, C, TILE.white);
+      leafDoor(A, 0, b, zf + 0.09, 0.76, 1.62, pick(FDOORS.chattel, v(6)), C); A.box(0, b, zf + 0.13, 0.05, 1.62, 0.05, C, TILE.white);
+      for (const z of [-1.4, 0, 1.4]) for (const sx of [-1, 1]) { A.box(sx * (w / 2 + 0.07), b + 0.58, z, 0.2, 0.1, 0.74, C, TILE.white); for (const o of [-1, 1]) A.box(sx * (w / 2 + 0.05), b + 0.7, z + o * 0.38, 0.07, 1.1, 0.22, C, TILE.white); }   // sills and open shutters
+      A.box(0, 0, zf + 0.85, 1.8, 0.17, 0.45, '#9a958a', TILE.stone);
+      ridge(A, 0, b + 2.3 + 1.6, -0.75, 3.9, K.roof);
+      A.box(0, b + 3.8, zf - 0.7, 1.14, 0.12, 1.14, C, TILE.white);
+    },
+    belltower(A, K, wall, v) {
+      const T = K.trim, C = pick(FDOORS.chattel, v(6));
+      for (const z of [-0.8, 0.8]) for (const y of [0.4, 1.7]) cross(A, y, z, 1.5, 1.2, '#7a5636', TILE.bark);
+      for (const sx of [-1, 1]) A.box(sx * 0.85, 3.62, 0, 0.06, 0.5, 1.76, wall, TILE.white);
+      for (const o of [-1, 1]) { A.box(0, 4.1, o * 0.88, 1.96, 0.09, 0.12, T, TILE.white); A.box(o * 0.88, 4.1, 0, 0.12, 0.09, 1.96, T, TILE.white); A.box(0, 4.78, o * 0.86, 1.96, 0.14, 0.1, C, TILE.white); A.box(o * 0.86, 4.78, 0, 0.1, 0.14, 1.96, C, TILE.white); }   // capped rails; a painted band under the eaves
+      A.box(0, 0, 1.2, 1.1, 0.16, 0.5, '#9a958a', TILE.stone);
+      climber(A, -0.85, 0.95, 2.6, -1, '#3f7a34', v(13) < 0.5 ? '#d83a8a' : '#f0c030');
+    },
+    warehouse(A, K, wall, v) {
+      const w = 2.8, d = 5.4, b = 0.3, T = K.trim, zf = d / 2, C = pick(FDOORS.chattel, v(6));
+      for (const sx of [-1, 1]) for (const z of [zf, -zf]) A.box(sx * w / 2, b, z, 0.18, 1.9, 0.18, T, TILE.white);
+      leafDoor(A, 0, b, zf + 0.1, 1.44, 1.56, C, T); strap(A, 0, b, zf + 0.14, 1.44, 1.56, shade(C, 0.7));
+      for (const z of [-1.5, 0.3]) for (const sx of [-1, 1]) { A.box(sx * (w / 2 + 0.03), b + 0.75, z, 0.06, 0.6, 0.8, C, TILE.white); A.box(sx * (w / 2 + 0.08), b + 0.64, z, 0.18, 0.1, 0.96, T, TILE.white); }   // shuttered openings down the sides
+      A.push(0, 0.02, zf + 0.55, 0, 1, 1, 1, 0.28, 0); A.box(0, 0, 0, 1.5, 0.1, 1.0, '#9a7a50', TILE.planks); A.pop();   // a ramp for the casks
+      ridge(A, 0, b + 1.9 + 0.8, 0, d + 0.35, K.roof);
+    },
+  },
+  gable: {
+    tavern(A, K, wall, v) {
+      const T = K.trim, zf = 1.5;
+      A.box(0, 0, 0, 4.74, 0.34, 3.14, STONE, TILE.stone);
+      quoins(A, [-2.28, 0], zf, 0.42, 2.5, T); quoins(A, [2.28], zf, 0.42, 1.8, T);
+      leafDoor(A, -1.15, 0.1, zf + 0.1, 0.74, 1.24, pick(FDOORS.gable, v(6)), T);
+      for (const x of [-1.7, -0.6, 0.6, 1.7]) A.box(x, 1.46, zf + 0.1, 0.56, 0.09, 0.2, '#d8d2c6', TILE.white); A.box(1.15, 0.42, zf + 0.1, 0.56, 0.09, 0.2, '#d8d2c6', TILE.white);
+      for (let i = 0; i < 2; i++) A.box(-1.15, 0, zf + 0.3 + i * 0.28, 1.2 + i * 0.3, 0.26 - i * 0.12, 0.3, i ? '#4a6a9a' : '#e8e4da', TILE.stone);
+      A.push(1.15, 1.32, zf + 0.35, 0, 1, 1, 1, 0.5, 0); for (let i = 0; i < 5; i++) A.box(-0.64 + i * 0.32, 0, 0, 0.32, 0.06, 0.75, i % 2 ? T : '#c8483a', TILE.white); A.pop();   // a striped awning over the drinkers' window
+    },
+    church(A, K, wall, v) {
+      const w = 3.2, d = 5.4, T = K.trim, tz = d / 2 + 0.55, G = '#d8d2c6';
+      A.box(0, 0, 0, w + 0.16, 0.4, d + 0.16, STONE, TILE.stone); A.box(0, 0, tz, 1.86, 0.4, 1.56, STONE, TILE.stone);
+      for (const z of [d / 2, -d / 2]) quoins(A, [-w / 2 + 0.02, w / 2 - 0.02], z, 0.48, 2.5, T);
+      quoins(A, [-0.82, 0.82], tz + 0.7, 0.48, 1.8, G);
+      for (const z of [-1.6, 0, 1.6]) for (const sx of [-1, 1]) A.box(sx * (w / 2 + 0.1), 0.8, z, 0.24, 0.1, 0.82, G, TILE.white);
+      const C = pick(FDOORS.gable, v(6)); A.box(0, 0.1, tz + 0.79, 0.74, 1.66, 0.05, C, TILE.white); A.box(0, 0.1, tz + 0.82, 0.05, 1.66, 0.04, shade(C, 0.6), TILE.white); A.box(0, 1.9, tz + 0.8, 1.16, 0.14, 0.26, G, TILE.white);
+      A.box(0, 3.3, tz + 0.78, 0.7, 0.1, 0.2, G, TILE.white);
+      for (let i = 0; i < 2; i++) A.box(0, 0, tz + 0.95 + i * 0.3, 1.4 + i * 0.4, 0.26 - i * 0.12, 0.32, i ? '#4a6a9a' : '#e8e4da', TILE.stone);
+      ridge(A, 0, 4.5, 0, d + 0.4, K.roof);
+    },
+    belltower(A, K, wall, v) {
+      const T = K.trim, G = '#d8d2c6';
+      A.box(0, 0, 0, 1.76, 0.4, 1.76, STONE, TILE.stone); quoins(A, [-0.77, 0.77], 0.8, 0.48, 4.1, T);
+      leafDoor(A, 0, 0.1, 0.88, 0.6, 1.3, pick(FDOORS.gable, v(6)), T);
+      gWin(A, K, 0, 2.2, 0.84); A.box(0, 2.1, 0.92, 0.58, 0.1, 0.22, G, TILE.white);
+      for (const [cx, cz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) A.box(cx * 0.72, 4.62, cz * 0.72, cx ? 0.08 : 1.1, 0.4, cx ? 1.1 : 0.08, T, TILE.white);   // a low parapet between the belfry's piers
+      A.box(0, 0, 1.15, 1.1, 0.18, 0.5, '#e8e4da', TILE.stone);
+    },
+    warehouse(A, K, wall, v) {
+      const w = 2.8, d = 4.4, T = K.trim, zf = d / 2, C = pick(FDOORS.gable, v(6));
+      A.box(0, 0, 0, w + 0.16, 0.4, d + 0.16, STONE, TILE.stone); quoins(A, [-w / 2 + 0.02, w / 2 - 0.02], zf, 0.48, 3.9, T);
+      for (let f = 0; f < 3; f++) { A.box(0, 0.2 + f * 1.45, zf + 0.09, 0.76, 1.05, 0.05, C, TILE.white); strap(A, 0, 0.2 + f * 1.45, zf + 0.13, 0.74, 1.05, shade(C, 0.65)); A.box(0, 0.08 + f * 1.45, zf + 0.16, 1.08, 0.12, 0.3, '#d8d2c6', TILE.white); }
+      for (const sx of [-0.95, 0.95]) for (let f = 1; f < 3; f++) A.box(sx, 0.31 + f * 1.45, zf + 0.1, 0.56, 0.09, 0.2, '#d8d2c6', TILE.white);
+      for (const sx of [-0.72, 0.72]) for (const y of [1.62, 3.06]) A.box(sx, y - 0.18, zf + 0.05, 0.07, 0.4, 0.08, '#2a2622', TILE.white);   // wall anchors
+    },
+  },
+  bermuda: {
+    tavern(A, K, wall, v) {
+      const w = 5.0, d = 3.0, h = 1.7, zf = d / 2, W = '#ffffff';
+      A.box(0, 0, 0, w + 0.14, 0.26, d + 0.14, '#c8bca4', TILE.stone); A.box(0, h - 0.12, 0, w + 0.12, 0.12, d + 0.12, W, TILE.white);
+      leafDoor(A, 0, 0.28, zf + 0.1, 0.6, 1.12, pick(FDOORS.bermuda, v(6)), W);
+      for (const x of [-1.7, -0.9, 0.9, 1.7]) for (const y of [0.54, 1.12]) A.box(x, y, zf + 0.1, 0.56, 0.09, 0.2, W, TILE.white);
+      for (const sx of [-1, 1]) { A.blob(sx * 1.7, 0.6, zf + 1.1, 0.24, 0.2, 0.24, '#4a7a48', TILE.white, 0.25, 3 + sx); A.blob(sx * 1.66, 0.76, zf + 1.16, 0.12, 0.1, 0.12, pick(['#e8407a', '#c078e0', '#f0a0c0'], v(12)), TILE.white, 0.2, 1); }   // a planted pier at the end of each arm
+      climber(A, -w / 2, zf + 0.12, h + 0.2, -1, '#4a7a48', pick(['#e8407a', '#c078e0', '#f0a0c0'], v(12)));
+    },
+    church(A, K, wall, v) {
+      const w = 3.0, d = 5.2, zf = d / 2 + 0.41, L = '#d8ccb4', T = K.trim;   // a white chapel: its trim is bare limestone
+      A.box(0, 0, 0.2, w + 0.4, 0.28, d + 0.6, '#c8bca4', TILE.stone);
+      for (const z of [-1.7, 0, 1.7]) for (const sx of [-1, 1]) { A.push(sx * (w / 2 + 0.22), 1.56, z, 0, 1, 1, 1, 0, -sx * 0.45); A.box(0, 0, 0, 0.56, 0.1, 0.62, L, TILE.white); A.pop(); }   // sloped caps on the buttresses
+      for (const z of [-0.85, 0.85]) for (const sx of [-1, 1]) for (const y of [0.7, 1.9]) A.box(sx * (w / 2 + 0.06), y, z, 0.18, 0.1, 0.62, L, TILE.white);
+      A.box(0, 0.05, zf + 0.04, 0.66, 1.5, 0.05, pick(FDOORS.bermuda, v(6)), TILE.white); for (const o of [-1, 1]) A.box(o * 0.44, 0, zf + 0.03, 0.18, 1.62, 0.14, L, TILE.white); A.box(0, 1.6, zf + 0.05, 1.2, 0.16, 0.22, L, TILE.white);
+      for (const y of [2.2, 2.9]) A.box(0, y, zf + 0.05, 0.62, 0.1, 0.18, L, TILE.white);
+      for (const [y, ww] of [[3.55, w + 0.32], [3.96, (w + 0.2) * 0.62 + 0.1], [4.36, (w + 0.2) * 0.38 + 0.1]]) A.box(0, y, d / 2 + 0.2, ww, 0.08, 0.5, L, TILE.white);   // copings on the stepped gable
+      A.box(0, 0, zf + 0.35, 1.5, 0.15, 0.6, '#e8e2d6', TILE.stone);
+      climber(A, w / 2 + 0.05, zf + 0.08, 2.3, 1, '#4a7a48', pick(['#e8407a', '#c078e0', '#f0a0c0'], v(12)));
+    },
+    belltower(A, K, wall, v) {
+      const L = '#d8ccb4', W = '#ffffff';
+      A.box(0, 0, 0, 2.06, 0.3, 2.06, '#c8bca4', TILE.stone); for (const y of [1.95, 3.72]) A.box(0, y, 0, 2.02, 0.12, 2.02, L, TILE.white);
+      A.box(0, 0.05, 1.06, 0.58, 1.28, 0.05, pick(FDOORS.bermuda, v(6)), TILE.white); for (const o of [-1, 1]) A.box(o * 0.38, 0, 1.05, 0.16, 1.4, 0.12, L, TILE.white); A.box(0, 1.38, 1.06, 1.04, 0.14, 0.2, L, TILE.white);
+      for (const y of [2.32, 2.92]) A.box(0, y, 1.0, 0.58, 0.09, 0.18, L, TILE.white);
+      A.box(0, 0, 1.35, 1.1, 0.14, 0.5, '#e8e2d6', TILE.stone);
+      if (v(11) < 0.6) climber(A, -0.95, 1.06, 2.2, -1, '#4a7a48', pick(['#e8407a', '#c078e0', '#f0a0c0'], v(12)));
+    },
+    warehouse(A, K, wall, v) {
+      const w = 2.8, d = 5.4, h = 2.0, zf = d / 2, W = '#ffffff', C = pick(FDOORS.bermuda, v(6));
+      A.box(0, 0, 0, w + 0.14, 0.26, d + 0.14, '#c8bca4', TILE.stone); A.box(0, h - 0.12, 0, w + 0.12, 0.12, d + 0.12, W, TILE.white);
+      A.box(0, 0.05, zf + 0.09, 1.4, 1.5, 0.05, C, TILE.white); strap(A, 0, 0.05, zf + 0.13, 1.4, 1.5, shade(C, 0.7)); A.box(0, 1.56, zf + 0.12, 1.8, 0.16, 0.24, W, TILE.white);
+      for (const z of [-1.5, 0.3]) for (const sx of [-1, 1]) { A.box(sx * (w / 2 + 0.02), 0.85, z, 0.05, 0.55, 0.7, C, TILE.white); for (const y of [0.74, 1.42]) A.box(sx * (w / 2 + 0.07), y, z, 0.18, 0.09, 0.9, W, TILE.white); }
+      A.box(0, 0, zf + 0.4, 1.7, 0.12, 0.7, '#e8e2d6', TILE.stone);
+    },
+  },
+  stilt: {
+    tavern(A, K, wall, v) {
+      const w = 4.2, up = 0.9, T = K.trim, zf = 1.5, z = 3.25;
+      for (const sx of [-1, 1]) A.box(sx * w / 2, up + 0.1, zf - 0.1, 0.16, 1.6, 0.16, T, TILE.bark);
+      leafDoor(A, -0.5, up + 0.1, zf - 0.02, 0.62, 1.24, pick(FDOORS.stilt, v(6)), T);
+      A.box(1.2, up + 0.66, zf, 0.76, 0.09, 0.24, T, TILE.planks); A.push(1.2, up + 1.24, zf + 0.02, 0, 1, 1, 1, -0.75, 0); A.box(0, -0.44, 0.02, 0.62, 0.46, 0.05, pick(FDOORS.stilt, v(7)), TILE.white); A.pop();
+      for (const y of [0.45, 0.78]) A.box(1.2, up + y, z, 1.75, 0.07, 0.07, '#b8a880', TILE.rope);   // a rope rail beside the ladder
+      for (const x of [-w / 2, 0, w / 2]) lash(A, x, up + 1.3, z, 0.2);
+      floats(A, 0.5, up + 1.12, z + 0.12, 5, 0.32);
+      A.push(0, 3.85, -0.1, Math.PI / 4); A.cyl(0, 0, 0, 0.62, 0.15, 0.5, 4, shade(K.roof, 0.7), TILE.rope, true); A.pop();
+    },
+    church(A, K, wall, v) {
+      const w = 3.6, d = 6.0, T = K.trim, C = pick(FDOORS.stilt, v(6));
+      for (const z of [-d / 2, -d / 6, d / 6, d / 2]) for (const sx of [-1, 1]) lash(A, sx * w / 2, 1.95, z);
+      for (const sx of [-1, 1]) { A.box(sx * w / 2, 1.0, 0, 0.18, 0.1, d, T, TILE.bark); A.box(sx * (w / 2 + 0.05), 0.62, 0, 0.03, 0.18, d - 0.2, C, TILE.white); }   // a capped low wall with a painted band
+      for (const z of [d / 2 + 0.36, 0, -d / 2 - 0.36]) crossed(A, 4.75, z, T);
+      ridge(A, 0, 4.6, 0, d + 0.7, K.roof);
+      A.box(0, 2.2, d / 2 + 0.34, w + 0.3, 0.13, 0.13, T, TILE.bark); floats(A, 0.45, 2.05, d / 2 + 0.4, 5, 0.3);
+      A.box(0.4, 0, d / 2 + 0.4, 1.4, 0.16, 0.5, '#8a6a48', TILE.planks);
+    },
+    belltower(A, K, wall, v) {
+      const T = K.trim;
+      for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (const y of [1.55, 3.15]) lash(A, cx * 0.75, y, cz * 0.75, 0.28);
+      cross(A, 1.7, -0.75, 1.5, 1.4, T, TILE.bark);
+      for (const o of [-1, 1]) for (const y of [4.15, 4.42]) A.box(o * 0.8, y, 0, 0.06, 0.06, 1.5, '#b8a880', TILE.rope);
+      A.box(0, 4.12, 0.94, 1.9, 0.14, 0.03, pick(FDOORS.stilt, v(6)), TILE.white);
+      A.push(0, 6.25, 0, Math.PI / 4); A.cyl(0, 0, 0, 0.56, 0.12, 0.5, 4, shade(K.roof, 0.7), TILE.rope, true); A.pop();
+      floats(A, -0.7, 3.62, 1.0, 2, 0.24);
+    },
+    warehouse(A, K, wall, v) {
+      const w = 3.2, d = 5.6, T = K.trim, C = pick(FDOORS.stilt, v(6));
+      for (const z of [-d / 2 + 0.2, 0, d / 2 - 0.2]) for (const sx of [-1, 1]) lash(A, sx * w / 2, 1.6, z);
+      for (const sx of [-1, 1]) A.box(sx * w / 2, 1.82, 0, 0.12, 0.12, d, T, TILE.bark);
+      ridge(A, 0, 3.3, 0, d + 0.5, K.roof); for (const z of [d / 2 + 0.26, -d / 2 - 0.26]) crossed(A, 3.45, z, T);
+      for (const sx of [-1, 1]) A.box(sx * 0.41, 0.34, 0, 0.04, 0.13, 4.1, C, TILE.white);   // a painted line on the dugout
+      for (const o of [0, 0.22]) { A.push(-w / 2 + 0.25 + o, 0, d / 2 - 0.45, 0, 1, 1, 1, -0.12, 0.1); A.box(0, 0, 0, 0.06, 1.9, 0.06, '#b89a70', TILE.bark); A.box(0, 1.6, 0, 0.2, 0.5, 0.05, C, TILE.white); A.pop(); }   // two paddles against the post
+      for (let i = 0; i < 4; i++) A.blob(w / 2 + 0.1, 1.68, -1.2 + i * 0.85, 0.12, 0.14, 0.12, ['#c8643a', '#d8ccb0', '#4a7a78', '#e0b050'][i], TILE.white, 0.1, i);
+    },
+  },
+  classical: {   // nobody painted these: bronze gone green, worn steps, dry ivy, no flowers
+    tavern(A, K, wall, v) {
+      const w = 6.0, zb = -0.86, T = K.trim;
+      for (const o of [-1, 1]) A.box(-1.2 + o * 0.52, 0.3, zb, 0.16, 1.66, 0.14, T, TILE.white); A.box(-1.2, 1.94, zb, 1.36, 0.18, 0.2, MARBLE, TILE.white);
+      for (const x of [-2.8, 0.2, 1.5, 2.8]) { A.box(x, 0.3, zb, 0.32, 2.2, 0.14, MARBLE, TILE.white); A.box(x, 2.4, zb + 0.02, 0.44, 0.16, 0.2, MARBLE, TILE.white); }   // pilasters along the back wall
+      for (let i = 0; i < 9; i++) A.box(-2.8 + i * 0.7, 2.74, 1.5, 0.2, 0.22, 0.08, '#cfc7b4', TILE.white);
+      A.box(0, 0, 1.85, 2.2, 0.16, 0.6, '#c2baa8', TILE.stone);
+      climber(A, 2.85, -0.8, 2.3, 1, IVY, null);
+    },
+    church(A, K, wall, v) {
+      const w = 4.4, d = 6.6, y0 = 0.75, h = 3.2, T = K.trim, z = d / 2 - 1.32;
+      for (const o of [-1, 1]) A.box(o * 0.54, y0, z, 0.18, 1.96, 0.16, T, TILE.white); A.box(0, y0 + 1.96, z, 1.5, 0.2, 0.22, MARBLE, TILE.white);
+      for (let i = 0; i < 9; i++) A.box(-2.1 + i * 0.525, y0 + h + 0.36, d / 2 + 0.02, 0.2, 0.3, 0.07, '#cfc7b4', TILE.white);   // the blocks along the entablature
+      for (const sx of [-1, 1]) { for (let i = 0; i < 11; i++) A.box(sx * (w / 2 + 0.12), y0 + h + 0.36, -3 + i * 0.6, 0.07, 0.3, 0.2, '#cfc7b4', TILE.white); for (const zz of [d / 2, -d / 2]) A.box(sx * (w / 2 + 0.1), y0 + h + 0.74, zz, 0.24, 0.34, 0.24, T, TILE.white); }   // and a bronze at each corner of the roof
+      A.box(0.2, 0, d / 2 + 0.85, 1.8, 0.14, 0.5, '#c2baa8', TILE.stone);
+      climber(A, -1.5, d / 2 - 1.3, 3.4, -1, IVY, null);
+    },
+    belltower(A, K, wall, v) {
+      const R = 1.6, y = 3.32, T = K.trim;
+      for (let i = 0; i < 16; i++) { const a = (i + 0.5) * Math.PI / 8; A.push(Math.sin(a) * (R + 0.22), y + 0.24, Math.cos(a) * (R + 0.22), a); A.box(0, 0, 0, 0.16, 0.22, 0.12, '#cfc7b4', TILE.white); A.pop(); }
+      for (const o of [-1, 1]) A.box(o * 0.36, 0.5, R - 0.4, 0.12, 1.46, 0.14, T, TILE.white); A.box(0, 1.94, R - 0.4, 0.98, 0.16, 0.2, MARBLE, TILE.white);
+      A.cyl(0, 4.7, 0, 0.32, 0.2, 0.3, 8, MARBLE, TILE.white, true); A.blob(0, 5.1, 0, 0.16, 0.2, 0.16, shade(T, 0.8), TILE.white, 0.05, 2);
+      if (v(11) < 0.6) climber(A, Math.cos(2.2) * 1.2, 0.95, 2.4, -1, IVY, null);
+    },
+    warehouse(A, K, wall, v) {
+      const w = 3.0, d = 6.0, h = 2.4, zf = d / 2, T = K.trim;
+      for (const sx of [-1, 1]) for (const z of [zf, -zf]) { A.box(sx * (w / 2 - 0.1), 0, z, 0.34, h, 0.18, MARBLE, TILE.white); }
+      A.box(0, h - 0.1, 0, w + 0.26, 0.18, d + 0.26, MARBLE, TILE.white);
+      for (const o of [-1, 1]) { A.box(o * 0.8, 0, zf + 0.06, 0.18, 1.8, 0.14, T, TILE.white); A.box(o * 0.8, 1.76, zf + 0.07, 0.34, 0.14, 0.2, MARBLE, TILE.white); } A.box(0, 2.42 - 0.32, zf + 0.08, 0.26, 0.5, 0.2, MARBLE, TILE.white);   // the arch's springers and keystone
+      for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const z = -zf + 1.1 + i * 1.9; A.box(sx * (w / 2 + 0.05), 1.74, z, 0.14, 0.3, 0.18, MARBLE, TILE.white); A.box(sx * (w / 2 + 0.05), 0.2, z, 0.16, 0.1, 1.0, MARBLE, TILE.white); }
+      A.box(0, 0, zf + 0.4, 1.8, 0.12, 0.7, '#c2baa8', TILE.stone);
+      if (v(11) < 0.7) climber(A, w / 2, zf + 0.12, h, 1, IVY, null);
+    },
+  },
+};
