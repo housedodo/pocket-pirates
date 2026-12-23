@@ -3385,3 +3385,13 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - `tools/uikit/export.cjs` reads 160 sprites out of the running game (nothing redrawn) and photographs 16 screens; `sheets.py` makes the
   labelled sheets and a text copy of the small sprites. The sprites are not kept in the repository (RULES 24): run the two to make them;
   the stylesheet and the demo expect `sprites/` and `fonts/` beside them. The game itself does not use any of this.
+
+## The owner's icons and bite ring (2026-12-23, owner sent two pictures: "Replace the icons and the fishing ring")
+- `src/iconart.js`: 45 icons, the board's three pieces, 15 chart signs, 10 sea sketches, the save ship and the bite ring, as text (a colour list and one
+  letter per pixel), read off the owner's pictures by `tools/iconart/extract.py` on their own pixel grid. The game still ships no image files.
+- Icons are shown one to one at about 28 px (7x7 at 3x before); stars, pips, ticks and lines of small text use a 14 px drawing of the same icon.
+- The bite ring (`fishing.js drawRing`): the brass, ticks, curls and hub are still; the marks, the meter, the needle and the water's colour are drawn
+  live, and all of it turns magenta when the catch is wrong. The rules of the ring are unchanged.
+- The wind dial has the new needle: its bright end points where the wind goes, the dull end where it comes from (the picture's needle was the same
+  at both ends, which would hide the direction). A dead calm shows two faint rings.
+- For the owner to decide: "Whales, going east" is drawn as a shoal of fish; the curls and the lantern use pink before anything is wrong (STYLE: pink is the deep).

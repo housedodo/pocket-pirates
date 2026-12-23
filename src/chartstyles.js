@@ -4,6 +4,7 @@
 // everything else is the bare sheet with the chartmaker's rhumb lines. The fog wall is just where the paint stops.
 // Everything is set pixel by pixel at half resolution (no anti-aliased strokes); labels go on the full-resolution layer and
 // are cut hard (alpha threshold), like the #crisp filter.
+import { CHART } from './iconart.js';
 import * as life from './harbourlife.js';
 import { shoreR, hasLighthouse } from './world.js';
 import { sectorInfo, sectorCoord } from './sectors.js';
@@ -35,24 +36,8 @@ const TH = {
   },
 };
 
-// ---- sprites (character grids, like src/pixelui.js)
-export const SPR = {
-  anchor: ['....#....', '...#.#...', '....#....', '..#####..', '....#....', '....#....', '#...#...#', '.#..#..#.', '..#####..'],
-  cross: ['##.....##', '.##...##.', '..##.##..', '...###...', '..##.##..', '.##...##.', '##.....##'],
-  query: ['.####.', '##..##', '....##', '...##.', '..##..', '......', '..##..', '..##..'],
-  flag: ['##....', '#####.', '######', '#####.', '##....', '#.....', '#.....', '#.....'],
-  pin: ['..###..', '.#...#.', '#..#..#', '#.###.#', '#..#..#', '.#...#.', '..###..'],
-  crate: ['#######', '##...##', '#.#.#.#', '#..#..#', '#.#.#.#', '##...##', '#######'],
-  tree: ['.##..', '####.', '.###.', '..#..', '..#..'],
-  palm: ['#.#.#', '.###.', '#.#.#', '..#..', '.#...'],
-  hill: ['...#...', '..#.#..', '.#..##.', '#....##'],
-  peak: ['..#.#..', '...#...', '..#.#..', '.#..##.', '#....##'],
-  house: ['..#..', '.###.', '#####', '.#.#.', '.###.'],
-  spire: ['.#.', '###', '.#.', '.#.', '###', '#.#', '###'],
-  root: ['.###.', '#####', '.#.#.', '#.#.#'],
-  light: ['.#.', '###', '.#.', '.#.', '.#.', '###'],
-  fleur: ['...#...', '..###..', '..###..', '#.###.#', '#######', '#.###.#', '...#...', '.#####.', '...#...'],
-};
+// ---- sprites (the owner's art in one ink: '#' full, '+' light)
+export const SPR = Object.fromEntries(Object.entries(CHART).map(([k, v]) => [k, v.split('/')]));
 const DIG = ['###|#.#|#.#|#.#|###', '.#.|##.|.#.|.#.|###', '###|..#|###|#..|###', '###|..#|.##|..#|###', '#.#|#.#|###|..#|..#', '###|#..|###|..#|###', '###|#..|###|#.#|###', '###|..#|..#|.#.|.#.', '###|#.#|###|#.#|###', '###|#.#|###|..#|###'].map((s) => s.split('|'));
 
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -186,8 +171,9 @@ export function drawVariant(lb, key) {
   /** a sprite centred on (cx, cy); `halo` leaves a little clear ground round it, the way a letterer leaves room */
   const spr = (name, cx, cy, col, halo) => {
     const m = SPR[name], w = m[0].length, x0 = Math.round(cx - w / 2), y0 = Math.round(cy - m.length / 2);
-    if (halo) { c.fillStyle = halo; m.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] === '#') c.fillRect(x0 + i - 1, y0 + j - 1, 3, 3); }); }
-    c.fillStyle = col; m.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] === '#') c.fillRect(x0 + i, y0 + j, 1, 1); });
+    if (halo) { c.fillStyle = halo; m.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] !== '.') c.fillRect(x0 + i - 1, y0 + j - 1, 3, 3); }); }
+    c.fillStyle = col; const ga = c.globalAlpha;
+    m.forEach((row, j) => { for (let i = 0; i < w; i++) if (row[i] !== '.') { c.globalAlpha = row[i] === '+' ? ga * 0.55 : ga; c.fillRect(x0 + i, y0 + j, 1, 1); } }); c.globalAlpha = ga;
   };
   const line = (ax, ay, bx, by, col, on = 1, off = 0) => { const len = Math.max(1, Math.round(Math.max(Math.abs(bx - ax), Math.abs(by - ay)))); c.fillStyle = col; for (let s = 0; s <= len; s++) { if (off && (s % (on + off)) >= on) continue; c.fillRect(Math.round(ax + (bx - ax) * s / len), Math.round(ay + (by - ay) * s / len), 1, 1); } };
   const ring = (cx, cy, r, col, on = 1, off = 0) => { const steps = Math.max(8, Math.round(r * 6.3)); c.fillStyle = col; for (let s = 0; s < steps; s++) { if (off && (s % (on + off)) >= on) continue; const a = (s / steps) * Math.PI * 2; c.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r), 1, 1); } };
@@ -198,10 +184,10 @@ export function drawVariant(lb, key) {
   for (const o of isl) {
     const d = o.d, rp = o.rm; if (o.ghost || rp < 7 || sc < 0.45 || d.hut) continue;
     const landCol = INK, at = (k, rr) => { const a = (hash2(d.x | 0, d.z | 0, 20 + k) % 628) / 100; return [o.px + Math.cos(a) * rp * rr, o.pz + Math.sin(a) * rp * rr * 0.8]; };
-    const many = rp > 14 ? 4 : rp > 10 ? 3 : 2;
-    if (d.type === 'harbour') { spr('spire', o.px + 1, o.pz - 3, landCol); spr('house', o.px - 4, o.pz, RED); if (rp > 9) spr('house', o.px + 6, o.pz + 1, RED); if (rp > 13) spr('tree', o.px - 1, o.pz + 6, landCol); }
+    const many = rp > 14 ? 4 : rp > 10 ? 2 : 1;
+    if (d.type === 'harbour') { spr('spire', o.px + 1, o.pz - 3, landCol); spr('house', o.px - 7, o.pz, RED); if (rp > 9) spr('house', o.px + 9, o.pz + 1, RED); if (rp > 13) spr('tree', o.px - 1, o.pz + 6, landCol); }
     else if (d.type === 'jungle' || d.type === 'treasure') { for (let k = 0; k < many; k++) { const [x, y] = at(k, 0.42); spr(k % 2 ? 'palm' : 'tree', x, y, landCol); } if (d.type === 'treasure' && rp > 9) spr('hill', o.px, o.pz - 1, landCol); }
-    else if (d.type === 'rocky') { spr('hill', o.px - 1, o.pz, landCol); if (rp > 11) spr('hill', o.px + 5, o.pz + 4, landCol); }
+    else if (d.type === 'rocky') { spr('hill', o.px - 1, o.pz, landCol); if (rp > 13) spr('hill', o.px + 6, o.pz + 5, landCol); }
     else if (d.type === 'volcano') spr('peak', o.px, o.pz - 1, landCol);
     else if (d.type === 'mangrove') for (let k = 0; k < many; k++) { const [x, y] = at(k, 0.45); spr('root', x, y, landCol); }
     else if (d.type === 'sandbar' && rp > 9) spr('palm', o.px, o.pz - 1, landCol);
@@ -262,7 +248,7 @@ export function drawVariant(lb, key) {
     const d = o.d, ix = o.px, iz = o.pz, rpx = Math.max(5, shoreR(d, Math.PI / 2) * k2), rl = Math.max(5, shoreR(d, Math.PI) * k2);
     if (d.type === 'harbour' && show.harbour) spr('anchor', ix - rl - 8, iz + 2, INK, groundAt(ix - rl - 8, iz + 2));
     if (d.type === 'treasure' && !state.dug.has(d.id) && show.treasure && goalReached(state, 'dig')) spr('cross', ix + rpx + 5, iz - rpx - 3, RED, groundAt(ix + rpx + 5, iz - rpx - 3));
-    if (d.type === 'harbour' && hasLighthouse(d) && sc >= 0.55) { const lx = ix + Math.max(5, shoreR(d, 0) * k2) + 4; spr('light', lx, iz - 4, INK, groundAt(lx, iz - 4)); dot(lx - 0.5, iz - 7, GOLD === INK ? RED : GOLD); }
+    if (d.type === 'harbour' && hasLighthouse(d) && sc >= 0.55) { const lx = ix + Math.max(5, shoreR(d, 0) * k2) + 4; spr('light', lx, iz - 4, INK, groundAt(lx, iz - 4)); dot(lx - 0.5, iz - 8, GOLD === INK ? RED : GOLD); }
     if (state.story && state.story.rhythm && state.story.rhythm[d.id] && sc >= 0.55) {   // a Guild light's rhythm, once sailed close (M-LANT-1): dots and dashes in ink, no words
       let rx = ix + Math.max(5, shoreR(d, 0) * k2) + 3; const ry = Math.round(iz + 3); c.fillStyle = INK;
       for (const f of lightRhythm(d).flashes) { const w = f >= RHYTHM_LONG ? 3 : 1; c.fillRect(Math.round(rx), ry, w, 1); rx += w + 1; }
@@ -272,7 +258,7 @@ export function drawVariant(lb, key) {
     if (big || (show.names && sc >= 0.5)) labels.push({ t: o.name, x: ix * 2, y: (iz + rpx) * 2 + (big ? 20 : 14), big, gx: ix, gy: iz + rpx + 8 });
   }
   for (const r of Object.values(state.rumoured)) if (!r.found && show.rumour) spr('query', X(r.x) - 9, Z(r.z) - 9, RED, groundAt(X(r.x) - 9, Z(r.z) - 9));
-  const flag = (x, y) => { const g = groundAt(x, y); spr('flag', x, y, INK, g); c.fillStyle = GOLD; c.fillRect(Math.round(x - 3) + 1, Math.round(y - 4) + 1, 4, 3); };
+  const flag = (x, y) => { const g = groundAt(x, y); spr('flag', x, y, INK, g); c.fillStyle = GOLD; const w = SPR.flag[0].length; c.fillRect(Math.round(x - w / 2) + 3, Math.round(y - SPR.flag.length / 2) + 2, w - 5, 2); };
   const foundAt = (x, z) => { const n = world.nearest(x, z, 80); return !!(n && state.discovered[n.desc.id]); };   // T5: an errand's harbour shows once you have found it yourself
   if (state.job && show.errand && foundAt(state.job.x, state.job.z)) flag(X(state.job.x) + 10, Z(state.job.z) - 10);
   if (state.passenger && show.errand && foundAt(state.passenger.x, state.passenger.z)) flag(X(state.passenger.x) + 10, Z(state.passenger.z) - 10);
@@ -300,7 +286,7 @@ export function drawVariant(lb, key) {
     const ray = (a, len, wid, red) => { const ux = Math.sin(a), uy = -Math.cos(a); for (let t = 0; t <= len; t += 0.5) { const wd = wid * (1 - t / len); for (let u = -wd; u <= wd; u += 0.5) { const x = Math.round(cx + ux * t - uy * u), y = Math.round(cz + uy * t + ux * u), onEdge = Math.abs(u) > wd - 0.6 || t > len - 1; c.fillStyle = onEdge ? edge : u < 0 ? (red ? RED : dark) : lite; c.fillRect(x, y, 1, 1); } } };
     for (let k = 0; k < 4; k++) ray(Math.PI / 4 + k * Math.PI / 2, R * 0.62, 2.2, false);
     for (let k = 0; k < 4; k++) ray(k * Math.PI / 2, R, 3, k === 0);
-    spr('fleur', cx + 0.5, cz - R - 7, RED, ground); }
+    spr('fleur', cx + 0.5, cz - R - 10, RED, ground); }
   if (warp && warp.since > 2.5 && BAY[0] / 16 < 1) { const a = Math.min(0.75, (warp.since - 2.5) / 3); c.fillStyle = '#7a1a3a'; for (let s = 0; s < 140; s++) { if ((s % 4) / 4 >= a) continue; const th = (s / 140) * Math.PI * 2, x = Math.round(X(ship.pos.x) + Math.cos(th) * 22), y = Math.round(Z(ship.pos.z) + Math.sin(th) * 10); c.fillRect(x, y, 2, 2); } }
 
   // ---- the cartouche, top left: the name of these waters and a scale in units (the same number as everywhere else: CANON 2026-11-13)

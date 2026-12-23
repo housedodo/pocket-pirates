@@ -2,12 +2,16 @@
 // pixel size as the 3D world). Top-down: north is up and marked with an N, the wind blows toward
 // w.dir (clockwise from north).
 //  - the ring is bright over the headings that sail well and dim where the ship would be slow
-//  - the arrow through the middle is the wind
+//  - the needle through the middle is the wind: its bright end points where the wind goes; in a dead calm it is gone and two faint rings lie there
 //  - the small triangle outside the ring is the ship's bow, the orange dot is the tracked mission
 export const PX = 36;
 const C = PX / 2, R = 13;
 const GOLD = '#ffd23a', GOLD_D = '#c9a85c', SLOW = 'rgba(200,64,42,0.75)';
 const CREAM = '#f4ead0', DIM = 'rgba(244,234,208,0.38)', SHADOW = 'rgba(20,10,4,0.6)', JOB = '#ffb040';
+
+const TAIL = '#a08a64', CURL = 'rgba(130,126,160,0.75)';
+const CURLS = [[3, 4], [2, 5], [2, 6], [3, 7], [4, 7], [5, 6], [6, 6], [30, 8], [29, 7], [29, 6], [28, 5], [29, 4], [30, 3], [31, 3], [32, 4], [32, 5], [6, 27], [6, 28], [6, 29], [6, 30], [5, 31], [4, 31], [3, 30], [3, 29],
+  [29, 29], [30, 29], [31, 30], [31, 31], [31, 32], [30, 33], [29, 33], [28, 32], [10, 10], [11, 11], [11, 12], [11, 13], [12, 14], [22, 23], [23, 23], [24, 24], [25, 25], [25, 26]];   // smoke round the brass
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const angDiff = (a, b) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return d; };
@@ -51,9 +55,16 @@ export function drawWind(c, w, heading, t, jobA) {
       line(x0, y0, x1, y1, big ? CREAM : DIM);
     }
     GLYPH_N.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '1') dot(C - 1 + x + 0.5, 6 + y + 0.5, CREAM); }));
-    // wind arrow through the middle
-    const L = 4 + Math.min(1.3, w.strength) * 2.5, [tx, ty] = at(w.dir, L), [bx, by] = at(w.dir + Math.PI, L);
-    if (!w.calm) { line(bx, by, tx, ty, CREAM); tri(at(w.dir, L + 4), at(w.dir + 0.6, L - 0.5), at(w.dir - 0.6, L - 0.5), CREAM); }   // becalmed: no arrow
+    // the wind: a compass needle, bright where the wind goes and dull where it comes from (the owner's art, 2026-12-23)
+    if (!w.calm) {
+      const L = 7 + Math.min(1.3, w.strength) * 2.2, ux = Math.sin(w.dir), uy = -Math.cos(w.dir);
+      for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
+        const dx = x + 0.5 - C, dy = y + 0.5 - C, al = dx * ux + dy * uy, of = Math.abs(dx * uy - dy * ux), len = al > 0 ? L : L - 2;
+        if (Math.abs(al) > len || of > 0.45 + 2.5 * (1 - Math.abs(al) / len) || (Math.abs(dx) < 1.2 && Math.abs(dy) < 1.2)) continue;   // the pin hole in the middle
+        dot(x + 0.5, y + 0.5, al > 0 ? CREAM : TAIL);
+      }
+    } else for (const [r, n] of [[8, 40], [5, 26]]) for (let i = 0; i < n; i++) { const [x, y] = at((i / n) * 6.2832, r); if (pass) dot(x, y, CURL); }   // becalmed: still rings
+    if (pass && !w.calm) for (const [x, y] of CURLS) dot(x + 0.5, y + 0.5, CURL);
     // bow marker just outside the ring
     tri(at(heading, R + 4.8), at(heading + 0.22, R + 1.6), at(heading - 0.22, R + 1.6), CREAM);
     // mission dot

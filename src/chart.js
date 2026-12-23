@@ -5,7 +5,7 @@ import { sectorInfo, sectorCoord } from './sectors.js';
 import { bearingName } from './jobs.js';
 import * as life from './harbourlife.js';
 import { newsLine } from './systems/news.js';
-import { CHART_STYLE, drawVariant } from './chartstyles.js';
+import { CHART_STYLE, SPR, drawVariant } from './chartstyles.js';
 
 // ---- palette (the game's colours, a little muted for paper)
 const P = {
@@ -17,21 +17,21 @@ const KIND_COL = { harbour: P.red, treasure: P.red, rumour: P.red, errand: P.gol
 const STYLE_NAME = { classic: 'harbour town', fishing: 'fishing town', terraced: 'terraced town', thatch: 'thatch village', market: 'market town', farm: 'farm village', shrine: 'shrine village', wreckers: "wreckers' beach" };
 const TYPE_NAME = { harbour: 'harbour', jungle: 'jungle isle', rocky: 'rocks', sandbar: 'sandbar', treasure: 'treasure isle', atoll: 'atoll', volcano: 'volcano', mangrove: 'mangroves' };
 
-// ---- 9x9 pixel icons
+// ---- the panel's icons: the chart's own sprites where it has them, else 9x9
 const ICONS = {
-  harbour: ['....#....', '...#.#...', '....#....', '..#####..', '....#....', '....#....', '#...#...#', '.#..#..#.', '..#####..'],
-  treasure: ['##.....##', '.##...##.', '..##.##..', '...###...', '....#....', '...###...', '..##.##..', '.##...##.', '##.....##'],
-  rumour: ['..####...', '.##..##..', '.....##..', '....##...', '...##....', '...##....', '.........', '...##....', '...##....'],
-  errand: ['.#.......', '.#####...', '.#######.', '.#####...', '.#.......', '.#.......', '.#.......', '.#.......', '###......'],
-  note: ['...###...', '..#####..', '.###.###.', '..#####..', '...###...', '....#....', '....#....', '....#....', '....#....'],
-  crates: ['.........', '#########', '##.....##', '#.#...#.#', '#..#.#..#', '#...#...#', '#..#.#..#', '#########', '.........'],
-  jungle: ['.##...##.', '#..#.#..#', '...###...', '..#.#.#..', '....#....', '....#....', '...#.....', '...#.....', '..###....'],
-  rocky: ['.........', '....#....', '...###...', '..##.##..', '..#...##.', '.##....#.', '##.....##', '#########', '.........'],
+  harbour: SPR.anchor,
+  treasure: SPR.cross,
+  rumour: SPR.query,
+  errand: SPR.flag,
+  note: SPR.pin,
+  crates: SPR.crate,
+  jungle: SPR.palm,
+  rocky: SPR.hill,
   sandbar: ['.........', '.........', '.##......', '.##...##.', '......##.', '...##....', '...##....', '.........', '.........'],
   atoll: ['..#####..', '.#.....#.', '#...#...#', '#..###..#', '#...#...#', '.#.....#.', '..#####..', '.........', '.........'],
   arch: ['.#######.', '#########', '##.....##', '##.....##', '##.....##', '##.....##', '##.....##', '.........', '.........'],
-  volcano: ['...#.#...', '..#.#.#..', '...###...', '..#####..', '.#######.', '#########', '.........', '.........', '.........'],
-  mangrove: ['.#.#.#.#.', '#########', '.#######.', '...###...', '..#.#.#..', '.#..#..#.', '.........', '.........', '.........'],
+  volcano: SPR.peak,
+  mangrove: SPR.root,
 };
 
 
@@ -116,7 +116,12 @@ function hover(lb, e, [wx, wz]) {
   el.style.left = `${x}px`; el.style.top = `${Math.max(6, y)}px`; void r;
 }
 /** a 9x9 icon as an inline pixel SVG (for the panel and the card) */
-function iconHtml(k) { const m = ICONS[k]; if (!m) return ''; let s = ''; m.forEach((row, j) => { for (let i = 0; i < 9; i++) if (row[i] === '#') s += `M${i} ${j}h1v1h-1z`; }); return `<svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path d="${s}" fill="#fff"/></svg>`; }
+function iconHtml(k) {
+  const m = ICONS[k]; if (!m) return '';
+  const w = m[0].length, h = m.length, p = { '#': '', '+': '' }, z = Math.max(w, h, 9) > 9 ? 13 : 9, dx = Math.floor((z - w) / 2), dy = Math.floor((z - h) / 2);
+  m.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') p[ch] += `M${i + dx} ${j + dy}h1v1h-1z`; }));
+  return `<svg class="z${z}" viewBox="0 0 ${z} ${z}" shape-rendering="crispEdges"><path d="${p['#']}" fill="#fff"/><path d="${p['+']}" fill="#fff" opacity=".55"/></svg>`;
+}
 
 /** a pin put on or by something the chart already shows takes its name: a rumour, or an island you have seen (T5) */
 function pinLabel(lb, wx, wz, r) {

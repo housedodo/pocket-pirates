@@ -59,6 +59,7 @@ import { Wind } from './wind.js';
 import { WindFX } from './windfx.js';
 import './windmeters.js';
 import './pixelui.js';
+import { BIG, paint } from './iconart.js';
 import { applyTimeOfDay, advanceTime, tod, NIGHT_SET, NIGHT_VIEWS } from './daynight.js';
 import { computeMods } from './upgrades.js';
 import { hasTrait, drawCard, renderCard, setDieWear } from './tabletop.js';
@@ -390,9 +391,7 @@ function saveNow() {
   store.set(SAVE_KEY, data);
   return true;
 }
-const SS_ART = ['.........FF.........', '.........M..........', '........MSS.........', '........MSSs........', '........MSSSs.......', '........MSSSSs......', '........MSSSSSs.....', '........MSSSSSss....', '........M...........', '..HHHHHHHHHHHHHHH...', '...HhhhhhhhhhhhHH...'];
-const SS_COL = { M: '#6b4a2e', S: '#f4ecd0', s: '#cbbf9a', H: '#5a3a1c', h: '#8a5a30', F: '#d24a3e' };
-{ const c = $('ssCv').getContext('2d'); SS_ART.forEach((row, y) => [...row].forEach((ch, x) => { if (SS_COL[ch]) { c.fillStyle = SS_COL[ch]; c.fillRect(x, y, 1, 1); } })); }
+paint($('ssCv').getContext('2d'), BIG.saveship);
 function autosave() {   // a quest was finished or you docked: save now and show the ship
   if (!saveNow()) return;
   const el = $('saveship'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');

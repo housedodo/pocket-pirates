@@ -1,3 +1,4 @@
+import { RING, paint } from './iconart.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -357,31 +358,50 @@ export class Fishing {
     if (this.mode === 'reel') this.drawRing();
   }
 
-  /** the bite ring, drawn small and shown pixelated */
+  /** the bite ring (the owner's art, 2026-12-23): the brass and the curls from iconart.js, the marks, the meter and the needle drawn live, pixel by pixel */
   drawRing() {
-    const g = this.rg, S = 120, cx = 60, cy = 60, r = 46, dark = this.wrong;
-    const arc = (a0, a1, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke(); };
-    g.clearRect(0, 0, S, S);
-    g.fillStyle = '#120c1c'; g.beginPath(); g.arc(cx, cy, r + 9, 0, TAU); g.fill();
-    const K = this.kind || 'calm';
-    arc(0, TAU, 10, RING_KINDS[K].ring);
+    const S = 128, C = 63.5, g = this.rg, dark = this.wrong, K = this.kind || 'calm';
+    if (!this.ringArt) {   // once: the still parts, and where each pixel lies on the dial
+      const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d', { willReadFrequently: true }); paint(c, RING, 12, 12);
+      const px = c.getImageData(0, 0, S, S), n = S * S, R = new Float32Array(n), A = new Float32Array(n), curl = [], track = [], brass = [];
+      for (let i = 0; i < n; i++) {
+        const x = i % S - C, y = Math.floor(i / S) - C, r = R[i] = Math.hypot(x, y), a = A[i] = Math.atan2(y, x), [pr, pg, pb] = px.data.subarray(i * 4, i * 4 + 3);
+        if (pr > pg * 1.6 && pb > pg * 1.3 && pr > 55) curl.push(i);
+        else if (r > 34 && r < 44 && pr < 34) track.push(i);
+        else if (r > 31 && r < 34.4 && pr > 90) brass.push(i);
+      }
+      this.ringArt = { px, R, A, curl, track, brass, out: g.createImageData(S, S) };
+    }
+    const { px, R, A, curl, track, brass, out } = this.ringArt, d = out.data; d.set(px.data);
+    const put = (i, h, v = 1) => { i *= 4; d[i] += ((h >> 16) - d[i]) * v; d[i + 1] += ((h >> 8 & 255) - d[i + 1]) * v; d[i + 2] += ((h & 255) - d[i + 2]) * v; d[i + 3] = 255; };
+    if (K !== 'calm') { const h = parseInt(RING_KINDS[K].ring.slice(1), 16); for (const i of track) put(i, h, 0.75); }   // the water this fish is in
+    if (dark) for (const i of curl) put(i, 0xff30c8, 0.7);   // something else is on the line
+    const marks = [];
     for (const z of this.zones) {
       const m = z.a0 + z.len / 2;
       let vis = 1;
       if (K === 'night') vis = Math.max(1 - smoothstep(0.35, 1.0, Math.abs(angDiff(this.a, m)) - z.len / 2), this.pulse > 0 ? 1 : 0);   // only near the needle, or in the pulse
       if (K === 'reef' && z.jump < 0.3 && Math.floor(z.jump * 20) % 2) vis = 0.25;   // flickers before it darts
-      if (vis < 0.05) continue;
-      g.globalAlpha = vis;
-      arc(z.a0, z.a0 + z.len, 10, dark ? '#ff30c8' : '#5ec45a');
-      if (K !== 'deep') arc(m - z.len * 0.18, m + z.len * 0.18, 10, '#ffd23a');
-      g.globalAlpha = 1;
+      if (vis >= 0.05) marks.push([m, z.len / 2, vis, dark ? 0xff30c8 : 0x4a9a40, K === 'deep' ? 0 : z.len * 0.18, 0xf0c030]);
     }
-    for (const z of this.snags || []) { arc(z.a0, z.a0 + z.len, 10, '#c83a20'); arc(z.a0 + z.len * 0.3, z.a0 + z.len * 0.7, 4, '#3a1a10'); }
-    if (K === 'deep' && this.strain > 0) arc(0, TAU, 2, `rgba(255,106,74,${Math.min(1, this.strain / 0.7)})`);   // the line strains
-    g.strokeStyle = dark ? '#ff30c8' : '#4fe0d0'; g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, r - 12, -Math.PI / 2, -Math.PI / 2 + TAU * this.meter); g.stroke();
-    g.strokeStyle = this.flash > 0 ? this.flashCol : '#f4ead0'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(this.a) * (r + 6), cy + Math.sin(this.a) * (r + 6)); g.stroke();
-    g.fillStyle = dark ? '#3a2a40' : '#1b86c6'; g.fillRect(cx - 9, cy - 3, 13, 7); g.fillRect(cx + 4, cy - 5, 4, 11); g.fillStyle = dark ? '#ff30c8' : '#0b0716'; g.fillRect(cx - 6, cy - 1, 2, 2);
-    for (let i = 0; i < 3; i++) { g.fillStyle = i < this.miss ? '#ff6a4a' : '#3a3070'; g.fillRect(4 + i * 8, 4, 6, 6); }
+    for (const z of this.snags || []) marks.push([z.a0 + z.len / 2, z.len / 2, 1, 0xc83a20, 0, 0]);
+    const strain = K === 'deep' ? Math.min(1, this.strain / 0.7) : 0, nx = Math.cos(this.a), ny = Math.sin(this.a), hand = this.flash > 0 ? parseInt(this.flashCol.slice(1), 16) : 0;
+    for (let i = 0; i < R.length; i++) {
+      const r = R[i], a = A[i]; if (r > 45) continue;
+      if (r > 34.6 && r < 43.6) for (const [m, half, vis, col, core, gold] of marks) { const o = Math.abs(angDiff(a, m)); if (o < half) put(i, o < core ? gold : col, vis); }
+      if (r > 26.4 && r < 30.6) {   // the meter: how much of the line is in
+        const f = ((a + Math.PI / 2 + TAU) % TAU) / TAU;
+        if (f < this.meter) {
+          const x = i % S, y = Math.floor(i / S), glint = f > this.meter - 0.16 && (x + y) % 2 === 0 && r > 27.5 && r < 29.6;
+          put(i, dark ? (r > 29.8 ? 0x8a1a78 : 0xff30c8) : f > this.meter - 0.012 ? 0xe8f0ff : r > 29.8 ? 0x3c78c8 : f < 0.12 ? 0x5ec45a : glint ? 0xe8f0ff : 0x5cc0dc);
+        }
+      }
+      const x = i % S - C, y = Math.floor(i / S) - C, along = x * nx + y * ny, off = x * ny - y * nx;
+      if (Math.abs(off) < 1.5 && (along > 7.4 && along < 43.5 || along < -7.4 && along > -13.5)) put(i, along > 14.5 ? hand || (off > 0.2 ? 0xffffff : 0xfff0d0) : off > 0.2 ? 0xc08428 : 0x8a5420);
+    }
+    if (strain > 0) for (const i of brass) put(i, 0xff6a4a, strain);   // the line strains
+    g.putImageData(out, 0, 0);
+    for (let i = 0; i < 3; i++) { g.fillStyle = '#2a1608'; g.fillRect(4 + i * 9, 4, 7, 7); g.fillStyle = i < this.miss ? '#ff6a4a' : '#4a3a6a'; g.fillRect(5 + i * 9, 5, 5, 5); }
   }
 
   reel(dt) {
