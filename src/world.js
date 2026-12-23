@@ -5,6 +5,7 @@ import { pushOut } from './solids.js';
 import { regionDecor } from './regiondecor.js';
 import { SEA_ON } from './seawater.js';
 import { applySize } from './islesize.js';
+import { rowboat } from './rowboat.js';
 import { lean, form, bandTint, isleBand, shoreK, formHeight, bandRock, bandSpire, broadleaf, seaArch } from './isleforms.js';
 import * as THREE from 'three';
 import { Builder, darken } from './builder.js';
@@ -1584,11 +1585,10 @@ function decorate(d, rng, A, B, D, extra) {
         A.box(0, 0.55, (j0 + j1) / 2, 1.8, 0.2, j1 - j0, '#ffffff', TILE.planks);
         for (let z = j0 + 2; z < j1; z += 3) for (const sx of [-0.9, 0.9]) A.cyl(sx, -1.8, z, 0.14, 0.12, 2.7, 5, '#ffffff', TILE.bark);
         A.cyl(0.7 * side, 0.75, j1 - 0.6, 0.3, 0.3, 0.6, 6, '#6b4a2e', TILE.bark);   // a bollard
-        // the rowboat, tied up on the jetty's near side (the fishing boat berths on the far side: traffic.js)
-        A.push(2.4 * side, 0, j1 - 3, -0.15 * side);
-        A.box(0, -0.15, 0, 1.6, 0.55, 3.6, '#c0763a', TILE.planks);
-        A.box(0, 0.38, 0, 1.2, 0.05, 3.0, '#6b4a2e', TILE.planks);
-        A.box(0, 0.4, -0.2, 0.1, 2.6, 0.1, '#ffffff', TILE.bark);
+        // the rowboat, tied up on the jetty's near side (the fishing boat berths on the far side: traffic.js). Its shape is rowboat.js;
+        // it lies a little on one side, by the harbour's own hash and never the island's rng
+        A.push(2.4 * side, -0.15, j1 - 3, -0.15 * side, 1, 1, 1, 0, ((hash2(d.seed, 58, 3) % 9) - 4) * 0.012);
+        rowboat(A, CUR_KIT ? CUR_KIT.trim : '#f8f4ea', d.seed);
         A.pop();
         A.pop(); }
       // the back stair (systems/harbours.js, the back door): stone steps down into the water on the far side from the jetty, a gate at the top
