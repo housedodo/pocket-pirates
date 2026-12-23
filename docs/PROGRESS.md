@@ -3404,3 +3404,18 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - The lantern's glass has its yellow back (it was lost when the icon was cut out).
 - Kept in the coarse, chunky drawing on purpose (owner, 2026-12-23: "keep the low pixel low poly artstyle for the rest, it seems cozy"): the 12 speakers' portraits and Mara's three (4x), the ten things out of a chest (3x),
   the cast meter, the wind dial's rim, and the oil drop.
+
+## The eight fixes from the world review (2026-12-23, owner: "Start the eight fixes")
+- **Free Cays, stilt houses** (`regiondecor.js`): about half the size, one to three to a harbour in a group on one side, each harbour's own; off the wild isles
+  15% instead of 60%; a deck, a ladder, small lanterns under the eaves. The canoes on the water have pointed ends.
+- **Crown signal mast**: 14 high instead of 27, the yard across the way in, the pennants in their own colours (they were cut from the red flag tile);
+  still one per game hour left. The Governor's Fort's and the Customs Pier's flags are blue.
+- **Lantern Guild at night**: windows front and back, a lantern by most doors and the paper lanterns on the quay burn from dusk to dawn (`world.js litWindows`,
+  `housefamilies.js guildPane`); the lamps on floats lost the black lid that hid them. Haven Hesk keeps its own lights.
+- **The Ribs**: the ring of 48 equal white bars is now broken water in uneven knots (`passes.js makeRibsRing`); its sets and lulls are unchanged.
+- **Teo's Sandbar and the Cup**: bright painted sand; a driftwood mast with a rust-red cloth, a taller pole with a bigger cloth.
+- **The camera by the Colonnade, the Treads and the Lintel** sinks toward level by itself (`camera.js megaTilt`): only while the view looks that way, slowly,
+  and not for 12 s after the captain has moved the camera.
+- **Three more treasure isles** in the inner sea, seed 1337 only (`world.js FORCED`, `only`): cells -4,-4 (Crown), 1,5 (Reef) and 6,-3. Nothing else moved.
+- **One story, one harbour** (`patrons.js HOME_OF`): Tama the wedding, Galra the choir, Lorow the widower, Caravan Reef the chandler, Port Galia the
+  naturalist, Haven Loron the mason. The other harbours keep their ordinary boards. A story begun in an old save stays where it was, with its name.

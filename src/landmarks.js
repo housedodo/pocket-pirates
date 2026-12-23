@@ -361,11 +361,11 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
       st(F, (i) => i.tod && i.tod.night > 0.45 && i.gctx.still);   // their fires burn on any night without a storm (the lullaby's condition)
       break;
     }
-    case 'cup': {   // a table laid for two, a cloth on a 3.5 pole to find it by; at high water a pale bar leads in, at low water black reef lies between
+    case 'cup': {   // a table laid for two, a cloth on a 5.5 pole to find it by; at high water a pale bar leads in, at low water black reef lies between
       const p = P(0.4, 0.2);
       A.box(p[0], p[1] + 0.8, p[2], 1.6, 0.08, 1.0, '#f4efe4', TILE.white); A.box(p[0], p[1], p[2], 0.12, 0.8, 0.12, '#6a4a30');
       A.cyl(p[0] - 0.4, p[1] + 0.88, p[2], 0.14, 0.12, 0.14, 6, '#f0ece4', TILE.white); A.cyl(p[0] + 0.4, p[1] + 0.88, p[2], 0.14, 0.12, 0.14, 6, '#f0ece4', TILE.white);
-      A.cyl(p[0] + 1.3, p[1], p[2], 0.07, 0.07, 3.5, 4, '#6a4a30', TILE.bark); A.box(p[0] + 1.3, p[1] + 3.2, p[2], 1.1, 0.6, 0.05, '#f4efe4', TILE.sail);
+      A.cyl(p[0] + 1.3, p[1], p[2], 0.12, 0.09, 5.5, 5, '#6a4a30', TILE.bark); A.box(p[0] + 2.25, p[1] + 4.1, p[2], 1.8, 1.25, 0.06, '#fbf6ea', TILE.white);
       const hi = mk(); hi.box(-8, 0.1, 0, 10, 0.25, 3.2, '#f0e4c0', TILE.sand); st(hi, (i) => i.tide > 0.25);
       const lo = mk(); for (let k = 0; k < 6; k++) lo.blob(-6 - k * 1.6, 0.0, (k % 2 ? 1 : -1) * 1.8, 1.0, 0.45, 0.8, '#3a3236', TILE.stone, 0.3, k); st(lo, (i) => i.tide <= 0.25);
       const lamp = mk(); lamp.cyl(p[0], p[1] + 0.88, p[2] + 0.3, 0.07, 0.09, 0.3, 6, '#ffd060', TILE.glow); st(lamp, (i) => i.tod && i.tod.night > 0.45);
@@ -456,6 +456,6 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
     }
     // ---- the gates read as blockers before they block, and differently once open (R1, R2)
   }
-  if (d.lm === 'ribs') { const S = mk(); for (let k = 0; k < 16; k++) { const th = (k / 16) * 6.28, R = 19 + (k % 3); for (let j = 0; j < 3; j++) S.blob(Math.cos(th) * R - Math.sin(th) * (j - 1) * 0.9, 0.08, Math.sin(th) * R + Math.cos(th) * (j - 1) * 0.9, 0.6, 0.06, 0.35, '#f0f6f8', TILE.white, 0.4, k * 3 + j); } st(S, (i) => ((i.gctx.up && i.gctx.up.hull) || 0) < 2); }   // more surf while the hull cannot take it
+  if (d.lm === 'ribs') { const S = mk(); for (let k = 0; k < 11; k++) { const v = (q) => { const f = Math.sin(k * 127.1 + q * 311.7) * 43758.5453; return f - Math.floor(f); }, th = (k + v(1) * 0.9) / 11 * 6.28, R = 18 + v(2) * 9, m = 1 + Math.floor(v(3) * 4); for (let j = 0; j < m; j++) S.blob(Math.cos(th) * R - Math.sin(th) * (j - 1) * 0.9, 0.08, Math.sin(th) * R + Math.cos(th) * (j - 1) * 0.9, 0.35 + v(4 + j) * 0.5, 0.06, 0.25 + v(8 + j) * 0.2, '#f0f6f8', TILE.white, 0.4, k * 3 + j); } st(S, (i) => ((i.gctx.up && i.gctx.up.hull) || 0) < 2); }   // more surf while the hull cannot take it
   if (d.lm === 'lagoon') { const S = mk(); for (const k of [0, 1, 18, 19, 36, 37, 54, 55, 72, 73]) { const th = (k / 90) * 6.28, R = 40 + Math.sin(k * 0.9) * 2.5; S.blob(Math.cos(th) * R, -0.1, Math.sin(th) * R, 1.3, 0.55, 1.1, '#3a3236', TILE.stone, 0.3, k); } st(S, (i) => ((i.gctx.up && i.gctx.up.rudder) || 0) < 2); }   // the gaps close while the rudder cannot thread them
 }

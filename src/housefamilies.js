@@ -160,6 +160,15 @@ function gable(A, K, wall, v, s) {
   }
 }
 
+function guildPane(A, K, x, y, z) {   // the Lantern Guild's small windows, lit from dusk to dawn (world.js litWindows)
+  const L = K.lit && K.lit.on === A ? K.lit.early : null; if (!L) return;
+  L.stack.push(A.m.clone()); L.box(x, y, z, 0.38, 0.44, 0.03, '#ffffff', TILE.glow); L.pop();
+}
+function guildLamp(A, K, x, y, z) {   // an iron lantern on a bracket by the door
+  if (!K.lit || K.lit.on !== A) return;
+  A.box(x, y + 0.34, z, 0.07, 0.07, 0.4, '#2a2622', TILE.white); A.box(x, y, z + 0.16, 0.2, 0.28, 0.2, '#e0a048', TILE.white);
+  const L = K.lit.early; L.stack.push(A.m.clone()); L.box(x, y - 0.03, z + 0.16, 0.26, 0.34, 0.26, '#ffffff', TILE.glow); L.pop();
+}
 function bermuda(A, K, wall, v, s) {
   const w = 2.9 * s, d = 2.5 * s, h = 1.45 * s, T = K.trim, R = K.roof;
   A.box(0, 0, 0, w, h, d, wall, TILE.white, TILE.white);
@@ -170,6 +179,11 @@ function bermuda(A, K, wall, v, s) {
   for (const wx of [w * 0.22, -w * 0.4]) {   // small windows with shutters in the trim colour
     A.box(wx, 0.6, d / 2 + 0.03, 0.36, 0.42, 0.04, '#2a2e3a', TILE.white);
     for (const o of [-1, 1]) A.box(wx + o * 0.28, 0.6, d / 2 + 0.06, 0.18, 0.42, 0.04, T, TILE.planks);
+    if (v(wx > 0 ? 14 : 15) < 0.8) guildPane(A, K, wx, 0.59, d / 2 + 0.07);
+  }
+  if (K.lit && K.lit.on === A) {   // the Guild's: a lamp by most doors, and a small window at the back too, so the town shows its lights to every side
+    if (v(16) < 0.75) guildLamp(A, K, -w * 0.18 + 0.55, 1.1, d / 2 + 0.12);
+    for (const wx of [-w * 0.25, w * 0.25]) if (v(wx > 0 ? 17 : 18) < 0.7) { A.box(wx, 0.6, -d / 2 - 0.03, 0.4, 0.46, 0.04, '#2a2e3a', TILE.white); A.push(0, 0, 0, Math.PI); guildPane(A, K, -wx, 0.61, d / 2 + 0.07); A.pop(); }
   }
   if (v(3) < 0.45) { A.box(w * 0.18, 0, d / 2 + 0.9, 1.8, 0.1, 1.4, '#e8e2d6', TILE.stone); for (const o of [-0.8, 0.8]) A.box(w * 0.18 + o, 0.1, d / 2 + 1.55, 0.14, 0.55, 0.14, wall, TILE.white); }   // a low walled step-yard
 }
@@ -338,7 +352,7 @@ BUILDINGS.gable.warehouse = (A, K, wall) => {   // a tall pakhuis: three floors,
 
 // bermuda: white stepped roofs
 function bRoof(A, R, w, d, h, y = 0, n = 4) { for (let i = 0; i < n; i++) { const k = 1 - i * 0.24; A.box(0, y + h + i * 0.24, 0, (w + 0.3) * k, 0.24, (d + 0.3) * k, R, TILE.white); } }
-function bWin(A, K, x, y, z) { A.box(x, y, z, 0.36, 0.42, 0.04, '#2a2e3a', TILE.white); for (const o of [-1, 1]) A.box(x + o * 0.28, y, z + 0.03, 0.18, 0.42, 0.04, K.trim, TILE.planks); }
+function bWin(A, K, x, y, z) { guildPane(A, K, x, y - 0.01, z + 0.04); A.box(x, y, z, 0.36, 0.42, 0.04, '#2a2e3a', TILE.white); for (const o of [-1, 1]) A.box(x + o * 0.28, y, z + 0.03, 0.18, 0.42, 0.04, K.trim, TILE.planks); }
 BUILDINGS.bermuda.tavern = (A, K, wall) => {   // long and low, two chimneys, "welcoming arms" steps flaring out from the door
   const w = 5.0, d = 3.0, h = 1.7;
   chimney(A, wall, 4.8, TILE.white);

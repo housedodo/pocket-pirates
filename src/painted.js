@@ -12,8 +12,8 @@ import { rt } from './core/runtime.js';
 export const PAINTED = (() => { try { return window.__BUILD === 'full' || new URLSearchParams(location.search).get('painted') !== '0'; } catch (e) { return true; } })();
 export const isPainted = () => PAINTED;
 /** which islands also get the painted ground. It is laid from above, so it smears down steep walls: cliffs, cones, mud flats and
- *  the hand-made places keep their faceted ground (and still get the atlas, the gradient and the sun). */
-export const paintsGround = (d) => !d.lm && !d.nm && !['rocky', 'volcano'].includes(d.type) && d.cliffTh === undefined && !['mesa', 'arch', 'peaks'].includes(d.form);
+ *  the hand-made places keep their faceted ground, but for the two flat sandbars where people are looked for (and still get the atlas, the gradient and the sun). */
+export const paintsGround = (d) => (!d.lm || d.lm === 'teo' || d.lm === 'cup') && !d.nm && !['rocky', 'volcano'].includes(d.type) && d.cliffTh === undefined && !['mesa', 'arch', 'peaks'].includes(d.form);
 
 const LIGHT = new THREE.Vector3(0.45, 0.8, 0.35).normalize();   // as builder.js
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.47);

@@ -46,7 +46,7 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
   A sullen crew sails slower (`voyage.js SAIL_WORK`). Upgrades show on the ship (`ship.js buildGearLook`).
 - **Late game**: Haven Hesk's works (`foghaven.js WORKS`, home port) and the Captain's Charter (`systems/charter.js`, the Charter Road).
   Cosmetics are found in chests, wrecks and raiders' holds (`chest.js findLook`), never bought.
-- **Patrons** (`systems/patrons.js`): each harbour's named person with a three-step story on the board (carry steps included).
+- **Patrons** (`systems/patrons.js`): six harbours (`HOME_OF`) each have a named person with a three-step story of their own on the board (carry steps included).
   **The follower** (`danger.js followerTick`): deep dread, away from land, strikes a ship lying still or dark.
 - **Threads per save** (`threads.js pickForSave`): each new game wakes 3 of the 7, leaning to ones this browser has not had.
 - **The Edge is a hole** (`systems/edge.js`, `edgeworld.js`, 2026-12-10): round, 800 across, things in it none the right way up, red points that open and shut.

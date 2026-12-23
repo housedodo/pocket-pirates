@@ -79,6 +79,10 @@ for (const [k, v] of Object.entries(forcedCells())) if (!(k in FORCED)) FORCED[k
 // the six named places (namedisles.js; owner, 2026-12-01): their own cells only, and NOT in BEFORE, so the rolls that settle the neighbouring harbours read the rolled world
 for (const [k, v] of Object.entries(NAMED_FORCED)) if (!(k in FORCED)) FORCED[k] = v;
 Object.assign(STYLE_DEF, NAMED_STYLES);
+// three more treasure isles in the inner sea (owner, 2026-12-23, from the world review: "Start the eight fixes"; the one exception to RULES 24b
+// besides the named places): only two lay inside 1150, and a main goal asks for a second one. Empty cells of the world of seed 1337, in FORCED only
+// (never BEFORE), so nothing else moves.
+for (const [k, x, z, r] of [['-4,-4', -440, -440, 17], ['1,5', 118, 556, 16], ['6,-3', 652, -338, 18]]) if (!FORCED[k]) FORCED[k] = { type: 'treasure', x, z, r, only: NAMED_SEED, was: FORCED[k] };   // was: undefined (rolled) or null (kept open), for any other seed
 const has = (F, k) => Object.prototype.hasOwnProperty.call(F, k);
 const TYPE_TABLE = [['sandbar', 0.28], ['jungle', 0.28], ['rocky', 0.2], ['treasure', 0.12], ['harbour', 0.12]];
 
@@ -146,7 +150,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   const key = `${cx},${cz}`;
   const rng = mulberry32(hash2(cx, cz, seed));
   let forced = has(F, key) ? F[key] : undefined;
-  if (forced && forced.named && seed !== NAMED_SEED) forced = undefined;   // the six named places take over rolled islands of the world of seed 1337; any other seed rolls as ever
+  if (forced && (forced.named || forced.only) && seed !== NAMED_SEED) forced = forced.was;   // the six named places take over rolled islands of the world of seed 1337; any other seed rolls as ever
   if (forced === null) return null;
   const roll = rng();
   const plan = forced === undefined && isPlanned(cx, cz, seed);
@@ -423,9 +427,10 @@ const REGION_FAMILY = { home: 'chattel', free: 'chattel', crown: 'gable', lanter
 const kitFor = (d) => (d.id === '0,-1' && HOUSE_FAMILY === 'region' ? tamaKit() : null) || harbourKit(HOUSE_FAMILY === 'region' ? REGION_FAMILY[d.region] || 'chattel' : HOUSE_FAMILY, d.seed);
 /** the Free Cays' windows after dark (owner, 2026-12-23: "Light lower windows"): their gables are plain, so the lamps show below. Two layers,
  *  drawn only at their hour: `early` goes out at bedtime (22), `late` burns on. None in the dark mood, nor where the people are gone. */
-function litWindows(on, extra) {
+function litWindows(on, extra, guild = false) {   // guild: the Lantern Guild keeps every lamp burning from dusk to dawn (2026-12-23)
   const lamp = () => { const b = new Builder(); b.ambient = 1.05; b.grime = 0; return b; };   // flat and clean, so every pane counts as a light (psx.js glow)
   const early = lamp(), late = lamp(), home = (i) => !i.isDark && !i.landed && (i.plenty ?? 0) > -2 && i.tod, ph = (i) => villagePhase(i.tod.t * 24);
+  if (guild) { const till = (i) => home(i) && i.tod.night > 0.35; (extra.states = extra.states || []).push({ b: early, when: till }); return { on, early, late: early }; }
   (extra.states = extra.states || []).push({ b: early, when: (i) => home(i) && ph(i) === 'evening' }, { b: late, when: (i) => home(i) && (ph(i) === 'evening' || ph(i) === 'night') });
   return { on, early, late };   // on: only houses built into this one are lit (not the ones that wait for a harbour's better days)
 }
@@ -1168,10 +1173,11 @@ function regionProps(d, A, B, dockTh, houses) {
       A.cyl(0, 2.2, 0, 0.95, 0, 0.7, 4, '#3a3a44', TILE.roof, false); A.box(0, 0.2, 0.56, 0.7, 1.5, 0.04, '#2a2a30', TILE.stone); A.pop(); }   // a sentry box
     { const p = spot(r() < 0.5 ? -1 : 1, 0.74); if (p) { const [x, y, z] = p; for (let l = 0; l < 3; l++) for (let i = 0; i < 3 - l; i++) for (let j = 0; j < 3 - l; j++) A.blob(x + (i - (2 - l) / 2) * 0.42, y + 0.2 + l * 0.34, z + (j - (2 - l) / 2) * 0.42, 0.2, 0.2, 0.2, '#2a2622', TILE.stone, 0.05, i + j * 3 + l * 9); } }   // round shot, stacked
   } else if (reg === 'lantern') {
+    const G = CUR_EXTRA && !d.fogHaven ? new Builder() : null; if (G) { G.ambient = 1; G.grime = 0; (CUR_EXTRA.states = CUR_EXTRA.states || []).push({ b: G, when: (i) => !i.isDark && i.tod && i.tod.night > 0.35, mat: mats.glow }); }   // the strings are lit at night
     for (const side of [-1, 1]) { const p1 = spot(side, 0.72), p2 = spot(side, 0.84); if (!p1 || !p2) continue;
       for (const p of [p1, p2]) A.box(p[0], p[1], p[2], 0.16, 3.2, 0.16, '#3a3036', TILE.bark);
       const n = 6; for (let i = 1; i < n; i++) { const t = i / n, x = p1[0] + (p2[0] - p1[0]) * t, z = p1[2] + (p2[2] - p1[2]) * t, y = p1[1] + 3.0 - Math.sin(t * Math.PI) * 0.6;
-        B.box(x, y - 0.35, z, 0.28, 0.34, 0.28, i % 2 ? '#e8a040' : '#d86a3a', TILE.flag); B.box(x, y - 0.02, z, 0.04, 0.05, 0.04, '#2a2622', TILE.bark); } }   // a string of paper lanterns
+        B.box(x, y - 0.35, z, 0.28, 0.34, 0.28, i % 2 ? '#e8a040' : '#d86a3a', TILE.white); if (G) G.box(x, y - 0.38, z, 0.36, 0.4, 0.36, i % 2 ? '#ffb040' : '#ff8038'); B.box(x, y - 0.02, z, 0.04, 0.05, 0.04, '#2a2622', TILE.bark); } }   // a string of paper lanterns
   } else if (reg === 'free') {
     for (let i = 0; i < 3; i++) { const th = dockTh + (i - 1) * 0.5 + 1.2 + r() * 0.2, R = shoreR(d, th) * 0.93, x = Math.cos(th) * R, z = Math.sin(th) * R, h = terrainHeight(d, x, z); if (h < 0.15) continue;
       A.push(x, h - 0.05, z, -th + Math.PI / 2, 1, 1, 1, 0, 0.12); A.box(0, 0, 0, 0.8, 0.4, 3.4, ['#e84a6a', '#3ab0c8', '#f0c030'][i], TILE.planks); A.box(0, 0.38, 0, 0.6, 0.04, 3.0, '#5a3e24', TILE.planks); A.box(0.9, 0.1, 0.2, 0.1, 0.1, 2.0, '#6b4a2e', TILE.bark); A.pop(); }   // painted canoes drawn up
@@ -1519,7 +1525,7 @@ function decorate(d, rng, A, B, D, extra) {
       const dockRoll = rng(), dockTh = d.dockTh;   // Tama's pier faces the start
       const SD = STYLE_DEF[d.style || 'classic'] || STYLE_DEF.classic;
       PAINT = SD.paint ? { walls: SD.paint.walls, roofs: SD.paint.roofs } : null;
-      CUR_KIT = kitFor(d); if (CUR_KIT && isPainted(d) && !d.fogHaven) CUR_KIT.fin = true; if (CUR_KIT && ['free', 'reef', 'drowned'].includes(d.region)) CUR_KIT.plainEnds = true; if (CUR_KIT && d.region === 'free' && !d.noLamps) CUR_KIT.lit = litWindows(A, extra);   // one family and one palette for the whole harbour (its region's)
+      CUR_KIT = kitFor(d); if (CUR_KIT && isPainted(d) && !d.fogHaven) CUR_KIT.fin = true; if (CUR_KIT && ['free', 'reef', 'drowned'].includes(d.region)) CUR_KIT.plainEnds = true; if (CUR_KIT && (d.region === 'free' || d.region === 'lantern') && !d.noLamps && !d.fogHaven) CUR_KIT.lit = litWindows(A, extra, d.region === 'lantern');   // one family and one palette for the whole harbour (its region's)
       if (d.custom === 'whitewash') PAINT = SD.paint ? { ...PAINT, wall: '#f4f0e8' } : { wall: '#f4f0e8', roof: '#3c78c8' };   // whitewash keeps each style's own roofs
       NO_CHILD = d.custom === 'nochildren';
       const n = Math.round((6 + Math.floor(rng() * 3)) * Math.max(1, d.r / 25));

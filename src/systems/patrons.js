@@ -1,5 +1,5 @@
 // Patrons (owner, 2026-11-28: "do commissions", from the review: "jobs are generated from harbour seeds and the giver is just the harbour's
-// name"). Every harbour of the four waters and Tama has one person with a small story of three errands: the patron. Their errands sit on
+// name"). Six harbours (HOME_OF: Tama and at least one in each of the four waters) have one person with a small story of three errands: the patron. Their errands sit on
 // the board above the ordinary commissions, under their name. Each step is one of the errands the game already has (a catch, fruit, lost
 // crates, a raider, a sighting) or a parcel to carry to another harbour. The three steps tell one small thing about them; the last pays
 // most and leaves something behind: a find for the ship (chest.js findLook) and the harbour's good word. Taking a step uses one of the
@@ -15,6 +15,7 @@ import { FRUIT_ORDER, fruitName, plural } from '../fruit.js';
 import { nearby, makeCrates, repOf, bearingName } from '../jobs.js';
 import { pierOf } from '../world.js';
 import { findLook } from '../chest.js';
+import { NAMED_SEED } from '../namedisles.js';
 
 export const STEP_PAY = [40, 60, 95];   // gold for each step (more with the harbour's dread, below)
 const FIRST = ['Ada', 'Bastien', 'Celia', 'Dorin', 'Esme', 'Fergus', 'Greta', 'Hollis', 'Ivo', 'Josette', 'Kasimir', 'Lune', 'Moss', 'Nadia', 'Oren', 'Pell', 'Rosalind', 'Silas', 'Tamsin', 'Ulla', 'Wendell', 'Yara'];
@@ -54,14 +55,29 @@ export const STORIES = {
 };
 const STORY_IDS = Object.keys(STORIES);
 
-/** the patron of harbour d (seeded: the same person every game on the same map), or null */
+// one story, one harbour (owner, 2026-12-23, from the world review: six stories were dealt to about 25 harbours, so the same wedding came round
+// again and again; the same ruling as for the residents, 2026-11-26). Each of the four waters has at least one; Loron is far out, where the
+// last line goes wrong. Every one has other harbours in reach for its parcel, and Caravan Reef's board holds nothing but its patron (namedisles.js).
+export const HOME_OF = {
+  '0,-1': ['feast', 'Hollis Quill'],      // Harbour Tama
+  '0,6': ['choir', 'Bastien Harrow'],     // Harbour Galra, the Reef
+  '6,0': ['widower', 'Ivo Corrie'],       // Harbour Lorow, the Free Cays
+  '4,-6': ['smuggler', 'Esme Vane'],      // Caravan Reef, the Crown
+  '-8,-2': ['naturalist', 'Greta Brack'], // Port Galia, the Lantern Guild
+  '14,4': ['mason', 'Dorin Sallow'],      // Haven Loron, the far Cays
+};
+/** the patron of harbour d (the same person every game on the same map), or null. A story already begun in an old save stays where it was begun */
 export function patronOf(d) {
   if (!d || d.type !== 'harbour' || d.region === 'drowned' || d.fogHaven) return null;
   const r = mulberry32(hash2(d.seed || 1, 41, 9));
-  return { name: `${FIRST[Math.floor(r() * FIRST.length)]} ${LAST[Math.floor(r() * LAST.length)]}`, story: STORY_IDS[Math.floor(r() * STORY_IDS.length)] };
+  const name = `${FIRST[Math.floor(r() * FIRST.length)]} ${LAST[Math.floor(r() * LAST.length)]}`, rolled = STORY_IDS[Math.floor(r() * STORY_IDS.length)];
+  if (state.seed !== NAMED_SEED) return { name, story: rolled };   // the table is for the map everyone sails
+  const p = P()[d.id], begun = p && !p.story && (p.step > 0 || (state.quests || []).some((q) => q.patron === d.id));   // from before the table: that harbour keeps its rolled story
+  if (begun) return { name, story: rolled };
+  const own = HOME_OF[d.id]; return own ? { name: own[1], story: own[0], table: true } : null;
 }
 const P = () => state.story.patrons || (state.story.patrons = {});
-const prog = (d) => P()[d.id] || (P()[d.id] = { step: 0 });
+const prog = (d) => P()[d.id] || (P()[d.id] = { step: 0 });   // { step, story }: story marks one from the table; a story begun before the table has none, and stays as it was rolled
 export const patronDone = (d) => !!(P()[d.id] && P()[d.id].step >= 3);
 
 /** this step as a commission (state.quests), built fresh from the harbour and the step */
@@ -89,7 +105,7 @@ const fill = (t, q) => t.replace(/\{to\}/g, q && q.toName ? q.toName : 'the next
 /** ui/harbour.js: the patron's rows on the board (html), and the offer to bind */
 export function patronRows(d) {
   const pat = patronOf(d); if (!pat) return { html: '', offer: null };
-  const S = STORIES[pat.story], p = prog(d);
+  const S = STORIES[pat.story], p = prog(d); if (pat.table) p.story = pat.story;
   let html = `<div class="sec">${pat.name.toUpperCase()}, ${S.job.toUpperCase()}</div>`;
   if (p.step >= 3) return { html: html + `<small>${S.after}</small>`, offer: null };
   const live = (state.quests || []).find((q) => q.patron === d.id);

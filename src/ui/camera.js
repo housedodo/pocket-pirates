@@ -11,6 +11,7 @@ import { $ } from './dom.js';
 import { terrainHeight } from '../world.js';
 import { GLASS_FOV, glassAim } from '../systems/seacraft.js';
 import { state } from '../core/state.js';
+import { MEGA } from '../systems/megaliths.js';
 const _gp = new THREE.Vector3(), _gl = new THREE.Vector3();
 
 export let camPos, camLook;   // set by the init function(s) below, at the point in boot where main.js had them
@@ -22,6 +23,20 @@ export const ZOOM_RATE = 1.6, ZOOM_MIN = 14;
 /** a hill between the lens and the deck (G-27; seen in a headless sweep of every harbour: low tilts, stern to a cliff, terraced or hill
  *  village): the tilt rises up to OCC_LIFT over OCC_TIME seconds while the player's own tilt is blocked, and settles back after */
 export const OCC_LIFT = 0.25, OCC_TIME = 0.5;
+/** by a monument (megaliths.js; the Floor is flat, so not there) the view sinks toward level, so the thing is seen whole and not as a dark strip at
+ *  the top edge (2026-12-23): full inside `full` of its middle, none beyond `far`, only while the view looks toward it, slowly in and out;
+ *  the captain's own hand on the camera wins for HOLD seconds */
+export const TILT = { pitch: 0.17, full: 330, far: 560, rate: 0.45, HOLD: 12 };
+function megaTilt() {
+  if (rt.edge || rt.modal || rt.drag || rt.tNow - (rt.lastCamInput ?? -99) < TILT.HOLD) return 0;
+  const p = G.ship.pos, ch = rt.camHeading + rt.camYaw; let k = 0;
+  for (const id of ['colonnade', 'treads', 'lintel']) {
+    const M = MEGA[id], dx = M.x - p.x, dz = M.z - p.z, D = Math.hypot(dx, dz); if (D > TILT.far) continue;
+    const face = D < 60 ? 1 : (dx * Math.sin(ch) - dz * Math.cos(ch)) / D;   // 1: straight ahead of the lens
+    k = Math.max(k, (1 - smoothstep(TILT.full, TILT.far, D)) * smoothstep(0.25, 0.7, face));
+  }
+  return k;
+}
 export const LOOK_REST = 0.2, LOOK_FULL = 0.32, LOOK_EASE = 1, LOOK_SPEED = 11;
 
 /** the camera: follow the ship (zoom, tilt, orbit, swell), shake, the title shot, ashore, the intro, the yard turntable, overrides */
@@ -31,6 +46,8 @@ export function updateCamera(rawDt, live, ashore) {
   rt.pitch += (rt.pitchT - rt.pitch) * Math.min(1, rawDt * 5);
   rt.lookUpK += ((G.abyss.lookUp ? 1 : 0) - rt.lookUpK) * Math.min(1, rawDt * 0.6);
   let pitchNow = rt.pitch + (0.3 - rt.pitch) * rt.lookUpK;
+  rt.megaTilt = (rt.megaTilt || 0) + ((live ? megaTilt() : 0) - (rt.megaTilt || 0)) * Math.min(1, rawDt * TILT.rate);
+  if (pitchNow > TILT.pitch) pitchNow += (TILT.pitch - pitchNow) * rt.megaTilt;
   rt.occ = (rt.occ || 0) + ((live && !rt.edge && hidden(pitchNow) ? OCC_LIFT : 0) - (rt.occ || 0)) * Math.min(1, rawDt / OCC_TIME);
   pitchNow += rt.occ;
   rt.camHeading += angleDiff(rt.camHeading, G.ship.heading) * Math.min(1, rawDt * 1.6);

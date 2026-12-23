@@ -24,6 +24,7 @@ export function buildColor(d, hc, slope, noise) {
     case 'archive': return hc < 0.15 ? '#6a645a' : slope > 0.45 ? ['#a89c86', '#bcb09a', '#948a78'][Math.floor(hc * 1.3) % 3] : hc > 3 ? (noise > 0.5 ? '#8f9a5e' : '#a8a070') : '#c4b490';   // pale stone in beds, dry grass on top
     case 'tower': return hc < 0.15 ? '#1c1a20' : noise > 0.55 ? '#3a3640' : noise > 0.3 ? '#2e2b34' : '#26232b';
     case 'press': return hc < 0.15 ? '#4a4038' : hc < 0.6 ? '#a08c6a' : noise > 0.55 ? '#6e6052' : noise > 0.3 ? '#5e5246' : '#4e443c';   // trodden, sooty ground
+    case 'teo': case 'cup': return hc < 0.12 ? '#d0b67e' : noise > 0.55 ? '#ecd69c' : noise > 0.3 ? '#e4cc90' : '#dcc284';   // bright sand: people are looked for here (2026-12-23, both were the same brown disc)
     case 'ilse': return hc < 0.15 ? '#4e4a4a' : slope > 0.5 ? ['#7a7472', '#8e8884', '#686262'][Math.floor(hc * 1.5) % 3] : noise > 0.6 ? '#8a9068' : '#98928a';
     default: return null;
   }
@@ -49,7 +50,7 @@ export function buildFort(d, A, st, mk, at) {
   A.box(2.0, ky + 1.55, kf, 2.0, 2.2, 0.1, CAP, TILE.stone);
   for (const x of [-0.45, 0.45, 2.0]) A.box(x, ky + 1.95, kf + 0.05, x === 2.0 ? 1.6 : 0.4, x === 2.0 ? 1.8 : 1.4, 0.08, DK, TILE.stone);
   const b = mk(); b.box(2.0, ky + 1.75, kf + 0.1, 1.6, 1.8, 0.08, '#f0d070', TILE.glow); st(b, (i) => i.gctx.lvl && i.gctx.lvl[3] >= 2);   // a second window lights as the question rises
-  A.cyl(2.9, ky + 5.0, kz - 1.2, 0.12, 0.08, 5, 5, '#6a4a30', TILE.bark); A.box(3.7, ky + 8.9, kz - 1.2, 1.5, 0.9, 0.05, '#4a6ac0', TILE.flag);
+  A.cyl(2.9, ky + 5.0, kz - 1.2, 0.12, 0.08, 5, 5, '#6a4a30', TILE.bark); A.box(3.7, ky + 8.9, kz - 1.2, 1.5, 0.9, 0.05, '#3a62c8', TILE.white);
   A.box(0, y - 0.2, 6.0, 2.8, 3.3, 0.7, CAP, TILE.stone); A.box(0, y, 6.34, 1.8, 2.5, 0.1, DK, TILE.planks);   // the gate and its steps down to the ledge
   for (let i = 0; i < 7; i++) A.box(0, y - 1.2 - i * 0.5, 6.9 + i * 0.75, 2.4, 1.2, 0.85, i % 2 ? '#b8ae98' : '#c8bea8', TILE.stone);
   for (const x of [-3.6, 3.6]) { A.push(x * 0.61, y + 4.45, 5.4, 0, 1, 1, 1, Math.PI / 2 - 0.05); A.cyl(0, 0, 0, 0.26, 0.2, 1.7, 6, '#2e2e34', TILE.stone, true); A.pop(); }   // two guns
@@ -124,6 +125,8 @@ export function buildShelter(d, A, at) {
   A.box(0, 1.8, 0.9, 3.6, 0.13, 0.13, '#b0a08a', TILE.bark);
   for (const [x0, x1, z0, y0, c1] of [[-1.75, -0.5, -1.5, 0.15, '#d8ccb0'], [-0.5, 0.7, -1.5, 0.15, '#c07a52'], [0.7, 1.75, -0.7, 0.72, '#d0c2a2']]) A.quad([x0, 1.96, 0.95], [x1, 1.92, 0.95], [x1, y0 + 0.05, z0], [x0, y0, z0], c1, TILE.sail);   // an old sail, patched, one end torn short
   A.box(-1.0, 0, 0.3, 0.9, 0.12, 1.7, '#8a6a4a', TILE.rope);   // a mat
+  A.push(2.5, -0.2, -0.9, 0, 1, 1, 1, 0.05, -0.09); A.cyl(0, 0, 0, 0.17, 0.11, 6.6, 5, '#b8a88c', TILE.bark, false); A.box(0.1, 5.2, 0, 1.9, 0.13, 0.13, '#a89880', TILE.bark);   // a mast of driftwood, to find him by
+  A.quad([-0.75, 5.2, 0.08], [0.95, 5.2, 0.08], [0.8, 3.7, 0.2], [-0.6, 4.0, 0.2], '#c8603c', TILE.white); A.quad([0.95, 5.2, 0.06], [-0.75, 5.2, 0.06], [-0.6, 4.0, 0.18], [0.8, 3.7, 0.18], '#c8603c', TILE.white); A.pop();   // a rust-red cloth on it
   A.pop();
 }
 
@@ -136,7 +139,7 @@ export function buildCustoms(d, A, st, mk) {
   for (let i = 0; i < 5; i++) A.box(-10 + i * 3.1, y + 0.2, -1.2, 0.14, 0.95, 0.14, '#6a6a6a', TILE.bark); A.box(-3.8, y + 1.08, -1.2, 12.7, 0.1, 0.12, '#8a8a86', TILE.planks);
   A.box(7.6, y + 0.2, 0, 3.6, 2.3, 3.0, '#a4a49e', TILE.white); A.box(7.6, y + 0.2, 0, 3.75, 0.4, 3.15, '#6e6e6c', TILE.stone); A.gable(7.6, y + 2.5, 0, 4.2, 1.2, 3.5, '#d8d8d4', TILE.roof, '#a4a49e');
   A.box(5.76, y + 0.2, 0.3, 0.1, 1.7, 0.9, '#3a3a44', TILE.planks); A.box(7.6, y + 1.1, 1.53, 0.9, 0.8, 0.08, '#2a2a34', TILE.white); for (const o of [-0.65, 0.65]) A.box(7.6 + o, y + 1.1, 1.56, 0.36, 0.8, 0.06, '#4a5a7a', TILE.planks);
-  A.cyl(-9.0, y + 0.2, -0.95, 0.1, 0.08, 5, 5, '#6a4a30', TILE.bark); A.box(-8.3, y + 4.3, -0.95, 1.4, 0.8, 0.05, '#4a6ac0', TILE.flag, TILE.flag, '#3a3a48');
+  A.cyl(-9.0, y + 0.2, -0.95, 0.1, 0.08, 5, 5, '#6a4a30', TILE.bark); A.box(-8.3, y + 4.3, -0.95, 1.4, 0.8, 0.05, '#3a62c8', TILE.white, TILE.white, '#3a3a48');
   A.box(4.0, y + 0.2, 0.6, 1.3, 0.75, 0.8, '#8a6a48', TILE.planks); A.box(3.9, y + 0.95, 0.6, 0.55, 0.06, 0.42, '#f0ece4', TILE.white); for (const x of [3.55, 4.45]) A.cyl(x, y + 0.95, 0.6, 0.12, 0.1, 0.14, 6, '#f0ece4', TILE.white);   // the ledger, open
   A.box(-10.0, y + 0.2, 0.9, 0.14, 2.4, 0.14, '#4a4a50', TILE.stone); A.box(-10.0, y + 3.1, 0.9, 0.5, 0.1, 0.5, '#4a4a50', TILE.stone);
   const L = mk(); L.cyl(-10.0, y + 2.6, 0.9, 0.28, 0.28, 0.5, 6, '#ffd060', TILE.glow, false); st(L, (i) => i.tod && i.tod.night > 0.45);

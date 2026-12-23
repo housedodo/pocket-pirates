@@ -196,7 +196,7 @@ export function passesTick(dt) {
   const R = Math.hypot(p.x, p.z);
   pilotTick(dt);
   { const T = transitMarks(); if (T.peak && !capsMade && Math.hypot(p.x - LM.lagoon.x, p.z - LM.lagoon.z) < 900) capsMade = makeCaps(T); }
-  // the Ribs: a ring of white water that runs high through a set and lies down in the lull
+  // the Ribs: white water on the reef that runs high through a set and lies down in the lull
   const rb = LM.ribs;
   if (rb && Math.hypot(p.x - rb.x, p.z - rb.z) < 320) {
     if (!ribsMesh) ribsMesh = makeRibsRing(rb);
@@ -221,7 +221,16 @@ function makeSlicks(angles) {
 }
 function makeRibsRing(rb) {
   const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: '#f4f8fa', transparent: true, opacity: 0.6, depthWrite: false });
-  for (let i = 0; i < 48; i++) { const th = (i / 48) * Math.PI * 2, R = 47 + Math.sin(i * 1.7) * 3; const b = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 3.2), mat); b.position.set(Math.cos(th) * R, 0.3, Math.sin(th) * R); b.rotation.y = -th; g.add(b); }
+  // broken water, never a drawn circle (2026-12-23: 48 equal white bars at equal steps read as a game marker): knots of three to six patches,
+  // long and short, some well inside the line and some outside, with thin water between the knots
+  const h = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }, geo = new THREE.IcosahedronGeometry(1, 0);
+  for (let th = 0.2, i = 0; th < 6.3; th += 0.3 + h(i * 7 + 3) * 0.42) {
+    const n = 3 + Math.floor(h(++i) * 4), R0 = 47 + (h(i + 40) - 0.5) * 11;
+    for (let j = 0; j < n; j++) {
+      const q = i * 13 + j * 5, a = th + (h(q) - 0.5) * 0.22, R = R0 + (h(q + 1) - 0.5) * 7, k = h(q + 2), b = new THREE.Mesh(geo, mat);
+      b.scale.set(0.3 + h(q + 3) * 0.55, 0.3 + k * 0.35, 0.5 + k * k * 2.3); b.position.set(Math.cos(a) * R, 0.1, Math.sin(a) * R); b.rotation.y = -a + (h(q + 4) - 0.5) * 1.1; g.add(b);
+    }
+  }
   g.position.set(rb.x, 0, rb.z); g.material = mat; scene.add(g); return g;
 }
 
