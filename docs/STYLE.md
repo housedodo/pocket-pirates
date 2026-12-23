@@ -292,6 +292,7 @@ purple and magenta cosmic horror as dread rises.
 - **The Crown's record row** (`.ledgerrow`): green ticks, black squares for black lines, the next line faint at 0.4. The line already
   written (P-CROWN-5, 2026-11-17) is a faint black square in that place; beaten, it stays as a faint black square struck through by a
   2px pale horizontal bar (`.struck`), never a diagonal (no anti-aliased strokes).
+- **Only the icons, the chart signs, the sea sketches and the bite ring are finely drawn; everything else stays chunky** (owner, 2026-12-23: "keep the low pixel low poly artstyle for the rest, it seems cozy"): portraits, chest finds, cast meter, wind dial, oil drop, and the low-poly world. Do not redraw them to match the icons.
 - **Icons are clean at home and turn with the dread** (owner, 2026-12-23): four steps, one small wrong thing at a time (`src/iconeerie.js`). A new icon is drawn clean; if it should turn, it gets a map there.
 - **No emoji or symbol glyphs anywhere.** Icons in text use `pxi('name')` (the owner's icon art in `src/iconart.js`, installed by `src/pixelui.js`: fish, fruits, crate, skull, letter, stars, checks, arrows...). Icons are pixel sprites written as character grids in `src/pixelui.js` (coin, sun, moon, flag, heart, sail,
   Mara's anchor and her "eye" when she breaks). New icons go there in the same format.

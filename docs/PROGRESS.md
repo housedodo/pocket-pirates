@@ -3402,5 +3402,5 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
   the third step. `src/iconeerie.js`, made by `tools/iconart/eerie.py` (run it after `extract.py`); `pixelui.js eerieIcons` sets `<html data-eerie>`.
 - The curls on the bite ring and round the wind dial gather with the same steps. A wrong catch still shows all of the ring's at once, in magenta.
 - The lantern's glass has its yellow back (it was lost when the icon was cut out).
-- Still in the old, coarser drawing (looked over 2026-12-23, not started): the 12 speakers' portraits and Mara's three (4x), the ten things out of a chest (3x),
+- Kept in the coarse, chunky drawing on purpose (owner, 2026-12-23: "keep the low pixel low poly artstyle for the rest, it seems cozy"): the 12 speakers' portraits and Mara's three (4x), the ten things out of a chest (3x),
   the cast meter, the wind dial's rim, and the oil drop.

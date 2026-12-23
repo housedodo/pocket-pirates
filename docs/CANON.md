@@ -155,6 +155,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-22 | **Gloomhaven redesigned and the painted islands lit by the sun** (owner: asked whether to push both to main, "Yes please"): Gloomhaven Isle has an arched cave mouth, two horns of rock and hung lanterns (`gloomrock.js`), its village and cave channel unchanged; painted islands are shaded from where the sun stands. Every other island waits for the owner to say "rebuild them". |
 | 2026-12-22 | **Every island is redesigned in the painted style** (owner: "First redesign all islands like tama and in the stylesheet, that havent been updated yet"): harbours get a finish in their own water's materials, wild islands a pass by kind; hand-made places keep their shapes. |
 | 2026-12-23 | **The interface turns with the dread** (owner: "have a clean version that slowly gets more eerie with higher dread"): the owner's icons and bite ring replace the old ones; they are clean at home, change one small thing at a time as the dread rises, and are clean again on the way back. |
+| 2026-12-23 | **The rest stays chunky** (owner: "I want to keep the low pixel low poly artstyle for the rest, it seems cozy"): the finer drawing is for the icons and the bite ring only; portraits, chest finds, meters and the world keep their big pixels and low-poly shapes. |
 | earlier | The title is HOIST. The Lady never speaks. Dread follows where you are, never time. The demo has no dread. |
 
 ## 4. The seven questions (the whole mystery)
