@@ -3375,7 +3375,7 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
   wrecks, evening), lamp squid (Lantern Guild, open water, only at night), hermit crab in a thimble (the Drowned, close to land), oarfish
   (deep water, night).
 - Learned as the others are: by fishing, or by asking the fishers at a quay (one line each). Never asked for by a board or a patron.
-- Portraits: `src/fishart.js` and the new `src/seaart.js`; sheet `docs/proposals/sea_creatures.png`. The Catch book has 24 bright species;
+- Portraits: `src/fishart.js` and the new `src/seaart.js`; sheet `docs/proposals/sea_creatures.png`. The Catch book counts 22 species (the dark ones are not counted);
   a card's picture stands at the left so the price no longer prints over wide ones.
 - Checked at real places in the running game: in its water at its hour each is about 8 to 42% of the bites (less for the octopus in high
   dread), and none bit in open Crown water in 4000 tries.
