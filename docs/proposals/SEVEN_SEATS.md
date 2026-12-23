@@ -29,7 +29,8 @@ Owner, 2026-12-23. The stories are canon (`docs/CANON.md` section 3). The lines 
   - Done: "Now that is a fish." She holds them up by the tail to show the whole kitchen.
 - **The remark, while she guts them:** "Salt your fish before the water goes dark. After that you won't feel like cooking."
 - **Errand 2, five fruit:** "Fruit for the cake now. Five, whatever is ripest."
-  - Done: The cake leans a little. "It has character," says Hollis.
+  - Done: The cake leans a little. "It has character," says Hollis. She cuts two small pieces to taste, and gives you both.
+  - Mara: "Is that one going spare?"
 - **Errand 3, a slice of cake in a tin:** "This one is for the bride. She is in {to}. I would go myself, only I have something on the stove."
   - At the door: The bride is an old woman. She looks at the tin for a while before she takes it.
   - "She said she'd be back by Sunday."
@@ -123,14 +124,33 @@ Owner, 2026-12-23. The stories are canon (`docs/CANON.md` section 3). The lines 
 - **Greta,** drawing, without looking up: "Hold still. There."
 - **Bastien,** very low: he gives the note, and waits.
 - **Dorin,** a thumb on the table edge: "It's level. I checked."
-- **When you take the die, all six seated:** Nobody tells you what to do. Six hands lie flat on the table. It stops rocking.
 - **In the Ship's book, a line each, in their own hand:** Hollis: *Home.* Ivo: *No news.* Esme: *Paid.* Greta: *Seen.* Bastien: *Sung.* Dorin: *True.* Under them, one empty line.
 - **Mara,** who has no chair: "Don't mind me, Captain. I like to stand."
 
-## Things to carry (proposed, not decided)
-The errands already ask for fish, fruit, floating gear and a parcel, so no more fetching is needed. What is missing is something to keep.
-After each last errand the person who waited gives you one small thing. It goes in the sea chest, cannot be sold, and stands before its
-owner at the table.
+## The ending: THE LAST ERRAND
+**Needs** all six seated. It is one more choice at the table; the others stay. After heavy harm there is still only one choice, the book she
+turns round, and the six look at the wood in front of them. **Tone:** calm and sad, never happy.
+
+- **The choice:** "Pass the die round."
+- **How it plays:** a live scene. You hand the die to Hollis and it goes from chair to chair. Each throws once and looks at nobody. The
+  number is never shown. She writes a line for each. Each then takes back their own thing, pushes the chair in and walks away down the
+  sand, out of the light. One candle goes out for each of them. The only thing the player does is hold the die at the end, and throw it.
+- **Hollis:** "Well. I've left something on the stove." She takes the tin.
+- **Ivo:** He undoes the knot, winds the line round his hand, and goes.
+- **Esme:** "All square, then." She takes the cup. She leaves a coin where it stood.
+- **Greta:** She turns her paper round so you can see it. It is all of you, at the table. She takes the other drawing and leaves this one.
+- **Bastien:** "From the top," he says, to nobody. You can hear him for quite a long way.
+- **Dorin:** He lays the level along the table one last time. "True," he says, and sounds surprised.
+- **Your throw:** There is one candle, and one empty line. The die is warm from the others.
+- **The ending's line:** Seven lines, and the page is full. You push your chair in with the rest.
+- **Mara:** "Quiet, isn't it." And after a while: "Where to, Captain?"
+- **In the Ship's book:** Logged: seven throws, at the table by the water. All hands gone home but one.
+- **Afterwards:** "Keep sailing" or "End the voyage", like the other endings. If you sail on, the sea is as it was, with its dread. The six
+  things are gone from the sea chest. Greta's drawing of the table is there instead: *Six people and you. She has left a space beside your chair.*
+
+## The keepsakes
+Decided by the owner, 2026-12-23. After each last errand the person who waited gives you one small thing. It goes in the sea chest, cannot
+be sold and does nothing. At the table it lies in front of its owner.
 
 | From | Thing | Words in the sea chest |
 |---|---|---|
@@ -143,10 +163,13 @@ owner at the table.
 
 If anybody is asked to buy one: "That's somebody's, Captain. I'd hang on to it."
 
-## Still the owner's to decide
-1. Whether each last errand leaves a thing in the sea chest (above).
-2. What a full table does: a new ending, a little help with the last throw, or only the company. The Tune Is Kept stays the only happy ending.
-3. Whether Mara can see the six. The lines above never say.
+## Mara and the six
+Whether Mara can see them is never answered (owner, 2026-12-23: "keep it ambiguous"). It is not a question the game asks.
+- She never says one of their names, never greets one, and never asks who you were talking to.
+- She talks about the errand and the parcel, never about the person.
+- None of the six looks at her or speaks to her. Now and then one of them does something that could be meant for her: Hollis cuts two
+  pieces, Greta leaves a space. Each has a plain reading.
+- No later line may settle it, in either direction.
 
 ## For the build, when it is ordered
 - Dorin moves from Haven Loron to a harbour in the Drowned waters. Those harbours have no patron board today, and parcels never go to or from them.
@@ -154,3 +177,4 @@ If anybody is asked to buy one: "That's somebody's, Captain. I'd hang on to it."
 - An old save with a story already begun keeps the old words to the end.
 - The table has two chairs today and needs room for eight.
 - The world tells (innkeeper, fisher, harbourmaster) go through the flavour quota (RULES 9a). The six remarks must not, or a player could miss them by chance.
+- The ending needs a scene of its own beside the others (`src/systems/endscenes.js`), and six small models for the keepsakes.

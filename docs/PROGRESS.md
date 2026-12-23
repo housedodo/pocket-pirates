@@ -3423,4 +3423,5 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 ## The seven seats, written (2026-12-23)
 The owner decided the six sailors and their last errands (CANON, 2026-12-23). `docs/proposals/SEVEN_SEATS.md` holds the stories and every
 draft line: meetings, errands, the one remark each, the people who waited, harbour voices, Mara, the Table and the Ship's book. Words only: no code changed, and
-the game still plays the older patron stories. Open: what a full table does, the things to carry, whether Mara can see them.
+the game still plays the older patron stories. Later the same day the owner added
+the keepsakes and a ninth ending, The Last Errand (all six seated), and ruled that whether Mara can see the six is never answered.
