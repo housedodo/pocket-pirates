@@ -24,7 +24,7 @@ export function deepTick(dt) {
   // green water: the bow buries in a trough at speed
   if (F && F.vp < -0.22 && S.speed > 5 && greenT <= 0) {
     greenT = 1.4; S.speed *= 0.8;
-    if (!state.story.greenTold) { state.story.greenTold = state.dayN; toast('Green water comes over the bow and runs the length of the deck.', false, 4500); }
+    if (state.story.greenTold == null) { state.story.greenTold = state.dayN; toast('Green water comes over the bow and runs the length of the deck.', false, 4500); }
     if (G.audio) G.audio.play('bump', { vol: 0.5 });
   }
   // the towed boat swamps
