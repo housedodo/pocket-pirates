@@ -69,7 +69,7 @@ function freeWater(world, x, z, margin = 14) {
   return true;
 }
 
-/** lost crates in free water some way off `from` (a commission's, or a patron's step) */
+/** lost crates in free water some way off `from` (a commission's, or one of the six's) */
 export function makeCrates(world, from, rng) {
   let center = null;
   for (let t = 0; t < 14 && !center; t++) {
@@ -135,7 +135,7 @@ export function questProgress(q, state) {
     case 'crates': return q.crates.filter((c) => c.got).length;
     case 'bounty': return Math.min(q.n, state.stats.sunk - q.base);
     case 'spot': return Math.min(q.n, state.stats[q.what] - q.base);
-    case 'carry': return q.arrived ? 1 : 0;   // a patron's parcel: done when you tie up where it is going (ui/harbour.js)
+    case 'carry': return q.arrived ? 1 : 0;   // a parcel (systems/seats.js): done when you tie up where it is going (ui/harbour.js)
     default: return 0;
   }
 }

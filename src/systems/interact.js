@@ -36,6 +36,7 @@ import { supperTarget, startSupper } from './lantern.js';
 import { raceHere, joinRace } from './race.js';
 import { pilotSaying } from './passes.js';
 import { chestAdd, findLook } from '../chest.js';
+import { seatTell } from './seats.js';
 import { rollFind } from '../finds.js';
 import { chestLook } from '../chestmodel.js';
 import { derelictNear, startSalvage } from './seacraft.js';
@@ -268,6 +269,7 @@ function doInteract(tg) {
     if (!say && free && !cold) say = placeRumour(state, d, state.time * 24);
     if (cold && !handOn('gobetween') && free && (state.story.coldDay !== state.dayN)) { state.story.coldDay = state.dayN; setTimeout(() => aside('Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.', false, 6000), 3400); }
     if (handOn('gobetween')) { const h = placeRumour(state, d, state.time * 24, true); if (h) setTimeout(() => toast(`Nell comes back from the quay: "${h.text}"`, false, 8000), 4200); }   // the go-between (systems/hands.js)
+    if (!say && free && G.laterOK()) say = seatTell(d);   // work nobody is seen doing (systems/seats.js)
     if (!say && free) say = pilotSaying(d);
     if (!say && free) say = rGreeting(d);   // lore connection C: when R. came through (rletters.js)   // how a way through is heard of (systems/passes.js, T4)   // asking around never runs out (T6 c, systems/perrin.js)
     if (!say && free && G.laterOK()) say = renamedGreeting(state, d, Math.random);   // a place that was not always called that (D3)

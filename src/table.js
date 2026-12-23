@@ -4,6 +4,7 @@
 // Also here: Mara's village coming back to her, a piece at a time (the writer's decision: she remembers, slowly).
 import { isKnown, hasSeen, level, regionsSeen, d3Open } from './clues.js';
 import { conductWeight, extreme } from './systems/conduct.js';
+import { allSeated } from './seats.js';
 
 /** the book's thumb on the scale: every earlier throw counts a little (high ones lift, low ones weigh), never more than 3 either way;
  *  the Kestrel's lamp keeps half of the weight off */
@@ -25,6 +26,7 @@ export function tableOptions(state) {
   if (x === 'heavy') return [{ id: 'heavy', label: 'Take the book she turns round to you' }];   // she will not let you throw (systems/conduct.js)
   if (x === 'clean') out.push({ id: 'clean', label: 'Let her close the book on the page as it is' });   // nobody need throw
   out.push({ id: 'throw', label: 'Throw the die' });
+  if (allSeated(state)) out.push({ id: 'errand', label: 'Pass the die round' });   // the six are seated (seats.js; systems/lasterrand.js)
   if (isKnown(state, 'hum')) out.push({ id: 'tune', label: 'Hum the tune the two of them play' });
   if (!st.maraTried) out.push({ id: 'mara', label: 'Let Mara throw' });   // once: she cannot pick it up (CANON 2026-11-12); then the choices come back
   if (!st.asked && level(state, 1) >= 2) out.push({ id: 'ask', label: 'Ask her who counts' });   // once, when 'who counts' is understood: she writes YOU
@@ -40,6 +42,7 @@ export const EPILOGUE = {
   tune: 'Logged: no throw. Somebody hummed. A violin answered.',
   leave: 'Logged: a blank line, left blank.',
   sit: 'Logged, in our own hand: the other chair is warm.',
+  errand: 'Logged: seven throws, at the table by the water. All hands gone home but one.',
   clean: 'Logged: nothing. The page was left clean, and the book was closed on it.',
   heavy: 'Logged, in our own hand: a ship in our colours, lower in the water, run down.',
 };
@@ -52,6 +55,7 @@ export const ENDINGS = {
   tune: { title: 'THE TUNE IS KEPT', lines: ['You hum the eight bars. Far off, a violin answers. Nobody throws tonight.'], mara: 'I suppose one of us ought to learn the guitar.' },
   leave: { title: 'THE UNSEEN THROW', lines: ['You push the chair in. There is a blank in the book where your number would be.'] },
   sit: { title: 'YOUR SEAT', dark: true, lines: ['You sit in the other chair. It is warm. The pen is in your hand.'] },
+  errand: { title: 'THE LAST ERRAND', lines: ['Seven lines, and the page is full. You push your chair in with the rest.'], mara: 'Quiet, isn\'t it.' },   // all six chairs filled (owner, 2026-12-23; systems/lasterrand.js)
   // the two ends of the record of deeds (systems/conduct.js; owner 2026-11-28: "they should be added"; drafts for the writer)
   clean: { title: 'THE CLEAN PAGE', lines: ['She reads the page twice and closes the book on it. The die stays where it lies. In the morning the table is only a table, and nobody can say who set it.'] },
   heavy: { title: 'LOWER IN THE WATER', dark: true, lines: ['She turns the book round to you and does not take it back. Out past the candles a ship in your colours strikes hers and runs. The guns are run out already. Nobody aboard asks you.'] },

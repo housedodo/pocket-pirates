@@ -101,7 +101,11 @@ import { renderYard, initShipyard } from './ui/shipyard.js';
 import { hailShip, renderShipTrade, initShipTrade, hailTick } from './ui/shiptrade.js';
 import { renderHarbour, lettersAt, PETS, companions, petOffer, takePet, tabOpened, showGreeting, greetAdvance, buyUpgrade, initHarbour } from './ui/harbour.js';
 import { playerHit, dangerTick, followerTick, setStandingMark } from './systems/danger.js';
-import { reading as conductReading } from './systems/conduct.js';
+import { reading as conductReading, extreme } from './systems/conduct.js';
+import { chairLines, bookLines, seated, CHAIRS, LAST } from './seats.js';
+import { seatStep } from './systems/seats.js';
+import { playLastErrand } from './systems/lasterrand.js';
+import './seatart.js';
 import { mark as standingMarkFn } from './systems/standing.js';
 import { charterTick, onRoad, charterDebug } from './systems/charter.js';
 import { HUT_NOTES, perrinNote, hutNod, revealHut, showDemoEnd, fogLost, WHITE_MIST, seamTick, clueTick, seaGate, seaTick, oilOn, freeCaysNow, oilTick, SAIL_LIMIT, sailTick, toggleLamp, buyOil, tackTick, hurtPlayer, onHitEnemy, initStoryBeats } from './systems/storybeats.js';
@@ -1066,13 +1070,23 @@ function taleAt(d) {
 
 // ---------------------------------------------------------------- the Table by the Water: the end of a voyage (table.js)
 function openTable(arrive = false) {
-  if (arrive) snapshotTable();
+  if (arrive) { snapshotTable(); rt.chairsSeen = false; }
   if (!rt.bookRead) {   // before anything else, Mara reads the page aloud (systems/conduct.js; owner 2026-11-28: "she reads the book aloud")
     rt.bookRead = true; rt.cardBusy = false; openModal('card'); audio.play('card'); rt.tableCard = true;
     renderCard({ icon: 'pip', art: paintStill('table', `table|${tableGctx().edge}`), title: 'THE BOOK', dark: true, text: `The book lies open at a page in a hand you know. Mara picks it up before you can, and reads it out, slowly, like a list of stores. ${conductReading(state).join(' ')}`,
       choices: [{ label: 'Go on', id: 'read' }] }, () => { closeModal(true); openTable(); });
     return;
   }   // the voyage as it is now, kept aside: a closed ending can come back here (systems/endgame.js)
+  const chairs = rt.chairsSeen ? [] : chairLines(extreme(state) === 'heavy');   // the six (seats.js): who has come, before anything can be chosen
+  if (chairs.length) {
+    rt.chairsSeen = true; rt.cardBusy = false; openModal('card'); audio.play('card'); rt.tableCard = true;
+    const book = extreme(state) === 'heavy' ? '' : bookLines();   // all six: their lines in the book, and the empty one under them
+    const pages = [...chairs.map((text) => ({ title: CHAIRS.title, node: `table|${seated(state).map(Number).join('')}`, text })), ...(book ? [{ title: 'THE BOOK', node: 'yours', text: book }] : [])];
+    const page = (i) => { const g = pages[i]; if (!g) { closeModal(true); openTable(); return; }
+      renderCard({ icon: 'pip', whole: true, art: paintStill('seats', g.node), title: g.title, dark: true, text: g.text, choices: [{ label: 'Go on', id: 'read' }] }, () => page(i + 1)); $('cardText').style.whiteSpace = 'pre-line'; };
+    page(0); return;
+  }
+  $('cardText').style.whiteSpace = '';
   const opts = tableOptions(state), memory = (state.story.maraMem || 0) >= 4, again = tableAgain();
   const ask = tableGctx().edge === 'out' && !state.story.edgeAsk ? EDGE_ASK : ''; if (ask) state.story.edgeAsk = 1;   // the questions are said, once (table.js)
   rt.cardBusy = false; openModal('card'); audio.play('card'); rt.tableCard = true;   // closeModal clears it
@@ -1120,6 +1134,7 @@ function showEnding(id, roll = null, played = false) {
   if (id === 'tune' || id === 'sleep' || id === 'dreams' || id === 'clean' || id === 'heavy') {   // a live scene each, the line over it, then the card's buttons over the live view (systems/endscenes.js SHOTS)
     rt.endCard = null; el.querySelector('div').innerHTML = ''; playShot(id, e.lines, () => el.classList.add('live', 'show')); return;
   }
+  if (id === 'errand') { rt.endCard = null; el.querySelector('div').innerHTML = ''; playLastErrand(e.lines[0], () => el.classList.add('live', 'show')); return; }   // (systems/lasterrand.js)
   if (id === 'leave') { walkBack(e.lines[0]); return; }   // the ship takes you away by herself, the Table shrinking in her stern
   if (id === 'sit') { startSeat(rollCredits); return; }   // the room, then the last look from the hut (systems/endgame.js)
   el.classList.add('show');
@@ -1132,7 +1147,7 @@ $('endTitle').addEventListener('click', rollCredits);
 initEndgame();   // the closed endings' buttons on this card and the title (systems/endgame.js)
 $('endGo').addEventListener('click', () => {
   const e = state.story.ending; $('ending').classList.remove('show', 'live'); if (!e) return;
-  if (e.id === 'rises' || e.id === 'heavy') releaseLive(); else if (e.id === 'tune' || e.id === 'sleep') releaseLive(); else if (e.id === 'dreams' || e.id === 'clean') releaseLive(3);   // the scripted scene lets go of the camera and the helm
+  if (e.id === 'rises' || e.id === 'heavy') releaseLive(); else if (e.id === 'tune' || e.id === 'sleep') releaseLive(); else if (e.id === 'dreams' || e.id === 'clean' || e.id === 'errand') releaseLive(3);   // the scripted scene lets go of the camera and the helm
   if (e.id === 'heavy') { gameOver('heavy'); return; }   // the voyage is closed: the still, and the two ways back (systems/endgame.js)
   if (e.id === 'rises') { abyss.solo = 'leviathan'; rt.forced = 1; abyss.startEnding(true); return; }   // the Eye opens, and nobody wakes: the voyage is over
   if (e.id === 'sit') { startSeat(rollCredits); return; }   // the book, then a ship you do not know (systems/endgame.js)
@@ -1142,6 +1157,7 @@ $('endGo').addEventListener('click', () => {
   }
   if (e.id === 'dreams' && rt.endCard) { const m = ENDINGS[e.id].mara; unpixelate(rt.endCard, () => { if (m) objectives.mate.say(m); }); return; }   // the card turns back into the game, where the Gull lies (endcards.js)
   if (ENDINGS[e.id].mara) objectives.mate.say(ENDINGS[e.id].mara);
+  if (e.id === 'errand') after(40, () => objectives.mate.say(LAST.after));
 });
 initShipTrade();   // (ui/shiptrade.js)
 
@@ -1441,7 +1457,7 @@ function frame() {
     for (let i = 0; i < NISL; i++) { const n = near[i]; U.uIsl.value[i].set(n ? n[0] : 1e6, n ? n[1] : 1e6, n ? n[2] : 0); }
   }
   world.hutShown = hutReached();   // no hut on its island before the story gets there
-  world.gctx = { dread: rt.dread, calm: weather.calm > 0.5, still: weather.storm < 0.3, up: state.upgrades, seen: state.story.seen || {}, lvl: clueLevels(state), d3: tableOpen(state), end: tableGctx(), ship: { x: ship.pos.x, z: ship.pos.z } };   // what the places' state props read (ART_SPEC 8)
+  world.gctx = { dread: rt.dread, calm: weather.calm > 0.5, still: weather.storm < 0.3, up: state.upgrades, seen: state.story.seen || {}, lvl: clueLevels(state), d3: tableOpen(state), end: tableGctx(), seat: seatStep, ship: { x: ship.pos.x, z: ship.pos.z } };   // what the places' state props read (ART_SPEC 8)
   { // in the bank, what lies past the fog is not drawn at all: lamps and beams ignore fog, and a lit window would show the way out
     const hide = (places.bankFog || 0) > 0.45, reach = stage.fogFar + 25;
     for (const isl of world.islands.values()) { const d = isl.desc; isl.group.visible = !isl.gone && (!hide || Math.hypot(d.x - ship.pos.x, d.z - ship.pos.z) - (d.r || 0) < reach); }   // isl.gone: swallowed by the Edge's hole

@@ -246,7 +246,7 @@ export class Logbook {
     for (const [k, label] of CHEST_KINDS) {
       const es = have.filter((e) => CHEST[e.id] && CHEST[e.id].kind === k); if (!es.length) continue;
       html += h3(label) + es.map((e) => { const it = CHEST[e.id];
-        const btn = k === 'remnant' ? (docked ? `<button class="mini" data-sell="${e.id}">Offer it at ${dock.desc.name}</button>` : '<small class="dim">Kept. A harbour might buy it.</small>') : '';
+        const btn = k === 'given' ? (docked ? `<button class="mini" data-sell="${e.id}">Offer it at ${dock.desc.name}</button>` : '') : k === 'remnant' ? (docked ? `<button class="mini" data-sell="${e.id}">Offer it at ${dock.desc.name}</button>` : '<small class="dim">Kept. A harbour might buy it.</small>') : '';
         return ent(it.name, `${it.text}${e.w && WATER_NAMES[e.w] ? ` (${WATER_NAMES[e.w]})` : ''}`, '', '', btn); }).join('');
     }
     this.body.innerHTML = html || ent('Empty', '', '', 'dim');

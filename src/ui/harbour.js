@@ -1,6 +1,6 @@
 // The harbour screens: the board (errands, commissions, letters, passengers), the market, the tavern (rest, harbour life, games),
 // the shipwright, greetings at the pier, the ship's companions, and the marks that tell the tutorial where to click.
-import { patronRows, patronStepDone } from '../systems/patrons.js';
+import { seatRows, bindSeatRows, seatStepDone } from '../systems/seats.js';
 import { chartered, charterSell } from '../systems/charter.js';
 import { hash2 } from '../util.js';
 import { portrait, speakerName } from '../greetings.js';
@@ -68,9 +68,9 @@ export function handIn(q, d, short = false) {
   state.quests = state.quests.filter((x) => x.id !== q.id);
   G.sea.syncQuests(state.quests.filter((q) => q.id === state.tracked));
   state.stats.commissions = (state.stats.commissions || 0) + 1;
-  toast(`Commission done: ${questTitle(q, rt.dread)} (+${q.reward} gold)`, rt.dread > 0.5, 6000);
+  if (!q.seat || q.reward) toast(q.seat ? `+${q.reward} gold` : `Commission done: ${questTitle(q, rt.dread)} (+${q.reward} gold)`, rt.dread > 0.5, q.seat ? 3500 : 6000);
   G.audio.play('treasure');
-  patronStepDone(q);   // a patron's step: their next line, and at the end their gift (systems/patrons.js)
+  if (q.seat) seatStepDone(q);   // one of the six: what they say to it opens on the card (systems/seats.js)
 }
 export function acceptCommission(o) {
   if (state.quests.length >= 3 || state.quests.some((x) => x.id === o.id)) return;
@@ -102,7 +102,7 @@ export function restAtTavern(cost) {
     if (!state.story.tellRoom && G.lateTell()) { state.story.tellRoom = 1; setTimeout(() => toast('The innkeeper counted heads last night, got one, and charged you for one.', false, 7000), 4200); }   // a tell: never counted
   }, 1100);
 }
-export function renderHarbour() { renderHarbourPane(); layoutHarbour(renderHarbour); }   // the pane's content (below), then how it is laid out so that nothing scrolls (ui/harbourlayout.js)
+export function renderHarbour() { if (!rt.harbourIsl) return; renderHarbourPane(); layoutHarbour(renderHarbour); }   // the pane's content (below), then how it is laid out so that nothing scrolls (ui/harbourlayout.js)
 function renderHarbourPane() {
   if (!isOpen(state, 'tab', rt.hbTab) || !havenOpen(rt.harbourIsl.desc, rt.hbTab)) rt.hbTab = 'board';   // a sign that has not opened yet (or Haven Hesk before it is back): the board
   const d = rt.harbourIsl.desc, rep = repOf(state, d.id), lvl = friendLevel(rep);
@@ -122,7 +122,7 @@ function renderHarbourPane() {
   if (rt.hbTab === 'board' && FL.back) { pane.innerHTML = html + feelLine(FL.board); lockPane(state, $('hbPane')); tutorialMarks(); return; }   // the back door: nobody at the board at night (systems/harbours.js)
   if (rt.hbTab === 'board') {
     // finish what you came for first: deliveries, passengers and finished commissions for this harbour
-    for (const q of state.quests) if (q.type === 'carry' && q.toId === d.id) q.arrived = true;   // a patron's parcel has come where it was going (systems/patrons.js)
+    for (const q of state.quests) if (q.type === 'carry' && q.toId === d.id) q.arrived = true;   // a parcel has come where it was going (systems/seats.js)
     const due = [];
     if (state.job && state.job.toId === d.id) due.push(`<div class="qrow"><div><b>${pxi('letter')} Deliver ${state.job.item}</b><br><small>+${state.job.reward}g</small></div><button id="doDeliver">Deliver</button></div>`);
     if (state.passenger && state.passenger.toId === d.id) due.push(`<div class="qrow"><div><b>${pxi('talk')} ${state.passenger.name} goes ashore</b><br><small>+${state.passenger.reward}g fare</small></div><button id="doDropoff">Drop off</button></div>`);
@@ -132,7 +132,7 @@ function renderHarbourPane() {
       due.push(sh.ok ? `<div class="qrow"><div><b>${questIcon(q)} ${questTitle(q, rt.dread)}</b><br><small>${sh.miss} short: the crew got into it · they would pay +${sh.pay}g</small></div><button data-short="${q.id}">Hand over</button></div>`
         : `<div class="qrow"><div><b>${questIcon(q)} ${questTitle(q, rt.dread)}</b><br><small>${sh.miss} short: the crew got into it. Not enough to take; bring the rest.</small></div></div>`);
     }
-    for (const q of state.quests.filter((x) => (x.type === 'carry' ? x.toId : x.giverId) === d.id && questProgress(x, state) >= questNeed(x))) due.push(`<div class="qrow"><div><b>${questIcon(q)} ${questTitle(q, rt.dread)}</b><br><small>done · +${q.reward}g</small></div><button data-hand="${q.id}">Finish</button></div>`);
+    for (const q of state.quests.filter((x) => (x.type === 'carry' ? x.toId : x.giverId) === d.id && questProgress(x, state) >= questNeed(x))) due.push(`<div class="qrow"><div><b>${questIcon(q)} ${questTitle(q, rt.dread)}</b><br><small>${q.seat && !q.reward ? 'they are at home' : `done · +${q.reward}g`}</small></div><button data-hand="${q.id}">Finish</button></div>`);
     if (rt.openLetter) html += `<div class="sec">A LETTER</div><div class="letterOpen"><p>${rt.openLetter.text}</p><small>${rt.openLetter.from} · kept in your log</small></div>`;
     for (const lt of lettersAt(d)) html += `<div class="sec">A LETTER</div><div class="qrow letter"><div><b>${pxi('letter')} ${lt.title}</b><br><small>${lt.sub}</small></div><button id="takeLetter" data-letter="${lt.key}">Take it</button></div>`;
     if (due.length) html += `<div class="sec">FINISH HERE</div>${due.join('')}`;
@@ -158,9 +158,9 @@ function renderHarbourPane() {
       html += `<div class="qrow"><div><b>${pxi('letter')} ${j.item}</b><br><small>to ${j.toName} · ${bearingName(j.x - pierOf(d).x, j.z - pierOf(d).z)}, ${j.dist} · by ${due}: ${on}g, late ${late}g</small></div><button id="jobAccept">Accept</button></div><div class="ledgerrow">${recordMarks(state, pxi, isOpen(state, 'know', 'arrivals'), lineAhead(d, j, isOpen(state, 'know', 'arrivals')))}</div>`;
     } else if (j) html += `<div class="qrow"><div><b>${pxi('letter')} ${j.item}</b><br><small>to ${j.toName} · ${bearingName(j.x - pierOf(d).x, j.z - pierOf(d).z)}, ${j.dist} · ${j.reward}g</small></div><button id="jobAccept">Accept</button></div>`;
     else html += '<small>Nothing today.</small>';
-    const PR = (HJ && !asleep) || SV('patron') && d.services ? patronRows(d) : { html: '', offer: null }; html += PR.html;   // the harbour's patron and their story (systems/patrons.js)
+    if (HJ || (SV('patron') && d.services)) html += seatRows(d);   // one of the six, if this is their harbour (systems/seats.js); at any hour, also where the quay sleeps by day
     if (HJ) html += `<div class="sec">COMMISSIONS (${state.quests.length}/3)</div>`;
-    const mine = state.quests.filter((q) => q.giverId === d.id && !q.patron);
+    const mine = state.quests.filter((q) => q.giverId === d.id && !q.seat);
     for (const q of mine) {
       const need = questNeed(q), have = questProgress(q, state);
       if (have < need) html += `<div class="qrow"><div><b>${questIcon(q)} ${questTitle(q, rt.dread)}</b><br><small>${have}/${need} · ${q.reward}g</small></div></div>`;
@@ -217,7 +217,7 @@ function renderHarbourPane() {
     pane.querySelectorAll('[data-hand]').forEach((b) => b.addEventListener('click', () => { handIn(state.quests.find((q) => q.id === b.dataset.hand), d); renderHarbour(); }));
     pane.querySelectorAll('[data-short]').forEach((b) => b.addEventListener('click', () => { handIn(state.quests.find((q) => q.id === b.dataset.short), d, true); renderHarbour(); }));
     pane.querySelectorAll('[data-accept]').forEach((b) => b.addEventListener('click', () => { acceptCommission(offers.find((o) => o.id === b.dataset.accept)); renderHarbour(); }));
-    pane.querySelectorAll('[data-paccept]').forEach((b) => b.addEventListener('click', () => { if (PR.offer) acceptCommission(PR.offer); renderHarbour(); }));
+    bindSeatRows(pane, acceptCommission);
     const rb = $('rumourBuy');
     if (rb) rb.addEventListener('click', () => {
       if (state.gold < RUMOUR_COST) return;

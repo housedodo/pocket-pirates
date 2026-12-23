@@ -27,6 +27,8 @@ import { forcedCells, shapeLandmark, cutShore, lmHeight, lmColor, lmDecor, LM_DA
 import { isPainted, paintsGround, paintMat, paintTerrainMat, paintShade, paintGround } from './painted.js';
 import { finishHarbour } from './harbourfinish.js';
 import { finishWild } from './wildfinish.js';
+import { PEOPLE } from './seats.js';
+import { seatSpot } from './seatart.js';
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
 import { pickCol, SHIRTS, barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
 export const CELL = 110;
@@ -1678,6 +1680,10 @@ function decorate(d, rng, A, B, D, extra) {
         person(D, x, d.H - 0.1, z, rng, '#c8c8e8', false);
       }
       extra.walkers = [0, 1, 2].map((i) => ({ th: dockTh, z0: R * 0.5, z1: R + 10, off: (i - 1) * 0.55, phase: rng() * 40, speed: 0.55 + rng() * 0.3, col: pickCol(rng, SHIRTS), rng: rng() }));
+      { const who = PEOPLE.find((p) => p.at === d.id);   // one of the six (seats.js) has a small place of their own at the pier's side, away from the jetty; it changes with their errands (seatart.js)
+        if (who) { const sd = (hash2(d.seed, 31, 7) & 1) ? -1 : 1;
+          seatSpot(who.id, () => new Builder(), (b, when, mat) => (extra.states = extra.states || []).push({ b, when, mat }), (i) => (i.gctx && i.gctx.seat ? i.gctx.seat(who.id) : -1),
+            (b) => { b.push(0, 0, 0, Math.PI / 2 - dockTh); b.push(sd * 3.3, 0.8, R + 1.6, 0); }, (i) => !!i.tod && i.tod.night > 0.35, mats.glow); } }
       // dark mood: a totem in the middle of the square
       if (DSTYLE === 'wrong') {
         D.box(0, d.H - 0.2, 0, 1.4, 1.6, 1.4, '#ffffff', TILE.void);

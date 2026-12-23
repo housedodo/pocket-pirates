@@ -172,6 +172,7 @@ export function renderCard(card, onChoose) {
   el.classList.toggle('dark', !!card.dark);
   document.getElementById('cardIcon').innerHTML = `<i class="pxi ico ${card.icon}"></i>`;
   el.classList.toggle('art', !!card.art); if (card.art) document.getElementById('cardArt').src = card.art;   // a painted still above the card (the Table)
+  el.classList.toggle('whole', !!card.whole);   // the picture is shown whole, not cropped to a strip (systems/seats.js)
   el.classList.toggle('side', !!card.art && (card.layout || CARD_LAYOUT) === 'side'); el.classList.remove('out');   // layouts: index.html, #card.art
   document.getElementById('cardTitle').textContent = card.title;
   document.getElementById('cardText').textContent = card.text;

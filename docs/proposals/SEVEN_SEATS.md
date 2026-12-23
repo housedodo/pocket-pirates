@@ -1,7 +1,7 @@
 # The seven seats: six sailors and their last errands
 
 Owner, 2026-12-23. The stories are canon (`docs/CANON.md` section 3). The lines below are drafts for the owner to change.
-**Not built yet:** the game still plays the older patron stories in `src/systems/patrons.js`.
+**Built 2026-12-23.** Words and data: `src/seats.js`. Errands and cards: `src/systems/seats.js`. Pictures and the small places on the islands: `src/seatart.js`. The ending: `src/systems/lasterrand.js`. The six are never drawn (owner).
 
 ## What is true
 - Six people, one at home and one in each of the five waters. Each sailed before you and never finished one last errand. You finish it for them.
@@ -117,7 +117,7 @@ Owner, 2026-12-23. The stories are canon (`docs/CANON.md` section 3). The lines 
 ## At the Table by the Water
 - **Arriving, nobody seated (as now):** nothing changes.
 - **Arriving, some seated:** There are more chairs than there were. Some of them are taken.
-- **Arriving, all six:** Seven chairs on this side. Six are taken. Yours has been pulled out.
+- **Arriving, all six:** There are more chairs than there were, three a side, and all of them are taken. Yours has been pulled out.
 - **Hollis,** the tin in her lap: "Have you eaten?"
 - **Ivo,** tying and untying: "Take your time. We did."
 - **Esme,** one cup in front of her: "You'll want to sit down for this. I'm told the tea is good."
@@ -171,10 +171,12 @@ Whether Mara can see them is never answered (owner, 2026-12-23: "keep it ambiguo
   pieces, Greta leaves a space. Each has a plain reading.
 - No later line may settle it, in either direction.
 
-## For the build, when it is ordered
-- Dorin moves from Haven Loron to a harbour in the Drowned waters. Those harbours have no patron board today, and parcels never go to or from them.
-- Esme's errands change order (the box is last). Every "wrong" ending of a parcel goes: the stories no longer need one.
-- An old save with a story already begun keeps the old words to the end.
-- The table has two chairs today and needs room for eight.
-- The world tells (innkeeper, fisher, harbourmaster) go through the flavour quota (RULES 9a). The six remarks must not, or a player could miss them by chance.
-- The ending needs a scene of its own beside the others (`src/systems/endscenes.js`), and six small models for the keepsakes.
+## As built
+- Harbours: Hollis at Harbour Tama, the bride at Saltwrack Point; Ivo at Harbour Lorow, the sister at Haven Monar; Esme at Caravan Reef, the
+  friend at Port Pelina; Greta at Port Galia, the society at Port Monia; Bastien at Harbour Galra, the church at Port Velay; Dorin at Little
+  Hal, the apprentice at The Sai. Only on the game's own seed (1337): on another map nobody is there.
+- Their row is on the harbour's board, before any other work, and at any hour (also in the Cays, whose quay sleeps by day).
+- The last errand is paid when it is taken. Handing it over pays nothing and gives the keepsake.
+- A commission from the older patron stories still open in a save becomes an ordinary one. Progress in the old stories is not carried over.
+- A captain whom only the heavy ending will have (`conduct.js extreme`) finds the chairs filled and nobody speaking; the die cannot be passed.
+- The remarks never go through the flavour quota (RULES 9a).

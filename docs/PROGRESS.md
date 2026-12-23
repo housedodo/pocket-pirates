@@ -3425,3 +3425,12 @@ The owner decided the six sailors and their last errands (CANON, 2026-12-23). `d
 draft line: meetings, errands, the one remark each, the people who waited, harbour voices, Mara, the Table and the Ship's book. Words only: no code changed, and
 the game still plays the older patron stories. Later the same day the owner added
 the keepsakes and a ninth ending, The Last Errand (all six seated), and ruled that whether Mara can see the six is never answered.
+
+## The seven seats, built (2026-12-23)
+The six stories are in the game and replace the patron stories (`systems/patrons.js` is gone). Each person has a small place of their own beside
+the pier, which changes with every errand, and stage pictures on the card, drawn by the game (`seatart.js`); nobody is ever drawn (owner).
+The Table has three chairs a side, the six things on the wood, and candles. New ending, **The Last Errand** (`systems/lasterrand.js`): the die goes
+round, each says one thing and goes, a candle goes out with each, footprints run down to the water, first light comes in; the last throw is yours. The voyage goes on after.
+- The board puts somebody with a story before all other work; it used to sit on the last page.
+- Fixed on the way: a ship exactly on a pier's centre line was thrown 3,800 units away (`solids.js pushOut`).
+- Checked headless: all six stories from first word to keepsake, the Table with three and six seated, the whole ending through "Keep sailing", the six places by day and at night. Not judged: sound, pace and feel.

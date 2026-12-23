@@ -10,7 +10,7 @@ export function pushOut(pos, radius, list) {
     const d = Math.hypot(dx, dz), lim = o.r + radius;
     if (d >= lim) continue;
     if (d < 0.001) { dx = o.hl ? -o.az : 1; dz = o.hl ? o.ax : 0; } 
-    const k = lim / Math.max(d, 0.001);
+    const k = d < 0.001 ? lim : lim / d;   // (exactly on the line: dx, dz is already a unit vector; it threw a ship 3,800 units before 2026-12-23)
     pos.x = cx + dx * k; pos.z = cz + dz * k; hit = true;
   }
   return hit;

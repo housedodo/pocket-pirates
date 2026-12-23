@@ -6,6 +6,8 @@
 //   the Halved Isle inside a fog bank     -> Lantern 2 (a lens lantern cuts the fog)
 // The world (world.js) asks this file for the height, colour and props of a landmark; everything else (charting, landfall,
 // collisions) treats it as its base type.
+import { SEAT_IDS } from './seats.js';
+import { PLACES, sideChair, keepsake, lastDrawing } from './seatart.js';
 import { buildHeight, buildColor, buildFort, buildTower, buildPress, buildShelter, buildCustoms } from './landmarkbuilds.js';
 import * as THREE from 'three';
 import { TILE } from './textures.js';
@@ -443,7 +445,7 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
       const CB = mk(), CX = [[-1.45, -0.55], [-0.9, 0.6], [-0.2, -0.6], [0.5, 0.58], [1.05, -0.5], [1.5, 0.55]];
       for (const [cx, cz] of CX) CB.box(p[0] + cx, top, p[2] + cz, 0.08, 0.26, 0.08, '#e8e0c8', TILE.white);
       st(CB, (i) => !!i.gctx.d3);
-      CX.forEach(([cx, cz], n) => { const Fl = mk(); Fl.box(p[0] + cx, top + 0.26, p[2] + cz, 0.07, 0.12, 0.07, '#ffd060', TILE.glow); st(Fl, (i) => !!i.gctx.d3 && (E(i).k > (n + 1) / (CX.length + 1) || !!E(i).sat)); });
+      CX.forEach(([cx, cz], n) => { const Fl = mk(); Fl.box(p[0] + cx, top + 0.26, p[2] + cz, 0.07, 0.12, 0.07, '#ffd060', TILE.glow); st(Fl, (i) => !!i.gctx.d3 && (E(i).k > (n + 1) / (CX.length + 1) || !!E(i).sat) && n >= (E(i).gone || 0)); });
       // the drawing on the wood: a ship going down a hole if the Edge was gone over; else the Edge alone and red scrawl under it
       const Dw = mk(), Do = mk(), px = p[0] - 0.55, pz = p[2] + 0.2, red = '#b01414';
       for (const D of [Dw, Do]) D.box(px, top, pz, 1.1, 0.01, 0.7, '#c8bc9a', TILE.white);
@@ -451,6 +453,17 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
       Do.box(px - 0.1, top + 0.016, pz - 0.05, 0.22, 0.008, 0.06, red, TILE.white); Do.box(px - 0.05, top + 0.016, pz - 0.12, 0.03, 0.008, 0.1, red, TILE.white);
       Dw.box(px - 0.15, top + 0.012, pz - 0.22, 0.7, 0.008, 0.025, red, TILE.white); Dw.box(px + 0.2, top + 0.012, pz - 0.16, 0.025, 0.008, 0.14, red, TILE.white);
       for (let r = 0; r < 3; r++) for (let w = 0; w < 5 - r; w++) Dw.box(px - 0.42 + w * 0.17, top + 0.012, pz + r * 0.12, 0.12, 0.008, 0.035, red, TILE.white);
+      // the six (src/seats.js; owner, 2026-12-23): with the first of them done there are three chairs a side, and for each who has come one is drawn
+      // out with their thing on the wood. Nobody is ever drawn in it. seats: [0/1 x 6] or null (nobody yet, or another ending has been); gone: how many have got up (The Last Errand)
+      const S = (i) => (i.gctx.d3 && E(i).seats) || null;
+      SEAT_IDS.forEach((id, n) => {
+        const here = (i) => !!S(i)[n] && n >= (E(i).gone || 0), Ch = mk(), Ci = mk(), Kp = mk(), pl = PLACES[n];
+        sideChair(Ch, n, at, 'out'); st(Ch, (i) => !!S(i) && here(i)); sideChair(Ci, n, at, 'in'); st(Ci, (i) => !!S(i) && !here(i));
+        keepsake(Kp, id, pl.tx, top, pl.tz, pl.ry); st(Kp, (i) => !!S(i) && here(i));
+      });
+      const Bk = mk(), Bf = mk(), Gd = mk(), Co = mk(); Bk.box(-1.38, top, 0.12, 0.3, 0.03, 0.22, '#e8dec2'); Bk.box(-1.38, top, -0.12, 0.3, 0.03, 0.22, '#dcd0b0'); Bk.box(-1.66, top, 0, 0.08, 0.26, 0.08, '#e8e0c8'); st(Bk, (i) => !!S(i) && S(i).every(Boolean));
+      Bf.box(-1.66, top + 0.26, 0, 0.07, 0.12, 0.07, '#ffd060', TILE.glow); st(Bf, (i) => !!S(i) && S(i).every(Boolean) && (E(i).k > 0.9 || !!E(i).sat));   // the seventh candle, by the book
+      lastDrawing(Gd, PLACES[3].tx, top, PLACES[3].tz); st(Gd, (i) => !!S(i) && (E(i).gone || 0) > 3); Co.cyl(PLACES[2].tx, top, PLACES[2].tz, 0.05, 0.05, 0.02, 8, '#e0b040'); st(Co, (i) => !!S(i) && (E(i).gone || 0) > 2);   // what Greta and Esme leave
       st(Dw, (i) => !!i.gctx.d3 && E(i).edge !== 'over'); st(Do, (i) => !!i.gctx.d3 && E(i).edge === 'over');
       break;
     }

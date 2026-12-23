@@ -26,6 +26,8 @@ import { $, toast } from '../ui/dom.js';
 import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
 import { mats } from '../psx.js';
+import { seated } from '../seats.js';
+import { takeBackThings } from './seats.js';
 
 export const TABLE_KEY = 'pocket-pirates-table-v1';   // the voyage as it was on arriving at the Table (not the save: a copy beside it)
 export const UNSEEN_AFTER = 240;   // game seconds of ordinary sailing after the Unseen Throw before the world starts to turn (?unseen=N in tests)
@@ -54,7 +56,9 @@ export function ritualLook(stage) {
   stage.fogFar += (Math.max(stage.fogFar, 460) - stage.fogFar) * k;
 }
 /** what the Table's 3D props read (world.gctx.end): candles by k, the drawing by the way the Edge was left, the chair by the ending */
-export const tableGctx = () => ({ k: rt.tableK, edge: state.story.edgeWay === 'over' ? 'over' : 'out', sat: state.story.ending ? state.story.ending.id : null });
+export const tableGctx = () => ({ k: rt.tableK, edge: state.story.edgeWay === 'over' ? 'over' : 'out', sat: state.story.ending ? state.story.ending.id : null, seats: seatsNow(), gone: rt.errandGone != null ? rt.errandGone : (state.story.ending && state.story.ending.id === 'errand' ? 6 : 0) });
+/** who is seated: nobody before the first is done, and nobody after any other ending */
+function seatsNow() { const e = state.story.ending; if (e && e.id !== 'errand') return null; const s = seated(state); return s.some(Boolean) ? s : null; }
 
 /** going ashore at the Table: the voyage is copied aside (the save as it is now), so a closed ending can be gone back to */
 export function snapshotTable() {
@@ -85,6 +89,7 @@ export function onEnding(id, roll) {
   const st = state.story;
   if (roll) st.ending.face = roll.n;
   if (id === 'tune' && !st.guitar) st.guitar = 'waiting';   // a new errand: something waits on Tama's quay
+  if (id === 'errand') takeBackThings();   // each has taken their own thing; one drawing is left
   if (id === 'leave' && !st.unseen) st.unseen = { t: 0 };
   if (id === 'rises' || id === 'sit' || id === 'heavy') st.over = id;          // no going on from here: only the title's two ways
   endButtons(id);

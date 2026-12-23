@@ -2,7 +2,7 @@
 // them in the end, what other way could one be judged at the table... think of Undertale"; then "she reads the book aloud"; the two new
 // endings "should be added"). The clues still decide what the captain may understand at the Table; conduct is the second scale: the
 // voyage's record of deeds, never shown as a number.
-//   mercy  raiders let go when they struck, passengers carried, parcels and commissions delivered, patrons' and residents' stories seen
+//   mercy  raiders let go when they struck, passengers carried, parcels and commissions delivered, the six's and residents' stories seen
 //          to the end, the family on the Patience helped, Haven Hesk brought back
 //   harm   raiders run down after they struck, the Patience robbed, Haven Hesk lost, hands who walked off, the bright fish sold (salt)
 // At the Table, before anything else, Mara reads the page aloud (READING). Conduct adds its own weight to the book's (table.js

@@ -1,7 +1,7 @@
 // The inside of a cave as its own full screen: a 320x180 pixel picture, ordered-dithered like the rest of the game, scaled up.
 // Two looks (see docs/concept/cave-screen.html): 'lantern' = a black screen with one circle of lamplight (the Hermit's Larder, the Tally Niche)
 // and 'passage' = a first-person tunnel with a lit chamber and rising water (the Rising Grotto).
-const W = 320, H = 180;
+export const W = 320, H = 180;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const hx = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
 const hash = (x, y, s = 1) => { let h = Math.imul(x * 374761393 + y * 668265263 + s * 2147483647, 1274126177); h = (h ^ (h >>> 13)) >>> 0; return (Math.imul(h, 1103515245) >>> 8) / 16777216; };
@@ -310,6 +310,8 @@ export class CaveScene {
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; }
 }
 export const caveLook = (kind) => (kind === 'grotto' ? 'passage' : 'lantern');   // the Colour's spring uses the lantern look
+/** a scene painted elsewhere (seatart.js: the six): fn(ctx, node) draws the picture and returns { lamps } */
+export const addScene = (kind, fn) => { SCENES[kind] = fn; };
 /** a still of a scene (the Table, its endings): painted once, lamps and all, as a data URL for an <img> */
 export function paintStill(kind, node) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;

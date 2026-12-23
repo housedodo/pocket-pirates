@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit b513c31 on 2026-12-23. 2135 in-game lines carry an ID.
+into the game. Built from commit 3b1c229 on 2026-12-23. 2199 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2135 lines.
+line says which file it goes back into. 2199 lines.
 
 
 
@@ -2809,53 +2809,16 @@ line says which file it goes back into. 2135 lines.
 
 ### MAIN / ADDED 2026-11-28
   MAIN-0469 | My daughter marries on Sunday, and the fish this week are small and sad. Two good ones, Captain.
-  MAIN-0470 | She holds them up by the tail to show the whole kitchen.
   MAIN-0471 | Fruit for the cake now. Five, whatever is ripest.
-  MAIN-0472 | The cake leans a little. Nobody minds.
-  MAIN-0473 | Her godmother could not come. Take her a slice? She is in {to}.
-  MAIN-0474 | The old woman eats it on the pier, slowly, and asks you to tell them it was good.
-  MAIN-0475 | Nobody in {to} knows a godmother by that name. A neighbour takes the tin and says she will keep it for when someone comes for it.
-  MAIN-0476 | There is a drawing of the wedding pinned up in the tavern. You are in it, at the back, very small.
-  MAIN-0477 | My boat went over in the squall. Her gear is still out there, floating. Bring it in for me.
   MAIN-0478 | He lays it all out on the quay and touches each thing once.
-  MAIN-0479 | She used to say the dolphins came for her boat. Look for them out there. Tell me if they still come.
   MAIN-0480 | He nods, and does not ask you anything else.
-  MAIN-0481 | Her sister is in {to}. I wrote this a year ago. I could not send it.
-  MAIN-0482 | The sister reads it twice and folds it into her apron.
-  MAIN-0483 | The house in {to} is shut up. Somebody has written his name on the door in chalk, carefully, as if he lived there.
-  MAIN-0484 | He has a new boat. He has not named her yet.
   MAIN-0485 | Our barge lost its load of tools in the swell. They float, the fools who made them. Fetch them back.
   MAIN-0486 | "Every chisel. You must have counted."
-  MAIN-0487 | A raider has been taking our timber barges. Sink her, and the new church wall goes up this year.
-  MAIN-0488 | The wall goes up a course a day. You can hear the hammers from the water.
-  MAIN-0489 | My old master is in {to}. Give him this back. Tell him the wall is true.
-  MAIN-0490 | "True," he says, and holds the bubble up to the light for a long time.
-  MAIN-0491 | In {to} they say his old master died before this harbour had a wall. They keep the level anyway.
-  MAIN-0492 | The new wall has a stone with a ship cut in it. It looks a little like yours.
-  MAIN-0493 | I have drawn every fish in the harbour. I want a whale. Find one and tell me how it moved.
   MAIN-0494 | She draws while you talk and does not look up once.
   MAIN-0495 | Now something rare. Out deep, where the water goes dark blue.
-  MAIN-0496 | She weighs it, measures it, draws it, and lets you keep the drawing.
-  MAIN-0497 | The society in {to} will want to see this. Carry it upright.
-  MAIN-0498 | They put it on a shelf between two others exactly like it. Nobody can say who sent those.
-  MAIN-0499 | The society in {to} has the same jar on its shelf already, the same label, in her hand. It has been there for years.
-  MAIN-0500 | Her drawings are on the walls of the harbourmaster's office now. The whale is the biggest.
   MAIN-0501 | Fruit, for the singers' throats. Four will do. The sweet kind.
   MAIN-0502 | They practise with their mouths full and nobody can tell.
   MAIN-0503 | They say the dolphins sing back. Find them, and listen for me.
-  MAIN-0504 | "Higher than us," he says, pleased. "Of course."
-  MAIN-0505 | The church in {to} lost its music in a fire. Take them ours.
-  MAIN-0506 | That Sunday both harbours sing the same hymn at the same hour. You can hear it from the middle of the sea.
-  MAIN-0507 | The church in {to} has its music. It always had. They sing from it every night now, and the doors stay shut.
-  MAIN-0508 | They sing on the quay when your ship comes in. Only the once, but they do.
-  MAIN-0509 | A box for a friend in {to}. Do not open it. Do not shake it either.
-  MAIN-0510 | The friend opens it on the spot. Tea. Only tea. She laughs at your face.
-  MAIN-0511 | The friend in {to} will not take it. "Not that one," she says. "Take it back out and drop it where it is deep."
-  MAIN-0512 | The raider who has been following my boats. Sink her and I will stop asking you to carry boxes.
-  MAIN-0513 | "Good. That was my cousin's ship. He will be furious. Good."
-  MAIN-0514 | Last one. Some crates went over the side in a hurry. Get them back before the customs men do.
-  MAIN-0515 | She stacks them in the back of the shop and puts a cloth over them.
-  MAIN-0516 | There is a crate of good tea with your name chalked on it every time you come in.
 
 ### MAIN / ADDED 2026-11-28
   MAIN-0517 | Into Glass Lagoon with a narrow rudder? Oars out, slow, and do not argue with the reef.
@@ -2964,6 +2927,107 @@ line says which file it goes back into. 2135 lines.
   MAIN-0596 | Planks laid round a stone, and on the stone a door, with nothing behind it.
   MAIN-0597 | A ring of great pale ribs round a black pit on a spit of sand, and a small hut with a purple roof. Nothing to land for.
 
+### MAIN / ADDED 2026-12-23
+  MAIN-0598 | "Hollis. I cook. Mind the step, it's wet, it's always wet."
+  MAIN-0599 | She is already gutting the first one. "Salt your fish before the water goes dark, Captain. After that you won't feel like cooking."
+  MAIN-0600 | "Now that is a fish." She holds it up by the tail to show the whole kitchen.
+  MAIN-0601 | The cake leans a little. "It has character," says Hollis.
+  MAIN-0602 | She cuts two small pieces to taste, and gives you both. "Is that one going spare?" says Mara.
+  MAIN-0603 | "This one is for the bride. She is at {to}. I would go myself, only I have something on the stove."
+  MAIN-0604 | The bride is an old woman. She looks at the tin for a while before she takes it.
+  MAIN-0605 | "She said she'd be back by Sunday."
+  MAIN-0606 | She eats all of it, standing up, and gives you back the tin.
+  MAIN-0607 | Cake. We are carrying cake. Best cargo we ever had.
+  MAIN-0608 | I went to light the tavern stove this morning. It was already warm.
+  MAIN-0609 | The kitchen is swept. One apron hangs on the hook, still damp.
+  MAIN-0610 | Empty, and washed twice. It still smells of Sunday.
+  MAIN-0611 | Hollis has the tin in her lap. "Have you eaten?"
+  MAIN-0612 | "Well," says Hollis. "I've left something on the stove." She takes the tin.
+  MAIN-0613 | "Ivo. Sit, if you like. I talk better when my hands are busy."
+  MAIN-0614 | He is tying off a line while he looks at them. "Old knot, this. For a bronze hook. Nobody ties it now."
+  MAIN-0615 | "My wife's boat went over in the squall. Her gear is still out there, floating. Bring it in for me."
+  MAIN-0616 | "She used to say the dolphins came for her boat. Look for them. Tell me if they still come."
+  MAIN-0617 | "Her sister is at {to}. I wrote this, and then I did not post it. You know how it is."
+  MAIN-0618 | The sister knows the handwriting before she opens it.
+  MAIN-0619 | "He says he's going out to look for her. He says he'll write when he has news."
+  MAIN-0620 | "Well. That's the news, then." She had two cups out. She puts them both away, and gives you the line the letter was tied with.
+  MAIN-0621 | It's very light, for a letter. I keep checking it's there.
+  MAIN-0622 | We leave the torn nets at that end of the quay. In the morning they're mended. You don't ask, with a thing like that.
+  MAIN-0623 | A net hangs on the rail, finished. The needle is stuck through the last knot.
+  MAIN-0624 | The old kind, for a bronze hook. It came round the letter. It has not come undone.
+  MAIN-0625 | Ivo ties the knot and unties it. "Take your time. We did."
+  MAIN-0626 | Ivo undoes the knot, winds the line round his hand, and goes.
+  MAIN-0627 | "Esme. Rope, tar, lamp oil, and no questions. The no questions is free."
+  MAIN-0628 | She runs a thumb down her ledger. "The man on the pier left my name out too. I took it for manners."
+  MAIN-0629 | "Some crates of mine went over the side in a hurry. Get them back before the customs men do."
+  MAIN-0630 | She puts a cloth over them. "What crates?"
+  MAIN-0631 | "There's a raider who follows my boats. Sink him and I'll stop asking you to fetch things."
+  MAIN-0632 | "Good. That was my cousin. He'll be furious. Good."
+  MAIN-0633 | "A box for a friend at {to}. Don't open it. Don't shake it. It's all paid for, this one. Every penny."
+  MAIN-0634 | The friend opens it on the spot. Tea, and two cups.
+  MAIN-0635 | "She always said she'd do one honest run, and bring it herself."
+  MAIN-0636 | She pours both, and lets one go cold. Then she dries it and gives it to you.
+  MAIN-0637 | I'm not going to shake it. I'm only saying it rattles.
+  MAIN-0638 | The chandlery? Shut, that one. There's a light in it some nights. I put it down to the glass.
+  MAIN-0639 | The shutters are down. On the step, a coil of good rope with your ship's name on the label.
+  MAIN-0640 | One of two. Paid for.
+  MAIN-0641 | Esme has one cup in front of her. "You'll want to sit down for this. I'm told the tea is good."
+  MAIN-0642 | "All square, then." Esme takes the cup. She leaves a coin where it stood.
+  MAIN-0643 | "Greta. Don't stand in the light. No, there. Good."
+  MAIN-0644 | The pencil does not stop. "They all face the same way when they sleep. I've never liked to ask what at."
+  MAIN-0645 | "I have drawn every fish in this harbour. I want a whale. Find one and tell me how it moved."
+  MAIN-0646 | She weighs it, measures it, draws it, and tips it back in. "It was only sitting for me."
+  MAIN-0647 | "The society at {to} is waiting for this. Carry it upright. They are particular, and so am I."
+  MAIN-0648 | There is a gap on the shelf, and under it a label, already written, in her hand.
+  MAIN-0649 | "We dust round it every spring," says the clerk. "One gets used to a gap."
+  MAIN-0650 | The jar fits. The clerk gives you the drawing that was lying in its place.
+  MAIN-0651 | It's looking at me. Captain, it's a jar and it's looking at me.
+  MAIN-0652 | Somebody puts drawings under my door. Good ones. I pin them up. It seems rude not to.
+  MAIN-0653 | The desk is clear, and the lamp is trimmed. The whale is on the wall, with your ship beside it for scale.
+  MAIN-0654 | A fish you have never caught, drawn very exactly. It is dated, but not the year.
+  MAIN-0655 | Greta is drawing. She does not look up. "Hold still. There."
+  MAIN-0656 | Greta turns her paper round so you can see it. It is all of you, at the table. She takes the other drawing and leaves this one.
+  MAIN-0657 | "Bastien. You're a baritone. No, don't say anything, I can tell from the walk."
+  MAIN-0658 | He calls after you from the steps. "If you pass Tama, ring twice for us. Twice is plenty."
+  MAIN-0659 | "Higher than my sopranos?" he says, pleased. "Of course they are."
+  MAIN-0660 | "The church at {to} lost its music in the fire. I promised them ours for Sunday."
+  MAIN-0661 | The hymn number is still up on the board. The paint round it has faded.
+  MAIN-0662 | "We never liked to take it down. He was so sure he'd come."
+  MAIN-0663 | They sing it that night, a little rusty. In the second row they leave a space. They give you one sheet to keep.
+  MAIN-0664 | Go on, then. Hum it. Nobody's listening but me.
+  MAIN-0665 | Nobody leads the choir. We just all seem to breathe in at once.
+  MAIN-0666 | The singing goes on, a little slower. Nobody stands at the front.
+  MAIN-0667 | One verse is marked in pencil: slower here, they will be tired.
+  MAIN-0668 | Bastien gives the note, very low, and waits.
+  MAIN-0669 | "From the top," says Bastien, to nobody. You can hear him for quite a long way.
+  MAIN-0670 | "Dorin. Does that look level to you? Don't be kind."
+  MAIN-0671 | He wipes his hands. "People think a sea wall is for keeping the water out."
+  MAIN-0672 | "A raider takes our timber before it gets here. I can't build a wall out of being patient."
+  MAIN-0673 | The wall goes up a course a day. You can hear the hammer from the water. Only the one hammer.
+  MAIN-0674 | "My old master is at {to}. Give him this. Tell him the wall is true. Tell him I'm still looking for the stone."
+  MAIN-0675 | His apprentice is there, white-haired. The master is under the grass behind the church. The wall is finished, all but one stone at the end.
+  MAIN-0676 | "He went to sea for a good one. We said any stone would do. He wouldn't have it."
+  MAIN-0677 | He lays the level on top. The bubble slides about, and stops in the middle. "Keep it," he says. "It wants using."
+  MAIN-0678 | Everything on this ship leans, Captain. I looked. I wish I hadn't.
+  MAIN-0679 | The harbourmaster measures the sea wall with his hand, and then again. It is a course higher than yesterday. He seems grateful to somebody.
+  MAIN-0680 | The hammer has stopped. The wall runs on round the point, true all the way, and there is no gap in it.
+  MAIN-0681 | The bubble sits in the middle, even in a swell.
+  MAIN-0682 | Dorin has a thumb on the table edge. "It's level. I checked."
+  MAIN-0683 | Dorin lays the level along the table one last time. "True," he says, and sounds surprised.
+  MAIN-0684 | There are more chairs than there were. Some of them are taken.
+  MAIN-0685 | There are more chairs than there were, three a side, and all of them are taken. Yours has been pulled out.
+  MAIN-0686 | Nobody looks at you. They look at the wood in front of them.
+  MAIN-0687 | Mara stays on her feet. "Don't mind me, Captain. I like to stand."
+  MAIN-0688 | In the book, on lines of their own, in other hands: ${names.join(' ')} Under them, one empty line.
+  MAIN-0689 | You pass the die to Hollis. It goes from chair to chair. Each of them throws once, and looks at nobody.
+  MAIN-0690 | There is one candle, and one empty line. The die is warm from the others.
+  MAIN-0691 | Six people and you. She has left a space beside your chair.
+  MAIN-0692 | That's somebody's, Captain. I'd hang on to it.
+  MAIN-0693 | Come back with a free hand (three errands)
+  MAIN-0694 | Take it (${q.paid} gold, paid now)
+  MAIN-0695 | Say yes (${q.reward} gold)
+  MAIN-0696 | Into the sea chest: ${p.thing.name}.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -3021,6 +3085,43 @@ line says which file it goes back into. 2135 lines.
     was MAIN-0436 | A cold fire, a hammock, a tin of biscuit with the lid on. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
     was MAIN-0459 | Hesper comes down the steps with a roll of canvas under her arm. "The old lamp-room hangings. Sails, if you want them. The light does not need them now."
     was MAIN-0465 | A man in a good coat is waiting at the foot of the gangplank with a box of papers. "Ambrose Teague. The guilds send me to keep your charters straight. I need very little room." He takes less than that, and the hold seems bigger for it.
+    was MAIN-0470 | She holds them up by the tail to show the whole kitchen.
+    was MAIN-0472 | The cake leans a little. Nobody minds.
+    was MAIN-0473 | Her godmother could not come. Take her a slice? She is in {to}.
+    was MAIN-0474 | The old woman eats it on the pier, slowly, and asks you to tell them it was good.
+    was MAIN-0475 | Nobody in {to} knows a godmother by that name. A neighbour takes the tin and says she will keep it for when someone comes for it.
+    was MAIN-0476 | There is a drawing of the wedding pinned up in the tavern. You are in it, at the back, very small.
+    was MAIN-0477 | My boat went over in the squall. Her gear is still out there, floating. Bring it in for me.
+    was MAIN-0479 | She used to say the dolphins came for her boat. Look for them out there. Tell me if they still come.
+    was MAIN-0481 | Her sister is in {to}. I wrote this a year ago. I could not send it.
+    was MAIN-0482 | The sister reads it twice and folds it into her apron.
+    was MAIN-0483 | The house in {to} is shut up. Somebody has written his name on the door in chalk, carefully, as if he lived there.
+    was MAIN-0484 | He has a new boat. He has not named her yet.
+    was MAIN-0487 | A raider has been taking our timber barges. Sink her, and the new church wall goes up this year.
+    was MAIN-0488 | The wall goes up a course a day. You can hear the hammers from the water.
+    was MAIN-0489 | My old master is in {to}. Give him this back. Tell him the wall is true.
+    was MAIN-0490 | "True," he says, and holds the bubble up to the light for a long time.
+    was MAIN-0491 | In {to} they say his old master died before this harbour had a wall. They keep the level anyway.
+    was MAIN-0492 | The new wall has a stone with a ship cut in it. It looks a little like yours.
+    was MAIN-0493 | I have drawn every fish in the harbour. I want a whale. Find one and tell me how it moved.
+    was MAIN-0496 | She weighs it, measures it, draws it, and lets you keep the drawing.
+    was MAIN-0497 | The society in {to} will want to see this. Carry it upright.
+    was MAIN-0498 | They put it on a shelf between two others exactly like it. Nobody can say who sent those.
+    was MAIN-0499 | The society in {to} has the same jar on its shelf already, the same label, in her hand. It has been there for years.
+    was MAIN-0500 | Her drawings are on the walls of the harbourmaster's office now. The whale is the biggest.
+    was MAIN-0504 | "Higher than us," he says, pleased. "Of course."
+    was MAIN-0505 | The church in {to} lost its music in a fire. Take them ours.
+    was MAIN-0506 | That Sunday both harbours sing the same hymn at the same hour. You can hear it from the middle of the sea.
+    was MAIN-0507 | The church in {to} has its music. It always had. They sing from it every night now, and the doors stay shut.
+    was MAIN-0508 | They sing on the quay when your ship comes in. Only the once, but they do.
+    was MAIN-0509 | A box for a friend in {to}. Do not open it. Do not shake it either.
+    was MAIN-0510 | The friend opens it on the spot. Tea. Only tea. She laughs at your face.
+    was MAIN-0511 | The friend in {to} will not take it. "Not that one," she says. "Take it back out and drop it where it is deep."
+    was MAIN-0512 | The raider who has been following my boats. Sink her and I will stop asking you to carry boxes.
+    was MAIN-0513 | "Good. That was my cousin's ship. He will be furious. Good."
+    was MAIN-0514 | Last one. Some crates went over the side in a hurry. Get them back before the customs men do.
+    was MAIN-0515 | She stacks them in the back of the shop and puts a cloth over them.
+    was MAIN-0516 | There is a crate of good tea with your name chalked on it every time you come in.
     was MAIN-0551 | Out of the silt inside the ring of stones. Palm-sized, and warm on one side only.
     was MAIN-0553 | Black links, none of them rusted. Each link is cut from the one before.
 
@@ -3323,6 +3424,10 @@ line says which file it goes back into. 2135 lines.
   TBL-0054 | Logged, in our own hand: a ship in our colours, lower in the water, run down.
   TBL-0055 | She reads the page twice and closes the book on it. The die stays where it lies. In the morning the table is only a table, and nobody can say who set it.
   TBL-0056 | She turns the book round to you and does not take it back. Out past the candles a ship in your colours strikes hers and runs. The guns are run out already. Nobody aboard asks you.
+
+### TBL / ADDED 2026-12-23
+  TBL-0057 | Logged: seven throws, at the table by the water. All hands gone home but one.
+  TBL-0058 | Seven lines, and the page is full. You push your chair in with the rest.
 
 ### TBL / RETIRED (the text is no longer in the game; these IDs are never used again)
     was TBL-0001 | She closes the book. For the first time she looks up, and it is only an old woman, very tired.

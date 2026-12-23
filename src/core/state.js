@@ -3,6 +3,7 @@
 import { params, saved } from './config.js';
 import { DEFAULT_CUSTOM } from '../customize.js';
 import { installPixelUI } from '../pixelui.js';
+import { bindSeats } from '../seats.js';
 import { LANDMARKS, LM_BEFORE, forcedCells } from '../landmarks.js';
 
 installPixelUI();   // the pixel-UI textures and icons (CSS); kept here so it runs before the state, as it always has
@@ -90,4 +91,4 @@ if (!state.story.lmMoved) {
 }
 if (!state.goals.v) { if (state.goals.i > 15) state.goals.i--; state.goals.v = 2; }
 if (state.goals.v < 3) { const i = state.goals.i; state.goals.i = i - (i > 12 ? 1 : 0) - (i > 13 ? 1 : 0) - (i > 15 ? 1 : 0); state.goals.v = 3; }   // saves from before Odd jobs (12), Salvage rights (13) and the raider (15) became optional side goals   // saves from before "A bed for the night" (goal 15) was dropped: it made you wait for 17:00
-
+bindSeats(state);   // the six (seats.js)

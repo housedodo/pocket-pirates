@@ -13,6 +13,7 @@ import { BOUNTY, lampBurnMul, lampDead, regionAt } from '../regions.js';
 import { slackLanes } from './home.js';
 import { nightKey } from './calendar.js';
 import { maraRemembers } from '../table.js';
+import { seatMara } from './seats.js';
 import { gateRadius, goalReached } from '../objectives.js';
 import { tod } from '../daynight.js';
 import { LM, BARRIERS } from '../landmarks.js';
@@ -120,6 +121,7 @@ export function clueTick(dt) {
   const dwell = (k, on, T) => { rt.clueDwell[k] = on ? (rt.clueDwell[k] || 0) + dt : 0; return rt.clueDwell[k] >= T; };
   if (dwell('bells', slow && Math.hypot(G.ship.pos.x, G.ship.pos.z) < 150 && hour > 11.8 && hour < 12.4 && state.hut && state.hut.rolls.length > 0, 6)) G.seeClue('CL-C3-a');
   { const l = maraRemembers(state, dt, G.laterOK() && !G.objectives.mate.busy && !G.objectives.pending && !rt.modal && !G.eventQuiet() && !G.world.nearest(G.ship.pos.x, G.ship.pos.z, 60)); if (l) G.objectives.mate.say(l); }   // her village comes back to her a piece at a time (table.js); the third piece is the blue door, some time after the Sunken Street
+  { const l = seatMara(G.laterOK() && !G.objectives.mate.busy && !G.objectives.pending && !rt.modal && !G.eventQuiet() && !G.world.nearest(G.ship.pos.x, G.ship.pos.z, 60)); if (l) G.objectives.mate.say(l); }   // on the parcel aboard, once (systems/seats.js)
   if (isKnown(state, 'rest') && slow && tod.night > 0.4 && state.story.peakDread > 0) state.story.peakDread = Math.max(0, state.story.peakDread - 0.004 * dt);   // the crew rest on deck (CL-F2-a): the worst you have sailed into fades a little while you lie still at night
   if (dwell('players', slow && tod.night > 0.45 && G.weather.storm < 0.3 && (at('teo', 300) || at('ilse', 300)), 10)) G.seeClue('CL-F1-a');
   if ((rt.threadClueT = (rt.threadClueT || 0) - dt) <= 0) { rt.threadClueT = 3; threadClues(); }

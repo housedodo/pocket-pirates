@@ -109,7 +109,7 @@ export function humGame(audio, done) {
 
 // ---------------------------------------------------------------- The Tune Is Kept: the shot
 /** the Table's island, if it is near (the same search as endcards.js, which does not export its own) */
-function tableDesc() {
+export function tableDesc() {
   const L = LM.table; if (!L || !G.world) return null;
   for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const d = G.world.desc(Math.round(L.x / 110) + dx, Math.round(L.z / 110) + dz); if (d && d.lm === 'table') return d; }
   return null;

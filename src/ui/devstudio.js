@@ -39,6 +39,8 @@ import { STRIKE_EVERY, FIRE_TIME } from '../systems/danger.js';
 import { DEEP } from '../systems/deepforms.js';
 import { HAVEN_ID, LIGHT_ID } from '../systems/foghaven.js';
 import { sinkCapture } from '../systems/sinkcapture.js';
+import { devSeats } from '../systems/seats.js';
+import { SEAT_IDS } from '../seats.js';
 
 const SLOTS_KEY = 'pocket-pirates-dev-slots-v1', UI_KEY = 'pocket-pirates-dev-studio-ui', NSLOT = 5;
 const ss = { get: (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* blocked */ } } };
@@ -266,7 +268,7 @@ function html() {
     <div class="dsrow">Dig here ${B('dig:sand', 'Sand')}${B('dig:shingle', 'Shingle')}${B('dig:dune', 'Dune')}${B('dig:mud', 'Mud')}</div>`)}
   ${sec('scenes', 'Scenes, the Table and the endings', `${sub('At sea')}<div class="dsgrid">${Object.keys(LOST_CARDS).map((k) => B(`lost:${k}`, LOST_CARDS[k].title || k.replace('lost_', 'Lost: '))).join('')}${B('hut', 'The hut card')}${B('race', 'Sunday race')}</div>
     <div class="dsrow"><select id="dsCave">${caves}</select>${B('cave', 'Open cave scene')}</div>
-    ${sub('The Table and the endings')}<div class="dsgrid">${B('table', 'Arrive at the Table')}${endings}</div>
+    ${sub('The Table and the endings')}<div class="dsgrid">${B('table', 'Arrive at the Table')}${B('seats:3', 'Three seated')}${B('seats:6', 'All six seated')}${B('seats:0', 'Nobody seated')}${endings}</div>
     ${sub('After the endings')}<div class="dsgrid">${B('rises:wake', 'Rises: the last waking')}${B('rises:over', 'Rises: game over')}${B('rises:back', 'Back to the table')}
       ${B('guitar', 'The guitar errand')}${B('unseen:soon', 'Unseen: the turn soon')}${B('unseen:table', 'Unseen: the table ahead')}
       ${B('seat:book', 'Seat: the book')}${B('seat:newcomer', 'Seat: the newcomer')}${B('seat:pan', 'Seat: the last look')}${B('credits', 'Credits')}</div>`)}
@@ -461,6 +463,7 @@ function act(a) {
     cave: scene(() => { const kind = el.querySelector('#dsCave').value; gm.openCave({ id: `cave:dev-${kind}`, kind, x: ship.pos.x, z: ship.pos.z, th: 0, r: 10 }); }),
     table: scene(() => { arrive(lmDesc(LM.table), 'the Table'); setTimeout(() => gm.openTable(true), 300); }),
     end: scene(() => ending(p)),
+    seats: scene(() => { devSeats(SEAT_IDS.slice(0, +p)); delete st.ending; toast(`Dev: ${+p} of the six seated`, false, 2500); }),
     rises: scene(() => {
       if (p === 'back') { backToTable(); return; }
       st.ending = { id: 'rises', day: state.dayN, n: ROLL.rises }; onEnding('rises', { n: ROLL.rises });

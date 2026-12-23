@@ -99,7 +99,8 @@ function boardItems(groups) {
     const same = merged.find((x) => x.label === g.label);
     if (same) same.nodes.push(...g.nodes); else merged.push({ label: g.label, nodes: [...g.nodes] });
   }
-  merged.sort((a, b) => (FIRST.includes(a.label) ? 0 : 1) - (FIRST.includes(b.label) ? 0 : 1));   // (a stable sort: the rest keep the board's own order)
+  const rank = (g) => (FIRST.includes(g.label) ? 0 : g.nodes.some((n) => n.querySelector && n.querySelector('[data-seat]')) ? 1 : 2);   // somebody with a story to tell comes before any other work (owner, 2026-12-23: the stories must not be buried)
+  merged.sort((a, b) => rank(a) - rank(b));   // (a stable sort: the rest keep the board's own order)
   const items = [];
   for (const g of merged) {
     let first = true, last = null;
