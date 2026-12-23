@@ -108,7 +108,7 @@ export function finishHarbour(S, houses) {
   const [f] = pick(1, 0.4, 0.72, 3);
   if (f) {
     const [x, z, th] = f, y = g(x, z) - 0.08;
-    if (st.feature === 'well') { A.cyl(x, y, z, 1.0, 1.0, 0.8, 8, '#b8b2a6', TILE.stone, false); A.cyl(x, y + 0.45, z, 0.8, 0.8, 0.1, 8, '#2a4a5a', TILE.white, true); for (const s of [-0.9, 0.9]) A.box(x + s, y, z, 0.18, 2.1, 0.18, '#3a3430', TILE.bark); A.gable(x, y + 2.1, z, 2.2, 0.65, 1.5, '#8a3a2e', TILE.roof, '#3a3430'); }
+    if (st.feature === 'well') { A.cyl(x, y, z, 1.0, 1.0, 0.8, 8, '#b8b2a6', TILE.stone, false); A.cyl(x, y + 0.45, z, 0.8, 0.8, 0.1, 8, '#2a4a5a', TILE.white, true); for (const s of [-0.9, 0.9]) A.box(x + s, y, z, 0.18, 2.1, 0.18, '#3a3430', TILE.bark); A.gable(x, y + 2.1, z, 2.2, 0.65, 1.5, '#8a3a2e', TILE.roof, '#3a3430', ['free', 'reef', 'drowned'].includes(d.region) ? TILE.planks : TILE.wall); }
     else if (st.feature === 'cistern') { A.cyl(x, y, z, 1.6, 1.5, 0.7, 8, '#f2ece0', TILE.stone, false); for (let i = 0; i < 3; i++) A.cyl(x, y + 0.7 + i * 0.24, z, 1.5 - i * 0.42, 1.2 - i * 0.42, 0.24, 8, '#f8f4ea', TILE.white, true); }
     else if (st.feature === 'hammock') { A.push(x, y, z, -th); for (const s of [-1.7, 1.7]) A.cyl(s, 0, 0, 0.16, 0.12, 1.9, 5, '#7a5a3a', TILE.bark, true); for (let i = 0; i < 6; i++) { const t = (i + 0.5) / 6, u = -1.6 + t * 3.2; A.box(u, 1.5 - Math.sin(t * Math.PI) * 0.75, 0, 0.56, 0.08, 0.9, i % 2 ? '#e8c060' : '#d85a3a', TILE.sail); } A.pop(); }
     else if (st.feature === 'racks') { for (const o of [-1.5, 1.5]) fishRack(A, x + o, y, z + o * 0.4, Math.PI / 2 - th); barrel(A, x, y, z + 1.6, 0.9); ropeCoil(A, x + 1, y, z + 1.8, 1); }

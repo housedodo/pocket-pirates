@@ -119,7 +119,7 @@ export function regionDecor(d, A, extra, h) {
     for (let i = 0; i < (harbour ? 6 : 4); i++) {
       const [x, z] = P(14 + Math.floor(i / 2) * 18, (i % 2 ? 1 : -1) * 16); if (!clearOf(x, z)) continue;
       A.push(x, 0, z, way + (rng() - 0.5) * 0.3);
-      A.gable(0, -1.6, 0, 7, 3.6, 11, '#6a6064', TILE.roof, '#5a5256');
+      A.gable(0, -1.6, 0, 7, 3.6, 11, '#6a6064', TILE.roof, '#5a5256', TILE.white);
       A.box(2.2, -0.5, -2, 1.4, 3.8, 1.4, '#8a6a5a', TILE.stone);
       A.pop();
     }
@@ -146,7 +146,7 @@ function sunkenSpan(A, L, H) {
     A.box(0, 1.05, 0, 4.6, 0.18, 4.4, deck, TILE.planks);                                                            // the plank deck
     A.box(0, 1.23, -0.7, 3.1, 2.0, 2.5, k ? '#9a8a6c' : '#a8987a', TILE.wall);                                       // the cabin
     if (!k) { A.push(0, 3.23, -0.7, Math.PI / 4); A.cyl(0, 0, 0, 2.5, 0, 1.5, 4, '#c4aa62', TILE.roof); A.pop(); }   // thatch
-    else { A.gable(0, 3.23, -0.7, 3.6, 1.0, 3.0, '#9b5b3c', TILE.roof, '#6b5040'); A.box(-0.6, 3.5, 0.4, 0.8, 0.04, 0.9, '#7a4430', TILE.roof); }   // rusty tin
+    else { A.gable(0, 3.23, -0.7, 3.6, 1.0, 3.0, '#9b5b3c', TILE.roof, '#6b5040', TILE.planks); A.box(-0.6, 3.5, 0.4, 0.8, 0.04, 0.9, '#7a4430', TILE.roof); }   // rusty tin
     A.box(0.6, 1.23, 0.56, 0.8, 1.5, 0.06, '#2a2018', TILE.white); A.box(-0.85, 1.9, 0.56, 0.5, 0.5, 0.06, '#1a1a20', TILE.white);   // the door and a window
     A.box(1.62, 1.5, -0.7, 0.05, 1.4, 1.8, '#8a7a50', TILE.rope);                                                    // a net hung to dry on the cabin's side
     for (const q of [-0.8, -0.1, 0.6]) A.blob(1.68, 1.4, -0.7 + q, 0.12, 0.12, 0.12, '#c8b890', TILE.white, 0.2, 3);

@@ -110,7 +110,7 @@ const FINISH = {
   },
 };
 
-const ends = (K) => (K.plainEnds ? TILE.white : TILE.wall);   // the Free Cays: no windows up under the roof (owner, 2026-12-23)
+const ends = (K, plain = TILE.white) => (K.plainEnds ? plain : TILE.wall);   // the Free Cays, the Reef and the Drowned: no windows up under the roof (owner, 2026-12-23); thatch closes its own ends
 function lampPane(A, K, late, x, y, z, open) {   // a lamp behind a window: the whole pane, or slits between closed slats
   const L = K.lit && K.lit.on === A ? (late ? K.lit.late : K.lit.early) : null; if (!L) return;
   L.stack.push(A.m.clone());
@@ -409,7 +409,7 @@ BUILDINGS.stilt.church = (A, K, wall, v, H) => {   // an open thatched hall on l
   for (const pz of [-d / 2, -d / 6, d / 6, d / 2]) for (const sx of [-1, 1]) A.box(sx * w / 2, 0.3, pz, 0.16, 2.0, 0.16, T, TILE.bark);
   for (const sx of [-1, 1]) A.box(sx * w / 2, 0.3, 0, 0.08, 0.7, d, wall, TILE.planks);
   A.box(0, 0.3, -d / 2, w, 1.9, 0.08, wall, TILE.planks);
-  A.gable(0, 2.3, 0, w + 1.4, 2.4, d + 0.8, K.roof, TILE.rope, K.roof);
+  A.gable(0, 2.3, 0, w + 1.4, 2.4, d + 0.8, K.roof, TILE.rope, K.roof, ends(K, TILE.rope));
   A.box(0, 2.3, d / 2 + 0.3, 0.2, 2.3, 0.2, T, TILE.bark);   // the ridge post
   A.box(-1.0, 0, d / 2 + 0.6, 0.3, 2.6, 0.3, '#c8584a', TILE.bone); A.box(-1.0, 2.6, d / 2 + 0.6, 0.5, 0.3, 0.4, '#e8c060', TILE.bone);   // the carved post
   for (let i = 0; i < 3; i++) A.box(0, 0.3, -1.4 + i * 1.3, 2.0, 0.4, 0.3, '#6b4a2e', TILE.planks);   // benches
@@ -430,7 +430,7 @@ BUILDINGS.stilt.belltower = (A, K, wall, v, H) => {   // a pole lookout: four ta
 BUILDINGS.stilt.warehouse = (A, K) => {   // an open boat shed: a thatch roof on posts over a dugout and nets
   const w = 3.2, d = 5.6, T = K.trim;
   for (const pz of [-d / 2 + 0.2, 0, d / 2 - 0.2]) for (const sx of [-1, 1]) A.box(sx * (w / 2), 0, pz, 0.14, 1.9, 0.14, T, TILE.bark);
-  A.gable(0, 1.9, 0, w + 0.8, 1.5, d + 0.6, K.roof, TILE.rope, K.roof);
+  A.gable(0, 1.9, 0, w + 0.8, 1.5, d + 0.6, K.roof, TILE.rope, K.roof, ends(K, TILE.rope));
   A.box(0, 0.05, 0, 0.8, 0.45, 4.2, '#6a4a30', TILE.planks); A.box(0, 0.45, 0, 0.6, 0.04, 3.8, '#3a2a1c', TILE.planks);   // the dugout
   A.quad([w / 2 + 0.02, 1.7, 1.6], [w / 2 + 0.02, 1.7, -1.4], [w / 2 + 0.02, 0.3, -1.2], [w / 2 + 0.02, 0.4, 1.4], '#c8c0a0', TILE.rope);
 };
@@ -456,7 +456,7 @@ function classical(A, K, wall, v, s) {
   A.box(0, 0, 0, w + 0.3, 0.22, d + 0.3, '#bdb5a2', TILE.white);   // a stone footing
   A.box(0, 0.22, 0, w, h, d, wall, TILE.white, TILE.white); tideLine(A, w, d);
   if (!ruin) {
-    A.push(0, 0.22 + h, 0, Math.PI / 2); A.gable(0, 0, 0, d + 0.25, 0.7 * s, w + 0.35, K.roof, TILE.roof, wall); A.pop();   // a low tiled roof, ridge across
+    A.push(0, 0.22 + h, 0, Math.PI / 2); A.gable(0, 0, 0, d + 0.25, 0.7 * s, w + 0.35, K.roof, TILE.roof, wall, ends(K)); A.pop();   // a low tiled roof, ridge across
     A.box(0, 0.22 + h - 0.08, 0, w + 0.32, 0.16, d + 0.32, '#e8e2d4', TILE.white);   // the cornice
   } else {   // roofless: the walls stand, ragged at the top, a beam across
     for (let i = 0; i < 3; i++) A.box(-w * 0.3 + i * w * 0.3, 0.22 + h, d / 2 - 0.15, w * 0.24, 0.2 + v(5 + i) * 0.5, 0.3, wall, TILE.white);
@@ -465,7 +465,7 @@ function classical(A, K, wall, v, s) {
   A.box(0, 0.22, d / 2 + 0.02, 0.62, 1.3, 0.06, '#2a2a30', TILE.white);   // a dark doorway
   if (v(3) < 0.6) {   // a small portico: two columns and a pediment over the door
     for (const sx of [-0.55, 0.55]) column(A, sx, 0.22, d / 2 + 0.75, 1.55 * s, 0.11, '#e4ddcc', v(9 + sx) < 0.15 ? 0.55 : 0);
-    A.gable(0, 0.22 + 1.55 * s + 0.3, d / 2 + 0.6, 1.6, 0.45, 1.0, K.roof, TILE.roof, '#e4ddcc');
+    A.gable(0, 0.22 + 1.55 * s + 0.3, d / 2 + 0.6, 1.6, 0.45, 1.0, K.roof, TILE.roof, '#e4ddcc', ends(K));
   }
   for (const sx of [-1, 1]) A.box(sx * w * 0.3, 0.95, d / 2 + 0.02, 0.3, 0.42, 0.05, '#2a2a30', TILE.white);   // small square windows
   crack(A, w * 0.42 * (v(4) < 0.5 ? 1 : -1), 0.5, d / 2 + 0.03, 1.0);
@@ -492,7 +492,7 @@ BUILDINGS.classical.church = (A, K, wall, v, H) => {   // a temple: a stepped po
   for (let i = 0; i < 6; i++) column(A, -w / 2 + 0.2 + i * (w - 0.4) / 5, y0, d / 2 - 0.3, h, 0.17, '#e8e2d4', i === fallen ? 0.35 : 0);
   for (const sx of [-1, 1]) for (let i = 1; i < 4; i++) column(A, sx * (w / 2 - 0.2), y0, d / 2 - 0.3 - i * (d - 0.6) / 4, h, 0.17, '#e4ddcc', sx > 0 && i === 2 && v(4) < 0.6 ? 0.5 : 0);
   A.box(0, y0 + h + 0.3, 0, w + 0.2, 0.42, d, '#e8e2d4', TILE.white);   // the entablature
-  A.gable(0, y0 + h + 0.72, 0, w + 0.4, 1.1, d + 0.2, K.roof, TILE.roof, '#e8e2d4');   // the pediment front and back
+  A.gable(0, y0 + h + 0.72, 0, w + 0.4, 1.1, d + 0.2, K.roof, TILE.roof, '#e8e2d4', ends(K));   // the pediment front and back
   A.box(0, y0 + h + 1.82, d / 2 + 0.05, 0.3, 0.3, 0.3, T, TILE.white);   // a bronze acroterion
   drum(A, w / 2 + 1.2, 0, d / 2 - 1, 0.18, 0.4); drum(A, w / 2 + 1.0, 0, d / 2 + 0.2, 0.18, 1.2);   // the fallen column's drums
   A.box(-w / 2 - 1.1, 0, d / 2 + 0.4, 0.7, 0.9, 0.7, '#c8c0ae', TILE.white); A.box(-w / 2 - 1.1, 0.9, d / 2 + 0.4, 0.38, 1.2, 0.3, '#d6cfbd', TILE.white);   // a statue with no head
@@ -512,7 +512,7 @@ BUILDINGS.classical.belltower = (A, K, wall, v, H) => {   // a tholos: a round t
 BUILDINGS.classical.warehouse = (A, K, wall) => {   // a horreum: a long stone store, a row of round-arched openings, a low roof
   const w = 3.0, d = 6.0, h = 2.4;
   A.box(0, 0, 0, w, h, d, wall, TILE.white, TILE.white); tideLine(A, w, d);
-  A.push(0, h, 0); A.gable(0, 0, 0, w + 0.3, 0.6, d + 0.3, K.roof, TILE.roof, wall); A.pop();
+  A.push(0, h, 0); A.gable(0, 0, 0, w + 0.3, 0.6, d + 0.3, K.roof, TILE.roof, wall, ends(K)); A.pop();
   for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) {   // arches down each side
     const z = -d / 2 + 1.1 + i * 1.9; A.box(sx * (w / 2 + 0.01), 0.3, z, 0.05, 1.2, 0.8, '#24242c', TILE.white);
     A.push(sx * (w / 2 + 0.01), 1.5, z, Math.PI / 2, 1, 1, 1, Math.PI / 2, 0); A.cyl(0, -0.025, 0, 0.4, 0.4, 0.05, 8, '#24242c', TILE.white, true); A.pop();

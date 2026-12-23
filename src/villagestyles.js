@@ -118,7 +118,7 @@ function torii(S, x, y, z, ry) {
   A.pop();
 }
 function stoneLantern(S, x, y, z) { const A = S.A; A.cyl(x, y, z, 0.3, 0.3, 0.7, 6, '#a8a49c', TILE.stone, true); A.box(x, y + 0.7, z, 0.6, 0.5, 0.6, '#ffffff', TILE.glow); A.box(x, y + 1.2, z, 0.9, 0.22, 0.9, '#8a867c', TILE.stone); }
-function well(S, x, y, z) { const A = S.A; A.cyl(x, y, z, 0.9, 0.9, 0.8, 8, '#b8b2a6', TILE.stone, false); for (const sx of [-0.8, 0.8]) A.box(x + sx, y, z, 0.18, 2.0, 0.18, '#5a3e24', TILE.bark); A.gable(x, y + 2.0, z, 2.0, 0.6, 1.4, '#8a4a2e', TILE.roof, '#5a3e24'); }
+function well(S, x, y, z) { const A = S.A; A.cyl(x, y, z, 0.9, 0.9, 0.8, 8, '#b8b2a6', TILE.stone, false); for (const sx of [-0.8, 0.8]) A.box(x + sx, y, z, 0.18, 2.0, 0.18, '#5a3e24', TILE.bark); A.gable(x, y + 2.0, z, 2.0, 0.6, 1.4, '#8a4a2e', TILE.roof, '#5a3e24', S.kit && S.kit.plainEnds ? TILE.planks : TILE.wall); }
 function fountain(S, x, y, z) { const A = S.A; A.cyl(x, y, z, 2.0, 1.9, 0.6, 8, '#a8a49c', TILE.stone, true); A.cyl(x, y + 0.5, z, 1.7, 1.7, 0.2, 8, '#58a8d8', TILE.white, true); A.cyl(x, y, z, 0.4, 0.3, 1.8, 6, '#a8a49c', TILE.stone, true); A.box(x, y + 1.8, z, 0.5, 0.3, 0.5, '#ffffff', TILE.glow); }
 function firePit(S, x, y, z) {
   const A = S.A; for (let i = 0; i < 8; i++) A.blob(x + Math.cos(i * 0.785) * 1.1, y + 0.2, z + Math.sin(i * 0.785) * 1.1, 0.4, 0.3, 0.4, '#8f8b84', TILE.stone, 0.25, i);
