@@ -3419,3 +3419,8 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - **Three more treasure isles** in the inner sea, seed 1337 only (`world.js FORCED`, `only`): cells -4,-4 (Crown), 1,5 (Reef) and 6,-3. Nothing else moved.
 - **One story, one harbour** (`patrons.js HOME_OF`): Tama the wedding, Galra the choir, Lorow the widower, Caravan Reef the chandler, Port Galia the
   naturalist, Haven Loron the mason. The other harbours keep their ordinary boards. A story begun in an old save stays where it was, with its name.
+
+## The seven seats, written (2026-12-23)
+The owner decided the six sailors and their last errands (CANON, 2026-12-23). `docs/proposals/SEVEN_SEATS.md` holds the stories and every
+draft line: meetings, errands, the one remark each, the people who waited, harbour voices, Mara, the Table and the Ship's book. Words only: no code changed, and
+the game still plays the older patron stories. Open: what a full table does, the things to carry, whether Mara can see them.

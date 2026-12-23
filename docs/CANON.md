@@ -156,6 +156,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-22 | **Every island is redesigned in the painted style** (owner: "First redesign all islands like tama and in the stylesheet, that havent been updated yet"): harbours get a finish in their own water's materials, wild islands a pass by kind; hand-made places keep their shapes. |
 | 2026-12-23 | **The interface turns with the dread** (owner: "have a clean version that slowly gets more eerie with higher dread"): the owner's icons and bite ring replace the old ones; they are clean at home, change one small thing at a time as the dread rises, and are clean again on the way back. |
 | 2026-12-23 | **The rest stays chunky** (owner: "I want to keep the low pixel low poly artstyle for the rest, it seems cozy"): the finer drawing is for the icons and the bite ring only; portraits, chest finds, meters and the world keep their big pixels and low-poly shapes. |
+| 2026-12-23 | **The seven seats** (owner: "they all never fullfilled their final quest and you help them finish it"; "record them and write all the lines"): six sailors who were on the sea before you, one at Tama and one in each of the five waters, each stopped one errand short: **Hollis** (Tama), **Ivo** (Free Cays), **Esme** (Crown), **Greta** (Lantern), **Bastien** (Reef), **Dorin** (Drowned). First names only. They are real people, **not** earlier versions of the captain. Only the captain deals with them. Each says one subtle remark about sailing, a quest or the world. Finishing a last errand gives that person a seat at the Table, so the captain no longer has to be alone there; the seventh seat is the captain's. Mara is different and has no seat. WHO COUNTS / YOU stands: she does not tell sailors apart. Stories and draft lines: `docs/proposals/SEVEN_SEATS.md`. **Not built.** When built it replaces the six patron stories and surnames of the row below, and Dorin moves from Haven Loron to the Drowned waters. |
 | 2026-12-23 | **The eight fixes** (owner: "Start the eight fixes", from the world review): three more treasure isles near home (the map of seed 1337; the one exception to RULES 24b beside the named places); each patron story belongs to one harbour (Tama, Galra, Lorow, Caravan Reef, Port Galia, Haven Loron), so not every harbour has a patron any more (changes the row of 2026-11-28); smaller stilt houses and signal masts, the Guild lit all night, the view sinks toward level by the great monuments. |
 | earlier | The title is HOIST. The Lady never speaks. Dread follows where you are, never time. The demo has no dread. |
 
@@ -202,11 +203,13 @@ halves a bad weight; what the captain did adds its own weight, at most 2 either 
 - **Mara**: first mate. Only the captain sees and hears her. Warm, quick, a little cheeky; one or two short lines; calls you Captain. Cheerful, then steady, then rattled, then she breaks at full dread. Never explains. Her village returns to her in four pieces.
 - **The Lady**: never speaks. She may be seen (2026-11-13: the rule that she is never seen is removed). A chair in the dark, a bone die, candles (one more for every low throw), a book.
 - **Old Perrin**: the cartographer who never left port. Letters only. Dry, precise, a little smug.
+- **The six** (2026-12-23, not built): Hollis, Ivo, Esme, Greta, Bastien, Dorin. Sailors from before, each one errand short; each finished errand fills a chair at the Table.
 - **The diver**: a rusted deep-sea diver standing upright on the water, once, after the first throw. Nothing explains him.
 - **The captain**: never speaks. People speak at the captain; Mara answers for the ship.
 
 ## 8. Open (nobody may decide these but the owner)
 - The six ending texts in `src/table.js` are drafts awaiting the writer (what each ending *does* is decided, 2026-11-18; The Long Sleep's is still open). The credits come last.
+- The seven seats: what a full table does (a new ending, help with the last throw, or only the company); whether each last errand leaves a thing in the sea chest; whether Mara can see the six.
 - Drafts awaiting the writer too: Perrin's five letters after the hut (`src/objectives.js`, `perrin_*`), the six epilogue lines (`EPILOGUE` in `src/table.js`), the seven thread clue lines (`CL-T-*` in `src/clues.js`) and the credits (`#credits` in `index.html`: names to add).
 
 ## 9. Where the detail lives
