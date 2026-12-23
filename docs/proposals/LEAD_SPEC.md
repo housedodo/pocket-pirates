@@ -134,7 +134,7 @@ or edit `docs/CANON.md`. Hand back: the diff, what you did not do, and anything 
 |---|---|---|
 | Gull's stern | 2 x 2 texels each tick | speed / top speed |
 | Other ships within 60 | the same, smaller | half |
-| Pier posts, sea stacks, rib feet in the water | ring one texel wide, pulsing with the local swell | 0.3 to 0.6 |
+| Sea stacks and arch feet (posts cut after the stills: thinner than a texel) | ring one texel wide, pulsing with the local swell | 0.3 to 0.6 |
 
 Ticks 15 times a second; fades over 4 seconds; edge texels are always zero. Drawn in three dithered steps over the sea's
 colour. The V wake, bow wave and spray stay as quads (`wake.js`, `spray.js`); the window adds the churned water they leave.

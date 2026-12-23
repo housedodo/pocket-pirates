@@ -1,5 +1,5 @@
 // SEA FOAM (docs/proposals/LEAD_SPEC.md 3). Two things the sea's fragment shader reads (ocean.js), neither of which touches a height:
-//   - the churned water: a window of 128 x 128 units that moves with the Gull in whole texels. Sterns, pier posts and sea stacks
+//   - the churned water: a window of 128 x 128 units that moves with the Gull in whole texels. Sterns, sea stacks and arches
 //     stamp it 15 times a second of game time, and it fades over 4 seconds (longer as the water gets worse);
 //   - the coast: a row of shore radii for each near island (the uIsl list), so the surf follows bays and points, not a circle.
 // Under the dread, shown and never explained: from the Slack the foam lingers, in the Dim and the Lid it turns to bone.
@@ -30,7 +30,7 @@ export class SeaFoam {
     this.lx = null; this.lz = null;      // where the Gull was last update
     this.rowKey = new Float64Array(NISL * 3).fill(NaN);
     this.outlines = new WeakMap();       // island -> its 64 radii as bytes
-    this.marks = new WeakMap();          // island -> the rings round its posts and stacks
+    this.marks = new WeakMap();          // island -> the rings round its sea stacks
     this.cur = null; this.isle = null;   // (the island being looked for, and the one found: no closures made per frame)
     this.findIsle = (isl) => { const d = isl.desc, v = this.cur; if (d.x === v.x && d.z === v.y && d.r === v.z) this.isle = d; };
     this.stampIsle = (isl) => this.isleMarks(isl);
@@ -182,23 +182,10 @@ export class SeaFoam {
 }
 const shoreByte = (r) => Math.max(1, Math.min(255, Math.round((r / SHORE_MAX) * 255)));
 
-/** what stands in the water round an island, in world units: rings [x, z, radius] round pier posts, sea stacks and a sea arch's outer
- *  foot. The numbers are world.js decorate()'s own (the pier, the side jetty, seaArch) */
+/** what stands in the water round an island, in world units: rings [x, z, radius] round sea stacks and a sea arch's outer foot (world.js
+ *  decorate(), seaArch). Not pier or jetty posts: they are far thinner than a texel, and their foam came out as a blocky white shape */
 export function isleRings(d) {
   const posts = [];
-  const post = (th, along, across, r) => {   // along the line out at angle th, `across` to one side of it
-    if (along <= shoreR(d, th) + 0.3) return;   // (a post on the beach makes no foam)
-    const c = Math.cos(th), s = Math.sin(th);
-    posts.push([d.x + c * along + s * across, d.z + s * along - c * across, r]);
-  };
-  if (d.dockGeom && d.dock) {
-    const { z0, z1 } = d.dockGeom;
-    for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) post(d.dock.th, z, sx, 1.1);
-  }
-  const j = d.jetty;
-  if (j) {
-    for (let z = j.z0 + 2; z < j.z1; z += 3) for (const sx of [-0.9, 0.9]) post(j.th, z, sx, 1);
-  }
   if (d.stackAt) for (const [x, z, w] of d.stackAt) posts.push([d.x + x, d.z + z, w * 1.5 + 0.5]);   // sea stacks, [x, z, width] local (world.js, when it records them)
   if (d.form === 'arch' && d.archTh !== undefined) { const r = shoreR(d, d.archTh) + 5; posts.push([d.x + Math.cos(d.archTh) * r, d.z + Math.sin(d.archTh) * r, 2.3]); }
   return { posts };
