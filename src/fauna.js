@@ -41,7 +41,8 @@ function whaleGeo() {
   return b.geometry();
 }
 
-/** a flying bird, facing +z, its right wing out along +x from the shoulder at the origin (the left is the same, mirrored).
+/** the first bird shape, kept for what still wears it: the Mark's seven gulls (systems/markbirds.js, frozen) and the hung gulls of
+ *  systems/omens.js. The flock wears flockModel below. A flying bird, facing +z, its right wing out along +x from the shoulder at the origin (the left is the same, mirrored).
  *  gull: white, a grey mantle, black wingtips, an orange beak, a short pale tail; crow: black all over, a heavy dark beak, a fanned
  *  tail, and the ragged wingtip of a crow: four primaries spread like fingers */
 export function birdModel(kind) {
@@ -62,6 +63,43 @@ export function birdModel(kind) {
   return { bodyGeo: B.geometry(), wingGeo: W.geometry() };
 }
 
+/** the flock's birds (docs/proposals/LEAD_SPEC.md 4), at most 40 triangles each: facing +z, the right wing out along +x in two parts,
+ *  bent at the wrist (x = WRIST_X). At rest the wing holds a shallow M, which is the glide; birdMat's vertex stage turns the outer part
+ *  about the wrist by the instance's aBend. Gull: narrow pointed wings and a short square tail; crow: broad wings ending in four
+ *  spread fingers, a heavy beak and a wedge tail. */
+const WRIST_X = 0.58, WRIST_Y = 0.14;
+export function flockModel(kind) {
+  const B = new Builder(), W = new Builder(); B.doubleSided = W.doubleSided = true; B.darkSame = W.darkSame = true; B.grime = W.grime = 0;
+  /** eight faces about a centre: half-width, half-height, how far to the front and to the back */
+  const spindle = (y, z, rx, ry, front, back, col) => {
+    const ring = [[rx, y, z], [0, y + ry, z], [-rx, y, z], [0, y - ry, z]];
+    for (let i = 0; i < 4; i++) { const p = ring[i], q = ring[(i + 1) % 4]; B.tri([0, y, z + front], p, q, col); B.tri([0, y, z - back], q, p, col); }
+  };
+  const wx = WRIST_X, wy = WRIST_Y;
+  if (kind === 'gull') {
+    spindle(-0.03, 0.06, 0.13, 0.12, 0.34, 0.48, '#f6f4ee'); spindle(0.03, 0.43, 0.09, 0.09, 0.13, 0.13, '#f6f4ee');
+    const beak = [[0.035, 0.03, 0.52], [0, 0.07, 0.52], [-0.035, 0.03, 0.52]];
+    for (let i = 0; i < 3; i++) B.tri(beak[i], beak[(i + 1) % 3], [0, 0.02, 0.68], '#f0a030');
+    B.quad([-0.05, -0.04, -0.34], [0.05, -0.04, -0.34], [0.12, -0.04, -0.58], [-0.12, -0.04, -0.58], '#e8e6e0');
+    W.quad([0, 0, 0.2], [wx, wy, 0.34], [wx, wy, -0.01], [0, 0, -0.18], '#aab2bc');   // the wrist well forward, the tip swept back
+    W.quad([wx, wy, 0.34], [1.08, 0.07, 0.0], [1.02, 0.07, -0.23], [wx, wy, -0.01], '#c4cad2');
+    W.tri([1.08, 0.07, 0.0], [1.42, 0.02, -0.46], [1.02, 0.07, -0.23], '#1e1e26');   // the black tip
+  } else {
+    const BL = '#16131a', BL2 = '#221e26';
+    spindle(-0.02, 0.02, 0.14, 0.13, 0.36, 0.4, BL); spindle(0.04, 0.42, 0.1, 0.1, 0.13, 0.13, BL2);
+    const beak = [[0.05, 0.03, 0.5], [0, 0.09, 0.5], [-0.05, 0.03, 0.5], [0, -0.01, 0.5]];
+    for (let i = 0; i < 4; i++) B.tri(beak[i], beak[(i + 1) % 4], [0, 0.01, 0.72], '#3a3a40');
+    B.quad([0, -0.03, -0.26], [0.22, -0.03, -0.66], [0, -0.03, -0.86], [-0.22, -0.03, -0.66], BL);   // a wedge tail
+    W.quad([0, 0, 0.2], [wx, wy, 0.27], [wx, wy, -0.23], [0, 0, -0.22], BL);
+    W.quad([wx, wy, 0.27], [0.84, 0.11, 0.25], [0.84, 0.11, -0.24], [wx, wy, -0.23], BL2);
+    for (let k = 0; k < 4; k++) {   // the fingers: spread, with sky between them
+      const z = 0.25 - k * 0.163;
+      W.tri([0.84, 0.11, z], [0.84, 0.11, z - 0.12], [1.3 - k * 0.04, 0.04, z + 0.02 - k * 0.09], k % 2 ? BL : BL2);
+    }
+  }
+  return { bodyGeo: B.geometry(), wingGeo: W.geometry() };
+}
+
 export class Fauna {
   constructor(scene, world) {
     this.scene = scene; this.world = world;
@@ -72,10 +110,20 @@ export class Fauna {
 
     // two real birds (owner, 2026-11-23: "you changed the model of the normal gulls, do that with the black ones as well"): a gull and a
     // crow, each a body (head, beak, tail) and a pair of wings, instanced; the crows take over as the water darkens (`crow` below)
-    this.birdMat = sunModel(psxMaterial({ vertexColors: true, side: THREE.DoubleSide, key: 'Bd' }));
+    this.birdMat = sunModel(psxMaterial({ vertexColors: true, side: THREE.DoubleSide, key: 'BdW',
+      vertex: { head: 'attribute float aBend;', begin: `#include <begin_vertex>
+      if (position.x > ${(WRIST_X + 0.001).toFixed(3)}) {   // the hand of the wing turns about the wrist (flockModel)
+        vec2 wr = vec2(${WRIST_X.toFixed(3)}, ${WRIST_Y.toFixed(3)}), q = transformed.xy - wr;
+        float bc = cos(aBend), bs = sin(aBend);
+        transformed.xy = wr + vec2(bc * q.x - bs * q.y, bs * q.x + bc * q.y);
+      }` } }));
     const inst = (geo) => { const m = new THREE.InstancedMesh(geo, this.birdMat, NB); m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); return m; };
-    this.flocks = { gull: birdModel('gull'), crow: birdModel('crow') };
-    for (const f of Object.values(this.flocks)) { f.body = inst(f.bodyGeo); f.wR = inst(f.wingGeo); f.wL = inst(f.wingGeo); }
+    this.flocks = { gull: flockModel('gull'), crow: flockModel('crow') };
+    for (const f of Object.values(this.flocks)) {
+      f.bend = new THREE.InstancedBufferAttribute(new Float32Array(NB), 1).setUsage(THREE.DynamicDrawUsage);   // one angle a bird, for both wings
+      f.wingGeo.setAttribute('aBend', f.bend);
+      f.body = inst(f.bodyGeo); f.wR = inst(f.wingGeo); f.wL = inst(f.wingGeo);
+    }
     this.birds = Array.from({ length: NB }, (_, i) => ({ anchor: null, ang: Math.random() * 6.28, r: 0, h: 0, phase: Math.random() * 10, spd: rnd(0.6, 1), i, k: 0, sit: null, next: rnd(4, 25), yawS: 0 }));
 
     // ---- dolphins
@@ -281,9 +329,11 @@ export class Fauna {
       if (visible) {
         nearBird = Math.min(nearBird, Math.hypot(x - sx, z - sz));
         const glide = watchers ? 1 : smoothstep(-0.2, 0.3, Math.sin(t * 0.4 + b.phase * 5));   // now and then they stop flapping and glide
-        let fl = Math.sin(t * flap + b.phase) * (frozen < 0.5 && dread < 0.5 ? 0.08 : 0.55) * (0.15 + 0.85 * glide);
-        if (b.k > 0.9) fl = -1.25 + (Math.sin(t * 0.37 + b.phase * 7) > 0.995 ? 0.6 : 0);   // sitting: wings folded (now and then one is stretched, on its own clock)
-        else if (b.k > 0.05 || travel) fl = Math.sin(t * flap * 1.6 + b.phase) * 0.7;   // landing, lifting off, coming and going: busy wings
+        const amp = (frozen < 0.5 && dread < 0.5 ? 0.08 : 0.55) * (0.15 + 0.85 * glide);
+        let fl = Math.sin(t * flap + b.phase) * amp, bend = -Math.cos(t * flap + b.phase) * amp * 0.9;   // bend: the hand, a quarter beat behind the arm
+        if (b.k > 0.9) { fl = -1.25 + (Math.sin(t * 0.37 + b.phase * 7) > 0.995 ? 0.6 : 0); bend = -0.2; }   // sitting: wings folded (now and then one is stretched, on its own clock)
+        else if (b.k > 0.05 || travel) { fl = Math.sin(t * flap * 1.6 + b.phase) * 0.7; bend = -Math.cos(t * flap * 1.6 + b.phase) * 0.6; }   // landing, lifting off, coming and going: busy wings
+        FK.bend.array[i] = bend;
         const sc = watchers && !(b.k > 0.5) ? 1.7 : 1.25;
         d.position.set(x, y, z); d.rotation.set(0, yaw, 0); d.scale.set(sc, sc, sc);
         d.rotation.z = 0; d.updateMatrix(); FK.body.setMatrixAt(i, d.matrix);
@@ -295,7 +345,7 @@ export class Fauna {
         for (const f of Object.values(this.flocks)) { f.body.setMatrixAt(i, d.matrix); f.wR.setMatrixAt(i, d.matrix); f.wL.setMatrixAt(i, d.matrix); }
       }
     }
-    for (const f of Object.values(this.flocks)) for (const m of [f.body, f.wR, f.wL]) m.instanceMatrix.needsUpdate = true;
+    for (const f of Object.values(this.flocks)) { f.bend.needsUpdate = true; for (const m of [f.body, f.wR, f.wL]) m.instanceMatrix.needsUpdate = true; }
     this.nearBird = nearBird;   // distance to the closest visible gull (the ambience loop follows it)
     // gull cries (only while they still sound like gulls)
     this.gullTimer -= dt;
