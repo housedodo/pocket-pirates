@@ -70,6 +70,13 @@ for n, H in CHART.items():      # one ink on the chart: full (#) and light (+)
     pics.append(('C', n, show(i, np.array([[42, 26, 16], [138, 112, 84]]))))
 for n in SEA:
     b = B[n]; c = cells(b, P); i, pal = reduce(c, mask(c, ground(b), 70, False), 8); sea[n] = pack(i, pal); pics.append(('L', n, show(i, pal)))
+# "Whales, going east" (owner, 2026-12-23): the sheet had a shoal of fish there; three of the owner's whale instead, all heading right
+b = B['whales']; c = cells(b, P * 2, 16, 13, 3); m = mask(c, ground(b), 95, False); pod = np.zeros((28, 32, 3)); pm = np.zeros((28, 32), bool)
+for px, py, top in ((0, 0, 0), (16, 5, 5), (3, 15, 0)):      # top: rows left off (no spout on the middle one)
+    for y in range(top, 13):
+        for x in range(16):
+            if m[y, x]: pod[py + y, px + x] = c[y, x]; pm[py + y, px + x] = True
+i, pal = reduce(pod, pm, 10); sea['migration'] = pack(i, pal); pics.append(('L', 'migration', show(i, pal)))
 R = np.array(Image.open(ringf).convert('RGB')).astype(float); ring = np.median(R.reshape(128, 8, 128, 8, 3)[:, 2:6, :, 2:6].transpose(0, 2, 1, 3, 4).reshape(128, 128, 16, 3), 2)
 # the ring without what the game draws live: the marks, the meter arc and the needle come out, the brass under the needle is taken from the other side
 yy, xx = np.mgrid[0:128, 0:128]; rr = np.hypot(xx - 63.5, yy - 63.5); mx, mn = ring.max(2), ring.min(2); R_, G_, B_ = ring[..., 0], ring[..., 1], ring[..., 2]
