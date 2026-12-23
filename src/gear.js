@@ -10,7 +10,7 @@ import { TILE } from './textures.js';
 import { mats } from './psx.js';
 
 const BRASS = '#b08a3a', BRASS_D = '#7a5a22', IRON = '#2a2622', OAK = '#8a5428', OAK_D = '#5a3418';
-const meshOf = (b) => { const m = new THREE.Mesh(b.geometry(), mats.props); return m; };
+const meshOf = (b) => { const m = new THREE.Mesh(b.geometry(), mats.gullGear); return m; };
 
 /** the bell alone, its mouth at y 0 (about 1.5 tall, 2.2 across the mouth) */
 export function buildBell() {

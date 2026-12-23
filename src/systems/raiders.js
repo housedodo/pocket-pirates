@@ -16,6 +16,7 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { Builder } from '../builder.js';
 import { mats, psxMaterial, getAtlas } from '../psx.js';
+import { sunModel } from '../painted.js';
 import { TILE } from '../textures.js';
 import { toast } from '../ui/dom.js';
 import { sectorAt } from '../sectors.js';
@@ -95,8 +96,8 @@ const mtl = {};
 function materials(id, st) {
   const key = id + st; if (mtl[key]) return mtl[key];
   const atlas = getAtlas(), L = LIVERY[id][st];
-  const h = psxMaterial({ map: atlas, vertexColors: true, dark: true, alphaTest: 0.5, side: THREE.DoubleSide, key: 'Rh' + key });   // wood grain through the paint; the paint is in the vertex colours
-  const s = psxMaterial({ map: atlas, vertexColors: true, dark: true, side: THREE.DoubleSide, key: 'Rs' + key }); s.color.setRGB(...L.sail);
+  const h = sunModel(psxMaterial({ map: atlas, vertexColors: true, dark: true, alphaTest: 0.5, side: THREE.DoubleSide, key: 'Rh' + key }));   // wood grain through the paint; the paint is in the vertex colours
+  const s = sunModel(psxMaterial({ map: atlas, vertexColors: true, dark: true, side: THREE.DoubleSide, key: 'Rs' + key }), { amb: 0.8, thru: true }); s.color.setRGB(...L.sail);
   return (mtl[key] = { h, s });
 }
 function dress(s, id, st = SHIP_STYLE) {
@@ -111,7 +112,7 @@ function dress(s, id, st = SHIP_STYLE) {
   if (s.sails[0] && s.sails[0].jib) s.sails[0].jib.material = M.s;
   if (id === 'wolves') {   // a jawbone lashed to the bowsprit, a long red streamer, black patches on the red canvas
     extra.box(0, 1.7, -4.2, 0.2, 0.2, 0.9, '#d8d0bc', TILE.bone); for (let k = 0; k < 5; k++) extra.box(0, 1.45, -3.9 - k * 0.15, 0.5 - k * 0.06, 0.12, 0.06, '#e8e0cc', TILE.bone);
-    for (const sl of s.sails) { const pb = new Builder(); pb.doubleSided = true; for (let k = 0; k < 3; k++) pb.box(0.36, 1.2 + k * 1.3, 0.8 + (k % 2) * 1.1, 0.06, 0.8, 0.9, L.patch[k % 2]); sl.sail.add(new THREE.Mesh(pb.geometry(), mats.props)); }   // darker canvas patched in
+    for (const sl of s.sails) { const pb = new Builder(); pb.doubleSided = true; for (let k = 0; k < 3; k++) pb.box(0.36, 1.2 + k * 1.3, 0.8 + (k % 2) * 1.1, 0.06, 0.8, 0.9, L.patch[k % 2]); sl.sail.add(new THREE.Mesh(pb.geometry(), mats.gullHull)); }   // darker canvas patched in
     s.flag.scale.set(1, 1, 2.4); s.flag.material = new THREE.MeshBasicMaterial({ color: L.flag, side: THREE.DoubleSide });
   } else if (id === 'tollmen') {   // a toll booth on deck, a lantern on a pole over the bow with a chain hanging from it, a black ring on the mainsail
     extra.box(0, 1.1, 1.2, 1.6, 1.3, 1.4, L.deck[0], TILE.planks); extra.gable(0, 2.4, 1.2, 1.8, 0.6, 1.6, L.deck[1], TILE.roof, L.deck[0]);   // a timber toll booth, shingled
@@ -124,7 +125,7 @@ function dress(s, id, st = SHIP_STYLE) {
     for (const sl of s.sails) {   // patches sewn onto the sail itself, so they swing with it
       const pb = new Builder(); pb.doubleSided = true;
       for (let k = 0; k < 6; k++) pb.box(0.36, 0.8 + (k % 3) * 1.3, 0.5 + Math.floor(k / 3) * 1.4 + (k % 2) * 0.3, 0.06, 0.9, 0.9, P[k % P.length]);
-      sl.sail.add(new THREE.Mesh(pb.geometry(), mats.props));
+      sl.sail.add(new THREE.Mesh(pb.geometry(), mats.gullHull));
     }
     extra.box(-0.6, 1.0, 1.4, 0.06, 0.06, 2.4, '#8a7a62'); for (const [z, c] of [[0.6, P[0]], [1.2, P[4]], [1.9, P[2]]]) extra.box(-0.6, 0.65, z, 0.04, 0.6, 0.4, c);
     extra.box(0.4, 0.9, 1.8, 0.3, 0.3, 0.6, '#d8d0c0'); extra.box(0.4, 1.15, 1.45, 0.2, 0.22, 0.24, '#d8d0c0'); for (const z of [1.6, 2.0]) for (const x of [0.3, 0.5]) extra.box(x, 0.65, z, 0.06, 0.3, 0.06, '#6a5a4a');   // the goat
@@ -136,7 +137,7 @@ function dress(s, id, st = SHIP_STYLE) {
     for (const sl of s.sails) sl.limp = true;
     s.flag.visible = false;
   }
-  const m = new THREE.Mesh(extra.geometry(), mats.props); root.add(m);
+  const m = new THREE.Mesh(extra.geometry(), mats.gullGear); root.add(m);
   s.crewMesh = m;
 }
 

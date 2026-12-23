@@ -158,7 +158,7 @@ function takeBoat() {
   scene.add(ghost);
   rt.boat = { ax: S.pos.x, az: S.pos.z, ah: S.heading, ghost, far: false };
   S.root.visible = false;
-  if (!boatMesh) { boatMesh = new THREE.Mesh(buildBoat().geometry(), mats.props);  scene.add(boatMesh); }
+  if (!boatMesh) { boatMesh = new THREE.Mesh(buildBoat().geometry(), mats.gullGear);  scene.add(boatMesh); }
   boatMesh.visible = true;
   const bx = Math.sin(S.heading), bz = -Math.cos(S.heading);
   S.pos.x -= bx * 9; S.pos.z -= bz * 9; S.speed = 0; S.vel = null; S.heading += Math.PI;   // she lies astern; the boat faces away
@@ -394,7 +394,7 @@ function floatBoat(F, x, z, h, t, wave, dt, roll = 0, pitch = 0) {
   return F;
 }
 function towMake() {
-  T.mesh = new THREE.Mesh(buildBoat().geometry(), mats.props); scene.add(T.mesh);
+  T.mesh = new THREE.Mesh(buildBoat().geometry(), mats.gullGear); scene.add(T.mesh);
   const geo = new THREE.BoxGeometry(0.07, 0.07, 1), mat = new THREE.MeshBasicMaterial({ color: 0xb8a878 });
   for (let i = 0; i < TOW_SEGS; i++) { const m = new THREE.Mesh(geo, mat); scene.add(m); T.rope.push(m); }
 }

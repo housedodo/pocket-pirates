@@ -190,6 +190,7 @@ export function initMaterials() {
   const HULL = { alphaTest: 0.5, extra: { grime: true, notide: true } }, SAIL = { alphaTest: 0, extra: { grime: true, key: 'S' } }, FLAG = { alphaTest: 0.5, extra: {} };
   mats.gullHull = gull(HULL, { two: true });
   mats.gullGear = gull(HULL, { two: false });   // the fittings, hands and oars: single-sided Builders
+  mats.wreck = gull({ alphaTest: 0.5, extra: { grime: true } }, { two: true });   // wrecks and floating cargo: the tide band stays on them
   mats.gullDarkFlag = gull(HULL, { two: true, thru: true });
   mats.gullSail = gull(SAIL, { amb: 0.8, thru: true }, mats.sail.color);   // the same Color: ship.js tints it
   mats.gullTopsail = gull(SAIL, { amb: 0.85, thru: true }, mats.sail.color);

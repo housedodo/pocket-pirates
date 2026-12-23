@@ -61,9 +61,9 @@ function geos() {
 
 function wreckMesh(ry, x, z) {
   const g = new THREE.Group();
-  const hull = new THREE.Mesh(shipGeos().hull, mats.props);
+  const hull = new THREE.Mesh(shipGeos().hull, mats.wreck);
   hull.rotation.set(0.32, 0, 0.45); hull.position.y = -1.4; hull.scale.setScalar(1.3);
-  g.add(hull); g.add(new THREE.Mesh(wreckExtraGeo, mats.props));
+  g.add(hull); g.add(new THREE.Mesh(wreckExtraGeo, mats.wreck));
   g.rotation.y = ry; g.position.set(x, 0, z);
   return g;
 }
@@ -79,7 +79,7 @@ export class SeaFeatures {
    *  until it sinks; onPick(o): what picking it up does (else the usual barrel salvage) */
   addFloat(x, z, id, dread, { ttl = 180, crate = false, onPick = null } = {}) {
     const items = this.cells.get(`${Math.round(x / CELL)},${Math.round(z / CELL)}`); if (!items || this.collected.has(id)) return null;
-    const m = new THREE.Mesh(crate ? crateGeo : barrelGeo, mats.props);
+    const m = new THREE.Mesh(crate ? crateGeo : barrelGeo, mats.wreck);
     const o = { type: 'barrel', id, x, z, mesh: m, phase: Math.random() * 6, dread, ttl, onPick, extra: true };
     items.push(o); this.scene.add(m); return o;
   }
@@ -109,7 +109,7 @@ export class SeaFeatures {
       if (q.type !== 'crates') continue;
       q.crates.forEach((c, i) => {
         if (c.got) return;
-        const mesh = new THREE.Mesh(crateGeo, mats.props);
+        const mesh = new THREE.Mesh(crateGeo, mats.wreck);
         this.scene.add(mesh);
         this.qcrates.push({ q, i, c, mesh, phase: i * 2.1 });
       });
@@ -142,13 +142,13 @@ export class SeaFeatures {
       for (let i = 0; i < n; i++) {
         const id = `b:${cx},${cz}:${i}`;
         if (this.collected.has(id)) continue;
-        const m = new THREE.Mesh(barrelGeo, mats.props);
+        const m = new THREE.Mesh(barrelGeo, mats.wreck);
         add({ type: 'barrel', id, x: bx + (rng() - 0.5) * 9, z: bz + (rng() - 0.5) * 9, mesh: m, phase: rng() * 6, dread });
       }
     } else if (roll < 0.26) {
       const id = `bt:${cx},${cz}`;
       if (!this.collected.has(id)) {
-        const m = new THREE.Mesh(bottleGeo, mats.props); m.scale.setScalar(1.8);
+        const m = new THREE.Mesh(bottleGeo, mats.wreck); m.scale.setScalar(1.8);
         const glint = new THREE.Mesh(glintGeo, mats.props); this.scene.add(glint);
         add({ type: 'bottle', id, x: bx, z: bz, mesh: m, glint, phase: rng() * 6, dread });
       }
