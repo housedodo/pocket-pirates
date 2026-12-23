@@ -69,7 +69,7 @@ function stepQuest(d, pat, k) {
   const S = STORIES[pat.story], st = S.steps[k], rng = mulberry32(hash2(d.seed || 1, 77 + k, 13)), dk = d.dread || 0;
   const q = { id: `pat:${d.id}:${k}`, type: st.type, giverId: d.id, giverName: d.name, patron: d.id, step: k, who: pat.name, reward: Math.round(STEP_PAY[k] * (1 + dk)) };
   if (st.type === 'fish') {
-    const pool = FISH.filter((f) => !f.night && !f.only && dk >= f.min - 0.1 && dk <= f.max).sort((a, b) => a.price - b.price);
+    const pool = FISH.filter((f) => !f.night && !f.only && !f.at && dk >= f.min - 0.1 && dk <= f.max).sort((a, b) => a.price - b.price);
     const f = st.rare ? pool[pool.length - 1 - Math.floor(rng() * Math.min(3, pool.length))] : pool[Math.floor(rng() * Math.min(5, pool.length))];
     if (!f) return null; Object.assign(q, { species: f.id, n: st.n });
   } else if (st.type === 'fruit') Object.assign(q, { fruit: FRUIT_ORDER[Math.floor(rng() * FRUIT_ORDER.length)], n: st.n });

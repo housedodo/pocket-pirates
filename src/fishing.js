@@ -45,7 +45,21 @@ export const FISH = [
   { id: 'barracuda', name: 'Barracuda', w: 3, diff: 0.7, price: 6, kg: [3, 15], min: 0, max: 0.7 },
   { id: 'bream', name: 'Sea bream', w: 6, diff: 0.3, price: 6, kg: [0.5, 2.5], min: 0, max: 0.7 },
   { id: 'moonfish', name: 'Moonfish', w: 2, diff: 0.5, price: 10, kg: [1, 6], min: 0, max: 0.7 },
+  // (owner, 2026-12-23: "10 new fishes or sea creatures that are found in specific zones"): `at` is a must, not a liking: they bite in that
+  // water and nowhere else (livesHere). regions: whose sea; zones: what kind of water (main.js fishEnv). Hours are in HABITAT, a liking as ever.
+  { id: 'puffer', name: 'Pufferfish', w: 5, diff: 0.3, price: 12, kg: [0.3, 1.5], min: 0, max: 0.7, at: { regions: ['home'], zones: ['shallows', 'harbour'] } },
+  { id: 'flyfish', name: 'Flying fish', w: 1.6, diff: 0.5, price: 16, kg: [0.2, 0.9], min: 0, max: 0.7, at: { regions: ['free', 'reef'], zones: ['open', 'mid'] } },
+  { id: 'crab', name: 'Blue crab', w: 5, diff: 0.35, price: 14, kg: [0.3, 1.2], min: 0, max: 0.8, at: { zones: ['mangrove'] } },
+  { id: 'seahorse', name: 'Seahorse', w: 3, diff: 0.4, price: 180, kg: [0.1, 0.3], min: 0, max: 0.75, at: { zones: ['lagoon'] } },
+  { id: 'lobster', name: 'Spiny lobster', w: 3.5, diff: 0.55, price: 18, kg: [0.6, 3], min: 0, max: 0.7, at: { regions: ['crown'], zones: ['reef'] } },
+  { id: 'parrot', name: 'Parrotfish', w: 6, diff: 0.45, price: 9, kg: [1, 5], min: 0, max: 0.75, at: { regions: ['reef'], zones: ['reef', 'shallows'] } },
+  { id: 'octopus', name: 'Octopus', w: 1.6, diff: 0.65, price: 10, kg: [1, 6], min: 0, max: 0.8, at: { zones: ['wreck'] } },
+  { id: 'squid', name: 'Lamp squid', w: 1.4, diff: 0.55, price: 15, kg: [0.4, 2.5], min: 0, max: 0.85, night: true, at: { regions: ['lantern'], zones: ['open', 'mid', 'deep'] } },
+  { id: 'thimble', name: 'Hermit crab in a thimble', w: 12, diff: 0.4, price: 220, kg: [0.1, 0.2], min: 0, max: 1, at: { regions: ['drowned'], zones: ['shallows', 'harbour'] } },
+  { id: 'oarfish', name: 'Oarfish', w: 1.6, diff: 0.88, price: 3, kg: [25, 90], min: 0, max: 0.9, at: { zones: ['deep'] } },
 ];
+/** a species with an `at` bites only there; everything else may bite anywhere (habitatFit says how gladly) */
+export const livesHere = (f, env) => !f.at || !!env && (!f.at.regions || f.at.regions.includes(env.region)) && f.at.zones.some((z) => env.zones.includes(z));
 /** where and when each bright species bites. Nothing in the game points at these: the player learns them by fishing and by asking the fishers. */
 export const HABITAT = {
   copperjack: { zones: ['open', 'deep', 'shallows', 'reef', 'harbour'], text: 'The copper moonjack bites only while the moon is being eaten, and anywhere.', say: 'My grandfather caught a copper moonjack once. You only get them when the moon goes red. He ate it, and he never slept well again.' },
@@ -60,6 +74,16 @@ export const HABITAT = {
   barracuda: { zones: ['reef'], hours: [10, 16], text: 'Barracuda patrol reef edges at midday.', say: 'Barracuda off the rocky edges, midday, when the light is hard.' },
   bream: { zones: ['harbour'], hours: [16, 21], text: 'Sea bream gather by harbour piers in the evening.', say: 'Bream like the pilings of a pier, evenings, with the cooking smoke on the water.' },
   moonfish: { zones: ['open', 'deep'], hours: [21, 4], text: 'Moonfish rise in open water on dark nights.', say: 'Moonfish? Open water, deep night. They come up for the moon.' },
+  puffer: { zones: ['shallows', 'harbour'], hours: [7, 17], text: 'Pufferfish live in the shallows of Home Sound, by day.', say: 'Pufferfish? Only in our own shallows, by day. My girl names every one.' },
+  flyfish: { zones: ['open', 'mid'], hours: [6, 17], text: 'Flying fish keep to the open water of the Free Cays and the Reef, by day.', say: 'Flying fish? Watch where they jump, off the Free Cays or the Reef. Put your line there.' },
+  crab: { zones: ['mangrove'], hours: [15, 21], text: 'Blue crabs hold on among mangrove roots, late in the day.', say: 'Blue crab? Drop a line by the mangroves, late in the day. It will not let go. That is how you get it.' },
+  seahorse: { zones: ['lagoon'], hours: [6, 12], text: 'Seahorses keep to the lagoon of a ring island, mornings.', say: 'Seahorses, inside the ring islands. Mornings, when the water is glass.' },
+  lobster: { zones: ['reef'], hours: [20, 5], text: 'Spiny lobsters walk the rocky edges of Crown waters at night.', say: 'Lobster? The rocky shores in Crown water. After dark they go walking, all in a line.' },
+  parrot: { zones: ['reef', 'shallows'], hours: [9, 16], text: 'Parrotfish feed along the shores of the Reef around midday.', say: 'Parrotfish, along the shores of the Reef, midday. Listen. You can hear them bite the stone.' },
+  octopus: { zones: ['wreck'], hours: [17, 24], text: 'Octopus live in wrecks and come out in the evening.', say: 'There is an octopus in every wreck. Evenings. Ours had a spoon.' },
+  squid: { zones: ['open', 'mid', 'deep'], hours: [20, 5], text: 'Lamp squid rise off the Lantern Guild\'s islands at night.', say: 'Lamp squid come up at night, out in Guild water. From the deck you would think it was a town.' },
+  thimble: { zones: ['shallows', 'harbour'], text: 'In the Drowned, close to land, the hermit crabs live in thimbles.', say: 'Hermit crabs, out in the Drowned, close in. They have run out of shells there. They use what they find.' },
+  oarfish: { zones: ['deep'], hours: [21, 5], text: 'Oarfish come up from the deep water, far from land, at night.', say: 'Saw an oarfish once. Deep water, middle of the night. Longer than the boat. It was looking straight up.' },
 };
 const CAYS_DUSK = ['sword', 'cuttle', 'moonfish'];   // regions.js: the Free Cays' fishing grounds
 const inHours = (h, [a, b]) => (a <= b ? h >= a && h < b : h >= a || h < b);
@@ -181,7 +205,7 @@ export class Fishing {
   pick(ctx) {
     if (ctx.env && ctx.env.colour && Math.random() < 0.7) { this.env = ctx.env; return BRIGHT_FISH; }   // in the wrong water most bites are the wrong fish
     const ecl = rt.eclipse && rt.eclipse.k > 0.25 ? rt.eclipse.kind : null;   // while an eclipse is on, its fish bite (systems/moon.js)
-    const list = FISH.filter((f) => ctx.dread >= f.min && ctx.dread <= f.max && (!f.night || ctx.night > 0.5) && (!f.eclipse || f.eclipse === ecl) && (!f.only || !!(ctx.env && ctx.env.zones.includes(f.only))));
+    const list = FISH.filter((f) => ctx.dread >= f.min && ctx.dread <= f.max && (!f.night || ctx.night > 0.5) && (!f.eclipse || f.eclipse === ecl) && (!f.only || !!(ctx.env && ctx.env.zones.includes(f.only))) && livesHere(f, ctx.env));
     this.env = ctx.env || null;
     const far = (this.power || 0.5) - 0.5;   // a long cast favours the big, hard fish; a short one the small, easy ones
     const ws = list.map((f) => f.w * Math.exp(far * 3.2 * (f.diff - 0.45)) * (f.dark ? 0.4 + ctx.dread : (1.25 - ctx.dread * 0.9) * habitatFit(f.id, ctx.env)));

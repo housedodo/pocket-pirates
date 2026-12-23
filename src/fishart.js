@@ -3,6 +3,7 @@
 // a profile, shading from a dark back to a pale belly (ordered dither between bands), fins with rays, the species' tail and pattern,
 // a dark outline, a big cartoon eye with a highlight, and one or two touches of its own (the swordfish's bill, the angler's lure).
 // The dark ones are the wrong side of the sea: the glass eel has something inside it, the pike has too many eyes, the key is a key.
+import { CREATURE_ART, TOUCHES } from './seaart.js';
 const W = 72, H = 36;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const hx = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
@@ -31,6 +32,17 @@ const SPEC = {
   key:       { key: true, len: 52, h: 5, cols: ['#8a6a1a', '#d8b040', '#ffe88a', '#a8842a'], eye: [0.9, 2.2] },
   skullfish: { skull: true, len: 52, h: 10, cols: ['#8a7a58', '#d8c9a0', '#fff2c4', '#4a3a5a'], eye: [0.85, 0] },   // bone all through: src/ribcage.js's ribs, small
   angler:    { len: 40, h: 13, peak: 0.7, nose: 1.0, cols: ['#1a1418', '#3a2a2e', '#5a4a48', '#2a2024'], tail: 'round', dorsal: [0.3, 0.55, 4], pattern: 'barnacles', eye: [0.78, 1.4], angler: true },
+  // ten that live in one water only (owner, 2026-12-23); the ones with no fish's body are drawn in seaart.js, from the same four colours
+  puffer:    { cols: ['#8a6a2a', '#e0b84a', '#fff0c8', '#d89a3a'], iris: '#58b8c8' },
+  flyfish:   { len: 46, h: 6, peak: 0.6, nose: 0.55, cols: ['#1c4a8a', '#5a9ad8', '#eef6fa', '#8ac0e8'], tail: 'fork', dorsal: [0.16, 0.3, 4], pattern: null, eye: [0.87, 3], iris: '#e8e0c0', scale: 0.5 },
+  crab:      { cols: ['#2a4a5a', '#4a8aa8', '#a8d8dc', '#e07a3a'] },
+  seahorse:  { cols: ['#a85a1a', '#f0a03a', '#ffe0a0', '#e8603a'], iris: '#fff0c0' },
+  lobster:   { cols: ['#6a2418', '#b8482a', '#f0a868', '#d8783a'] },
+  parrot:    { len: 44, h: 11, peak: 0.58, nose: 0.85, cols: ['#1a6a7a', '#38b8a8', '#a8ecc8', '#f0709a'], tail: 'lunate', dorsal: [0.18, 0.8, 4], pattern: 'scales', eye: [0.82, 2.6], iris: '#f0b040', tailK: 0.85 },
+  octopus:   { cols: ['#5a2a3a', '#b0584a', '#e8a080', '#f4d8c0'] },
+  squid:     { cols: ['#5a3a6a', '#c88aa8', '#f8e0e4', '#a8f0ff'], iris: '#a8e0e8' },
+  thimble:   { cols: ['#7a3420', '#d0683a', '#f4b888', '#a8a8b0'] },
+  oarfish:   { len: 60, h: 4, peak: 0.86, nose: 1.0, cols: ['#7a90a8', '#c0d0dc', '#f4f8fa', '#e0403a'], tail: 'none', dorsal: [0.0, 0.94, 4], pattern: 'ticks', eye: [0.94, 2.6], iris: '#e8e8d8', scale: 0 },
   bright:    { len: 42, h: 11, peak: 0.6, nose: 0.7, cols: ['#8a1aff', '#e050ff', '#ffb0ff', '#c030ff'], tail: 'fork', dorsal: [0.25, 0.75, 6], pattern: null, eye: [0.82, 2.8], neon: true, scale: 0.6 },
 };
 
@@ -49,6 +61,10 @@ function paint(id) {
     return v < b1 ? mixc(back, side, v / b1 * 0.35) : v < b2 ? side : mixc(side, belly, Math.min(1, (v - b2) / 0.2 + 0.4));
   };
 
+  const K = { set, dith, mix: mixc, C: S.cols.map(hx), eye: (x, y, r) => eye(x, y, r, 'w'),
+    disc: (cx, cy2, rx, ry, c) => { for (let y = Math.floor(cy2 - ry); y <= cy2 + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x - cx) / rx, v = (y - cy2) / ry; if (u * u + v * v <= 1) set(x, y, typeof c === 'function' ? c(u, v, x, y) : c); } },
+    lin: (ax, ay, bx, by, c, a = 1) => { const n = Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay))) || 1; for (let i = 0; i <= n; i++) set(ax + (bx - ax) * i / n, ay + (by - ay) * i / n, c, a); } };
+  if (CREATURE_ART[id]) { CREATURE_ART[id](K); paintOutline(); return finish(); }   // not a fish's body (seaart.js)
   if (S.skull) {   // a fish that is only its bones: a bare skull with an empty socket and a toothed jaw, a spine hung with ribs, torn rags of fin and tail
     const [shadeC, bone, lit, rag] = S.cols.map(hx), hole = [22, 12, 26], x0 = 8, mid = 17;
     const disc = (cx, cy2, rx, ry, c) => { for (let y = Math.floor(cy2 - ry); y <= cy2 + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const u = (x - cx) / rx, v = (y - cy2) / ry; if (u * u + v * v <= 1) set(x, y, typeof c === 'function' ? c(u, v, x, y) : c); } };
@@ -162,6 +178,7 @@ function paint(id) {
       for (let a = 0; a < 7; a++) set(x0 + S.len * 0.46 + Math.cos(a) * 1.6, cy + 0.5 + Math.sin(a) * 1.6, '#e8c040');   // and something in it: a ring
       break;
     case 'eyes': for (let i = 0; i < 6; i++) { const x = x0 + S.len * (0.3 + i * 0.08), y = cy - 2 + (i % 2) * 3; eye(x, y, 1.9, 'y'); } break;
+    case 'ticks': for (let i = 0; i < 15; i++) { const x = x0 + S.len * (0.06 + i * 0.055); set(x, cy - 1, '#3a4a6a'); if (i % 2) set(x + 1, cy, '#3a4a6a'); } break;
     case 'barnacles': for (let i = 0; i < 12; i++) dot(x0 + S.len * (0.12 + (i * 0.17) % 0.6), cy - 9 + ((i * 7) % 15), i % 3 ? '#b8b0a0' : '#4a6a3a', 0.6); break;
   }
   // the head: a gill line, the mouth, and the species' own touches
@@ -181,6 +198,7 @@ function paint(id) {
     set(x1 - 1, my - 1, mixc(side, [255, 255, 255], 0.3));
     set(x0 + S.len * Math.min(0.97, S.eye[0] + 0.07), cy - prof(S.eye[0]) * 0.4, mixc(back, [0, 0, 0], 0.5));
   }
+  if (TOUCHES[id]) TOUCHES[id](K);
   if (S.teeth) { set(x1, my + 1, '#ffffff'); set(x1 - 2, my + 1, '#ffffff'); }
   if (S.lips) { set(x1, my - 1, mixc(back, [255, 200, 200], 0.4)); set(x1, my + 1, mixc(back, [255, 200, 200], 0.4)); }
   paintOutline();

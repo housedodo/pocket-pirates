@@ -50,6 +50,7 @@ If the game outgrows the browser, the design, generators and shaders port over; 
 | `solids.js` | Round colliders for ships, boats, whales, wrecks, piers; `pushOut` keeps the hull out of them |
 | `fishing.js` | Fishing mini-game, 10 species with habitats (luck + place + time, no visible markers); the Free Cays' dusk fish |
 | `fishart.js` | The Catch book's pixel portraits of every fish (the Ship's book) |
+| `seaart.js` | Portraits of the catches with no fish's body (crabs, octopus, seahorse), used by `fishart.js` |
 | `jobs.js` / `passengers.js` | Delivery jobs, board, passengers; `nearby` respects the fog radius |
 | `fauna.js` / `traffic.js` / `seafeatures.js` / `weather.js` | Wildlife, ships and scheduled events (market, regatta, migration), wrecks, weather fronts |
 | `customize.js` | Shipyard: 360 turntable preview, paint, hull, flags, figureheads, try then buy |

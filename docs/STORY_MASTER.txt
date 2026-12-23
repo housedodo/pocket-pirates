@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 3136add on 2026-12-22. 2115 in-game lines carry an ID.
+into the game. Built from commit 36437bc on 2026-12-23. 2135 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2115 lines.
+line says which file it goes back into. 2135 lines.
 
 
 
@@ -1964,6 +1964,28 @@ line says which file it goes back into. 2115 lines.
 ### FSH / ADDED 2026-11-26
   FSH-0053 | Golden grouper sulk under wrecks, mornings.
   FSH-0054 | Golden groupers? Under the wrecks. Mornings. Tell nobody.
+
+### FSH / ADDED 2026-12-23
+  FSH-0055 | Pufferfish live in the shallows of Home Sound, by day.
+  FSH-0056 | Pufferfish? Only in our own shallows, by day. My girl names every one.
+  FSH-0057 | Flying fish keep to the open water of the Free Cays and the Reef, by day.
+  FSH-0058 | Flying fish? Watch where they jump, off the Free Cays or the Reef. Put your line there.
+  FSH-0059 | Blue crabs hold on among mangrove roots, late in the day.
+  FSH-0060 | Blue crab? Drop a line by the mangroves, late in the day. It will not let go. That is how you get it.
+  FSH-0061 | Seahorses keep to the lagoon of a ring island, mornings.
+  FSH-0062 | Seahorses, inside the ring islands. Mornings, when the water is glass.
+  FSH-0063 | Spiny lobsters walk the rocky edges of Crown waters at night.
+  FSH-0064 | Lobster? The rocky shores in Crown water. After dark they go walking, all in a line.
+  FSH-0065 | Parrotfish feed along the shores of the Reef around midday.
+  FSH-0066 | Parrotfish, along the shores of the Reef, midday. Listen. You can hear them bite the stone.
+  FSH-0067 | Octopus live in wrecks and come out in the evening.
+  FSH-0068 | There is an octopus in every wreck. Evenings. Ours had a spoon.
+  FSH-0069 | Lamp squid rise off the Lantern Guild's islands at night.
+  FSH-0070 | Lamp squid come up at night, out in Guild water. From the deck you would think it was a town.
+  FSH-0071 | In the Drowned, close to land, the hermit crabs live in thimbles.
+  FSH-0072 | Hermit crabs, out in the Drowned, close in. They have run out of shells there. They use what they find.
+  FSH-0073 | Oarfish come up from the deep water, far from land, at night.
+  FSH-0074 | Saw an oarfish once. Deep water, middle of the night. Longer than the boat. It was looking straight up.
 
 ### FSH / RETIRED (the text is no longer in the game; these IDs are never used again)
     was FSH-0013 | [grouper] Golden grouper sulk under wrecks, at low tide, mornings.

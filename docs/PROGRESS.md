@@ -3367,3 +3367,15 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
 - 2026-12-23, the other harbour buildings (owner: "Fix the other buildings and remove the top windows in the free cays houses"): taverns, churches, bell towers and warehouses of all five house families have the painted finish (`housefamilies.js FINISH_B`; not in Tama or Haven Hesk). The Free Cays' houses, taverns, churches and warehouses have plain gables; no other region changed.
 - 2026-12-23, lamps in the Free Cays' lower windows after dark (owner: "Light lower windows"), since the windows under the roof are gone: houses and taverns, two drawn layers per harbour (`world.js litWindows`).
 - 2026-12-23, no windows under the roof in the Reef and the Drowned either (owner), sunken roofs, wells and Saltwrack Point's tin-roofed hut included. No lamps were added in their place there.
+
+## Ten sea creatures, each in its own water (2026-12-23, owner: "10 new fishes or sea creatures that are found in specific zones and can be caught")
+- `src/fishing.js`: a species with `at: { regions, zones }` bites only there (`livesHere`); its hours in `HABITAT` are a liking, as for the others.
+  Pufferfish (Home Sound, shallows and harbours, day), flying fish (Free Cays and Reef, open water, day), blue crab (mangroves, late day),
+  seahorse (ring-island lagoons, morning), spiny lobster (Crown, rocky shores, night), parrotfish (Reef, shores, midday), octopus (over
+  wrecks, evening), lamp squid (Lantern Guild, open water, only at night), hermit crab in a thimble (the Drowned, close to land), oarfish
+  (deep water, night).
+- Learned as the others are: by fishing, or by asking the fishers at a quay (one line each). Never asked for by a board or a patron.
+- Portraits: `src/fishart.js` and the new `src/seaart.js`; sheet `docs/proposals/sea_creatures.png`. The Catch book has 24 bright species;
+  a card's picture stands at the left so the price no longer prints over wide ones.
+- Checked at real places in the running game: in its water at its hour each is about 8 to 42% of the bites (less for the octopus in high
+  dread), and none bit in open Crown water in 4000 tries.
