@@ -421,6 +421,14 @@ const HOUSE_FAMILY = (() => { try { const q = typeof window !== 'undefined' && w
 const FAMILY_BUILDINGS = new Set(['tavern', 'church', 'belltower', 'warehouse']);
 const REGION_FAMILY = { home: 'chattel', free: 'chattel', crown: 'gable', lantern: 'bermuda', reef: 'stilt', drowned: 'classical' };   // the Drowned: a lost civilisation's marble (2026-11-28)
 const kitFor = (d) => (d.id === '0,-1' && HOUSE_FAMILY === 'region' ? tamaKit() : null) || harbourKit(HOUSE_FAMILY === 'region' ? REGION_FAMILY[d.region] || 'chattel' : HOUSE_FAMILY, d.seed);
+/** the Free Cays' windows after dark (owner, 2026-12-23: "Light lower windows"): their gables are plain, so the lamps show below. Two layers,
+ *  drawn only at their hour: `early` goes out at bedtime (22), `late` burns on. None in the dark mood, nor where the people are gone. */
+function litWindows(on, extra) {
+  const lamp = () => { const b = new Builder(); b.ambient = 1.05; b.grime = 0; return b; };   // flat and clean, so every pane counts as a light (psx.js glow)
+  const early = lamp(), late = lamp(), home = (i) => !i.isDark && !i.landed && (i.plenty ?? 0) > -2 && i.tod, ph = (i) => villagePhase(i.tod.t * 24);
+  (extra.states = extra.states || []).push({ b: early, when: (i) => home(i) && ph(i) === 'evening' }, { b: late, when: (i) => home(i) && (ph(i) === 'evening' || ph(i) === 'night') });
+  return { on, early, late };   // on: only houses built into this one are lit (not the ones that wait for a harbour's better days)
+}
 function familyHooks(kind) {
   return {
     bell(A, y, s = 1) {
@@ -1511,7 +1519,7 @@ function decorate(d, rng, A, B, D, extra) {
       const dockRoll = rng(), dockTh = d.dockTh;   // Tama's pier faces the start
       const SD = STYLE_DEF[d.style || 'classic'] || STYLE_DEF.classic;
       PAINT = SD.paint ? { walls: SD.paint.walls, roofs: SD.paint.roofs } : null;
-      CUR_KIT = kitFor(d); if (CUR_KIT && isPainted(d) && !d.fogHaven) CUR_KIT.fin = true; if (CUR_KIT && d.region === 'free') CUR_KIT.plainEnds = true;   // one family and one palette for the whole harbour (its region's)
+      CUR_KIT = kitFor(d); if (CUR_KIT && isPainted(d) && !d.fogHaven) CUR_KIT.fin = true; if (CUR_KIT && d.region === 'free') CUR_KIT.plainEnds = true; if (CUR_KIT && CUR_KIT.plainEnds && !d.noLamps) CUR_KIT.lit = litWindows(A, extra);   // one family and one palette for the whole harbour (its region's)
       if (d.custom === 'whitewash') PAINT = SD.paint ? { ...PAINT, wall: '#f4f0e8' } : { wall: '#f4f0e8', roof: '#3c78c8' };   // whitewash keeps each style's own roofs
       NO_CHILD = d.custom === 'nochildren';
       const n = Math.round((6 + Math.floor(rng() * 3)) * Math.max(1, d.r / 25));

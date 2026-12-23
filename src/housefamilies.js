@@ -111,6 +111,13 @@ const FINISH = {
 };
 
 const ends = (K) => (K.plainEnds ? TILE.white : TILE.wall);   // the Free Cays: no windows up under the roof (owner, 2026-12-23)
+function lampPane(A, K, late, x, y, z, open) {   // a lamp behind a window: the whole pane, or slits between closed slats
+  const L = K.lit && K.lit.on === A ? (late ? K.lit.late : K.lit.early) : null; if (!L) return;
+  L.stack.push(A.m.clone());
+  if (open) for (const o of [-0.105, 0.105]) L.box(x + o, y + 0.05, z, 0.17, 0.52, 0.03, '#ffffff', TILE.glow);
+  else for (let i = 0; i < 3; i++) L.box(x, y + 0.12 + i * 0.17, z, 0.32, 0.06, 0.03, '#ffffff', TILE.glow);
+  L.pop();
+}
 function chattel(A, K, wall, v, s) {
   const w = 2.3 * s, d = 2.5 * s, h = 1.55 * s, base = 0.32, T = K.trim, two = v(2) < 0.5, roof = K.roofs ? pick(K.roofs, v(5)) : K.roof;
   const unit = (z0, ww, dd) => {
@@ -126,6 +133,7 @@ function chattel(A, K, wall, v, s) {
   const open = v(3) < 0.5;
   for (const sx of [-1, 1]) {   // jalousie shutters either side
     A.box(sx * w * 0.3, base + 0.55, d / 2 + 0.04, 0.46, 0.62, 0.05, open ? '#2a2a34' : T, TILE.planks);
+    if (v(14) < 0.8 && (sx > 0 || v(15) < 0.5)) lampPane(A, K, v(16) < 0.4, sx * w * 0.3, base + 0.55, d / 2 + 0.07, open);   // four houses in five have a lamp, some at both windows
     if (open) for (const o of [-1, 1]) A.box(sx * w * 0.3 + o * 0.36, base + 0.55, d / 2 + 0.08, 0.22, 0.62, 0.04, T, TILE.planks);
   }
   A.box(0, 0, d / 2 + 0.3, 0.8, base, 0.5, '#9a958a', TILE.stone);   // the steps
@@ -229,6 +237,7 @@ BUILDINGS.chattel.tavern = (A, K, wall, v) => {   // a rum shop: two units side 
   A.box(-1.2, 0.32, d / 2 + 0.02, 0.62, 1.45, 0.06, T, TILE.planks); A.box(-1.2, 0.32, d / 2 + 0.05, 0.5, 1.38, 0.05, DOOR, TILE.planks);
   A.box(1.2, 0.32, d / 2 + 0.02, 0.62, 1.45, 0.06, T, TILE.planks); A.box(1.2, 0.32, d / 2 + 0.05, 0.5, 1.38, 0.05, DOOR, TILE.planks);
   shutters(A, -0.4, 0.95, d / 2 + 0.04, T, true); shutters(A, 2.0, 0.95, d / 2 + 0.04, T, v(3) < 0.5);
+  lampPane(A, K, true, -0.4, 0.95, d / 2 + 0.07, true); lampPane(A, K, true, 2.0, 0.95, d / 2 + 0.07, v(3) < 0.5);
   tavernDress(A, K, { w: 4.9, d: d / 2 + 1.5, y: 0.3 });
 };
 BUILDINGS.chattel.church = (A, K, wall, v, H) => {   // a white board chapel on blocks, a steep roof, a little belfry over the door
