@@ -1,4 +1,5 @@
 import { RING, paint } from './iconart.js';
+import { eerieNow } from './pixelui.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -366,16 +367,23 @@ export class Fishing {
       const px = c.getImageData(0, 0, S, S), n = S * S, R = new Float32Array(n), A = new Float32Array(n), curl = [], track = [], brass = [];
       for (let i = 0; i < n; i++) {
         const x = i % S - C, y = Math.floor(i / S) - C, r = R[i] = Math.hypot(x, y), a = A[i] = Math.atan2(y, x), [pr, pg, pb] = px.data.subarray(i * 4, i * 4 + 3);
-        if (pr > pg * 1.6 && pb > pg * 1.3 && pr > 55) curl.push(i);
+        const pink = pr > pg * 1.35 && pb > pg * 1.12 && pr > 34, inside = r < 30.4 && r > 9 && pr > 34;   // the curls, and the pink on the brass
+        if (pink || inside) curl.push([i, 1 + Math.floor(((a + 6.5) * 2.6) % 4)]);
         else if (r > 34 && r < 44 && pr < 34) track.push(i);
         else if (r > 31 && r < 34.4 && pr > 90) brass.push(i);
       }
-      this.ringArt = { px, R, A, curl, track, brass, out: g.createImageData(S, S) };
+      // under each curl pixel: the brass beside it, or the dark of the dial
+      const odd = new Set(curl.map((q) => q[0])), under = curl.map(([i, at]) => {
+        let j = -1; if (R[i] > 44.5 || R[i] < 9) for (const o of [1, -1, S, -S, 2, -2, 2 * S, -2 * S, S + 1, -S - 1, 3, -3, 3 * S, -3 * S]) if (!odd.has(i + o) && px.data[(i + o) * 4 + 3] && px.data[(i + o) * 4] > 70) { j = i + o; break; }
+        return j < 0 ? 0x120c1c : px.data[j * 4] << 16 | px.data[j * 4 + 1] << 8 | px.data[j * 4 + 2];
+      });
+      this.ringArt = { under, px, R, A, curl, track, brass, out: g.createImageData(S, S) };
     }
-    const { px, R, A, curl, track, brass, out } = this.ringArt, d = out.data; d.set(px.data);
+    const { under, px, R, A, curl, track, brass, out } = this.ringArt, d = out.data; d.set(px.data);
     const put = (i, h, v = 1) => { i *= 4; d[i] += ((h >> 16) - d[i]) * v; d[i + 1] += ((h >> 8 & 255) - d[i + 1]) * v; d[i + 2] += ((h & 255) - d[i + 2]) * v; d[i + 3] = 255; };
     if (K !== 'calm') { const h = parseInt(RING_KINDS[K].ring.slice(1), 16); for (const i of track) put(i, h, 0.75); }   // the water this fish is in
-    if (dark) for (const i of curl) put(i, 0xff30c8, 0.7);   // something else is on the line
+    const step = dark ? 4 : eerieNow();   // the curls come with the dread, a quarter of the dial at a time; all at once when something else is on the line
+    curl.forEach(([i, at], n) => { if (at > step) put(i, under[n]); else if (dark) put(i, 0xff30c8, 0.7); });
     const marks = [];
     for (const z of this.zones) {
       const m = z.a0 + z.len / 2;

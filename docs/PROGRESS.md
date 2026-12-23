@@ -3394,4 +3394,11 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
   live, and all of it turns magenta when the catch is wrong. The rules of the ring are unchanged.
 - The wind dial has the new needle: its bright end points where the wind goes, the dull end where it comes from (the picture's needle was the same
   at both ends, which would hide the direction). A dead calm shows two faint rings.
-- For the owner to decide: "Whales, going east" is drawn as a shoal of fish; the curls and the lantern use pink before anything is wrong (STYLE: pink is the deep).
+- For the owner to decide: "Whales, going east" is drawn as a shoal of fish.
+
+## The icons turn with the dread (2026-12-23, owner: "have a clean version that slowly gets more eerie with higher dread")
+- 16 icons (coin, moon, both clouds, storm, heart, flag, sail, fish, coconut, cannonball, star, lamp, diving bell, boat, crew) have a clean drawing. The
+  owner's eerie one comes in piece by piece in four steps, at dread 0.28, 0.42, 0.56 and 0.72, and goes again on the way home; pink only from
+  the third step. `src/iconeerie.js`, made by `tools/iconart/eerie.py` (run it after `extract.py`); `pixelui.js eerieIcons` sets `<html data-eerie>`.
+- The curls on the bite ring and round the wind dial gather with the same steps. A wrong catch still shows all of the ring's at once, in magenta.
+- The lantern's glass has its yellow back (it was lost when the icon was cut out).

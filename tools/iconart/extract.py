@@ -109,6 +109,7 @@ export function paint(c, art, x = 0, y = 0) {{
 }}
 export const sizeOf = (art) => {{ const rows = art.slice(art.indexOf('|') + 1).split('/'); return [rows[0].length, rows.length]; }};
 """)
+# after this: python3 tools/iconart/eerie.py (the clean side)
 Z = 4; o = Image.new('RGB', (1900, 1500), (232, 214, 168)); x = y = 4; hh = 0
 for t, n, im in pics:
     im = im.resize((im.width * Z, im.height * Z), 0)

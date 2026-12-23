@@ -58,7 +58,7 @@ import './customize.js';
 import { Wind } from './wind.js';
 import { WindFX } from './windfx.js';
 import './windmeters.js';
-import './pixelui.js';
+import { eerieIcons } from './pixelui.js';
 import { BIG, paint } from './iconart.js';
 import { applyTimeOfDay, advanceTime, tod, NIGHT_SET, NIGHT_VIEWS } from './daynight.js';
 import { computeMods } from './upgrades.js';
@@ -1372,7 +1372,7 @@ function frame() {
   rt.dread += (target - rt.dread) * Math.min(1, rawDt * (rt.forced !== null ? 1.2 : 0.4));
   if (params.get('shot')) rt.dread = target;
   if (rt.glitchT > 0) { rt.glitchT -= rawDt; rt.dread = settings.comfort.flash ? 1 : rt.preGlitch; if (rt.glitchT <= 0) { rt.dread = rt.preGlitch; hutEl.classList.remove('glitching'); } } // the hut's bad throw
-  rt.dark = rt.dread > DARK_THRESHOLD;
+  rt.dark = rt.dread > DARK_THRESHOLD; eerieIcons(rt.dread);
   const stage = sampleStage(rt.dread);
   stage.wave *= deepSwell(rt.dread);   // the deep seas' swell: one number for the drawn sea and every floating hull (systems/deepseas.js)
   regionLook(stage, ship.pos, rawDt, rt.dread, state.seed);   // each region's own light, blended slowly across borders (systems/regionlook.js)

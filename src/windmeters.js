@@ -13,6 +13,8 @@ const TAIL = '#a08a64', CURL = 'rgba(130,126,160,0.75)';
 const CURLS = [[3, 4], [2, 5], [2, 6], [3, 7], [4, 7], [5, 6], [6, 6], [30, 8], [29, 7], [29, 6], [28, 5], [29, 4], [30, 3], [31, 3], [32, 4], [32, 5], [6, 27], [6, 28], [6, 29], [6, 30], [5, 31], [4, 31], [3, 30], [3, 29],
   [29, 29], [30, 29], [31, 30], [31, 31], [31, 32], [30, 33], [29, 33], [28, 32], [10, 10], [11, 11], [11, 12], [11, 13], [12, 14], [22, 23], [23, 23], [24, 24], [25, 25], [25, 26]];   // smoke round the brass
 
+const CURL_STEPS = [0, 7, 24, 32, CURLS.length];   // they gather with the dread (w.eerie, 0 to 4)
+
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const angDiff = (a, b) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return d; };
 const at = (a, r) => [C + Math.sin(a) * r, C - Math.cos(a) * r];
@@ -64,7 +66,7 @@ export function drawWind(c, w, heading, t, jobA) {
         dot(x + 0.5, y + 0.5, al > 0 ? CREAM : TAIL);
       }
     } else for (const [r, n] of [[8, 40], [5, 26]]) for (let i = 0; i < n; i++) { const [x, y] = at((i / n) * 6.2832, r); if (pass) dot(x, y, CURL); }   // becalmed: still rings
-    if (pass && !w.calm) for (const [x, y] of CURLS) dot(x + 0.5, y + 0.5, CURL);
+    if (pass && !w.calm) for (const [x, y] of CURLS.slice(0, CURL_STEPS[w.eerie || 0])) dot(x + 0.5, y + 0.5, CURL);
     // bow marker just outside the ring
     tri(at(heading, R + 4.8), at(heading + 0.22, R + 1.6), at(heading - 0.22, R + 1.6), CREAM);
     // mission dot
