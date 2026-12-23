@@ -3379,3 +3379,9 @@ She Rises now ends in a waking (2026-12-22, owner: no end screen, no Begin again
   a card's picture stands at the left so the price no longer prints over wide ones.
 - Checked at real places in the running game: in its water at its hour each is about 8 to 42% of the bites (less for the octopus in high
   dread), and none bit in open Crown water in 4000 tries.
+
+## The interface kit (2026-12-23, owner: "a stylesheet for the ui for gemini as well as all the sprites that are used for UI and HUD")
+- `docs/uikit/`: `HOIST_UI_STYLE.md` (the guide), `hoist-ui.css` (the interface distilled into one stand-alone sheet), `demo.html` (its parts).
+- `tools/uikit/export.cjs` reads 160 sprites out of the running game (nothing redrawn) and photographs 16 screens; `sheets.py` makes the
+  labelled sheets and a text copy of the small sprites. The sprites are not kept in the repository (RULES 24): run the two to make them;
+  the stylesheet and the demo expect `sprites/` and `fonts/` beside them. The game itself does not use any of this.

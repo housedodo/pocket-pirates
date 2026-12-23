@@ -1,0 +1,106 @@
+/* HOIST: the interface, distilled from the game (index.html, src/pixelui.js) into one sheet that stands alone.
+   Everything sits on a 4 px grid: 1 art pixel = 4 screen pixels for panels, 3 for icons, 2 for paper work.
+   No border-radius, no blur, no gradient that is not hard-stepped, no italics, no emoji. */
+
+@font-face { font-family: "DotGothic16"; src: url("fonts/dotgothic.woff2") format("woff2"); }
+@font-face { font-family: "Pirata One"; src: url("fonts/pirataone.woff2") format("woff2"); }
+
+:root {
+  /* text */
+  --ink: #fff7d6;          /* cream text on navy */
+  --ink-dark: #2a1608;     /* ink on paper */
+  --ink-brown: #2c1a0c;    /* outlines and rules on wood and paper */
+  /* gold: headings, focus, progress. Never on paper */
+  --gold: #ffd23a; --gold-dim: #c9a85c;
+  /* paper */
+  --paper: #f4ead0; --paper-2: #ecdcb0; --brick: #7a2a1a;   /* brick: pay and counts on paper */
+  /* navy, the colour of the sea at night: HUD, menus, speech */
+  --navy: #1b1538; --navy-2: #241c4c; --btn: #2c2160; --btn-2: #352870; --btn-hover: #4a38a0;
+  --edge: #120c1c; --well: #0b0716;                         /* panel edge, inside of a bar */
+  /* wood */
+  --wood: #5a3a1e; --wood-hi: #8a5a30; --wood-lo: #3a2412;
+  /* state */
+  --good: #5ec45a; --bad: #ff6a4a; --hull: #e8483c; --alert: #c8402a;
+  --horror: #ff70d0;       /* pink edge: only when something is wrong with the world */
+  --font: "DotGothic16", "Courier New", monospace;          /* 16, 24, 32, 48 px */
+  --font-name: "Pirata One", serif;                         /* names of places, the logo, the masthead */
+}
+* { box-sizing: border-box; font-style: normal; }
+.hoist { font: 16px/1.4 var(--font); color: var(--ink); letter-spacing: .03em; }
+.hoist :is(img, .icon) { image-rendering: pixelated; }
+
+/* the notched pixel frame: four hard shadows leave the corners out. This is the signature of the whole interface */
+.panel, .bar, .btn { --e: var(--edge); }
+.panel {
+  margin: 4px; padding: 6px 10px; image-rendering: pixelated;
+  background: url("sprites/textures/panel.png") 0 0 / 32px 32px; text-shadow: 2px 2px 0 #1a1230;
+  box-shadow: 0 -4px 0 var(--e), 0 4px 0 var(--e), -4px 0 0 var(--e), 4px 0 0 var(--e),
+              4px 8px 0 rgba(0,0,0,.35), inset 0 4px 0 rgba(255,255,255,.1), inset 0 -4px 0 rgba(0,0,0,.3);
+}
+.panel.wrong { --e: var(--horror); color: #ffd8f4; }
+
+/* menus and speech boxes: the same frame in dim gold, a dark ring outside it */
+.menu {
+  margin: 12px; padding: 18px 20px; image-rendering: pixelated;
+  background: url("sprites/textures/menu.png") 0 0 / 32px 32px;
+  box-shadow: 0 -4px 0 var(--gold-dim), 0 4px 0 var(--gold-dim), -4px 0 0 var(--gold-dim), 4px 0 0 var(--gold-dim),
+              0 -8px 0 var(--edge), 0 8px 0 var(--edge), -8px 0 0 var(--edge), 8px 0 0 var(--edge), 12px 14px 0 rgba(0,0,0,.4);
+}
+.menu h2 { margin: 0 0 12px; font: 32px/1.2 var(--font); letter-spacing: .1em; color: var(--gold); text-align: center; }
+.speech { display: flex; gap: 16px; } .speech img { width: 64px; height: 64px; } .speech b { font-weight: 400; color: var(--gold); }
+
+.btn {
+  display: block; width: calc(100% - 6px); margin: 10px 3px; padding: 10px 12px; border: 0; cursor: pointer;
+  font: 16px var(--font); letter-spacing: .04em; color: var(--ink); image-rendering: pixelated;
+  background: url("sprites/textures/button.png") 0 0 / 32px 32px;
+  box-shadow: 0 -3px 0 var(--e), 0 3px 0 var(--e), -3px 0 0 var(--e), 3px 0 0 var(--e),
+              inset 0 -4px 0 rgba(0,0,0,.35), inset 0 4px 0 rgba(255,255,255,.1);
+}
+.btn:hover, .btn:focus-visible, .btn.on { --e: var(--gold); background: var(--btn-hover); outline: 0; }
+.btn:disabled { background: var(--btn); opacity: .45; cursor: default; }
+
+/* bars: a hard fill with a stripe every third pixel */
+.bar { height: 8px; margin: 6px 3px; background: var(--well); box-shadow: 0 -3px 0 var(--e), 0 3px 0 var(--e), -3px 0 0 var(--e), 3px 0 0 var(--e); }
+.bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.25) 8px 12px), var(--gold); }
+.bar.hull i { background: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.25) 8px 12px), var(--hull); }
+
+.icon { width: 21px; height: 21px; vertical-align: -5px; margin-right: 6px; } .icon.small { width: 14px; height: 14px; vertical-align: -1px; }
+
+/* ashore: a wooden sign to choose a place, a cork board with paper notes tied on */
+.place { font: 48px/1 var(--font-name); color: var(--paper); text-shadow: 3px 3px 0 #5a1612, 6px 6px 0 #1a0606; }
+.sign {
+  position: relative; display: inline-block; width: 140px; margin: 8px; padding: 10px 6px 8px; border: 0; text-align: center; font: 16px var(--font); color: var(--paper);
+  background: url("sprites/textures/woodgrain.png") 0 0 / 32px 32px, var(--wood);
+  box-shadow: inset 0 -5px 0 var(--ink-brown), inset 0 4px 0 var(--wood-hi), 0 0 0 4px var(--ink-brown), 6px 6px 0 4px rgba(0,0,0,.4);
+}
+.sign.on { transform: translateY(-8px); box-shadow: inset 0 -5px 0 var(--ink-brown), inset 0 4px 0 var(--wood-hi), 0 0 0 4px var(--gold), 6px 6px 0 4px rgba(0,0,0,.4); }
+.sign em { position: absolute; right: -6px; top: -10px; min-width: 20px; padding: 0 5px; background: var(--alert); color: #fff4d8; box-shadow: 2px 2px 0 #1a0606; }
+.board {
+  padding: 12px; color: var(--paper); image-rendering: pixelated; background: url("sprites/textures/cork.png") 0 0 / 32px 32px;
+  border: 6px solid var(--wood); outline: 2px solid var(--ink-brown);
+  box-shadow: 6px 6px 0 2px rgba(0,0,0,.5), inset 0 0 0 2px var(--wood-lo), inset 4px 4px 0 2px rgba(0,0,0,.22);
+}
+.board h3 { margin: 0 0 8px; font: 16px var(--font); color: var(--gold); text-shadow: 2px 2px 0 #1a0606; }
+.note {   /* torn along the foot in 2 px steps */
+  position: relative; margin: 6px 0; padding: 5px 8px 10px 30px; color: var(--ink-dark); background: var(--paper); box-shadow: inset 0 0 0 2px #d8c08c;
+  --tear: linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 6px) no-repeat, repeating-linear-gradient(90deg, #000 0 12px, transparent 12px 16px) 0 calc(100% - 4px) / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 16px) 0 calc(100% - 2px) / 100% 2px no-repeat, repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 16px) 0 100% / 100% 2px no-repeat;
+  -webkit-mask: var(--tear); mask: var(--tear);
+}
+.note::before { content: ""; position: absolute; left: 6px; top: 5px; width: 16px; height: 16px; background: url("sprites/board/twine.png") 0 0 / 16px 16px; image-rendering: pixelated; }
+.note .pay { color: var(--brick); } .note.on { box-shadow: inset 0 0 0 2px var(--gold); }
+.btn.wood { display: inline-block; width: auto; margin: 0; padding: 3px 10px; color: #fff4d8; background: #8a5a2c; box-shadow: inset 0 2px 0 #d8b05a, inset 0 -3px 0 #4a2c10, 0 0 0 2px var(--ink-brown); }
+.btn.wood:hover, .btn.wood:focus-visible { background: #a06a34; box-shadow: inset 0 2px 0 #e8c070, inset 0 -3px 0 #5a3414, 0 0 0 2px var(--gold); }
+
+/* the captain's book: a pixel cover, two torn pages, entries with an ink edge */
+.book { padding: 26px 28px; image-rendering: pixelated; background: url("sprites/textures/book_cover.png") 0 0 / 100% 100% no-repeat; }
+.page { padding: 26px 34px; columns: 2; column-gap: 56px; color: #3a2210; image-rendering: pixelated; background: url("sprites/textures/book_page.png") 0 0 / 100% 100% no-repeat; }
+.page h3 { margin: 0 0 8px; font: 24px/1.2 var(--font); text-align: center; border-bottom: 4px dashed rgba(58,34,16,.5); break-after: avoid; }
+.entry { position: relative; margin: 4px 0; padding: 5px 8px; background: rgba(255,248,220,.25); border-left: 4px solid rgba(58,34,16,.55); break-inside: avoid; }
+.entry.now { background: rgba(255,210,80,.28); border-left-color: #a8301c; } .entry small { display: block; font-size: 16px; opacity: .85; }
+.entry .r { position: absolute; right: 6px; top: 6px; color: #8a5a10; } .entry img { width: 144px; height: 72px; display: block; }
+
+/* movement: always in steps, never eased */
+@keyframes hoist-in { from { transform: translateY(8px); opacity: 0; } }
+.menu, .toast { animation: hoist-in .18s steps(3); }
+@keyframes hoist-blink { 50% { opacity: 0; } } .blink { animation: hoist-blink .8s steps(2) infinite; }
