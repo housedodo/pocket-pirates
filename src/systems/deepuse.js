@@ -19,6 +19,7 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { toast, $ } from '../ui/dom.js';
 import { buildBoat } from '../gear.js';
+import { radialGeo } from '../traffic.js';
 import { chestAdd, chestHas, findLook, CHEST, LOOK_IDS } from '../chest.js';
 import { GOODS, cargo } from './trade.js';
 
@@ -113,8 +114,8 @@ function buildPontoon() {
   let glow = null;
   if (!T.lamp) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.56, 0.5), new THREE.MeshBasicMaterial({ color: 0xffd890, fog: false })); f.position.set(0.7, 4.2, 0); g.add(f);
-    const q = new Builder(); q.ambient = 1; for (let k = 0; k < 7; k++) { const a = k * 0.9, r = 5.5 + (k % 3) * 1.6; q.tri([0.7, 0.95, 0], [0.7 + Math.cos(a) * r, 0.95, Math.sin(a) * r], [0.7 + Math.cos(a + 0.9) * (r + 0.5), 0.95, Math.sin(a + 0.9) * (r + 0.5)], '#6a4a20', TILE.white); }
-    glow = new THREE.Mesh(q.geometry(), new THREE.MeshBasicMaterial({ color: 0x5a3a14, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide })); g.add(glow);   // its light on the water
+    glow = new THREE.Mesh(radialGeo(true), new THREE.MeshBasicMaterial({ color: 0xa86a28, vertexColors: true, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    glow.position.set(0.7, 0.95, -1); glow.scale.set(8, 1, 9.5); glow.renderOrder = 3; g.add(glow);   // its light on the water
   }
   return { g, mat, boats, glow };
 }

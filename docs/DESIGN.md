@@ -72,7 +72,7 @@ They swap at dread 0.5, and terrain colours blend to a second vertex colour set.
 | Gulls (`fauna.js`) | circle islands, cry | hang motionless and turn to watch you -> crows circling backwards -> a ring of silent crows above your ship |
 | Dolphins | leap beside the ship, splash | circle silently without breaking the surface -> pale, tail-first leaps -> gone |
 | Whales | surface far off, spout, dive | a huge shadow slides under the keel |
-| Ships (`traffic.js`) | few and varied (fishing boat, merchant brig, schooner, galleon, outrigger canoe) in their sector's colours; sail close and they call out, one thing each, E to say yes (`systems/calls.js`, 2026-12-24), but not everyone wants to talk: a hidden roll vs. your reputation with nearby harbours (+ faction mood). Offers: chart scraps, supplies, rum, news, tall tales, messages | drifting derelicts with lamps lit -> pale translucent ghost ships |
+| Ships (`traffic.js`) | few and varied (fishing boat, merchant brig, schooner, galleon, outrigger canoe) in their sector's colours; sail close and they call out, one thing each, E to say yes (`systems/calls.js`, 2026-12-24), but not everyone wants to talk: a hidden roll vs. your reputation with nearby harbours (+ faction mood). Seventeen calls, by ship, water, hour and hold | drifting derelicts with lamps lit -> pale translucent ghost ships |
 | Harbour life (`world.js`) | people walk the dock, crowds in the square (they go home at night) | silent figures stand at the shore facing the sea |
 | Weather (`weather.js`) | showers | storms, fog banks, lightning that sometimes reveals a shape in the water |
 | Night sky | shooting stars | they fall upward |

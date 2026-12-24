@@ -44,7 +44,7 @@ function getFlagGeo() {
 // the lantern of another ship: a small warm halo (two crossed discs, so it shows from any side) and a pool on the water, with the world's lamp
 // material (mats.glow: additive, carries through the dark, dimmed by your own lamp's glare, brighter with it out). Lit at night and in a storm;
 // derelicts and ghost ships carry none. (owner 2026-11-18: other ships have a lantern so they are slightly visible in the dark)
-function radialGeo(flat) {
+export function radialGeo(flat) {
   const pos = [], col = [], segs = 10, rings = 3;
   const v = (i, r) => { const a = (i / segs) * Math.PI * 2, q = (r / rings); return [Math.cos(a) * q, Math.sin(a) * q, 0, 1, 1, 1, Math.pow(1 - q, 1.4)]; };
   for (let r = 0; r < rings; r++) for (let i = 0; i < segs; i++) {
