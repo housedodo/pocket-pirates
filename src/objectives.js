@@ -64,7 +64,7 @@ export const MAIN_GOALS = [
     text: 'Build a part with a shipwright.',
     intro: ['That is a good haul. A shipwright could build us better sails with it, if we bring what they are made of.'],
     outro: ['You can feel the difference already.'],
-    hints: ['Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope in the Cays.'],
+    hints: ['Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope at the Tama market.'],
     check: (c) => ['sails', 'lantern', 'hull'].some((k) => c.state.upgrades[k] > 0),
     tab: 'wright', mark: ['buy'],   // tutorial: the harbour sign and the button to press are marked (later goals never are)
   },

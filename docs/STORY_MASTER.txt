@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 60b3d5b on 2026-12-24. 2032 in-game lines carry an ID.
+into the game. Built from commit b4f065d on 2026-12-24. 2032 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -763,11 +763,13 @@ line says which file it goes back into. 2032 lines.
 ### OBJ / ADDED 2026-12-24
   OBJ-0214 | Build a part with a shipwright.
   OBJ-0215 | That is a good haul. A shipwright could build us better sails with it, if we bring what they are made of.
-  OBJ-0216 | Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope in the Cays.
   OBJ-0217 | In a harbour, open the Tavern sign and sit down for a game of dice.
   OBJ-0218 | Somebody in a tavern always wants to play dice, Captain. It would do us good.
   OBJ-0219 | Dock at any harbour and open the Tavern sign (3). Dice cost 10 gold a game.
   OBJ-0220 | Raiders sail the Reef waters. Get away from one: hold close to the wind, go dark at night, run for a harbour or buy them off.
+
+### OBJ / ADDED 2026-12-24
+  OBJ-0221 | Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope at the Tama market.
 
 ### OBJ / RETIRED (the text is no longer in the game; these IDs are never used again)
     was OBJ-0012 | [text] Perrin's riddle is in your log (Journal). Find the right shore of Hollow Cay Galen and dig.
@@ -836,6 +838,7 @@ line says which file it goes back into. 2032 lines.
     was OBJ-0183 | Perrin wants us in the Lantern Guild's waters. Let us tie up at a harbour there and ask around.
     was OBJ-0187 | Perrin wants us in the Reef Brotherhood's waters. Let us tie up at a harbour there and ask around.
     was OBJ-0191 | Perrin wants us in the Drowned waters. Let us tie up at a harbour there and ask around.
+    was OBJ-0216 | Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope in the Cays.
 
 
 ####################################################################################################

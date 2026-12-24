@@ -143,7 +143,7 @@ function renderHarbourPane() {
     if (purseAt(d)) due.push(`<div class="qrow"><div><b>${pxi('coin')} The regatta purse</b><br><small>+${purseAt(d)}g</small></div><button id="takePurse">Collect</button></div>`);   // the Sunday race (systems/race.js)
     for (const q of state.quests.filter((x) => x.giverId === d.id && questProgress(x, state) < questNeed(x))) {   // short: the crew ate some of it
       const sh = shortOf(q); if (!sh) continue;
-      due.push(sh.ok ? `<div class="qrow"><div><b>${questIcon(q)} ${questTitle(q, rt.dread)}</b><br><small>${sh.miss} short: the crew got into it · they would pay +${sh.pay}g</small></div><button data-short="${q.id}">Hand over</button></div>`
+      due.push(sh.ok ? `<div class="qrow"><div><b>${questIcon(q)} ${questTitle(q, rt.dread)}</b><br><small>${sh.miss} short: we got into it · they would pay +${sh.pay}g</small></div><button data-short="${q.id}">Hand over</button></div>`
         : `<div class="qrow"><div><b>${questIcon(q)} ${questTitle(q, rt.dread)}</b><br><small>${sh.miss} short: we got into it. Not enough to take; bring the rest.</small></div></div>`);
     }
     for (const q of state.quests.filter((x) => (x.type === 'carry' ? x.toId : x.giverId) === d.id && questProgress(x, state) >= questNeed(x))) due.push(`<div class="qrow"><div><b>${questIcon(q)} ${questTitle(q, rt.dread)}</b><br><small>${q.seat && !q.reward ? 'they are at home' : `done · +${q.reward}g`}</small></div><button data-hand="${q.id}">Finish</button></div>`);

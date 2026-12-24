@@ -3512,3 +3512,4 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - Nobody is hired. Volunteers and six specialists go to Haven Hesk (`systems/hands.js`). Raiders: stronger, with ways out (`systems/danger.js raiderWatch`).
 - Your own yard and trading post (`systems/ownyard.js`).
 - Checked headless: shearing, a sail built through all three bench steps, a deed bought, all three yard stages raised, the keeper selling and gathering. Not judged: feel, prices, difficulty of the bench and of the raiders, a real pad, touch, the sound.
+- Fix: the market sign now opens with the first sails goal (they need bought coir rope; it could not be finished before). The smoke test checks that every material can be had. Your isle keeps its name on the chart.

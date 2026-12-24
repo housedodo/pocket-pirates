@@ -7,7 +7,7 @@ import { isKnown } from './clues.js';
 
 const GATE = {
   // harbour signs
-  tab: { board: 'sail', wright: 'upgrade', market: 'calm', tavern: 'tavern', sail: 'sail' },
+  tab: { board: 'sail', wright: 'upgrade', market: 'upgrade', tavern: 'tavern', sail: 'sail' },
   // harbour buttons, by id
   btn: {
     jobAccept: 'job', doDeliver: 'job', doDropoff: 'job',      // deliveries: "Earn your keep"

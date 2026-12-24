@@ -56,6 +56,7 @@ export function bindDeed(pane, d, again) {
     state.gold -= DEED; coins(-DEED);
     state.story.ownyard = { ...at, region: regionAt(at.x, at.z, state.seed), stage: 0, post: { goods: {}, take: 0, day: state.dayN, pick: null, got: 0, gday: state.dayN } };
     state.rumoured[at.id] = { name: 'Your isle', x: at.x, z: at.z, source: `the deed, signed in ${d.name}`, found: false };
+    state.discovered[at.id] = { name: 'Your isle', type: 'sandbar', x: at.x, z: at.z };   // it stays on the chart by that name
     voice('harbourmaster', 'It is yours. Nobody else wanted it.');
     G.audio.play('buy'); G.autosave(); again();
   }));

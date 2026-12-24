@@ -73,11 +73,33 @@ async function ashoreWithoutVisit(who, p) {
   check(who, prompt && went, `went ashore on the Grey Tooth with no visit row (prompt ${prompt}, landed ${went})`);
 }
 
+/** build, don't buy (2026-12-24): on the fixed seed every material can be had inside the last chapter wall, and the first sails can be
+ *  built the moment the goal asks for them (their markets and the shipwright are open, wool and rope lie near Tama) */
+async function materials(who, p) {
+  const r = await p.evaluate(async () => {
+    const g = window.__game, { RECIPES } = await import('/src/systems/yard.js'), { GOODS } = await import('/src/systems/trade.js');
+    const { sourcesAt } = await import('/src/systems/gather.js'), { regionAt } = await import('/src/regions.js'), { isOpen } = await import('/src/gates.js');
+    const { MAIN_GOALS, GATES } = await import('/src/objectives.js');
+    const far = {}, note = (k, R) => { far[k] = Math.min(far[k] ?? 1e9, Math.round(R)); };
+    for (let cz = -16; cz <= 16; cz++) for (let cx = -16; cx <= 16; cx++) {
+      const d = g.world.desc(cx, cz); if (!d) continue; const R = Math.hypot(d.x, d.z);
+      for (const k of sourcesAt(d)) note(k, R);
+      if (d.type === 'harbour') { const reg = d.id === '0,-1' ? 'home' : regionAt(d.x, d.z, g.state.seed); for (const [k, gd] of Object.entries(GOODS)) if (gd.part && (gd.from === reg || gd.also === reg)) note(k, R); }
+    }
+    const need = [...new Set(Object.values(RECIPES).flat().flatMap((x) => Object.keys(x)))];
+    const at = { goals: { i: MAIN_GOALS.findIndex((m) => m.id === 'upgrade') } };
+    return { missing: need.filter((k) => !(far[k] <= GATES[GATES.length - 1])), first: Object.keys(RECIPES.sails[0]).map((k) => [k, far[k]]), open: isOpen(at, 'tab', 'market') && isOpen(at, 'tab', 'wright') };
+  });
+  check(who, r.missing.length === 0, r.missing.length ? `no source in reach for: ${r.missing.join(', ')}` : 'every building material can be had');
+  check(who, r.open && r.first.every(([, R]) => R <= 820), `the first sails can be built when asked (signs open ${r.open}, ${JSON.stringify(r.first)})`);
+}
+
 async function run(browser, base) {
   const who = 'full';
   const { p, ctx, errs } = await boot(browser, base, '');
   try {
     check(who, true, 'boots');
+    await materials(who, p);
     await sailAndLog(who, p);
     await laterWaits(who, p);
     await ashoreWithoutVisit(who, p);
