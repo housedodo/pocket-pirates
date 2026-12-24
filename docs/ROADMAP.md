@@ -113,6 +113,13 @@ The demo (Tama, Velto, the first hut throw, no dread) is done and in playtest. T
 - [ ] Store page: trailer, screenshots (the intro cinematic helps), short description
 - [ ] Press kit and a launch plan
 
+## Backlog (built or designed, not in the game)
+- [ ] **Paint your sail and flag** (owner, 2026-12-24: on the backlog, not in the game yet). Built and then taken out: commit
+      `df98e93` on `claude/elegant-rubin-to9z4n` (grid, 64 colours, live preview at the shipyard). To bring it back, cherry-pick it,
+      or revert the commit that took it out. Smoke test passed then; never tried on a phone or a real pad, or across a reload.
+      Open: whether free painting cheapens the sail cloths and pennant colours found at sea.
+- [ ] Shipyard turntable labels name the wrong side of the ship (`ui/camera.js`, "port" shows starboard). The fix is in the same commit.
+
 ## Risks to watch
 - **Scope:** the story is large. Cut side stories before cutting the ending.
 - **Information overload:** every new feature needs the quiet-start rule (`laterOK()`), one thing at a time.
