@@ -3505,3 +3505,10 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - Owner: "Build brown version". Every calm box, button, name and heading in `index.html` moved to five colours (RULES 16a); the panel, menu and button tiles in `src/pixelui.js` are brown. Near-duplicate browns, creams and reds were folded together (229 values in the page's styles down to about 107, horror, endings and test tools included).
 - The place name's coloured frame is a small flag in the colour of whoever holds the water (`main.js`, `.wflag`), at open sea only.
 - Horror colours, icons, the chart, the log's bookmarks, the endings and the test tools were left as they were.
+
+## OST sketches for the composer (2026-12-24)
+- Owner: melodies for all the harbours and the important places, based on the songs in the game, about a minute each, to be reworked in FL Studio. `docs/ost/` (README, PIECES, MIDI) and `tools/ost/` (the written themes and the script).
+- 54 pieces: 25 harbours, 7 Drowned harbours, one for all the Drowned harbours further out, 21 places. 99 BPM, 24 bars (58.18 s) in 4-bar phrases, on the four flats of the band. Two versions each: arranged, and every part all the way through.
+- The game's stems were transcribed by a program to get the main theme, the tavern chords, the bell and the stage-3 pluck. Nothing in the game changed.
+- Checked by program: bar lengths, notes against chords, playable ranges, stuck notes, levels per phrase. Not judged by ear. The 24 bars are the owner's "about a minute"; RULES 26 (16 bars) stands for the stems in the game.
+- Open for the owner: the links between harbours with like names (Monia and Monia, Tama and Taa, Velto and Velo), and the last hummed note left out at the Table.

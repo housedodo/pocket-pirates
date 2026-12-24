@@ -25,6 +25,8 @@ The pause menu has Sound and Music toggles.
 | Near and in the hut, first visit only | the hut's theme `s4_*`, nothing else |
 The dev build's dev bar (top) sets the quest, the hour and the dread, so every row can be heard on purpose.
 
+**OST sketches (2026-12-24, not in the game):** `docs/ost/` holds MIDI themes for every harbour and 21 story places, for the composer to rework in FL Studio. Today every harbour still plays the one tavern song.
+
 ## Player volume sliders (pause menu)
 The pause menu stays short (Resume, Captain's log, Ask Mara, Settings, Controls, New voyage; **Settings > Sound and music** is the panel below). **Sound and music** opens its own panel with the Sound and Music on/off toggles and three sliders: **Music**, **Sea, rain, gulls** (every loop that is not music: sea, rain, gulls, coast, forest) and **Effects** (one-shot sounds). They are 0-100%, saved in the player's settings, and multiply the mix made in the dev mixer (`AudioBus.userVol`, `ambBus`, `sfxBus`, `musicBus`). The sound plays for a moment while a slider is dragged so the level can be heard even though the game is paused.
 
