@@ -209,7 +209,7 @@ export function sailTick(dt, windNow) {
     }
   } else { rt.sailStrain = Math.max(0, rt.sailStrain - dt * 0.8); if (rt.sailStrain < 1) rt.strainWarned = false; }
 }
-export function mendSails(how) { state.sailsTorn = false; G.ship.setTorn(false); rt.sailStrain = 0; toast(how, false, 4000); }
+export function mendSails(how) { state.sailsTorn = false; G.ship.setTorn(false); rt.sailStrain = 0; if (how) toast(how, false, 4000); }
 export function toggleLamp() {
   const off = !state.story.lampOff;
   if (!off && oilOn() && state.oil <= 0) { toast('No oil to light it. Buy some at a market.', false, 3500); return; }

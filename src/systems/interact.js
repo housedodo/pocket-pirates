@@ -56,6 +56,8 @@ import { tradeRumour } from './trade.js';
 import { learn } from './news.js';
 import { eclipseTalk } from './moon.js';
 import { wreckRumour } from './wrecks.js';
+import { dockQuiet, heard } from './quaytalk.js';
+import { rebuildSeen } from './rebuild.js';
 import { spiceInteract, spiceAct } from './spice.js';
 
 // ---- the back door (systems/harbours.js, idea 1): up the water stair at night, in the ship's boat
@@ -70,8 +72,7 @@ export function openBackDoor(isl) {
   state.stats.backDoor = (state.stats.backDoor || 0) + 1;
   harbourEl.classList.toggle('dark', stageOf(rt.dread) >= 3);
   $('hbBannerName').textContent = d.name; $('hbSaid').textContent = ''; $('hbLine').style.display = 'none'; $('hbDay').textContent = G.dayLine(d);
-  const say = placeRumour(state, d, state.time * 24, true) || tradeRumour(d);   // the pier's talk, from the dark under it
-  if (say) G.showGreeting(d, say); else G.openModal('harbour');
+  dockQuiet(d); G.openModal('harbour');   // the pier's talk, from the dark under it: at the fish shed (systems/quaytalk.js)
   G.audio.play('ui', { vol: 0.5 });
 }
 G.openBackDoor = openBackDoor;
@@ -122,7 +123,6 @@ export function getInteract() {
   return far;
 }
 
-export const ROLL_GREET_P = 0.35, ROLL_GREET_GAP = 3;   // E6: a greeter speaks of a later throw about one time in three, never two within three days
 export const HEAVE_KINDS = new Set(['spice', 'board', 'gear', 'thread', 'spring', 'cave', 'treasure', 'fruit', 'wreck', 'landmark', 'patch', 'supper', 'derelict']);
 // E forgives (SYSTEMS_FEEL G-03, G-04, G-10; numbers to tune by hand):
 export const E_GRACE_T = 0.6;      // s: the last thing in reach stays E-able this long after it leaves reach...
@@ -230,6 +230,7 @@ function doInteract(tg) {
     const d = tg.isl.desc, rep = repOf(state, d.id);
     rep.region = d.region;   // its water's name counts toward it (systems/standing.js)
     { const bl = dockBlocked(d); if (bl) { toast(bl, false, 7000); backHint(); return; } }
+    dockQuiet(d);   // nobody comes down to talk; what there is to hear waits ashore (systems/quaytalk.js)
     if (havenDock(d)) { backHint(); return; }
     worksDock(d);   // the great works: the quay mends her, the bell's night cheers the crew (systems/foghaven.js)   // the fog harbour: her note, and nobody to take your line once she is gone (systems/foghaven.js)   // a blockade: nobody comes out (systems/harbours.js)
     if (refuses(d, rep)) {   // the empty quay: nobody takes your line until what is owed is paid (a thriving harbour sooner, a dying one never: harbours.js refuseAt)
@@ -237,69 +238,37 @@ function doInteract(tg) {
       rt.oweAsk = d.id; rt.oweAskT = rt.tNow; toast(`${refuseLine(d)} (E again: pay what they say is owed, ${owed(d.region)} gold.)`, false, 7000); backHint(); return;
     }
     rt.backDoor = null; learn(d, 'docked');   // the chart's news of it (news.js)
-    { const nq = noQuestions(d, rep); if (nq) setTimeout(() => toast(nq, (d.dread || 0) >= 0.55, 6500), 2200); }
-    { const et = eclipseTalk(); if (et) setTimeout(() => toast(et, false, 7000), 3600); }   // the quay talks of the eclipse (systems/moon.js)   // a dying harbour asks nothing (harbours.js)
+    rebuildSeen(d);
+    { const nq = noQuestions(d, rep); if (nq) heard(nq, null); }
+    { const et = eclipseTalk(); if (et) heard(et, null); }   // the quay talks of the eclipse (systems/moon.js)   // a dying harbour asks nothing (harbours.js)
     const now = state.dayN + state.time;   // game days (task R8); a save from before kept a wall-clock time here, which reads as long ago
     if (!(rep.last < 1e6) || now - rep.last > VISIT_GAP) rep.visits++;
     rep.last = now;
     namedDock(d, rep);   // the six named places: a new voyage for the Depths' bell, Caravan Reef's flat prices, a line from the quay (systems/namedplaces.js)
     state.stats.harbours++;
-    if (state.hp < G.ship.mods.maxHp && havenOpen(d, 'jobs')) { state.hp = G.ship.mods.maxHp; toast('The harbour crew patches up your hull for free.', false, 3000); }   // (Haven Hesk has no harbour crew until it is back)
-    if (state.sailsTorn) setTimeout(() => mendSails('The sailmaker stitches your mainsail whole again.'), 600);
+    if (state.hp < G.ship.mods.maxHp && havenOpen(d, 'jobs')) state.hp = G.ship.mods.maxHp;   // the harbour crew mends her for nothing   // (Haven Hesk has no harbour crew until it is back)
+    if (state.sailsTorn) mendSails('');   // and the sailmaker her sails
     const rng = mulberry32(hash2(d.seed, Math.floor(rt.tNow / 8), 3));
     const idx = stageOf(rt.dread), lvl = friendLevel(rep);
     rt.hbShipLine = shipwrightLine(rng, idx);
     G.threads.onDock(d);
     guitarDock(d);   // after the tune is kept, something waits on Tama's quay (systems/endgame.js)
-    { const vl = voyageDock(d); if (vl) setTimeout(() => aside(vl, false, 7000), 3200); }   // flavour: on the quota (ui/dom.js)   // the crew's spirits (voyage.js)
-    { const gl = gearDock(d); if (gl) setTimeout(() => toast(gl, false, 7000), 1800); }   // where the boat came ashore after a storm parted its line (gearplay.js)
-    // someone on the pier may speak first: always on a first visit or a story beat, otherwise rarely
-    let say = null;
+    { const vl = voyageDock(d); if (vl) heard(vl, null); }   // the crew's spirits (voyage.js)
+    { const gl = gearDock(d); if (gl) heard(gl); }   // where the boat came ashore after a storm parted its line (gearplay.js)
+    // nobody comes down the pier to talk (owner, 2026-12-24): the voices are in the tavern (systems/quaytalk.js)
     { const cur = G.objectives.current;
       if (cur && cur.id === 'harbour' && d.id === '0,-1' && !state.story.letterP1) state.story.letterP1 = 'wait';   // landfall done: the letter is already waiting, before the goal catches up
       if (cur && cur.id === 'perrin' && d.id === '0,-1' && !state.story.perrinNote && !state.story.letterP2) state.story.letterP2 = 'wait';   // the note waits as a letter; the player takes it
-      if (perrinLetterDock(d)) setTimeout(() => toast(LETTER_HANDED, false, 9000), 1600);   // Perrin's sealed letter goes ashore (systems/storybeats.js)
-      say = pierWord(d, !!(cur && cur.id === 'gossip')); }   // the hut's way: certain while "Ask around" is open, now and then once the bottles talk (systems/hutword.js, T2)
-    const g = state.greet, h = state.hut, told = state.story.rollSeen || 0, ending = state.story.demoEnd === 'pending', free = g.lastDay !== state.dayN || ending;   // one voice a day, wherever you dock
-    if (!say && free && h && h.rolls.length > told) {   // someone already knows: always after the first throw, then now and then (E6: a chance, and not two within ROLL_GREET_GAP days)
-      state.story.rollSeen = h.rolls.length;
-      const last = state.story.rollGreetDay;
-      if (told === 0 || ending || (Math.random() < ROLL_GREET_P && !(last != null && state.dayN - last < ROLL_GREET_GAP))) { state.story.rollGreetDay = state.dayN; say = rollGreeting(h.rolls[h.rolls.length - 1].n, state.time * 24, Math.random); if (ending) say.endsDemo = true; }
-    }
-    if (!say && ending && h && h.rolls.length) { say = rollGreeting(h.rolls[h.rolls.length - 1].n, state.time * 24, Math.random); say.endsDemo = true; state.story.rollSeen = h.rolls.length; }
-    if (!say) say = letterRumour(state, G.objectives.pending ? null : G.objectives.current, d, state.time * 24);   // asking around for Perrin's letter (systems/perrin.js)
-    if (!say && free) say = namedPier(d);   // Caravan Reef: the pier always has one rumour
-    const cold = state.hut && state.hut.rolls && state.hut.rolls.length && friendLevel(rep) < 1 && refuseAt(d) != null;   // (a dying harbour talks to anyone)   // after the first throw, low standing: nobody tells you anything
-    if (!say && free && !cold) say = placeRumour(state, d, state.time * 24);
-    if (cold && !handOn('gobetween') && free && (state.story.coldDay !== state.dayN)) { state.story.coldDay = state.dayN; setTimeout(() => aside('Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.', false, 6000), 3400); }
-    if (handOn('gobetween')) { const h = placeRumour(state, d, state.time * 24, true); if (h) setTimeout(() => toast(`Nell comes back from the quay: "${h.text}"`, false, 8000), 4200); }   // the go-between (systems/hands.js)
-    if (!say && free && G.laterOK()) say = seatTell(d);   // work nobody is seen doing (systems/seats.js)
-    if (!say && free) say = pilotSaying(d);
-    if (!say && free) say = rGreeting(d);   // lore connection C: when R. came through (rletters.js)   // how a way through is heard of (systems/passes.js, T4)   // asking around never runs out (T6 c, systems/perrin.js)
-    if (!say && free && G.laterOK()) say = renamedGreeting(state, d, Math.random);   // a place that was not always called that (D3)
-    if (!say && free && G.laterOK() && !state.story.lullRumour && sectorAt(d.x, d.z, state.seed).faction.id === 'free') { state.story.lullRumour = 1; say = { speaker: 'oldsalt', text: 'In the Cays they say the dark keeps quiet while somebody plays.', story: true }; }   // points at the Two Players (the gentle ending)
-    if (!say && free && !state.story.tellGreet && G.lateTell() && Math.random() < 0.5) { state.story.tellGreet = 1; say = { speaker: 'harbourmaster', text: 'Captain. Just yourself again? I will put you down as one.', story: true }; }   // a tell: they greet only you
-    if (!say && free && G.laterOK() && isOpen(state, 'tab', 'tavern') && Math.random() < 0.6 * talkative()) say = life.gossipAt(state, d);
-    const hr = state.time * 24, cx = { region: regionAt(d.x, d.z, state.seed), hour: hr, night: hr >= 19 || hr < 5, dusk: hr >= 17 && hr < 20, evening: hr >= 17 || hr < 2, storm: G.weather.storm > 0.5, still: G.weather.storm < 0.3, fog: G.weather.fog > 0.4, lane: !!(rt.lane && rt.tNow - rt.lane.t < 90), job: !!state.job, dread: rt.dread, visits: rep.visits };
-    if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < 0.35 * talkative()) say = customLine(state, d, cx);   // a regional custom (customs.js, the lore bible)
-    { const mr = G.laterOK() ? maraAt(state, d, cx) : null; if (mr) setTimeout(() => G.objectives.mate.aside(mr), 2600); }   // Mara, once per region, while the water is light (L-34)
-    if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < talkative()) say = G.taleAt(d);
-    if (!say && free && G.laterOK()) say = tradeRumour(d);
-    if (!say && free && G.laterOK()) say = wreckRumour(G.world, d);   // a wreck in its water (wrecks.js)   // where a good price is this week (trade.js)
-    if (!say && free && G.laterOK() && (g.day[d.id] == null || Math.random() < 0.3 * talkative())) say = pickGreeting({ hour: state.time * 24, weather: G.weather.label, dread: rt.dread, rnd: Math.random, custom: d.custom, event: isFestival(d) ? 'festival' : isMarketDay() ? 'market' : isLanternNight() ? 'lantern' : null, boat: (() => { const b = boatStatus(d, state.dayN, rt.dread, state.seed); return b.today === 'stayed' ? 'stayed' : b.yesterday === 'lost' ? 'lost' : null; })() });
-    if (!say && free) { const tl = G.threads.harbourLine(d); if (tl) say = { speaker: 'fisher', text: tl, dark: true, story: true }; }
-    if (laneArrival(state, d, rt.lane && rt.tNow - rt.lane.t < 90 ? rt.lane : null)) setTimeout(() => aside('In by the buoys. The harbourmaster ticks a line in the book.', false, 4500), 1400);   // the Crown's record (regions.js)
-    if (d.region === 'reef' && state.story.bounty) { const b = state.story.bounty; state.gold += b; state.story.bounty = 0; setTimeout(() => toast(`The Brotherhood pays the bounty: +${b} gold. "${BOUNTY_DEBT}"`, false, 6000), 1600); }   // raiders sunk in Reef waters (regions.js)
+      if (perrinLetterDock(d)) heard(LETTER_HANDED, null); }   // Perrin's sealed letter goes ashore (systems/storybeats.js)
+    if (handOn('gobetween')) { const h = placeRumour(state, d, state.time * 24, true); if (h) heard(h.text, h.speaker); }   // Nell, the go-between (systems/hands.js), has asked round already
+    if (laneArrival(state, d, rt.lane && rt.tNow - rt.lane.t < 90 ? rt.lane : null)) { /* ticked in the book, and nobody says so */ }   // the Crown's record (regions.js)
+    if (d.region === 'reef' && state.story.bounty) { const b = state.story.bounty; state.gold += b; state.story.bounty = 0; heard(`${b} gold, for the ones you sank. ${BOUNTY_DEBT}`, 'oldsalt'); }   // raiders sunk in Reef waters (regions.js)
     rt.harbourIsl = tg.isl; rt.hbTab = d.services ? 'market' : 'board'; G.frameVillage(d); G.autosave();
     G.ship.speed = 0; G.ship.vel = null; G.ship.trim = 0; rt.heave = null;   // laid alongside: she leaves the harbour at rest, sails in (G-09)
-    if (G.lettersAt(d).length) setTimeout(() => toast('A letter waits for you at the harbourmaster\'s board.', false, 6000), 900);
-    else if (G.petOffer(d)) setTimeout(() => { const po = G.PETS[G.petOffer(d)]; toast(`${po.title}. ${po.sub[0].toUpperCase()}${po.sub.slice(1)}.`, false, 6000); }, 900);
     for (const c of state.crew) if (c.wish && !c.wish.done && c.wish.kind === 'harbour' && c.wish.id === tg.isl.desc.id) G.wishDone(c);
     harbourEl.classList.toggle('dark', idx >= 3);
     $('hbBannerName').textContent = d.name; $('hbSaid').textContent = ''; $('hbLine').style.display = 'none'; $('hbDay').textContent = G.dayLine(d);
-    if (say && G.objectives.mate.busy && !say.endsDemo && !say.story) say = null;   // Mara is speaking about the quest: a passing greeting waits for another day
-    if (say && say.rumour) setTimeout(() => toast('Marked on your chart.', false, 4500), 900);
-    if (say) { g.day[d.id] = state.dayN; g.lastDay = state.dayN; G.showGreeting(d, say); } else G.openModal('harbour');
+    G.openModal('harbour');
     G.audio.play('harbour');
   } else if (tg.kind === 'treasure' && !tg.isl.dug && !rt.dig) {
     const d = tg.isl.desc;

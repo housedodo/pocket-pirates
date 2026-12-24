@@ -1,7 +1,8 @@
-// The places of a harbour whose island is the menu (ui/harbourplaces.js; owner, 2026-12-24, a trial on Tama): the harbourmaster's desk on the
-// pier, the tavern, the market and the shipwright's slip, all by the landing where the ashore camera sees them. Each is known by what it is
-// (a sign board, awnings, a hull on the stocks), never by an icon. A place the voyage has not opened yet is shut: canvas down, nobody there.
-// At night an open place has its lamp lit. The market, the desk and the slip are built the same wherever they stand.
+// The places of a harbour (ui/harbourplaces.js: the island is the menu; owner, 2026-12-24, first on Tama, then everywhere): the harbourmaster's
+// desk on the pier, the tavern, the market and the shipwright's slip, all by the landing where the ashore camera sees them. Each is known by
+// what it is (a sign board, awnings, a hull on the stocks), never by an icon. A place the voyage has not opened yet is shut: canvas down, nobody
+// there. At night an open place has its lamp lit. Tama's stand on its own ground; every other harbour has a small timber quay for them, so that
+// they are in sight whatever the hill behind is like. A broken one (brokenplaces.js) is a ruin, then new timber going up, then whole.
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats } from './psx.js';
@@ -9,7 +10,7 @@ import { mulberry32 } from './util.js';
 
 const WOOD = '#8a5a34', DARK = '#5a3a22', POST = '#6b4a2e';
 /** where they stand, in the pier's frame: x to the right as you look ashore, z out along the pier. w, h, d: the box a pointer finds */
-export const TAMA_PLACES = {
+const TAMA_PLACES = {
   tavern: { x: -7.4, z: 26, yaw: 0.2, w: 7, h: 5, d: 5 },
   board: { x: -3.3, z: 46.5, yaw: 0, w: 3.6, h: 3, d: 3.2 },
   kitchen: { x: 3.3, z: 46.5, yaw: 0, w: 3.8, h: 3, d: 3.2 },
@@ -70,27 +71,95 @@ function tavernFront(on, lit) {
   lit(-0.95, 1.95, 2.25); lit(0.95, 1.95, 2.25);
 }
 
-/** build them into Tama. ctx: { d, extra, g (ground height at x, z), tavern(x, y, z, ry, rng), person(b, kind, x, y, z, ry, rng) } */
-export function harbourPlaces({ d, extra, g, tavern, person }) {
-  const th = d.dockTh, turn = Math.PI / 2 - th, c = Math.cos(turn), s = Math.sin(turn), rng = mulberry32((d.seed || 1) ^ 0x51ace);
-  const states = (extra.states = extra.states || []);
-  d.places = {};
-  for (const [id, p] of Object.entries(TAMA_PLACES)) {
-    const x = p.x * c + p.z * s, z = -p.x * s + p.z * c, pier = id === 'board' || id === 'kitchen', y = pier ? 0.8 : g(x, z) - 0.05, ry = turn + p.yaw;
-    d.places[id] = { x, y, z, ry, w: p.w, h: p.h, d: p.d };
-    if (id === 'kitchen') continue;                                       // Hollis's own place is seatart.js's
-    const open = (i) => !(i.gctx && i.gctx.place) || i.gctx.place(id);
+// ---------------------------------------------------------------- broken, and on the way back
+const CHAR = '#241e1c', SOOT = '#3a3230', NEW = '#d8ac70';
+const beam = (b, x, y, z, w, h, d, col, rx, rz) => { b.push(x, y, z, 0, 1, 1, 1, rx, rz); b.box(0, 0, 0, w, h, d, col, TILE.planks); b.pop(); };
+const stack = (b, x, z, n, ry = 0) => { b.push(x, 0, z, ry); for (let i = 0; i < n; i++) b.box((i % 3 - 1) * 0.34, Math.floor(i / 3) * 0.16, 0, 0.3, 0.14, 2.6, i % 2 ? NEW : '#c89a5e', TILE.planks); b.pop(); };
+const ruins = {
+  market(b) {   // burned to the counters; a man with a cart sells water and biscuit beside it
+    for (const [x, z, h, a] of [[-2.6, -0.6, 1.5, 0.1], [-0.3, -0.6, 0.8, -0.2], [0.4, 0.7, 1.2, 0.15], [2.6, -0.6, 1.9, -0.08], [-2.6, 0.7, 0.5, 0.3]]) beam(b, x, -0.05, z, 0.13, h, 0.13, CHAR, a, a * 1.4);
+    b.box(-1.45, 0, 0.5, 2.0, 0.34, 0.7, CHAR, TILE.planks); beam(b, 1.5, 0.05, 0.5, 2.2, 0.3, 0.6, SOOT, 0, 0.22); beam(b, 0.2, 0.1, 0.1, 3.4, 0.12, 0.14, CHAR, 0.2, 0.12);
+    b.blob(-0.4, 0.05, 0.2, 1.5, 0.14, 0.9, '#4a4442', TILE.stone, 0.3, 4); b.blob(1.9, 0.05, -0.2, 0.9, 0.12, 0.7, '#5a5450', TILE.stone, 0.3, 7);
+    b.quad([-2.5, 1.35, -0.6], [-1.5, 0.5, -0.5], [-1.6, 0.3, 0.2], [-2.5, 0.9, 0.1], '#8a4a3a', TILE.sail);   // what is left of an awning
+    b.box(3.4, 0.42, 1.0, 1.5, 0.14, 0.9, WOOD, TILE.planks); for (const x of [2.95, 3.85]) b.cyl(x, 0.56, 1.0, 0.3, 0.28, 0.6, 7, '#9a6a3a', TILE.planks); for (const x of [2.9, 3.9]) b.box(x, 0, 1.0, 0.12, 0.44, 0.8, DARK);
+  },
+  wright(b) {   // the shed stands, the keel is laid, and there is not a plank in the place
+    for (const x of [-2.6, 2.6]) for (const z of [-2.2, 1.6]) b.box(x, -0.5, z, 0.22, 3.7, 0.22, POST, TILE.bark);
+    b.box(0, 3.0, 1.75, 5.4, 0.2, 0.2, DARK, TILE.bark); b.box(0, 3.0, -2.2, 5.4, 0.2, 0.2, DARK, TILE.bark); for (const x of [-2.2, -0.7, 0.8, 2.3]) beam(b, x, 3.15, -0.3, 0.14, 0.12, 4.4, '#7a5a3a', 0, 0);   // rafters, no roof
+    for (const z of [-1.2, 0.2, 1.5]) b.box(0, -0.1, z, 2.2, 0.35, 0.26, DARK, TILE.bark); b.box(0, 0.3, 0.2, 0.2, 0.24, 4.4, '#7a6248', TILE.planks);
+    b.push(0, 0.45, -1.0, 0, 1, 1, 1, 0, -0.75); b.box(0, 0, 0, 0.13, 0.95, 0.14, '#8a7050', TILE.planks); b.pop();   // one rib
+    for (const x of [-2.2, -1.4]) b.box(x, 0, 0.6, 0.1, 1.1, 0.1, DARK); b.box(-1.8, 0.4, 0.6, 0.9, 0.08, 0.3, DARK); b.box(-1.8, 0.9, 0.6, 0.9, 0.08, 0.3, DARK);   // the timber rack, empty
+    b.box(1.9, 0, 1.6, 0.7, 0.6, 0.6, '#8a6a4a', TILE.planks);
+  },
+  tavern(b) {   // walls to the shoulder, the roof gone, a table still used
+    const W = '#b8a488', L = 2.5, D2 = 2.0;
+    b.box(-L, 0, 0, 0.26, 1.7, D2 * 2, W, TILE.sand); b.box(L, 0, -0.5, 0.26, 1.1, D2 * 2 - 1, W, TILE.sand); b.box(-1.2, 0, -D2, 2.6, 2.3, 0.26, W, TILE.sand); b.box(1.4, 0, -D2, 2.2, 1.3, 0.26, W, TILE.sand);
+    b.box(-1.9, 0, D2, 1.2, 1.3, 0.26, W, TILE.sand); b.box(1.9, 0, D2, 1.2, 0.8, 0.26, W, TILE.sand); b.box(-1.8, 0, -1.6, 0.9, 3.6, 0.8, '#8a7a6c', TILE.stone);   // the chimney stands
+    beam(b, 0.6, 0.6, -0.6, 0.18, 0.18, 4.2, DARK, 0.42, 0.1); beam(b, 1.4, 0.4, 0.2, 0.18, 0.18, 3.8, '#6b4a2e', -0.3, 0.2); beam(b, 1.7, 0.1, -0.9, 1.9, 0.1, 1.5, '#7a4a3a', 0.35, 0.3);
+    b.box(-0.6, 0.62, 0.6, 1.4, 0.1, 0.8, WOOD, TILE.planks); for (const x of [-1.1, -0.1]) b.box(x, 0, 0.6, 0.1, 0.62, 0.6, DARK); b.cyl(-0.8, 0.72, 0.6, 0.08, 0.08, 0.16, 6, '#c8a040'); b.box(-0.6, 0, 1.4, 1.2, 0.36, 0.3, DARK, TILE.planks);
+  },
+};
+const works = {   // new timber among it: a frame, a ladder, a stack
+  market(b) { for (const x of [-2.6, -0.3, 0.3, 2.6]) for (const z of [-0.6, 0.7]) b.box(x, 0, z, 0.12, z < 0 ? 2.3 : 1.95, 0.12, NEW, TILE.planks); for (const x of [-1.45, 1.45]) { b.box(x, 2.2, -0.6, 2.4, 0.1, 0.1, NEW, TILE.planks); b.box(x, 0, 0.5, 2.3, 0.14, 0.7, '#c89a5e', TILE.planks); } stack(b, 0, 1.9, 5, 1.5); },
+  wright(b) { ruins.wright(b); b.push(0, 3.25, -1.35, 0, 1, 1, 1, 0.2); b.box(0, 0, 0, 5.6, 0.1, 1.9, NEW, TILE.planks); b.pop(); stack(b, 2.0, 0.2, 6); beam(b, -2.0, 0, 2.0, 0.1, 3.3, 0.1, NEW, -0.25, 0); beam(b, -1.5, 0, 2.0, 0.1, 3.3, 0.1, NEW, -0.25, 0); },
+  tavern(b) { const W = '#d8c8a8'; for (const x of [-2.5, 2.5]) b.box(x, 0, 0, 0.26, 2.3, 4, W, TILE.sand); b.box(0, 0, -2, 5, 2.3, 0.26, W, TILE.sand); for (const x of [-1.75, 1.75]) b.box(x, 0, 2, 1.6, 2.3, 0.26, W, TILE.sand); b.box(-1.8, 0, -1.6, 0.9, 3.9, 0.8, '#8a7a6c', TILE.stone);
+    for (const z of [-1.9, -0.6, 0.7, 1.9]) for (const s of [-1, 1]) beam(b, s * 1.3, 2.9, z, 2.9, 0.14, 0.14, NEW, 0, -s * 0.5); b.box(0, 3.5, 0, 0.16, 0.16, 4.2, NEW, TILE.planks); stack(b, 1.2, 3.1, 5, 1.4); },
+};
+
+// ---------------------------------------------------------------- where they stand
+const SIZE = { tavern: [7, 5, 5], board: [3.6, 3, 3.2], kitchen: [3.8, 3, 3.2], market: [6, 3, 3.4], wright: [6.6, 4, 6] };
+const DECK = 0.84;
+/** a harbour's own quay: the market and the slip on the side away from the jetty, the tavern on the other. `h(x, z)` is the ground in the pier's frame */
+function quaySpots(R, m, h, who, only) {
+  const P = {}, put = (id, x, yaw, back) => {   // as far in as the hill allows: the ground behind must not come up through the floor
+    let z = Math.max(R * 0.45, 4) ; const half = SIZE[id][0] / 2 - 0.4;
+    for (; z < R + 3; z += 0.5) if (Math.max(h(x - half, z - back), h(x, z - back), h(x + half, z - back)) < DECK + 0.1) break;
+    P[id] = { x, z: z + 0.2, yaw };
+  };
+  put('tavern', -m * 9.6, m * 0.2, 2.6); put('market', m * 9.2, -m * 0.16, 1.4); put('wright', m * 17, -m * 0.42, 3.1);
+  P.board = { x: who ? -who * 3.3 : -m * 3.3, z: R + 1.6, yaw: 0 }; if (who) P.kitchen = { x: who * 3.3, z: R + 1.6, yaw: 0 };
+  for (const [id, p] of Object.entries(P)) { [p.w, p.h, p.d] = SIZE[id]; if (only && !only(id)) delete P[id]; }
+  return P;
+}
+/** the quay itself: a deck on piles under each place, and gangways from the pier */
+function quay(b, P, R) {
+  const deck = (x, z, w, d, yaw) => { b.push(x, 0, z, yaw); b.box(0, DECK - 0.24, 0, w, 0.24, d, '#b08a5c', TILE.planks); for (let px = -w / 2 + 0.3; px <= w / 2 - 0.2; px += Math.max(1.5, (w - 0.6) / 3)) for (const pz of [-d / 2 + 0.3, d / 2 - 0.3]) b.cyl(px, -2.4, pz, 0.17, 0.15, 3.1, 5, '#4a3524', TILE.bark); b.pop(); };
+  const plank = (x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); deck((x0 + x1) / 2, (z0 + z1) / 2, 1.7, L, Math.atan2(dx, dz)); };
+  for (const id of ['tavern', 'market', 'wright']) if (P[id]) deck(P[id].x, P[id].z + (id === 'tavern' ? 0.6 : 0.3), SIZE[id][0] + 0.6, SIZE[id][2] + (id === 'tavern' ? 2.6 : 1.4), P[id].yaw);
+  const front = (id) => [P[id].x, P[id].z + SIZE[id][2] / 2];
+  for (const id of ['tavern', 'market']) if (P[id]) { const [x, z] = front(id); plank(Math.sign(x) * 1.2, Math.min(z, R + 8), x, z); }
+  if (P.market && P.wright) { const [x, z] = front('market'), [wx, wz] = front('wright'); plank(x, z, wx, wz); }
+}
+
+/** build them. ctx: { d, extra, g (ground at x, z), tavern(A, B, x, y, z, ry, rng), person(b, kind, x, y, z, ry, rng), who (a side for the one of the six who lives here, or 0), broken (brokenplaces.js), only (places a small port has, or null) } */
+export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, only }) {
+  const th = d.dockTh, turn = Math.PI / 2 - th, c = Math.cos(turn), s = Math.sin(turn), rng = mulberry32((d.seed || 1) ^ 0x51ace), home = d.id === '0,-1';
+  const states = (extra.states = extra.states || []), world = (px, pz) => [px * c + pz * s, -px * s + pz * c];
+  const jx = d.jetty ? Math.sin(th - d.jetty.th) : 1, m = jx > 0 ? -1 : 1;   // the jetty's side as you look ashore
+  const P = home ? TAMA_PLACES : quaySpots(R, m, (px, pz) => g(...world(px, pz)), who, only);
+  d.places = {}; d.placeSide = home ? 1 : m; d.placeR = home ? 44.9 : R;
+  if (!home) { const b = new Builder(); b.push(0, 0, 0, turn); quay(b, P, R); b.pop(); states.push({ b, when: () => true }); }
+  for (const [id, p] of Object.entries(P)) {
+    const [x, z] = world(p.x, p.z), pier = id === 'board' || id === 'kitchen', y = pier ? 0.8 : home ? g(x, z) - 0.05 : DECK, ry = turn + p.yaw;
+    d.places[id] = { x, y, z, ry, w: p.w, h: p.h, d: p.d, at: p.x };
+    if (id === 'kitchen') continue;                                       // their own place is seatart.js's
+    const hurt = broken.includes(id), stage = (i) => (!hurt ? 2 : i.gctx && i.gctx.mend ? i.gctx.mend(id, d) : 0);   // 0 a ruin, 1 going up, 2 whole
+    const open = (i) => stage(i) === 2 && (!(i.gctx && i.gctx.place) || i.gctx.place(id, d));
     const add = (fn, when, mat, prep) => { const b = new Builder(); if (prep) prep(b); b.push(x, y, z, ry); fn(b); b.pop(); states.push({ b, when, mat }); };
-    const on = (k, fn) => add(fn, k === 'all' ? () => true : k === 'open' ? (i) => !i.isDark && open(i) : (i) => i.isDark || !open(i));
+    const on = (k, fn) => add(fn, k === 'all' ? (i) => stage(i) === 2 : k === 'open' ? (i) => !i.isDark && open(i) : (i) => stage(i) === 2 && (i.isDark || !open(i)));
     const lit = (lx, ly, lz) => { on('all', (b) => { b.box(lx, ly - 0.04, lz, 0.36, 0.05, 0.36, '#2a2622'); b.box(lx, ly + 0.35, lz, 0.38, 0.07, 0.38, '#2a2622'); }); add((b) => b.box(lx, ly - 0.05, lz, 0.32, 0.4, 0.32, '#ffb040'), (i) => !i.isDark && open(i) && !!i.tod && i.tod.night > 0.35, mats.glow, (b) => { b.ambient = 1; b.grime = 0; }); };
-    if (id === 'tavern') { tavern(x, y, z, ry, rng); extra.tavern = { x, z, ry }; tavernFront(on, lit); }
+    if (hurt) { add(ruins[id], (i) => stage(i) === 0); add(works[id], (i) => stage(i) === 1); }
+    if (id === 'tavern') { const a = hurt ? new Builder() : null, b2 = hurt ? new Builder() : null; tavern(a, b2, x, y, z, ry, rng); if (hurt) for (const b of [a, b2]) states.push({ b, when: (i) => stage(i) === 2 }); if (home) extra.tavern = { x, z, ry }; tavernFront(on, lit); }   // (elsewhere the evening crowd keeps to the village's own)
     if (id === 'board') desk(on, lit);
     if (id === 'market') market(on, lit);
     if (id === 'wright') slip(on, lit);
-    const who = { board: ['harbourmaster', -0.4, -0.6], market: ['market', 1.4, -0.35], wright: ['docker', 1.2, 2.6] }[id];   // whoever works there, by day
-    if (who) add((b) => person(b, who[0], who[1], 0, who[2], id === 'wright' ? 0.6 : 0, rng), (i) => !i.isDark && !i.landed && open(i) && !!i.tod && i.tod.night < 0.5);
+    const work = { board: ['harbourmaster', -0.4, -0.6], market: ['market', 1.4, -0.35], wright: ['docker', 1.2, 2.6] }[id];   // whoever works there, by day
+    const day = (i) => !i.isDark && !i.landed && !!i.tod && i.tod.night < 0.5;
+    if (work) add((b) => person(b, work[0], work[1], 0, work[2], id === 'wright' ? 0.6 : 0, rng), (i) => day(i) && open(i));
+    if (hurt) add((b) => person(b, { market: 'market', wright: 'docker', tavern: 'oldsalt' }[id], id === 'market' ? 2.2 : 0.4, 0, id === 'tavern' ? 1.3 : 1.7, 0, rng), (i) => day(i) && stage(i) < 2);   // the one whose it is
   }
-  // the kitchen's stove smokes while its cook has something to say (gctx.wants), from its pipe
-  const k = d.places.kitchen, kc = Math.cos(k.ry), ks = Math.sin(k.ry), px = -1.35, pz = -0.85;
-  (extra.puffs = extra.puffs || []).push({ at: [k.x + px * kc + pz * ks, k.y + 2.9, k.z - px * ks + pz * kc], n: (i) => (!i.isDark && i.gctx && i.gctx.wants && i.gctx.wants('kitchen') ? 6 : 0), size: 0.55 });
+  const k = d.places.kitchen; if (!k) return;
+  // the stove or lamp of the one who lives here smokes while they have something to say (gctx.wants)
+  const kc = Math.cos(k.ry), ks = Math.sin(k.ry), px = -1.35, pz = -0.85;
+  if (home) (extra.puffs = extra.puffs || []).push({ at: [k.x + px * kc + pz * ks, k.y + 2.9, k.z - px * ks + pz * kc], n: (i) => (!i.isDark && i.gctx && i.gctx.wants && i.gctx.wants('kitchen', d) ? 6 : 0), size: 0.55 });
 }

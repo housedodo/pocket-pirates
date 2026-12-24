@@ -38,6 +38,7 @@ export function namedFeel(d, FL) {
 // ---- Dagon's Rest: the casks stay as they are
 export const noWater = (d) => !OFF() && !!d && d.named === 'dagon';
 
+const heardAt = (t) => { if (rt.quay) rt.quay.heard.push({ text: t, speaker: null }); };   // (systems/quaytalk.js: it waits at the desk)
 /** on docking (interact.js): a new voyage for the bell, Caravan Reef's flat prices, one aside from the quay */
 export function namedDock(d, rep) {
   if (OFF() || !d) return;
@@ -45,8 +46,8 @@ export function namedDock(d, rep) {
   if (!d.named) return;
   if (d.named === 'caravan') rep.flat = true;   // jobs.js discount: standing counts for nothing here
   const N = NAMED[d.named], L = N.lines && N.lines.dock;
-  if (L) setTimeout(() => aside(pick(L), false, 6000), 3000);
-  if (d.named === 'dagon') setTimeout(() => aside(N.lines.water, false, 6500), 7500);
+  if (L) heardAt(pick(L));
+  if (d.named === 'dagon') heardAt(N.lines.water);
 }
 /** the pier at Caravan Reef always has a rumour (interact.js, when nobody else has spoken) */
 export function namedPier(d) {

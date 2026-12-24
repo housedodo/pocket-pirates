@@ -1,7 +1,8 @@
-// The island is the menu (owner, 2026-12-24: "build it on Tama as a trial"; the other harbours keep the board and its signs). You dock and see
-// the harbour with nothing over it. Its places (harbourplaceart.js) are the buttons, each with its name on a sign over it;
-// one click opens it as one small panel with no tabs and no pages, at most three offers, and one more click does the thing. "Fill up" and
-// "Set sail" are always at the foot. Hollis's kitchen goes straight to what Hollis has to say.
+// The island is the menu (owner, 2026-12-24: "build it on Tama as a trial", then "rebuild the other harbours to have the same menu as in tama").
+// You dock and see the harbour with nothing over it, and nobody speaks. Its places (harbourplaceart.js) are the buttons, each with its name on a
+// sign over it; one click opens it as one small panel with no tabs and no pages, at most three offers, and one more click does the thing. "Fill up"
+// and "Set sail" are always at the foot. Where one of the six lives (seats.js) their own place goes straight to what they have to say.
+// A place that burned or stands bare opens on what it needs (systems/rebuild.js). Phones and the back stair keep the panel with its signs.
 //
 // Nothing here buys, pays or hands over anything itself: ui/harbour.js draws its panes as before (with their buttons' handlers) and this file
 // moves the rows it wants into the small panel. What does not fit in three is behind "Everything else", which is the old panel for that place.
@@ -14,22 +15,23 @@ import { isOpen } from '../gates.js';
 import { personAt } from '../systems/seats.js';
 import { prog } from '../seats.js';
 import { questProgress, questNeed } from '../jobs.js';
+import { havenOpen } from '../systems/foghaven.js';
+import { mendStage } from '../systems/rebuild.js';
+import { lettersAt } from './harbour.js';
+import { pxi } from '../pixelui.js';
 
-/** the harbours that are played this way (a trial: Tama alone) */
-const HERE = new Set(['0,-1']);
 const MAX_OFFERS = 3;
 const TAB = { board: 'board', kitchen: 'board', market: 'market', tavern: 'tavern', wright: 'wright' };
 const NAME = { board: 'Harbourmaster', market: 'Market', tavern: 'Tavern', wright: 'Shipwright' };
-const ORDER = ['tavern', 'board', 'kitchen', 'market', 'wright'];   // from left to right as you look ashore: the number keys
+const PLACES = ['tavern', 'board', 'kitchen', 'market', 'wright'];
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const plain = (n) => (n.textContent || '').replace(/\s+/g, ' ').trim();
 const phone = () => document.body.classList.contains('mobile');
 /** is this docking played by its places? (never up the back stair, never on a phone) */
-export const placesOn = () => !!(rt.harbourIsl && HERE.has(rt.harbourIsl.desc.id) && rt.harbourIsl.desc.places && !(rt.backDoor && rt.backDoor === rt.harbourIsl.desc.id) && !phone());
+export const placesOn = () => !!(rt.harbourIsl && rt.harbourIsl.desc.places && !(rt.backDoor && rt.backDoor === rt.harbourIsl.desc.id) && !phone());
 
 // ---------------------------------------------------------------- what is open, for the world too (world.gctx)
-const home = () => G.world && G.world.desc(0, -1);
 const cook = (d) => personAt(d);
 /** has the one who lives here something to say, or something to take from you? */
 function wants(d) {
@@ -38,27 +40,28 @@ function wants(d) {
   const q = (state.quests || []).find((x) => x.seat === p.id);
   return q ? q.type !== 'carry' && questProgress(q, state) >= questNeed(q) : isOpen(state, 'data', 'seat');
 }
-export const placeOpen = (id) => (id === 'kitchen' ? wants(home()) : isOpen(state, 'tab', TAB[id]));
-export const placeWants = (id) => id === 'kitchen' && !(rt.hbAt && rt.hbAt !== 'kitchen') && wants(home());   // (no smoke across the lens while another place is open)
+export const placeOpen = (id, d) => (id === 'kitchen' ? wants(d) : isOpen(state, 'tab', TAB[id]) && (id === 'board' || havenOpen(d, id)));
+export const placeWants = (id, d) => id === 'kitchen' && !(rt.hbAt && rt.hbAt !== 'kitchen') && wants(d);   // (no smoke across the lens while another place is open)
 
 // ---------------------------------------------------------------- the camera: from the pier, everything in sight; it leans toward an open place
 const V = () => new THREE.Vector3();
 /** the view for a docking (main.js frameVillage), or null: this harbour keeps the old one */
 export function placesView(d) {
   rt.hbAt = null; rt.hbAll = false;
-  if (!HERE.has(d.id) || !d.places || phone()) return null;
+  if (!d.places || phone() || rt.backDoor === d.id) return null;
+  const R = d.placeR, m = d.placeSide, F = d.id === '0,-1' ? { y: 9.5, z: 15.1, look: -11.9, berth: 18.1 } : { y: 9.5, z: 21, look: -2, berth: 25 };   // Tama's stand up on its own ground, the others on a quay at the water
   const c = Math.cos(d.dockTh), s = Math.sin(d.dockTh), at = (x, y, z) => V().set(d.x + z * c + x * s, y, d.z + z * s - x * c);   // x to the right as you look ashore, z out along the pier
   { // the ship would stand between the lens and the harbour: she is drawn off to the pier's end as the view settles
     const dx = G.ship.pos.x - d.x, dz = G.ship.pos.z - d.z, z = dx * c + dz * s, x = dx * s - dz * c;
-    if (z < 61 && Math.abs(x) < 26) { const to = at(Math.max(4.6, Math.min(8, Math.abs(x))) * (x < 0 ? -1 : 1), 0, 63); rt.hbBerth = { x: to.x, z: to.z }; } else rt.hbBerth = null; }
-  rt.hbCam = { pos: at(-1, 9.5, 60), look: at(2, 1.5, 33) };
+    if (z < R + F.berth - 2 && Math.abs(x) < 26) { const to = at(Math.max(4.6, Math.min(8, Math.abs(x))) * (x < 0 ? -1 : 1), 0, R + F.berth); rt.hbBerth = { x: to.x, z: to.z }; } else rt.hbBerth = null; }
+  rt.hbCam = { pos: at(-m, F.y, R + F.z), look: at(2 * m, 1.5, R + F.look) };
   return { pos: rt.hbCam.pos.clone(), look: rt.hbCam.look.clone() };
 }
 const _v = V(), _t = V(), LEAN = { tavern: 0.45, board: 0.2, kitchen: 0.2, market: 0.4, wright: 0.4 };
 const spotOf = (d, id, up = 0.5) => { const p = d.places[id]; return _t.set(d.x + p.x, p.y + p.h * up, d.z + p.z); };
 /** once a frame while ashore (main.js): the lean toward an open place, the ship's berth, and the places' buttons kept over the places */
 export function placesTick(dt) {
-  if (rt.hbBerth && rt.modal !== 'greet' && rt.modal !== 'harbour' && rt.modal !== 'card') rt.hbBerth = null;
+  if (rt.hbBerth && rt.modal !== 'harbour' && rt.modal !== 'card') rt.hbBerth = null;
   if (rt.hbBerth) { const p = G.ship.pos, k = Math.min(1, dt * 3); p.x += (rt.hbBerth.x - p.x) * k; p.z += (rt.hbBerth.z - p.z) * k; if (Math.hypot(rt.hbBerth.x - p.x, rt.hbBerth.z - p.z) < 0.05) rt.hbBerth = null; }
   if (rt.modal !== 'harbour' || !placesOn() || !rt.ashoreCam || !rt.hbCam) return;
   const d = rt.harbourIsl.desc, k = Math.min(1, dt * 3.5);
@@ -94,10 +97,11 @@ function lay(d) {
 // ---------------------------------------------------------------- reading the panes ui/harbour.js draws
 /** a pane's rows: { node, label, btn (the one it can be done with, or null), hl } */
 function rowsOf(pane) {
-  const rows = []; let label = '', quote = '';
+  const rows = []; let label = '', quote = '', talk = null;
   for (const n of [...pane.childNodes]) {
     if (n.nodeType !== 1 || n.tagName === 'BR') continue;
     if (n.matches('p.quote')) { quote = quote || plain(n); continue; }
+    if (n.classList.contains('hbtalk')) { talk = n; continue; }
     if (n.classList.contains('sec')) { label = plain(n); continue; }
     for (const m of n.classList.contains('upgrid') ? [...n.children] : [n]) {
       const all = [...m.querySelectorAll('button')], btn = all.find((b) => !b.disabled && !b.classList.contains('locked')) || null;
@@ -105,7 +109,7 @@ function rowsOf(pane) {
       rows.push({ node: m, label, btn, first: all[0] || null, hl: !!m.querySelector('.hl') });
     }
   }
-  return { rows, quote };
+  return { rows, quote, talk };
 }
 // what is worth a place among the three, best first. A row that cannot be done now comes after every one that can.
 const WORTH = [
@@ -133,9 +137,10 @@ function offersOf(d, id, draw) {
   const b = take(draw, 'board');
   for (const r of b.rows) if (names.includes(r.label)) r.seat = true;
   if (id === 'kitchen') return { rows: b.rows.filter(isSeat), quote: '' };
-  if (id === 'board') return { rows: b.rows.filter((r) => !isSeat(r) && r.label !== 'RUMOURS' && r.label !== 'THIS WEEK' && r.label !== 'ON THE QUAY'), quote: b.quote };
-  const talk = b.rows.filter((r) => r.label === 'RUMOURS'); talk.forEach((r) => r.node.remove());   // a rumour is heard at the tavern, not read off a board
-  const t = take(draw, 'tavern'); return { rows: [...talk, ...t.rows], quote: t.quote };
+  b.talk && id === 'tavern' && b.talk.remove();
+  if (id === 'board') return { rows: b.rows.filter((r) => !isSeat(r) && r.label !== 'RUMOURS' && r.label !== 'THIS WEEK' && r.label !== 'ON THE QUAY'), quote: b.quote, talk: b.talk };
+  const heard = b.rows.filter((r) => r.label === 'RUMOURS'); heard.forEach((r) => r.node.remove());   // a rumour is heard at the tavern, not read off a board
+  const t = take(draw, 'tavern'); return { rows: mendStage('tavern', d) < 2 ? t.rows : [...heard, ...t.rows], quote: t.quote, talk: t.talk };
 }
 /** the ship's needs in one button: food and water, lamp oil (the hull is mended for nothing when you dock) */
 function supplies(draw) {
@@ -151,7 +156,7 @@ const seen = () => state.story.uiSeen || (state.story.uiSeen = {});
 const nameOf = (d, id) => { if (id !== 'kitchen') return NAME[id]; const p = cook(d); return p ? p.place.charAt(0) + p.place.slice(1).toLowerCase() : 'Kitchen'; };
 /** the places you can go into now, from left to right */
 export function placesHere(d) {
-  return ORDER.filter((id) => d.places[id] && (id === 'kitchen' ? !!cook(d) && (isOpen(state, 'data', 'seat') || prog(cook(d).id).met) : placeOpen(id)));
+  return PLACES.filter((id) => d.places[id] && (id === 'kitchen' ? !!cook(d) && (isOpen(state, 'data', 'seat') || prog(cook(d).id).met) : placeOpen(id, d))).sort((a, b) => d.places[a].at - d.places[b].at);   // from left to right as you look ashore: the number keys
 }
 /** ui/harbour.js renderHarbour: `draw` fills #hbPane for rt.hbTab, `layout` is the old panel's own finish */
 export function renderPlaces(draw, layout, goal) {
@@ -164,14 +169,15 @@ export function renderPlaces(draw, layout, goal) {
   foot(sup);
   if (!id) { spots(d, goal); rt.hbTab = 'board'; $('hbPane').textContent = ''; back.style.display = 'none'; return; }
   if (rt.hbPaper && id === 'market') { rt.hbTab = 'market'; draw(); $('hbPane').className = 'hbL hbpaper'; $('hbPlace').textContent = nameOf(d, id); back.style.display = 'block'; return; }   // the Friday paper lies open: one page
-  const { rows, quote } = offersOf(d, id, draw), pane = $('hbPane');
+  const { rows: all, quote, talk } = offersOf(d, id, draw), pane = $('hbPane'), hurt = id !== 'kitchen' && mendStage(id, d) < 2, rows = hurt ? all.filter((r) => r.node.querySelector('[data-rb]')) : all;
   rt.hbTab = TAB[id];   // (the tavern's fiddler plays by it)
-  const best = rows.map((r, i) => ({ r, i, w: worth(r) })).sort((a, b) => b.w - a.w || a.i - b.i), can = best.filter((x) => x.w > 0), show = (can.length ? can : best).slice(0, MAX_OFFERS), rest = rows.filter((r) => r.first && !show.some((x) => x.r === r)).length;
+  const best = rows.map((r, i) => ({ r, i, w: worth(r) })).sort((a, b) => b.w - a.w || a.i - b.i), can = best.filter((x) => x.w > 0), show = hurt ? best : (can.length ? can : best).slice(0, talk && talk.textContent.length > 95 ? MAX_OFFERS - 1 : MAX_OFFERS), rest = hurt ? 0 : rows.filter((r) => r.first && !show.some((x) => x.r === r)).length;
   pane.textContent = ''; pane.className = 'hbL hbshop hbat';
   $('hbWide').classList.remove('shop', 'wide2'); $('hbPlace').textContent = nameOf(d, id); back.style.display = 'block';
-  if (quote) pane.append(el('div', 'hbq', '')), (pane.lastChild.textContent = quote);
+  if (talk) pane.append(talk);
+  else if (quote) pane.append(el('div', 'hbq', '')), (pane.lastChild.textContent = quote);
   for (const { r } of show) { const w = el('div', 'hbi'); w.dataset.label = r.label; w.append(r.node); pane.append(w); }
-  if (!show.length) pane.append(el('div', 'hbq', 'Nothing today.'));
+  if (!show.length && !talk) pane.append(el('div', 'hbq', 'Nothing today.'));
   if (rest > 0 && id !== 'kitchen') { const more = el('button', 'hbmore', `Everything else (${rest})`); more.type = 'button'; more.onclick = () => { rt.hbAll = true; rt.hbTab = TAB[id]; G.audio.play('ui', { vol: 0.3 }); redraw(); }; pane.append(more); }
 }
 /** the foot of the screen: what the ship needs, the purse, the way out */
@@ -199,6 +205,7 @@ function spots(d, goal) {
   ids.forEach((id, i) => {
     const b = el('button', 'hbspot'); b.type = 'button'; b.dataset.p = id;
     b.append(el('span', '', ''), el('i', '', String(i + 1))); b.firstChild.textContent = nameOf(d, id); b.firstChild.append(b.lastChild);
+    if (id === 'board' && lettersAt(d).length) b.firstChild.insertAdjacentHTML('afterbegin', pxi('letter') + ' ');   // a letter is waiting
     b.classList.toggle('next', id === mark);
     b.setAttribute('aria-label', nameOf(d, id));
     b.onclick = () => openPlace(id); box.append(b);

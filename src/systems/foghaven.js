@@ -170,7 +170,7 @@ export function havenDock(d) {
   const h = haven();
   if (!f.met) { f.met = true; }
   else {
-    for (const k of ['flicker', 'stirring', 'bustling']) if (h.stage === k && !f.beats[k]) { f.beats[k] = true; setTimeout(() => toast(BEAT[k], false, 7000), 2600); }
+    for (const k of ['flicker', 'stirring', 'bustling']) if (h.stage === k && !f.beats[k]) { f.beats[k] = true; if (rt.quay) rt.quay.heard.push({ text: BEAT[k], speaker: null }); }
     if (h.neglect > 0.4 && !f.warned) { f.warned = true; setTimeout(() => toast('Hesper does not get up when you tie up. "You were a long time. It was louder, while you were gone."', true, 7000), 2600); }
     if (h.neglect < 0.1) f.warned = false;
   }
@@ -262,7 +262,7 @@ function worksAct(id) {
 /** systems/interact.js on docking here: the quay makes her sound; the bell's night does the crew good */
 export function worksDock(d) {
   if (!isHaven(d) || S().gone) return;
-  if (workDone('quay') && G.ship && state.hp < G.ship.mods.maxHp) { state.hp = G.ship.mods.maxHp; toast('The masons look her over and caulk what the sea opened. Hesper will not take money for it.', false, 6000); }
+  if (workDone('quay') && G.ship && state.hp < G.ship.mods.maxHp) { state.hp = G.ship.mods.maxHp; }
   if (workDone('bell') && state.story.mood != null) state.story.mood = Math.min(1, state.story.mood + 0.15);
 }
 // what the works look like: the stone quay along the shore either side of the pier, and the bell in a frame of new timber on it

@@ -99,7 +99,9 @@ import { fsEl, fsOk, toggleFullscreen, nightViewNow, showPauseMain, pauseBack, m
 import { renderYard, initShipyard } from './ui/shipyard.js';
 import { hailShip, renderShipTrade, initShipTrade } from './ui/shiptrade.js';
 import { placesView, placesTick, placesKey, placeBack, placeOpen, placeWants, openPlace } from './ui/harbourplaces.js';
-import { renderHarbour, lettersAt, PETS, companions, petOffer, takePet, tabOpened, showGreeting, greetAdvance, buyUpgrade, initHarbour } from './ui/harbour.js';
+import { quayTick } from './systems/quaytalk.js';
+import { mendStage, rebuildLog, devMend } from './systems/rebuild.js';
+import { renderHarbour, lettersAt, PETS, companions, petOffer, takePet, tabOpened, buyUpgrade, initHarbour } from './ui/harbour.js';
 import { playerHit, dangerTick, followerTick, setStandingMark } from './systems/danger.js';
 import { reading as conductReading, extreme } from './systems/conduct.js';
 import { chairLines, bookLines, seated, CHAIRS, LAST } from './seats.js';
@@ -193,7 +195,6 @@ Object.defineProperties(G, {
   fishing: { get: () => fishing },
   fsEl: { get: () => fsEl },
   giveMap: { get: () => giveMap },
-  greetEl: { get: () => greetEl },
   hurtPlayer: { get: () => hurtPlayer },
   lateTell: { get: () => lateTell },
   laterOK: { get: () => laterOK },
@@ -239,7 +240,6 @@ Object.defineProperties(G, {
   readArch: { get: () => readArch },
   secretFound: { get: () => secretFound },
   secrets: { get: () => secrets },
-  showGreeting: { get: () => showGreeting },
   taleAt: { get: () => taleAt },
   wishDone: { get: () => wishDone },
 });
@@ -567,7 +567,7 @@ function hutLeft() {
 rt.modal = null; // null | 'pause' | 'chart' | 'harbour' | 'ship'
 rt.logTab = 'map';
 rt.tradeShip = null;
-const yardEl = $('yardmodal'), hutEl = $('hutmodal'), cardEl = $('card'), pigEl = $('pig'), greetEl = $('greet'), caveEl = $('cave');
+const yardEl = $('yardmodal'), hutEl = $('hutmodal'), cardEl = $('card'), pigEl = $('pig'), caveEl = $('cave');
 rt.harbourIsl = null;
 const keys = new Set();
 // ---- a quiet start: the HUD and Mara's explanations arrive one at a time, each when the player has done the last thing.
@@ -621,7 +621,7 @@ function openModal(name) {
   rt.modal = name;
   keys.clear();
   fishing.suspend(); digGame.suspend();   // a menu never ends a line, a dig or a timed action: they wait under it (G-01)
-  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, pig: pigEl, greet: greetEl, cave: caveEl, local: localGames.el, dive: diveElement() })[name].classList.add('open');
+  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, pig: pigEl, cave: caveEl, local: localGames.el, dive: diveElement() })[name].classList.add('open');
   if (name === 'pause') { showPauseMain(); }
   if (name === 'harbour') rt.openLetter = null;
   if (name === 'chart') { abyss.onMapOpen(ship);
@@ -631,7 +631,7 @@ function openModal(name) {
     logbook.open(rt.logTab);
     hutNod(1800); }
   if (name === 'harbour') renderHarbour();
-  document.body.classList.toggle('ashore', name === 'harbour' || name === 'greet' || name === 'yard');
+  document.body.classList.toggle('ashore', name === 'harbour' || name === 'yard');
   if (name === 'ship') renderShipTrade();
   if (name === 'yard') { rt.yardTry = { ...state.custom }; rt.yardTab = 'hull'; rt.yardIdle = 0; renderYard(); }
   if (name === 'hut') hut.open();
@@ -642,7 +642,7 @@ function closeModal(silent = false) {
   rt.hbPaper = false; rt.tableCard = false; rt.cardAshore = false;
   if (!rt.modal) return;
   document.body.classList.remove('ashore');
-  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); greetEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish();
+  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish();
   if (rt.modal === 'pause') audio.setPaused(false);
   if (rt.modal === 'hut') hutLeft();
   if (rt.modal === 'card') sighting.dismiss();
@@ -684,7 +684,6 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (rt.modal === 'dive') return;   // the bell's own screen reads its keys (systems/gearplay.js)
-  if (rt.modal === 'greet') { if (['KeyE', 'Space', 'Enter', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); greetAdvance(); } return; }
   if (rt.modal === 'cave') {
     if ($('roll').classList.contains('open')) return;
     if (rt.cardBusy === 'done' && (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter')) { e.preventDefault(); $('caveDone').click(); return; }
@@ -1274,6 +1273,7 @@ initStoryBeats();   // (systems/storybeats.js)
 const logbook = new Logbook({ slip: () => slipInfo(), eta: (d) => etaText(d), abyss, state, world, ship, seed: state.seed, locked: (tab) => !isOpen(state, 'log', tab), toast: (t) => toast(t), close: () => closeModal(), mate: objectives.mate, dread: () => rt.dread, mood: () => maraMood(), tabOpened: (t) => tabOpened(t),
   retrack: () => sea.syncQuests(state.quests.filter((q) => q.id === state.tracked)),
   gate: () => gateRadius(state, true), track: () => trackTarget(),
+  rebuildLog,
   skipGoal: () => { const g = objectives.current; if (!g) return; if (g.onDone) g.onDone({ state, world, ship, giveMap, forceCalm: setCalm });
     if (g.id === 'perrin') perrinNote(); if (g.id === 'gossip') { state.story.hutKnown = true; revealHut(); }
     state.goals.i++; const n = objectives.current; if (n && n.onStart) n.onStart({ state }); toast('Goal skipped.'); } });
@@ -1298,7 +1298,7 @@ function frame() {
   const live = rt.started && !rt.modal && rt.introT < 0 && !rt.over;   // rt.over: a closed voyage (systems/endgame.js)
   const stop = rt.hitstop > 0; if (stop) rt.hitstop -= rawDt;   // hitstop: the world holds still for a blink after a hit (storybeats.js hurtPlayer)
   const dt = (live && !stop ? rawDt : 0) * (rt.seatPan ? rt.seatPan.speed : rt.endSpeed || 1);   // simulation time: frozen while a menu is open; Your Seat's pan runs it fast
-  const ashore = rt.modal === 'harbour' || rt.modal === 'greet' || rt.modal === 'yard' || (rt.modal === 'card' && !!rt.cardAshore);
+  const ashore = rt.modal === 'harbour' || rt.modal === 'yard' || (rt.modal === 'card' && !!rt.cardAshore);
   const vdt = live || ashore || rt.titleScene ? rawDt : 0;  // ashore the world keeps moving (people, gulls, waves) while the clock stands still
   rt.tNow += dt; rt.animT += vdt;
   noonBellTick(vdt);   // Tama's bell swings at noon (world time: it keeps going ashore)
@@ -1466,7 +1466,7 @@ function frame() {
     for (let i = 0; i < NISL; i++) { const n = near[i]; U.uIsl.value[i].set(n ? n[0] : 1e6, n ? n[1] : 1e6, n ? n[2] : 0); }
   }
   world.hutShown = hutReached();   // no hut on its island before the story gets there
-  world.gctx = { dread: rt.dread, calm: weather.calm > 0.5, still: weather.storm < 0.3, up: state.upgrades, seen: state.story.seen || {}, lvl: clueLevels(state), d3: tableOpen(state), end: tableGctx(), seat: seatStep, place: placeOpen, wants: placeWants, ship: { x: ship.pos.x, z: ship.pos.z } };   // what the places' state props read (ART_SPEC 8)
+  world.gctx = { dread: rt.dread, calm: weather.calm > 0.5, still: weather.storm < 0.3, up: state.upgrades, seen: state.story.seen || {}, lvl: clueLevels(state), d3: tableOpen(state), end: tableGctx(), seat: seatStep, place: placeOpen, wants: placeWants, mend: mendStage, ship: { x: ship.pos.x, z: ship.pos.z } };   // what the places' state props read (ART_SPEC 8)
   { // in the bank, what lies past the fog is not drawn at all: lamps and beams ignore fog, and a lit window would show the way out
     const hide = (places.bankFog || 0) > 0.45, reach = stage.fogFar + 25;
     for (const isl of world.islands.values()) { const d = isl.desc; isl.group.visible = !isl.gone && (!hide || Math.hypot(d.x - ship.pos.x, d.z - ship.pos.z) - (d.r || 0) < reach); }   // isl.gone: swallowed by the Edge's hole
@@ -1631,7 +1631,7 @@ function frame() {
   if (onbAll() && rt.tNow > 18 && rt.helpMode !== 'full') helpEl.style.opacity = '0';
   if (rt.modal === 'harbour') { setText($('hbGold'), state.gold); setText($('hbPurse'), `${state.gold} gold`); }
   bubbleTick(rawDt);   // the speech bubble of a ship that calls (ui/hailbubble.js)
-  placesTick(rawDt);   // a harbour whose island is the menu (ui/harbourplaces.js)
+  quayTick(); placesTick(rawDt);   // a harbour whose island is the menu (ui/harbourplaces.js)
   if (rt.modal === 'hut') hut.update(rawDt);
   if (rt.modal === 'ship') { setText($('shGold'), state.gold); }
   if (debugEl.style.display === 'block') debugEl.textContent = `tris ${renderer.info.render.triangles} calls ${renderer.info.render.calls}  dread ${rt.dread.toFixed(2)} stage ${stage.index + 1} ${rt.forced !== null ? '(forced)' : '(auto)'}  time ${tod.clock}  pos ${ship.pos.x | 0},${ship.pos.z | 0}  spd ${ship.speed.toFixed(1)}  islands ${world.islands.size}${econLine()}`;
@@ -1689,6 +1689,7 @@ installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') hel
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
 window.__game = { deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
+  mend: (id, place, stage) => { const [x, z] = id.split(',').map(Number); devMend(world.desc(x, z), place, stage); },
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,
   objectives, perrinNote, gateRadius: () => gateRadius(state, true), trackTarget: () => trackTarget(), digGame,

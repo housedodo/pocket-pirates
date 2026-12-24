@@ -30,6 +30,8 @@ import { finishWild } from './wildfinish.js';
 import { PEOPLE } from './seats.js';
 import { seatSpot } from './seatart.js';
 import { harbourPlaces } from './harbourplaceart.js';
+import { brokenAt } from './brokenplaces.js';
+const seatSide = (d) => ((hash2(d.seed, 31, 7) & 1) ? -1 : 1);   // which side of the pier one of the six has their place
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
 import { pickCol, SHIRTS, barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
 export const CELL = 110;
@@ -1638,8 +1640,10 @@ function decorate(d, rng, A, B, D, extra) {
       for (let i = 0; i < 2; i++) { const th = dockTh + Math.PI * 0.5 + i * Math.PI * 0.9 + rng() * 0.4, rho = shoreR(d, th) * 0.62; fishRack(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, rng() * 3); }
       { const th = dockTh - 1.4 - rng() * 0.6, rho = shoreR(d, th) * 0.86; fence(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, th + 1.57, 5); }
       { const th = dockTh + 0.7 + rng() * 0.5, rho = shoreR(d, th) * 0.97, h = terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho); if (h > 0.1) beachedBoat(A, Math.cos(th) * rho, h, Math.sin(th) * rho, th + 1.57); }
-      if (d.id === '0,-1' && !d.nm) harbourPlaces({ d, extra, g: (x, z) => Math.min(d.H - 0.1, terrainHeight(d, x, z)),   // the island is the menu here (trial, 2026-12-24): its places stand by the landing
-        tavern: (x, y, z, ry, r) => { hk(A, B, x, y, z, ry, r, 'tavern'); tamaHouses.push({ x, z, ry, kind: 'tavern' }); }, person: (b, kind, x, y, z, ry, r) => villager(b, x, y, z, ry, r, kind) });
+      { const sv = d.services, who = PEOPLE.find((p) => p.at === d.id);   // the island is the menu (2026-12-24): its places stand by the landing
+        harbourPlaces({ d, extra, R, g: (x, z) => Math.min(d.H - 0.1, terrainHeight(d, x, z)), who: who ? seatSide(d) : 0, broken: brokenAt(d, CUR_WORLD ? CUR_WORLD.seed : 1337),
+        only: sv ? (id) => id === 'board' || id === 'kitchen' || sv.includes(id) : null,
+        tavern: (a, b, x, y, z, ry, r) => { if (d.id === '0,-1') { hk(a || A, b || B, x, y, z, ry, r, 'tavern'); tamaHouses.push({ x, z, ry, kind: 'tavern' }); } else houseKind(a || A, b || B, x, y, z, ry, r, 'tavern'); }, person: (b, kind, x, y, z, ry, r) => villager(b, x, y, z, ry, r, kind) }); }
       // people, by the hour (see villagePhase): who is out depends on the time of day and on the village's mood
       {
         const lively = d.lively, n = (k) => Math.max(1, Math.round(k * (0.4 + lively)));
@@ -1684,7 +1688,7 @@ function decorate(d, rng, A, B, D, extra) {
       }
       extra.walkers = [0, 1, 2].map((i) => ({ th: dockTh, z0: R * 0.5, z1: R + 10, off: (i - 1) * 0.55, phase: rng() * 40, speed: 0.55 + rng() * 0.3, col: pickCol(rng, SHIRTS), rng: rng() }));
       { const who = PEOPLE.find((p) => p.at === d.id);   // one of the six (seats.js) has a small place of their own at the pier's side, away from the jetty; it changes with their errands (seatart.js)
-        if (who) { const sd = (hash2(d.seed, 31, 7) & 1) ? -1 : 1;
+        if (who) { const sd = seatSide(d);
           seatSpot(who.id, () => new Builder(), (b, when, mat) => (extra.states = extra.states || []).push({ b, when, mat }), (i) => (i.gctx && i.gctx.seat ? i.gctx.seat(who.id) : -1),
             (b) => { b.push(0, 0, 0, Math.PI / 2 - dockTh); b.push(sd * 3.3, 0.8, R + 1.6, 0); }, (i) => !!i.tod && i.tod.night > 0.35, mats.glow); } }
       // dark mood: a totem in the middle of the square
@@ -2043,6 +2047,7 @@ export class World {
         const sol = [{ x: d.x + ax * mid, z: d.z + az * mid, ax, az, hl: (z1 - z0) / 2, r: 1.6 }];
         const j = d.jetty; if (j) { const jx = Math.cos(j.th), jz = Math.sin(j.th), jm = (j.z0 + j.z1) / 2, row = j.z1 - 3, px = -jz * -2.4 * j.side, pz = jx * -2.4 * j.side;
           sol.push({ x: d.x + jx * jm, z: d.z + jz * jm, ax: jx, az: jz, hl: (j.z1 - j.z0) / 2, r: 1.1 }, { x: d.x + jx * row + px, z: d.z + jz * row + pz, r: 1.5 }); }
+        if (d.places && d.id !== '0,-1') for (const id of ['tavern', 'market', 'wright']) { const p = d.places[id]; if (p) sol.push({ x: d.x + p.x, z: d.z + p.z, r: p.w / 2 + 0.6 }); }   // and the quay its places stand on
         if (pushOut(pos, radius, sol)) hit = true;
       }
       const lim = shoreR(d, Math.atan2(dz, dx)) * 1.03 + radius + (this.tide < -0.45 ? 1.8 : 0);   // at low tide the shallows reach further

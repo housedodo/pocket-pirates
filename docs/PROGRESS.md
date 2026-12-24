@@ -3483,3 +3483,13 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - `src/ui/hailbubble.js`: every ship that speaks (calls.js too) does it in one bubble over her mast; the choices open as the same bubble. Mara's box is hers alone again.
   Below the hull when there is no room above, at the edge when she is off the screen. Phones keep the strip for the choices.
 - Checked headless: signals, answering, the three forced ships, a fisherman's call, a ship astern. Not judged: feel, sound, a real pad.
+
+## 2026-12-24: every harbour is the menu, broken harbours, a silent pier
+- `src/harbourplaceart.js` builds the places of every harbour: Tama's by the landing as before, the others on a timber quay at the foot of the pier (tavern on one side; market and shipwright on the other, away from the jetty). The tavern is a house of the harbour's own family. `World.collide` keeps hulls off the quay.
+- `src/ui/harbourplaces.js`: the trial list of harbours is gone; places come from `d.places`, ordered from left to right, and a place that is shut has no sign. A letter waiting shows on the harbourmaster's sign.
+- `src/brokenplaces.js` (which harbours, what each needs) and `src/systems/rebuild.js` (what you have given, the lines, the thanks, the log's "Still broken"). On seed 1337: Haven Monar (tavern), Harbour Lorow (shipwright), Port Velay (market), Port Monia (market, shipwright), Port Galia (tavern), Port Monay (market), Port Pelina (shipwright, tavern), Port Perto (all three), Port Halell (market); further out about one harbour in three. Three stages: ruin, going up, whole. A burned market still sells food, water and oil, so nobody is stranded.
+- New good: timber (`trade.js`, Free Cays, 16 gold). Prices thanks: `rep.thanks`, 15 per cent off through `jobs.js discount`.
+- `src/systems/quaytalk.js`: what the villagers on the pier used to say, asked for only when you walk into the tavern. The greeting box (`#greet`) and its code are removed. The card after the first throw now comes up when you cast off from the next harbour.
+- Dropped at docking: the notes about the hull, the sails, the letter and the pet. The mending itself still happens.
+- Test: `__game.mend('3,4', 'tavern', 0 | 1 | 2)`.
+- Checked headless: 21 harbours by picture (no sign overlaps or leaves the screen), a tavern and a yard mended with real crates, both kinds of thanks, the burned market, "Ask around", the card after the throw, the back stair, the phone panel. Not checked: how it feels, whether the prices are fair, a real gamepad.

@@ -288,6 +288,7 @@ export class Logbook {
     if (riddles[0]) html += riddles[0].replace('<h3>', '<h3 class="brk">');
     const open = SIDE_GOALS.filter((x) => !g.side[x.id]);
     if (open.length && !this.sec('quests')) html += h3('If you like') + open.map((x) => ent(`${pxi('open')} ${x.title}`, x.text, `${x.reward}g`)).join('');
+    { const rb = this.d.rebuildLog ? this.d.rebuildLog() : []; if (rb.length) html += h3('Still broken') + rb.map((x) => ent(`${pxi('crate')} ${x.name}, ${x.place}`, x.needs)).join(''); }   // the harbours you have seen (systems/rebuild.js)
     html += h3('Done');
     const doneMain = MAIN_GOALS.slice(0, g.i), doneSide = SIDE_GOALS.filter((x) => g.side[x.id]), hist = state.jobHistory || [];
     html += [...doneMain].reverse().map((m) => ent(`${pxi('check')} ${m.title}`, m.where || '', m.reward ? `${m.reward}g` : '', 'done')).join('');   // all of them (the friend could not look back at finished ones)

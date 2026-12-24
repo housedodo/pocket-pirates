@@ -48,7 +48,7 @@ function parse(pane) {
   const flush = () => { if (g.nodes.length) groups.push(g); };
   for (const n of [...pane.childNodes]) {
     if (n.nodeType === 3) { if (n.textContent.trim()) g.nodes.push(el('small', null, esc(n.textContent))); continue; }
-    if (n.matches('p.quote')) { quotes.push(n); continue; }
+    if (n.matches('p.quote, .hbtalk')) { quotes.push(n); continue; }
     if (n.classList.contains('sec')) { flush(); g = { label: plain(n), nodes: [] }; continue; }
     g.nodes.push(n);
   }

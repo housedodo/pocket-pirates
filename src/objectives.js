@@ -171,11 +171,12 @@ export const MAIN_GOALS = [
   {
     id: 'gossip', ch: 4, title: 'Ask around', reward: 18,
     where: 'Any harbour but Tama',   // the slip's second line when the goal has no single place
-    text: 'Somebody in a harbour must know about the hut.',
+    text: 'Somebody in a tavern must know about the hut.',
     intro: ['Harbours hear everything. Somebody at a tavern will know.'],
     outro: [],
-    hints: ['Visit any harbour except Tama. Sailors talk.'],
+    hints: ['Go into the tavern of any harbour except Tama. Sailors talk.'],
     check: (c) => !!c.state.story.hutKnown,
+    tab: 'tavern', mark: [],
   },
   {
     id: 'hut', ch: 5, title: 'Find the hut', reward: 0,

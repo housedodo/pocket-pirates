@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 232ef59 on 2026-12-24. 2210 in-game lines carry an ID.
+into the game. Built from commit 408358e on 2026-12-24. 2215 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2210 lines.
+line says which file it goes back into. 2215 lines.
 
 
 
@@ -639,9 +639,7 @@ line says which file it goes back into. 2210 lines.
   OBJ-0081 | [intro] There are more bottles in the water out here than there used to be. Somebody has a lot to say.
   OBJ-0082 | [outro] They all mention the same thing. A hut. Who writes about a hut?
   OBJ-0083 | [hints] Bottles bob on the open sea. Sail into them.
-  OBJ-0084 | [text] Somebody in a harbour must know about the hut.
   OBJ-0085 | [intro] Harbours hear everything. Somebody at a tavern will know.
-  OBJ-0086 | [hints] Visit any harbour except Tama. Sailors talk.
   OBJ-0087 | [intro] I would rather not go there. But you are the captain.
   OBJ-0088 | [hints] Look at the chart. Was it always there?
 
@@ -768,6 +766,10 @@ line says which file it goes back into. 2210 lines.
 ### OBJ / ADDED 2026-12-24
   OBJ-0211 | Sail close to a passing ship. Not every ship will want to talk.
 
+### OBJ / ADDED 2026-12-24
+  OBJ-0212 | Somebody in a tavern must know about the hut.
+  OBJ-0213 | Go into the tavern of any harbour except Tama. Sailors talk.
+
 ### OBJ / RETIRED (the text is no longer in the game; these IDs are never used again)
     was OBJ-0012 | [text] Perrin's riddle is in your log (Journal). Find the right shore of Hollow Cay Galen and dig.
     was OBJ-0013 | [intro] Now to find the shore that riddle means. Stop the ship there and press E to dig.
@@ -791,6 +793,8 @@ line says which file it goes back into. 2210 lines.
     was OBJ-0077 | [outro] Splendid! They will think twice. For a day or two.
     was OBJ-0078 | [hints] Raiders only fire when they are close. Turn so they are beside you and press Space.
     was OBJ-0079 | [hints] Harbours repair the hull for free, and sell cannonballs.
+    was OBJ-0084 | [text] Somebody in a harbour must know about the hut.
+    was OBJ-0086 | [hints] Visit any harbour except Tama. Sailors talk.
     was OBJ-0089 | Reef the sails (S) until you slow down, then press C to cast a line.
     was OBJ-0090 | Hail a passing ship with E. Not every ship will want to talk.
     was OBJ-0092 | Buy something at a shipyard: paint, sails, a pennant, a figurehead.
@@ -1133,7 +1137,7 @@ line says which file it goes back into. 2210 lines.
 
 
 ####################################################################################################
-## SOURCE GRT   (greetings.js): what harbour folk say when you dock
+## SOURCE GRT   (greetings.js): what harbour folk say in the tavern
 ####################################################################################################
 
 ### GRT / SPEAKERS
@@ -2313,13 +2317,6 @@ line says which file it goes back into. 2210 lines.
   MAIN-0101 | Patching the mainsail...
 
 ### MAIN / d
-  MAIN-0102 | The harbour crew patches up your hull for free.
-  MAIN-0103 | The sailmaker stitches your mainsail whole again.
-
-### MAIN / g
-  MAIN-0104 | A letter waits for you at the harbourmaster's board.
-
-### MAIN / d
   MAIN-0105 | Reading the inscription...
   MAIN-0106 | Half a riddle is not enough to dig by. The other half is written on another arch.
   MAIN-0107 | The crew is still digging out the collapsed hole.
@@ -2555,14 +2552,12 @@ line says which file it goes back into. 2210 lines.
   MAIN-0304 | He has sent you a riddle. Press M and open your orders to read it.
 
 ### MAIN / ADDED 2026-11-12
-  MAIN-0305 | Captain. Just yourself again? I will put you down as one.
   MAIN-0306 | Mara reaches for the die. Her fingers close round it, and it does not move. She tries again. "Slippery thing," she says, and laughs, a little too quickly.
   MAIN-0307 | The lamp throws one shadow across the deck.
   MAIN-0308 | The innkeeper counted heads last night, got one, and charged you for one.
   MAIN-0309 | Mara does not say anything for a long while.
 
 ### MAIN / ADDED 2026-11-12
-  MAIN-0310 | In the Cays they say the dark keeps quiet while somebody plays.
   MAIN-0311 | She writes your question on a clean line: WHO COUNTS? Under it, one word. YOU. Every line above it, as far back as the book goes, ends with the same word.
 
 ### MAIN / ADDED 2026-11-13
@@ -2573,8 +2568,6 @@ line says which file it goes back into. 2210 lines.
   MAIN-0314 | A customs cutter comes alongside, looks in the hold and stamps your papers. +5 gold.
   MAIN-0315 | The lamp needs ${RELIGHT_OIL} oil. You have ${Math.floor(state.oil)}.
   MAIN-0316 | The light is burning again. The keeper pays ${RELIGHT_PAY} gold${k ? ` and marks ${k} island${k > 1 ? 's' : ''} on your chart` : ''}.
-  MAIN-0317 | In by the buoys. The harbourmaster ticks a line in the book.
-  MAIN-0318 | The Brotherhood pays the bounty: +${b} gold.
   MAIN-0319 | They fill the lamp, fold sailcloth into the locker and mend the hull. They keep ${tk.label}. Nobody says thank you.
   MAIN-0320 | They fill the lamp, fold sailcloth into the locker and mend the hull. They ask for nothing. That is worse.
   MAIN-0321 | The Guild takes the oil: +${v} gold.
@@ -2683,7 +2676,6 @@ line says which file it goes back into. 2210 lines.
 ### MAIN / ADDED 2026-11-24
   MAIN-0401 | You pay the harbourmaster ${g} gold. A boy comes down and takes your line.
   MAIN-0402 | They want ${owed(d.region)} gold before anyone will take your line.
-  MAIN-0404 | Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.
 
 ### MAIN / ADDED 2026-11-25
   MAIN-0406 | There is a water stair round the far side, Captain. Nobody watches it after dark.
@@ -2748,7 +2740,6 @@ line says which file it goes back into. 2210 lines.
   MAIN-0456 | That night the light turns once, slowly, and does not stutter. From the gallery Hesper waves the lamp at you, like a girl.
   MAIN-0457 | "Melt down Crown plate and we will cast it here. Sabe always said a harbour without a bell is only a beach."
   MAIN-0458 | They hang it at noon. At dusk it rings the evening in, and the fog goes back a little to listen.
-  MAIN-0460 | The masons look her over and caulk what the sea opened. Hesper will not take money for it.
 
 ### MAIN / ADDED 2026-11-28
   MAIN-0461 | A clerk unrolls it without looking up. "Sign, and the Crown sells you its plate at any of its harbours. Fourteen hundred."
@@ -2858,9 +2849,6 @@ line says which file it goes back into. 2210 lines.
   MAIN-0585 | Perrin: "Be a dear and carry the enclosed to the harbourmaster at ${d.name}, ${state.story.check.dir} of Tama. It is sealed, and it stays sealed. If anyone asks, it is about the weather. It is not about the weather."
   MAIN-0586 | The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed. (Ship's book)
   MAIN-0587 | The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.
-
-### MAIN / ADDED 2026-12-15
-  MAIN-0588 | Nell comes back from the quay: "${h.text}"
 
 ### MAIN / ADDED 2026-12-15
   MAIN-0589 | A cold fire, a hammock, a tin of biscuit, unopened. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
@@ -3035,6 +3023,25 @@ line says which file it goes back into. 2210 lines.
   MAIN-0744 | There! ... Yes, all right. Yours. Something was the matter with my sails.
   MAIN-0745 | There! Mine, I think. Leave it with the harbour master, Captain. A pleasure.
 
+### MAIN / ADDED 2026-12-24
+  MAIN-0746 | "It started in the fish shed. By morning there was the sea and there was me."
+  MAIN-0747 | "Forty stalls. My mother had the one on the end."
+  MAIN-0748 | "The posts are up. I walk through it every night, to see where I will stand."
+  MAIN-0749 | "I have two hands and no wood. The timber boats stopped calling."
+  MAIN-0750 | "That keel has been laid four years. I sweep it."
+  MAIN-0751 | "Smell that? That is cut timber. I had forgotten."
+  MAIN-0752 | "The roof went in the spring blow. We heard it land, a long way out."
+  MAIN-0753 | "We still open. You will want a hat."
+  MAIN-0754 | "Walls, look. A man could lean on that."
+  MAIN-0755 | You do not pay full here. Not you, not ever. I have told them all.
+  MAIN-0756 | We went round with a hat. Take it, Captain, or they will be offended.
+  MAIN-0757 | My father buried something on ${t.d.name}, ${way(t.d)} of here. He made a rhyme of it, so I would not forget. Here.
+  MAIN-0758 | There is a wreck ${way(w)} of here that we do not talk about to strangers. You are not a stranger.
+
+### MAIN / ADDED 2026-12-24
+  MAIN-0759 | In the Cays they say the dark keeps quiet while somebody plays.
+  MAIN-0760 | Captain. Just yourself again? I will put you down as one.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -3055,6 +3062,9 @@ line says which file it goes back into. 2210 lines.
     was MAIN-0097 | Bring the ship to a full stop first (S to reef the sails).
     was MAIN-0098 | Bring the ship to a full stop first (S to reef the sails).
     was MAIN-0100 | Bring the ship to a stop to patch the sail (S, and wait).
+    was MAIN-0102 | The harbour crew patches up your hull for free.
+    was MAIN-0103 | The sailmaker stitches your mainsail whole again.
+    was MAIN-0104 | A letter waits for you at the harbourmaster's board.
     was MAIN-0108 | Nothing here but sand. Reread the riddle in your log (Journal) and try another shore.
     was MAIN-0112 | The tide comes in and fills every hole. The crew waits for it to go out again.
     was MAIN-0121 | Down in the green dark: a ship on her side, KESTREL on the stern. Her strongbox comes up, and her bell, still ringing. (+180 gold)
@@ -3114,9 +3124,14 @@ line says which file it goes back into. 2210 lines.
     was MAIN-0294 | News from the ${sh.name}: ${lines[Math.floor(rng() * lines.length)]}
     was MAIN-0295 | Message taken: deliver ${j.item} to ${j.toName} (+${j.reward}g)
     was MAIN-0299 | The harbourmaster hands you a folded note from Old Perrin. (Ship's book)
+    was MAIN-0305 | Captain. Just yourself again? I will put you down as one.
+    was MAIN-0310 | In the Cays they say the dark keeps quiet while somebody plays.
+    was MAIN-0317 | In by the buoys. The harbourmaster ticks a line in the book.
+    was MAIN-0318 | The Brotherhood pays the bounty: +${b} gold.
     was MAIN-0352 | At the bottom of the tide the wall leaves a road of glass water. Miss the hour and it takes your planks.
     was MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.
     was MAIN-0403 | Nobody comes down to take your line. The harbourmaster watches from a window. (E again: pay what they say is owed, ${owed(d.region)} gold.)
+    was MAIN-0404 | Somebody on the quay starts to say something, sees who it is, and talks about the weather instead.
     was MAIN-0405 | Ines comes back from the quay: "${h.text}"
     was MAIN-0415 | The Gull went under. A fisherman dragged you to ${tgt.name}. You lost ${lost} gold${hold ? ', and the hold is empty' : ''}; the stores are gone, the hull is patched.
     was MAIN-0420 | Nobody comes down to take your line. On the lighthouse steps her chair stands empty, a note under the lamp.
@@ -3124,6 +3139,7 @@ line says which file it goes back into. 2210 lines.
     was MAIN-0427 | "Sabe in Galra taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
     was MAIN-0436 | A cold fire, a hammock, a tin of biscuit with the lid on. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
     was MAIN-0459 | Hesper comes down the steps with a roll of canvas under her arm. "The old lamp-room hangings. Sails, if you want them. The light does not need them now."
+    was MAIN-0460 | The masons look her over and caulk what the sea opened. Hesper will not take money for it.
     was MAIN-0465 | A man in a good coat is waiting at the foot of the gangplank with a box of papers. "Ambrose Teague. The guilds send me to keep your charters straight. I need very little room." He takes less than that, and the hold seems bigger for it.
     was MAIN-0470 | She holds them up by the tail to show the whole kitchen.
     was MAIN-0472 | The cake leans a little. Nobody minds.
@@ -3164,6 +3180,7 @@ line says which file it goes back into. 2210 lines.
     was MAIN-0516 | There is a crate of good tea with your name chalked on it every time you come in.
     was MAIN-0551 | Out of the silt inside the ring of stones. Palm-sized, and warm on one side only.
     was MAIN-0553 | Black links, none of them rusted. Each link is cut from the one before.
+    was MAIN-0588 | Nell comes back from the quay: "${h.text}"
 
 
 ####################################################################################################

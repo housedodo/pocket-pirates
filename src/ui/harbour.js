@@ -1,5 +1,7 @@
 // The harbour screens: the board (errands, commissions, letters, passengers), the market, the tavern (rest, harbour life, games),
 // the shipwright, greetings at the pier, the ship's companions, and the marks that tell the tutorial where to click.
+import { talkAt } from '../systems/quaytalk.js';
+import { bindRebuild, mendStage, rebuildRows } from '../systems/rebuild.js';
 import { seatRows, bindSeatRows, seatStepDone } from '../systems/seats.js';
 import { chartered, charterSell } from '../systems/charter.js';
 import { hash2 } from '../util.js';
@@ -124,6 +126,10 @@ function renderHarbourPane() {
   $('hbWide').classList.toggle('shop', rt.hbTab === 'wright' || rt.hbTab === 'market');   // shops get a wider panel
   const SV = (k) => !d.services || d.services.includes(k);   // a harbour that sells less than the usual (namedisles.js `services`: Caravan Reef, trade and stores only)
   const FL = feelOf(rt.harbourIsl && rt.harbourIsl.desc), feelLine = (t) => (t ? `<p class="quote">${t}</p>` : '');   // how the harbour is doing, felt ashore (systems/harbours.js FEEL)
+  const said = !placesOn() || rt.hbAll || rt.hbAt === rt.hbTab ? talkAt(d, rt.hbTab) : '';   // somebody speaks to you here (systems/quaytalk.js); never while a pane is only drawn to be read
+  html += said;
+  const hurt = mendStage(rt.hbTab, d) < 2;   // burned, bare or roofless (systems/rebuild.js): only what it needs
+  if (hurt && rt.hbTab !== 'market') { pane.innerHTML = html + rebuildRows(d, rt.hbTab); bindRebuild(pane, d, rt.hbTab, renderHarbour); return; }
   if (rt.hbTab === 'board' && FL.back) { pane.innerHTML = html + feelLine(FL.board); lockPane(state, $('hbPane')); tutorialMarks(); return; }   // the back door: nobody at the board at night (systems/harbours.js)
   if (rt.hbTab === 'board') {
     // finish what you came for first: deliveries, passengers and finished commissions for this harbour
@@ -410,6 +416,10 @@ function renderHarbourPane() {
     pane.querySelectorAll('button[data-gtake]').forEach((b) => b.addEventListener('click', () => { takeBack(b.dataset.gtake); G.audio.play('ui'); toast(`The ${b.dataset.gtake === 'bell' ? 'bell' : 'boat'} comes back aboard.`, false, 3000); renderHarbour(); }));
     rt.upFlash = null;
   }
+  if (hurt) {   // the burned market: what it needs, and the man with the cart (food and water, oil)
+    const cart = ['buyStores', 'buyOil'].map((id) => $(id) && $(id).closest('.qrow')).filter(Boolean);
+    pane.innerHTML = said + rebuildRows(d, 'market'); pane.append(...cart); bindRebuild(pane, d, 'market', renderHarbour);
+  }
   lockPane(state, $('hbPane'));   // what the story has not reached yet is greyed out (gates.js)
   tutorialMarks();
 }
@@ -497,32 +507,6 @@ export function postBadges(d, rep) {
   if (lettersAt(d).length) $('hbTabs').querySelector('[data-t="board"] em').innerHTML = pxi('letter');   // a little letter on the sign
   set('tavern', ''); set('wright', canUp ? '!' : ''); set('sail', '');
 }
-export function showGreeting(d, say) {
-  const isl = rt.harbourIsl;
-  G.openModal('greet'); rt.harbourIsl = isl;
-  G.greetEl.classList.toggle('dark', !!say.dark);
-  $('grName').textContent = d.name; $('grFace').src = portrait(say.speaker); $('grWho').textContent = speakerName(say.speaker);
-  $('grTxt').textContent = ''; $('grMore').classList.remove('on');
-  rt.greetNow = { say, shown: 0, timer: setInterval(() => {
-    const t = rt.greetNow.say.text; rt.greetNow.shown++; greetText(t.slice(0, rt.greetNow.shown), say.slow);
-    if (rt.greetNow.shown % 3 === 1 && /[A-Za-z0-9]/.test(t[rt.greetNow.shown - 1] || '')) G.audio.blip(!!say.dark, true);   // the villager's voice, softly
-    if (rt.greetNow.shown >= t.length) { clearInterval(rt.greetNow.timer); rt.greetNow.timer = null; $('grMore').classList.add('on'); }
-  }, say.slow ? 1300 : say.slowWord ? 320 : 34) };   // the stare: one dot at a time, slowly
-}
-export function greetText(t, dots) {
-  if (dots) $('grTxt').innerHTML = '<i class="gdot"></i>'.repeat(t.length); else $('grTxt').textContent = t;
-}
-export function greetAdvance() {
-  if (!rt.greetNow) return;
-  if (rt.greetNow.timer) { clearInterval(rt.greetNow.timer); rt.greetNow.timer = null; greetText(rt.greetNow.say.text, rt.greetNow.say.slow); $('grMore').classList.add('on'); return; }
-  const said = rt.greetNow.say; rt.greetNow = null;
-  if (said.endsDemo && state.story.demoEnd === 'pending') {   // someone spoke of the throw: that is where the demo ends
-    state.story.demoEnd = 'done'; G.closeModal(); setTimeout(G.showDemoEnd, 1800); return;
-  }
-  const isl = rt.harbourIsl; G.closeModal(true); rt.harbourIsl = isl;
-  $('hbSaid').textContent = ''; { const q = $('hbLine'); q.textContent = said.slow ? '' : `"${said.text}"`; q.style.display = said.slow ? 'none' : 'block'; }   // the line stays at the top of the board panel while you are ashore
-  G.openModal('harbour');
-}
 const gearCost = (g, lv, rep, region) => Math.ceil(g.cost[lv] * priceHere(g.id, region) * discount(rep) * G.costMul());
 function gearCards(d, rep) {
   return '<div class="sec">FOR GOING DOWN AND IN</div><div class="upgrid">' + GEAR.map((g) => {
@@ -587,8 +571,5 @@ export function initHarbour() {
   // one quiet line when the Lady's last throw moved the prices; nobody says why
   priceNote = () => { const k = G.dreamCost(rt.harbourIsl && rt.harbourIsl.desc.id); return k > 1 ? '<small>Prices are up today. Nobody says why.</small>' : k < 1 ? '<small>Prices are down today. Everyone seems to have slept well.</small>' : ''; };
   rt.harbourLine = '', rt.hbShipLine = '';
-  // the greeting: a villager's line types out in a box like Mara's, then the harbour menu comes up
-  rt.greetNow = null;
-  $('grBox').addEventListener('click', () => greetAdvance());
   rt.upFlash = null;   // the card just bought: it flashes gold once
 }

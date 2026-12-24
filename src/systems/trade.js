@@ -8,6 +8,7 @@ import { hash2, mulberry32 } from '../util.js';
 export const GOODS = {
   cloth: { name: 'Bolts of cloth', one: 'cloth', from: 'crown', base: 22 },
   coir:  { name: 'Coir rope', one: 'coir rope', from: 'free', base: 18 },
+  timber: { name: 'Timber', one: 'timber', from: 'free', base: 16 },   // what a broken harbour is mended with (systems/rebuild.js, 2026-12-24)
   // spices (owner, 2026-11-24: "spices are only available in specific spots"): never sold at a market, only found (systems/spice.js);
   // wanted dear in their waters, and the Guild pays well for any
   pepper:   { name: 'Pepper', one: 'pepper', found: true, base: 46, wanted: ['crown', 'lantern'] },

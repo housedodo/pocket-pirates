@@ -74,6 +74,8 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 34. **`main.js` is too large; do not make it larger without need.** A new system gets its own file (as `table.js` did) and a row in `docs/AREAS.md` and `docs/DESIGN.md`.
 35. **Trials go behind a URL flag, and the losers are deleted** when one is chosen. No dead variants stay in the tree.
 36. **Shared files** (`main.js`, `index.html`, `PROGRESS.md`) are edited in small, local pieces. In `index.html`, a later rule of equal weight wins: add new rules next to the ones they belong with, or raise the selector.
+36a. **Docking is silent** (owner, 2026-12-24). Nothing speaks, toasts or opens a box when you tie up. A line somebody has for you goes to `systems/quaytalk.js` (`heard`, or the tavern's one voice a day).
+36b. **A ruin is seen, not explained** (owner, 2026-12-24). A broken place has its owner's one line and what it needs. No text says what happened or what you will get.
 
 ## Working
 37. **After a change:** build (`npx vite build`), look at it in the headless browser, commit, push. Say what was verified and what was not.

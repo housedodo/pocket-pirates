@@ -89,7 +89,7 @@ export function soundSituation() {
   if (!rt.started || rt.titleScene) f.add('title');
   else if (!rt.modal) f.add('sailing');
   if (rt.modal === 'harbour') f.add('harbour'); if (rt.modal === 'yard') f.add('yard'); if (rt.modal === 'hut') f.add('hut'); if (rt.modal === 'cave') f.add('cave');
-  if (rt.modal === 'chart') f.add('chart'); if (rt.modal === 'card') f.add('log'); if (rt.modal === 'greet') f.add('talk'); if (rt.modal === 'pause') f.add('paused');
+  if (rt.modal === 'chart') f.add('chart'); if (rt.modal === 'card') f.add('log'); if (rt.modal === 'pause') f.add('paused');
   if (G.fishing.active) f.add('fishing');
   if (G.traffic.ships.some((s) => s.hostile && !s.sinking && Math.hypot(s.x - G.ship.pos.x, s.z - G.ship.pos.z) < 90)) f.add('combat');
   if ($('demoend').classList.contains('show')) f.add('ending');
