@@ -3634,3 +3634,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Owner: "Your advice". **The voyage tool is cut** (`npm run workshop:voyage`, its Workshop tab): it was built for parts with prices and crashed since they are built. **The masterwork bench's leftover code is cut** (`workshops.js`).
 - The Raven's two cards before the page are only their button now (`card.bare`), so the shots are seen whole.
 - Left for the owner after playing: the impact report (`workshop:report`, does not start) and the instructions box in the tavern games (covers part of them on a small window).
+
+## 2026-12-24: the impact report runs again
+- Two faults in `tools/workshop`: the catalogue threw on a version without the raider crews, and `report.cjs` hid that behind "did not start" (its 30 s start limit also covered the whole measurement). Both fixed; the saved report is main before today's merges against now.
+- It finds one new collision: at Port Velay the Gull sails through something drawn at hull height (3.1 out from the solid edge), and the rigging goes through something there. Not fixed.
+- The quay collisions of the earlier saved report are gone.

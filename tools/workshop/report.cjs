@@ -17,8 +17,9 @@ async function measure(game, rev) {
     const t0 = Date.now(); while (!/Local/.test(log)) { if (Date.now() - t0 > 20000 || vite.exitCode !== null) throw new Error('the measuring server did not start:\n' + log.slice(-800)); await new Promise((r) => setTimeout(r, 100)); }
     browser = await playwright.chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
     const p = await browser.newPage(); let err = ''; p.on('pageerror', (e) => { err = err || e.stack || String(e); });
-    await p.goto(`http://127.0.0.1:${port}/probe.html`); await p.waitForFunction(() => window.__probe || window.__probe_error, null, { timeout: 30000 }).catch(() => { throw new Error('the game did not start: ' + (err || 'no reason given')); });
-    return await Promise.race([p.evaluate(() => window.__probe), new Promise((_, no) => setTimeout(() => no(new Error('measuring took longer than three minutes')), 180000))]);
+    await p.goto(`http://127.0.0.1:${port}/probe.html`); await p.waitForFunction(() => !!(window.__probe || window.__probe_error), null, { timeout: 60000 }).catch((e) => { throw new Error('the game did not start: ' + (err || e.message)); });
+    let timer; const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error('measuring took longer than three minutes')), 180000); });
+    try { return await Promise.race([p.evaluate(() => window.__probe).catch((e) => { throw new Error('the game could not be measured: ' + e.message); }), late]); } finally { clearTimeout(timer); }
   } finally { if (browser) await browser.close(); vite.kill(); }
 }
 /** an older version: its src and page, taken out of git into a folder of its own */

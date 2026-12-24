@@ -47,7 +47,7 @@ export async function buildCatalogue(K) {
   const wrapShip = (parts) => { const g = new THREE.Group(); parts.root.position.set(0, 0, 0); g.add(parts.root); for (const s of parts.sails || []) { s.pivot.rotation.y = 0.5; s.pivot.scale.setScalar(s.s || 1); } return { group: g, floats: true, lamps: parts.lamps }; };
   for (const [k, def] of Object.entries(traffic.KINDS)) for (const f of Object.values(sectors.FACTIONS)) add('Ships', `${k}-${f.id}`, `${cap(def.label)}, ${f.name}`, 'src/traffic.js', () => wrapShip(T.build(k, f, false)));
   for (const k of Object.keys(traffic.KINDS)) add('Ships', `${k}-pale`, `${cap(traffic.KINDS[k].label)}, pale`, 'src/traffic.js', () => wrapShip(T.build(k, sectors.FACTIONS.drowned, true)));
-  for (const [id, def] of Object.entries(raiders.CREWS)) add('Ships', `crew-${id}`, `${def.name} (${id})`, 'src/systems/raiders.js', () => {
+  for (const [id, def] of Object.entries(raiders.CREWS || {})) add('Ships', `crew-${id}`, `${def.name} (${id})`, 'src/systems/raiders.js', () => {
     G.ship = G.ship || { pos: new THREE.Vector3(), heading: 0 };
     const s = raiders.spawnCrew(id, 0, 0); T.scene.remove(s.root); T.ships.length = 0; return wrapShip(s);
   });
