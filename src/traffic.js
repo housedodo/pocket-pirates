@@ -1,4 +1,4 @@
-import { armRaider, raiderSubmits, raiderSpared, SUBMIT_AT, SPARED_AT } from './systems/danger.js';
+import { armRaider, raiderSubmits, raiderSpared, raiderWatch, huntSpeed, SUBMIT_AT, SPARED_AT } from './systems/danger.js';
 import { raiderChance } from './regions.js';
 import { rt } from './core/runtime.js';
 import * as THREE from 'three';
@@ -284,9 +284,11 @@ export class Traffic {
       if (s.sinking) { s.sinkT += dt; s.speed *= Math.max(0, 1 - dt); if (s.sinkT > 5) { this.scene.remove(s.root); if (s.wake) s.wake.dispose(this.scene); this.ships.splice(i, 1); continue; } }
       else if (s.hostile) {
         const dx = ship.pos.x - s.x, dz = ship.pos.z - s.z, dd = Math.hypot(dx, dz);
-        s.engaged = dd < 85;
+        const knows = s.crew ? true : raiderWatch(s, dd, dt);
+        if (!s.hostile) continue;   // shaken off this frame
+        s.engaged = knows && dd < 85;
         const sight = rt.darkSight ?? 1;   // running dark at night they lose you sooner and find you later (systems/seacraft.js, improvement 7)
-        if (dd > (s.crew === 'wolves' ? 420 : 210) * sight && s.age > 20) s.hostile = false;   // they give up the chase when you pull away
+        if (s.crew && dd > (s.crew === 'wolves' ? 420 : 210) * sight && s.age > 20) s.hostile = false;   // they give up the chase when you pull away
         if (dread > 0.55) { s.hostile = false; s.engaged = false; s.heading = Math.atan2(-dx, dz); s.speed = K.speed[1]; }   // in deep water the raiders want nothing to do with you: they break off and run (2026-11-13)
         else if (s.submitted || (!s.crew && s.hp < s.maxHp * SUBMIT_AT)) {   // beaten, she strikes her colours and runs (systems/danger.js mercy): let her go, or run her down
           if (!s.submitted) { s.submitted = true; if (s.flag) s.flag.visible = false; raiderSubmits(s); }
@@ -295,11 +297,11 @@ export class Traffic {
         } else if (s.hp < s.maxHp * 0.25) {   // (a named ship) badly hurt she runs (G-22): turns away at her slow speed and stops firing; still yours to sink
           s.engaged = false; s.heading += clamp(angleDiff(s.heading, Math.atan2(-dx, dz)), -0.7 * dt, 0.7 * dt); s.speed = K.speed[0];
         } else if (s.crew === 'wolves' && !s.struck) {   // the Red Widow steers and sets her own pace (systems/raiders.js crewTick): she is faster than the Gull, always
-        } else if (dd < 170 * sight) {
+        } else if (knows && (s.crew ? dd < 170 * sight : true)) {
           let want = Math.atan2(dx, -dz);
           if (dd < 50 && !(ship.speed < 3.5 && (s.threat || 0) >= 0.85)) want += s.circle * 1.45;   // she circles a ship under way; one lying still she comes alongside to board (systems/danger.js)
           if (!(s.engaged && s.warned)) s.heading += clamp(angleDiff(s.heading, want), -0.7 * dt, 0.7 * dt);   // she holds her turn between the tell and the shot (combat.js)
-          s.speed = K.speed[1] * 0.95;
+          s.speed = s.crew ? K.speed[1] * 0.95 : huntSpeed(s, K.speed[1], wind);
         } else s.speed = Math.max(s.speed, K.speed[0]);   // never idle in the water
       }
       if (s.special === 'customs' && !s.inspected) {   // a customs cutter comes alongside once, looks in the hold, and goes on its way

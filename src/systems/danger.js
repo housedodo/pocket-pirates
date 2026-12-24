@@ -18,13 +18,16 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { hurtPlayer } from './storybeats.js';
 import { cargo } from './trade.js';
+import { shallowAt } from './shallows.js';
+import { angleDiff, smoothstep, clamp } from '../util.js';
 import * as THREE from 'three';
 import { scene } from '../core/engine.js';
 
 // ---- the numbers (tune by hand)
 export const REGION_THREAT = { home: 0.6, free: 0.85, crown: 1.0, lantern: 1.0, reef: 1.25, drowned: 1.3 };
 export const DAY_GROWTH = 0.5, DAY_FULL = 30;            // threat rises by half again over the first 30 days
-export const HIT = [9, 13];                               // a raider's round shot at threat 1 (was 7-10 at every threat)
+export const HIT = [11, 15];                              // a raider's round shot at threat 1 (owner, 2026-12-24: raiders stay strong)
+export const RAIDER_HULL = 1.5;                           // and her hull: the Gull's two guns are not made to win this
 export const FIRE_P = 0.28, FIRE_HULL = 0.13;             // chance a hit sets the deck alight; less per hull level
 export const FIRE_DPS = 1.4, FIRE_TIME = 9;               // hull lost a second while it burns; seconds until it is out on its own
 export const BOARD_R = 7.5, BOARD_SLOW = 3.5, BOARD_TIME = 3.2;   // alongside, slower than this, for this long: they are over the rail
@@ -34,11 +37,45 @@ export const threatAt = (region) => (REGION_THREAT[region] || 1) * (1 + DAY_GROW
 /** traffic.js: a raider is armed for her water (her hull grows with the threat) */
 export function armRaider(s) {
   const th = threatAt((s.faction && s.faction.id) || 'free');
-  s.threat = th; s.maxHp = s.hp = Math.round(s.hp * (0.8 + 0.4 * th));
+  s.threat = th; s.maxHp = s.hp = Math.round(s.hp * RAIDER_HULL * (0.8 + 0.4 * th));
 }
 /** combat.js: her shot (damage, spread) and the time to her next one */
 export const raiderShot = (s) => { const th = s.threat || 1; return { dmg: (HIT[0] + Math.random() * (HIT[1] - HIT[0])) * th, spreadK: 1 / Math.sqrt(th), cdK: 1 / (0.8 + 0.2 * th) }; };
 
+// ---- run first (owner, 2026-12-24: "you wouldn't just want to engage... rather flight than fight and only if it is necessary").
+// A raider has to see you before she comes. After that she can be shaken: she is faster running before the wind and slow close to it, she
+// grounds where the Gull slips over, she loses a dark ship at night or in fog, she breaks off under a harbour's guns, and she can be bought
+// off (the crate or the purse she shouts for, systems/calls.js). None of the named crews works this way (systems/raiders.js).
+export const SEE_DAY = 130, SEE_NIGHT = 70, SEE_DARK = 40;   // how near before she sees you: by day, at night with the lamp lit, with it out
+export const LOSE_R = 260, DARK_LOSE_R = 60, DARK_LOSE_T = 5, HARBOUR_R = 90, AGROUND_T = 6, PURSE = 0.25;   // what a raider asks: a share of the purse, never less than her own price (systems/calls.js)
+const thick = () => tod.night > 0.5 || (G.weather && G.weather.fog > 0.5);
+/** she has lost you (or been paid): she turns away for good */
+export function shakeOff(s, quiet = false) {
+  if (!s.hostile) return;
+  s.hostile = false; s.engaged = false; s.lost = true; s.heading = Math.atan2(s.x - G.ship.pos.x, -(s.z - G.ship.pos.z));
+  if (!s.aware) return;
+  state.stats.escaped = (state.stats.escaped || 0) + 1;
+  if (!quiet) mara('lostHer');
+}
+/** traffic.js, each frame for a hostile raider: does she know of you? has she lost you? Returns false while she only cruises */
+export function raiderWatch(s, dd, dt) {
+  const ship = G.ship;
+  if (!s.aware) {
+    const see = tod.night > 0.6 ? (rt.lampOut ? SEE_DARK : SEE_NIGHT) : SEE_DAY * (G.weather && G.weather.fog > 0.5 ? 0.5 : 1);
+    if (dd < see && s.age > 3) { s.aware = true; mara('seenUs'); }
+    else if (!s.spotted && rt.glass > 0.6 && dd < 300) { s.spotted = true; mara('blackSail'); }   // the glass: you see her first
+    return !!s.aware;
+  }
+  s.darkT = rt.lampOut && thick() && dd > DARK_LOSE_R ? (s.darkT || 0) + dt : 0;
+  s.groundT = shallowAt(s.x, s.z) ? (s.groundT || 0) + dt : 0;
+  if (s.darkT > DARK_LOSE_T || s.groundT > AGROUND_T || dd > LOSE_R || (G.world && G.world.nearest(ship.pos.x, ship.pos.z, HARBOUR_R, ['harbour']))) shakeOff(s);
+  return true;
+}
+/** her speed when she is after you: over the Gull's before the wind, well under it close to the wind, and nothing much over a bank */
+export function huntSpeed(s, top, wind) {
+  const a = Math.abs(angleDiff(s.heading, wind.dir));
+  return top * (1.35 - 0.9 * smoothstep(0.35 * Math.PI, 0.75 * Math.PI, a)) * clamp(wind.strength || 1, 0.85, 1.15) * (s.groundT > 0 ? 0.25 : 1);
+}
 /** main.js passes this as onHitPlayer: the hurt, and now and then a fire */
 export function playerHit(dmg, owner) {
   hurtPlayer(dmg);

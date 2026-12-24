@@ -38,6 +38,10 @@ export const MARA_TELLS = {
   ghostHail: 'That was your voice, Captain.',
   blockade: 'There is a boom across the harbour mouth. It will be that dark ship, Captain.',
   // ---- aboard
+  blackSail: 'Black flag off there, Captain. They have not seen us. Let us keep it so.',
+  seenUs: 'They have seen us. Close to the wind, Captain. That is where we are quicker.',
+  lostHer: 'They have dropped away, Captain. Breathe.',
+  boughtOff: 'Let them have it. We keep the ship.',
   sickBad: 'I cannot feel my feet on the ladder, Captain. Fruit. Today.',
   crewSmiling: '{x} did not come back. Somebody saw them go down to the water. Smiling, they said.',
   counting: 'I counted us again, Captain. I keep getting one too many.',

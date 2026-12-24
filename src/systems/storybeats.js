@@ -232,6 +232,7 @@ export function hurtPlayer(dmg) {
   if (state.hp <= 0) sinkPlayer();
 }
 export function onHitEnemy(s, dmg, kind) {
+  s.aware = true;   // fire on her and she knows (systems/danger.js)
   if (kind === 'chain') {   // chain shot (combat.js): the rigging goes; with none left she strikes her colours and waits to be boarded
     s.rig = Math.max(0, (s.rig == null ? 1 : s.rig) - CHAIN_RIG); if (s.rig < 0.01) s.rig = 0; s.hp = Math.max(1, s.hp - dmg);
     if (s.rig <= 0 && !s.struck) { s.struck = true; s.engaged = false; mara('struck'); }
@@ -242,7 +243,7 @@ export function onHitEnemy(s, dmg, kind) {
   if (s.hp > 0) return;
   if (crewStruck(s)) return;   // a named ship strikes instead of sinking (systems/raiders.js)
   s.sinking = true; s.hostile = false; s.state = 'done'; s.engaged = false;
-  const gold = Math.round((45 + Math.random() * 70) * KINDS[s.kind].scale * (s.submitted ? 0.5 : 1));   // cannonballs are only ever bought, so every volley counts; a ship that ran threw half her hold over the side
+  const gold = Math.round((20 + Math.random() * 35) * KINDS[s.kind].scale * (s.submitted ? 0.5 : 1));   // cannonballs are only ever bought, so every volley counts; a ship that ran threw half her hold over the side
   state.gold += gold; state.stats.sunk++; life.news(state, 'raider');
   if (s.submitted) { raiderHunted(s); coins(gold); return; }   // no bounty for that, and it is kept (systems/danger.js)
   const reef = sectorAt(s.x, s.z, state.seed).faction.id === 'reef';   // the Brotherhood pays for its own raiders' wrecks (regions.js BOUNTY)

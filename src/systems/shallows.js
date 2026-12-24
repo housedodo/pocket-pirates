@@ -172,6 +172,8 @@ function build() {
   built = true;
   for (const g of GROUPS) { const at = placeGroup(g); if (at) groups.push(buildGroup(g, at)); }
 }
+/** is (x, z) over a shelf or a bank? A raider's keel finds it (systems/danger.js): the Gull draws less and slips over its edge */
+export const shallowAt = (x, z) => shelves.some((s) => Math.hypot(x - s[0], z - s[1]) < s[2]);
 /** main.js: the shelves near (x, z) for the sea's shallow water, as [x, z, r, dist] */
 export function shelvesNear(x, z, R = 500) {
   const out = [];

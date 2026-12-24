@@ -417,7 +417,7 @@ function act(a) {
     raider: () => {   // a hostile Reef ship off the beam, heading for the Gull (traffic.js spawnAt); Space fires, B switches round and chain shot
       const side = ship.heading + Math.PI / 2, x = ship.pos.x + Math.sin(side) * 70, z = ship.pos.z - Math.cos(side) * 70;
       const r = gm.traffic.spawnAt(p, 'reef', x, z, Math.atan2(ship.pos.x - x, -(ship.pos.z - z)), 'live', null, true);
-      if (r) { r.age = 0; toast(`Dev: a ${p} raider off the beam`, false, 2500); }
+      if (r) { r.age = 0; r.aware = true; toast(`Dev: a ${p} raider off the beam`, false, 2500); }
       if (state.ammo < 10) state.ammo = 10;
     },
     ghost: () => { if (!gm.ghosts.on) toast('Dev: ghosts are the full game, seed 1337 only', false, 2500); else gm.ghosts.summon(p, ship, gm.stage ? gm.stage.wave : 1); },

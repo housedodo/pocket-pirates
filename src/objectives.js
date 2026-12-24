@@ -294,7 +294,7 @@ export const SIDE_GOALS = [
   // optional since the hut was moved forward: they were main goals of chapter IV
   { id: 'errand', title: 'Odd jobs', reward: 24, text: 'Take a commission from a harbour board (fish, fruit, crates...) and hand it in.', check: (c) => (c.state.stats.commissions || 0) >= 1 },
   { id: 'salvage', title: 'Salvage rights', reward: 24, text: 'Find a half-sunk wreck in open water and salvage it (E).', check: (c) => (c.state.stats.wrecks || 0) >= 1 },
-  { id: 'raider', title: 'Teach a raider a lesson', reward: 36, text: 'Raiders sail the Reef waters. Sink one: Space fires the cannons at an attacking raider.', check: (c) => (c.state.stats.sunk || 0) >= 1 },
+  { id: 'raider', title: 'Show them your stern', reward: 36, text: 'Raiders sail the Reef waters. Get away from one: hold close to the wind, go dark at night, run for a harbour or buy them off.', check: (c) => (c.state.stats.escaped || 0) >= 1 },
 ];
 
 // one-off remarks the mate makes when things happen

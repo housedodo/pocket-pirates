@@ -195,7 +195,7 @@ function doInteract(tg) {
   if (tg.kind === 'board') {   // a raider that struck her colours: her hold, and she is left to drift
     if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: 'Boarding...', need: 3.5, done: () => {
       const s = tg.s; if (s.boarded) return; s.boarded = true; s.hostile = false; s.state = 'done';
-      const gold = Math.round((70 + Math.random() * 90) * (s.scale || 1)), balls = 4 + Math.floor(Math.random() * 6);
+      const gold = Math.round((40 + Math.random() * 50) * (s.scale || 1)), balls = 4 + Math.floor(Math.random() * 6);
       state.gold += gold; state.ammo += balls; state.stats.boarded = (state.stats.boarded || 0) + 1; state.stats.sunk++;
       G.audio.play('treasure'); (coins(gold), chip('ball', `+${balls}`));
       setTimeout(() => findLook(0.35, regionAt(G.ship.pos.x, G.ship.pos.z, state.seed)), 2200);   // something for the ship in her hold (chest.js)
