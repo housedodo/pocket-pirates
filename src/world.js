@@ -29,6 +29,7 @@ import { finishHarbour } from './harbourfinish.js';
 import { finishWild } from './wildfinish.js';
 import { PEOPLE } from './seats.js';
 import { seatSpot } from './seatart.js';
+import { harbourPlaces } from './harbourplaceart.js';
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
 import { pickCol, SHIRTS, barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
 export const CELL = 110;
@@ -1637,6 +1638,8 @@ function decorate(d, rng, A, B, D, extra) {
       for (let i = 0; i < 2; i++) { const th = dockTh + Math.PI * 0.5 + i * Math.PI * 0.9 + rng() * 0.4, rho = shoreR(d, th) * 0.62; fishRack(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, rng() * 3); }
       { const th = dockTh - 1.4 - rng() * 0.6, rho = shoreR(d, th) * 0.86; fence(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, th + 1.57, 5); }
       { const th = dockTh + 0.7 + rng() * 0.5, rho = shoreR(d, th) * 0.97, h = terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho); if (h > 0.1) beachedBoat(A, Math.cos(th) * rho, h, Math.sin(th) * rho, th + 1.57); }
+      if (d.id === '0,-1' && !d.nm) harbourPlaces({ d, extra, g: (x, z) => Math.min(d.H - 0.1, terrainHeight(d, x, z)),   // the island is the menu here (trial, 2026-12-24): its places stand by the landing
+        tavern: (x, y, z, ry, r) => { hk(A, B, x, y, z, ry, r, 'tavern'); tamaHouses.push({ x, z, ry, kind: 'tavern' }); }, person: (b, kind, x, y, z, ry, r) => villager(b, x, y, z, ry, r, kind) });
       // people, by the hour (see villagePhase): who is out depends on the time of day and on the village's mood
       {
         const lively = d.lively, n = (k) => Math.max(1, Math.round(k * (0.4 + lively)));
@@ -1823,20 +1826,22 @@ export class Island {
       isl.phase = phase;
       for (const [k, m] of Object.entries(isl.crowd)) { const rule = LAYER_RULES[k]; m.visible = !isl.isDark && !isl.landed && (rule ? rule(isl, phase, d) : k === phase && (isl.plenty ?? 0) > -2 && isl.event !== 'fever'); }   // nobody about in a dying harbour or one with fever (harbourState)   // landed: where a low throw landed, the quay is empty
     });
-    if (extra.smokeAt && this.crowd.evening) {   // the tavern's chimney smoke (art direction 2026-12-15, "more alive"): puffs that rise, drift
-      // downwind (the wind's own direction), swell and then shrink away, while the evening or the dawn crowd is about. Was a still stack.
+    if (extra.smokeAt && this.crowd.evening) (extra.puffs = extra.puffs || []).push({ at: extra.smokeAt, n: (isl) => (isl.crowd.evening.visible ? 6 : isl.crowd.dawn?.visible ? 4 : 0) });   // the tavern's, while the evening or the dawn crowd is about
+    if (extra.puffs) {   // chimney smoke (art direction 2026-12-15, "more alive"): puffs that rise, drift downwind (the wind's own direction),
+      // swell and then shrink away. extra.puffs = [{ at: [x, y, z], n(isl): how many }]. Was a still stack.
       const pb = new Builder(); pb.blob(0, 0, 0, 1, 0.82, 1, '#c4c0c2', TILE.white, 0.35, 5); const geo = pb.geometry(); this.geos.push(geo);
-      const puffs = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(geo, mats.props); m.visible = false; this.group.add(m); return m; });
-      const [sx, sy, sz] = extra.smokeAt;
-      this.anim.push((t, isl) => {
-        const eve = isl.crowd.evening.visible, on = eve || !!isl.crowd.dawn?.visible, n = eve ? 6 : 4, wx = U.uWindDir.value.x, wz = U.uWindDir.value.y;
-        for (let i = 0; i < puffs.length; i++) {
-          const m = puffs[i]; m.visible = on && i < n; if (!m.visible) continue;
-          const a = (t * 0.11 + i / n) % 1, k = (0.22 + a * 0.6) * Math.min(1, (1 - a) * 3.5);   // its age: grows as it rises, gone at the top
-          m.position.set(sx + wx * a * a * 3.4, sy + a * 5, sz + wz * a * a * 3.4);   // straight up at first, then bent over by the wind
-          m.scale.set(k, k, k); m.rotation.y = i * 1.7 + a;
-        }
-      });
+      for (const pf of extra.puffs) {
+        const puffs = Array.from({ length: 6 }, () => { const m = new THREE.Mesh(geo, mats.props); m.visible = false; this.group.add(m); return m; }), [sx, sy, sz] = pf.at;
+        this.anim.push((t, isl) => {
+          const n = pf.n(isl), wx = U.uWindDir.value.x, wz = U.uWindDir.value.y;
+          for (let i = 0; i < puffs.length; i++) {
+            const m = puffs[i]; m.visible = i < n; if (!m.visible) continue;
+            const a = (t * 0.11 + i / n) % 1, k = (0.22 + a * 0.6) * Math.min(1, (1 - a) * 3.5);   // its age: grows as it rises, gone at the top
+            m.position.set(sx + wx * a * a * 3.4, sy + a * 5, sz + wz * a * a * 3.4);   // straight up at first, then bent over by the wind
+            const q = k * (pf.size || 1); m.scale.set(q, q, q); m.rotation.y = i * 1.7 + a;
+          }
+        });
+      }
     }
     this.walkers = [];
     for (const w of extra.walkers || []) {

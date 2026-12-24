@@ -37,6 +37,7 @@ import { isMarketDay, isFestival, waterAt } from '../systems/calendar.js';
 import { addMark } from '../systems/storyflags.js';
 import { sightsAt, afterHut, firstTime, CANDLE, OAR } from '../customs.js';
 import { layoutHarbour } from './harbourlayout.js';   // the calm panel: Hand in, Work, Word and Info, one-line cards, a detail strip (owner, 2026-12-02)
+import { placesOn, placesOff, renderPlaces } from './harbourplaces.js';
 
 export let upCost, tutorialGoal, priceNote;   // set by the init function(s) below, at the point in boot where main.js had them
 
@@ -102,7 +103,11 @@ export function restAtTavern(cost) {
     if (!state.story.tellRoom && G.lateTell()) { state.story.tellRoom = 1; setTimeout(() => toast('The innkeeper counted heads last night, got one, and charged you for one.', false, 7000), 4200); }   // a tell: never counted
   }, 1100);
 }
-export function renderHarbour() { if (!rt.harbourIsl) return; renderHarbourPane(); layoutHarbour(renderHarbour); }   // the pane's content (below), then how it is laid out so that nothing scrolls (ui/harbourlayout.js)
+export function renderHarbour() {
+  if (!rt.harbourIsl || rt.hbFilling) return;
+  if (placesOn()) { rt.hbFillDraw = renderHarbourPane; renderPlaces(renderHarbourPane, () => layoutHarbour(renderHarbour), tutorialGoal); return; }   // the island is the menu (a trial at Tama: ui/harbourplaces.js)
+  placesOff(); renderHarbourPane(); layoutHarbour(renderHarbour);
+}   // the pane's content (below), then how it is laid out so that nothing scrolls (ui/harbourlayout.js)
 function renderHarbourPane() {
   if (!isOpen(state, 'tab', rt.hbTab) || !havenOpen(rt.harbourIsl.desc, rt.hbTab)) rt.hbTab = 'board';   // a sign that has not opened yet (or Haven Hesk before it is back): the board
   const d = rt.harbourIsl.desc, rep = repOf(state, d.id), lvl = friendLevel(rep);

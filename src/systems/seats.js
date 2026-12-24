@@ -63,7 +63,7 @@ function talk(title, pages, choices, isl) {
     });
     rt.cardBusy = false;
   };
-  G.openModal('card'); G.audio.play('card'); page(0);
+  G.openModal('card'); rt.cardAshore = !!isl; document.body.classList.toggle('ashore', !!isl); G.audio.play('card'); page(0);   // the harbour stays in view behind it
 }
 
 /** ui/harbour.js: this harbour's person, on the board */

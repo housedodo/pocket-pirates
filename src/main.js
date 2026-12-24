@@ -99,6 +99,7 @@ import { titleEl, startTitle, titleCam, titleKey, INTRO_DUR, endIntro, skipIntro
 import { fsEl, fsOk, toggleFullscreen, nightViewNow, showPauseMain, pauseBack, mixer, studio, soundSituation, initPause1, initPause2 } from './ui/pause.js';
 import { renderYard, initShipyard } from './ui/shipyard.js';
 import { hailShip, renderShipTrade, initShipTrade, hailTick } from './ui/shiptrade.js';
+import { placesView, placesTick, placesKey, placeBack, placeOpen, placeWants, openPlace } from './ui/harbourplaces.js';
 import { renderHarbour, lettersAt, PETS, companions, petOffer, takePet, tabOpened, showGreeting, greetAdvance, buyUpgrade, initHarbour } from './ui/harbour.js';
 import { playerHit, dangerTick, followerTick, setStandingMark } from './systems/danger.js';
 import { reading as conductReading, extreme } from './systems/conduct.js';
@@ -632,7 +633,7 @@ function openModal(name) {
   audio.setPaused(name === 'pause');
 }
 function closeModal(silent = false) {
-  rt.hbPaper = false; rt.tableCard = false;
+  rt.hbPaper = false; rt.tableCard = false; rt.cardAshore = false;
   if (!rt.modal) return;
   document.body.classList.remove('ashore');
   pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); greetEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish();
@@ -665,6 +666,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape' || e.code === 'KeyP') {
     e.preventDefault();
     if (rt.modal === 'pause') { if (rt.pausePanel !== 'main') pauseBack(); else closeModal(); }
+    else if (rt.modal === 'harbour' && e.code === 'Escape' && placeBack()) return;   // out of a place first (ui/harbourplaces.js)
     else if (rt.modal) closeModal(); else openModal('pause');
     return;
   }
@@ -719,6 +721,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (rt.modal === 'harbour') {
+    if (placesKey(e)) return;
     const order = ['board', 'market', 'tavern', 'wright'];
     if (e.code === 'KeyE') { closeModal(); return; }
     if (e.code === 'KeyM') { closeModal(); openModal('chart'); return; }   // Mara says "open your log with M" right after you take a letter here
@@ -980,6 +983,7 @@ function completeJobIfHere(d) {
 rt.waterRough = -1;
 rt.ashoreCam = null, rt.ashoreK = 0, rt.animT = 0;
 function frameVillage(d) {
+  { const v = placesView(d); if (v) { rt.ashoreCam = v; return; } }   // the island is the menu (ui/harbourplaces.js)
   const dx = d.x - ship.pos.x, dz = d.z - ship.pos.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, px = -uz, pz = ux;
   const up = Math.max(0, d.H - 1.15);   // a village up on a hill or cliff: lift the camera over the lip
   rt.ashoreCam = { pos: new THREE.Vector3(ship.pos.x + ux * 9 - px * 3, 7.5 + up * 1.15, ship.pos.z + uz * 9 - pz * 3), look: new THREE.Vector3(d.x - ux * d.r * 0.2 + px * d.r * 0.3, 2.5 + up * 0.9, d.z - uz * d.r * 0.2 + pz * d.r * 0.3) };
@@ -1289,7 +1293,7 @@ function frame() {
   const live = rt.started && !rt.modal && rt.introT < 0 && !rt.over;   // rt.over: a closed voyage (systems/endgame.js)
   const stop = rt.hitstop > 0; if (stop) rt.hitstop -= rawDt;   // hitstop: the world holds still for a blink after a hit (storybeats.js hurtPlayer)
   const dt = (live && !stop ? rawDt : 0) * (rt.seatPan ? rt.seatPan.speed : rt.endSpeed || 1);   // simulation time: frozen while a menu is open; Your Seat's pan runs it fast
-  const ashore = rt.modal === 'harbour' || rt.modal === 'greet' || rt.modal === 'yard';
+  const ashore = rt.modal === 'harbour' || rt.modal === 'greet' || rt.modal === 'yard' || (rt.modal === 'card' && !!rt.cardAshore);
   const vdt = live || ashore || rt.titleScene ? rawDt : 0;  // ashore the world keeps moving (people, gulls, waves) while the clock stands still
   rt.tNow += dt; rt.animT += vdt;
   noonBellTick(vdt);   // Tama's bell swings at noon (world time: it keeps going ashore)
@@ -1457,7 +1461,7 @@ function frame() {
     for (let i = 0; i < NISL; i++) { const n = near[i]; U.uIsl.value[i].set(n ? n[0] : 1e6, n ? n[1] : 1e6, n ? n[2] : 0); }
   }
   world.hutShown = hutReached();   // no hut on its island before the story gets there
-  world.gctx = { dread: rt.dread, calm: weather.calm > 0.5, still: weather.storm < 0.3, up: state.upgrades, seen: state.story.seen || {}, lvl: clueLevels(state), d3: tableOpen(state), end: tableGctx(), seat: seatStep, ship: { x: ship.pos.x, z: ship.pos.z } };   // what the places' state props read (ART_SPEC 8)
+  world.gctx = { dread: rt.dread, calm: weather.calm > 0.5, still: weather.storm < 0.3, up: state.upgrades, seen: state.story.seen || {}, lvl: clueLevels(state), d3: tableOpen(state), end: tableGctx(), seat: seatStep, place: placeOpen, wants: placeWants, ship: { x: ship.pos.x, z: ship.pos.z } };   // what the places' state props read (ART_SPEC 8)
   { // in the bank, what lies past the fog is not drawn at all: lamps and beams ignore fog, and a lit window would show the way out
     const hide = (places.bankFog || 0) > 0.45, reach = stage.fogFar + 25;
     for (const isl of world.islands.values()) { const d = isl.desc; isl.group.visible = !isl.gone && (!hide || Math.hypot(d.x - ship.pos.x, d.z - ship.pos.z) - (d.r || 0) < reach); }   // isl.gone: swallowed by the Edge's hole
@@ -1618,7 +1622,8 @@ function frame() {
   drawCompass(wind, ship.heading);
   onbTick();
   if (onbAll() && rt.tNow > 18 && rt.helpMode !== 'full') helpEl.style.opacity = '0';
-  if (rt.modal === 'harbour') { setText($('hbGold'), state.gold); }
+  if (rt.modal === 'harbour') { setText($('hbGold'), state.gold); setText($('hbPurse'), `${state.gold} gold`); }
+  placesTick(rawDt);   // a harbour whose island is the menu (ui/harbourplaces.js)
   if (rt.modal === 'hut') hut.update(rawDt);
   if (rt.modal === 'ship') { setText($('shGold'), state.gold); }
   if (debugEl.style.display === 'block') debugEl.textContent = `tris ${renderer.info.render.triangles} calls ${renderer.info.render.calls}  dread ${rt.dread.toFixed(2)} stage ${stage.index + 1} ${rt.forced !== null ? '(forced)' : '(auto)'}  time ${tod.clock}  pos ${ship.pos.x | 0},${ship.pos.z | 0}  spd ${ship.speed.toFixed(1)}  islands ${world.islands.size}${econLine()}`;
@@ -1676,7 +1681,7 @@ installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') hel
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
 window.__game = { bowSpray, shipWake, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
-  life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); return true; }, renderHarbour: () => renderHarbour(),
+  life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,
   objectives, perrinNote, gateRadius: () => gateRadius(state, true), trackTarget: () => trackTarget(), digGame,
   openCard, openTable, edge: () => startEdge(ship, $('fade')), sighting, spawnSight: (id) => { if (LOST_CARDS[id]) return sighting.spawn(LOST_CARDS[id], ship, world, 38, 0.35); return EVENTS[id] ? sighting.spawn(eventCard(id), ship, world) : false; },   // the sea's events (seaevents.js)

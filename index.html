@@ -339,6 +339,33 @@
     /* the board and its header, the sub-tabs, the pager */
     #harbour.hbs #hbWide { background: var(--pxgrain) 0 0 / 32px 32px, repeating-linear-gradient(180deg, #6a4424 0 2px, #5a3a1e 2px 37px, #3a2412 37px 40px); image-rendering: pixelated; border: 4px solid var(--ink-brown); box-shadow: 6px 6px 0 rgba(0,0,0,.5), inset 0 0 0 2px #8a5a30; color: var(--paper); }
     #harbour.dark.hbs #hbWide { box-shadow: 6px 6px 0 rgba(0,0,0,.5), inset 0 0 0 2px var(--horror); }
+    /* the island is the menu (ui/harbourplaces.js; a trial at Tama): no panel until a place is opened, names only on pointing, two buttons at the foot */
+    #hbSpots, #hbFoot, #hbBack { display: none; }
+    #harbour.pl #hbTabs { display: none; }
+    #harbour.pl:not(.in) #hbWide { display: none; }
+    #harbour.pl:not(.in) #hbSpots { display: block; }
+    #harbour.pl .hbBanner { background: none; }
+    #harbour.pl .hbspot { all: unset; position: absolute; cursor: pointer; }
+    #harbour.pl .hbspot span { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); white-space: nowrap; padding: 2px 10px 3px; font-size: 16px; color: var(--paper); background: #5a3818; box-shadow: 0 0 0 2px var(--ink-brown), inset 0 2px 0 #7a5028, inset 0 -3px 0 #3a2412; text-shadow: 2px 2px 0 #1a0606; opacity: 0; pointer-events: none; }
+    #harbour.pl .hbspot i { font-style: normal; margin-left: 8px; color: var(--gold); }
+    #harbour.pl .hbspot:is(:hover, :focus, .new) span { opacity: 1; }
+    #harbour.pl .hbspot:is(:hover, :focus, .next) span { background: #8a5a2c; box-shadow: 0 0 0 2px var(--gold), inset 0 2px 0 #d8b05a, inset 0 -3px 0 #4a2c10; }
+    #harbour.pl .hbspot:is(:hover, :focus) { z-index: 2; }
+    #harbour.pl #hbFoot { display: flex; position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); gap: 14px; align-items: center; }
+    #harbour.pl.all #hbFoot, #harbour.pl.in #hbSail small { display: none; }
+    #harbour.pl :is(#hbFill, #hbBack) i { font-style: normal; margin-left: 8px; color: var(--gold); }
+    #harbour.pl #hbFoot button { all: unset; cursor: pointer; min-width: 130px; padding: 8px 16px 9px; text-align: center; font-size: 16px; color: var(--paper); background: #6a4424; box-shadow: 0 0 0 3px var(--ink-brown), inset 0 3px 0 #8a5a30, inset 0 -4px 0 #3a2412; text-shadow: 2px 2px 0 #1a0606; }
+    #harbour.pl #hbFoot button small { display: block; font-size: 16px; color: #e8d8b0; }
+    #harbour.pl #hbFoot button:is(:hover, :focus-visible):not(:disabled) { background: #8a5a2c; box-shadow: 0 0 0 3px var(--gold), inset 0 3px 0 #d8b05a, inset 0 -4px 0 #4a2c10; }
+    #harbour.pl #hbFoot button:disabled { cursor: default; background: #4a3626; color: #c8b48c; }
+    #harbour.pl #hbPurse { min-width: 90px; text-align: center; font-size: 16px; color: var(--gold); text-shadow: 2px 2px 0 #1a0606; }
+    #harbour.pl.in:not(.all) #hbWide { top: 150px; width: min(430px, 92vw); }
+    #harbour.pl #hbWide #hbPane.hbat { gap: 7px; padding: 4px 2px; }
+    #harbour.pl #hbWide #hbPane.hbat .hbi.lab .hbsec { display: none; }
+    #harbour.pl.hbs #hbWide :is(#hbBack, .hbmore) { all: unset; display: block; cursor: pointer; align-self: center; padding: 3px 14px 4px; font-size: 16px; color: var(--paper); background: #5a3818; box-shadow: 0 0 0 2px var(--ink-brown), inset 0 2px 0 #7a5028, inset 0 -3px 0 #3a2412; }
+    #harbour.pl.hbs #hbWide .hbmore { background: none; box-shadow: none; color: #e8d8b0; text-decoration: underline; padding: 0 6px; }
+    #harbour.pl.hbs #hbWide :is(#hbBack, .hbmore):is(:hover, :focus-visible) { background: #8a5a2c; box-shadow: 0 0 0 2px var(--gold); color: #fff4d8; }
+    #harbour:not(.pl) #hbBack, #harbour #hbBack[style*="none"] { display: none !important; }
     #harbour.hbs .goldline { color: var(--gold); text-shadow: 2px 2px 0 #1a0606; border-bottom: 3px solid var(--ink-brown); box-shadow: 0 2px 0 #8a5a30; margin-bottom: 2px; }
     #harbour.hbs .goldline b { color: var(--gold); }
     #harbour.hbs #hbWide #hbPane :is(.hbsub button, .hbpgb) { background: #5a3818; color: var(--paper); box-shadow: 0 0 0 2px var(--ink-brown), inset 0 2px 0 #7a5028, inset 0 -3px 0 #3a2412; }
@@ -981,7 +1008,7 @@
   <div id="roll"><canvas id="rollCv"></canvas><b id="rollLbl"></b><small id="rollMod"></small><div id="rollRes"></div></div>
   <div id="shipmodal" class="modal"><div class="menu" id="shWide"><h2 id="shName"></h2><p class="quote" id="shLine"></p><div class="goldline">Gold: <b id="shGold"></b></div><div id="shList"></div><button id="shClose">Wave goodbye</button></div></div>
   <div id="greet" class="modal"><div class="hbBanner"><div class="hbName" id="grName"></div></div><div id="grBox"><img id="grFace" alt=""><div style="flex:1"><b id="grWho"></b><div id="grTxt"></div></div><span id="grMore"><i class="pxi down"></i></span></div></div>
-  <div id="harbour" class="modal"><div class="hbBanner"><div class="hbName" id="hbBannerName"></div><div class="hbDay" id="hbDay"></div><div class="hbSaid" id="hbSaid"></div></div><div class="menu" id="hbWide"><h2 id="hbName" style="display:none"></h2><p class="quote" id="hbLine" style="display:none"></p><div class="goldline"><span id="hbPlace"></span><span>Gold: <b id="hbGold"></b></span></div><div id="hbPane"></div><button id="hbClose" style="display:none">Set sail [E]</button></div><div id="hbTabs"><button class="post" data-t="board">Board<em></em><small>1</small></button><button class="post" data-t="market">Market<em></em><small>2</small></button><button class="post" data-t="tavern">Tavern<em></em><small>3</small></button><button class="post" data-t="wright">Shipwright<em></em><small>4</small></button><button class="post" data-t="sail">Set sail<em></em><small>E</small></button></div></div>
+  <div id="harbour" class="modal"><div class="hbBanner"><div class="hbName" id="hbBannerName"></div><div class="hbDay" id="hbDay"></div><div class="hbSaid" id="hbSaid"></div></div><div class="menu" id="hbWide"><h2 id="hbName" style="display:none"></h2><p class="quote" id="hbLine" style="display:none"></p><div class="goldline"><span id="hbPlace"></span><span>Gold: <b id="hbGold"></b></span></div><div id="hbPane"></div><button type="button" id="hbBack" style="display:none">Back<i>E</i></button><button id="hbClose" style="display:none">Set sail [E]</button></div><div id="hbTabs"><button class="post" data-t="board">Board<em></em><small>1</small></button><button class="post" data-t="market">Market<em></em><small>2</small></button><button class="post" data-t="tavern">Tavern<em></em><small>3</small></button><button class="post" data-t="wright">Shipwright<em></em><small>4</small></button><button class="post" data-t="sail">Set sail<em></em><small>E</small></button></div><div id="hbSpots"></div><div id="hbFoot"><button type="button" id="hbFill"></button><span id="hbPurse"></span><button type="button" id="hbSail">Set sail<small>E</small></button></div></div>
   <div id="pause" class="modal"><div class="menu">
     <div id="pauseMain"><h2>PAUSED</h2>
       <button id="pbResume">Resume</button><button id="pbLog">Captain's log</button><button id="pbHint">Ask Mara for a hint</button><button id="pbSettings">Settings</button><button id="pbDevTools">Dev tools</button><button id="pbNew">New voyage (erase save)</button><button id="pbExit">Save and exit to title</button><button id="pbQuit" style="display:none">Save and quit</button>

@@ -3434,3 +3434,16 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - The board puts somebody with a story before all other work; it used to sit on the last page.
 - Fixed on the way: a ship exactly on a pier's centre line was thrown 3,800 units away (`solids.js pushOut`).
 - Checked headless: all six stories from first word to keepsake, the Table with three and six seated, the whole ending through "Keep sailing", the six places by day and at night. Not judged: sound, pace and feel.
+
+### 2026-12-24: the island is the menu (a trial at Tama)
+- `src/ui/harbourplaces.js`: at Tama the ashore screen has no panel until you choose a place in the world. A place's button lies over it on the
+  screen; its name shows on pointing, on a key, and until you have been inside once (and while an early goal sends you there). Keys: 1 to 5 from left to right, left and right to step,
+  F fills up, E or Esc goes back and then sails. The pad moves over the same buttons.
+- One place, one small panel: the three offers worth most at that moment (`WORTH`), the rest behind "Everything else", which is the old panel for that place.
+  Nothing buys or pays there: `ui/harbour.js` draws its panes as before and the rows are moved, handlers and all.
+- The kitchen goes straight to what Hollis has to say; its stove smokes while she has something. Rumours moved from the board to the tavern.
+- `src/harbourplaceart.js`: the harbourmaster's desk on the pier across from the kitchen, a tavern, two market stalls and a slip with a hull on the stocks, all by the
+  landing. A place the voyage has not opened is shut (canvas down, nobody there, no lamp). The evening crowd meets at the new tavern.
+- The lens stands on the pier and leans toward an open place; a ship lying in the way is drawn off to the pier's end. One of the six's cards now keeps the harbour behind it, everywhere.
+- Fill up buys food, water and oil. The hull is not in it: it is already mended free on docking.
+- Not on a phone, not up the back stair, not at any other harbour. To judge by playing: whether three offers are enough, and whether five places (four and the kitchen) are too many.
