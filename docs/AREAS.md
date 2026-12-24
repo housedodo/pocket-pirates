@@ -19,7 +19,7 @@ area only when the task says so or when the change crosses over (then say which 
 
 ## Audio (sound and music)
 - **Docs:** `docs/AUDIO.md`, `docs/SOUNDTRACK_BRIEF.md`, `public/audio/README.md`.
-- **Code:** `src/audio.js`, `layers.js`, `sfx.js`, `synth.js`, `mixer.js`, `studio.js`, `public/audio/`, `public/audio/volumes.json`, `tools/hoist/` (HOIST and its renderer, `HoistLayers`).
+- **Code:** `src/audio.js`, `layers.js`, `sfx.js`, `synth.js`, `mixer.js`, `studio.js`, `public/audio/`, `public/audio/volumes.json`, `tools/hoist/` (HOIST and its renderer, `HoistLayers`), `tools/ost/` (the OST sketches: written themes to MIDI; the files and the guide are in `docs/ost/`, not in the game).
 - **Rule:** the music is stems of one length, tempo and key (16 bars at 99 BPM, 4/4, F minor; RULES 26); WAV masters stay with the composer, the game ships ogg (`scripts/studio_ogg.py`).
 
 ## Shared core (everyone)

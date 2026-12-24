@@ -3513,3 +3513,10 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - Your own yard and trading post (`systems/ownyard.js`).
 - Checked headless: shearing, a sail built through all three bench steps, a deed bought, all three yard stages raised, the keeper selling and gathering. Not judged: feel, prices, difficulty of the bench and of the raiders, a real pad, touch, the sound.
 - Fix: the market sign now opens with the first sails goal (they need bought coir rope; it could not be finished before). The smoke test checks that every material can be had. Your isle keeps its name on the chart.
+
+## OST sketches for the composer (2026-12-24)
+- Owner: melodies for all the harbours and the important places, based on the songs in the game, about a minute each, to be reworked in FL Studio. `docs/ost/` (README, PIECES, MIDI) and `tools/ost/` (the written themes and the script).
+- 54 pieces: 25 harbours, 7 Drowned harbours, one for all the Drowned harbours further out, 21 places. 99 BPM, 24 bars (58.18 s) in 4-bar phrases, on the four flats of the band. Two versions each: arranged, and every part all the way through.
+- The game's stems were transcribed by a program to get the main theme, the tavern chords, the bell and the stage-3 pluck. Nothing in the game changed.
+- Checked by program: bar lengths, notes against chords, playable ranges, stuck notes, levels per phrase. Not judged by ear. The 24 bars are the owner's "about a minute"; RULES 26 (16 bars) stands for the stems in the game.
+- Open for the owner: the links between harbours with like names (Monia and Monia, Tama and Taa, Velto and Velo), and the last hummed note left out at the Table.
