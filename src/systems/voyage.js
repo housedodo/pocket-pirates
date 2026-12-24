@@ -1,19 +1,17 @@
-// The long voyage (owner, 2026-11-23: "do 6, 8, 9"): what the sea costs the crew. None of it is a number on the HUD.
-//   stores  food and water, in days (state.story.stores). They run down with the clock, faster with more hands aboard. A harbour's market
+// The long voyage (owner, 2026-11-23: "do 6, 8, 9"): what the sea costs those aboard. None of it is a number on the HUD.
+//   stores  food and water, in days (state.story.stores). They run down with the clock, faster with passengers for Hesk aboard. A harbour's market
 //           fills them; Hollowgreen fills the water casks; a fish caught or fruit picked puts a little food by. Empty never kills: it
 //           sours the crew, and Mara says so.
-//   mood    the crew's spirits, 0..1 (state.story.mood): a long time at sea, storms, an empty store and a bad night bring it down; a
+//   mood    the spirits aboard, 0..1 (state.story.mood): a long time at sea, storms, an empty store and a bad night bring it down; a
 //           harbour, a night's rest, music in the Cays, a raider sunk or a chest dug bring it up. It shows in Mara's words and in the
-//           Ship's book, and in the work: a glad crew digs and loads faster, a sullen one slower, and at the very bottom a hired hand
-//           goes ashore at the next harbour.
+//           Ship's book, and in the work: in good spirits you dig and load faster, sullen slower.
 //   health  (owner, 2026-11-25: "do 3 and 5"; Uncharted Waters: scurvy after long weeks from port, lime juice and a cat for the rats)
 //           days without fresh food (state.story.fresh): a harbour or fruit picked resets it, and fruit carried aboard is eaten when it
-//           has been a few days. Long without, gums bleed and the work is slow; longer, a hand is too sick to stand and is put aboard
-//           a passing boat for home. Rats get into the bread locker now and then, unless the ship's cat is aboard. Shown only in
+//           has been a few days. Long without, gums bleed and the work is slow; longer, spirits drop again. Rats get into the bread locker now and then, unless the ship's cat is aboard. Shown only in
 //           Mara's words and the Ship's book.
 //   nerves  night far from land (after the first throw): alone in the dark, small wrong things gather (rt.nerves,
 //           not saved). A light that keeps pace astern and is gone when you turn to it; a bell with no ship; a count of the crew that
-//           comes out one too many. The lamp, a full crew and good spirits keep it back; the dawn clears it.
+//           comes out one too many. The lamp, company and good spirits keep it back; the dawn clears it.
 import { mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
@@ -21,13 +19,13 @@ import { rt, G } from '../core/runtime.js';
 import { scene } from '../core/engine.js';
 import { DAY_LENGTH, tod } from '../daynight.js';
 import { angleDiff, clamp } from '../util.js';
-import { handLeaves, handLater } from './hands.js';
+import { volunteers } from './hands.js';
 import { pierWord } from './conduct.js';
 import { sellable } from '../jobs.js';
 
 // ---- the numbers (tune by hand)
 export const STORE_MAX = 6, STORE_START = 4;                  // days of food and of water the casks hold; a new voyage starts with
-export const STORE_BURN = 1, STORE_HAND = 0.25;               // days used per game day, and how much more each hired hand eats
+export const STORE_BURN = 1, STORE_HAND = 0.25;               // days used per game day, and how much more each passenger for Hesk eats
 export const FISH_FOOD = 0.15, FRUIT_FOOD = 0.2;              // a fish caught, a fruit picked: part of a day put by
 export const STORE_PRICE = 3;                                  // gold per day of food or water at a market
 export const MOOD_START = 0.7;
@@ -35,22 +33,21 @@ export const MOOD = { sea: -0.12, storm: -0.6, hungry: -0.5, thirsty: -0.8, dock
 export const BANDS = [[0.65, 'glad'], [0.4, 'steady'], [0.2, 'quiet'], [0, 'sullen']];
 export const WORK = { glad: [0.88, 0.92], steady: [1, 1], quiet: [1.15, 1.1], sullen: [1.35, 1.25] };   // [dig time, reload] multipliers
 export const SAIL_WORK = { glad: 1.03, steady: 1, quiet: 0.93, sullen: 0.82 };   // (owner, 2026-11-28: the mood must bite) a sullen crew will not go aloft: less sail, a slower turn
-export const LEAVE_AT = 0.12;                                  // below this a hired hand goes ashore at the next harbour
 export const FRESH_EAT = 3, SICK_AT = 6, LOSE_AT = 9;          // days without fresh food: fruit aboard is eaten; gums bleed; a hand goes home
 export const SICK_WORK = [1.15, 1.1], RAT_P = 0.22, RAT_FOOD = 1;
-export const PILFER_P = 0.45;   // with only a commission's fruit aboard, the chance (each time they would eat) that the crew gets into it anyway   // the sick crew's work; the chance a day that rats get at the stores, and what they take
+export const PILFER_P = 0.45;   // with only a commission's fruit aboard, the chance (each time they would eat) that the crew gets into it anyway   // the work when sick; the chance a day that rats get at the stores, and what they take
 export const NERVE_FAR = 140, NERVE_RISE = 1 / 90, NERVE_FALL = 1 / 40;   // units from land; per s alone in the dark; per s otherwise
 
 const SAY = {   // Mara (drafts)
-  quiet: 'The crew have gone quiet, Captain. A harbour would do them good.',
-  sullen: 'Nobody is singing. Nobody will go aloft, either. We are under half the sail she can carry.',
-  glad: 'Hear that? Somebody has started a song below.',
+  quiet: 'You have gone quiet, Captain. So have I. A harbour would do us good.',
+  sullen: 'I am not going aloft again today. We are under half the sail she can carry.',
+  glad: 'You are humming, Captain. Do not stop on my account.',
   food: 'We are down to the last of the biscuit, Captain.',
   water: 'The water casks are nearly dry, Captain.',
-  foodOut: 'There is nothing left to eat aboard. They are not saying anything. That is worse.',
+  foodOut: 'There is nothing left to eat aboard. I am not saying anything. That is worse.',
   waterOut: 'The casks are dry. Any land with a spring, Captain. Any at all.',
-  ate: 'The cook cut up the fruit for the crew. They ate it standing, skins and all.',
-  sick: 'Two of the men have gums that bleed, Captain. They need something green. Fruit, limes, anything.',
+  ate: 'I cut up the fruit. We ate it standing, skins and all.',
+  sick: 'My gums are bleeding, Captain. Something green. Fruit, limes, anything.',
   rats: 'Rats in the bread locker. A day of biscuit, gone.',
   cat: 'The cat has left a rat on your step again. Like a receipt.',
 };
@@ -66,21 +63,16 @@ export const freshDays = () => { if (state.story.fresh == null) state.story.fres
 export const sick = () => freshDays() >= SICK_AT;
 const fruitAboard = () => Object.keys(state.fruit || {}).find((k) => state.fruit[k] > 0);
 const spareFruit = () => { const f = sellable(state).fruit; return Object.keys(f).find((k) => f[k] > 0); };   // fruit no commission is waiting for
-/** main.js refreshMods: the crew's spirits in the work */
+/** main.js refreshMods: spirits in the work */
 export function moodMods(m) { const w = WORK[band()]; m.digTime *= w[0]; m.reload *= w[1]; m.speed *= SAIL_WORK[band()]; m.turn *= SAIL_WORK[band()] > 0.9 ? 1 : 0.88; if (sick()) { m.digTime *= SICK_WORK[0]; m.reload *= SICK_WORK[1]; } return m; }
 const bump = (d) => { state.story.mood = clamp(mood() + d, 0, 1); };
 
-// ---- docking (systems/interact.js): spirits up; a hand at the end of his rope goes ashore
+// ---- docking (systems/interact.js): spirits up; 
 export function voyageDock(d) {
   const V = state.story.voyage || (state.story.voyage = {});
   if (V.dockDay !== state.dayN || V.dockAt !== d.id) { V.dockDay = state.dayN; V.dockAt = d.id; bump(MOOD.dock); }
   { const was = sick(); state.story.fresh = nowD(); state.story.lostSick = false; if (was) G.refreshMods(); }   // fresh food ashore
-  if (mood() < LEAVE_AT && state.crew && state.crew.length) {
-    const c = state.crew.pop(); const D = state.story.deeds || (state.story.deeds = {}); D.left = (D.left || 0) + 1;   // kept (systems/conduct.js)
-    return `${c.name} picks up a bag and goes down the gangplank without a word. Nobody tries to stop them.`;
-  }
-  if (mood() < LEAVE_AT) return handLeaves(d);   // then a specialist (systems/hands.js)
-  return handLater() || pierWord(d);   // or a hand's one later word (systems/hands.js), or what is said of you here (systems/conduct.js)
+  return pierWord(d);   // what is said of you here (systems/conduct.js)
 }
 /** the market's row (ui/harbour.js): how many days are missing, and what filling them costs here */
 export const storesNeed = (cap = STORE_MAX) => { const S = stores(); return { food: Math.max(0, cap - S.food), water: Math.max(0, cap - S.water) }; };   // cap: what this harbour can spare (systems/harbours.js FEEL)
@@ -94,9 +86,9 @@ const daysWord = (n) => DAYS[Math.max(0, Math.min(6, Math.floor(n + 0.2)))];
 /** the Ship's book (logbook.js): [html, bind] */
 export function partCrew(h3, ent) {
   const S = stores(), b = band();
-  const how = { glad: 'In good spirits. Somebody sings below.', steady: 'Steady. They do what is asked.', quiet: 'Quiet. Too long at sea.', sullen: 'Sullen. The work is slow.' }[b];
-  const fd = freshDays(), hale = fd >= LOSE_AT ? 'Sick. Some cannot stand.' : fd >= SICK_AT ? 'Gums bleeding. They need fruit.' : fd >= FRESH_EAT + 1 && !fruitAboard() ? 'Hale, for now. Nothing fresh aboard.' : 'Hale.';
-  return [h3('Crew and stores') + ent('The crew', how) + ent('Health', hale, '', fd >= SICK_AT ? 'dim' : '') + ent('Food', `for ${daysWord(S.food)}`, '', S.food < 1 ? 'dim' : '') + ent('Water', `for ${daysWord(S.water)}`, '', S.water < 1 ? 'dim' : ''), () => {}];
+  const how = { glad: 'In good spirits.', steady: 'Steady.', quiet: 'Quiet. Too long at sea.', sullen: 'Sullen. The work is slow.' }[b];
+  const fd = freshDays(), hale = fd >= LOSE_AT ? 'Sick. It is hard to stand.' : fd >= SICK_AT ? 'Gums bleeding. Fruit is needed.' : fd >= FRESH_EAT + 1 && !fruitAboard() ? 'Hale, for now. Nothing fresh aboard.' : 'Hale.';
+  return [h3('Spirits and stores') + ent('Aboard', how) + ent('Health', hale, '', fd >= SICK_AT ? 'dim' : '') + ent('Food', `for ${daysWord(S.food)}`, '', S.food < 1 ? 'dim' : '') + ent('Water', `for ${daysWord(S.water)}`, '', S.water < 1 ? 'dim' : ''), () => {}];
 }
 
 // ---- night nerves: the light astern
@@ -113,7 +105,7 @@ function nervesTick(dt) {
   const nk = state.dayN + (state.time < 0.5 ? -0.5 : 0);   // one night spans midnight
   if (N.night !== nk) { N.night = nk; N.done = {}; }
   const on = after && dark && far;
-  let rise = NERVE_RISE * (S.flame ? 0.5 : 1) * (band() === 'glad' ? 0.7 : 1) * (1 - 0.2 * ((state.crew && state.crew.length) || 0));
+  let rise = NERVE_RISE * (S.flame ? 0.5 : 1) * (band() === 'glad' ? 0.7 : 1) * (1 - 0.2 * volunteers().length);
   rt.nerves = clamp((rt.nerves || 0) + (on ? rise : -NERVE_FALL * (tod.night < 0.2 ? 4 : 1)) * dt, 0, 1);
   const n = rt.nerves;
   if (n > 0.35 && !N.done.light) { N.done.light = true; N.light = 40; N.lightAng = Math.PI + (Math.random() - 0.5) * 0.8; }
@@ -152,8 +144,7 @@ function healthTick(days) {
   if (fd >= SICK_AT && !was) { say('sick'); G.refreshMods(); }
   if (fd >= LOSE_AT && !state.story.lostSick) {   // once a voyage: the sickest goes home
     state.story.lostSick = true; bump(-0.1);
-    const c = state.crew && state.crew.length ? state.crew.pop() : null;
-    mara(c ? 'crewSick' : 'crewSickOne', c ? c.name : '');
+    mara('sickBad');
   }
   if (!was && sick()) G.refreshMods();
   ratAcc += days;   // once a game day: the rats
@@ -174,7 +165,7 @@ export function voyageTick(dt) {
   const live = !rt.modal || rt.modal === 'dive';
   // stores
   if (live) {
-    const eat = STORE_BURN * (1 + STORE_HAND * ((state.crew && state.crew.length) || 0)) * days;
+    const eat = STORE_BURN * (1 + STORE_HAND * volunteers().length) * days;
     const f0 = S.food, w0 = S.water;
     S.food = Math.max(0, S.food - eat); S.water = Math.max(0, S.water - eat);
     if (f0 >= 1 && S.food < 1) say('food'); if (w0 >= 1 && S.water < 1) say('water');

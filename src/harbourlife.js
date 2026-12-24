@@ -18,7 +18,7 @@ export const lifeOf = (state) => (state.life = state.life || { arcs: {}, ate: {}
 export const DISHES = {
   classic: { id: 'pie', name: 'Harbour fish pie', text: 'the ship feels lighter: a little more speed', cost: 8 },
   fishing: { id: 'stew', name: "Fisher's stew", text: 'the fish bite sooner', cost: 6 },
-  terraced: { id: 'bread', name: 'Honey bread', text: 'the crew set and reef the sails faster', cost: 7 },
+  terraced: { id: 'bread', name: 'Honey bread', text: 'you set and reef the sails faster', cost: 7 },
   thatch: { id: 'curry', name: 'Coconut curry', text: 'a caught gust lasts longer', cost: 7 },
   market: { id: 'rum', name: 'Spiced rum', text: 'the canvas strains less in a gale', cost: 9 },
   farm: { id: 'pepper', name: 'Pepper pot', text: 'an extra handful when you pick fruit', cost: 6 },
@@ -29,7 +29,7 @@ const DISH_LINES = {
   pie: 'Flaky, hot, far too big. The cook watches you finish it.',
   stew: 'Fish, onions, something green. It tastes of the morning catch.',
   bread: 'Still warm. The honey comes from the terraces above the town.',
-  curry: 'Hot enough to make your eyes water. The crew ask for seconds.',
+  curry: 'Hot enough to make your eyes water. Mara asks for seconds.',
   rum: 'It warms you right down to the keel.',
   pepper: 'Beans, peppers, a little pork. Farmers\' food: it stays with you.',
   tea: 'Bitter as bark. Afterwards the lamps all seem a little brighter.',
@@ -117,7 +117,7 @@ export const ARCS = {
     { at: 'home', say: 'Marisol is getting married on {H}\'s festival day, to Anselm from {P}. "He has not sent the ring. Take him this ribbon and ask him why not."', btn: 'Take the ribbon', done: 'The ribbon is blue, with her name sewn on it.' },
     { at: 'partner', say: 'Anselm in {P} goes pale at the ribbon, runs indoors and comes back with a ring in a box. "I was polishing it. For a month. Tell her that."', btn: 'Take the ring', done: 'You keep the box somewhere very safe.' },
     { at: 'home', say: 'Marisol opens the box, laughs, cries, and puts it on the wrong finger. "Come to the wedding. It is on our festival day."', btn: 'Promise to come', done: 'Come back on the festival day.', gold: 10 },
-    { at: 'home', need: 'event', say: 'A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet, and the crew catch it.', btn: 'Dance', done: 'You dance badly and are cheered for it.', end: true },
+    { at: 'home', need: 'event', say: 'A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet, and Mara catches it.', btn: 'Dance', done: 'You dance badly and are cheered for it.', end: true },
   ], after: 'Marisol and Anselm wave from a blue house above the pier.' },
   counter: { who: 'Corvo who counts ships', prop: 'wall', steps: [
     { at: 'home', say: 'A man called Corvo stands on the pier with a stick of chalk, writing every ship that comes in on the harbour wall. "Name?" He writes MERRY GULL, very neatly.', btn: 'Let him', done: 'Corvo nods and turns back to the sea.' },

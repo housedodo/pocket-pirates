@@ -1,88 +1,122 @@
-// Specialist hands (owner, 2026-11-24: "crew specializing", "prerequisites to get a crewmember: fight raiders, trade, and so on",
-// "people won't trust me, but a special crewmember for hints"). Six people who will only sign on once the captain has done something
-// they respect; each has one job. Two aboard at most (state.story.hands[id] = { aboard: true } or { at: harbourId } when left ashore).
-// They are signed on at the tavern (ui/harbour.js, AT THE TABLES) of the kind of harbour they live in. A sullen crew can lose one at the
-// next harbour (voyage.js voyageDock); they wait there to be signed on again. Full game only. Names and lines are drafts.
-import { chip, voice, quoted } from '../ui/tell.js';
+// The people for Haven Hesk (owner, 2026-12-24: "the crew will be specific for Haven Hesk, only after that quest starts you can ask
+// people to help out"; "let the six specialists be from each region, i will decide how you encounter them"). Nobody signs on to sail.
+// Two kinds of people go to Hesk, both only once the captain has met Hesper:
+//   volunteers   one from a harbour that is willing (known there, or mended, or fed). Carried there, two at a time, and left to rebuild
+//                (systems/foghaven.js). state.story.vol = { aboard: [{ name, from }], gave: { harbourId: day } }
+//   specialists  six, one from each region. Each settles at Hesk and does one thing for the ship there (state.story.hands[id] = { day }).
+// HOW A SPECIALIST IS MET IS NOT DECIDED (the owner's). `canMeet` below is a stand-in: asked on the board of any harbour of their water.
+// Replace that one function when it is decided. Names and lines are drafts.
+import { chip, voice, quoted, nope } from '../ui/tell.js';
 import { state } from '../core/state.js';
-import { SANDBANKS_ON } from '../core/config.js';
 import { G } from '../core/runtime.js';
 import { pxi } from '../pixelui.js';
+import { hash2 } from '../util.js';
+import { friendLevel, repOf } from '../jobs.js';
+import { stores } from './voyage.js';
 
-export const HANDS_MAX = 2;
-const deliveriesIn = (region) => Object.entries(state.rep || {}).reduce((a, [id, r]) => { const [cx, cz] = id.split(',').map(Number), d = G.world && G.world.desc(cx, cz); return a + (d && d.region === region ? r.deliveries || 0 : 0); }, 0);
-const deliveries = () => Object.values(state.rep || {}).reduce((a, r) => a + (r.deliveries || 0), 0);
 export const HANDS = {
-  gunner: { name: 'Bram Coyle', job: 'gunner', where: 'reef', text: 'reloads faster, and reads what a raider wants before she says it',
-    earned: () => (state.stats.sunk || 0) + (state.stats.boarded || 0) >= 3, how: 'Sink or take three raiders.',
-    hello: '"I watched you take that last one. I have done this before. Do you want me or not?"' },
-  trader: { name: 'Odile Marr', job: 'trader', where: 'crown', text: 'a better price on every crate, and word of where goods are wanted',
-    earned: () => (state.stats.trades || 0) >= 10, how: 'Run ten crates of cargo.',
-    hello: '"You buy cheap and sell dear. Mostly. I can make it always."' },
-  spicer: { name: 'Old Tansy', job: 'herbalist', where: 'free', text: 'knows where spice grows, and can find it ashore',
-    earned: () => (state.story.crews && state.story.crews.beggars && state.story.crews.beggars.helped >= 1) || deliveriesIn('free') >= 3, how: 'Do the Cays a kindness.',
-    hello: '"You were kind to people who could not pay you. I can smell pepper from the beach. Take me with you."' },
-  pilot: { name: 'Juno Cray', job: 'pilot', where: null, text: 'knows the shallows: the Gull can edge further in before her keel touches',
-    earned: () => (state.story.grounded || 0) >= 2, how: 'Run aground, twice, and come back.', off: () => !SANDBANKS_ON,   // with no sandbanks there is nothing to run aground on (core/config.js)
-    hello: '"Twice aground and you still have a ship. Let me stand at the bow."' },
-  diver: { name: 'Teodor Sill', job: 'diver', where: 'reef', text: 'goes down with the bell: half again as much air',
-    earned: () => (state.stats.dives || 0) >= 3, how: 'Go down in the bell three times.',
-    hello: '"Three times down and you came up each time. I like the odds."' },
-  gobetween: { name: 'Nell Wick', job: 'go-between', where: 'home', text: 'goes ashore where they will not talk to you, and comes back with what they said',
-    earned: () => deliveries() >= 6, how: 'Make six deliveries.',
-    hello: '"My uncle keeps the light at the Rock. People talk to me. They have stopped talking to you, have you noticed?"' },
+  gobetween: { name: 'Nell Wick', job: 'go-between', where: 'home', text: 'brings word from harbours that will not talk to you',
+    hello: '"My uncle keeps the light at the Rock. People talk to me. I will sit at the light and listen."' },
+  spicer: { name: 'Old Tansy', job: 'herbalist', where: 'free', text: 'teaches you to know spice from the water',
+    hello: '"A garden that has to be made again from nothing. I have not had one of those in years."' },
+  trader: { name: 'Odile Marr', job: 'trader', where: 'crown', text: 'a better price on every crate at Hesk\'s market',
+    hello: '"A market with no prices yet. I will set them, and I will set them kindly. To you."' },
+  gunner: { name: 'Bram Coyle', job: 'gunner', where: 'reef', text: 'casts shot and chain shot for you',
+    hello: '"I am done with chasing. I will pour shot, and you will do the running."' },
+  pilot: { name: 'Juno Cray', job: 'pilot', where: 'lantern', text: 'teaches you the banks, so the Gull edges further in',
+    hello: '"In that fog somebody has to know where the bottom is."' },
+  diver: { name: 'Teodor Sill', job: 'diver', where: 'drowned', text: 'refits the bell: half again as much air',
+    hello: '"I know what is under quiet water. I would like to live beside some that has nothing in it."' },
 };
-// one more line each, after a while aboard (owner, 2026-11-28, from the story review: "the hands have one line each and are never
-// heard again"): said once, at a harbour, when the hand has sailed with you LATER_DAYS days. The world changing, seen by someone who knows it.
+// one more line each, after a while at Hesk (owner, 2026-11-28: "the hands have one line each and are never heard again")
 export const LATER_DAYS = 8;
 const LATER = {
-  gunner: '"The guns are cold in the mornings now. Cold right through. In this heat."',
+  gunner: '"The moulds are cold in the mornings now. Cold right through. In this heat."',
   trader: '"Prices are good everywhere. Too good. Nobody haggles any more. They just hand it over."',
-  spicer: '"The pepper on these hills all grows facing the sea now. I pick from the other side."',
+  spicer: '"What I planted all grows facing the sea. I pick from the other side."',
   pilot: '"The soundings agree with the chart now. They never used to. I liked it better when they argued."',
-  diver: '"Last time down something knocked on the bell. From outside. Polite, like a neighbour."',
-  gobetween: '"They talk to me less now as well. They look at you, then at me, and stop."',
+  diver: '"Last time I checked your bell something knocked on it. It was on the quay."',
+  gobetween: '"They talk to me less now as well. They look at where you were, then at me, and stop."',
 };
-/** systems/voyage.js voyageDock: a hand's later line, once */
+export const SHOT_DAYS = 3, SHOT_N = 8, CHAIN_N = 4;
+
+const H = () => state.story.hands || (state.story.hands = {});
+const vol = () => { const v = state.story.vol || (state.story.vol = {}); v.aboard || (v.aboard = []); v.gave || (v.gave = {}); return v; };
+/** has this specialist settled at Haven Hesk? */
+export const settled = (id) => !!H()[id];
+export const settledAll = () => Object.keys(HANDS).filter(settled);
+export const volunteers = () => vol().aboard;
+export const VOL_MAX = 2;
+/** the quest: you have met Hesper, and the harbour is not lost or already full */
+export const questOn = () => { const f = state.story.fogh; return !!(f && f.met && !f.gone); };
+
+/** STAND-IN until the owner decides how each is met: asked on any board in their water, once Hesper has been met */
+export const canMeet = (id, d) => questOn() && !settled(id) && d.type === 'harbour' && !d.fogHaven && (HANDS[id].where === 'home' ? d.id === '0,-1' : d.region === HANDS[id].where);
+
+const NAMES = ['Tobiah', 'Quint', 'Sabela', 'Ojo', 'Marisol', 'Hendrik', 'Little Fen', 'Ada Brine', 'Corvo', 'Wren', 'Old Ibbs', 'Salt Annie', 'Gus', 'Petra', 'Lio'];
+const nameAt = (d) => NAMES[Math.abs(hash2(d.seed, 61, 17)) % NAMES.length];
+/** somebody at harbour d who could be asked: { name, willing } or null. One per harbour. */
+export function volunteerAt(d) {
+  if (!questOn() || !d || d.type !== 'harbour' || d.fogHaven || d.services || vol().gave[d.id] != null || vol().aboard.some((v) => v.from === d.id)) return null;
+  const r = repOf(state, d.id);
+  return { name: nameAt(d), willing: friendLevel(r) >= 1 || (r.helped || 0) > 0 };
+}
+export const FEED_DAYS = 2;
+
+/** the harbourmaster's board (systems/harbours.js harbourRows) */
+export function peopleRows(d) {
+  let html = '';
+  const v = volunteerAt(d), full = vol().aboard.length >= VOL_MAX;
+  if (v) {
+    const fed = stores().food >= FEED_DAYS;
+    html += `<div class="sec">FOR HAVEN HESK</div><div class="qrow"><div><b>${pxi('talk')} ${v.name}</b><br><small>${v.willing ? '"Hesk? My gran was from there. I will get my bag."' : `"Not on an empty stomach." · two days of food`}</small></div><button data-hb="vol" ${!full && (v.willing || fed) ? '' : 'disabled'}>${full ? 'No room' : 'Take aboard'}</button></div>`;
+  }
+  for (const [id, h] of Object.entries(HANDS)) {
+    if (!canMeet(id, d)) continue;
+    html += `<div class="sec">FOR HAVEN HESK</div><div class="qrow letter"><div><b>${pxi('talk')} ${h.name}, ${h.job}</b><br><small>${h.text}</small></div><button data-hb="sp_${id}">Ask</button></div>`;
+  }
+  return html;
+}
+export function peopleAct(d, k) {
+  if (k === 'vol') {
+    const v = volunteerAt(d); if (!v || vol().aboard.length >= VOL_MAX) return true;
+    if (!v.willing) { if (stores().food < FEED_DAYS) { nope('crate'); return true; } stores().food -= FEED_DAYS; }
+    vol().aboard.push({ name: v.name, from: d.id }); G.audio.play('buy'); chip('crew', v.name);
+    return true;
+  }
+  if (k.startsWith('sp_')) {
+    const id = k.slice(3), h = HANDS[id]; if (!h || !canMeet(id, d)) return true;
+    H()[id] = { day: state.dayN }; G.audio.play('buy'); voice(h.name, quoted(h.hello) || h.hello);
+    return true;
+  }
+  return false;
+}
+/** systems/foghaven.js: one volunteer steps ashore at Hesk; returns their name or null */
+export function landVolunteer() {
+  const v = vol().aboard.shift(); if (!v) return null;
+  vol().gave[v.from] = state.dayN || 0;
+  return v.name;
+}
+/** the thread that takes somebody down to the water (thread_mods.js): a volunteer aboard, or null */
+export function loseVolunteer() {
+  const v = vol().aboard.pop(); if (!v) return null;
+  vol().gave[v.from] = state.dayN || 0; return v.name;
+}
+
+// ---- at Haven Hesk
+/** Bram's moulds: a row under Hesper's (systems/foghaven.js havenRows) */
+export function workshopRows() {
+  if (!settled('gunner')) return '';
+  const e = H().gunner, ready = e.shot == null || state.dayN - e.shot >= SHOT_DAYS;
+  return `<div class="qrow"><div><b>${pxi('ball')} ${HANDS.gunner.name}'s shot</b><br><small>${ready ? `${SHOT_N} round and ${CHAIN_N} chain, poured and waiting` : 'the moulds are still cooling'}</small></div><button data-hb="fh_shot" ${ready ? '' : 'disabled'}>Take</button></div>`;
+}
+export function workshopAct() {
+  const e = H().gunner; if (!e || (e.shot != null && state.dayN - e.shot < SHOT_DAYS)) return true;
+  e.shot = state.dayN; state.ammo += SHOT_N; state.story.chain = (state.story.chain || 0) + CHAIN_N; G.audio.play('buy'); chip('ball', `+${SHOT_N}`); chip('chain', `+${CHAIN_N}`);
+  return true;
+}
+/** tying up at Hesk (systems/interact.js): what the settled ones have to say, once each */
 export function handLater() {
-  for (const id of handsAboard()) { const h = H()[id]; if (h.said || (state.dayN || 0) - (h.day || 0) < LATER_DAYS) continue; h.said = true; return `${HANDS[id].name}: ${LATER[id]}`; }
+  for (const id of settledAll()) { const h = H()[id]; if (h.said || (state.dayN || 0) - (h.day || 0) < LATER_DAYS) continue; h.said = true; return `${HANDS[id].name}: ${LATER[id]}`; }
   return null;
 }
-const H = () => state.story.hands || (state.story.hands = {});
-export const handOn = (id) => !!(H()[id] && H()[id].aboard);
-export const handsAboard = () => Object.keys(HANDS).filter(handOn);
-/** main.js refreshMods: what the hands change in the ship's numbers */
-export function handMods(m) { if (handOn('gunner')) m.reload *= 0.8; return m; }
-const hereOK = (id, d) => { const h = H()[id]; if (h && h.at) return h.at === d.id; const w = HANDS[id].where; return !w || w === d.region || (w === 'home' && d.id === '0,-1'); };
-/** the tavern's rows (ui/harbour.js): who is here to sign on, who can be left here */
-export function handRows(d) {
-  let html = '';
-  for (const [id, h] of Object.entries(HANDS)) {
-    if (h.off && h.off()) continue;
-    const on = handOn(id), here = !on && h.earned() && hereOK(id, d);
-    if (on) html += `<div class="qrow"><div><b>${pxi('talk')} ${h.name}, ${h.job}</b><br><small>aboard · ${h.text}</small></div><button data-handleave="${id}">Leave ashore</button></div>`;
-    else if (here) html += `<div class="qrow"><div><b>${pxi('talk')} ${h.name}, ${h.job}</b><br><small>${h.text}</small></div><button data-handon="${id}" ${handsAboard().length >= HANDS_MAX ? 'disabled title="Two specialists aboard already"' : ''}>Sign on</button></div>`;
-  }
-  return html ? '<div class="sec">SPECIALISTS</div>' + html : '';
-}
-export function bindHandRows(pane, d, rerender) {
-  pane.querySelectorAll('[data-handon]').forEach((b) => b.addEventListener('click', () => {
-    const id = b.dataset.handon, h = HANDS[id]; if (handsAboard().length >= HANDS_MAX) return;
-    const first = !H()[id], said = H()[id] && H()[id].said; H()[id] = { aboard: true, day: state.dayN, said };
-    G.audio.play('buy'); (first ? voice(h.name, quoted(h.hello) || h.hello) : chip('crew', h.name));
-    if (G.refreshMods) G.refreshMods(); rerender();
-  }));
-  pane.querySelectorAll('[data-handleave]').forEach((b) => b.addEventListener('click', () => {
-    const id = b.dataset.handleave; H()[id] = { at: d.id, day: state.dayN, said: H()[id] && H()[id].said };
-    chip('anchor', HANDS[id].name); if (G.refreshMods) G.refreshMods(); rerender();
-  }));
-}
-/** voyage.js: a sullen crew loses a specialist at this harbour (after the hired hands) */
-export function handLeaves(d) {
-  const on = handsAboard(); if (!on.length) return null;
-  const id = on[Math.floor(Math.random() * on.length)]; H()[id] = { at: d.id, day: state.dayN, said: H()[id] && H()[id].said };
-  if (G.refreshMods) G.refreshMods();
-  return `${HANDS[id].name} has had enough of this voyage and goes ashore here. ${HANDS[id].name} might come back, if things were better aboard.`;
-}
-/** which specialists could be earned next (for the Ship's book: one plain line each, never a count) */
-export function handsHint() { return Object.entries(HANDS).filter(([id, h]) => !H()[id] && !h.earned() && !(h.off && h.off())).map(([, h]) => h.how); }

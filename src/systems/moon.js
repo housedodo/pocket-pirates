@@ -64,7 +64,7 @@ function cover(e, d) {
 const SAY = {
   lunar0: 'Captain, look at the moon. Something is eating the edge of her.',
   lunarWhole: 'She has gone the colour of an old penny. Nobody is talking. Listen to that.',
-  lunarAfter: 'She is coming back. The crew will be telling this one for years, and getting it wrong.',
+  lunarAfter: 'She is coming back. Mara will be telling this one for years, and getting it wrong.',
   solar0: 'The light is wrong, Captain. Look at the shadows on the deck, they have gone sharp.',
   solarWhole: 'It is noon and I can see the stars.',
   solarAfter: 'There. There it is again. The birds can come down off the yards now.',

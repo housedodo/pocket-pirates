@@ -22,7 +22,7 @@ export function localStanding(x, z) {
   }
   return { max, sum };
 }
-export const REFUSALS = ['The crew glances at you and looks away.', 'A sailor waves you off. They are not in the mood.', 'The captain pretends not to hear you.', 'They hoist a little more sail and leave you behind.'];
+export const REFUSALS = ['Somebody aboard her glances at you and looks away.', 'A sailor waves you off. They are not in the mood.', 'The captain pretends not to hear you.', 'They hoist a little more sail and leave you behind.'];
 /** E on a named crew or the floating market: their choices. (An ordinary ship calls out by herself: systems/calls.js) */
 export function hailShip(sh, forced = false) {   // forced: she opens it herself (systems/hailsignal.js mustAnswer)
   state.stats.hails++; sh.met = true; sh.spoke = true; shipHushed(sh); rt.shForced = forced; rt.shHold = forced ? performance.now() + 700 : 0;   // a key already on its way does not answer for you

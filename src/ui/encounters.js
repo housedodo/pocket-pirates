@@ -7,7 +7,7 @@ import { CaveScene, caveLook } from '../cavescene.js';
 import { findRumour, repOf, friendLevel, bearingName } from '../jobs.js';
 import { unlocked } from '../objectives.js';
 import { tod } from '../daynight.js';
-import { TRAITS, hasTrait, rollCheck, drawCard, renderCard, Pig, setAdvProvider } from '../tabletop.js';
+import { hasTrait, rollCheck, drawCard, renderCard, Pig, setAdvProvider } from '../tabletop.js';
 import { FISH } from '../fishing.js';
 import { SIGHTS } from '../sighting.js';
 import { LocalGames } from '../localgames.js';
@@ -18,9 +18,9 @@ import { markFromRoll } from '../systems/storyflags.js';
 import { drawEvent, eventCard } from '../systems/seaevents.js';
 
 /** the sea's choice cards are gone (owner, 2026-11-19): the same signs now come as events (systems/seaevents.js); the deck stays in tabletop.js for now */
-export let localGames, pig, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, daysLeft;   // set by the init function(s) below, at the point in boot where main.js had them
+export let localGames, pig, caveScene, COLOUR_DEEP, COLOUR_SHALLOW;   // set by the init function(s) below, at the point in boot where main.js had them
 
-// ---------------------------------------------------------------- tabletop: encounter cards, crew wishes, dice
+// ---------------------------------------------------------------- tabletop: encounter cards, dice
 export const LOCALS = ['a one-eyed net-mender', 'the harbourmaster\'s aunt', 'a sunburnt docker', 'a very calm child', 'a fisherman who smells of tar'];
 export function cardCtx() {
   return {
@@ -31,12 +31,7 @@ export function cardCtx() {
     rumour: (src) => { const r = findRumour(G.world, { x: G.ship.pos.x, z: G.ship.pos.z }, state); if (!r) return null;
       state.rumoured[r.d.id] = { name: r.d.name, x: Math.round(r.d.x), z: Math.round(r.d.z), source: src, found: false };
       return `A map: treasure on ${r.d.name}, ${bearingName(r.d.x - G.ship.pos.x, r.d.z - G.ship.pos.z)} of here. Marked on your chart.`; },
-    castaway: () => {
-      if (state.crew.length >= 2) { cardCtx().repNear(); return 'They are dropped off at the next harbour with a story to tell. Your crew is full.'; }
-      const ids = Object.keys(TRAITS), names = ['Wren', 'Old Ibbs', 'Salt Annie', 'Gus'];
-      const c = { name: names.find((n) => !state.crew.some((x) => x.name === n)) || 'Gus', look: 'still salty from the raft', trait: ids[Math.floor(Math.random() * ids.length)], wish: { kind: 'volcano', text: 'wants to see a fire mountain', done: false }, cost: 0 };
-      signOn(c, 3); return `${c.name} climbs aboard, drinks a whole bucket of water, and picks up a rope. (${TRAITS[c.trait].name} joins the crew.)`;
-    },
+    castaway: () => { cardCtx().repNear(); return 'They are dropped off at the next harbour with a story to tell.'; },
   };
 }
 // Mara's mood, from how the voyage has treated her: cheerful (rested within two days, hull sound, the water still bright),
@@ -121,32 +116,10 @@ export function tabletopTick(dt) {
   }
   G.ship.rowBoost = hasTrait(state, 'rower') ? 1.4 : 1;
   document.body.classList.toggle('eyes', hasTrait(state, 'eyes'));
-  // crew wishes
-  if ((rt.wishT -= dt) > 0) return; rt.wishT = 2;
-  for (const c of state.crew) {
-    const w = c.wish; if (!w || w.done || w.faded) continue;
-    const hit = w.kind === 'harbour' ? false : G.world.nearest(G.ship.pos.x, G.ship.pos.z, 70, [w.kind]);
-    if (hit) wishDone(c);
-  }
 }
-export function signOn(c, stay) { c.until = state.dayN + stay; state.crew.push(c); }
-export function crewLeave() {
-  for (const c of [...state.crew]) {
-    if (c.until == null) c.until = state.dayN + 4;   // crew from an older save
-    if (c.permanent || c.until > state.dayN) continue;
-    state.crew = state.crew.filter((x) => x !== c);
-    mara('crewLeft', c.name);
-  }
-}
-export function wishDone(c) {
-  c.wish.done = true; c.until = Math.max(c.until || state.dayN, state.dayN) + 2;
-  chip('star', c.name);
-  if (!G.eventQuiet()) G.objectives.mate.aside(`Look at ${c.name}. I have never seen anyone smile with only their eyebrows before.`);
-}
-
 /** boot code that ran at this point in main.js; main.js calls it in the same place */
 export function initEncounters() {
-  rt.pendingHand = null, rt.pigHome = null, rt.cardT = 900 + Math.random() * 600, rt.cardBusy = false, rt.wishT = 0;
+  rt.pendingHand = null, rt.pigHome = null, rt.cardT = 900 + Math.random() * 600, rt.cardBusy = false;
   localGames = new LocalGames(G.audio);
   pig = new Pig(G.pigEl, { onEnd: (won) => { if (won) { state.gold += 20; G.audio.play('treasure'); if (Math.random() < 0.5) { const r = cardCtx().rumour('a sore loser at the tavern'); if (r) chip('pin'); if (r) voice('A sore loser', 'Here. Take the map. I have not the luck for it.'); } } } });
   $('pigRoll').addEventListener('click', () => pig.roll());
@@ -174,7 +147,4 @@ export function initEncounters() {
   rt.caveRun = null;
   caveScene = new CaveScene($('caveCv'));
   COLOUR_DEEP = new THREE.Color('#5a2a8a'), COLOUR_SHALLOW = new THREE.Color('#b068e8');
-  // ---- crew only stay a while: a hired hand for 3-5 days, a castaway or a passenger for 3, a fulfilled wish adds two. Then they go ashore.
-  for (const c of state.crew) if (c.until == null) c.until = state.dayN + 4;   // crew from an older save
-  daysLeft = (c) => Math.max(0, (c.until || 0) - state.dayN);
 }

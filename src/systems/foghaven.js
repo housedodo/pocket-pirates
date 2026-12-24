@@ -19,6 +19,7 @@ import { arcHome } from '../harbourlife.js';
 const sabeAt = () => arcHome('keeper') || 'the old harbour';   // Old Sabe's harbour is chosen by the seed (harbourlife.js homes)
 import { cargo, GOODS } from './trade.js';
 import { chestAdd } from '../chest.js';
+import { volunteers, landVolunteer, workshopRows, workshopAct } from './hands.js';
 import { waveHeight } from '../ocean.js';
 
 export const HAVEN_ID = '-12,-3', LIGHT_ID = '-13,-2';   // the harbour, and Hesper's rock with the light (world.js FORCED)                 // its cell (world.js FORCED); the Halved Isle is next door at -11,-2
@@ -40,8 +41,8 @@ export const STAGES = [           // r (restoration with neglect taken off) from
   { at: 0.95, id: 'bustling', plenty: 3 },
 ];
 // What the harbour needs (owner, 2026-11-27: "the only possible thing: deliver food and some workforce, maybe people from the crew stay
-// to help out; build Haven Hesk around the idea that it needs to be rebuilt"): food for the ones who come back, and hands. A hand is one
-// of your crew who stays behind to rebuild (hired in another harbour's tavern, brought here). Nothing is bought or sold here at first.
+// to help out; build Haven Hesk around the idea that it needs to be rebuilt"): food for the ones who come back, and hands. A hand is a
+// volunteer asked in another harbour and carried here (systems/hands.js). Nothing is bought or sold here at first.
 export const FOOD_PTS = 2, HAND_PTS = 4;   // restoration points a gift of food, a hand who stays
 const FOOD = [['food', 2, 'two days of food from your stores'], ['fish', 2, 'two fish from your hold'], ['fruit', 3, 'three of your fruit']];
 // what opens as the harbour comes back (owner: "no option to take passengers or buy goods, since only the lighthouse keeper is there at first")
@@ -186,7 +187,7 @@ function foodToGive() {
   }
   return null;
 }
-const handToStay = () => (state.crew || [])[0] || null;
+const handToStay = () => volunteers()[0] || null;
 function spoken(h) {
   const f = S(), hand = f.hands[0];
   if (h.stage === 'abandoned') return (f.food || f.given || f.hands.length) ? '"Two more chimneys smoked last night. I counted them twice."' : 'Hesper keeps the light, what is left of it. "They went one at a time. They said the fog had their names in it. I trim the wick, and I do not listen."';
@@ -198,13 +199,15 @@ export function havenRows(d) {
   if (!isHaven(d) || S().gone) return '';
   const h = haven(), food = foodToGive(), hand = handToStay();
   let html = `<div class="sec">HESPER, WHO KEEPS THE LIGHT</div><small>${spoken(h)}</small>`;
+  html += workshopRows();   // the specialists who have settled here (systems/hands.js)
   if (h.r >= 0.999) return html + worksRows();   // back: the great works (below)
   html += `<div class="qrow letter"><div><b>${pxi('talk')} Food for the ones who come back</b><br><small>${food ? `"They always come back hungry." · ${food.words}` : 'nothing aboard to spare: stores, fish or fruit'}</small></div><button data-hb="fh_food" ${food ? '' : 'disabled'}>Give</button></div>`;
-  html += `<div class="qrow letter"><div><b>${pxi('crew')} Hands to rebuild</b><br><small>${hand ? `${hand.name} could stay and help. "The roofs will not mend themselves."` : 'a hand of your own first: they sign on in other harbours\' taverns'}</small></div><button data-hb="fh_hand" ${hand ? '' : 'disabled'}>${hand ? `${hand.name} stays` : 'Stay'}</button></div>`;
+  html += `<div class="qrow letter"><div><b>${pxi('crew')} Hands to rebuild</b><br><small>${hand ? `${hand.name} could step ashore. "The roofs will not mend themselves."` : 'nobody aboard: ask in other harbours'}</small></div><button data-hb="fh_hand" ${hand ? '' : 'disabled'}>${hand ? `${hand.name} stays` : 'Stay'}</button></div>`;
   return html;
 }
 export function havenAct(d, k) {
   if (k.startsWith('fh_w_') && isHaven(d)) return worksAct(k.slice(5));
+  if (k === 'fh_shot' && isHaven(d)) return workshopAct();
   if ((k !== 'fh_food' && k !== 'fh_hand') || !isHaven(d)) return false;
   const f = S();
   if (k === 'fh_food') {
@@ -214,8 +217,8 @@ export function havenAct(d, k) {
     else { let n = fd.n; for (const fk of Object.keys(state.fruit)) while (n > 0 && state.fruit[fk] > 0) { state.fruit[fk]--; n--; } }
     f.food = (f.food || 0) + 1;
   } else {
-    const c = handToStay(); if (!c) return true;
-    state.crew = state.crew.filter((x) => x !== c); f.hands.push(c.name);
+    const name = landVolunteer(); if (!name) return true;
+    f.hands.push(name);
   }
   if (G.audio) G.audio.play('buy');
   return true;

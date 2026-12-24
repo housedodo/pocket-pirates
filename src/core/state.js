@@ -5,6 +5,7 @@ import { DEFAULT_CUSTOM } from '../customize.js';
 import { installPixelUI } from '../pixelui.js';
 import { bindSeats } from '../seats.js';
 import { LANDMARKS, LM_BEFORE, forcedCells } from '../landmarks.js';
+import { REFUND } from '../upgrades.js';
 
 installPixelUI();   // the pixel-UI textures and icons (CSS); kept here so it runs before the state, as it always has
 export const state = {
@@ -13,7 +14,7 @@ export const state = {
   dug: new Set((saved && saved.dug) || []),
   discovered: (saved && saved.discovered) || {},
   loot: (saved && saved.loot) || [],
-  upgrades: Object.assign({ sails: 0, rudder: 0, lantern: 0, spyglass: 0, crew: 0, hull: 0, cannons: 0, bell: 0, boat: 0 }, (saved && saved.upgrades) || {}),
+  upgrades: Object.assign({ sails: 0, lantern: 0, hull: 0, bell: 0, boat: 0 }, (saved && saved.upgrades) || {}),
   time: params.has('time') ? parseFloat(params.get('time')) : (saved && saved.time != null ? saved.time : 0.33),
   windT: (saved && saved.windT) || 0,
   collected: new Set((saved && saved.collected) || []),
@@ -53,7 +54,7 @@ export const state = {
   hints: (saved && saved.hints) || {},
   hut: (saved && saved.hut) || null,
   passenger: (saved && saved.passenger) || null,
-  crew: (saved && saved.crew) || [],                // hired hands (max 2), each with a trait and a wish
+  crew: ((saved && saved.crew) || []).filter((c) => c.permanent),   // nobody is hired any more (owner, 2026-12-24); only the thread's grey passenger (thread_mods.js)
   cardsSeen: (saved && saved.cardsSeen) || [],
   haggle: (saved && saved.haggle) || null,   // someone paying for passage
   tracked: (saved && saved.tracked) || null,       // the one errand shown on the tracker and wind meter: 'job' | 'passenger' | quest id          // the dark hut storyline: every throw is remembered
@@ -94,4 +95,6 @@ if (!state.story.lmMoved) {
 }
 if (!state.goals.v) { if (state.goals.i > 15) state.goals.i--; state.goals.v = 2; }
 if (state.goals.v < 3) { const i = state.goals.i; state.goals.i = i - (i > 12 ? 1 : 0) - (i > 13 ? 1 : 0) - (i > 15 ? 1 : 0); state.goals.v = 3; }   // saves from before Odd jobs (12), Salvage rights (13) and the raider (15) became optional side goals   // saves from before "A bed for the night" (goal 15) was dropped: it made you wait for 17:00
+// sails, lantern and hull are all that is built now (owner, 2026-12-24): what was paid for the rest comes back to the purse, once
+for (const [id, cost] of Object.entries(REFUND)) { for (let i = 0; i < (state.upgrades[id] || 0); i++) state.gold += cost[i] || 0; delete state.upgrades[id]; }
 bindSeats(state);   // the six (seats.js)

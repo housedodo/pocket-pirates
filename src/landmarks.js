@@ -1,7 +1,7 @@
 // Hand-made places: a few islands that are designed, not rolled. Each has its own outline, ground, props, a silhouette you can
 // pick out from far off, and something to find when you stop there (main.js, `landmarkVisit`). Three of them sit behind
 // something the ship has to be fitted for (an upgrade opens a place, not a percentage):
-//   the Glass Lagoon behind a reef        -> Rudder 2 (a broad rudder threads the gaps)
+//   the Glass Lagoon behind a reef        -> oars or the ship's boat
 //   the Ribs behind the breakers          -> Hull 2   (an iron-banded hull takes the pounding)
 //   the Halved Isle inside a fog bank     -> Lantern 2 (a lens lantern cuts the fog)
 // The world (world.js) asks this file for the height, colour and props of a landmark; everything else (charting, landfall,
@@ -46,7 +46,7 @@ export const LM = Object.fromEntries(LANDMARKS.map((l) => [l.lm, l]));
 
 /** what keeps the ship out, and which upgrade lets it in (main.js landmarkBarriers) */
 export const BARRIERS = {
-  lagoon: { R: 44, up: 'rudder', lv: 2, kind: 'reef', no: 'reef' },
+  lagoon: { R: 44, up: 'none', lv: 1, kind: 'reef', no: 'reef' },   // no part of the ship takes her through: oars or the boat (systems/passes.js)
   ribs:   { R: 50, up: 'hull', lv: 2, kind: 'breakers', no: 'breakers' },
   broken: { R: 210, up: 'lantern',   /* 210 (was 110; owner 2026-11-26 "bigger, one more island", 2026-11-27 "distance the isle and Haven Hesk more"): the isle, the islet north-east, Haven Hesk and Hesk Light south-west */ lv: 2, kind: 'fog', no: 'fogbank' },
 };

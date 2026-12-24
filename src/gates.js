@@ -14,13 +14,13 @@ const GATE = {
     takePass: 'passenger',                                     // passengers
     sellFish: 'calm', sellFruit: 'calm', askFish: 'chart',     // the market: fish from "Dead calm" on; the fishers talk once you chart
     buyChart: 'chart',                                         // charts with "Chart the sea"
-    hireHand: 'tavern', playPig: 'tavern', haggle: 'tavern',   // the tavern and haggling (chapter III)
+    playPig: 'tavern', haggle: 'tavern',   // the tavern and haggling (chapter III)
     rumourBuy: 'perrin', buyAmmo: 'tavern',                    // rumours with Perrin's note; cannonballs once cannons are yours
     restBed: 'tavern',                                         // a bed for the night, with the tavern
     openYard: 'passenger',                                     // paint and figureheads a little after the first upgrade
   },
   // harbour buttons, by data attribute (commissions)
-  data: { accept: 'tavern', seat: 'tavern', hand: 'tavern', dismiss: 'tavern' },   // commissions open with the tavern chapter (Odd jobs is an optional goal now)
+  data: { accept: 'tavern', seat: 'tavern', hand: 'tavern' },   // commissions open with the tavern chapter (Odd jobs is an optional goal now)
   // captain's log tabs
   log: { map: 'sail', goals: 'sail', journal: 'dig', riddles: 'dig', ship: 'upgrade', quests: 'job', standing: 'job' },
 };

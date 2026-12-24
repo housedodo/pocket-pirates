@@ -2,8 +2,7 @@
 // 10 free-roam improvements", improvements 2, 3, 4, 7, 8, 9 and 10; the cat's-paw runs, 1, live in seaplay.js). Each gives a choice that comes
 // back again and again, none points at a goal (RULES 11), none puts a word or a number on the HUD (RULES 16). Full game only.
 //
-//   the glass     hold K: the spyglass up to the eye from the masthead, a narrow round view that sees further through the haze (better with
-//                 the spyglass upgrade), and the far shapes' names come up as they do through a glass (places.js labelsTick). E with the
+//   the glass     hold K: the spyglass up to the eye from the masthead, a narrow round view that sees further through the haze (further than the eye), and the far shapes' names come up as they do through a glass (places.js labelsTick). E with the
 //                 glass up takes a bearing: a pencil line on the chart from where you stood (chartstyles.js). Two of your own lines may
 //                 cross on something; the game never says so (RULES 23a). While it is up the mouse or the right stick aims it, no button
 //                 held. Once in a game, a long look at one island is answered (systems/stare.js).
@@ -47,7 +46,7 @@ window.addEventListener('blur', () => { rt.glassHeld = false; });
 // agree when the glass comes down; up and down is the glass's own (rt.glassPitch), and it settles back level when the glass comes down.
 export const GLASS_AIM = { mouse: 1.15, stick: 1.0, edge: 0.7, edgeBand: 0.035, pitchMin: -0.28, pitchMax: 0.32 };   // in glass views (its field of view): per screen height of mouse; a second at full stick; a second with the cursor at the edge
 rt.glassPitch = 0; rt.glassPitchT = 0; rt.padGlass = null; rt.glassCursor = null;
-const glassRad = () => THREE.MathUtils.degToRad(GLASS_FOV((state.upgrades && state.upgrades.spyglass) || 0));
+const glassRad = () => THREE.MathUtils.degToRad(GLASS_FOV(1));
 /** move the glass by a mouse or finger movement in pixels (ui/camera.js) */
 export function glassAim(dx, dy) {
   if (rt.glass < 0.5) return;

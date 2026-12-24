@@ -116,7 +116,7 @@ const WORTH = [
   ['.letterOpen', 95], ['[data-hand], #doDeliver, #doDropoff, #takePurse, [data-short]', 90], ['#takeLetter', 88], ['[data-seat]', 87],
   ['.lifeStep, .thrAct', 80], ['#takePet', 78], ['#jobAccept', 70], ['#takePass', 69], ['[data-accept]', 60], ['#buyChart', 40],
   ['#sellBright', 86], ['#sellFish, #sellFruit', 84], ['[data-tsell]', 80], ['#readPaper', 30], ['#buyPaper', 45], ['#openYard', 42], ['#buyAmmo', 50], ['#buyKit', 48], ['#haggle', 34], ['#buyChain', 28], ['[data-tbuy]', 38], ['#buyStores, #buyOil', 5],
-  ['#takeFrag', 90], ['#rumourBuy', 80], ['#hireHand', 76], ['#restBed', 72], ['#playPig', 66], ['#playLocal', 64], ['#askFish', 60], ['#eatDish', 56], ['[data-dismiss]', 3],
+  ['[data-hb^="sp_"]', 86], ['[data-hb="vol"]', 85], ['#takeFrag', 90], ['#rumourBuy', 80], ['#restBed', 72], ['#playPig', 66], ['#playLocal', 64], ['#askFish', 60], ['#eatDish', 56],
   ['button[data-id]', 60], ['button[data-gbuy], button[data-gtake]', 50], ['button[data-gleave]', 4],
 ];
 function worth(r) {

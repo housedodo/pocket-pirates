@@ -25,7 +25,6 @@ import { hasSeen } from '../clues.js';
 import { angleDiff, smoothstep } from '../util.js';
 import { hullWater, rideWaves } from '../float.js';
 import { waveHeight } from '../ocean.js';
-import { handOn } from './hands.js';
 import { tooRough } from './deepseas.js';
 import { refuses, eventOf, isNight, stairOf } from './harbours.js';
 import { siteShelf, shallowsTick, shallowsInteract, shallowsFind, shallowsState } from './shallows.js';
@@ -298,7 +297,7 @@ export function openDive(s) {
   if (!diveEl) return;
   const lv = state.upgrades.bell || 1;
   state.stats.dives = (state.stats.dives || 0) + 1;
-  const airK = (1 + 0.5 * (lv - 1)) * (handOn('diver') ? 1.5 : 1);   // the diver aboard (systems/hands.js)
+  const airK = (1 + 0.5 * (lv - 1)) * (state.story.bellRefit ? 1.5 : 1);   // Teodor's refit at Hesk (systems/hands.js)
   D = { s, pan: 80 + (hash(s.id.length, 3, 7) * 140 | 0), air: AIR * airK, max: AIR * airK, looked: false, last: performance.now(), line: '' };
   views[VIEWS[s.view] ? s.view : 'street'] = views[s.view] || paintView(s.view);
   document.getElementById('diveSay').textContent = '';

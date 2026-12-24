@@ -46,7 +46,7 @@ import { rGreeting } from './rletters.js';
 import { gearInteract, gearAct, gearDock, aboard } from './gearplay.js';
 import { voyageDock } from './voyage.js';
 import { REFUSE_AT, owed, payOwed, mark } from './standing.js';
-import { handOn } from './hands.js';
+import { settled, handLater } from './hands.js';
 import { dockBlocked, refuses, refuseAt, refuseLine, noQuestions } from './harbours.js';
 import { namedDock, namedPier, depthsInteract, namedDive, bentInteract, bentAshore } from './namedplaces.js';
 import { callInteract, answerCall } from './calls.js';
@@ -261,12 +261,16 @@ function doInteract(tg) {
       if (cur && cur.id === 'harbour' && d.id === '0,-1' && !state.story.letterP1) state.story.letterP1 = 'wait';   // landfall done: the letter is already waiting, before the goal catches up
       if (cur && cur.id === 'perrin' && d.id === '0,-1' && !state.story.perrinNote && !state.story.letterP2) state.story.letterP2 = 'wait';   // the note waits as a letter; the player takes it
       if (perrinLetterDock(d)) heard(LETTER_HANDED, null); }   // Perrin's sealed letter goes ashore (systems/storybeats.js)
-    if (handOn('gobetween')) { const h = placeRumour(state, d, state.time * 24, true); if (h) heard(h.text, h.speaker); }   // Nell, the go-between (systems/hands.js), has asked round already
+    if (d.fogHaven) {   // the ones who settled at Hesk (systems/hands.js)
+      if (settled('gobetween')) { const h = placeRumour(state, d, state.time * 24, true); if (h) heard(h.text, h.speaker); }   // Nell has asked round already
+      if (settled('diver')) state.story.bellRefit = 1;   // Teodor goes over the bell
+      if (settled('pilot')) state.story.banksTaught = 1;   // Juno walks you over the banks
+      const l = handLater(); if (l) heard(l, null);
+    }
     if (laneArrival(state, d, rt.lane && rt.tNow - rt.lane.t < 90 ? rt.lane : null)) { /* ticked in the book, and nobody says so */ }   // the Crown's record (regions.js)
     if (d.region === 'reef' && state.story.bounty) { const b = state.story.bounty; state.gold += b; state.story.bounty = 0; heard(`${b} gold, for the ones you sank. ${BOUNTY_DEBT}`, 'oldsalt'); }   // raiders sunk in Reef waters (regions.js)
     rt.harbourIsl = tg.isl; rt.hbTab = d.services ? 'market' : 'board'; G.frameVillage(d); G.autosave();
     G.ship.speed = 0; G.ship.vel = null; G.ship.trim = 0; rt.heave = null;   // laid alongside: she leaves the harbour at rest, sails in (G-09)
-    for (const c of state.crew) if (c.wish && !c.wish.done && c.wish.kind === 'harbour' && c.wish.id === tg.isl.desc.id) G.wishDone(c);
     harbourEl.classList.toggle('dark', idx >= 3);
     $('hbBannerName').textContent = d.name; $('hbSaid').textContent = ''; $('hbLine').style.display = 'none'; $('hbDay').textContent = G.dayLine(d);
     G.openModal('harbour');

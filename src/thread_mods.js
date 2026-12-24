@@ -1,4 +1,5 @@
 import { coins, mara } from './ui/tell.js';
+import { loseVolunteer } from './systems/hands.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -193,7 +194,7 @@ export function coinMod(hub) {
       if (n === 'refuse') {
         tp.state = 'done'; tp.ended = 'stays';
         hub.state.crew.push({ name: 'The Passenger', look: 'grey, always at the rail', trait: 'omen', wish: { kind: 'none', text: 'has nowhere to go', done: false }, cost: 0, until: 99999, permanent: true });
-        return '(Superstitious joins the crew, and stays.)';
+        return '(Superstitious comes aboard, and stays.)';
       }
       if (n === 'swap') { tp.state = 'done'; tp.ended = 'swapped'; api.addMark('salt'); const f = hub.scanFar().find((o) => o.id === tp.from); api.state.dayN++; api.state.time = 0.3; if (f) api.teleport(f); return ''; }
     },
@@ -220,15 +221,13 @@ export function hollowMod(hub) {
     onRest(d) {
       if (!harbour() || harbour().id !== d.id) return null;
       tp.w += 2;
-      for (const c of hub.state.crew) { if (c.permanent) continue; c.until = (c.until || 0) + 2; if (c.wish && !c.wish.done) c.wish.faded = true; }
       return 'smiling';
     },
     update({ ship, api }) {
       const d = harbour(); if (!d || !tp.docked || tp.left) return;
       if (D(d, ship.pos) > 70) {   // sailing away
         tp.left = true; tp.docked = false;
-        const crew = hub.state.crew.filter((c) => !c.permanent);
-        if (tp.w >= 3 && crew.length && !tp.accepted) { const c = crew[crew.length - 1]; hub.state.crew = hub.state.crew.filter((x) => x !== c); mara('crewSmiling', c.name); }
+        if (tp.w >= 3 && !tp.accepted) { const name = loseVolunteer(); if (name) mara('crewSmiling', name); }
       }
     },
     harbourLine(d) { const h = harbour(); if (!h || h.id !== d.id) return null; return tp.w >= 4 ? 'Welcome home, Captain.' : tp.w >= 2 ? 'Welcome back! We kept your place.' : 'Welcome, Captain! Everyone is so glad.'; },

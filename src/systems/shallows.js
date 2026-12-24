@@ -20,7 +20,6 @@ import { CELL } from '../world.js';
 import { hash2, mulberry32 } from '../util.js';
 import { tod } from '../daynight.js';
 import { lowWater, waterAt } from './calendar.js';
-import { handOn } from './hands.js';
 import { SANDBANKS_ON } from '../core/config.js';
 
 export const GROUND_PAD = 1.5;   // the Gull's keel finds the shelf this far inside its edge
@@ -187,7 +186,7 @@ export function shallowsTick(dt, t) {
   const S = G.ship, boat = !!rt.boat;
   if (!boat) {
     let hit = null, best = 0;
-    const pad = GROUND_PAD + (handOn('pilot') ? 4 : 0);   // the pilot at the bow: she edges further in (systems/hands.js)
+    const pad = GROUND_PAD + (state.story.banksTaught ? 4 : 0);   // Juno taught the banks at Hesk: she edges further in (systems/hands.js)
     for (const s of shelves) { const d = Math.hypot(S.pos.x - s[0], S.pos.z - s[1]), inside = s[2] - pad - d; if (inside > best) { best = inside; hit = s; } }
     if (hit && rt.tNow - groundT > 8) state.story.grounded = (state.story.grounded || 0) + 1;   // counted once per grounding, not per frame of it (the pilot is earned by two)
     if (hit) groundT = rt.tNow;

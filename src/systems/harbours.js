@@ -27,6 +27,7 @@ import { WANTS } from './trade.js';
 import { pxi } from '../pixelui.js';
 import { goalReached } from '../objectives.js';
 import { isHaven, havenPlenty, havenRows, havenAct, havenOpen } from './foghaven.js';
+import { peopleRows, peopleAct } from './hands.js';
 import { namedFeel } from './namedplaces.js';
 import { charterRows, charterAct } from './charter.js';
 
@@ -113,13 +114,14 @@ export function harbourRows(d) {
   if (rt.backDoor === d.id) return html;   // nobody at the board at night
   html += havenRows(d);   // Hesper and what she needs (systems/foghaven.js)
   if (!d.services || d.services.includes('charter')) html += charterRows(d);   // this water's charter (systems/charter.js); not at a trading port that sells less (namedisles.js services)
+  html += peopleRows(d);   // who would go to Haven Hesk (systems/hands.js)
   if (!havenOpen(d, 'jobs')) return html;   // and nobody else yet: no harbourmaster, no customs, no morning's work
   const ev = eventOf(d), E = hev()[d.id];
   if (ev && E) E.seen = true;
   if (E && E.owed) html += `<div class="sec">THE HARBOUR</div><div class="qrow"><div><b>${pxi('coin')} They remember who lifted the boom</b><br><small>the harbourmaster pays what was promised</small></div><button data-hb="owed">+${E.owed}g</button></div>`;
-  if (ev === 'fire') html += `<div class="sec">FIRE</div><div class="qrow"><div><b>${pxi('crew')} Lend them your crew</b><br><small>a morning carrying water from the quay</small></div><button data-hb="fire">Go</button></div>`;
+  if (ev === 'fire') html += `<div class="sec">FIRE</div><div class="qrow"><div><b>${pxi('crew')} Lend them a hand</b><br><small>a morning carrying water from the quay</small></div><button data-hb="fire">Go</button></div>`;
   if (ev === 'fever') html += `<div class="sec">FEVER</div><div class="qrow"><div><b>${pxi('mango')} Fruit for the sick</b><br><small>${fruitCount() >= 3 ? 'three of yours, left at the end of the pier' : 'they need three; you have ' + fruitCount()}</small></div><button data-hb="fever" ${fruitCount() >= 3 ? '' : 'disabled'}>Leave it</button></div>`;
-  if (ev === 'feast') html += `<div class="sec">A FEAST</div><small>Somebody is getting married. Everything sells for a fifth more today, and the crew are ashore dancing.</small>`;
+  if (ev === 'feast') html += `<div class="sec">A FEAST</div><small>Somebody is getting married. Everything sells for a fifth more today, and the whole quay is dancing.</small>`;
   if (d.region === 'crown') {   // the customs house
     const R = reportDue();
     if (R.pay > 0) html += `<div class="sec">THE CUSTOMS HOUSE</div><div class="qrow"><div><b>${pxi('letter')} Report what you have found</b><br><small>${R.text}</small></div><button data-hb="report">+${R.pay}g</button></div>`;
@@ -138,10 +140,10 @@ function reportDue() {
 export function bindHarbourRows(pane, d, rerender) {
   pane.querySelectorAll('[data-hb]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.hb, E = hev()[d.id];
-    if (havenAct(d, k)) { rerender(); return; }
+    if (havenAct(d, k) || peopleAct(d, k)) { rerender(); return; }
     if (charterAct(d, k)) { rerender(); return; }
     if (k === 'owed' && E) { state.gold += E.owed; (coins(E.owed), voice('harbourmaster', 'For the boom.')); E.owed = 0; G.audio.play('treasure'); }
-    if (k === 'fire') { state.time = Math.min(0.999, state.time + 2 / 24); resolve(d, 'fire', 'By noon the fire is out. Somebody brings the crew bread and does not let them pay for it.', PAY.fire); }
+    if (k === 'fire') { state.time = Math.min(0.999, state.time + 2 / 24); resolve(d, 'fire', 'By noon the fire is out. Somebody brings you bread and does not let you pay for it.', PAY.fire); }
     if (k === 'fever' && fruitCount() >= 3) { let n = 3; const sp = sellable(state).fruit; for (const f of Object.keys(sp)) while (n > 0 && sp[f] > 0) { sp[f]--; state.fruit[f]--; n--; } resolve(d, 'fever', 'You leave the fruit at the end of the pier. Later a lamp in a window is lit, then another.', PAY.fever); }
     if (k === 'report') {
       const R = reportDue(); state.gold += R.pay; state.story.reported = R.now; mark('crown', 1); G.audio.play('buy');
@@ -170,7 +172,7 @@ export const FEEL = {
     board: 'The board is crowded. Everybody wants something carried.', tavern: 'Every table taken, and somebody playing in the corner.',
     market: 'The stalls are full, and a merchant has something fine for sale.', wright: 'The yard is busy; good timber is stacked to the roof.' },
   3: { buy: 0.9, sell: 1.1, music: 1.3, hire: true, dice: true, game: true, yardTop: true, yardShut: false, stores: 6, ammo: true, made: true, luxury: true, jobs: 3,
-    board: 'The board is crowded. Everybody wants something carried, and they pay well.', tavern: 'Loud, warm, full. A fiddler and a drum. Somebody buys your crew a round.',
+    board: 'The board is crowded. Everybody wants something carried, and they pay well.', tavern: 'Loud, warm, full. A fiddler and a drum. Somebody buys you a round.',
     market: 'Everything is to be had, and they are glad to see you.', wright: 'The best yard on this coast, and they know your ship by name.' },
 };
 // the back door, at night: what can be had by the water stair

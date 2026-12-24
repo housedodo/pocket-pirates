@@ -59,13 +59,13 @@ export const MAIN_GOALS = [
     tab: 'board', mark: ['takeLetter'],
   },
   {
-    id: 'upgrade', ch: 1, title: 'Spend your loot', reward: 18,
+    id: 'upgrade', ch: 1, title: 'Make her better', reward: 18,
     where: 'Any harbour, at the Shipwright sign',   // the slip's second line when the goal has no single place
-    text: 'Buy something from a shipwright.',
-    intro: ['That is a good haul. The shipwright in any harbour would love some of it. Better sails, and we could go further.'],
+    text: 'Build a part with a shipwright.',
+    intro: ['That is a good haul. A shipwright could build us better sails with it, if we bring what they are made of.'],
     outro: ['You can feel the difference already.'],
-    hints: ['Any harbour has a shipwright: press E at the pier and pick the Shipwright tab.'],
-    check: (c) => Object.values(c.state.upgrades).some((v) => v > 0),
+    hints: ['Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope in the Cays.'],
+    check: (c) => ['sails', 'lantern', 'hull'].some((k) => c.state.upgrades[k] > 0),
     tab: 'wright', mark: ['buy'],   // tutorial: the harbour sign and the button to press are marked (later goals never are)
   },
   {
@@ -124,12 +124,12 @@ export const MAIN_GOALS = [
   {
     id: 'tavern', ch: 3, title: 'Meet the locals', reward: 18,
     where: 'Any harbour, at the Tavern sign',   // the slip's second line when the goal has no single place
-    text: 'In a harbour, open the Tavern sign: hire a hand, or sit down for a game of dice.',
-    intro: ['Taverns are hiring hands these days, Captain. And somebody always wants to play dice. Either would do us good.'],
-    outro: (c) => (c.state.crew && c.state.crew.length ? ['Good. A crew is only as good as the company it keeps.'] : ['Good. Even the dice in there are friendly. Mostly.']),
-    hints: ['Dock at any harbour and open the Tavern sign (3). A hired hand costs a few coins; dice cost 10 gold a game.'],
-    check: (c) => c.state.crew.length >= 1 || (c.state.stats.pig || 0) >= 1,
-    tab: 'tavern', mark: ['hireHand', 'playPig'],
+    text: 'In a harbour, open the Tavern sign and sit down for a game of dice.',
+    intro: ['Somebody in a tavern always wants to play dice, Captain. It would do us good.'],
+    outro: ['Good. Even the dice in there are friendly. Mostly.'],
+    hints: ['Dock at any harbour and open the Tavern sign (3). Dice cost 10 gold a game.'],
+    check: (c) => (c.state.stats.pig || 0) >= 1,
+    tab: 'tavern', mark: ['playPig'],
   },
   {
     id: 'perrin', ch: 3, title: 'A note from Perrin', reward: 12,
@@ -265,7 +265,7 @@ export function strataGate(state, tideFalling) {
   const S = STRATA;
   const gates = [
     () => true,                                                                                    // S0 Home Sound: open
-    () => (up.rudder || 0) >= 2 || Object.keys(state.charts || {}).length > 0 || reach >= S[1].r1,   // S1: a broad rudder or a bought local chart
+    () => (up.sails || 0) >= 1 || Object.keys(state.charts || {}).length > 0 || reach >= S[1].r1,   // S1: better sails or a bought local chart
     () => (up.lantern || 0) >= 1 && (up.hull || 0) >= 2 || reach >= S[2].r1,                       // S2: lamp holds 130+, iron-banded hull
     () => (up.lantern || 0) >= 2 || !!(state.story && state.story.crossed),                        // S3: the lens lantern cuts the fog belt, or a way through has been found (passes.js, T4)
     () => ((up.hull || 0) >= 3 || (up.sails || 0) >= 3) && (tideFalling || reach > S[4].r0 + 2) || !!(state.story && state.story.crossed), // S4: outrun the swell, enter on a falling tide; or a way through found (passes.js, T4: both gates stand at the same 1650 wall)

@@ -15,7 +15,7 @@
 //   lamp   At night with the lamp out long enough for the eyes (LAMP_EYES), the harbours beyond the wall show; steering straight for one
 //          (LAMP_AIM), the helm answers. The water round the ship stays black.
 // Two barriers round the hand-made places get a second way in too (Places.tick asks barrierPass):
-//   Glass Lagoon (reef, a broad rudder): under oars, at any hour (no tides).
+//   Glass Lagoon (reef): under oars, at any hour (no tides).
 //   The Ribs (breakers, an iron-banded hull): the breakers come in sets; in the lull between them (a calm you can see), under oars.
 // Full game only. Numbers here; the lines are drafts for the writer (docs/WRITER_TODO.txt 4.10).
 import * as THREE from 'three';
@@ -240,7 +240,7 @@ export const SAYINGS = {
   tune: { speaker: 'oldsalt', text: 'When the fog stands up like a wall, they say there is a tune that knows the way through. I never learned it.' },
   slick: { speaker: 'fisher', text: 'The wall leaves a road or two of glass water through it. On the glass the helm answers.' },
   lamp: { speaker: 'watchman', text: 'Put your lamp out by the wall at night and you see harbours on the other side. Steer for one. Do not look down.' },
-  lagoon: { speaker: 'fisher', text: 'Into Glass Lagoon with a narrow rudder? Oars out, slow, and do not argue with the reef.' },
+  lagoon: { speaker: 'fisher', text: 'Into Glass Lagoon under sail? Oars out, slow, and do not argue with the reef.' },
   lid: { speaker: 'oldsalt', text: 'Past the last wall the compass will not settle, they say. The ones who got through had looked under three waters first. A bell or a boat will do it.' },   // the 1950 wall (objectives.js strataGate: three waters read by their gear clue; the cohesion review, 2026-11-28)
   transit: { speaker: 'oldsalt', text: 'There is a white cap on the reef at Glass Lagoon, and another on a hill out beyond. Put the one behind the other and sail in.' },
   ribs: { speaker: 'oldsalt', text: 'Breakers come in sets. Count them. In the quiet between, row in.' },

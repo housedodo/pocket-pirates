@@ -17,7 +17,7 @@ const _gp = new THREE.Vector3(), _gl = new THREE.Vector3();
 export let camPos, camLook;   // set by the init function(s) below, at the point in boot where main.js had them
 
 export const PITCH_MIN = 0.06;   // low, almost level with the deck: the view tilts up to the sky instead of dipping under the hull
-/** zoom without a wheel (G-15): - / = and the pad's right stick, x1.6 a second, between ZOOM_MIN and the spyglass's zoomMax */
+/** zoom without a wheel (G-15): - / = and the pad's right stick, x1.6 a second, between ZOOM_MIN and zoomMax */
 export const ZOOM_RATE = 1.6, ZOOM_MIN = 14;
 /** look-ahead (G-16): the look point runs LOOK_REST x zoom ahead at rest, LOOK_FULL x zoom at full speed (11), eased LOOK_EASE a second; anchored it stays at rest */
 /** a hill between the lens and the deck (G-27; seen in a headless sweep of every harbour: low tilts, stern to a cliff, terraced or hill
@@ -105,7 +105,7 @@ export function updateCamera(rawDt, live, ashore) {
     const e = rt.glass * rt.glass * (3 - 2 * rt.glass), my = 7.4 + rt.camSwell, mx = G.ship.pos.x + fx * 1.5, mz = G.ship.pos.z + fz * 1.5;
     camPos.lerp(_gp.set(mx, my, mz), e); camLook.lerp(_gl.set(mx + fx * 400, my - 5 + Math.tan(rt.glassPitch || 0) * 400, mz + fz * 400), e);   // rt.glassPitch: the glass aimed up or down (seacraft.js glassAim)
   }
-  const fov = 62 - (62 - GLASS_FOV((state.upgrades && state.upgrades.spyglass) || 0)) * (rt.glass || 0) * (rt.glass || 0) * (3 - 2 * (rt.glass || 0));
+  const fov = 62 - (62 - GLASS_FOV(1)) * (rt.glass || 0) * (rt.glass || 0) * (3 - 2 * (rt.glass || 0));
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   if (rt.camOverride) { camPos.set(...rt.camOverride.pos); camLook.set(...rt.camOverride.look); }
   camera.position.copy(camPos);

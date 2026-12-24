@@ -1,9 +1,8 @@
-import { mulberry32, hash2 } from './util.js';
 import { pxi } from './pixelui.js';
 import { Die3D } from './dice3d.js';
 import { sfx } from './sfx.js';
 
-// Board-game pieces: d20 skill checks, encounter cards at sea, hired hands with traits, and dice at the tavern.
+// Board-game pieces: d20 skill checks, encounter cards at sea, the grey passenger's trait (thread_mods.js), and dice at the tavern.
 // The captain never speaks; cards are written as what happens, not what you say.
 
 // ---------------------------------------------------------------- crew
@@ -15,31 +14,6 @@ export const TRAITS = {
   eyes: { name: 'Sharp-eyed', text: 'fog never blurs the compass, +1 luck', luck: 1, fog: true },
   omen: { name: 'Superstitious', text: '+3 on rolls when the sea is wrong', omen: 3 },
 };
-const HANDS = ['Tobiah', 'Nell', 'Quint', 'Sabela', 'Ojo', 'Marisol', 'Hendrik', 'Little Fen', 'Ada Brine', 'Corvo'];
-const LOOKS = ['missing two fingers', 'humming all the time', 'with a parrot that does not talk', 'very tall', 'barefoot, always', 'with a tattoo of an anchor', 'who never blinks first'];
-const WISHES = [
-  { kind: 'volcano', text: 'wants to see a fire mountain' },
-  { kind: 'atoll', text: 'wants to swim in a ring-island lagoon' },
-  { kind: 'mangrove', text: 'wants to see the walking trees' },
-  { kind: 'harbour', text: 'wants to visit family in ' },
-];
-
-/** today's hand for hire at a harbour (or null) */
-export function crewForHire(d, dayN, state, world) {
-  const rng = mulberry32(hash2(d.seed, dayN, 5151));
-  if (rng() > 0.6) return null;
-  const traitIds = Object.keys(TRAITS), trait = traitIds[Math.floor(rng() * traitIds.length)];
-  const name = HANDS[Math.floor(rng() * HANDS.length)];
-  if ((state.crew || []).some((c) => c.name === name)) return null;
-  const w = WISHES[Math.floor(rng() * WISHES.length)];
-  const wish = { kind: w.kind, text: w.text, done: false };
-  if (w.kind === 'harbour') {
-    const list = [];
-    for (let dz = -6; dz <= 6; dz++) for (let dx = -6; dx <= 6; dx++) { const o = world.desc(Math.round(d.x / 110) + dx, Math.round(d.z / 110) + dz); if (o && o.type === 'harbour' && o.id !== d.id) list.push(o); }
-    if (!list.length) { wish.kind = 'volcano'; wish.text = WISHES[0].text; } else { const h = list[Math.floor(rng() * list.length)]; wish.id = h.id; wish.text += h.name; }
-  }
-  return { name, look: LOOKS[Math.floor(rng() * LOOKS.length)], trait, wish, cost: 40 + Math.floor(rng() * 5) * 10, from: d.id, stay: 3 + Math.floor(rng() * 3) };
-}
 /** total bonus from the crew for a kind of roll ('sea' | 'talk' | 'luck'), plus a fulfilled wish's +1 */
 export function crewBonus(state, kind, dark = false) {
   let b = 0; const why = [];

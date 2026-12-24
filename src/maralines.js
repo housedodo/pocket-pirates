@@ -23,7 +23,7 @@ export const MARA_TELLS = {
   settles: 'She is going under! They are all back, Captain. That is all they brought.',
   letGo: 'That one was bound past the fog, Captain. I let it go.',
   // ---- where the ship is not fitted to go
-  reef: 'We cannot turn sharply enough for that reef, Captain. Not with this rudder.',
+  reef: 'She will not get through that reef under sail, Captain. Oars, or the boat.',
   breakers: 'Those breakers would go straight through her. She would need iron on her.',
   fogbank: 'We went in, and we came out the same side. This lamp is not enough, Captain.',
   // ---- other ships
@@ -37,12 +37,10 @@ export const MARA_TELLS = {
   figurehead: 'That is our figurehead they are holding. Ours is on the bow. I just looked.',
   ghostHail: 'That was your voice, Captain.',
   blockade: 'There is a boom across the harbour mouth. It will be that dark ship, Captain.',
-  // ---- the crew
-  crewLeft: '{x} has gone ashore, Captain.',
-  crewSick: '{x} is too sick to stand. I put them on a boat for Tama, in your second-best coat.',
-  crewSickOne: 'One of ours is too sick to stand. I put them on a boat for Tama, in your second-best coat.',
+  // ---- aboard
+  sickBad: 'I cannot feel my feet on the ladder, Captain. Fruit. Today.',
   crewSmiling: '{x} did not come back. Somebody saw them go down to the water. Smiling, they said.',
-  counting: 'Somebody is counting the crew again. They keep getting one too many.',
+  counting: 'I counted us again, Captain. I keep getting one too many.',
   oar: 'Somebody has scratched a twenty on this oar. For luck?',
   // ---- digging and fishing
   wrongShore: 'Only sand and crabs. Read me the riddle again, Captain?',

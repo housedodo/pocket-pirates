@@ -57,7 +57,7 @@ export function actEvent(c) {
 export function eventTick(c, dist, dt) {
   const id = c.card.id, ship = G.ship;
   if (id === 'buoy' && !c.rang && dist < 45) { c.rang = true; G.audio.play('bell'); mara('buoy'); }
-  if (id === 'castaway' && !c.done && dist < 16) { c.done = true; const n = state.crew.length; cardCtx().castaway(); const m = state.crew.length > n && state.crew[n]; if (m) { chip('crew', m.name); voice(m.name, 'Water first, Captain. Then show me a rope.'); } else voice('A man off a raft', 'The next harbour will do, Captain. Any harbour.'); G.sighting.dismiss(); }
+  if (id === 'castaway' && !c.done && dist < 16) { c.done = true; cardCtx().castaway(); voice('A man off a raft', 'The next harbour will do, Captain. Any harbour.'); G.sighting.dismiss(); }
   if (id === 'stowaway' && !c.done && dist < 14) { c.done = true; state.gold += 15; coins(15); mara('stowaway'); G.sighting.dismiss(); }
   if (id === 'rowboat') {
     if (!c.seen && dist < 40) { c.seen = c.age; mara('rowboat'); }

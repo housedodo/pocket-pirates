@@ -53,7 +53,7 @@ export function uncannyLook(stage, dt) {
   stage.sat *= 1 - a * b * 0.6;
   stage.fogFar *= 1 - a * b * 0.8;
   stage.fogNear *= 1 - 0.4 * u - a * b * 0.3;   // the middle distance goes milky before the horizon does
-  if (rt.glass > 0) { const k = 1 + (0.35 + 0.15 * ((state.upgrades && state.upgrades.spyglass) || 0)) * rt.glass; stage.fogFar *= k; stage.fogNear *= k; }   // the glass sees through the haze (the bank still closes it: main.js BANK_FAR)
+  if (rt.glass > 0) { const k = 1 + 0.5 * rt.glass; stage.fogFar *= k; stage.fogNear *= k; }   // the glass sees through the haze (the bank still closes it: main.js BANK_FAR)
   // warm colours drain first; a little more at night, as the dark takes colour anyway
   rt.drain = clamp(0.6 * smoothstep(0.12, 0.95, FORCED !== null ? 0.1 + 0.9 * Math.pow(FORCED, 1 / 2.6) : d) + 0.2 * u * (tod.night || 0), 0, 0.85);
   if (pu.uDrain) pu.uDrain.value = rt.drain;

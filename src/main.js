@@ -128,7 +128,6 @@ import { voyageTick, moodMods } from './systems/voyage.js';
 import { newsTick } from './systems/news.js';
 import { shelvesNear } from './systems/shallows.js';
 import { crewTick, spawnCrew } from './systems/raiders.js';
-import { handMods } from './systems/hands.js';
 import { plentyLevel, eventOf, harboursTick, feelOf, fedOf } from './systems/harbours.js';
 import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
 import { seaFrame } from './seaclear.js';
@@ -140,7 +139,6 @@ import { avertedSpawn } from './systems/averted.js';   // dev: __game.averted() 
 import { GhostShips } from './ghostships.js';   // the six island ships are ghost ships of legend now (CANON 2026-12-02)
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
-import { spiceTick } from './systems/spice.js';
 import { deepTick, deepSwell } from './systems/deepseas.js';   // stores, the crew's spirits, night nerves (owner, 2026-11-23)
 import { gearTick, gearDrag, savePos, initDive, diveElement, diveClosed } from './systems/gearplay.js';   // the diving bell and the ship's boat (owner, 2026-11-23)   // the other ways through (T4)
 import { econ, econTick, econLine } from './systems/econ.js';   // ?econ=1: gold per hour by source (G-25)
@@ -168,7 +166,7 @@ import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
 import { initDevStudio } from './ui/devstudio.js';   // F10 (dev builds only)
 import { initSinkCapture, sinkTick } from './systems/sinkcapture.js';   // F2: the sinking capture (dev builds only)
-import { LOCALS, localGames, pig, maraMood, openCard, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, openCave, tabletopTick, signOn, daysLeft, crewLeave, wishDone, initEncounters } from './ui/encounters.js';
+import { LOCALS, localGames, pig, maraMood, openCard, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, openCave, tabletopTick, initEncounters } from './ui/encounters.js';
 
 // G-REGISTRY START (generated): what main.js lends the modules under it, read at call time
 Object.defineProperties(G, {
@@ -188,8 +186,6 @@ Object.defineProperties(G, {
   combat: { get: () => combat },
   completeJobIfHere: { get: () => completeJobIfHere },
   costMul: { get: () => costMul },
-  crewLeave: { get: () => crewLeave },
-  daysLeft: { get: () => daysLeft },
   dreamCost: { get: () => dreamCost },
   eventQuiet: { get: () => eventQuiet },
   falseRumour: { get: () => falseRumour },
@@ -218,7 +214,6 @@ Object.defineProperties(G, {
   ship: { get: () => ship },
   showDemoEnd: { get: () => showDemoEnd },
   sighting: { get: () => sighting },
-  signOn: { get: () => signOn },
   threadChoice: { get: () => threadChoice },
   threads: { get: () => threads },
   titleCam: { get: () => titleCam },
@@ -242,7 +237,6 @@ Object.defineProperties(G, {
   secretFound: { get: () => secretFound },
   secrets: { get: () => secrets },
   taleAt: { get: () => taleAt },
-  wishDone: { get: () => wishDone },
 });
 // G-REGISTRY END
 
@@ -343,7 +337,7 @@ if (!saved && !params.has('x')) {
 }
 ship.pos.set(state.pos.x, 0, state.pos.z);
 ship.heading = state.pos.h;
-const refreshMods = () => { const m0 = handMods(moodMods(computeMods(state.upgrades))); m0.speed *= gearDrag(); ship.mods = threads.modAdjust(m0); state.hp = Math.min(state.hp, ship.mods.maxHp); ship.setUpgradeLook(state.upgrades); };
+const refreshMods = () => { const m0 = moodMods(computeMods(state.upgrades)); m0.speed *= gearDrag(); ship.mods = threads.modAdjust(m0); state.hp = Math.min(state.hp, ship.mods.maxHp); ship.setUpgradeLook(state.upgrades); };
 ship.setCustom(state.custom);
 refreshMods();
 ship.setTorn(state.sailsTorn);
@@ -482,7 +476,6 @@ const fishing = new Fishing(scene, ship, {
     if (f.zone && !f.dark) { l.where = l.where || {}; l.where[f.zone] = (l.where[f.zone] || 0) + 1; const h = f.hour; l.when = l.when || {}; const per = h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'afternoon' : h >= 17 && h < 22 ? 'evening' : 'night'; l.when[per] = (l.when[per] || 0) + 1; }
     if (f.bright) {   // the Colour: huge, bright, tasteless, and the crew go a little quiet
       const c = threads.c; if (c) c.fish++;
-      const c0 = state.crew.find((m) => m.wish && !m.wish.done && !m.wish.faded); if (c0) { c0.wish.faded = true; c0.wish.text = 'has stopped saying what they want'; }
       (chip('fish', `${f.kg} kg`), mara('brightFish')); return;
     }
     // once: a catch that somebody else hooked first (at night, from the second fish on; by the sixth fish at the latest)
@@ -1302,7 +1295,7 @@ function frame() {
   const stepT = Math.floor(rt.animT * 12) / 12;
 
   // ---- time of day & wind
-  if (live) { const pt = state.time; state.time = advanceTime(state.time, dt); if (state.time < pt) { noteSkip(); state.dayN++; crewLeave(); }
+  if (live) { const pt = state.time; state.time = advanceTime(state.time, dt); if (state.time < pt) { noteSkip(); state.dayN++; }
     if (pt < 0.5 && state.time >= 0.5) noonBells();
     if (lowWater() && !state.hints['low:moon'] && laterOK() && !objectives.pending && !objectives.mate.busy && !eventQuiet()) { state.hints['low:moon'] = true; objectives.mate.say('The sea has gone out a long way tonight, Captain. It does that round a new moon, and a full one.'); }   // no tides: the sea draws back on those nights (systems/calendar.js)
     if (pt < 0.27 && state.time >= 0.27) weekMorning(); }
@@ -1466,7 +1459,7 @@ function frame() {
     for (const s of traffic.ships) if (s.root) s.root.visible = !inEdgeHole(s.x, s.z) && (!hide || Math.hypot(s.x - ship.pos.x, s.z - ship.pos.z) < reach);
   }
   world.tick(rt.animT, tod);
-  places.labelsTick(camera, ship, (state.upgrades.spyglass || 0), state.discovered, window.innerWidth, window.innerHeight, rt.glass > 0.6 /* no names on the water when sailing past (owner 2026-11-18); through the glass, what it looks like (systems/seacraft.js) */, { fogFar: scene.fog.far, table: tableOpen(state) });   // far labels: ?, what it looks like, its name; fade with the fog
+  places.labelsTick(camera, ship, 1, state.discovered, window.innerWidth, window.innerHeight, rt.glass > 0.6 /* no names on the water when sailing past (owner 2026-11-18); through the glass, what it looks like (systems/seacraft.js) */, { fogFar: scene.fog.far, table: tableOpen(state) });   // far labels: ?, what it looks like, its name; fade with the fog
   ship.place(vdt, waveT, stage.wave, rt.dark, tod.night);
   if (DEV) sinkTick(vdt, waveT, stage);   // the rolling record for F2 (systems/sinkcapture.js)
   moonTick(dt);   // the moon's round and her eclipses (systems/moon.js)
@@ -1526,7 +1519,6 @@ function frame() {
   callTick(dt);   // a passing ship calls out: one thing, one press (systems/calls.js)
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
-  spiceTick();   // the herbalist names a spice place as it comes into view (systems/spice.js)
   if (live) raceTick(dt, { world, traffic, ship, sched: lifeCtx.sched, ok: laterOK(), wind: windNow });   // the Sunday race (systems/race.js)
   homeMarks.update(waveT, { ship, hour: state.time * 24, wave: stage.wave, dread: rt.dread });   // the fishers' marks in Home Sound (systems/homemarks.js)
   if (live) reefTick(dt);   // the Reef: coral, the shoals that move at dawn, storm wrecks (systems/reef.js)

@@ -27,7 +27,7 @@ const PEOPLE = [
   { name: 'Captain Ruy', who: 'a captain without a ship', lines: [
     'Lost mine on the shallows off the Pearl Banks. Sail round them, never through. Never.',
     'Raiders fly black flags but sail red hulls. If you see red at dusk, put out your lanterns.',
-    'A good crew is worth more than a good ship. Yours seems... spirited.', 'I had a ship once. Bigger than this. Slower. Sank on a calm day, which is the worst kind of day to sink.', 'You let the tide do half the work, captain. I approve. I never did, and look at me.'] },
+    'A good mate is worth more than a good ship. Yours seems... spirited.', 'I had a ship once. Bigger than this. Slower. Sank on a calm day, which is the worst kind of day to sink.', 'You let the tide do half the work, captain. I approve. I never did, and look at me.'] },
   { name: 'A quiet woman in grey', who: 'going home', lines: [
     'I\'m going home. I\'ll know it when I see it. I always do. It always moves a little.',
     'You have kind hands, captain. Rope-burned. Mine used to be like that.',
@@ -69,7 +69,7 @@ const DARK_LINES = [
   'I keep hearing my name from under the hull. Probably just the planks. Probably.',
   'Please do not stop the ship out here.',
   'I counted the stars to fall asleep. I got the same number three nights running. That is not how stars work.',
-  'Your crew keeps nodding at somebody behind me. I do not turn round. I have decided not to.',
+  'Your mate keeps nodding at somebody behind me. I do not turn round. I have decided not to.',
   'I packed for one week. I have been aboard for one week every morning.',
 ];
 // and by the water you are in (owner, 2026-11-28, the story review: "only 3 dark lines for the whole deep game")

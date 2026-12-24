@@ -54,7 +54,7 @@ export function playerHit(dmg, owner) {
 export function dangerTick(dt) {
   const ship = G.ship; if (!ship) return;
   if (rt.fire > 0) {   // the fire: hull burns, smoke rises from the deck; rain, hands and a sound hull put it out sooner
-    const hands = 1 + 0.25 * ((state.upgrades && state.upgrades.crew) || 0) + 0.2 * ((state.upgrades && state.upgrades.hull) || 0);
+    const hands = 1 + 0.2 * ((state.upgrades && state.upgrades.hull) || 0);
     const rain = G.weather ? G.weather.rain || 0 : 0;
     rt.fire -= dt * hands * (1 + 2 * rain);
     rt.fireTick = (rt.fireTick || 0) + dt;

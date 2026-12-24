@@ -26,7 +26,6 @@ import { angleDiff, clamp } from '../util.js';
 import { tod } from '../daynight.js';
 import { CHEST } from '../chest.js';
 import { unlocked } from '../objectives.js';
-import { handOn } from './hands.js';
 import { mark } from './standing.js';
 import { revealWreck } from './wrecks.js';
 
@@ -39,17 +38,6 @@ const crews = () => state.story.crews || (state.story.crews = {});
 const C = (id) => crews()[id] || (crews()[id] = { met: 0, beat: 0, day: -99 });
 const say = (l) => { if (G.objectives && G.objectives.mate && !G.objectives.mate.busy) G.objectives.mate.say(l); };
 
-const GUNNER = { wolves: 'Red sails. That is Vosk. She will not talk, Captain.', tollmen: 'Grey brig, ports shut. They want paying, not fighting.', beggars: 'Patched sail. Hungry, not dangerous. Not yet.', collectors: 'I do not know what that is. I would not shoot at it.' };
-export const CREWS = {
-  wolves: { name: 'the Red Widow', kind: 'schooner', faction: 'reef', where: (r, k, c) => (r === 'reef' && k < 0.55 && c.beat < 2) || (c.beat === 2 && k >= 0.6), hostile: true,   // her last beat is far out
-    hull: '#2a1c1c', sail: [0.62, 0.16, 0.14], line: 'A woman in a long coat at the rail, one hand on a pistol, not drawing it. "You are not her. Lower in the water, she was. Still: your hold."' },
-  tollmen: { name: 'the Toll', kind: 'merchant', faction: 'crown', where: (r, k) => (r === 'crown' || r === 'free') && k < 0.6, hostile: false,
-    hull: '#7a7a78', sail: [0.92, 0.9, 0.86], line: 'A thin man in a grey coat holds up a ledger and a pen. "The toll for the passage, Captain. It has always been paid. It is your turn."' },
-  beggars: { name: 'the Patience', kind: 'fisher', faction: 'free', where: (r, k) => (r === 'free' || r === 'home') && k < 0.5, hostile: false,
-    hull: '#4a6a8a', sail: [1, 0.9, 0.78], line: 'A woman at the tiller, three children along the rail, a goat. "We have not had water in two days. Anything, Captain. We will remember it."' },
-  collectors: { name: 'the Quiet Hand', kind: 'galleon', faction: 'drowned', where: (r, k) => k >= 0.6, hostile: false, deep: true,
-    hull: '#e8e6e0', sail: [0.6, 0.62, 0.64], line: 'Someone at the rail in a white collar, very polite, writing as they speak. "We collect, Captain. You have something of ours."' },
-};
 
 // ---- the ships: each is the ordinary hull and rig (traffic.js) in its own paint, with its own things on deck
 // each crew's livery (owner, 2026-11-25: "redesigns... all look like wooden ships, not grey or an unnatural colour for that time; ships
@@ -165,7 +153,6 @@ export function spawnCrew(id, x, z, st) {   // st: a livery key (only 'a' since 
   dress(s, id, st || SHIP_STYLE);
   const c = C(id); c.met++; c.day = state.dayN + state.time;
   if (derelict) s.crewDerelict = true;
-  if (handOn('gunner') && !derelict) setTimeout(() => voice('Coyle, at the guns', GUNNER[id]), 1500);   // the gunner reads her (systems/hands.js)
   return s;
 }
 /** each frame (main.js): bring one in now and then; each kind keeps its own way of coming at you */
