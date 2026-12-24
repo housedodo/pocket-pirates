@@ -33,7 +33,7 @@ export function ravenHulk(hub) {
   // one card per beat with nothing but its button (RULES 9b): the camera on the empty ship says it
   const beat = (api, shot, label, next) => {
     cam(api, shot);
-    api.openCard({ title: '', icon: 'letter', text: '', choices: [{ label, go: () => { if (next) setTimeout(next, 0); return ''; } }] });
+    api.openCard({ bare: true, title: '', icon: 'letter', text: '', choices: [{ label, go: () => { if (next) setTimeout(next, 0); return ''; } }] });
   };
   const page = (api) => {
     cam(api, 'desk');

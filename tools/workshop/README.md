@@ -1,6 +1,6 @@
 # The HOIST Workshop
 
-Four tools on one page, built from the game's own code. The game does not have to run, and nothing here changes the game by itself.
+Three tools on one page, built from the game's own code. The game does not have to run, and nothing here changes the game by itself.
 
 ```bash
 npm run workshop
@@ -36,19 +36,8 @@ npm run workshop:report
   It compares uncommitted changes with the last commit or, if there are none, the last commit that touched `src/` with the one before it. Add a commit to compare with that. It writes `docs/workshop/impact.md` and `.json` and fails if something breaks play. It needs Playwright and starts its own browser: do not run it beside `npm run smoke`.
 - **Not measured:** feel, sound, story, and what only happens over time in the running game. It names changed rule files, and says when a number changed whose effect it cannot know.
 
-## Voyage
-Sails the whole game many times in a second or two, with four kinds of player (follows the story, explores, trades, plays badly), and shows how it paces, pays and hurts.
-- One voyage as a timeline: story, places, finds, purchases, raiders, set-backs, gold, dread, hull. Stretches of more than 8 minutes with nothing new are shaded.
-- All players side by side, what stands out, what each kind of work and each crate brings, which harbours anybody reaches.
-- Change prices, pay, wages, raiders, speed, the length of a day or the distances: it sails again and says what that does, leaving out what is only chance.
-- Changes saved in the Story tool are sailed too, so a story edit shows what it does to the pace.
-- `npm run workshop:voyage` does the same on the command line: `-- --set good:timber=1.25 --set upgrades=0.8` (factors), `--sheet` (what is saved), `--runs 48`.
-- **Read from the code:** the map, prices, costs, rewards, what the boards offer, raiders, stores. If a number is no longer found, the page and the check say so.
-- **Invented:** the players and everything under "What is assumed" (how long a riddle takes, how often a shot hits). Correct them after a real playtest; the results are only as good as these.
-- **Left out:** steering and wind in detail, hands and their wages, dice, haggling by a harbour's mood, the follower, the floating market, local life. It cannot tell cosy from dull.
-
 ## Where things are kept
-In the browser, and with the dev server also as `docs/workshop/<objects|story|impact|voyage>.json`. The published page keeps them in its private database.
+In the browser, and with the dev server also as `docs/workshop/<objects|story|impact>.json`. The published page keeps them in its private database.
 
 ## Files
-`lib/` reads the game without a browser; `src/objects`, `src/story`, `src/report` and `src/voyage` are the tools; `src/story/engine.js`, `src/report/diff.js`, `src/voyage/model.js` and `summary.js` are pure and shared with the command line; `probe.html` is the page the report measures in.
+`lib/` reads the game without a browser; `src/objects`, `src/story` and `src/report` are the tools; `src/story/engine.js` and `src/report/diff.js` are pure and shared with the command line; `probe.html` is the page the report measures in.

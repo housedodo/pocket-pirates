@@ -1,4 +1,4 @@
-// The Workshop: four tools round the game's own code (objects, story, impact, voyage). See README.md in this folder.
+// The Workshop: three tools round the game's own code (objects, story, impact). See README.md in this folder.
 //   npm run workshop          opens it on http://127.0.0.1:5180
 //   npm run workshop:build    a static copy in tools/workshop/dist
 import { fileURLToPath } from 'node:url';
@@ -32,7 +32,7 @@ function sourceTagger() {
 }
 /** the game's page, as text (boot.js) */
 const gamePage = () => ({ name: 'workshop-gamepage', resolveId: (id) => (id === 'virtual:gamepage' ? '\0gamepage' : null), load: (id) => (id === '\0gamepage' ? `export default ${JSON.stringify(fs.readFileSync(path.join(GAME, 'index.html'), 'utf8'))}` : null) });
-/** what the story and the voyage tool take from the live game (lib/<name>.mjs, run on its own so its stand-in page never touches Vite's process) */
+/** what the story tool takes from the live game (lib/<name>.mjs, run on its own so its stand-in page never touches Vite's process) */
 function facts(name, script) {
   const ID = `\0${name}`; let kept = null;
   return {
@@ -72,5 +72,5 @@ export default {
   server: { port: +process.env.WORKSHOP_PORT || 5180, strictPort: true, hmr: process.env.WORKSHOP_PORT ? false : undefined, host: '127.0.0.1', fs: { allow: [path.resolve(HERE, '../..'), GAME] } },
   build: { outDir: process.env.WORKSHOP_OUT || path.join(HERE, 'dist'), emptyOutDir: true, target: 'es2020', chunkSizeWarningLimit: 4000 },
   define: { __BUILD_STAMP__: JSON.stringify(rev), __WORKSHOP_REV__: JSON.stringify(rev) },
-  plugins: [gamePage(), facts('storyfacts', 'lib/story-facts.mjs'), facts('voyagefacts', 'lib/voyage-facts.mjs'), numbers(), sourceTagger(), sheetStore()],
+  plugins: [gamePage(), facts('storyfacts', 'lib/story-facts.mjs'), numbers(), sourceTagger(), sheetStore()],
 };

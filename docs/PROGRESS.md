@@ -3629,3 +3629,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 
 ## 2026-12-24: the Pained Raven brought in (ccr-0815f4b9)
 - Owner: "Yes". The empty Raven is boardable in Reef water (`ravenhulk.js`, `ravenship.js`, `__game.raven`). Adapted: no narration cards (RULES 9b), the camera's three shots carry only their button, the page is the only writing; Mara's line is `ravenCrew`.
+
+## 2026-12-24: cut what caused problems
+- Owner: "Your advice". **The voyage tool is cut** (`npm run workshop:voyage`, its Workshop tab): it was built for parts with prices and crashed since they are built. **The masterwork bench's leftover code is cut** (`workshops.js`).
+- The Raven's two cards before the page are only their button now (`card.bare`), so the shots are seen whole.
+- Left for the owner after playing: the impact report (`workshop:report`, does not start) and the instructions box in the tavern games (covers part of them on a small window).

@@ -1,7 +1,6 @@
-// Two workshops that appear when the game builds them (owner, 2026-12-05: "do the models"): Tama's still shed (systems/still.js) once the
-// still is bought, and the masterwork bench in Haven Hesk's yard (systems/foghaven.js benchRows) once the harbour is bustling. Each is one
-// static mesh in world coordinates on the harbour's own ground (terrainHeight), made from the ordinary kit; rebuilt only when its state
-// changes. Nothing glows, nothing is a sign: a shed with a copper pot and a stack, a half-built hull on a slip with new timber stacked by it.
+// Tama's still shed (systems/still.js; owner, 2026-12-05: "do the models"), there once the still is bought: one static mesh in world
+// coordinates on the harbour's own ground (terrainHeight), made from the ordinary kit. Nothing glows, nothing is a sign: a shed with a
+// copper pot and a stack.
 import * as THREE from 'three';
 import { state } from './core/state.js';
 import { G } from './core/runtime.js';
@@ -10,17 +9,15 @@ import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats } from './psx.js';
 import { shoreR, terrainHeight } from './world.js';
-// (the masterwork bench is left out: owner, 2026-12-24)
 
 const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const STILL_AT = { id: '0,-1', th: 0.36, rho: 0.8 };      // Tama: along the shore from the pier, a little up the beach
-export const BENCH_AT = { id: '-12,-3', th: -0.3, rho: 0.95, y: 1.7 };   // Haven Hesk: the other side of the pier from the bell frame
 const MESH = {};   // key -> { mesh, sig }
 
 /** where a workshop stands: x, y, z in the world and the turn that faces its front out to sea */
 function spot(d, at) {
   const th = (d.dockTh || 0) + at.th, rho = shoreR(d, th) * at.rho, lx = Math.cos(th) * rho, lz = Math.sin(th) * rho;
-  return { x: d.x + lx, y: at.y !== undefined ? at.y : Math.max(0.3, terrainHeight(d, lx, lz)), z: d.z + lz, ry: Math.PI / 2 - th };
+  return { x: d.x + lx, y: Math.max(0.3, terrainHeight(d, lx, lz)), z: d.z + lz, ry: Math.PI / 2 - th };
 }
 const W = '#8a6a40', WD = '#5a3e24', ST = '#8a8478', CU = '#b86a38', IR = '#2a2622';
 
@@ -46,27 +43,6 @@ function stillShed(b, p) {
   b.box(-3.4, 0, 1.4, 0.9, 0.7, 0.9, '#a07a48', TILE.planks);                                     // a crate of mash
   b.pop();
 }
-/** the masterwork bench: a slip with a half-built hull (keel, ribs, a few planks on the bow), trestles, a bench, new timber, a silk hung to dry */
-function masterBench(b, p) {
-  b.push(p.x, p.y, p.z, p.ry);
-  b.box(0, -0.7, 0, 6.2, 0.9, 11.0, '#6a5a44', TILE.planks);                                      // the slip
-  for (const [x, z] of [[-2.8, -5], [2.8, -5], [-2.8, 5], [2.8, 5], [-2.8, 0], [2.8, 0]]) b.box(x, -4.2, z, 0.4, 3.6, 0.4, WD, TILE.bark);   // piles under it, down to the sea bed
-  b.box(0, 0.2, 0, 0.38, 0.36, 10.0, '#4a3a28', TILE.bark);                                       // the keel on blocks
-  for (const z of [-4, 0, 4]) b.box(0, 0.0, z, 0.9, 0.25, 0.5, WD, TILE.bark);
-  for (let i = 0; i < 8; i++) {                                                                    // the ribs, each pair leaning out and curving back in at the head
-    const z = -4.2 + i * 1.2, h = i < 2 || i > 5 ? 2.2 : 3.1;
-    for (const sd of [1, -1]) { b.push(sd * 0.25, 0.4, z, 0, 1, 1, 1, 0, -sd * 0.42); b.box(0, 0, 0, 0.24, h, 0.28, '#dcc08c', TILE.planks); b.pop(); }
-  }
-  for (let i = 0; i < 4; i++) for (const sd of [1, -1]) b.box(sd * (0.95 + i * 0.07), 0.55 + i * 0.35, -3.8, 0.1, 0.3, 3.4, '#b89868', TILE.planks);   // planking begun at the bow
-  for (const sd of [1, -1]) { b.push(sd * 3.0, 0, 0, 0, 1, 1, 1, 0, 0); b.box(0, 0, -3, 0.2, 1.0, 0.2, WD, TILE.bark); b.box(0, 0, 3, 0.2, 1.0, 0.2, WD, TILE.bark); b.box(0, 1.0, 0, 0.3, 0.14, 7.0, WD, TILE.bark); b.pop(); }   // trestles with a plank across
-  b.box(4.4, 0, 3.4, 2.8, 0.9, 1.1, '#8a6a40', TILE.planks); b.box(4.4, 0.9, 3.4, 3.0, 0.16, 1.3, '#a07a48', TILE.planks);   // the bench
-  b.box(4.0, 1.06, 3.4, 0.3, 0.2, 0.3, '#2a2622', TILE.stone); b.box(5.0, 1.06, 3.5, 0.9, 0.08, 0.2, '#8a8478', TILE.stone);   // a vice, a saw laid down
-  for (let i = 0; i < 5; i++) b.box(-4.4, i * 0.2, -2.5 + (i % 2) * 0.1, 0.5, 0.2, 3.6, i % 2 ? '#2c4a46' : '#3a5a54', TILE.planks);   // new drowned-oak timber, stacked
-  for (const z of [3.6, 5.6]) b.box(-4.6, 0, z, 0.16, 3.6, 0.16, WD, TILE.bark);                   // the drying line's posts
-  b.box(-4.6, 3.4, 4.6, 0.12, 0.12, 2.2, WD, TILE.bark);
-  b.doubleSided = true; b.ambient = 0.85; b.quad([-4.55, 3.3, 3.7], [-4.55, 3.3, 5.5], [-4.55, 1.5, 5.4], [-4.55, 1.4, 3.8], '#e8eef6', TILE.sail); b.doubleSided = false; b.ambient = 0.5;   // the silk
-  b.pop();
-}
 function sync(key, want, build, at, idOf) {
   const cur = MESH[key];
   if (!want) { if (cur) { scene.remove(cur.mesh); cur.mesh.geometry.dispose(); delete MESH[key]; } return; }
@@ -75,9 +51,8 @@ function sync(key, want, build, at, idOf) {
   const b = new Builder(); build(b, spot(d, at));
   const mesh = new THREE.Mesh(b.geometry(), mats.props); scene.add(mesh); MESH[key] = { mesh };
 }
-/** once a frame (cheap: two flags) */
+/** once a frame (cheap: one flag) */
 export function workshopsTick() {
   if (DEMO() || !G.world) return;
   sync('still', !!(state.story.still && state.story.still.built != null), stillShed, STILL_AT, STILL_AT.id);
-  const [hx, hz] = BENCH_AT.id.split(',').map(Number), hd = G.world.desc(hx, hz);
 }

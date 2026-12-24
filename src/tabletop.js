@@ -144,6 +144,7 @@ const CARD_LAYOUT = (typeof location !== 'undefined' && new URLSearchParams(loca
 export function renderCard(card, onChoose) {
   const el = document.getElementById('card');
   el.classList.toggle('dark', !!card.dark);
+  el.classList.toggle('bare', !!card.bare);   // the picture behind is the point: only the choices, no box (ravenhulk.js)
   document.getElementById('cardIcon').innerHTML = `<i class="pxi ico ${card.icon}"></i>`;
   el.classList.toggle('art', !!card.art); if (card.art) document.getElementById('cardArt').src = card.art;   // a painted still above the card (the Table)
   el.classList.toggle('whole', !!card.whole);   // the picture is shown whole, not cropped to a strip (systems/seats.js)

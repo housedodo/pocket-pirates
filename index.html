@@ -234,6 +234,8 @@
     #cardChoices button { display: inline-block; width: auto; margin: 0; text-align: left; }
     #cardOut { min-height: 0; margin: 8px 0 0; font-size: 24px !important; line-height: 32px; color: #ecdcb0; }
     #cardOut:empty { display: none; }
+    #card.bare { background: none; } #card.bare #cardWide { display: flex; justify-content: center; width: auto; margin-bottom: 110px; padding: 0; background: none; border: 0; box-shadow: none; }
+    #card.bare #cardWide::before, #card.bare #cardWide::after { display: none; } #card.bare #cardIcon, #card.bare #cardTitle, #card.bare #cardText { display: none; } #card.bare #cardChoices { margin: 0; }
     #cardDone { justify-self: start; margin-top: 10px; grid-column: 2; }
     #pigWide { width: min(420px, 92vw); text-align: center; }
     #localgame { background: none !important; display: none; } #localgame.open { display: block; }
