@@ -69,6 +69,7 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
   of real speed: wait on game state, not on the clock, and do not judge feel or sound from it.
 - After a change: build, `npm run smoke` (the full game only, about 6 minutes; RULES 39a), screenshot what changed, commit and push. Say what was
   verified and what was not. Only the full game exists. Never run two headless browsers at once.
+- **The Workshop** (`tools/workshop/`, `npm run workshop`; its README): objects, story and impact tools outside the game. Story changes: try them there and run `npm run workshop:story` (RULES 42). Model, animation or number changes: `npm run workshop:report` (RULES 43; one browser, never beside smoke). The owner's marks and edits are in `docs/workshop/*.json`.
 - The standalone app (`electron/`, Electron) is built only when the owner asks (RULES 38a).
 - Single-file games (`npx vite build && python3 scripts/single.py`: `pocket-pirates-dev.html` with mixer F8, Sound Studio F9, test tools; `pocket-pirates-full.html` the whole game for playtesting,
   no test tools, URL flags ignored; `python3 scripts/single.py full` builds just that one) only when asked.

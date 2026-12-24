@@ -3500,3 +3500,10 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - About 280 text boxes in 35 files are gone. Spoken lines lost the description round them; narration was removed from the data too (`places.js`, `gearplay.js`, `namedisles.js`, `landmarks.js`). `toast()` is kept for the test tools and does nothing in the full build.
 - Ship calls answer in the bubble over the mast or with an icon; paying a ship shows the gold leaving.
 - Checked headless: all 20 landmarks (three visits each, by day, three of them by night), all eight sea events, every ship call, every choice with the four named crews, five harbour flows, a list of undefined names (none); no old box appeared. Not judged: whether each moment is still understood without words, the sound, a real pad.
+
+## 2026-12-24: the Workshop, three tools beside the game
+- `tools/workshop/` (`npm run workshop`, its README says what each does): **Objects** (every model of the game by itself, marks, edits, sizes, neighbours, dread), **Story** (what leads to what; edit a part and the rest readapts), **Impact** (what a change does to collision, reach, sailing and other places). Nothing in `src/` changed.
+- Command line: `npm run workshop:story` and `npm run workshop:report`.
+- Found by the story check, **not changed, for the owner to decide**: the Red Widow, the Quiet Hand, the named wrecks, the pieces of an old story and the ghost ships lead nowhere; the Toll has one loose end; between the fog wall and the Table by the Water no goal or letter says where to go.
+- Found by the first impact report (before and after the harbour rebuild, `docs/workshop/impact.md`), **not changed**: the harbourmaster's desk stands over the water at 18 harbours and is not solid (`world.js` makes only the tavern, market and shipwright solid).
+- Not judged: whether a sentence in the report matches how the change feels. It measures, a player judges.
