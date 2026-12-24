@@ -1,5 +1,6 @@
 // Story beats at sea: the chapter notes, the fog wall and being lost in it, the sea gates, the seams and clues noticed by being somewhere,
 // lamp oil, torn sails, tacking, the hull (hurt, sinking), and the end of the first chapter. Called from main.js frame() and the harbour screens.
+import { lostAtSea, lampNeedsNoOil } from './deepuse.js';
 import { raiderHunted } from './danger.js';
 import { onRoad } from './charter.js';
 import { havenHome, HAVEN } from './foghaven.js';
@@ -187,12 +188,12 @@ export function oilTick(dt) {
   if (!oilOn()) { state.oil = cap; rt.lampOut = off && needed; flame(needed); return; }
   const lit = needed && !off, before = state.oil;
   if (lit) state.oil = clamp(state.oil - oilRate(oilCtx()) * dt * lampBurn(), 0, cap);   // the Lantern Guild's waters (regions.js)
-  rt.lampOut = needed && (off || state.oil <= 0); flame(needed);
+  rt.lampOut = needed && (off || (state.oil <= 0 && !lampNeedsNoOil())); flame(needed);
   const night = state.dayN * 2 + (state.time > 0.5 ? 1 : 0);   // one warning of each kind per dark spell
   if (lit && before > cap * 0.25 && state.oil <= cap * 0.25 && rt.oilNight !== night && !G.eventQuiet()) { rt.oilNight = night; if (!G.objectives.mate.busy) G.objectives.mate.say('The lamp is getting low, Captain. Oil at any market, or we turn for home.'); else toast('The lamp oil is running low.', false, 4000); }
   if (lit && tod.night > 0.6 && !state.story.tellShadow && G.lateTell()) { state.story.tellShadow = 1; rt.shadowNight = true; toast('The lamp throws one shadow across the deck.', false, 6000); }   // a tell: one shadow, and it is really on the deck that night (L7)
   if (rt.shadowNight && tod.night < 0.3) rt.shadowNight = false;   // gone with the dawn, never again
-  if (before > 0 && state.oil <= 0 && lit) { toast('The lantern gutters out. The dark comes right up to the rail.', rt.dread > 0.4, 6000); if (!state.hints.oilOut) { state.hints.oilOut = true; after(3.5, () => G.objectives.mate.say('No light, no line, and I can barely see the bow. Buy oil at a market next time, Captain.')); } }
+  if (before > 0 && state.oil <= 0 && lit && !lampNeedsNoOil()) { toast('The lantern gutters out. The dark comes right up to the rail.', rt.dread > 0.4, 6000); if (!state.hints.oilOut) { state.hints.oilOut = true; after(3.5, () => G.objectives.mate.say('No light, no line, and I can barely see the bow. Buy oil at a market next time, Captain.')); } }
 }
 export const SAIL_LIMIT = 20;   // seconds of full sail in a gale before it tears (longer with better sails, shorter in a storm)
 export function sailTick(dt, windNow) {
@@ -257,6 +258,7 @@ export function sinkPlayer() {
   // and the crew's spirits
   const lost = Math.round(state.gold * 0.33);
   state.gold -= lost;
+  lostAtSea(state.story.cargo);   // it turns up again (systems/deepuse.js)
   const hold = Object.values(state.story.cargo || {}).reduce((a, b) => a + b, 0); state.story.cargo = {};
   if (state.story.stores) { state.story.stores.food = Math.min(state.story.stores.food, 1); state.story.stores.water = Math.min(state.story.stores.water, 1); }
   state.story.mood = Math.max(0, (state.story.mood == null ? 0.7 : state.story.mood) - 0.3);

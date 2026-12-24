@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit f2b0089 on 2026-12-24. 2195 in-game lines carry an ID.
+into the game. Built from commit 8a24446 on 2026-12-24. 2206 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2195 lines.
+line says which file it goes back into. 2206 lines.
 
 
 
@@ -3027,6 +3027,19 @@ line says which file it goes back into. 2195 lines.
   MAIN-0694 | Take it (${q.paid} gold, paid now)
   MAIN-0695 | Say yes (${q.reward} gold)
   MAIN-0696 | Into the sea chest: ${p.thing.name}.
+
+### MAIN / ADDED 2026-12-24
+  MAIN-0697 | It takes no oil. With the ship's own lamp dry, it is enough to steer by.
+  MAIN-0698 | Stoppered, and full to the neck. On wet days it is empty.
+  MAIN-0699 | Water, is it? Well. It is a good bottle.
+  MAIN-0700 | Good rope, soaked through. It has hung on the rail for days, and it is still soaked through.
+  MAIN-0701 | It will want drying out.
+  MAIN-0702 | It does not point north. It points the way you came.
+  MAIN-0703 | It is broken, but the case is silver.
+  MAIN-0704 | Your own boat, dry inside. The line is made fast the way you make it.
+  MAIN-0705 | Your own crates, with your own chalk on them. The sacking is dry.
+  MAIN-0706 | Over the side...
+  MAIN-0707 | The line runs out, and out. It does not find the bottom.
 
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)

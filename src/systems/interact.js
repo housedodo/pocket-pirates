@@ -48,6 +48,7 @@ import { REFUSE_AT, owed, payOwed, mark } from './standing.js';
 import { handOn } from './hands.js';
 import { dockBlocked, refuses, refuseAt, refuseLine, noQuestions } from './harbours.js';
 import { namedDock, namedPier, depthsInteract, namedDive, bentInteract, bentAshore } from './namedplaces.js';
+import { towerInteract, towerAct } from './deepuse.js';
 import { havenDock, havenOpen, worksDock } from './foghaven.js';
 import { crewBoarded } from './raiders.js';
 import { tradeRumour } from './trade.js';
@@ -99,7 +100,7 @@ export function getInteract() {
   { const sp = spiceInteract(); if (sp) return sp; }   // with the herbalist aboard (spice.js): before the island's other things
   const sc = G.secrets.near(G.ship.pos.x, G.ship.pos.z, state.collected); if (sc && !(sc.kind === 'camp' && state.story.secrets && state.story.secrets[sc.key + '@'] === state.dayN)) return { kind: 'secret', key: sc.key, sc };
   { const gi = gearInteract(false); if (gi) return gi; }
-  { const nd = depthsInteract() || bentInteract(); if (nd) return nd; }   // inside the Depths' ring, the bell (systems/namedplaces.js)
+  { const nd = towerInteract() || depthsInteract() || bentInteract(); if (nd) return nd; }   // inside the Depths' ring, the bell (systems/namedplaces.js)
   // (the bell's sites and the boat's are above; spice comes before the island's secrets)
   const lmI = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16);
   if (lmI && lmI.desc.lm) return { kind: 'landmark', key: 'lm' + lmI.desc.id, isl: lmI };
@@ -134,7 +135,7 @@ rt.heave = null, rt.anchorAt = null;   // heave: E was pressed under way, the an
 rt.tgLast = null, rt.tgRaw = null, rt.eBuf = null, rt.eDown = null, rt.digLeave = 0;
 /** can E do something with this target now? (the pier hint, a secret under way and a plundered isle cannot) */
 function actionable(tg) {
-  if (!tg || tg.kind === 'harbourfar') return false;
+  if (!tg || tg.kind === 'harbourfar' || tg.none) return false;
   if (tg.kind === 'secret' && G.ship.speed > 0.6) return false;
   if (tg.kind === 'treasure' && tg.isl.dug) return false;
   return true;
@@ -182,6 +183,7 @@ function doInteract(tg) {
   if (tg.kind === 'sighting') { if (tg.s.card.ev) actEvent(tg.s); else G.openCard(tg.s.card); return; }   // an event's ordinary action (seaevents.js)
   // E under way: the anchor goes down first, and the crew goes ashore as soon as she lies still (no need to stop her by hand)
   if (HEAVE_KINDS.has(tg.kind) && G.ship.speed > 0.3) { if (!rt.heave || rt.heave.key !== tg.key) G.audio.play('ui'); rt.heave = { key: tg.key, tg, t: rt.tNow, x: G.ship.pos.x, z: G.ship.pos.z }; return; }
+  if (tg.kind === 'gear' && tg.act === 'tower') { towerAct(tg); return; }   // the pontoon in the tower (systems/deepuse.js)
   if (tg.kind === 'gear' && tg.act === 'depths') { namedDive(); return; }
   if (tg.kind === 'gear' && tg.act === 'bentpier') { bentAshore(); return; }
   if (tg.kind === 'gear') { gearAct(tg); return; }

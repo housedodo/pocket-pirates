@@ -120,6 +120,7 @@ export const RING_KINDS = {
 };
 export function ringKind(env, c) {
   const z = (env && env.zones) || [];
+  if (env && env.still) return 'calm';
   if (z.includes('wreck')) return 'snag';
   if ((c.night || 0) > 0.5) return 'night';
   if (env && env.rough) return 'swell';
@@ -206,6 +207,10 @@ export class Fishing {
   }
   pick(ctx) {
     if (ctx.env && ctx.env.colour && Math.random() < 0.7) { this.env = ctx.env; return BRIGHT_FISH; }   // in the wrong water most bites are the wrong fish
+    if (ctx.env && ctx.env.still) {   // Still Water (systems/deepuse.js): fish from other seas, whatever the hour; those the captain has never caught a little gladder
+      this.env = ctx.env; const L = FISH.filter((f) => !f.dark && !f.eclipse && !f.only), w = L.map((f) => ((state.fishLog || {})[f.id] ? 1 : 2));
+      let q = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { q -= w[i]; if (q <= 0) return L[i]; } return L[0];
+    }
     const ecl = rt.eclipse && rt.eclipse.k > 0.25 ? rt.eclipse.kind : null;   // while an eclipse is on, its fish bite (systems/moon.js)
     const list = FISH.filter((f) => ctx.dread >= f.min && ctx.dread <= f.max && (!f.night || ctx.night > 0.5) && (!f.eclipse || f.eclipse === ecl) && (!f.only || !!(ctx.env && ctx.env.zones.includes(f.only))) && livesHere(f, ctx.env));
     this.env = ctx.env || null;
@@ -278,7 +283,7 @@ export class Fishing {
     this.cancel();
     if (won) {
       const kg = +(f.kg[0] + Math.pow(Math.random(), 1.6 - 0.9 * (this.power || 0)) * (f.kg[1] - f.kg[0])).toFixed(1);   // far out, the big ones
-      this.cb.onCatch({ id: f.id, name: f.name, kg, value: Math.max(1, Math.round(kg * f.price)), dark: !!f.dark, zone: this.env ? this.env.label : '', hour: this.env ? this.env.hour : 12 });
+      this.cb.onCatch({ id: f.id, name: f.name, kg, value: Math.max(1, Math.round(kg * f.price)), dark: !!f.dark, still: !!(this.env && this.env.still), zone: this.env ? this.env.label : '', hour: this.env ? this.env.hour : 12 });
     } else if (why === 'slow') this.cb.toast(f.dark ? 'It sank away while you waited.' : 'Too slow: it swam off with the bait.');
     else if (why === 'snag') this.cb.toast('The line wraps round a rib of the wreck and parts. The fish is gone.');
     else if (why === 'strain') this.cb.toast('You held too long off the mark: the line parted.');

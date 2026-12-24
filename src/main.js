@@ -114,6 +114,7 @@ import { getInteract, tryInteract, anchorTick, digLeaveTick } from './systems/in
 import { bottleWord, passengerWord } from './systems/hutword.js';
 import { rLetter } from './systems/rletters.js';
 import { chestAdd, findLook } from './chest.js';
+import { stillLine, deepUseState } from './systems/deepuse.js';
 import { eventTick, EVENTS, eventCard } from './systems/seaevents.js';   // hearing of the hut (T2)
 import { leadTick, leaderDesc, offLine } from './systems/leadlight.js';   // the Halved Isle by light
 import { passesTick, wallPass, ribsLull } from './systems/passes.js';
@@ -444,6 +445,7 @@ const abyss = new Abyss({ scene, ship, world, sky, settings, state, mate: object
 const ZONE_LABEL = { pit: 'in the pool of the Ribcage Atoll', wreck: 'over a wreck', lagoon: 'in a ring-island lagoon', mangrove: 'by mangroves', harbour: 'by a harbour', reef: 'off a rocky edge', shallows: 'in the shallows', deep: 'in deep water', open: 'in open water', mid: 'between islands' };
 function fishEnv() {
   const x = ship.pos.x, z = ship.pos.z, zones = [];
+  if (rt.stillWater) return { zones: ['still'], still: true, mark: false, label: 'in the still water', hour: state.time * 24, rough: false, colour: false, region: '' };   // no sea's own (systems/deepuse.js)
   world.nearest(x, z, 400); const edge = world.lastEdge;
   const at = (types, r) => !!world.nearest(x, z, r, types);
   if (sea.wreckNear(x, z, 30)) zones.push('wreck');
@@ -463,10 +465,10 @@ const fishing = new Fishing(scene, ship, {
   getCtx: () => ({ bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0) + (rt.workBonus || 0), dread: rt.dread, waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) * (rt.workWait || 1) }),   // a silver shoal: bites at once (seaevents.js)
   onStrike: (k) => audio.chime(k === 'miss' ? 'strike_miss' : k === 'gold' ? 'strike_gold' : 'strike'),   // the bite ring: a soft note per strike
   onStart: () => audio.play('cast'),
-  onSplash: () => { audio.play('splash', { vol: 0.4 }); toast('Line cast. Wait for a bite...', false, 2500); },
+  onSplash: () => { audio.play('splash', { vol: 0.4 }); toast((rt.stillWater && stillLine()) || 'Line cast. Wait for a bite...', false, rt.stillWater ? 4500 : 2500); },
   onBite: (f) => { toast(f.dark ? 'Something heavy takes the bait!' : 'A bite!', f.dark, 1500); audio.play('bite'); rt.shake = Math.max(rt.shake, 0.15); },
   onCatch: (f) => {
-    f = abyss.wrongCatch(f);
+    if (!f.still) f = abyss.wrongCatch(f);
     if (f.value && threads.fishBonus() > 1) f = { ...f, value: Math.round(f.value * threads.fishBonus()) };
     if (!f.dark && state.hut && state.hut.rolls.length && LM.bell && Math.hypot(ship.pos.x - LM.bell.x, ship.pos.z - LM.bell.z) < 160 && Math.random() < 0.25 && chestAdd('clapper', regionAt(ship.pos.x, ship.pos.z, state.seed))) { audio.play('catch'); return; }   // the sea chest: the line comes up with a clapper
     state.catch.push(f); state.stats.fish++; audio.play('catch');
@@ -1678,7 +1680,7 @@ $('oilrow').classList.toggle('off', !!state.story.lampOff);
 installGamepad(() => toast('Controller connected: stick to sail, A to interact, Y for the log, Start to pause.', false, 6000));
 installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') helpEl.innerHTML = helpText(rt.helpMode === 'full'); });
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
-window.__game = { bowSpray, shipWake, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
+window.__game = { deepUse: deepUseState, bowSpray, shipWake, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,

@@ -16,6 +16,7 @@ import { rt, G } from '../core/runtime.js';
 import { scene, camera } from '../core/engine.js';
 import { smoothstep, clamp } from '../util.js';
 import { DEEP_DEV, deepDevInstall } from './deepbeats.js';
+import { towerTick, towerSolids } from './deepuse.js';   // the pontoon inside (owner, 2026-12-24)
 
 export const DEEP = {
   cistern: { x: -250, z: -1975, R: 22, IN: 150, GATE: 11.5 },
@@ -171,6 +172,7 @@ export function deepTick(dt) {
   { const W = B.inn.userData.wake; W.visible = inside && (state.story.cisternIn || 1) > 1; W.rotation.y -= dt * 0.02; }   // never stops, never fades
   { const G2 = B.inn.userData.gate2, on = inside && (state.story.cisternIn || 1) > 2;
     if (on) { const d = Math.hypot(dx, dz + (C.IN - 4.9) * bk), o = smoothstep(55 * bk, 130 * bk, d); G2.visible = o > 0.01; G2.material.opacity = o; G2.material.color.copy(B.out.userData.gateMat.color); } else G2.visible = false; }
+  towerTick(dt, inside, C, C.IN * bk, state.story.cisternIn || 1);
   rt.deepWind = inside ? 0.35 : 1;
   rt.deepHush = inside ? (1 - smoothstep(40, C.IN * bk - 10, r)) * 0.6 + 0.4 : 0;
   solidsNow.length = 0;
@@ -179,6 +181,7 @@ export function deepTick(dt) {
       solidsNow.push({ x: C.x + Math.sin(a) * rr, z: C.z + Math.cos(a) * rr, ax: Math.cos(a), az: -Math.sin(a), hl: (C.IN * bk + 2) * Math.sin(Math.PI / N_IN) + 0.5, r: 3 }); }
     else for (let i = 1; i < N_OUT; i++) { const a = (i / N_OUT) * Math.PI * 2; solidsNow.push({ x: C.x + Math.sin(a) * C.R, z: C.z + Math.cos(a) * C.R, ax: Math.cos(a), az: -Math.sin(a), hl: C.R * Math.sin(Math.PI / N_OUT) + 0.3, r: 3 }); }
   }
+  if (inside) towerSolids(solidsNow);
   // ---- the lattice
   const L = DEEP.lattice, g = B.lat, home = Math.hypot(s.pos.x - L.x, s.pos.z - L.z);
   if (home > L.LEAVE) { if (!latHome) { g.position.set(L.x, 0, L.z); latD = L.FAR; latHome = true; } g.visible = home < SHOW_R; return; }

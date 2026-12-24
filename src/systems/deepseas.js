@@ -7,6 +7,7 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { toast, $ } from '../ui/dom.js';
 import { smoothstep } from '../util.js';
+import { lostAtSea } from './deepuse.js';
 import { aboard } from './gearplay.js';
 
 export const DEEP_FROM = 0.65, DEEP_SWELL = 0.4, SWAMP_EVERY = 70, FOUNDER_DREAD = 0.85, STORM_WORK = 6;   // dread; added swell; mean s; dread; s per point of hull
@@ -29,7 +30,7 @@ export function deepTick(dt) {
   }
   // the towed boat swamps
   if (aboard('boat') && !rt.boat && S.speed > 3 && Math.random() < dt / SWAMP_EVERY * (0.5 + G.weather.storm)) {
-    state.upgrades.boat = 0; if (state.story.gearAt) delete state.story.gearAt.boat; if (G.refreshMods) G.refreshMods();
+    lostAtSea(null, state.upgrades.boat); state.upgrades.boat = 0; if (state.story.gearAt) delete state.story.gearAt.boat; if (G.refreshMods) G.refreshMods();
     toast('The boat fills over her gunwale and goes down at the end of her line. You cut it.', false, 6000);
   }
   // the deepest water in a storm: the sea works at the hull
@@ -51,7 +52,7 @@ export function founder() {
     const d = G.world.desc(0, -1), dk = d.dock || { x: 0, z: 0 };
     G.ship.pos.set(d.x + dk.x, 0, d.z + dk.z); G.ship.heading = 0; G.ship.speed = 0; G.ship.vel = null; rt.camHeading = 0;
     state.dayN++; state.time = 6 / 24; state.hp = G.ship.mods.maxHp;
-    state.story.cargo = {}; if (aboard('boat')) { state.upgrades.boat = 0; } if (G.refreshMods) G.refreshMods();
+    lostAtSea(state.story.cargo, aboard('boat') ? state.upgrades.boat : 0); state.story.cargo = {}; if (aboard('boat')) { state.upgrades.boat = 0; } if (G.refreshMods) G.refreshMods();
     for (const s of G.traffic.ships) { s.hostile = false; s.engaged = false; }
     $('fade').classList.remove('on'); rt.founding = false;
     toast(LINES[3], true, 8000);

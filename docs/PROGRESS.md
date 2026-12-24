@@ -3452,3 +3452,11 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - The Clean Page and Lower in the Water are gone: `table.js` (choices, texts, epilogues), `endscenes.js` (their shots and the two ships), `endgame.js`, `main.js`. Seven endings stand.
 - `systems/conduct.js` keeps the record, the reading and the weight on the die; `extreme()` now only changes the last line read and `CHAIRS.heavy`.
 - A captain with heavy harm gets the ordinary choices, the round of the six included. A save that had ended with one of the two opens at the Table again (`core/state.js`).
+
+### 2026-12-24: four strange places that do something (`src/systems/deepuse.js`)
+- **The tower**: `story.tower` keeps what was left, what the sea took (`lostAtSea`, from a sinking, a foundering, a swamped boat) and how far the list is. One press trades: the
+  prompt names what you take and what you leave (cheapest crate, else a fish worth 30 or more, else a remnant). Seven things, one a visit; then the lamp (`towerlamp`: no oil needed when the ship's is dry).
+- **Still Water**: `fishEnv().still`; any fish but the dark, the eclipse and the pit ones, new ones twice as likely; the plain ring; no wrong catch.
+- **The Lintel**: `lintelPass`: only right through; the clock, the day and half a day's stores move, the sky does not jump.
+- **The Colonnade**: `rowsTick`: with the lamp put out (L) or dry, the white sheet thins, a light shows behind it, and past it the ship is at `HOME`. The sheet had stood edge-on since it was built; it closes the end now.
+- Test: `__game.goDeep('cistern' | 'still' | 'lintel' | 'colonnade')`, `__game.deepUse()`.

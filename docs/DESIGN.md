@@ -580,6 +580,7 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
 - **The Lintel** (2100, 25; was -244, -1985), the Lid: uprights 168 high, a lintel to 192, always turned to face the ship (0.2 rad/s at most). In the slot the
   sky is drawn half a day off (`megaHour`, main.js `applyTimeOfDay`) and the music stops; out again the first time, the wind turns round and
   swings back over two minutes (`state.story.megaTurn`, `rt.megaTurn`). An unfogged copy of its upper half shows between 160 and 900.
+- Since 2026-12-24 three of them and the tower (`deepforms.js`) also do one thing each: `systems/deepuse.js` (its head says what; owner's decision in CANON).
 - The places were moved from the audit doc's first sketch to open water on seed 1337 (no island within 40); the Floor shrank from 640 to 320, and lost its pavement and shaft the same day.
 
 ## The slow burn and seacraft (2026-12-10; `src/systems/uncanny.js`, `src/systems/seacraft.js`; owner: "do everything but the ship's bell")

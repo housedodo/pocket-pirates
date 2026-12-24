@@ -47,6 +47,7 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
 - **Late game**: Haven Hesk's works (`foghaven.js WORKS`, home port) and the Captain's Charter (`systems/charter.js`, the Charter Road).
   Cosmetics are found in chests, wrecks and raiders' holds (`chest.js findLook`), never bought.
 - **The island is the menu, at Tama only** (`ui/harbourplaces.js`, `harbourplaceart.js`, 2026-12-24, a trial): no board there; you click the places by the landing. Every other harbour, and phones, keep `ui/harbour.js`'s panel, which also draws the rows the trial shows. Test: `__game.openHarbour('0,-1', 'market')`.
+- **Four strange places do one thing each** (`systems/deepuse.js`, 2026-12-24): the tower trades (a pontoon, nobody there), Still Water has fish from other seas, the Lintel costs half a day, the Colonnade with the lamp out ends off Tama. The rest do nothing, on purpose.
 - **The seven seats** (`seats.js`, `systems/seats.js`, `seatart.js`, `systems/lasterrand.js`, 2026-12-23): six harbours (`PEOPLE[].at`) each have somebody with three errands; each finished story fills a chair at the Table; all six open the ending The Last Errand. **They are never drawn**, only their places and things. Test in F10: Three / All six / Nobody seated.
   **The follower** (`danger.js followerTick`): deep dread, away from land, strikes a ship lying still or dark.
 - **Threads per save** (`threads.js pickForSave`): each new game wakes 3 of the 7, leaning to ones this browser has not had.

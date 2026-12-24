@@ -25,6 +25,11 @@ export const CHEST = {
   ringstone: { kind: 'remnant', name: 'A carved stone', text: 'Out of the silt inside the ring of stones. Palm-sized, and warm on its far face.', value: 0, refuse: 'Put it back where it came from, Captain.' },
   ringchain: { kind: 'remnant', name: 'A length of chain', text: 'Black links, none of them rusted. Each link is cut from the link before it.', value: 15, sell: 'Good chain. I will not ask where it was made.' },
   ringbowl: { kind: 'remnant', name: 'A bronze bowl', text: 'Shallow, and green with age. Water stands in it a day after it has been emptied.', value: 0, refuse: 'No. Not in my shop, Captain.' },
+  // from the pontoon in the tower (systems/deepuse.js, owner 2026-12-24; drafts)
+  towerlamp: { kind: 'keep', name: 'The lamp from the pontoon', text: 'It takes no oil. With the ship\'s own lamp dry, it is enough to steer by.' },
+  seabottle: { kind: 'remnant', name: 'A bottle of rain', text: 'Stoppered, and full to the neck. On wet days it is empty.', value: 25, sell: 'Water, is it? Well. It is a good bottle.' },
+  wetrope: { kind: 'remnant', name: 'A coil of rope', text: 'Good rope, soaked through. It has hung on the rail for days, and it is still soaked through.', value: 12, sell: 'It will want drying out.' },
+  backcompass: { kind: 'remnant', name: 'A pocket compass', text: 'It does not point north. It points the way you came.', value: 60, sell: 'It is broken, but the case is silver.' },
   cup: { kind: 'remnant', name: 'A cup', text: 'It says MERRY GULL, in a hand you do not know.', value: 0, refuse: 'Your own ship\'s name on it, Captain. I will not take that.' },
 };
 for (const t of [...PEOPLE.map((p) => p.thing), LAST_DRAWING]) CHEST[t.id] = { kind: 'given', name: t.name, text: t.text, value: 0, refuse: KEEP };   // from the ones who waited (src/seats.js)

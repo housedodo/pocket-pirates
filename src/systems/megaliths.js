@@ -27,6 +27,7 @@ import { tod } from '../daynight.js';
 import { smoothstep, clamp, angleDiff } from '../util.js';
 import { deepTick, deepSolids, deepWind, deepHush } from './deepforms.js';   // the two non-Euclidean places
 import { DEEP_DEV, stillRing, stillRingNow } from './deepbeats.js';   // the wordless beats (dev calls: __game.deep(...))
+import { lintelPass, rowsTick, rowsOpen, stillReset } from './deepuse.js';   // what these places do (owner, 2026-12-24)
 import { avertedTick } from './averted.js';   // the rare thing of the open deep
 
 /** where they stand (world units) and their calm boxes (half extents, axis aligned) */
@@ -71,10 +72,11 @@ function buildColonnade() {
   const mesh = new THREE.Mesh(b.geometry(), mats.props);
   // the fog wall that closes the end: a pale sheet between the last pair
   const fb = new Builder(); fb.ambient = 1; const e = P[11], ex = ux * (e.s + 4), ez = uz * (e.s + 4);
-  fb.push(ex, -1, ez, Math.atan2(nz, -nx) + Math.PI / 2); fb.quad([-20, 0, 0], [20, 0, 0], [20, 60, 0], [-20, 60, 0], '#d4dcd8', TILE.white); fb.pop();
+  fb.push(ex, -1, ez, Math.atan2(nz, -nx));   // across the rows (it stood edge-on until 2026-12-24)
+   fb.quad([-20, 0, 0], [20, 0, 0], [20, 60, 0], [-20, 60, 0], '#d4dcd8', TILE.white); fb.pop();
   const wall = new THREE.Mesh(fb.geometry(), psxMaterial({ vertexColors: true, transparent: true, opacity: 0.88, depthWrite: false, side: THREE.DoubleSide, key: 'MgW', haze: false }));
   const g = new THREE.Group(); g.add(mesh, wall);
-  g.userData.extra = buildExtraColumn(); g.add(g.userData.extra);
+  g.userData.wall = wall; g.userData.extra = buildExtraColumn(); g.add(g.userData.extra);
   g.rotation.y = LIGHT_TH - Math.PI;   // the end to the west, the mouth to the east
   return g;
 }
@@ -227,6 +229,7 @@ export function megaTick(dt) {
     const c = Math.cos(g.rotation.y), sn = Math.sin(g.rotation.y), dx = px - L.x, dz = pz - L.z, lx = dx * c - dz * sn, lz = dx * sn + dz * c;
     const slot = Math.abs(lx) < 32 && Math.abs(lz) < 18;
     rt.megaHour = (rt.megaHour || 0) + ((slot ? 0.5 : 0) - (rt.megaHour || 0)) * Math.min(1, dt * (slot ? 2 : 0.6));
+    lintelPass(slot, wasSlot, lz);   // through to the far side: half a day has gone
     if (wasSlot && !slot && !state.story.megaTurn) { state.story.megaTurn = true; rt.megaTurn = 1; }
     wasSlot = slot;
     if (rt.megaTurn > 0) rt.megaTurn = Math.max(0, rt.megaTurn - dt / 120);
@@ -236,17 +239,18 @@ export function megaTick(dt) {
     const inside = inBox(C, px, pz, 8);
     rt.megaWind = inside ? 1 - smoothstep(0, 110, depth) : 1;
     const F = MEGA.floor, fd = Math.max(Math.abs(px - F.x) - F.hx, Math.abs(pz - F.z) - F.hz);   // the still water: no wind at all inside it
-    stillRing(dt, s, F, fd < 0);
+    stillRing(dt, s, F, fd < 0); rt.stillWater = fd < 0; if (fd > 60) stillReset();
     if (fd < 40) rt.megaWind = Math.min(rt.megaWind, smoothstep(-20, 40, fd));
     if (inside) rt.megaHush = Math.max(rt.megaHush || 0, smoothstep(20, 300, depth));
-    extraColumn(px, pz, depth, inside); }
+    extraColumn(px, pz, depth, inside);
+    { const P = colonnadePairs(), end = P[11].s - P[0].s, [ex, ez] = colonnadeAt(P[11].s + 4, 0); rowsTick(dt, inside, depth, end + 3, built.colonnade.userData.wall, ex, ez); } }
   // what the ship cannot sail through
   solidsNow.length = 0;
   if (bd < 600) {
     if (near === 'colonnade') {
       for (const p of colonnadePairs()) for (const sd of [-1, 1]) { const off = sd * (p.gap / 2 + 6); const [x, z] = colonnadeAt(p.s, off); solidsNow.push({ x, z, r: 6.5 }); }
       if (xcOn) { const [xx, xz] = colonnadeAt(XCOL_S(), colonnadePairs()[6].gap / 2 + 6); solidsNow.push({ x: xx, z: xz, r: 6.5 }); }
-      const e = colonnadePairs()[11], [ex, ez] = colonnadeAt(e.s + 3, 0); solidsNow.push({ x: ex, z: ez, ax: 0, az: 1, hl: 14, r: 4 });
+      const e = colonnadePairs()[11], [ex, ez] = colonnadeAt(e.s + 3, 0); if (!rowsOpen()) solidsNow.push({ x: ex, z: ez, ax: 0, az: 1, hl: 14, r: 4 });
     } else if (near === 'treads') {
       const T = MEGA.treads, h = TREAD.w / 2, L = TREAD.go * 9;
       solidsNow.push({ x: T.x, z: T.z - L / 2, ax: 1, az: 0, hl: h, r: 2 });   // the first tread's edge: the Gull grounds there
