@@ -46,9 +46,9 @@ export const LM = Object.fromEntries(LANDMARKS.map((l) => [l.lm, l]));
 
 /** what keeps the ship out, and which upgrade lets it in (main.js landmarkBarriers) */
 export const BARRIERS = {
-  lagoon: { R: 44, up: 'rudder', lv: 2, kind: 'reef', no: 'The reef is too tight to thread. A broader rudder could do it.', yes: 'The broad rudder threads the reef.' },
-  ribs:   { R: 50, up: 'hull', lv: 2, kind: 'breakers', no: 'The breakers would smash the planks. An iron-banded hull could take them.', yes: 'The iron bands take the breakers.' },
-  broken: { R: 210, up: 'lantern',   /* 210 (was 110; owner 2026-11-26 "bigger, one more island", 2026-11-27 "distance the isle and Haven Hesk more"): the isle, the islet north-east, Haven Hesk and Hesk Light south-west */ lv: 2, kind: 'fog', no: 'The fog swallows everything. The ship wanders, and drifts back out the way it came. A lens lantern might cut it.', yes: 'The lens lantern cuts a road through the fog.' },
+  lagoon: { R: 44, up: 'rudder', lv: 2, kind: 'reef', no: 'reef' },
+  ribs:   { R: 50, up: 'hull', lv: 2, kind: 'breakers', no: 'breakers' },
+  broken: { R: 210, up: 'lantern',   /* 210 (was 110; owner 2026-11-26 "bigger, one more island", 2026-11-27 "distance the isle and Haven Hesk more"): the isle, the islet north-east, Haven Hesk and Hesk Light south-west */ lv: 2, kind: 'fog', no: 'fogbank' },
 };
 
 /** the clue places as they stood before D3 (2026-11-18): only for rolling the world as it was (world.js) and old saves (core/state.js) */

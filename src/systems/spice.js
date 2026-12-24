@@ -6,9 +6,9 @@
 //   blue salt any shore of the Drowned water (it sells for a fortune, and nobody asks where it came from)
 // E near the place: a short search; a crate or two into the hold (trade.js, it takes hold room), and the place grows back in SPICE_REGROW
 // days (state.story.spiceAt[key] = day). Full game only.
+import { chip, voice } from '../ui/tell.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { toast } from '../ui/dom.js';
 import { handOn } from './hands.js';
 import { cargo, carried, room, GOODS } from './trade.js';
 import { shallowsState } from './shallows.js';
@@ -40,7 +40,7 @@ export function spiceTick() {
   const s = spiceNear(G.ship.pos.x, G.ship.pos.z, SPICE_NOSE);
   if (!s || !ready(s.key) || noted[s.key] === state.dayN) return;
   noted[s.key] = state.dayN;
-  toast(`Tansy, at the rail: "${TANSY[s.spice]}"`, false, 6000);
+  voice('Tansy', TANSY[s.spice]);
 }
 /** interact.js: the E target, or null */
 export function spiceInteract() {
@@ -57,10 +57,10 @@ export function spiceAct(tg) {
   rt.dig = { key: tg.key, t: 0, label: 'Tansy goes looking...', need: 4, done: () => {
     const s = tg.sp, n = 1 + (Math.random() < 0.5 ? 1 : 0), free = room() - carried();
     at()[s.key] = state.dayN;
-    if (free <= 0) { toast('Tansy comes back with her arms full, and there is no room in the hold for any of it.', false, 5000); return; }
+    if (free <= 0) { voice('Tansy', 'My arms are full, and so is your hold, Captain.'); return; }
     const got = Math.min(n, free); cargo()[s.spice] = (cargo()[s.spice] || 0) + got;
     state.stats.spice = (state.stats.spice || 0) + got;
-    toast(`Tansy comes back with ${got === 1 ? 'a crate' : 'two crates'} of ${GOODS[s.spice].one}. (${carried()} of ${room()} in the hold)`, false, 5000);
+    chip('crate', `+${got}  ${GOODS[s.spice].one}`);
     G.audio.play('treasure');
   } };
 }

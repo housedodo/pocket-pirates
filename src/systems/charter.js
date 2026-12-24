@@ -6,10 +6,10 @@
 //   all four Ambrose Teague, charter master, comes aboard (not a hired hand, he keeps the papers): two more crates in the hold
 //            (systems/trade.js room). And the Charter Road: a line of lit buoys the guilds keep from Tama out to the Sunken Street,
 //            the old deep-water route. Along it storms do half the harm, and the Gull is not lost to the deep (systems/deepseas.js).
+import { chip, voice } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { G } from '../core/runtime.js';
-import { toast } from '../ui/dom.js';
 import { pxi } from '../pixelui.js';
 import { scene } from '../core/engine.js';
 import { Builder } from '../builder.js';
@@ -45,10 +45,10 @@ export function charterAct(d, k) {
   const ch = CHARTERS[d.region];
   if (chartered(d.region) || state.gold < ch.cost || deliveriesIn(d.region) < KNOWN_AT) return true;
   state.gold -= ch.cost; C()[d.region] = state.dayN || 0; if (G.audio) G.audio.play('treasure');
-  toast(`${ch.name}, from ${ch.from}. It goes in the chest with the ship's papers.`, false, 6000);
+  chip('star', ch.name);
   if (chartersAll() && !C().master) { masterPending = true; setTimeout(() => {
     masterPending = false; C().master = true; roadBuilt = false;
-    toast('Ambrose Teague, charter master, comes aboard with a box of papers. Somehow the hold seems bigger.', false, 7000);
+    voice('Ambrose Teague', 'Charter master, Captain. Your papers, all of them. You will find you have more room than you thought.');
     setTimeout(() => { if (G.objectives && G.objectives.mate) G.objectives.mate.say('He says the guilds keep lights on the old road to the Sunken Street. For chartered ships. I did not know there was a road.'); }, 11500);
   }, 6500); }
   return true;

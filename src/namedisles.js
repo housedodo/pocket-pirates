@@ -42,11 +42,11 @@ export const NAMED = {
   depths: { id: 'depths', ship: 'bathyal', key: '-11,3', name: 'The Shimmering Depths', kind: 'ring', type: 'sandbar', x: -1225.345, z: 336.904, r: 8, H: 0.9,
     lobes: [0.12, 0.06, 0.04, 5.4, 4.3, 5.8], region: 'reef', bare: true, ringR: 34, stones: 9,
     blurb: 'A ring of leaning stones round a dark spit, and buoys. At night the water inside shines a little. Not a harbour.',
-    lines: { near: ['The stones stand in a ring. The water inside is darker than the water outside.'], dusk: 'The crew will not go down with the light going.', nobell: 'There is nothing here to go down in.', down: 'Going down...' } },
+    lines: { down: 'Going down...' } },
   corpse: { id: 'corpse', ship: 'gallows', key: '-16,-2', name: 'The Corpse Light', kind: 'crag', type: 'rocky', x: -1743.723, z: -202.552, r: 16, H: 17,
     lobes: [0.12, 0.08, 0.05, 5.7, 3.1, 5.9], region: 'lantern', bare: true,
     blurb: 'A crooked crag under a ruined keep, grey mist, bare trees and wet black rocks at the foot. Nothing to land for.',
-    lines: { near: ['Water runs down the black rocks, though it has not rained.'] } },
+    lines: { } },
   dagon: { id: 'dagon', ship: 'silentbarque', key: '19,-3', name: "Dagon's Rest", kind: 'harbour', type: 'harbour', x: 2083.978, z: -344.022, r: 22, H: 3.2,
     lobes: [0.05, 0.06, 0.03, 4.3, 5.7, 6.1], dockTh: 2.98, custom: 'silent', sleepy: true, region: 'drowned', bare: true,
     blurb: 'Two carved fish-heads at the harbour mouth and a quiet quay of stone. Nothing is bought here. The water is not for the casks.',
@@ -55,17 +55,17 @@ export const NAMED = {
   canopy: { id: 'canopy', ship: null, key: '0,5', name: 'The Drowned Canopy', kind: 'canopy', type: 'rocky', x: -0.09584203362464905, z: 530.2861769450828, r: 12, H: 13.5,
     lobes: [0.05, 0.04, 0.03, 0.6, 2.2, 4.1], region: 'reef', bare: true, alc: -Math.PI / 2,   // alc: the way the cove and its dark alcove face (towards home)
     blurb: 'A crooked stack of grey rock under mangroves, with broken columns standing in the shallows. Pale pods hang in the roots. Nothing to land for.',
-    lines: { near: ['Pale pods hang in the roots like lamps. Nobody lit them.'] } },
+    lines: { } },
   // (owner, 2026-12-20: "build this as well and make both a little bit bigger; replace one of the islands closeby, not out in the dread zone": the rolled cay at cell -5,-1, 560 from home)
   mere: { id: 'mere', ship: null, key: '-5,-1', name: 'The Black Mere', kind: 'mere', type: 'rocky', x: -551.5664064674638, z: -96.34599098004401, r: 16, H: 10,
     lobes: [0.04, 0.04, 0.03, 1.1, 3.0, 5.2], region: 'lantern', bare: true, ent: 0.173, arch: 0.173 + Math.PI, pk: 0.173 + Math.PI + 0.8,   // the gap faces home, the arch lies behind, the peak stands rear-right
     blurb: 'A low ring of grey rock round a flat black pool, crowned with crooked trees and great pale blooms. The water outside is bright. Nothing to land for.',
-    lines: { near: ['The water inside the ring does not move.'] } },
+    lines: { } },
   // (owner, 2026-12-20: "build two swappable models ... The Bent Palm Cay": src/bentpalm.js; it takes the rolled jungle isle at cell 5,5, 765 from home)
   bentpalm: { id: 'bentpalm', ship: null, key: BENT.key, name: BENT.name, kind: 'bentpalm', type: 'jungle', x: BENT.x, z: BENT.z, r: BENT.r, H: BENT.H,
     lobes: [0.03, 0.03, 0.02, 0.8, 2.4, 4.4], region: 'free', bare: true,
     blurb: 'A sand crescent round a bright cove, a cliff of palms behind it, and a door standing alone on the sand. Nothing is behind the door.',
-    lines: { near: ['A door stands alone on the sand. Nothing is behind it.'], ashore: 'Planks laid round a stone, and on the stone a door, with nothing behind it.' } },
+    lines: { } },
   // (owner, 2026-12-22: "replace an island in the south where dread is not that high yet", concept images; called "the ribcage atoll" by the owner): the rolled jungle isle at cell -1,4, 446 from home
   ribcage: { id: 'ribcage', ship: null, key: RIB.key, name: RIB.name, kind: 'ribcage', type: 'jungle', x: RIB.x, z: RIB.z, r: RIB.r, H: RIB.H,
     lobes: [0.04, 0.03, 0.03, 1.4, 3.3, 5.0], region: 'reef', bare: true,

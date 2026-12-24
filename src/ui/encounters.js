@@ -1,5 +1,6 @@
 // Encounters: sea encounter cards and their dice, the pig game, Mara's mood for the cards, one-time caves on their own screen, crew
 // who sign on for a few days and their wishes. Called from main.js (the timer in frame(), E on a sign at sea) and the harbour screens.
+import { chip, voice, mara } from './tell.js';
 import * as THREE from 'three';
 import { CAVES } from '../caves.js';
 import { CaveScene, caveLook } from '../cavescene.js';
@@ -12,7 +13,7 @@ import { SIGHTS } from '../sighting.js';
 import { LocalGames } from '../localgames.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { $, toast } from './dom.js';
+import { $ } from './dom.js';
 import { markFromRoll } from '../systems/storyflags.js';
 import { drawEvent, eventCard } from '../systems/seaevents.js';
 
@@ -134,12 +135,12 @@ export function crewLeave() {
     if (c.until == null) c.until = state.dayN + 4;   // crew from an older save
     if (c.permanent || c.until > state.dayN) continue;
     state.crew = state.crew.filter((x) => x !== c);
-    toast(`${c.name} has gone ashore. ${c.wish && c.wish.done ? 'Smiling, mostly.' : 'No hard feelings.'} (${TRAITS[c.trait].name} leaves the crew.)`, false, 7000);
+    mara('crewLeft', c.name);
   }
 }
 export function wishDone(c) {
   c.wish.done = true; c.until = Math.max(c.until || state.dayN, state.dayN) + 2;
-  toast(`${c.name} stands at the rail a long time. (${c.name}'s wish came true: their bonus grows by 1.)`, false, 7000);
+  chip('star', c.name);
   if (!G.eventQuiet()) G.objectives.mate.aside(`Look at ${c.name}. I have never seen anyone smile with only their eyebrows before.`);
 }
 
@@ -147,7 +148,7 @@ export function wishDone(c) {
 export function initEncounters() {
   rt.pendingHand = null, rt.pigHome = null, rt.cardT = 900 + Math.random() * 600, rt.cardBusy = false, rt.wishT = 0;
   localGames = new LocalGames(G.audio);
-  pig = new Pig(G.pigEl, { onEnd: (won) => { if (won) { state.gold += 20; G.audio.play('treasure'); if (Math.random() < 0.5) { const r = cardCtx().rumour('a sore loser at the tavern'); if (r) toast(r, false, 7000); } } } });
+  pig = new Pig(G.pigEl, { onEnd: (won) => { if (won) { state.gold += 20; G.audio.play('treasure'); if (Math.random() < 0.5) { const r = cardCtx().rumour('a sore loser at the tavern'); if (r) chip('pin'); if (r) voice('A sore loser', 'Here. Take the map. I have not the luck for it.'); } } } });
   $('pigRoll').addEventListener('click', () => pig.roll());
   $('pigHold').addEventListener('click', () => pig.hold());
   $('pigLeave').addEventListener('click', () => { if (pig.busy) return; G.closeModal(); if (rt.pigHome) { rt.harbourIsl = rt.pigHome; rt.hbTab = 'tavern'; G.openModal('harbour'); } });

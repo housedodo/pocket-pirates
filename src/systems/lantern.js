@@ -21,7 +21,6 @@ import { nightKey } from './calendar.js';
 import { oilOn } from './storybeats.js';
 import { oilCap } from '../oil.js';
 import { sellable } from '../jobs.js';
-import { toast } from '../ui/dom.js';
 import { chestAdd } from '../chest.js';
 
 // ---- P-LANT-3 numbers
@@ -137,7 +136,6 @@ export function startSupper(tg) {
   if (tg.dead) {   // C4: the crew calls up; he looks at the dark lamp and nothing comes down
     rt.dig = { key: tg.key, t: 0, label: 'Calling up to the gallery...', need: SUPPER_ANCHOR, done: () => {
       const k = keeperFor(tg.isl); k.g.rotation.y = Math.atan2(d.x - G.ship.pos.x, d.z - G.ship.pos.z);   // turned in, to the lamp
-      toast('The keeper looks at his dark lamp. Nothing comes down.', false, 4500);
     } };
     return;
   }

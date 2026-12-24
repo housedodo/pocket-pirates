@@ -36,6 +36,7 @@ function speckle(w, h, seed, mix, streak) {
 
 const ICON_COLS = { b: '#3c78c8', g: '#4a9a40', B: '#8a5a30', k: '#8a8e98', K: '#2c2a30', p: '#ff30c8', '#': '#2a1608', y: '#f0c030', Y: '#fff0a0', o: '#b07810', W: '#e8f0ff', w: '#98a8d8', R: '#e04838', r: '#a82a20', S: '#f4ecd0', s: '#c8b890', G: '#5ec45a' };
 const ICONS = {
+  page: ['.SSSSS.', '.S###S.', '.SSSSS.', '.S###S.', '.SSSSS.', '.S##SS.', '.SSSSs.'],
   coin: ['..###..', '.#yYy#.', '#yYyyy#', '#yyyyo#', '#yyyoo#', '.#ooo#.', '..###..'],
   sun: ['y..y..y', '.yyyyy.', '.yYYYy.', 'yyYYYyy', '.yYYYy.', '.yyyyy.', 'y..y..y'],
   moon: ['..WWW..', '.WWw...', 'WWw....', 'WWw....', 'WWw....', '.WWw...', '..WWW..'],

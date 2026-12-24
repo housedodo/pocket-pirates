@@ -1,5 +1,6 @@
 // Story beats at sea: the chapter notes, the fog wall and being lost in it, the sea gates, the seams and clues noticed by being somewhere,
 // lamp oil, torn sails, tacking, the hull (hurt, sinking), and the end of the first chapter. Called from main.js frame() and the harbour screens.
+import { chip, coins, nope, voice, mara } from '../ui/tell.js';
 import { lostAtSea, lampNeedsNoOil } from './deepuse.js';
 import { raiderHunted } from './danger.js';
 import { onRoad } from './charter.js';
@@ -24,7 +25,7 @@ import { params, session, SAVE_KEY } from '../core/config.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { scene } from '../core/engine.js';
-import { $, toast } from '../ui/dom.js';
+import { $ } from '../ui/dom.js';
 import { after } from './later.js';
 import { CHAIN_RIG } from '../combat.js';
 import { crewStruck } from './raiders.js';
@@ -52,7 +53,7 @@ export function perrinNote(quiet = false) {
   state.story.check = { id: d.id, name: d.name, x: Math.round(d.x), z: Math.round(d.z), r: d.r, dir: bearingName(d.x, d.z), letter: true };
   state.story.perrinNote = true;
   state.notes.push({ text: `Perrin: "Be a dear and carry the enclosed to the harbourmaster at ${d.name}, ${state.story.check.dir} of Tama. It is sealed, and it stays sealed. If anyone asks, it is about the weather. It is not about the weather."`, dark: false });
-  if (!quiet) toast('The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed. (Ship\'s book)', false, 6000);
+  if (!quiet) voice('harbourmaster', 'From Old Perrin, Captain. And this one is sealed.');
 }
 /** docking with Perrin's sealed letter at the harbour it is for: it goes ashore, once, and nobody says what it said */
 export const LETTER_HANDED = 'The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.';
@@ -146,30 +147,30 @@ export function seaGate(dt) {
   rt.tuneGap = R !== Infinity && d > R - 260 ? tuneGapWay() : null;
   setReach(R);
   // an errand or passenger that points beyond the fog (taken before the fog was understood, or from an old save) is released
-  for (const [key, label] of [['job', 'The delivery'], ['passenger', 'Your passenger']]) {
+  for (const key of ['job', 'passenger']) {
     const o = state[key];
-    if (o && Math.hypot(o.x, o.z) > R - 30) { state[key] = null; if (state.tracked === key) state.tracked = null; toast(`${label} was bound beyond the fog. It is let go, and nothing is lost.`, false, 6000); }
+    if (o && Math.hypot(o.x, o.z) > R - 30) { state[key] = null; if (state.tracked === key) state.tracked = null; mara('letGo'); }
   }
   rt.gateFog = R === Infinity ? 0 : clamp((d - (R - 160)) / 160, 0, 1) * (how ? 0.7 : 1);
   rt.gateLost = null;
   if (d > R && !how) {   // past the fog wall: lost (fogLost takes the helm and the ship drifts back toward Tama)
     rt.gateLost = { x: -G.ship.pos.x / d, z: -G.ship.pos.z / d };
     G.objectives.remark('gate', rt.dread); if (state.hut && state.hut.rolls.length) G.objectives.remark('gate2', rt.dread);   // after the hut: where the way through is
-    if ((rt.gateToastT -= dt) <= 0) { rt.gateToastT = 25; toast('The fog swallows everything. The helm will not answer; somehow the bow comes round toward home.', false, 5000); }
+    if ((rt.gateToastT -= dt) <= 0) { rt.gateToastT = 25; }
   }
 }
 export function seaTick(dt, windNow) {
   const ev = G.seaplay.update(dt, { ship: G.ship, wind: windNow, t: G.abyss.waveTime(Math.floor(rt.animT * 12) / 12), wave: rt.seaWave, night: tod.night, calm: G.weather.calm > 0.5, on: !G.onbQuiet() && !G.ship.rowing && rt.lostK < 0.1 && rt.homeSlack < 0.5, curMul: slackLanes(), fogEdge, gustLong: life.meal(state) === 'curry' });
-  if (ev.gust && !state.hints.gust) { state.hints.gust = true; toast('Caught a gust! Steer into the dark patches on the water to fill the sails.', false, 5500); }
+  if (ev.gust && !state.hints.gust) { state.hints.gust = true; mara('gust'); }
   if (ev.lane !== rt.laneShown) {
     rt.laneShown = ev.lane;
     if (ev.lane && !G.onbQuiet()) {
       const seen = state.story.lanes = state.story.lanes || {};
-      if (!seen[ev.lane.name]) { seen[ev.lane.name] = 1; toast(`A current: ${ev.lane.name}. Ride it and it carries you; fight it and it holds you back.`, false, 6000); }
+      if (!seen[ev.lane.name]) { seen[ev.lane.name] = 1; mara('current'); }
     }
   }
   const pm = G.places.tick(dt, G.ship, state.upgrades, scene.fog.color, false, barrierPass);   // other ways in through a barrier (systems/passes.js, T4)
-  if (pm) { toast(pm.text, false, 5000); if (pm.hurt) hurtPlayer(pm.hurt); }
+  if (pm) { mara(pm.mara); if (pm.hurt) hurtPlayer(pm.hurt); }
 }
 /** 1 while the ship is in Free Cays waters (their sector), else 0: the night music there is a lone guitar with silences */
 export function freeCaysNow() { return sectorAt(G.ship.pos.x, G.ship.pos.z, state.seed).faction.id === 'free' ? 1 : 0; }
@@ -190,10 +191,10 @@ export function oilTick(dt) {
   if (lit) state.oil = clamp(state.oil - oilRate(oilCtx()) * dt * lampBurn(), 0, cap);   // the Lantern Guild's waters (regions.js)
   rt.lampOut = needed && (off || (state.oil <= 0 && !lampNeedsNoOil())); flame(needed);
   const night = state.dayN * 2 + (state.time > 0.5 ? 1 : 0);   // one warning of each kind per dark spell
-  if (lit && before > cap * 0.25 && state.oil <= cap * 0.25 && rt.oilNight !== night && !G.eventQuiet()) { rt.oilNight = night; if (!G.objectives.mate.busy) G.objectives.mate.say('The lamp is getting low, Captain. Oil at any market, or we turn for home.'); else toast('The lamp oil is running low.', false, 4000); }
-  if (lit && tod.night > 0.6 && !state.story.tellShadow && G.lateTell()) { state.story.tellShadow = 1; rt.shadowNight = true; toast('The lamp throws one shadow across the deck.', false, 6000); }   // a tell: one shadow, and it is really on the deck that night (L7)
+  if (lit && before > cap * 0.25 && state.oil <= cap * 0.25 && rt.oilNight !== night && !G.eventQuiet()) { rt.oilNight = night; if (!G.objectives.mate.busy) mara('lampLow'); }
+  if (lit && tod.night > 0.6 && !state.story.tellShadow && G.lateTell()) { state.story.tellShadow = 1; rt.shadowNight = true; after(5, () => mara('shadow')); }   // a tell: one shadow, and it is really on the deck that night (L7)
   if (rt.shadowNight && tod.night < 0.3) rt.shadowNight = false;   // gone with the dawn, never again
-  if (before > 0 && state.oil <= 0 && lit && !lampNeedsNoOil()) { toast('The lantern gutters out. The dark comes right up to the rail.', rt.dread > 0.4, 6000); if (!state.hints.oilOut) { state.hints.oilOut = true; after(3.5, () => G.objectives.mate.say('No light, no line, and I can barely see the bow. Buy oil at a market next time, Captain.')); } }
+  if (before > 0 && state.oil <= 0 && lit && !lampNeedsNoOil()) { if (!state.hints.oilOut) { state.hints.oilOut = true; after(3.5, () => G.objectives.mate.say('No light, no line, and I can barely see the bow. Buy oil at a market next time, Captain.')); } }
 }
 export const SAIL_LIMIT = 20;   // seconds of full sail in a gale before it tears (longer with better sails, shorter in a storm)
 export function sailTick(dt, windNow) {
@@ -201,20 +202,18 @@ export function sailTick(dt, windNow) {
   const gale = G.weather.storm > 0.6 && windNow.strength > 1.0;   // only a real storm: everyday wind, even a fresh breeze, never tears the canvas
   if (gale && G.ship.trim > 0.55) {
     rt.sailStrain += dt * (G.ship.trim - 0.35) * 1.6 * (0.6 + (G.weather.storm - 0.6) * 2.5 + Math.max(0, windNow.strength - 1.1)) * (1 - 0.15 * (state.upgrades.sails || 0)) * (life.meal(state) === 'rum' ? 0.4 : 1);
-    if (!rt.strainWarned && rt.sailStrain > SAIL_LIMIT * 0.35) { rt.strainWarned = true; toast('The canvas is straining in this wind! Reef the sails (S) before it tears.', false, 5000); G.audio.play('ui', { vol: 0.5 }); }
+    if (!rt.strainWarned && rt.sailStrain > SAIL_LIMIT * 0.35) { rt.strainWarned = true; mara('strain'); G.audio.play('ui', { vol: 0.5 }); }
     if (rt.sailStrain >= SAIL_LIMIT) {
       state.sailsTorn = true; G.ship.setTorn(true); rt.sailStrain = 0; rt.strainWarned = false; rt.shake = Math.max(rt.shake, 0.6);
-      toast('RRRIP! The mainsail tears. Two thirds speed until it is patched.', false, 6500);
       after(2.5, () => G.objectives.mate.say(state.patchKits > 0 ? 'We have a patch kit, Captain. Bring her to a stop and I will see to it (E).' : 'No patch kit aboard, Captain. We need a harbour and a sailmaker.'));
     }
   } else { rt.sailStrain = Math.max(0, rt.sailStrain - dt * 0.8); if (rt.sailStrain < 1) rt.strainWarned = false; }
 }
-export function mendSails(how) { state.sailsTorn = false; G.ship.setTorn(false); rt.sailStrain = 0; if (how) toast(how, false, 4000); }
+export function mendSails(how) { state.sailsTorn = false; G.ship.setTorn(false); rt.sailStrain = 0; }
 export function toggleLamp() {
   const off = !state.story.lampOff;
-  if (!off && oilOn() && state.oil <= 0) { toast('No oil to light it. Buy some at a market.', false, 3500); return; }
+  if (!off && oilOn() && state.oil <= 0) { nope('lamp', '0'); return; }
   state.story.lampOff = off;
-  toast(off ? 'Lantern out. Saving oil; you sail by the moon.' : 'Lantern lit.', false, 3000);
   G.audio.play('ui', { vol: 0.4 });
   $('oilrow').classList.toggle('off', off);
 }
@@ -235,7 +234,7 @@ export function hurtPlayer(dmg) {
 export function onHitEnemy(s, dmg, kind) {
   if (kind === 'chain') {   // chain shot (combat.js): the rigging goes; with none left she strikes her colours and waits to be boarded
     s.rig = Math.max(0, (s.rig == null ? 1 : s.rig) - CHAIN_RIG); if (s.rig < 0.01) s.rig = 0; s.hp = Math.max(1, s.hp - dmg);
-    if (s.rig <= 0 && !s.struck) { s.struck = true; s.engaged = false; toast('Her masts are down. She strikes her colours. Come alongside and board her (E).', false, 6000); }
+    if (s.rig <= 0 && !s.struck) { s.struck = true; s.engaged = false; mara('struck'); }
     return;
   }
   s.hp -= dmg;
@@ -245,11 +244,11 @@ export function onHitEnemy(s, dmg, kind) {
   s.sinking = true; s.hostile = false; s.state = 'done'; s.engaged = false;
   const gold = Math.round((45 + Math.random() * 70) * KINDS[s.kind].scale * (s.submitted ? 0.5 : 1));   // cannonballs are only ever bought, so every volley counts; a ship that ran threw half her hold over the side
   state.gold += gold; state.stats.sunk++; life.news(state, 'raider');
-  if (s.submitted) { raiderHunted(s); toast(`You ran her down. She had struck her colours. +${gold} gold`, true, 6500); return; }   // no bounty for that, and it is kept (systems/danger.js)
+  if (s.submitted) { raiderHunted(s); coins(gold); return; }   // no bounty for that, and it is kept (systems/danger.js)
   const reef = sectorAt(s.x, s.z, state.seed).faction.id === 'reef';   // the Brotherhood pays for its own raiders' wrecks (regions.js BOUNTY)
   if (reef) state.story.bounty = (state.story.bounty || 0) + BOUNTY;
-  toast(`Raider sunk! +${gold} gold${reef ? '. Any Reef harbour will pay a bounty for it.' : ''}`, false, 6000);
-  if (state.stats.sunk === 1) toast('Unlocked: skull figurehead (see the shipyard).', false, 5000);
+  coins(gold);
+  if (state.stats.sunk === 1) chip('star', 'Skull figurehead');
 }
 export function sinkPlayer() {
   if (foundersHere() && !onRoad(G.ship.pos.x, G.ship.pos.z)) { founder(); return; }   // on the Charter Road she is brought home instead (systems/charter.js)   // in the deepest water she founders, and the captain wakes at Tama (systems/deepseas.js)
@@ -271,7 +270,7 @@ export function sinkPlayer() {
   setTimeout(() => {
     G.ship.pos.set(tgt.x, 0, tgt.z); G.ship.heading = 0; G.ship.speed = 0; rt.camHeading = 0;
     $('fade').classList.remove('on');
-    toast(`The Gull went under. A fisherman dragged you to ${tgt.name}. Lost: ${lost} gold${hold ? ', the hold' : ''}, the stores.`, false, 8000); G.refreshMods();
+    (coins(-lost), hold ? chip('crate', `-${hold}`, { bad: true }) : 0, voice('A fisherman', `Easy, Captain. You were face down when I found you. This is ${tgt.name}.`)); G.refreshMods();
   }, 1100);
 }
 
@@ -279,7 +278,7 @@ export function sinkPlayer() {
 export function initStoryBeats() {
   $('demoGo').addEventListener('click', () => {
     $('demoend').classList.remove('show');
-    state.story.free = true; toast('The fog thins. The sea is yours.', false, 5000);
+    state.story.free = true;
   });
   rt.gateFog = 0, rt.gateToastT = 0, rt.musingT = 120, rt.gateLost = null, rt.lostK = 0, rt.lostWob = 0;
   /** clues that are noticed by being somewhere, stopped, at the right time (docs/WORLD_REDESIGN.md 6.2): Tama's noon bells, the Two Players across the water */

@@ -1,10 +1,11 @@
 // The choices of the four named crews and the floating market, and how likely an ordinary ship is to speak to you (hailChance; what she says is
 // systems/calls.js).
+import { chip, coins, nope, mara } from './tell.js';
 import { clamp, mulberry32 } from '../util.js';
 import { friendLevel, FRUITS, sellable } from '../jobs.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { $, toast } from './dom.js';
+import { $ } from './dom.js';
 import { pxi } from '../pixelui.js';
 import { crewOffers, crewOffer, crewLine } from '../systems/raiders.js';
 import { shipHushed } from './hailbubble.js';
@@ -25,7 +26,7 @@ export const REFUSALS = ['The crew glances at you and looks away.', 'A sailor wa
 /** E on a named crew or the floating market: their choices. (An ordinary ship calls out by herself: systems/calls.js) */
 export function hailShip(sh, forced = false) {   // forced: she opens it herself (systems/hailsignal.js mustAnswer)
   state.stats.hails++; sh.met = true; sh.spoke = true; shipHushed(sh); rt.shForced = forced; rt.shHold = forced ? performance.now() + 700 : 0;   // a key already on its way does not answer for you
-  if (sh.mode === 'ghost') { sh.state = 'done'; toast('Your hail comes back as your own voice, from a very long way off.', true, 6000); return; }
+  if (sh.mode === 'ghost') { sh.state = 'done'; mara('ghostHail', '', true); return; }
   if (sh.crew) sh.offers = null; else sh.state = 'open';   // what she wants now (systems/raiders.js)
   rt.tradeShip = sh; G.openModal('ship');
 }
@@ -64,21 +65,21 @@ export function doOffer(i) {
   const sh = rt.tradeShip, o = shipOffers(sh)[i];
   if (!o || o.used || state.gold < o.cost || performance.now() < (rt.shHold || 0)) return;
   const rng = mulberry32(sh.seed + 77 + i);
-  if (o.id === 'defy') { G.closeModal(); toast('You hoist your colours. Fire when ready (Space).'); return; }
-  if (sh.crew && crewOffer(sh, o)) { state.gold -= o.cost; o.used = true; if (sh.round2) { sh.round2 = false; renderShipTrade(); return; }   // the Widow's second choice, same screen (raiders.js)
+  if (o.id === 'defy') { G.closeModal(); mara('guns'); return; }
+  if (sh.crew && crewOffer(sh, o)) { state.gold -= o.cost; coins(-o.cost); o.used = true; if (sh.round2) { sh.round2 = false; renderShipTrade(); return; }   // the Widow's second choice, same screen (raiders.js)
     if (sh.state === 'none') sh.offers = null; if (rt.modal === 'ship') G.closeModal(); return; }   // a named ship's meeting ends with the choice (audit 2026-11-26: one paid toll could then be refused)
   if (o.id === 'sellall') {
     const sale = sellable(state);   // what an errand in hand needs stays aboard (G-08)
     const fish = sale.fish.reduce((a, f) => a + f.value, 0) * 0.7, fruit = Object.entries(sale.fruit).reduce((a, [f, n]) => a + FRUITS[f].price * n, 0) * 0.7, v = Math.round((fish + fruit) * 1.33);
-    if (!v) { toast('Nothing in the hold to sell. They are very polite about it.'); return; }
-    state.gold += v; state.catch = sale.fishLeft; state.fruit = { ...sale.fruitLeft }; toast(`Sold your hold aboard the market for ${v} gold.`); G.audio.play('buy');
+    if (!v) { nope('crate', '0'); return; }
+    state.gold += v; state.catch = sale.fishLeft; state.fruit = { ...sale.fruitLeft }; coins(v); G.audio.play('buy');
   } else if (o.id === 'mchart') {
-    const k = G.revealAround(sh.x, sh.z); toast(k ? `A hand-drawn chart: ${k} island${k > 1 ? 's' : ''} added to your map.` : 'You know these waters already. It is a lovely drawing.', false, 6000);
+    const k = G.revealAround(sh.x, sh.z); chip('pin', k ? `+${k}` : '0');
   } else if (o.id === 'oddment') {
     const odd = ['a brass button that is always cold', 'a spoon with a second, smaller bowl', 'a map of a room you have not been in', 'a bell the size of a thumb. It rings when nobody touches it'];
-    const it = odd[Math.floor(rng() * odd.length)]; state.loot.push({ name: `From the floating market: ${it}`, value: 0, dark: false }); toast(`An oddment: ${it}.`, false, 6000);
+    const it = odd[Math.floor(rng() * odd.length)]; state.loot.push({ name: `From the floating market: ${it}`, value: 0, dark: false }); chip('star', it, { ms: 4500 });
   }
-  state.gold -= o.cost; o.used = true;
+  state.gold -= o.cost; coins(-o.cost); o.used = true;
   renderShipTrade();
 }
 

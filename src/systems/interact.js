@@ -2,6 +2,7 @@
 // and the anchor that holds her still meanwhile (anchorTick, HEAVE_KINDS: RULES 18, E works under way). Moved out of main.js (task R5).
 // main.js computes the interaction once a frame into rt.tg (frame step 4); the prompt, the anchor and E all read that one value.
 // Everything main.js owns comes through G, read at call time; screens (ui/ other than dom.js) too, since systems sit below them.
+import { chip, coins, nope, voice, mara, written, quoted } from '../ui/tell.js';
 import { pierWord } from './hutword.js';
 import { guitarDock } from './endgame.js';
 import { markSeen, tableOpen } from '../clues.js';
@@ -26,7 +27,7 @@ import { RELIGHT_OIL, RELIGHT_PAY, SALVAGE_MUL, lampDead, laneArrival, regionAt 
 import { sectorAt } from '../sectors.js';
 import { TREASURE_TIERS, rollCheck } from '../tabletop.js';
 import { boatStatus } from '../traffic.js';
-import { $, harbourEl, promptFill, toast, aside, talkative } from '../ui/dom.js';
+import { $, harbourEl, promptFill } from '../ui/dom.js';
 import { shipwrightLine } from '../upgrades.js';
 import { angleDiff, hash2, mulberry32 } from '../util.js';
 import { isFestival, isLanternNight, isMarketDay, nightKey, waterAt } from './calendar.js';
@@ -196,16 +197,16 @@ function doInteract(tg) {
       const s = tg.s; if (s.boarded) return; s.boarded = true; s.hostile = false; s.state = 'done';
       const gold = Math.round((70 + Math.random() * 90) * (s.scale || 1)), balls = 4 + Math.floor(Math.random() * 6);
       state.gold += gold; state.ammo += balls; state.stats.boarded = (state.stats.boarded || 0) + 1; state.stats.sunk++;
-      G.audio.play('treasure'); toast(`Her crew put up their hands. Her hold: +${gold} gold, +${balls} cannonballs. She is left to drift.`, false, 6000);
+      G.audio.play('treasure'); (coins(gold), chip('ball', `+${balls}`));
       setTimeout(() => findLook(0.35, regionAt(G.ship.pos.x, G.ship.pos.z, state.seed)), 2200);   // something for the ship in her hold (chest.js)
-      { const cl = crewBoarded(s); if (cl) { state.notes.push({ text: cl, dark: false }); after(3, () => toast(cl, false, 8000)); } }   // a beat of her crew's story (raiders.js)
+      { const cl = crewBoarded(s); if (cl) { state.notes.push({ text: cl, dark: false }); after(3, () => (s.crew !== 'wolves' ? mara(`took_${s.crew}`) : cl.startsWith('In ') ? written(quoted(cl)) : voice('Vosk', quoted(cl)))); } }   // a beat of her crew's story (raiders.js)
     } };
     return;
   }
   if (tg.kind === 'thread') { tg.th.run(); return; }
   if (tg.kind === 'spring') { G.openCave({ id: `spring:${G.threads.c.src.id}`, kind: 'colourspring' }); return; }
   if (tg.kind === 'cave') { G.openCave(tg.site); return; }
-  if (tg.kind === 'hut') { if (!state.story.hutKnown) { G.audio.play('knock'); toast('Nobody answers. Inside, a pen scratches, then stops.', true, 4500); return; } G.openModal('hut'); return; }
+  if (tg.kind === 'hut') { if (!state.story.hutKnown) { G.audio.play('knock'); return; } G.openModal('hut'); return; }
   if (tg.kind === 'landmark') { goAshore(tg); return; }
   if (tg.kind === 'secret') {   // (only when she was stopped by hand: actionable() leaves it out under way)
     if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: tg.sc.kind === 'kestrel' ? 'Someone goes down on a rope...' : tg.sc.kind === 'camp' ? 'Going ashore...' : 'Salvaging...', need: tg.sc.kind === 'kestrel' ? 5 : 3.2, done: () => G.secretFound(tg.sc) };
@@ -214,12 +215,12 @@ function doInteract(tg) {
   if (tg.kind === 'race') { joinRace(); return; }   // the regatta: confirm racing (race.js)
   if (tg.kind === 'supper') { if (!rt.dig) startSupper(tg); return; }   // the keeper's supper (lantern.js)
   if (tg.kind === 'relight') {   // the Lantern Guild's dead light: oil from your lamp, and the keeper pays and marks the waters
-    if (state.oil < RELIGHT_OIL) { toast(`The lamp needs ${RELIGHT_OIL} oil. You have ${Math.floor(state.oil)}.`, false, 3500); return; }
+    if (state.oil < RELIGHT_OIL) { nope('lamp', `${Math.floor(state.oil)} / ${RELIGHT_OIL}`); return; }
     const d = tg.isl.desc; state.oil -= RELIGHT_OIL; mark('lantern', 1);   // the Guild remembers (systems/standing.js)
     (state.story.relit = state.story.relit || {})[d.id] = nightKey(); state.gold += RELIGHT_PAY;
     const k = G.revealAround(d.x, d.z); tg.isl.setLit(G.world.lit); G.audio.play('discover', { vol: 0.5 });
-    toast(`The light is burning again. The keeper pays ${RELIGHT_PAY} gold${k ? ` and marks ${k} island${k > 1 ? 's' : ''} on your chart` : ''}.`, false, 6000);
-    if (firstTime(state, 'relitLog')) { state.notes.push({ text: RELIT_LOG, dark: false }); setTimeout(() => toast(RELIT_LOG, false, 7000), 6500); if (rt.dread < HUSH.lantern) setTimeout(() => { if (!G.objectives.mate.busy) G.objectives.mate.say(RELIT_MARA); }, 2500); }   // L-19 (customs.js)
+    (chip('lamp', `-${RELIGHT_OIL}`), coins(RELIGHT_PAY), k ? chip('pin', `+${k}`) : 0);
+    if (firstTime(state, 'relitLog')) { state.notes.push({ text: RELIT_LOG, dark: false }); if (rt.dread < HUSH.lantern) setTimeout(() => { if (!G.objectives.mate.busy) G.objectives.mate.say(RELIT_MARA); }, 2500); }   // L-19 (customs.js)
     return;
   }
   if (tg.kind === 'patch') {
@@ -229,13 +230,13 @@ function doInteract(tg) {
   if (tg.kind === 'harbour') {
     const d = tg.isl.desc, rep = repOf(state, d.id);
     rep.region = d.region;   // its water's name counts toward it (systems/standing.js)
-    { const bl = dockBlocked(d); if (bl) { toast(bl, false, 7000); backHint(); return; } }
+    { const bl = dockBlocked(d); if (bl) { mara('blockade'); backHint(); return; } }
     dockQuiet(d);   // nobody comes down to talk; what there is to hear waits ashore (systems/quaytalk.js)
     if (havenDock(d)) { backHint(); return; }
     worksDock(d);   // the great works: the quay mends her, the bell's night cheers the crew (systems/foghaven.js)   // the fog harbour: her note, and nobody to take your line once she is gone (systems/foghaven.js)   // a blockade: nobody comes out (systems/harbours.js)
     if (refuses(d, rep)) {   // the empty quay: nobody takes your line until what is owed is paid (a thriving harbour sooner, a dying one never: harbours.js refuseAt)
-      if (rt.oweAsk === d.id && rt.tNow - (rt.oweAskT || 0) < 30) {   /* E again soon after being told: pay (a later visit is told again first) */ const g = payOwed(d.region); if (g) { rt.oweAsk = null; G.audio.play('buy'); toast(`You pay the harbourmaster ${g} gold. A boy comes down and takes your line.`, false, 6000); } else toast(`They want ${owed(d.region)} gold before anyone will take your line.`, false, 4000); return; }
-      rt.oweAsk = d.id; rt.oweAskT = rt.tNow; toast(`${refuseLine(d)} (E again: pay what they say is owed, ${owed(d.region)} gold.)`, false, 7000); backHint(); return;
+      if (rt.oweAsk === d.id && rt.tNow - (rt.oweAskT || 0) < 30) {   /* E again soon after being told: pay (a later visit is told again first) */ const g = payOwed(d.region); if (g) { rt.oweAsk = null; G.audio.play('buy'); coins(-g); } else nope('coin', owed(d.region)); return; }
+      rt.oweAsk = d.id; rt.oweAskT = rt.tNow; voice('harbourmaster', `You are in my book, Captain. ${owed(d.region)} gold, and somebody will take your line. (E)`); backHint(); return;
     }
     rt.backDoor = null; learn(d, 'docked');   // the chart's news of it (news.js)
     rebuildSeen(d);
@@ -276,9 +277,9 @@ function doInteract(tg) {
       rt.dig = { key: tg.key, t: 0, label: 'Reading the inscription...', need: 2.2, done: () => { G.readArch(d); G.objectives.remark('riddle'); } };
       G.audio.play('dig');
     } else if (state.halves[d.id]) {
-      toast('Half a riddle is not enough to dig by. The other half is written on another arch.', false, 5000);
+      mara('halfRiddle');
     } else if (rt.digFix > rt.tNow) {
-      toast('The crew is still digging out the collapsed hole.', false, 2500);
+      nope();
     } else {
       // what the chest holds is settled when it is struck (the reveal shows it) and paid when the dig is done (finds.js: about two in five hold one thing besides coin)
       let plan = null;
@@ -292,7 +293,7 @@ function doInteract(tg) {
         const ang = Math.atan2(G.ship.pos.z - d.z, G.ship.pos.x - d.x);
         if (Math.abs(angleDiff(ang, d.puzzle.angle)) > 0.85) {
           state.attempts[d.id] = (state.attempts[d.id] || 0) + 1;
-          toast(state.attempts[d.id] >= 2 ? 'Nothing here but sand. Reread the riddle in your orders and try another shore.' : 'The crew digs and finds only sand and crabs. Wrong shore!', false, 6000);
+          mara('wrongShore');
           return;
         }
         const { first, loot, find } = getPlan();
@@ -302,9 +303,9 @@ function doInteract(tg) {
           state.stats.treasures++; state.stats.solved++; if (!first) life.news(state, 'treasure', { where: d.name });
           state.gold += loot.value; state.loot.push(loot);
           if (!first) setTimeout(() => findLook(0.45, regionAt(G.ship.pos.x, G.ship.pos.z, state.seed)), 2600);   // under the coins, something for the ship (chest.js)
-          toast(`Treasure! ${loot.name} (+${loot.value} gold)`, loot.dark, 7000);
+          (chip('star', loot.name, { dark: loot.dark, ms: 4500 }), coins(loot.value));
           G.audio.play('treasure');
-          if (find) setTimeout(() => { const say = find.apply(); if (say) toast(say, !!find.dark, 5500); }, 1500);   // under the coins: the one find (finds.js)
+          if (find) setTimeout(() => { const say = find.apply(); if (say) chip('star', find.name); }, 1500);   // under the coins: the one find (finds.js)
         };
         state.dug.add(d.id); tg.isl.setDug(true);   // claimed now, so the throw cannot be started twice
         if (first) land(null); else rollCheck(state, { label: 'The chest: how good a find?', kind: 'luck', dark: loot.dark, tiers: TREASURE_TIERS, treasure: true, attempts: state.attempts[d.id] || 0 }, (ok, n, total, tier) => land(tier));
@@ -325,18 +326,18 @@ function doInteract(tg) {
             onDone: () => { const done = rt.dig && rt.dig.done; rt.dig = null; if (done) done(); if (predug && G.digGame.preFound) markSeen(state, 'CL-H3-hole'); if (predug && G.digGame.preFound) after(3, () => G.objectives.say('Somebody dug here first, and stopped a spade short. Lucky us.')); },
             onFail: (why) => { rt.dig = null; rt.digFix = rt.tNow + 6; rt.digFixWhy = why; state.attempts[d.id] = (state.attempts[d.id] || 0) + 1;
               if (why === 'leave') return;   // the crew packed up (G-10): a failed dig, without a word
-              toast(why === 'tide' ? 'The wet sand slides back into every hole. The crew lets it drain and starts again.' : why === 'mud' ? 'The light goes and the mud is everywhere. The crew scrapes the shovels clean and tries again.' : 'The shovel breaks on a second stone. The crew fetches the spare.', false, 5500); } });
+              } });
         }
       }
       G.audio.play('dig');
     }
   } else if (tg.kind === 'fruit' && !rt.dig) {
     const d = tg.isl.desc, f = fruitOf(d);
-    if (state.harvest[d.id] != null && state.harvest[d.id] >= state.dayN) { toast(`The ${plural(fruitName(f, d.dread), 2)} here are picked clean for today.`, false, 3500); return; }
+    if (state.harvest[d.id] != null && state.harvest[d.id] >= state.dayN) { nope(f, '0'); return; }
     rt.dig = { key: tg.key, t: 0, label: 'Picking fruit...', need: 2.4, done: () => {
       const n = Math.max(1, Math.round((2 + Math.floor(Math.random() * 3)) * G.ship.mods.lootMul)) + (life.meal(state) === 'pepper' ? 2 : 0);
       state.fruit[f] = (state.fruit[f] || 0) + n; state.harvest[d.id] = state.dayN; state.stats.fruitPicked += n;
-      toast(`The crew picked ${n} ${plural(fruitName(f, d.dread), n)}.`, d.dread > 0.5, 4500);
+      chip(f, `+${n}`);
     } };
   } else if (tg.kind === 'call') { answerCall(tg.s);
   } else if (tg.kind === 'ship') {
@@ -348,7 +349,7 @@ function doInteract(tg) {
         const f = o.fixed, g = Math.round(f.gold * G.ship.mods.lootMul); o.salvaged = true; state.collected.add(o.id); state.stats.wrecks++; state.gold += g;
         setTimeout(() => findLook(0.55, regionAt(G.ship.pos.x, G.ship.pos.z, state.seed)), 3000);
         if (f.oil && state.oil < oilCap(state.upgrades)) state.oil = oilCap(state.upgrades);
-        state.notes.push({ text: f.text, dark: !!f.dark }); toast(f.text + (g ? ` (+${g} gold)` : ''), !!f.dark, 9000);
+        state.notes.push({ text: f.text, dark: !!f.dark }); (coins(g), mara(f.id));
         const rk = 'wreck:' + f.id; if (state.rumoured[rk]) state.rumoured[rk].found = true;
         G.audio.play(g ? 'treasure' : 'discover'); return;
       }
@@ -358,14 +359,21 @@ function doInteract(tg) {
       o.salvaged = true; if (!o.extra) state.collected.add(o.id); state.stats.wrecks++;
       setTimeout(() => findLook(0.3, regionAt(G.ship.pos.x, G.ship.pos.z, state.seed)), 2600);
       state.gold += loot.value; state.loot.push(loot);
-      toast(`Salvaged! ${loot.name} (+${loot.value} gold)`, loot.dark, 7000);
-      { const x = G.threads.onSalvage(); if (x) after(1.5, () => toast(x, true, 6000)); }
+      (chip('crate', loot.name, { dark: loot.dark, ms: 4500 }), coins(loot.value));
+      { const x = G.threads.onSalvage(); if (x) after(1.5, () => chip('divebell', x)); }
       G.audio.play('treasure');
     } };
     G.audio.play('dig');
   }
 }
 
+// who is there to say something, on the hand-made places; where nobody is, the first visit is Mara's (maralines.js), and later ones are quiet
+const ASHORE = { customs: 'A man in a blue coat', teo: 'Teo', ilse: 'Ilse', hammock: 'A woman, half asleep', archive: 'The clerk', press: 'A man at the press', ledger: 'The keeper' };
+function ashoreSays(lm, r) {
+  if (r.unmet) { mara(r.unmet === 'night' && tod.night > 0.45 ? 'not_calm' : `not_${r.unmet}`); return; }
+  const q = quoted(r.text || '');
+  if (q && ((lm === 'archive' && r.second) || lm === 'wreck')) written(q, true); else if (q && ASHORE[lm]) voice(ASHORE[lm], q); else if (r.first) mara(lm);
+}
 // going ashore on a hand-made place (places.js says what you find)
 export function goAshore(tg) {
   const d = tg.isl.desc;
@@ -374,16 +382,14 @@ export function goAshore(tg) {
     const r = G.places.visit(d.lm, state, { night: tod.night > 0.45, calm: G.weather.calm > 0.5, still: G.weather.storm < 0.3, tide: waterAt(), mara: true });   // still: the Two Players play on any night without a storm
     if (!r) return;
     if (r.clue) G.seeClue(r.clue);   // the ledger takes it; no popup (docs/WORLD_REDESIGN.md 6.7)
-    const text = r.text;
-    const bits = [];
-    if (r.gold) { const g = Math.round((r.gold[0] + Math.random() * (r.gold[1] - r.gold[0])) * (r.first ? 1 : G.ship.mods.lootMul)); state.gold += g; bits.push(`+${g} gold`); G.audio.play('treasure'); }
-    if (r.ammo) { state.ammo += r.ammo; bits.push(`+${r.ammo} cannonballs`); }
-    if (r.heal && state.hp < G.ship.mods.maxHp) { state.hp = G.ship.mods.maxHp; bits.push('hull mended'); }
-    if (r.fruit) { const f = 'mango'; state.fruit[f] = (state.fruit[f] || 0) + r.fruit; bits.push(`+${r.fruit} ${plural(fruitName(f, 0), r.fruit)}`); }
-    if (r.chart) { let n = 0; for (const id of r.chart) { const l = LM[id], [cx, cz] = l.key.split(',').map(Number), o = G.world.desc(cx, cz); if (o && !state.discovered[o.id]) { state.discovered[o.id] = { name: o.name, type: o.type, x: Math.round(o.x), z: Math.round(o.z) }; n++; } } if (n) bits.push(`${n} new ${n === 1 ? 'place' : 'places'} on your chart`); }
-    if (r.around) { const n = G.revealAround(d.x, d.z); if (n) bits.push(`${n} ${n === 1 ? 'isle' : 'isles'} charted`); }
-    if (d.lm === 'keeper' && oilOn() && state.oil < oilCap(state.upgrades) - 1) { state.oil = oilCap(state.upgrades); bits.push('Wick fills your lamp'); }
-    if (r.oil && oilOn() && state.oil < oilCap(state.upgrades) - 1) { state.oil = oilCap(state.upgrades); bits.push('the lamp is filled'); }
+    if (r.gold) { const g = Math.round((r.gold[0] + Math.random() * (r.gold[1] - r.gold[0])) * (r.first ? 1 : G.ship.mods.lootMul)); state.gold += g; coins(g); G.audio.play('treasure'); }
+    if (r.ammo) { state.ammo += r.ammo; chip('ball', `+${r.ammo}`); }
+    if (r.heal && state.hp < G.ship.mods.maxHp) { state.hp = G.ship.mods.maxHp; chip('hull', '+'); }
+    if (r.fruit) { const f = 'mango'; state.fruit[f] = (state.fruit[f] || 0) + r.fruit; chip('mango', `+${r.fruit}`); }
+    if (r.chart) { let n = 0; for (const id of r.chart) { const l = LM[id], [cx, cz] = l.key.split(',').map(Number), o = G.world.desc(cx, cz); if (o && !state.discovered[o.id]) { state.discovered[o.id] = { name: o.name, type: o.type, x: Math.round(o.x), z: Math.round(o.z) }; n++; } } if (n) chip('pin', `+${n}`); }
+    if (r.around) { const n = G.revealAround(d.x, d.z); if (n) chip('pin', `+${n}`); }
+    if (d.lm === 'keeper' && oilOn() && state.oil < oilCap(state.upgrades) - 1) { state.oil = oilCap(state.upgrades); chip('lamp', '+'); }
+    if (r.oil && oilOn() && state.oil < oilCap(state.upgrades) - 1) { state.oil = oilCap(state.upgrades); chip('lamp', '+'); }
     { const w = regionAt(d.x, d.z, state.seed);   // the sea chest: things found ashore (src/chest.js)
       if (d.lm === 'ribs' && r.first) chestAdd('leadline', w);
       else if (d.lm === 'ribs' && !r.nothing) chestAdd('ribsfigure', w);
@@ -391,7 +397,7 @@ export function goAshore(tg) {
       if (d.lm === 'keeper' && !r.first && state.hut && state.hut.rolls.length) chestAdd('slips', w);   // lore micro 2: left on Wick's step
       if ((d.lm === 'teo' || d.lm === 'ilse') && r.nothing && r.clue && state.story.lm2 && state.story.lm2[d.lm]) chestAdd('cayssails', w); }
     if (r.note) state.notes.push({ text: r.note, dark: false });
-    toast(text + (bits.length ? ` (${bits.join(', ')})` : ''), !!r.dark, 9000);
+    ashoreSays(d.lm, r);
     if (r.first) state.stats.places = (state.stats.places || 0) + 1;
   } };
 }

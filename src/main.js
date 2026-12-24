@@ -1,3 +1,4 @@
+import { chip, coins, nope, voice, mara, written } from './ui/tell.js';
 import { harbourKit, familyHouse, familyBuilding } from './housefamilies.js';   // static: a dynamic import splits the single-file build (scripts/single.py)
 import { FLORA, FLORA_KINDS } from './flora.js';
 import { broadleaf } from './isleforms.js';
@@ -290,14 +291,14 @@ traffic.holdRegatta = () => holdRegatta(world, ship);   // the Sunday race in Ho
 const homeMarks = new HomeMarks(scene, world, traffic, state.seed, secrets.kestrel);   // three boats on their marks by day (systems/homemarks.js)
 traffic.onCustoms = () => {   // a Crown customs cutter has looked in the hold (regions.js)
   const j = state.job;
-  if (j && j.dark) { state.job = null; crownLine(state, 'black'); toast(`A customs cutter comes alongside and takes the ${j.item}. A black line in the Crown's book.`, true, 7000); }
-  else { state.gold += 5; toast('A customs cutter comes alongside, looks in the hold and stamps your papers. +5 gold.', false, 5000); if (firstTime(state, 'slip')) state.notes.push({ text: CUSTOMS_SLIP, dark: false }); }   // the slip, kept in the log (customs.js, L-08)
+  if (j && j.dark) { state.job = null; crownLine(state, 'black'); (chip('crate', '-1', { bad: true }), voice('The customs officer', 'We will keep this one, Captain. It goes in the book.')); }
+  else { state.gold += 5; (coins(5), voice('The customs officer', 'Papers in order. Mind how you go.')); if (firstTime(state, 'slip')) state.notes.push({ text: CUSTOMS_SLIP, dark: false }); }   // the slip, kept in the log (customs.js, L-08)
   audio.play('ui', { vol: 0.5 });
 };
 const sea = new SeaFeatures(scene, world, state.seed, state.collected);
 const sighting = new Sighting(scene);
 sighting.onEvent = (c, dist, dt) => eventTick(c, dist, dt); sighting.onShoalGone = () => { rt.shoalNear = false; };
-sighting.onLost = (card, what) => { if (what === 'line') { lostSeen(card); toast(card.line, true, 9000); } else toast(card.after, true, 5000); };   // the lost sailors: things on the water, no card (2026-11-19)
+sighting.onLost = (card, what) => { if (what === 'line') { lostSeen(card); (card.id === 'lost_dig' ? voice('A man digging', 'Nearly there.') : mara(card.id === 'lost_hook' ? 'hook' : 'berth')); } };   // the lost sailors: things on the water, no card (2026-11-19)
 const caves = new Caves(scene, world, state);
 const threads = new Threads(scene, world, state);
 // the Tide of Threads: which threads this voyage has awake. In the dev build the title screen can choose (or ?threads=colour,bell / all / none)
@@ -311,7 +312,7 @@ threads.setup(threadChoice());
 threads.bind({
   after: (s, fn) => after(s, fn),   // story delays on the game's clock (systems/later.js)
   get state() { return state; }, audio, ship, addMark, clearMark, keep,
-  toast: (t, dark, ms) => toast(t, dark, ms), say: (t) => { if (!objectives.mate.busy) objectives.mate.say(t); },
+  say: (t) => { if (!objectives.mate.busy) objectives.mate.say(t); },
   openScene: (kind, id) => openCave({ id, kind }), low: () => lowWater(), night: () => tod.night, bearing: (dx, dz) => bearingName(dx, dz),
   refreshMods: () => refreshMods(),
   cool: () => { for (const r of Object.values(state.rep)) r.visits = Math.max(0, r.visits - 2); },
@@ -356,13 +357,13 @@ sea.onEvent = (e) => {
   const idx = stageOf(rt.dread);
   if (e.type === 'qcrate') {
     const have = questProgress(e.q, state), need = questNeed(e.q);
-    toast(have >= need ? `Last crate recovered! Return to ${e.q.giverName}.` : `Crate recovered (${have}/${need}).`, false, 4500);
+    chip('crate', `${have} / ${need}`);
     return;
   }
   if (e.type === 'barrel') {
     const loot = barrelLoot(mulberry32(hash2(e.o.x | 0, e.o.z | 0, state.seed)), e.o.dread);
     state.gold += loot.value;
-    toast(`Salvaged a ${loot.name} (+${loot.value} gold)`, loot.dark);
+    chip('crate', `${loot.name}  +${loot.value}`, { dark: loot.dark, ms: 4500 });
     audio.play('splash', { vol: 0.5 });
   } else if (e.type === 'bottle') {
     const cur = objectives.current, hutNote = cur && cur.id === 'bottles' ? HUT_NOTES[(state.stats.bottles - (state.story.b0 || 0)) % HUT_NOTES.length] : null;
@@ -370,7 +371,7 @@ sea.onEvent = (e) => {
     const way = hutNote ? null : bottleWord() || rLetter(regionAt(ship.pos.x, ship.pos.z, state.seed));   // R.'s letters in their own water (systems/rletters.js, T7)   // once the bottles goal is done, a bottle may carry the hut's way (systems/hutword.js, T2)
     const text = hutNote ? hutNote.replace(/\{fate\}/g, numberWord(state.story.fate)) : way || bottleNote(mulberry32(hash2(e.o.x | 0, e.o.z | 0, state.seed + 3)), stageOf(e.o.dread));
     state.notes.push({ text, dark: idx >= 2 }); state.stats.bottles++;
-    toast(`Message in a bottle: "${text}"`, idx >= 2, 10000);
+    written(text, idx >= 2);
     audio.play('bottle');
   }
 };
@@ -384,8 +385,8 @@ function giveMap(id, from, reveal = false, quiet = false) {
   state.riddles[id] = d.puzzle.text;
   if (reveal) {
     state.rumoured[id] = state.rumoured[id] || { name: d.name, x: Math.round(d.x), z: Math.round(d.z), source: from, found: false };
-    if (!quiet) toast(`${from} gave you a treasure riddle for ${d.name}. Saved in your orders.`, false, 8000);
-  } else toast(`${from} gave you a riddle. Saved in your orders. Where it points is up to you.`, false, 8000);
+    if (!quiet) chip('pin', d.name);
+  } else chip('page');
 }
 // ---- autosave
 function saveData(raw = false) {   // the voyage as the save keeps it (also copied aside on arriving at the Table: systems/endgame.js); raw: always (the Dev Studio's snapshots)
@@ -425,13 +426,13 @@ function questNew(next, withCard = true) {
 }
 // the story asks for a dead calm (seconds > 0) or for the wind to pick up again (0, and no natural calm for ten minutes)
 function setCalm(s) { if (s > 0) weather.calmHold = s; else { weather.calmHold = 0; weather.noCalm = 600; } }
-const objectives = new Objectives({ state, world, ship, toast: (t, d) => toast(t, d), giveMap, forceCalm: setCalm, quiet: () => onbQuiet(), later: () => laterOK(),
+const objectives = new Objectives({ state, world, ship, done: (g) => { chip('check', g.title); coins(g.reward); }, giveMap, forceCalm: setCalm, quiet: () => onbQuiet(), later: () => laterOK(),
   chapterCard: (ch) => { $('qbanner').classList.remove('show'); const el = $('landho'); el.querySelector('b').textContent = `CHAPTER ${ch.n}`; el.querySelector('span').textContent = ch.title; el.querySelector('small').textContent = ch.act; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); audio.play('chapter'); },
   questCue: (done, next) => questCue(done, next), questNew: (next, withCard) => questNew(next, withCard),
   onStep: (done, next) => { if (done.id === 'gossip') revealHut(); } });
 objectives.mate.hush = () => eventQuiet();
 objectives.mate.onBlip = (dark, guest) => audio.blip(dark, guest);   // very soft voice blips while she talks
-const abyss = new Abyss({ scene, ship, world, sky, settings, state, mate: objectives.mate, toast: (t, d, ms) => toast(t, d, ms), fade: $('fade'),
+const abyss = new Abyss({ scene, ship, world, sky, settings, state, mate: objectives.mate, toast, fade: $('fade'),
   onEnding: (from) => {   // from: 'edge' after going over the lip (systems/edge.js), else the waking at full dread
     rt.forced = null; rt.dread = 0.02; abyss.k = 0;
     ship.pos.set(0, 0, -25); ship.heading = 0; ship.speed = 0; rt.camHeading = 0; rt.yawT = 0;
@@ -465,12 +466,12 @@ function fishEnv() {
   return { zones, mark: !!homeMarks.atMark(x, z), label: ZONE_LABEL[zones[0]], hour: state.time * 24, rough: weather.storm > 0.3 || weather.rain > 0.55, colour: !!threads.patchAt(x, z, 1), region: regionAt(x, z, state.seed) };
 }
 const fishing = new Fishing(scene, ship, {
-  toast: (t) => toast(t),
+  lost: () => chip('fish', '', { bad: true }),
   getCtx: () => ({ bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0) + (rt.workBonus || 0), dread: rt.dread, waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) * (rt.workWait || 1) }),   // a silver shoal: bites at once (seaevents.js)
   onStrike: (k) => audio.chime(k === 'miss' ? 'strike_miss' : k === 'gold' ? 'strike_gold' : 'strike'),   // the bite ring: a soft note per strike
   onStart: () => audio.play('cast'),
-  onSplash: () => { audio.play('splash', { vol: 0.4 }); toast((rt.stillWater && stillLine()) || 'Line cast. Wait for a bite...', false, rt.stillWater ? 4500 : 2500); },
-  onBite: (f) => { toast(f.dark ? 'Something heavy takes the bait!' : 'A bite!', f.dark, 1500); audio.play('bite'); rt.shake = Math.max(rt.shake, 0.15); },
+  onSplash: () => { audio.play('splash', { vol: 0.4 }); (rt.stillWater && stillLine() ? mara('stillLine') : 0); },
+  onBite: (f) => { audio.play('bite'); rt.shake = Math.max(rt.shake, 0.15); },
   onCatch: (f) => {
     if (!f.still) f = abyss.wrongCatch(f);
     if (f.value && threads.fishBonus() > 1) f = { ...f, value: Math.round(f.value * threads.fishBonus()) };
@@ -482,12 +483,12 @@ const fishing = new Fishing(scene, ship, {
     if (f.bright) {   // the Colour: huge, bright, tasteless, and the crew go a little quiet
       const c = threads.c; if (c) c.fish++;
       const c0 = state.crew.find((m) => m.wish && !m.wish.done && !m.wish.faded); if (c0) { c0.wish.faded = true; c0.wish.text = 'has stopped saying what they want'; }
-      toast(`Caught: something bright and enormous, ${f.kg}kg (worth ${f.value}g). It smells of nothing.`, false, 7000); return;
+      (chip('fish', `${f.kg} kg`), mara('brightFish')); return;
     }
     // once: a catch that somebody else hooked first (at night, from the second fish on; by the sixth fish at the latest)
     const hooked = !state.story.hook && !f.dark && ((tod.night > 0.5 && state.stats.fish >= 2) || state.stats.fish >= 6);
     if (hooked) { state.story.hook = 'aboard'; f.hooked = true; markSeen(state, 'CL-H2-hook'); }
-    toast(`Caught: ${f.name}, ${f.kg}kg (worth ${f.value}g)${l.count === 1 ? ' - new species!' : ''}${hooked ? `${l.count === 1 ? '' : '.'} There is a hook in its mouth already: old bronze, the line cut clean.` : ''}`, f.dark, hooked ? 9000 : 6000);
+    (chip('fish', `${f.name}, ${f.kg} kg${l.count === 1 ? ' *' : ''}`, { dark: f.dark, ms: 3600 }), hooked ? mara('oldHook') : 0);
     if (f.dark) objectives.remark('darkfish', rt.dread);
   },
 });
@@ -557,7 +558,7 @@ function hutLeft() {
   if (last && h.rolls.length === 1 && !state.story.throwTold) {   // the first throw: Mara notices, and if a bottle called the number, she noticed that too
     state.story.throwTold = true; const n = last.n;
     if (state.story.fateRead && n === state.story.fate && n !== 1) objectives.mate.say(`Captain. The bottle. It said ${numberWord(n)}. How did it know it would be ${numberWord(n)}?`, true);
-    if (n === 1) toast('Mara does not say anything for a long time.', true, 5000);
+   
     else objectives.mate.say(MARA_THROW[n === 20 ? 'twenty' : n > 10 ? 'high' : n === 10 ? 'ten' : 'low'], n < 10);
   }
   else if (h.fails === 3 && !h.toldThree) { h.toldThree = true; objectives.mate.say('Three times now. Captain... what is she writing down?', true); }
@@ -749,14 +750,14 @@ window.addEventListener('keydown', (e) => {
   keys.add(e.code);
   if (e.code === 'Space' && digGame.active) { digGame.press(); return; }
   if (e.code === 'Space') { if (fishing.active) { rt.fishLast = rt.tNow; fishing.hold = true; fishing.press(true); } else if (objectives.mate.cur && !(unlocked(state, 'cannons') && traffic.ships.some((x) => x.hostile && x.engaged && !x.sinking))) objectives.mate.skip(); else if (unlocked(state, 'cannons') && rt.tNow - (rt.fishLast ?? -9) > 1.5) fireCannons(); }   // in a raider fight Space only fires, never skips Mara (G-07); the strike's Space does not fire the cannons a moment later   // Space (or Enter) moves Mara's text on
-  if (e.code === 'KeyC' && unlocked(state, 'fish')) { if (rt.lampOut && !fishing.active) { toast('Too dark to see the line. The lamp needs oil.', false, 3500); return; } fishing.press(); }
+  if (e.code === 'KeyC' && unlocked(state, 'fish')) { if (rt.lampOut && !fishing.active) { nope('lamp', '0'); return; } fishing.press(); }
   if (e.code === 'KeyY' && !abyss.maraHint()) objectives.askHint(rt.dread);
   if (e.code === 'Enter' || e.code === 'NumpadEnter') objectives.mate.skip();
   if (e.code === 'KeyE') { if (digGame.active) { digGame.press(); rt.eDown = rt.tNow; } else if (!glassE()) tryInteract(); }   // with the glass up, E takes a bearing (systems/seacraft.js)   // held on the beach: the crew packs up (G-10)
   if (e.code === 'KeyH') $('hud').classList.toggle('hidden');
   if (e.code === 'F1') { e.preventDefault(); rt.helpMode = rt.helpMode === 'full' ? 'off' : 'full'; helpEl.innerHTML = helpText(true); helpEl.style.opacity = rt.helpMode === 'full' ? '1' : '0'; }
-  if (e.code === 'KeyB' && !rt.modal && rt.started && unlocked(state, 'cannons')) { state.story.shot = state.story.shot === 'chain' ? 'round' : 'chain'; toast(state.story.shot === 'chain' ? `Chain shot loaded (${state.story.chain || 0})` : 'Round shot loaded', false, 2000); audio.play('ui', { vol: 0.3 }); }   // two kinds of shot (combat.js)
-  if (e.code === 'KeyG' && !rt.modal && rt.started && unlocked(state, 'oars')) { ship.setOars(!ship.rowing, weather.storm); toast(ship.rowing ? 'Oars out' : 'Oars in, sails up', false, 2200); if (ship.rowing) objectives.remark('oars', rt.dread); }
+  if (e.code === 'KeyB' && !rt.modal && rt.started && unlocked(state, 'cannons')) { state.story.shot = state.story.shot === 'chain' ? 'round' : 'chain'; chip(state.story.shot === 'chain' ? 'chain' : 'ball', state.story.shot === 'chain' ? state.story.chain || 0 : state.ammo); audio.play('ui', { vol: 0.3 }); }   // two kinds of shot (combat.js)
+  if (e.code === 'KeyG' && !rt.modal && rt.started && unlocked(state, 'oars')) { ship.setOars(!ship.rowing, weather.storm); if (ship.rowing) objectives.remark('oars', rt.dread); }
   if (e.code === 'KeyQ' && !rt.modal) { settings.tracker = settings.tracker === false; store.set(SETTINGS_KEY, settings); }
   if (e.code === 'KeyT' && !rt.modal) followNext();   // the tracker follows the next order (ui/hud.js)
   if (!DEV) return;   // test keys only with ?dev=1
@@ -942,11 +943,10 @@ function lighthouseTidbit() {
       const hs = nearby(world, ship.pos.x, ship.pos.z, 40, 600, 'harbour').filter((o) => o.d.id !== d.id).sort((a, b) => a.dist - b.dist);
       line = hs.length ? `${hs[0].d.name} lies ${bearingName(hs[0].d.x - ship.pos.x, hs[0].d.z - ship.pos.z)} of here, about ${Math.round(hs[0].dist)} fathoms. Good water between.` : own[0];
     } else line = LH_WEEK[hash2(d.seed, 21, 9) % LH_WEEK.length];
-    toast(`The lamp-keeper calls across the water: "${line}"`, false, 9000);
+    voice('The lamp-keeper', line);
     return;
   }
 }
-const SIGHT_WORDS = { harbour: 'a village', jungle: 'a jungle isle', sandbar: 'a sandbar', rocky: 'a rock', treasure: 'an old arch on the shore', volcano: 'a smoking mountain', atoll: 'a ring of sand', mangrove: 'a mangrove isle' };
 function landHo(d) {
   if (onbQuiet()) return;   // nothing but the first goals for a while
   rt.sightPull = 2;   // the camera eases out a little to take it in (ui/camera.js)
@@ -959,9 +959,9 @@ const MOVE_CODES = new Set(['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowR
 function fireCannons() {
   const r = combat.playerFire(ship, traffic, state, ship.mods, wind);
   if (r === 'ok' || r === 'reload') { if (r === 'ok') audio.play('cannon'); }
-  if (r === 'chain') toast('No chain shot aboard. B loads round shot.', false, 3000);
+  if (r === 'chain') nope('chain', '0');
   if (r === 'bear') { setHelp('The guns are on her sides: bring your side round to them'); setTimeout(() => { if (rt.helpMode === 'tip') setHelp(''); }, 3500); }
-  if (r === 'ammo') { toast('Out of cannonballs! Buy more at a harbour.'); objectives.remark('noammo'); }
+  if (r === 'ammo') { nope('ball', '0'); objectives.remark('noammo'); }
   else if (r === 'target') { setHelp('Space fires only at raiders that are attacking you'); setTimeout(() => { if (rt.helpMode === 'tip') setHelp(''); }, 4000); }
 }
 
@@ -979,7 +979,7 @@ function completeJobIfHere(d) {
   state.serial[j.fromId] = (state.serial[j.fromId] || 0) + 1;
   state.jobHistory.push({ item: j.item, to: d.name, reward: j.reward });
   state.stats.deliveries++;
-  toast(`Delivered ${j.item} to ${d.name}: +${j.reward} gold`, j.dark, 7000);
+  (chip('check', j.item, { dark: j.dark }), coins(j.reward));
   audio.play('treasure');
   state.job = null;
 }
@@ -1009,19 +1009,19 @@ function readArch(d) {
   const p = partnerOf(d), dark = d.dread > 0.5;
   if (p && !state.riddles[p.id]) {
     state.riddles[d.id] = halvesOf(d.puzzle.text)[0]; state.halves[d.id] = p.id;
-    toast(`Half a riddle on the arch: "${state.riddles[d.id]}" The rest is on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.`, dark, 11000);
+    written(`${state.riddles[d.id]}`, dark);
   } else {
     state.riddles[d.id] = d.puzzle.text;
-    toast(`The arch inscription reads: "${d.puzzle.text}"`, dark, 11000);
+    written(d.puzzle.text, dark);
     if (p) delete state.frags[p.id];   // its twin's end is already known
   }
   const a = backOf(d);
-  if (a) { state.frags[d.id] = halvesOf(a.puzzle.text)[1]; toast(`Scratched small on the back of the arch: "${state.frags[d.id]}" It reads like the end of something else.`, false, 9000); }
+  if (a) { state.frags[d.id] = halvesOf(a.puzzle.text)[1]; written(state.frags[d.id]); }
   for (const [aid, bid] of Object.entries(state.halves)) {   // a twin has been read: the two halves fit
     if (!state.riddles[bid]) continue;
     const [cx, cz] = aid.split(',').map(Number), ad = world.desc(cx, cz);
     delete state.halves[aid]; delete state.frags[bid];
-    if (ad) { state.riddles[aid] = ad.puzzle.text; toast(`The two halves fit: "${ad.puzzle.text}" (${ad.name})`, false, 11000); }
+    if (ad) { state.riddles[aid] = ad.puzzle.text; written(ad.puzzle.text); }
   }
 }
 // ---- oars: a soft stroke sound while rowing
@@ -1039,29 +1039,28 @@ function seeClue(id) {
   if (c.cap === 'streetline') state.story.streetSeen = true;
 }
 // the world's quiet secrets (secrets.js): what is found
-const CAMP_LINES = ['A man with a beard down to his belt. He has been here since before the lighthouse at Tama, he says, and asks for nothing.', 'The fire is warm. Nobody is here. A fish is drying on a stick, half eaten.', 'He is mending a net that will never go in the water. He says the gulls told him you were coming.', 'Nobody. Footprints go down to the water and come back.'];
 function secretFound(sc) {
   const S = state.story.secrets || (state.story.secrets = {});
   if (sc.kind === 'kestrel') {
     state.collected.add('kestrel'); chestAdd('kestrellamp', regionAt(ship.pos.x, ship.pos.z, state.seed)); state.loot.push({ name: "The Kestrel's bell", value: 40 }); audio.play('treasure'); seeClue('CL-K-a');
-    toast("Down in the green dark: a ship on her side, KESTREL on the stern. Her lamp comes up, and her bell, still ringing.", false, 9000);   // a lamp, not gold: it cuts the dark (dreamShift)
+    mara('kestrel');   // a lamp, not gold: it cuts the dark (dreamShift)
     state.notes.push({ text: 'Where the two white posts sat on the Tooth and the Bell: the Kestrel, on the bottom. Her bell still rings.', dark: false });
   } else if (sc.kind === 'tidewreck') {
     state.collected.add(sc.key);
     const loot = abyss.wrongLoot(lootFor(mulberry32(hash2(Math.round(sc.m.x), Math.round(sc.m.z), 41)), rt.dread), state); loot.value = Math.round(loot.value * 1.4 * ship.mods.lootMul * threads.salvageMul()); loot.name = `From the low water: ${loot.name}`;
     state.gold += loot.value; state.loot.push(loot); state.stats.wrecks++; audio.play('treasure'); after(2.4, () => findLook(0.3));
-    { const x = threads.onSalvage(); if (x) after(1.5, () => toast(x, true, 6000)); }
-    toast(`The water is down and the wreck is bare. ${loot.name} (+${loot.value} gold).`, loot.dark, 7000);
+    { const x = threads.onSalvage(); if (x) after(1.5, () => chip('divebell', x)); }
+    chip('crate', `${loot.name}  +${loot.value}`, { dark: loot.dark, ms: 4500 });
     if (!S.tideNote) { S.tideNote = 1; state.notes.push({ text: 'Some wrecks only show at low water. The tide hides more than it shows.', dark: false }); }
   } else if (sc.kind === 'camp') {
     const id = sc.key, n = S[id] = (S[id] || 0) + 1;
     if (n === 1) {   // the first time he draws an island on your chart
       let best = null, bd = 900;
       for (let dz = -7; dz <= 7; dz++) for (let dx = -7; dx <= 7; dx++) { const o = world.desc(Math.round(sc.m.x / 110) + dx, Math.round(sc.m.z / 110) + dz); if (o && o.puzzle && !state.dug.has(o.id) && !state.riddles[o.id]) { const dd = Math.hypot(o.x - sc.m.x, o.z - sc.m.z); if (dd < bd && dd < gateRadius(state, true) - 40) { bd = dd; best = o; } } }
-      toast(CAMP_LINES[0] + (best ? ' Before you go he scratches an island into your chart with a fish bone.' : ''), false, 9000);
+      voice('The man by the fire', `I was here before the lighthouse at Tama.${best ? ' Give me that chart. There.' : ''}`);
       if (best) { state.discovered[best.id] = state.discovered[best.id] || { name: best.name, type: best.type, x: Math.round(best.x), z: Math.round(best.z) }; giveMap(best.id, 'The man by the fire', true, true); }
       state.notes.push({ text: `Smoke on an empty island: a man who has been there longer than the lighthouse.${best ? ' He drew an island on my chart.' : ''}`, dark: false });
-    } else toast(CAMP_LINES[1 + (n + state.dayN) % 3], false, 6500);
+    } else ((n + state.dayN) % 3 === 1 ? voice('The man by the fire', 'The gulls told me you were coming.') : 0);
     S[id + '@'] = state.dayN;   // one visit a day: after that it is just an island again until tomorrow
   }
 }
@@ -1183,16 +1182,10 @@ function revealAround(x, z) {   // a hand-drawn chart: every island within three
   return k;
 }
 // ---- false rumours: about one in three is wrong. Most lead to nothing at all; a few lead somewhere stranger.
-const FALSE_NOTHING = [
-  'Only sand, and someone else\'s footprints. They go down to the water and do not come back up.',
-  'A flat rock, a dead crab and a lot of sky. Somebody was disappointed here before you.',
-  'Gulls. Nothing but gulls. One of them looks as if it has heard this rumour before.',
-  'There is no treasure. There is a very nice view, if that helps.',
-];
-const FALSE_STRANGE = [
-  { text: 'A table laid for two on the sand. The tea is still warm. One cup has your ship\'s name scratched into it.', note: 'A table for two on a bare island, tea still warm. One cup said Merry Gull.' },
-  { text: 'A bottle stands upright in the sand. Inside: a drawing of this island from above, and a small cross where you are standing.', note: 'A bottle with a drawing of the island I was standing on. A cross, where my feet were.' },
-  { text: 'A cairn of white shells, freshly built. On the top a note: "Thank you for coming. We were not sure you would."', note: 'A cairn of white shells. "Thank you for coming. We were not sure you would."', loot: 'a white shell, still warm' },
+const FALSE_STRANGE = [   // what is seen there is in maralines.js (strange0, strange1); the third is a note, read as it stands
+  { note: 'A table for two on a bare island, tea still warm. One cup said Merry Gull.' },
+  { note: 'A bottle with a drawing of the island I was standing on. A cross, where my feet were.' },
+  { note: 'A cairn of white shells. "Thank you for coming. We were not sure you would."', loot: 'a white shell, still warm' },
 ];
 function falseRumour(from) {
   const rng = mulberry32(hash2(state.seed, Object.keys(state.rumoured).length, 31 + state.dayN));
@@ -1204,10 +1197,10 @@ function falseRumour(from) {
   return { id: o.d.id, name: o.d.name, x: o.d.x, z: o.d.z, dist: o.dist, variant: rng() < 0.35 ? 1 + Math.floor(rng() * FALSE_STRANGE.length) : 0, pick: Math.floor(rng() * 4) };
 }
 function resolveFalseRumour(d, r) {
-  const v = r.fake, n = (hash2(Math.round(d.x), Math.round(d.z), state.seed) >>> 0);
-  if (!v) { toast(FALSE_NOTHING[n % FALSE_NOTHING.length], rt.dread > 0.4, 7000); return; }
+  const v = r.fake;
+  if (!v) { mara('nothing'); return; }
   const st = FALSE_STRANGE[v - 1];
-  toast(st.text, true, 9000); state.notes.push({ text: st.note, dark: true });
+  (v === 3 ? written('Thank you for coming. We were not sure you would.', true) : mara(`strange${v - 1}`)); state.notes.push({ text: st.note, dark: true });
   if (st.loot) state.loot.push({ name: `From ${d.name}: ${st.loot}`, value: 0, dark: true });
   if (!state.story.strangeRumour) { state.story.strangeRumour = true; after(2.5, () => objectives.mate.say('Captain... that was no treasure. Who goes to this much trouble to make a rumour come true?', true)); }
 }
@@ -1221,7 +1214,7 @@ function discover(isl) {
   if (d.type === 'harbour' && d.id !== '0,-1' && !rt.modal) {   // a harbour found for the first time: its name, big (owner, 2026-11-19: "bring back the land ho for the harbours")
     const el = $('landho'); el.querySelector('b').textContent = 'LAND HO'; el.querySelector('span').textContent = d.name; el.querySelector('small').textContent = '';
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-  } else if (!onbQuiet() && rt.dread < 0.5) toast(`Charted: ${d.name} (+5 gold)`);   // no gold toasts in the deep dread
+  } else if (!onbQuiet() && rt.dread < 0.5) (chip('pin', d.name), coins(5));   // no gold toasts in the deep dread
   if (rum && rum.fake !== undefined) after(1.8, () => resolveFalseRumour(d, rum));
   audio.play('discover');
 }
@@ -1250,7 +1243,7 @@ function stormAndCalm(dt) {
     // a gale with the sails out tears at the rigging, whatever the heading: reef them (S) or take the oars
     if (st > 0.45 && sail > 0.6 && !ship.rowing) {   // half sail is safe in a gale; only the full press of canvas tears
       rt.galeWear += dt * (st - 0.4) * (sail - 0.55) * 1.0 * salt;   // full storm, full sail: a hit every 4-5 s
-      if (rt.galeWear >= 1) { rt.galeWear = 0; hurtPlayer(6); if (!state.hints.gale) { state.hints.gale = true; toast('The gale tears at the sails! Reef them (S) or put the oars out (G).', true, 6000); } }
+      if (rt.galeWear >= 1) { rt.galeWear = 0; hurtPlayer(6); if (!state.hints.gale) { state.hints.gale = true; mara('gale'); } }
     } else rt.galeWear = Math.max(0, rt.galeWear - dt * 0.2);
   }
   if (weather.calm > 0.5) {
@@ -1276,7 +1269,7 @@ const logbook = new Logbook({ slip: () => slipInfo(), eta: (d) => etaText(d), ab
   rebuildLog,
   skipGoal: () => { const g = objectives.current; if (!g) return; if (g.onDone) g.onDone({ state, world, ship, giveMap, forceCalm: setCalm });
     if (g.id === 'perrin') perrinNote(); if (g.id === 'gossip') { state.story.hutKnown = true; revealHut(); }
-    state.goals.i++; const n = objectives.current; if (n && n.onStart) n.onStart({ state }); toast('Goal skipped.'); } });
+    state.goals.i++; const n = objectives.current; if (n && n.onStart) n.onStart({ state }); } });
 
 // ---------------------------------------------------------------- main loop
 const GLASS = new THREE.Color('#07030d');
@@ -1587,7 +1580,7 @@ function frame() {
 
   const tgt = rt.tg;
   if (rt.dig && live) {
-    if (rt.dig.key !== 'dev-dig' && (!tgt || tgt.key !== rt.dig.key)) { rt.dig = null; digGame.cancel(); toast('The crew came back empty-handed.'); }
+    if (rt.dig.key !== 'dev-dig' && (!tgt || tgt.key !== rt.dig.key)) { rt.dig = null; digGame.cancel(); }
     else if (rt.dig.mini) { digGame.update(dt); digLeaveTick(keys.has('KeyE')); }
     else {
       rt.dig.t += dt;
@@ -1684,7 +1677,7 @@ function frame() {
 // handy for tests / screenshots
 $('oilrow').addEventListener('pointerdown', (e) => { if (rt.started && !rt.modal) { toggleLamp(); e.preventDefault(); } });
 $('oilrow').classList.toggle('off', !!state.story.lampOff);
-installGamepad(() => toast('Controller connected: stick to sail, A to interact, Y for the log, Start to pause.', false, 6000));
+installGamepad(() => {});
 installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') helpEl.innerHTML = helpText(rt.helpMode === 'full'); });
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
 window.__game = { deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),

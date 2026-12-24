@@ -1,4 +1,4 @@
-// DOM helpers and the HUD elements the game writes to every frame, plus toasts (short messages above every menu).
+// DOM helpers and the HUD elements the game writes to every frame, plus the layer of small messages above every menu (ui/tell.js).
 import { params } from '../core/config.js';
 import { PX } from '../windmeters.js';
 import { rt } from '../core/runtime.js';
@@ -18,9 +18,6 @@ export function asideOK() {
   if (k <= 0 || now - lastAside < ASIDE_GAP / Math.max(0.3, k) || Math.random() > k) return false;
   lastAside = now; return true;
 }
-/** a flavour toast: said only when the quota and the dread allow */
-export function aside(text, dark = false, ms = 5200) { if (!asideOK()) return false; toast(text, dark, ms); return true; }
-
 export const $ = (id) => document.getElementById(id);
 export const promptEl = $('prompt'), promptTxt = $('prompttxt'), promptBar = promptEl.querySelector('.bar'), promptFill = promptBar.querySelector('i');
 export const toastsEl = $('toasts'), debugEl = $('debug'), helpEl = $('help');
@@ -35,8 +32,11 @@ if (params.get('hud') === '0') $('hud').classList.add('hidden');
 /** while hold() is true (the diver, the Edge, the sail home after the first throw, 30 s after them; never inside a menu) messages wait */
 let hold = null; const waiting = [];
 export function setToastHold(fn) { hold = fn; }
-export function flushToasts() { if (waiting.length && !(hold && hold())) show(...waiting.shift()); }
-export function toast(text, dark = false, ms = 5200) { if (hold && hold()) { if (waiting.length < 6) waiting.push([text, dark, ms]); return; } show(text, dark, ms); }
+export function flushToasts() { if (waiting.length && !(hold && hold())) waiting.shift()(); }
+/** say it now, or when the scene lets go (ui/tell.js) */
+export function held(fn) { if (hold && hold()) { if (waiting.length < 6) waiting.push(fn); return; } fn(); }
+/** a plain text box: for the test tools only (F8, F9, F10, the dev keys). The game itself never explains in a box: ui/tell.js (RULES 9b) */
+export function toast(text, dark = false, ms = 5200) { if (typeof window !== 'undefined' && window.__BUILD === 'full') return; show(text, dark, ms); }
 function show(text, dark = false, ms = 5200) {
   const el = document.createElement('div');
   el.className = 'toast panel txt' + (dark ? ' dark' : '');

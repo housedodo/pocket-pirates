@@ -16,6 +16,7 @@
 //                 the follower sooner (danger.js).
 //   one more crate two crates past the hold, lashed on deck (trade.js DECK): she sits lower and sails slower, and a heavy sea can take one
 //                 over the side, where it floats a while.
+import { chip, coins, mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { rt, G } from '../core/runtime.js';
 import { state } from '../core/state.js';
@@ -28,7 +29,6 @@ import { lootFor } from '../lore.js';
 import { rollFind } from '../finds.js';
 import { regionAt } from '../regions.js';
 import { cargo, onDeck, DECK } from './trade.js';
-import { toast } from '../ui/dom.js';
 import { stareTick } from './stare.js';
 import { device } from '../input.js';
 
@@ -79,7 +79,6 @@ export function glassE() {
   b.push({ x: Math.round(G.ship.pos.x), z: Math.round(G.ship.pos.z), a: +a.toFixed(3), d: Math.floor(state.dayN) });
   while (b.length > BEARING_MAX) b.shift();
   if (G.audio) G.audio.play('ui', { vol: 0.4 });
-  toast('A bearing, in pencil on the chart.', false, 2500);
   return true;
 }
 /** the chart's pencil lines: the ones not yet rubbed out (a week) */
@@ -167,7 +166,7 @@ export function startSalvage(s) {
   const st = state.story, today = Math.floor(state.dayN);
   if (rt.dig) return;
   if (st.salvDay !== today) { st.salvDay = today; st.salvN = 0; }
-  if (!s.searched && (st.salvN || 0) >= SALVAGE_DAY) { toast('Enough wrecks for one day. The crew will not go aboard another.', false, 4000); return; }
+  if (!s.searched && (st.salvN || 0) >= SALVAGE_DAY) { mara('wrecksEnough'); return; }
   if (!s.searched) st.salvN = (st.salvN || 0) + 1;
   s.speed = 0; s.state = 'done';   // no hail to her any more (ui/shiptrade.js)   // she lies to the Gull's anchor while they are aboard
   rt.dig = { key: 'der' + s.id, t: 0, label: s.searched ? 'Searching deeper...' : 'Searching her...', need: SALVAGE_ROUND, done: () => salvageRound(s) };   // the prompt's bar (main.js)
@@ -177,16 +176,15 @@ function salvageRound(s) {
   s.salvList = (s.salvList || 0) + 0.06 * (s.circle || 1);   // she lists further each time: the risk shown, not told
   if (Math.random() < SETTLE_P * round) {
     s.sinking = true; s.sinkT = 0;
-    toast('She settles under them. The crew scrambles back with nothing.', d > 0.5, 5000);
+    mara('settles');
     return;
   }
   const raw = lootFor(mulberry32(hash2(Math.round(s.x), Math.round(s.z), 7 + round)), d), loot = G.abyss ? G.abyss.wrongLoot(raw, state) : raw;   // in the deep, as the old boarding did
   const val = Math.round(loot.value * (0.5 + 0.35 * round) * (1 + d) * ((S.mods && S.mods.lootMul) || 1));
   state.gold += val; state.loot.push({ name: loot.name, value: val, dark: loot.dark });
-  let more = '';
-  if (round >= 2) { const f = rollFind({ world: G.world, d: { x: S.pos.x, z: S.pos.z }, region: regionAt(S.pos.x, S.pos.z, state.seed), dark: d > 0.55 }); if (f) { const said = f.apply(); more = said ? ' ' + said : ` ${f.name}.`; } }
+  if (round >= 2) { const f = rollFind({ world: G.world, d: { x: S.pos.x, z: S.pos.z }, region: regionAt(S.pos.x, S.pos.z, state.seed), dark: d > 0.55 }); if (f) { if (f.apply()) chip('star', f.name); } }
   if (G.audio) G.audio.play('find');
-  toast(`${round >= SALVAGE_ROUNDS ? 'Picked bare. ' : ''}${loot.name} (+${val} gold).${more}`, loot.dark, 6000);
+  (chip('crate', loot.name, { dark: loot.dark, ms: 4500 }), coins(val));
 }
 
 // ---------------------------------------------------------------- one more crate (improvement 9)
@@ -204,8 +202,8 @@ function tickDeck(dt) {
   const c = cargo(), goods = Object.keys(c).filter((g) => c[g] > 0); if (!goods.length) return;
   const g = goods[Math.floor(Math.random() * goods.length)]; c[g]--; if (c[g] <= 0) delete c[g];
   const x = S.pos.x - Math.sin(S.heading) * 12 + Math.cos(S.heading) * 4, z = S.pos.z + Math.cos(S.heading) * 12 + Math.sin(S.heading) * 4;
-  G.sea.addFloat(x, z, `deck:${rt.tNow.toFixed(2)}`, rt.dread || 0, { ttl: 40, crate: true, onPick: () => { const cc = cargo(); cc[g] = (cc[g] || 0) + 1; toast('The crate comes back aboard, wet through.', false, 3000); } });
-  toast('A sea comes over and a crate goes with it. It floats, for now.', false, 4500);
+  G.sea.addFloat(x, z, `deck:${rt.tNow.toFixed(2)}`, rt.dread || 0, { ttl: 40, crate: true, onPick: () => { const cc = cargo(); cc[g] = (cc[g] || 0) + 1; chip('crate', '+1'); } });
+  mara('crateOver');
 }
 
 // ---------------------------------------------------------------- once a frame (main.js)

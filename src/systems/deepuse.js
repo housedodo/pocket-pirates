@@ -10,6 +10,7 @@
 //   the Colonnade  with the ship's lamp out, the white at the far end is thin, and there is a small light behind it. Sail through and you
 //                  are off Tama. With the lamp lit it is a wall, as it was.
 // The other strange things (the lattice, the Edge, the gulls over the Mark, the Averted) do nothing, on purpose (owner, same day).
+import { chip, mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
@@ -17,7 +18,7 @@ import { mats, psxMaterial, getAtlas } from '../psx.js';
 import { scene } from '../core/engine.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { toast, $ } from '../ui/dom.js';
+import { $ } from '../ui/dom.js';
 import { buildBoat } from '../gear.js';
 import { radialGeo } from '../traffic.js';
 import { chestAdd, chestHas, findLook, CHEST, LOOK_IDS } from '../chest.js';
@@ -69,10 +70,10 @@ function handOver(g) {
 }
 function take(o) {
   const T = S(), C = cargo(), put = (id, n) => { C[id] = (C[id] || 0) + n; };   // all of it, lashed on deck if the hold is full
-  if (o.kind === 'boat') { state.upgrades.boat = T.lost.boat; delete T.lost.boat; if (state.story.gearAt) delete state.story.gearAt.boat; toast('Your own boat, dry inside. The line is made fast the way you make it.', false, 7000); return; }
-  if (o.kind === 'hold') { for (const [id, n] of Object.entries(o.hold)) put(id, n); delete T.lost.hold; toast('Your own crates, with your own chalk on them. The sacking is dry.', false, 7000); return; }
+  if (o.kind === 'boat') { state.upgrades.boat = T.lost.boat; delete T.lost.boat; if (state.story.gearAt) delete state.story.gearAt.boat; mara('ownBoat'); return; }
+  if (o.kind === 'hold') { for (const [id, n] of Object.entries(o.hold)) put(id, n); delete T.lost.hold; mara('ownCrates'); return; }
   T.step++;
-  if (o.kind === 'good') { put(o.good, o.n); toast(`${cap(o.name)}. No mark on ${o.n > 1 ? 'them' : 'it'}.`, false, 5000); }
+  if (o.kind === 'good') { put(o.good, o.n); chip('crate', cap(o.name)); }
   else if (o.kind === 'chest') chestAdd(o.id, 'the tower in the water');
   else findLook(1, 'the tower in the water');
 }

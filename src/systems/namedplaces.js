@@ -8,9 +8,10 @@
 //   The Corpse Light    exploration only: dread runs a little higher near it (`namedDread`, main.js felt); the dripping is only drawn
 //   Dagon's Rest        a Drowned harbour as ever (no coin: trade.js tradeOn); the water cannot be filled here (`noWater`)
 // State: state.story.named = { dived, seen: {} } (RULES 31: absent in an old save, made on first use).
+import { MARA_TELLS } from '../maralines.js';
+import { nope, mara } from '../ui/tell.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { toast, aside } from '../ui/dom.js';
 import { smoothstep } from '../util.js';
 import { litAt } from './moon.js';
 import { aboard } from './gearplay.js';
@@ -70,19 +71,19 @@ export function bentInteract() {
 }
 export function bentAshore() {
   if (rt.dig) return;
-  rt.dig = { key: 'bentpier', t: 0, label: 'Going ashore...', need: 2.6, done: () => { toast(NAMED.bentpalm.lines.ashore, false, 7000); } };
+  rt.dig = { key: 'bentpier', t: 0, label: 'Going ashore...', need: 2.6, done: () => { } };
 }
 export function namedDive() {
   const N = NAMED.depths.lines, hr = state.time * 24;
-  if (!aboard('bell')) { toast(N.nobell, false, 4000); return; }
-  if (hr >= 17 || hr < 6) { toast(N.dusk, false, 4500); return; }   // the crew will not go down near dusk or in the dark
-  if (S().dived) { toast('The bell has been down once this voyage. The crew will not lower it twice.', false, 4500); return; }
+  if (!aboard('bell')) { nope('divebell'); return; }
+  if (hr >= 17 || hr < 6) { mara('duskDive'); return; }   // the crew will not go down near dusk or in the dark
+  if (S().dived) { mara('divedOnce'); return; }
   if (rt.dig) return;
   rt.dig = { key: 'depths', t: 0, label: N.down, need: 5, done: () => {
     S().dived = true;
     if (findLook(0.5, 'the Shimmering Depths')) return;
     const next = REMNANTS.find((id) => !(state.story.chest || []).some((x) => x.id === id));
-    if (next) chestAdd(next, 'the Shimmering Depths'); else toast('Silt, and a cold line. Nothing else comes up.', false, 4500);
+    if (next) chestAdd(next, 'the Shimmering Depths'); else mara('silt');
   } };
 }
 
@@ -105,8 +106,9 @@ export function namedSolids(out, px, pz) {
 }
 
 /** once a frame: a line the first time you come near the Depths or the Corpse Light (flavour: on the quota, so it waits for a gap) */
+const NEAR = (id) => !!G.objectives && G.objectives.mate.aside(MARA_TELLS[`near_${id}`]);
 export function namedTick() {
   if (OFF() || !G.ship) return;
   const sn = S().seen;
-  for (const id of ['depths', 'corpse', 'canopy', 'mere', 'bentpalm']) if (!sn[id] && dist(id) < 85 && NAMED[id].lines.near && aside(NAMED[id].lines.near[0], true, 6500)) sn[id] = 1;
+  for (const id of ['depths', 'corpse', 'canopy', 'mere', 'bentpalm']) if (!sn[id] && dist(id) < 85 && NEAR(id)) sn[id] = 1;
 }

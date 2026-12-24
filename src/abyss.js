@@ -1,3 +1,4 @@
+import { mara } from './ui/tell.js';
 import { isKnown } from './clues.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
@@ -45,7 +46,6 @@ const MARA_LINES = [
   'We could still turn. We could still turn. We could',
   'The stars are not where I left them.',
 ];
-const MARA_HINTS = ['Mara does not answer. Her hat is lying on the deck.', 'Mara is staring at the horizon and will not turn around.', 'Someone answers in Mara\'s voice, from below the deck.'];
 // E1 (owner, 2026-11-18): "the Eye" is the player's own word for what they see, named only at the very bottom (EYE_K: the leviathan's
 // water, where fullTime runs). E2: the stock lines rewritten in the game's own flat voice (drafts, docs/WRITER_TODO.txt 4.7).
 export const EYE_K = 0.9;
@@ -278,7 +278,7 @@ export class Abyss {
           ship.pos.set(back.x, 0, back.z); ship.heading = back.h;
           this.d.state.time = (this.d.state.time - n * 0.2 * hoursPerSecond(this.d.state.time) / 24 + 1) % 1;
           this.d.fade.classList.remove('on');
-          this.d.toast(Math.random() < 0.5 ? 'You have been here before.' : 'It is this exact moment again.', true, 4500);
+          mara('again', '', true);
         }, 450);
       }
     }
@@ -320,7 +320,7 @@ export class Abyss {
 
   /** one of her lines at full dread; about half of them break as they are said (E3) */
   maraLine() { const l = pick(MARA_LINES); return Math.random() < 0.5 && l.length > 12 ? corrupt(l, 0.12) : l; }
-  maraHint() { if (!this.on('mara')) return false; this.d.toast(pick(MARA_HINTS), true, 5000); return true; }
+  maraHint() { if (!this.on('mara')) return false; this.d.mate.say('...', true); return true; }
 
   /** 11: the line brings up memories */
   wrongCatch(f) {

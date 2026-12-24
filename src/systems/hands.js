@@ -3,10 +3,10 @@
 // they respect; each has one job. Two aboard at most (state.story.hands[id] = { aboard: true } or { at: harbourId } when left ashore).
 // They are signed on at the tavern (ui/harbour.js, AT THE TABLES) of the kind of harbour they live in. A sullen crew can lose one at the
 // next harbour (voyage.js voyageDock); they wait there to be signed on again. Full game only. Names and lines are drafts.
+import { chip, voice, quoted } from '../ui/tell.js';
 import { state } from '../core/state.js';
 import { SANDBANKS_ON } from '../core/config.js';
 import { G } from '../core/runtime.js';
-import { toast } from '../ui/dom.js';
 import { pxi } from '../pixelui.js';
 
 export const HANDS_MAX = 2;
@@ -69,12 +69,12 @@ export function bindHandRows(pane, d, rerender) {
   pane.querySelectorAll('[data-handon]').forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.handon, h = HANDS[id]; if (handsAboard().length >= HANDS_MAX) return;
     const first = !H()[id], said = H()[id] && H()[id].said; H()[id] = { aboard: true, day: state.dayN, said };
-    G.audio.play('buy'); toast(first ? `${h.name}: ${h.hello}` : `${h.name} comes back aboard without a word about it.`, false, 7000);
+    G.audio.play('buy'); (first ? voice(h.name, quoted(h.hello) || h.hello) : chip('crew', h.name));
     if (G.refreshMods) G.refreshMods(); rerender();
   }));
   pane.querySelectorAll('[data-handleave]').forEach((b) => b.addEventListener('click', () => {
     const id = b.dataset.handleave; H()[id] = { at: d.id, day: state.dayN, said: H()[id] && H()[id].said };
-    toast(`${HANDS[id].name} goes ashore here, to wait.`, false, 4000); if (G.refreshMods) G.refreshMods(); rerender();
+    chip('anchor', HANDS[id].name); if (G.refreshMods) G.refreshMods(); rerender();
   }));
 }
 /** voyage.js: a sullen crew loses a specialist at this harbour (after the hired hands) */

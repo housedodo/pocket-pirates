@@ -3493,3 +3493,10 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - Dropped at docking: the notes about the hull, the sails, the letter and the pet. The mending itself still happens.
 - Test: `__game.mend('3,4', 'tavern', 0 | 1 | 2)`.
 - Checked headless: 21 harbours by picture (no sign overlaps or leaves the screen), a tavern and a yard mended with real crates, both kinds of thanks, the burned market, "Ask around", the card after the throw, the back stair, the phone panel. Not checked: how it feels, whether the prices are fair, a real gamepad.
+
+## 2026-12-24: no box explains anything
+- `src/ui/tell.js`: `chip` / `coins` (sprite and number), `nope` (the button shakes, a knock, what is short in red), `voice` (a person speaks: her box at sea, a card with a face on any screen), `mara(id)`, `written` (paper), and a small page when a note goes into the ship's book. While a scene holds messages back, voices and paper wait.
+- `src/maralines.js`: 103 lines by Mara, all in one file; `docs/MARA_MOMENTS.md` lists each with its moment, for the owner to change.
+- About 280 text boxes in 35 files are gone. Spoken lines lost the description round them; narration was removed from the data too (`places.js`, `gearplay.js`, `namedisles.js`, `landmarks.js`). `toast()` is kept for the test tools and does nothing in the full build.
+- Ship calls answer in the bubble over the mast or with an icon; paying a ship shows the gold leaving.
+- Checked headless: all 20 landmarks (three visits each, by day, three of them by night), all eight sea events, every ship call, every choice with the four named crews, five harbour flows, a list of undefined names (none); no old box appeared. Not judged: whether each moment is still understood without words, the sound, a real pad.

@@ -1,3 +1,4 @@
+import { voice, coins } from './ui/tell.js';
 import * as life from './harbourlife.js';
 import { shoreR, hasLighthouse } from './world.js';
 import { SECTOR, sectorInfo, sectorCoord } from './sectors.js';
@@ -250,7 +251,7 @@ export class Logbook {
         return ent(it.name, `${it.text}${e.w && WATER_NAMES[e.w] ? ` (${WATER_NAMES[e.w]})` : ''}`, '', '', btn); }).join('');
     }
     this.body.innerHTML = html || ent('Empty', '', '', 'dim');
-    this.body.querySelectorAll('[data-sell]').forEach((b) => b.addEventListener('click', () => { const r = chestSell(b.dataset.sell); if (r) this.d.toast(`"${r.text}"${r.gold ? ` (+${r.gold} gold)` : ''}`); this.render(); }));
+    this.body.querySelectorAll('[data-sell]').forEach((b) => b.addEventListener('click', () => { const r = chestSell(b.dataset.sell); if (r) { voice('market', r.text); coins(r.gold || 0); } this.render(); }));
   }
 
   // ------------------------------------------------------------ pages

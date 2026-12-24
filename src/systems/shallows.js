@@ -8,6 +8,7 @@
 //            the Sandbar Cays (Free Cays): three low sand cays and a stilt hut between them, empty, the kettle warm;
 //            the Mangroves (Reef waters): three dark tangles on their roots, channels between, fireflies at night, a camp in the middle;
 //            the Tide Rocks (Crown waters): three rocks the low tide joins with sand spits; in the middle a stone only the low water shows.
+import { mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -15,7 +16,6 @@ import { scene } from '../core/engine.js';
 import { Builder } from '../builder.js';
 import { mats } from '../psx.js';
 import { TILE } from '../textures.js';
-import { toast } from '../ui/dom.js';
 import { CELL } from '../world.js';
 import { hash2, mulberry32 } from '../util.js';
 import { tod } from '../daynight.js';
@@ -199,7 +199,7 @@ export function shallowsTick(dt, t) {
     } else lastFloat = { x: S.pos.x, z: S.pos.z };
     if (hit) {
       const told = state.story.shoalTold || (state.story.shoalTold = {});
-      if (!told.any) { told.any = state.dayN; toast('She grounds with a long creak. The water here is too shallow for the Gull.', false, 5000); }
+      if (!told.any) { told.any = state.dayN; mara('grounded'); }
     }
   }
   for (const g of groups) {
@@ -245,12 +245,10 @@ export function shallowsFind(g) {
   const F = FIND[g.id], seen = state.story.shallows || (state.story.shallows = {});
   if (g.id === 'cays' && state.story.patienceHome != null) {   // the Patience's family live here now (systems/raiders.js, beggars)
     const first = !seen.patience; seen.patience = state.dayN;
-    toast(first ? 'The Patience is moored under the hut, her patched sail furled. The kettle is on. The woman pours you a cup and says nothing about who was here before.' : 'The children are fishing off the ladder. The goat is on the roof.', false, 8000);
     if (first) state.notes.push({ text: 'The Patience\'s family live in the stilt hut on the Sandbar Cays now.', dark: false });
     return;
   }
-  if (seen[g.id] == null) { seen[g.id] = state.dayN; state.notes.push({ text: F.once, dark: false }); toast(F.once, false, 9000); }
-  else toast(F.again, false, 4000);
+  if (seen[g.id] == null) { seen[g.id] = state.dayN; state.notes.push({ text: F.once, dark: false }); mara({ cays: 'kettle', mangrove: 'marks', tide: 'knot' }[g.id]); }
 }
 /** tests */
 export const shallowsState = () => ({ groups: groups.map((g) => ({ id: g.id, x: g.x, z: g.z })), shelves: shelves.length, banks: banks.map((b) => ({ x: b.x, z: b.z, r: b.r })) });

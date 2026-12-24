@@ -11,11 +11,11 @@
 //             deep dread and well away from land, a long dark shape comes up under the water and keeps pace behind the ship. It never
 //             shows itself. A ship under way with her lamp lit it only follows; one that lies still, or sails dark at night, it strikes from
 //             below: the hull, the crew's nerve. Shallow water near an island, or the dawn, sends it down. A better lantern keeps it further off.
+import { chip, coins, mara } from '../ui/tell.js';
 import { tod } from '../daynight.js';   // the follower's shadow is seen only after dusk
 import { isKnown } from '../clues.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { toast } from '../ui/dom.js';
 import { hurtPlayer } from './storybeats.js';
 import { cargo } from './trade.js';
 import * as THREE from 'three';
@@ -64,7 +64,7 @@ export function dangerTick(dt) {
       const bx = ship.pos.x + Math.sin(ship.heading) * (Math.random() - 0.3) * 2.5, bz = ship.pos.z - Math.cos(ship.heading) * (Math.random() - 0.3) * 2.5;
       G.combat.puff(bx, 2.4 + Math.random() * 0.6, bz, 0.35 + Math.random() * 0.25);
     }
-    if (rt.fire <= 0) { rt.fire = 0; toast('The fire is out.', false, 3500); }
+    if (rt.fire <= 0) { rt.fire = 0; }
   }
   // boarding: a hostile raider close alongside a ship with no way on her
   const tr = G.traffic; if (!tr) return;
@@ -86,7 +86,7 @@ function boarded(s) {
   if (keys.length) { const k = keys[Math.floor(Math.random() * keys.length)]; c[k]--; if (c[k] <= 0) delete c[k]; crate = ' and a crate from the hold'; }
   hurtPlayer(6);
   s.hostile = false; s.engaged = false; s.heading += Math.PI * 0.8; s.speed = 8;   // they are gone with it
-  toast(`They came over the rail and went back with ${took} gold${crate}.`, false, 7000);
+  (coins(-took), crate ? chip('crate', '-1', { bad: true }) : 0);
 }
 
 // ---- the follower (see the header). Numbers by hand.
@@ -136,14 +136,13 @@ export const deeds = () => state.story.deeds || (state.story.deeds = {});
 const deed = (k, n = 1) => { const D = deeds(); D[k] = (D[k] || 0) + n; };
 /** traffic.js: she has struck her colours and is running */
 export function raiderSubmits(s) {
-  toast('She strikes her colours and runs for it. Let her go, or run her down.', false, 6500);
+  mara('runs');
   if (G.objectives && G.objectives.mate && !rt.mercySaid) { rt.mercySaid = true; setTimeout(() => G.objectives.mate.say('She has struck, Captain. Your call.'), 1800); }
 }
 /** traffic.js: she got away, struck and unhunted */
 export function raiderSpared(s) {
   deed('spared'); standingMark(s, 1);
   if (state.story.mood != null) state.story.mood = Math.min(1, state.story.mood + 0.05);
-  toast('She is hull down and gone. You let her go.', false, 5000);
 }
 /** storybeats.js onHitEnemy: she was sunk after she had struck */
 export function raiderHunted(s) {

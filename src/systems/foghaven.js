@@ -4,9 +4,9 @@
 // delivery or sale there) brings people back, and as they come back the fog lifts and the light burns true again. Stay away too long
 // before it is well, and one day she is not there: a note under the lamp, the fog for good, a quay nobody comes down to.
 // Before it is back, only Hesper is there: nothing is bought, no passengers, no errands (havenOpen). Nothing here is shown as a number: the fog, the light, the houses and Mara say how it is going (RULES: the HUD stays wordless).
+import { nope, voice, written } from '../ui/tell.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { toast } from '../ui/dom.js';
 import { pxi } from '../pixelui.js';
 import { clamp, smoothstep, mulberry32, hash2 } from '../util.js';
 import * as THREE from 'three';
@@ -160,18 +160,17 @@ export function havenDock(d) {
   if (f.gone) {
     if (!f.note) {
       f.note = true; state.notes.push({ text: NOTE, dark: true });
-      toast('Nobody takes your line. Her chair stands empty on the lighthouse steps, a note under the lamp.', true, 7000);
-      setTimeout(() => toast(NOTE, true, 12000), 7200);
-    } else toast('Nobody comes down to take your line. The fog stands in the doorways.', true, 5000);
-    if (state.job && state.job.toId === d.id) { toast(`Nobody here to take ${state.job.item}. You keep it.`, false, 5000); state.job = null; }
-    if (state.passenger && state.passenger.toId === d.id) { toast(`${state.passenger.name} will not go ashore at the empty quay. Later they slip off at a fishing stage, unpaid.`, false, 7000); state.passenger = null; }
+      setTimeout(() => written(NOTE, true), 7200);
+    }
+    if (state.job && state.job.toId === d.id) { nope('crate'); state.job = null; }
+    if (state.passenger && state.passenger.toId === d.id) { state.passenger = null; }
     return true;
   }
   const h = haven();
   if (!f.met) { f.met = true; }
   else {
     for (const k of ['flicker', 'stirring', 'bustling']) if (h.stage === k && !f.beats[k]) { f.beats[k] = true; if (rt.quay) rt.quay.heard.push({ text: BEAT[k], speaker: null }); }
-    if (h.neglect > 0.4 && !f.warned) { f.warned = true; setTimeout(() => toast('Hesper does not get up when you tie up. "You were a long time. It was louder, while you were gone."', true, 7000), 2600); }
+    if (h.neglect > 0.4 && !f.warned) { f.warned = true; setTimeout(() => voice('Hesper', 'You were a long time. It was louder, while you were gone.', true), 2600); }
     if (h.neglect < 0.1) f.warned = false;
   }
   return false;
@@ -207,18 +206,16 @@ export function havenRows(d) {
 export function havenAct(d, k) {
   if (k.startsWith('fh_w_') && isHaven(d)) return worksAct(k.slice(5));
   if ((k !== 'fh_food' && k !== 'fh_hand') || !isHaven(d)) return false;
-  const f = S(), first = !(f.food || f.given || f.hands.length);
+  const f = S();
   if (k === 'fh_food') {
     const fd = foodToGive(); if (!fd) return true;
     if (fd.k === 'food') state.story.stores.food -= fd.n;
     else if (fd.k === 'fish') state.catch.splice(0, fd.n);
     else { let n = fd.n; for (const fk of Object.keys(state.fruit)) while (n > 0 && state.fruit[fk] > 0) { state.fruit[fk]--; n--; } }
     f.food = (f.food || 0) + 1;
-    toast(first ? 'She takes it without a word, and goes up the steps with it. That night the light turns a little longer before it catches.' : 'She carries it down to the quay. A door that was shut is open in the morning.', false, 6500);
   } else {
     const c = handToStay(); if (!c) return true;
     state.crew = state.crew.filter((x) => x !== c); f.hands.push(c.name);
-    toast(`${c.name} takes a hammer off the boatshed wall. By evening one roof has its tiles again.`, false, 7000);
   }
   if (G.audio) G.audio.play('buy');
   return true;
@@ -255,8 +252,8 @@ function worksAct(id) {
   const w = WORKS[id], c = cargo(); if (!w || workDone(id) || state.gold < w.cost || (c[w.good] || 0) < w.n) return true;
   state.gold -= w.cost; c[w.good] -= w.n; if (c[w.good] <= 0) delete c[w.good];
   W()[id] = state.dayN || 0; worksBuilt = false;
-  toast(w.done, false, 8000); if (G.audio) G.audio.play('treasure');
-  if (havenHome()) setTimeout(() => { toast('"The old lamp-room hangings," Hesper says, and gives you the roll. "Sails, if you want them."', false, 9000); chestAdd('heskcanvas', 'lantern'); }, 8500);
+  if (G.audio) G.audio.play('treasure');
+  if (havenHome()) setTimeout(() => { voice('Hesper', 'The old lamp-room hangings. Sails, if you want them.'); chestAdd('heskcanvas', 'lantern'); }, 8500);
   return true;
 }
 /** systems/interact.js on docking here: the quay makes her sound; the bell's night does the crew good */

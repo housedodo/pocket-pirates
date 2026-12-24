@@ -3,9 +3,10 @@
 // Each errand is one the game already has (a catch, fruit, lost crates, a raider, a sighting) and takes one of the three commission places;
 // the last is a parcel, paid for when it is taken, and the one who waited gives you a keepsake for the sea chest. When it is done their
 // place is empty. Only on the map everyone sails (seed 1337): their harbours are fixed. Full game only.
+import { chip } from '../ui/tell.js';
 import { state } from '../core/state.js';
 import { G, rt } from '../core/runtime.js';
-import { toast, $ } from '../ui/dom.js';
+import { $ } from '../ui/dom.js';
 import { pxi } from '../pixelui.js';
 import { hash2, mulberry32 } from '../util.js';
 import { FISH } from '../fishing.js';
@@ -101,7 +102,7 @@ export function seatStepDone(q) {
     chestAdd(p.thing.id, '', true);
   }
   G.autosave();
-  talk(last ? q.toName.toUpperCase() : p.name.toUpperCase(), pages, last ? [{ label: 'Go on', go: () => toast(`Into the sea chest: ${p.thing.name}.`, false, 5000) }] : null, isl);
+  talk(last ? q.toName.toUpperCase() : p.name.toUpperCase(), pages, last ? [{ label: 'Go on', go: () => chip('star', p.thing.name) }] : null, isl);
 }
 
 // ---------------------------------------------------------------- heard elsewhere

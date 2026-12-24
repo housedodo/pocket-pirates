@@ -203,7 +203,6 @@ export class Fishing {
   }
   cancel(text) {
     this.mode = 'idle'; this.pending = null; this.early = null; this.suspended = false; this.bobber.visible = false; this.line.visible = false; this.rod.visible = false; this.ui.style.display = 'none';
-    if (text) this.cb.toast(text);
   }
   pick(ctx) {
     if (ctx.env && ctx.env.colour && Math.random() < 0.7) { this.env = ctx.env; return BRIGHT_FISH; }   // in the wrong water most bites are the wrong fish
@@ -284,11 +283,7 @@ export class Fishing {
     if (won) {
       const kg = +(f.kg[0] + Math.pow(Math.random(), 1.6 - 0.9 * (this.power || 0)) * (f.kg[1] - f.kg[0])).toFixed(1);   // far out, the big ones
       this.cb.onCatch({ id: f.id, name: f.name, kg, value: Math.max(1, Math.round(kg * f.price)), dark: !!f.dark, still: !!(this.env && this.env.still), zone: this.env ? this.env.label : '', hour: this.env ? this.env.hour : 12 });
-    } else if (why === 'slow') this.cb.toast(f.dark ? 'It sank away while you waited.' : 'Too slow: it swam off with the bait.');
-    else if (why === 'snag') this.cb.toast('The line wraps round a rib of the wreck and parts. The fish is gone.');
-    else if (why === 'strain') this.cb.toast('You held too long off the mark: the line parted.');
-    else if (why === 'miss') this.cb.toast(f.dark ? 'Three strikes on nothing. Something below let go, slowly.' : 'Three strikes on empty water: it slipped the hook.');
-    else this.cb.toast(f.dark ? 'The line goes slack. Something below let go on purpose.' : 'It got away!');
+    } else this.cb.lost(why);   // the fish and nothing more: what you did wrong is in your hands
   }
 
   update(dt, t, ctx) {

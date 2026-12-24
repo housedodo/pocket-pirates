@@ -1,3 +1,4 @@
+import { coins, mara } from './ui/tell.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -45,8 +46,8 @@ export function houseMod(hub) {
         for (const p of [...tp.pacts]) {
           if (p.due > d || p.paid) continue;
           p.paid = true;
-          if (p.k === 'wind') { api.toast('The borrowed wind has gone home. The sea is very still.', true, 6000); p.calm = d + 1; }
-          if (p.k === 'hour') { api.toast('You sleep through the morning. It was owed.', true, 6000); api.state.time = Math.max(api.state.time, 0.3); }
+          if (p.k === 'wind') { mara('windOwed'); p.calm = d + 1; }
+          if (p.k === 'hour') { mara('hourOwed'); api.state.time = Math.max(api.state.time, 0.3); }
         }
         api.refreshMods();
       }
@@ -120,7 +121,7 @@ export function bellMod(hub) {
       }
     },
     interact({ ship, api }) { if (!tp.ended && api.low() && D(site(), ship.pos) < 30) return { key: 'bell', prompt: 'E: listen over the side', run: () => api.openScene('bellreef', `bell:${tp.ended || 'x'}`) }; return null; },
-    onSalvage(api) { if (tp.ended || tp.clappers >= 3 || Math.random() > 0.45) return ''; tp.clappers++; return `Among the iron: a bell clapper, green with age. (${tp.clappers} of 3)`; },
+    onSalvage(api) { if (tp.ended || tp.clappers >= 3 || Math.random() > 0.45) return ''; tp.clappers++; return `${tp.clappers} / 3`; },
     flag(n) {
       if (n === 'hasclappers') return tp.clappers >= 3;
       if (n === 'tune') { const mu = hub.mod('music'); return tp.clappers >= 3 && !!mu && mu.heard() >= 3; }
@@ -166,15 +167,15 @@ export function coinMod(hub) {
       tp.state = 'carry'; tp.from = d.id; tp.day0 = api.state.dayN; tp.last = api.state.dayN;
       tp.target = { x: d.x + Math.cos(a) * 680, z: d.z + Math.sin(a) * 680 };
       api.keep('coin', 'A worn coin', 'Both faces have been worn smooth. Warm, as if somebody has only just let go of it.');
-      api.toast('The passenger sits in the bow and does not speak. They point to the ' + api.bearing(tp.target.x - d.x, tp.target.z - d.z) + '.', false, 7000);
+      mara('pointing', api.bearing(tp.target.x - d.x, tp.target.z - d.z));
     },
     update({ ship, t, amp, api }) {
       if (tp.state !== 'carry') { if (tp.state === 'refused') return; return; }
       const d = api.state.dayN;
       if (d !== tp.last) {
         tp.last = d; api.state.gold = Math.max(0, api.state.gold - 5);
-        if (d - tp.day0 >= 6) { tp.state = 'done'; tp.ended = 'lapsed'; api.addMark('owed'); api.toast('You wake and the passenger is gone. The coin on your pillow is cold now.', true, 7000); return; }
-        api.toast(`The passenger points to the ${api.bearing(tp.target.x - ship.pos.x, tp.target.z - ship.pos.z)}. (-5 gold)`, false, 4000);
+        if (d - tp.day0 >= 6) { tp.state = 'done'; tp.ended = 'lapsed'; api.addMark('owed'); mara('coinGone'); return; }
+        (coins(-5), mara('pointing', api.bearing(tp.target.x - ship.pos.x, tp.target.z - ship.pos.z)));
       }
       const m = stage(hub, 'coin', tp.target, ship, 360, () => {
         const b = new Builder(); b.doubleSided = true;
@@ -220,14 +221,14 @@ export function hollowMod(hub) {
       if (!harbour() || harbour().id !== d.id) return null;
       tp.w += 2;
       for (const c of hub.state.crew) { if (c.permanent) continue; c.until = (c.until || 0) + 2; if (c.wish && !c.wish.done) c.wish.faded = true; }
-      return 'You sleep well. The crew sleep better. They are slow to wake, and smile before they open their eyes.';
+      return 'smiling';
     },
     update({ ship, api }) {
       const d = harbour(); if (!d || !tp.docked || tp.left) return;
       if (D(d, ship.pos) > 70) {   // sailing away
         tp.left = true; tp.docked = false;
         const crew = hub.state.crew.filter((c) => !c.permanent);
-        if (tp.w >= 3 && crew.length && !tp.accepted) { const c = crew[crew.length - 1]; hub.state.crew = hub.state.crew.filter((x) => x !== c); api.toast(`${c.name} did not come back to the ship. Somebody says they went down to the water, smiling.`, true, 8000); }
+        if (tp.w >= 3 && crew.length && !tp.accepted) { const c = crew[crew.length - 1]; hub.state.crew = hub.state.crew.filter((x) => x !== c); mara('crewSmiling', c.name); }
       }
     },
     harbourLine(d) { const h = harbour(); if (!h || h.id !== d.id) return null; return tp.w >= 4 ? 'Welcome home, Captain.' : tp.w >= 2 ? 'Welcome back! We kept your place.' : 'Welcome, Captain! Everyone is so glad.'; },
@@ -267,7 +268,7 @@ export function musicMod(hub) {
       }
       if (d < 130) {
         tp.near += dt;
-        if (tp.near > 8 && !tp.nights.includes(api.state.dayN)) { tp.nights.push(api.state.dayN); if (tp.nights.length === 3) api.toast('You know the tune now. You wish you did not.', true, 6000); }
+        if (tp.near > 8 && !tp.nights.includes(api.state.dayN)) { tp.nights.push(api.state.dayN); if (tp.nights.length === 3) mara('humming'); }
       }
     },
     interact({ ship, api }) { if (!tp.ended && tp.nights.length >= 3 && api.night() > 0.55 && D(site(), ship.pos) < 38) return { key: 'music', prompt: 'E: the house on four legs', run: () => api.openScene('musichouse', 'music') }; return null; },
@@ -300,13 +301,13 @@ export function captainMod(hub) {
       if (tp.stage === 'none' || tp.stage === 'seen') {
         const g = stage(hub, 'raven', s, ship, 320, () => buildRaven(true));
         if (g) { g.position.set(s.x, waveHeight(s.x, s.z, t, amp) + 0.1, s.z); g.rotation.y = 1 + Math.sin(t * 0.1) * 0.05; }
-        if (tp.stage === 'none' && D(s, ship.pos) < 140) { tp.stage = 'seen'; api.toast('A ship like yours. The wrong colours. When you look again, it is lower in the water, and still.', true, 7000); }
+        if (tp.stage === 'none' && D(s, ship.pos) < 140) { tp.stage = 'seen'; mara('double'); }
       } else { const g = hub.live.get('raven'); if (g) { hub.scene.remove(g); hub.live.delete('raven'); } }
       if (tp.stage === 'aboard') {
         // the Gull, tied up where the two ships were swapped
         const gl = stage(hub, 'gull', s, ship, 420, () => { const g = new THREE.Group(), G = shipGeos(); g.add(new THREE.Mesh(G.hull, mats.props), new THREE.Mesh(G.mast, mats.props), new THREE.Mesh(G.sail, mats.sail)); g.children[2].position.set(0, 1.0, -0.3); g.traverse((o) => { o.frustumCulled = false; }); hub.scene.add(g); return g; });
         if (gl) { const a = t * 0.05; gl.position.set(s.x + Math.cos(a) * 14, waveHeight(s.x, s.z, t, amp) + 0.1, s.z + Math.sin(a) * 14); gl.rotation.y = -a; }
-        if (api.state.dayN > tp.deadline) { this.event('stay', null); api.toast('Nobody came back for the Gull. After a while you stop looking for it.', true, 8000); }
+        if (api.state.dayN > tp.deadline) { this.event('stay', null); }
       }
     },
     onRest(d) {
@@ -315,7 +316,7 @@ export function captainMod(hub) {
       hub.api.setLook({ hull: 'midnight', sail: 'night', flag: 'black' });
       hub.api.refreshMods();
       hub.api.say('Captain? Whose ship is this?');
-      return 'You wake aboard. It is not quite your ship. It is your ship, a little to the left. The Gull is gone from the quay.';
+      return null;
     },
     interact({ ship, api }) { if (tp.stage === 'aboard' && D(site(), ship.pos) < 40) return { key: 'captain', prompt: 'E: come alongside', run: () => api.openScene('raven', 'raven') }; return null; },
     event(n) {

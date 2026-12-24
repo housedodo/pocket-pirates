@@ -1,5 +1,6 @@
 // The HUD that follows the ship: the wind ring and compass, which errand is tracked and where it points, the slip (what, where, how
 // long), and the tracker panel. Drawn every frame from main.js.
+import { chip } from './tell.js';
 import * as life from '../harbourlife.js';
 import { angleDiff } from '../util.js';
 import { bearingName, questProgress, questNeed, questTitle, questIcon } from '../jobs.js';
@@ -9,7 +10,7 @@ import { pxi, eerieNow } from '../pixelui.js';
 import { settings } from '../core/config.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { $, compass, toast } from './dom.js';
+import { $, compass } from './dom.js';
 import { clockAt } from '../regions.js';
 
 export let trackerEl;   // set by the init function(s) below, at the point in boot where main.js had them
@@ -39,7 +40,7 @@ export function trackedOne() {
 export function trackTarget() {
   const pins = state.story.pins, pin = pins && pins.find((q) => q.on);
   if (!pin) return null;
-  if (Math.hypot(pin.x - G.ship.pos.x, pin.z - G.ship.pos.z) < 22) { pins.splice(pins.indexOf(pin), 1); toast(pin.label ? `${pin.label}: you are there.` : 'You reached your pin.', false, 3000); return null; }
+  if (Math.hypot(pin.x - G.ship.pos.x, pin.z - G.ship.pos.z) < 22) { pins.splice(pins.indexOf(pin), 1); chip('pin', pin.label || ''); return null; }
   return { x: pin.x, z: pin.z, label: pin.label || 'Your pin' };
 }
 /** the name of where the main goal is, when it has one single place (the early story); a name only, never a direction (T5) */

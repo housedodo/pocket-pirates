@@ -7,12 +7,12 @@
 // choices (ui/shiptrade.js): they signal from far off (hailsignal.js), speak as they come close, and E opens the choices. Not here: the ghost ships, derelicts (seacraft.js), the customs cutter, the regatta.
 import { mulberry32, clamp } from '../util.js';
 import { bottleNote } from '../lore.js';
-import { makeJob, findRumour, bearingName, nearby } from '../jobs.js';
+import { makeJob, findRumour, nearby } from '../jobs.js';
 import { KINDS } from '../traffic.js';
 import { tod } from '../daynight.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { toast } from '../ui/dom.js';
+import { chip, coins, mara } from '../ui/tell.js';
 import { regionAt } from '../regions.js';
 import { stageOf } from '../palette.js';
 import { FISH } from '../fishing.js';
@@ -21,13 +21,12 @@ import { stores, mood, STORE_MAX } from './voyage.js';
 import { mark } from './standing.js';
 import { hailNews } from './news.js';
 import { oilOn } from './storybeats.js';
-import { hailChance, crewSpeaks, REFUSALS } from '../ui/shiptrade.js';
+import { hailChance, crewSpeaks } from '../ui/shiptrade.js';
 import { shipSays, shipHushed, shipSaying } from '../ui/hailbubble.js';
 import { parleys, SPEAK_AT } from './hailsignal.js';
 
 export const CALL_AT = 40, ANSWER_AT = 48, WAIT_T = 26, RAIDER_AT = 85;   // she calls this near; E answers this near; she keeps beside you this long (s); a raider shouts further
 export const RACE_T = 40, STAKE = 15;
-const say = (t, ms = 5000, dark = false) => toast(t, dark, ms);
 const cheer = (d) => { state.story.mood = clamp(mood() + d, 0, 1); };
 const pick = (rng, a) => a[Math.floor(rng() * a.length)];
 const made = (r, lux) => Object.keys(GOODS).find((g) => GOODS[g].from === r && !GOODS[g].found && !!GOODS[g].luxury === lux);
@@ -40,35 +39,35 @@ export const CALLS = {
   // ---- fishermen and canoes
   fish: { when: (c) => (small.includes(c.k) ? 3 : 0), make: (c) => {
     const f = pick(c.rng, FISH.filter((q) => !q.dark && !q.eclipse && !q.only && !q.zone && !q.at && q.price < 12)), kg = Math.round((f.kg[0] + (f.kg[1] - f.kg[0]) * (0.4 + 0.5 * c.rng())) * 10) / 10, v = Math.max(2, Math.round(kg * f.price)), cost = Math.max(1, Math.round(v * 0.6));
-    return { say: pick(c.rng, ['More than we can salt, Captain. Take one off our hands?', 'Good morning on the water! Fresh this hour. You will not find it cheaper ashore.']), do: `Buy ${f.name.match(/^[aeiou]/i) ? 'an' : 'a'} ${f.name.toLowerCase()}`, cost, act: () => { state.catch.push({ id: f.id, name: f.name, kg, value: v, dark: false, zone: '', hour: state.time * 24 }); say(`${kg} kg, over the rail in a wet sack.`); } }; } },
+    return { say: pick(c.rng, ['More than we can salt, Captain. Take one off our hands?', 'Good morning on the water! Fresh this hour. You will not find it cheaper ashore.']), do: `Buy ${f.name.match(/^[aeiou]/i) ? 'an' : 'a'} ${f.name.toLowerCase()}`, cost, act: () => { state.catch.push({ id: f.id, name: f.name, kg, value: v, dark: false, zone: '', hour: state.time * 24 }); chip('fish', `${f.name}, ${kg} kg`); } }; } },
   net: { when: (c) => (c.k === 'fisher' ? 2 : 0), make: (c) => ({ say: 'Ahoy! Our net has caught on something and we have one good knife between us, and it is not good. Lend a hand?', do: 'Cut their net free', act: () => {
     mark(c.r, 1); cheer(0.03);
-    if (c.dread > 0.25) { say('It comes up all at once. They look at what is in it, and put it back, and thank you, and go.', 6500, true); return; }
-    state.catch.push({ id: 'snapper', name: 'Snapper', kg: 2, value: 12, dark: false, zone: '', hour: state.time * 24 }); say('It comes free with a jump. They pass you a snapper, and wave with the knife.', 6000); } }) },
+    if (c.dread > 0.25) { speak(c.s, 'Ah. No. We will put that back. Thank you, Captain. Good day.', true); return; }
+    state.catch.push({ id: 'snapper', name: 'Snapper', kg: 2, value: 12, dark: false, zone: '', hour: state.time * 24 }); chip('fish', 'Snapper, 2 kg'); speak(c.s, 'There she goes! Take one, Captain, take one!'); } }) },
   way: { when: (c) => (small.includes(c.k) && c.near.length ? 2 : 0), make: (c) => { const d = c.near[0].d;
-    return { say: c.dread > 0.25 ? `Which way is ${d.name}, Captain? We have been sailing at it since yesterday, and it does not get any nearer.` : `Which way to ${d.name}, Captain? My brother has the chart, and my brother is in ${d.name}.`, do: `Point them to ${d.name}`, act: () => { c.s.heading = Math.atan2(d.x - c.s.x, -(d.z - c.s.z)); mark(c.r, 1); cheer(0.02); say(c.dread > 0.25 ? 'They thank you, and put the helm over. It was the way they were going.' : 'He looks along your arm, slaps his forehead, and puts the helm over.', 5500); } }; } },
+    return { say: c.dread > 0.25 ? `Which way is ${d.name}, Captain? We have been sailing at it since yesterday, and it does not get any nearer.` : `Which way to ${d.name}, Captain? My brother has the chart, and my brother is in ${d.name}.`, do: `Point them to ${d.name}`, act: () => { c.s.heading = Math.atan2(d.x - c.s.x, -(d.z - c.s.z)); mark(c.r, 1); cheer(0.02); speak(c.s, c.dread > 0.25 ? 'Thank you, Captain. That is the way we have been going.' : 'Of course it is. Of course it is! Thank you, Captain!', c.dread > 0.25); } }; } },
   // ---- merchants and galleons
   sell: { when: (c) => (big.includes(c.k) && made(c.r, false) && carried() < room() + DECK ? 3 : 0), make: (c) => { const g = made(c.r, c.k === 'galleon' && c.rng() < 0.5) || made(c.r, false), mul = 0.8, p = Math.ceil(price(c.r, g) * mul);
-    return { say: pick(c.rng, ['She is loaded to the hatches and I would like to see my feet. One crate, under the harbour price?', 'Save yourself the harbour dues, Captain. One crate, over the rail, no papers.']), do: `Buy a crate of ${GOODS[g].one}`, cost: p, own: true, act: () => { buy(c.r, g, mul); say('It comes across on a rope, and only swings once.'); } }; } },
+    return { say: pick(c.rng, ['She is loaded to the hatches and I would like to see my feet. One crate, under the harbour price?', 'Save yourself the harbour dues, Captain. One crate, over the rail, no papers.']), do: `Buy a crate of ${GOODS[g].one}`, cost: p, own: true, act: () => { buy(c.r, g, mul); chip('crate', '+1'); } }; } },
   wants: { when: (c) => (big.includes(c.k) && c.r !== 'drowned' && Object.keys(cargo()).some((g) => cargo()[g] > 0) ? 4 : 0), make: (c) => { const g = Object.keys(cargo()).filter((q) => cargo()[q] > 0).sort((a, b) => price(c.r, b) - price(c.r, a))[0], n = cargo()[g], q = sellQuote(c.r, g, 1.15);
-    return { say: `Is that ${GOODS[g].one} I can smell? I have a buyer waiting and nothing to give him. I will pay over the harbour.`, do: `Sell ${n > 1 ? `all ${n} crates` : 'your crate'} of ${GOODS[g].one} for ${q} gold`, ok: () => cargo()[g] > 0, act: () => { const v = sellAll(c.r, g, 1.15); say(`${v} gold, counted twice, and a handshake across the gap.`); } }; } },
-  stores: { when: (c) => (big.includes(c.k) && Math.min(stores().food, stores().water) < 3 ? 4 : 0), make: () => ({ say: 'You look thin over there. We victualled yesterday, and the cook has bought for an army. Biscuit and water?', do: 'Take on two days of stores', cost: 10, act: () => { const S = stores(); S.food = Math.min(STORE_MAX, S.food + 2); S.water = Math.min(STORE_MAX, S.water + 2); say('Two casks and a sack. The cook waves a ladle.'); } }) },
-  salute: { when: (c) => (c.k === 'galleon' ? 2 : 0), make: (c) => ({ say: 'She dips her colours to you, slowly, the way the big ones do.', plain: true, do: 'Dip yours', act: () => { mark(c.r, 1); cheer(0.05); G.audio.play('cannon', { vol: 0.35 }); say('She answers with one gun. It rolls right round the horizon and comes back.', 6000); } }) },
+    return { say: `Is that ${GOODS[g].one} I can smell? I have a buyer waiting and nothing to give him. I will pay over the harbour.`, do: `Sell ${n > 1 ? `all ${n} crates` : 'your crate'} of ${GOODS[g].one} for ${q} gold`, ok: () => cargo()[g] > 0, act: () => { const v = sellAll(c.r, g, 1.15); coins(v); } }; } },
+  stores: { when: (c) => (big.includes(c.k) && Math.min(stores().food, stores().water) < 3 ? 4 : 0), make: () => ({ say: 'You look thin over there. We victualled yesterday, and the cook has bought for an army. Biscuit and water?', do: 'Take on two days of stores', cost: 10, act: () => { const S = stores(); S.food = Math.min(STORE_MAX, S.food + 2); S.water = Math.min(STORE_MAX, S.water + 2); chip('crate', 'Food and water +2'); } }) },
+  salute: { when: (c) => (c.k === 'galleon' ? 2 : 0), make: (c) => ({ say: 'She dips her colours to you, slowly, the way the big ones do.', plain: true, do: 'Dip yours', act: () => { mark(c.r, 1); cheer(0.05); G.audio.play('cannon', { vol: 0.35 }); setTimeout(() => G.audio.play('cannon', { vol: 0.2 }), 2600); } }) },
   // ---- schooners
-  race: { when: (c) => (c.k === 'schooner' && state.gold >= STAKE && clearAhead(G.ship.pos.x, G.ship.pos.z, G.ship.heading) ? 5 : 0), make: (c) => ({ say: `She is pretty, your Gull. Is she quick? ${STAKE} gold says not. The way you are heading, until I say.`, do: `Race her for ${STAKE} gold`, act: () => { const s = c.s, S = G.ship; s.heading = S.heading; s.race = { t: 0, hd: S.heading, x: S.pos.x, z: S.pos.z, sx: s.x, sz: s.z }; say('"Go!" she shouts, a little before she says it.', 3500); } }) },
+  race: { when: (c) => (c.k === 'schooner' && state.gold >= STAKE && clearAhead(G.ship.pos.x, G.ship.pos.z, G.ship.heading) ? 5 : 0), make: (c) => ({ say: `She is pretty, your Gull. Is she quick? ${STAKE} gold says not. The way you are heading, until I say.`, do: `Race her for ${STAKE} gold`, act: () => { const s = c.s, S = G.ship; s.heading = S.heading; s.race = { t: 0, hd: S.heading, x: S.pos.x, z: S.pos.z, sx: s.x, sz: s.z }; speak(s, 'Go!'); } }) },
   chart: { when: (c) => (['schooner', 'merchant'].includes(c.k) && findRumour(G.world, { x: c.s.x, z: c.s.z }, state) ? 2 : 0), make: (c) => { const r = findRumour(G.world, { x: c.s.x, z: c.s.z }, state);
-    return { say: 'I won half a chart at dice, Captain, and I have not the back for digging. Have you?', do: 'Buy the half chart', cost: 25, act: () => { state.rumoured[r.d.id] = { name: r.d.name, x: Math.round(r.d.x), z: Math.round(r.d.z), source: `the ${c.s.name}`, found: false }; say(`${r.d.name}, ${bearingName(r.d.x - c.s.x, r.d.z - c.s.z)} of here. It is marked on your map.`, 7000); } }; } },
-  rum: { when: (c) => (['schooner', 'merchant'].includes(c.k) && (c.r === 'reef' || c.r === 'free') ? 2 : 0), make: () => ({ say: 'It is somebody\'s birthday. We have not settled whose. A bottle for your lot?', do: 'Stand the crew a drink', cost: 8, act: () => { state.buffs.dig = 180; cheer(0.08); say('Somebody starts to sing, and is not stopped in time. They will dig faster for a while.', 5500); } }) },
+    return { say: 'I won half a chart at dice, Captain, and I have not the back for digging. Have you?', do: 'Buy the half chart', cost: 25, act: () => { state.rumoured[r.d.id] = { name: r.d.name, x: Math.round(r.d.x), z: Math.round(r.d.z), source: `the ${c.s.name}`, found: false }; chip('pin', r.d.name); } }; } },
+  rum: { when: (c) => (['schooner', 'merchant'].includes(c.k) && (c.r === 'reef' || c.r === 'free') ? 2 : 0), make: (c) => ({ say: 'It is somebody\'s birthday. We have not settled whose. A bottle for your lot?', do: 'Stand the crew a drink', cost: 8, act: () => { state.buffs.dig = 180; cheer(0.08); speak(c.s, 'To somebody! Whoever they are!'); } }) },
   // ---- any of them
-  light: { when: (c) => (c.night > 0.6 && oilOn() && state.oil > 30 && c.k !== 'canoe' ? 7 : 0), dark: true, make: (c) => ({ say: 'Hold off, Captain, hold off! We are here! Our lamp is dry. Could you spare a little oil?', do: 'Give them oil for their lamp', act: () => { state.oil -= 10; c.s.dark = false; mark(c.r, 2); cheer(0.05); say('Their lamp comes up, and there are faces round it.', 5500); } }) },
+  light: { when: (c) => (c.night > 0.6 && oilOn() && state.oil > 30 && c.k !== 'canoe' ? 7 : 0), dark: true, make: (c) => ({ say: 'Hold off, Captain, hold off! We are here! Our lamp is dry. Could you spare a little oil?', do: 'Give them oil for their lamp', act: () => { state.oil -= 10; c.s.dark = false; mark(c.r, 2); cheer(0.05); speak(c.s, 'There. There we all are. Thank you, Captain.'); } }) },
   letter: { when: (c) => (!state.job && c.near.length ? 2 : 0), make: (c) => { const from = c.near[0].d, j = makeJob(G.world, from, (state.serial[from.id] || 0) + 100 + c.s.id); if (!j) return null; j.fromName = `the ${c.s.name}`; j.reward = Math.round(j.reward * 0.8);
-    return { say: `Are you calling at ${j.toName}? We are not, and we said we would.`, do: `Carry ${j.item} to ${j.toName} for ${j.reward} gold`, ok: () => !state.job, dark: j.dark, act: () => { state.job = j; say('It comes over in a bucket.'); } }; } },
+    return { say: `Are you calling at ${j.toName}? We are not, and we said we would.`, do: `Carry ${j.item} to ${j.toName} for ${j.reward} gold`, ok: () => !state.job, dark: j.dark, act: () => { state.job = j; chip('letter', j.toName); } }; } },
   news: { when: () => 2, make: (c) => { const n = hailNews(c.s, c.rng); return n ? { say: n, dark: n.includes('tomorrow') } : null; } },
   tale: { when: () => 1, make: (c) => { const i = stageOf(rt.dread), text = bottleNote(c.rng, i); state.notes.push({ text, dark: i >= 2 }); return { say: `I heard one for your journal, Captain. "${text}"`, dark: i >= 2 }; } },
   // ---- towards the dark, once in a game each: nothing is asked, and nothing is explained
   again: { once: true, when: (c) => (c.dread > 0.22 ? 3 : 0), make: () => ({ say: 'You passed us an hour ago, Captain. Going the same way.', dark: true }) },
   day: { once: true, when: (c) => (c.dread > 0.22 ? 3 : 0), make: () => ({ say: 'What day do you make it, Captain? ... No. Then it is us.', dark: true }) },
-  post: { once: true, when: (c) => (c.dread > 0.25 ? 3 : 0), make: () => ({ say: 'Merry Gull? We have a letter for a Merry Gull. We have had it for years.', dark: true, do: 'Take the letter', act: () => { const text = 'A letter for the Merry Gull, from a ship that had carried it for years. Inside, one sheet, with nothing on it. The fold is worn through.'; state.notes.push({ text, dark: true }); say('One sheet, with nothing on it. The fold is worn through.', 6500, true); } }) },
+  post: { once: true, when: (c) => (c.dread > 0.25 ? 3 : 0), make: () => ({ say: 'Merry Gull? We have a letter for a Merry Gull. We have had it for years.', dark: true, do: 'Take the letter', act: () => { const text = 'A letter for the Merry Gull, from a ship that had carried it for years. Inside, one sheet, with nothing on it. The fold is worn through.'; state.notes.push({ text, dark: true }); mara('blankSheet', '', true); } }) },
 };
 
 const plain = (s) => s.mode === 'live' && !s.crew && !s.sinking && s.special == null;
@@ -88,9 +87,9 @@ export function pickCall(s, only) {
 /** what a raider wants, by her seed: gold, or a crate if there is one to give */
 function demand(s) {
   const crate = s.seed % 2 ? Object.keys(cargo()).filter((g) => cargo()[g] > 0).sort((a, b) => GOODS[b].base - GOODS[a].base)[0] : null, cost = 30 + Math.round(KINDS[s.kind].scale * 15);
-  const off = (t) => { s.hostile = false; s.engaged = false; s.state = 'done'; s.heading += Math.PI * 0.7; say(t); };
-  return crate ? { id: 'raid', say: `Something smells of ${GOODS[crate].one}. Heave a crate over, and we never met.`, do: `Heave over a crate of ${GOODS[crate].one}`, ok: () => cargo()[crate] > 0, act: () => { const C = cargo(); C[crate]--; if (!C[crate]) delete C[crate]; off('They fish it out with a boathook, and sheer off.'); } }
-    : { id: 'raid', say: `Nice ship. Shame if something happened to her. ${cost} gold, Captain.`, do: 'Pay them off', cost, act: () => off('They count it, grinning, and sheer off.') };
+  const off = () => { s.hostile = false; s.engaged = false; s.state = 'done'; s.heading += Math.PI * 0.7; };
+  return crate ? { id: 'raid', say: `Something smells of ${GOODS[crate].one}. Heave a crate over, and we never met.`, do: `Heave over a crate of ${GOODS[crate].one}`, ok: () => cargo()[crate] > 0, act: () => { const C = cargo(); C[crate]--; if (!C[crate]) delete C[crate]; chip('crate', '-1', { bad: true }); off(); } }
+    : { id: 'raid', say: `Nice ship. Shame if something happened to her. ${cost} gold, Captain.`, do: 'Pay them off', cost, act: off };
 }
 const speak = shipSays, hush = shipHushed;   // in a bubble over her mast
 
@@ -112,14 +111,14 @@ export function callTick(dt) {
       continue;
     }
     if (s.call || s.state !== 'none' || s.sinking) continue;
-    if (s.special === 'regatta') { if (d < CALL_AT && !busy) { for (const q of G.traffic.ships) if (q.special === 'regatta') q.state = 'done'; say('They wave without slowing down. It is a race, and they are winning.'); } continue; }
+    if (s.special === 'regatta') { if (d < CALL_AT && !busy) { for (const q of G.traffic.ships) if (q.special === 'regatta') q.state = 'done'; } continue; }
     if ((s.crew && !s.crewDerelict) || s.special === 'market') { if (!s.spoke && s.state === 'none' && d < (s.crew === 'collectors' ? 62 : SPEAK_AT) && !rt.dig && !G.fishing.active && (!s.hostile || parleys(s)) && (s.crew !== 'tollmen' || s.asked)) { s.spoke = true; speak(s, crewSpeaks(s), s.crew === 'collectors'); } continue; }
     if (!plain(s)) continue;
     if (s.hostile) s.raider = true; else if (s.raider) { s.state = 'done'; continue; }   // one that has given up the chase does not wish you good morning
     if (s.hostile) { if (d < RAIDER_AT && s.hp >= s.maxHp && !s.submitted) { s.call = { t: 0, ...demand(s) }; speak(s, s.call.say); } continue; }
     if (s.mustDark == null) { s.mustDark = s.seed % 5 === 0 && tod.night > 0.6 && oilOn(); s.dark = s.mustDark; }   // now and then a ship at night with her lamp dry: seen late, and glad to be
     if (d > CALL_AT || busy) continue;
-    if (!s.dark && s.roll >= hailChance(s)) { s.state = 'refused'; say(REFUSALS[s.seed % REFUSALS.length], 4000); continue; }   // not everybody wants to talk, and it costs you no press to find out
+    if (!s.dark && s.roll >= hailChance(s)) { s.state = 'refused'; continue; }   // not everybody wants to talk, and it costs you no press to find out
     const c = pickCall(s, s.dark && state.oil > 30 ? 'light' : null); if (!c) { s.state = 'done'; continue; }
     startCall(s, c);
   }
@@ -127,7 +126,7 @@ export function callTick(dt) {
 export function startCall(s, c) {
   const S = G.ship; s.call = { t: 0, side: ((s.x - S.pos.x) * Math.cos(S.heading) + (s.z - S.pos.z) * Math.sin(S.heading)) >= 0 ? 1 : -1, ...c }; s.cruise = s.speed; s.state = 'open'; if (c.id === 'light') s.dark = true;
   state.stats.hails++;
-  if (c.plain) say(c.say, 5000); else speak(s, c.say, !!c.dark);
+  if (c.plain) mara('salute'); else speak(s, c.say, !!c.dark);
   if (!c.do) s.call.done = true;
 }
 /** interact.js: the nearest ship with something to say yes to */
@@ -143,7 +142,7 @@ export function answerCall(s) {
   const c = s.call; if (!c || c.done || (c.cost && state.gold < c.cost) || (c.ok && !c.ok())) return;
   c.done = true; hush(s); if (c.cost && !c.own) state.gold -= c.cost;   // (own: trade.js takes the price itself)
   if (s.cruise) s.speed = s.cruise;
-  if (G.audio) G.audio.play(c.cost ? 'buy' : 'ui', { vol: 0.5 });
+  if (G.audio) G.audio.play(c.cost ? 'buy' : 'ui', { vol: 0.5 }); if (c.cost) coins(-c.cost);
   c.act();
 }
 /** the schooner's race: no line and no marks, she shouts when it is over; who has made more way along the heading they set off on */
@@ -152,6 +151,6 @@ function raceTick(s, dt) {
   const run = (x, z, x0, z0) => (x - x0) * Math.sin(R.hd) - (z - z0) * Math.cos(R.hd), you = run(S.pos.x, S.pos.z, R.x, R.z), her = run(s.x, s.z, R.sx, R.sz);
   if (R.t < RACE_T && her - you < 90) return;
   s.race = null; s.speed = s.cruise || 7;
-  if (you > her) { state.gold += STAKE; cheer(0.06); if (G.audio) G.audio.play('buy'); speak(s, 'There! ... Yes, all right. Yours. Something was the matter with my sails.'); say(`+${STAKE} gold.`, 3500); }
-  else { state.gold = Math.max(0, state.gold - STAKE); speak(s, 'There! Mine, I think. Leave it with the harbour master, Captain. A pleasure.'); say(`-${STAKE} gold.`, 3500); }
+  if (you > her) { state.gold += STAKE; cheer(0.06); if (G.audio) G.audio.play('buy'); speak(s, 'There! ... Yes, all right. Yours. Something was the matter with my sails.'); coins(STAKE); }
+  else { state.gold = Math.max(0, state.gold - STAKE); speak(s, 'There! Mine, I think. Leave it with the harbour master, Captain. A pleasure.'); coins(-STAKE); }
 }

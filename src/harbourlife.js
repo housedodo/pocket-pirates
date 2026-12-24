@@ -224,7 +224,7 @@ export function takeStep(state, world, d, key) {
   const ended = !!s.end || a.step >= A.steps.length;
   if (ended) { a.done = true; news(state, 'arc', { arc: a.arc, where: a.homeName, at: key }); }
   L.touched = L.touched || {}; L.touched[d.id] = state.dayN;
-  return { toast: s.done + (s.gold ? ` (+${s.gold}g)` : ''), ended, arc: a.arc, dark: !!s.dark };
+  return { said: (s.done.match(/"[^"]+"/g) || []).map((q) => q.slice(1, -1)).join(' '), who: A.who, gold: s.gold || 0, ended, arc: a.arc, dark: !!s.dark };
 }
 
 // ---------------------------------------------------------------- gossip: what you did travels

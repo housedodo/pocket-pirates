@@ -11,6 +11,8 @@
 //   collectors the Quiet Hand (deep water only): a clean white ship with too many lanterns and slack grey sails. Never hostile, never
 //              hurt. Asks for a thing from the sea chest by name. Refused, she keeps you company.
 // State: state.story.crews[id] = { met, beat, day, ... }. Never before the cannons.
+import { shipSays } from '../ui/hailbubble.js';
+import { chip, voice, mara, written, quoted } from '../ui/tell.js';
 import { parleys } from './hailsignal.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
@@ -19,7 +21,6 @@ import { Builder } from '../builder.js';
 import { mats, psxMaterial, getAtlas } from '../psx.js';
 import { sunModel } from '../painted.js';
 import { TILE } from '../textures.js';
-import { toast } from '../ui/dom.js';
 import { sectorAt } from '../sectors.js';
 import { angleDiff, clamp } from '../util.js';
 import { tod } from '../daynight.js';
@@ -164,7 +165,7 @@ export function spawnCrew(id, x, z, st) {   // st: a livery key (only 'a' since 
   dress(s, id, st || SHIP_STYLE);
   const c = C(id); c.met++; c.day = state.dayN + state.time;
   if (derelict) s.crewDerelict = true;
-  if (handOn('gunner') && !derelict) setTimeout(() => toast(`Coyle, at the guns: "${GUNNER[id]}"`, false, 5000), 1500);   // the gunner reads her (systems/hands.js)
+  if (handOn('gunner') && !derelict) setTimeout(() => voice('Coyle, at the guns', GUNNER[id]), 1500);   // the gunner reads her (systems/hands.js)
   return s;
 }
 /** each frame (main.js): bring one in now and then; each kind keeps its own way of coming at you */
@@ -206,14 +207,14 @@ export function crewTick(dt) {
     else steer(s.heading, 6);
   } else if (s.crew === 'beggars' && !s.hostile) {
     if (s.state === 'none' && d > 26) steer(toYou, 4);
-    else if (s.shadow) { steer(toYou + Math.sin(rt.tNow * 0.1), Math.min(6, Math.max(3, d / 20))); if (tod.night > 0.6 && d < 60 && !s.tried) { s.tried = true; s.hostile = true; s.engaged = true; s.maxHp = s.hp = 25; toast('In the dark the Patience comes in fast. They are going to try to take it.', false, 5500); } }
+    else if (s.shadow) { steer(toYou + Math.sin(rt.tNow * 0.1), Math.min(6, Math.max(3, d / 20))); if (tod.night > 0.6 && d < 60 && !s.tried) { s.tried = true; s.hostile = true; s.engaged = true; s.maxHp = s.hp = 25; mara('patienceDark'); } }
   } else if (s.crew === 'collectors') {
     if (s.state === 'paid') steer(s.heading, 5);
     else {   // she keeps to windward of you, sailing straight into the wind as fast as she likes, her sails flat and empty
       const w = G.wind ? G.wind.dir : 0, ux = -Math.sin(w), uz = Math.cos(w), tx = S.pos.x + ux * 45, tz = S.pos.z + uz * 45;
       steer(toward(tx, tz), clamp(Math.hypot(tx - s.x, tz - s.z) / 4, 2, Math.max(9, S.speed + 3)), 0.9);
       if (rt.nerves != null && d < 120) rt.nerves = Math.min(1, rt.nerves + dt / 200);
-      if ((s.company = (s.company || 0) + dt) > COMPANY_T) { s.state = 'paid'; s.heading += Math.PI * 0.7; toast('The Quiet Hand turns away. Her lanterns go out, one by one.', false, 5000); }   // she tires of waiting (owner, 2026-12-04); she asks again at a later meeting
+      if ((s.company = (s.company || 0) + dt) > COMPANY_T) { s.state = 'paid'; s.heading += Math.PI * 0.7; }   // she tires of waiting (owner, 2026-12-04); she asks again at a later meeting
     }
   }
 }
@@ -228,7 +229,6 @@ function rig(s, t) {
 }
 function refuse(s, line) {
   s.hostile = true; s.engaged = true; s.fireCd = 1.2; s.state = 'none';
-  toast(line, false, 5000);
 }
 
 // ---- the ship screen (ui/shiptrade.js asks): what each one wants, and what comes of it
@@ -278,11 +278,11 @@ export function crewOffer(s, o) {
     case 'cw_board': {   // the Red Widow, adrift (wolves beat 3)
       c.beat = 3; s.state = 'paid';
       const text = 'Nobody aboard. Her log is open on the chart table. The last line, in Vosk\'s hand: "Found her. Lower in the water, as I said. She was ours all along."';
-      state.notes.push({ text, dark: true }); toast(text, true, 9000); G.closeModal(); return true;
+      state.notes.push({ text, dark: true }); written(quoted(text), true); G.closeModal(); return true;
     }
-    case 'cw_tribute': leave(); toast('Vosk takes the purse without counting it. "Not the one," she says, to nobody, and her ship turns away.', false, 6000); break;
+    case 'cw_tribute': leave(); shipSays(s, 'Not the one.'); break;
     case 'cw_wbluff':
-      if (c.beat >= 1 || Math.random() < 0.25) { leave(); toast('She looks a long time at your waterline. "No. Too high." She lets you pass.', false, 6000); }
+      if (c.beat >= 1 || Math.random() < 0.25) { leave(); shipSays(s, 'No. Too high.'); }
       else {   // (owner, 2026-12-02) she does not fire at once: a second short choice on the same screen. No running: she is faster
         s.line2 = '"They all say that." She does not draw. Not yet.'; s.round2 = true;
         s.offers = [
@@ -293,25 +293,25 @@ export function crewOffer(s, o) {
       }
       break;
     case 'cw_wlook': {   // hers: the Widow comes alongside and reads how the Gull sits in the water
-      const cg = state.story.cargo || {}, k = Object.keys(cg).find((g) => cg[g] > 0); let took;
-      if (k) { cg[k]--; if (!cg[k]) delete cg[k]; took = 'a crate from the hold'; } else { const n = Math.min(30, Math.floor(state.gold)); state.gold -= n; took = n ? 'a little gold' : 'nothing'; }
+      const cg = state.story.cargo || {}, k = Object.keys(cg).find((g) => cg[g] > 0); let took, n0 = 0;
+      if (k) { cg[k]--; if (!cg[k]) delete cg[k]; took = 'a crate from the hold'; } else { const n = Math.min(30, Math.floor(state.gold)); state.gold -= n; n0 = n; took = n ? 'a little gold' : 'nothing'; }
       c.beat = Math.max(c.beat, 1); leave();
-      toast(`Her people come over your rail. They look at the waterline a long time, and take ${took}. "Too high," says Vosk. "Not her."`, false, 7000); break; }
-    case 'cw_double': leave(); toast('Vosk takes both purses without counting. "Not the one," she says, and her ship turns away.', false, 6000); break;
-    case 'cw_fight': s.fireCd = 0.3; toast('"So." She draws.', false, 4000); break;
+      (took === 'nothing' ? 0 : chip(k ? 'crate' : 'coin', k ? '-1' : `-${n0}`, { bad: true }), shipSays(s, 'Too high. Not her.')); break; }
+    case 'cw_double': leave(); shipSays(s, 'Not the one.'); break;
+    case 'cw_fight': s.fireCd = 0.3; shipSays(s, 'So.'); break;
     case 'cw_toll': {
       c.paidN = (c.paidN || 0) + 1; c.paid = state.dayN; c.crossed = false; leave();
       const L = c.paidN === 1 ? 'He writes THE MERRY GULL in the ledger and blots it. "Paid. Good sailing."'
         : c.paidN === 3 ? 'He turns the ledger round to show you. Your ship is on every page, far ahead, every toll already paid. The hand is yours.'
         : c.paidN >= 5 ? '"You are paid up, Captain. All the way." He closes the ledger. He does not open it for you again.' : 'He writes it down. He does not look up.';
-      toast(L, c.paidN === 3, 8000); if (c.paidN === 3) state.notes.push({ text: 'The Toll\'s ledger: our ship on every page ahead, every toll paid, in my own hand.', dark: true });
+      (c.paidN === 1 || c.paidN >= 5 ? shipSays(s, quoted(L)) : c.paidN === 3 ? shipSays(s, 'You have paid these already, Captain. Every page of them. It is your hand.', true) : 0); if (c.paidN === 3) state.notes.push({ text: 'The Toll\'s ledger: our ship on every page ahead, every toll paid, in my own hand.', dark: true });
       if (c.paidN >= 5) c.paid = state.dayN + 1e5;   // never again
       break;
     }
-    case 'cw_crate': { const cg = state.story.cargo || {}; const k = Object.keys(cg).find((g) => cg[g] > 0); if (!k) return true; cg[k]--; if (!cg[k]) delete cg[k]; c.paid = state.dayN; leave(); toast('He takes the crate and writes it down as paid in full.', false, 5000); break; }
+    case 'cw_crate': { const cg = state.story.cargo || {}; const k = Object.keys(cg).find((g) => cg[g] > 0); if (!k) return true; cg[k]--; if (!cg[k]) delete cg[k]; c.paid = state.dayN; leave(); (chip('crate', '-1', { bad: true }), shipSays(s, 'Paid in full.')); break; }
     case 'cw_tbluff': {
       let lv = 0; for (const r of Object.values(state.rep || {})) lv = Math.max(lv, Math.min(3, Math.floor((r.visits + 2 * r.deliveries) / 3)));
-      if (Math.random() < 0.2 + 0.18 * lv) { c.paid = state.dayN; leave(); toast('He runs his pen down a page and finds something. "So you are." He lets you go.', false, 6000); }
+      if (Math.random() < 0.2 + 0.18 * lv) { c.paid = state.dayN; leave(); shipSays(s, 'So you are.'); }
       else { if (!c.crossed) mark('crown', -2); c.crossed = true; refuse(s, 'He looks at you for a long moment, then closes the ledger. Her gunports open.'); }   // the Crown hears of it (systems/standing.js)
       break;
     }
@@ -320,19 +320,16 @@ export function crewOffer(s, o) {
       if (o.id === 'cw_water') { const S = state.story.stores; S.food -= 1; S.water -= 1; }
       if (o.id === 'cw_kit') state.patchKits--;
       c.helped = (c.helped || 0) + 1; c.beat = Math.min(3, c.helped); leave(); bumpMood(0.08); mark('free', 2);   // the Cays hear of it
-      const L = c.helped === 1 ? 'The children wave until they are out of sight. The woman does not; she nods once, and writes your ship\'s name on the inside of the hatch.'
-        : c.helped === 2 ? 'This time she has something for you: a scrap of chart, a cross on it in the shallows. "My husband found that. He did not come back from it. You might."'
-        : 'They are looking for somewhere to stop for good. She asks about the stilt hut on the Sandbar Cays. "Nobody lives there?" You do not know what to tell her.';
-      toast(L, false, 8000);
+      shipSays(s, c.helped === 1 ? 'The Merry Gull. I will write that down.' : c.helped === 2 ? 'My husband found that. He did not come back from it. You might.' : 'That hut on stilts, on the Sandbar Cays. Nobody lives there?');
       if (c.helped === 2) { state.story.patienceChart = state.dayN; revealWreck(G.world, 'husband', 'the Patience'); }   // her husband's boat goes on the chart (systems/wrecks.js)
       if (c.helped >= 3) state.story.patienceHome = state.dayN;   // shallows.js: they live at the stilt hut now
       break;
     }
-    case 'cw_no': s.shadow = true; s.state = 'done'; c.refused = (c.refused || 0) + 1; toast('They watch you go. A while later, their patched sail is still behind you.', false, 5000); break;
-    case 'cw_give': { const it = (state.story.chest || []).find((x) => x.id === s.want && !x.sold); if (it) it.sold = true; c.beat = 1; leave(); toast('They take it as if it had been lent. "Thank you. That is one." The lanterns go away down the wind.', true, 7000); break; }
-    case 'cw_number': { c.beat = 2; leave(); const n = state.hut.rolls[state.hut.rolls.length - 1].n; toast(`You tell them. They do not write it down. "We know," they say. "We wanted to hear you say it."`, true, 7000); state.story.toldNumber = n; break; }
-    case 'cw_look': c.beat = 3; leave(); toast('They hold up a figurehead, wet and old. It is your own. She is still at your bow.', true, 9000); break;
-    case 'cw_keep': s.state = 'none'; s.offers = null; toast('"Of course." They do not go anywhere.', true, 4000); break;
+    case 'cw_no': s.shadow = true; s.state = 'done'; c.refused = (c.refused || 0) + 1; break;
+    case 'cw_give': { const it = (state.story.chest || []).find((x) => x.id === s.want && !x.sold); if (it) it.sold = true; c.beat = 1; leave(); shipSays(s, 'Thank you. That is one.', true); break; }
+    case 'cw_number': { c.beat = 2; leave(); const n = state.hut.rolls[state.hut.rolls.length - 1].n; shipSays(s, 'We know. We wanted to hear you say it.', true); state.story.toldNumber = n; break; }
+    case 'cw_look': c.beat = 3; leave(); mara('figurehead', '', true); break;
+    case 'cw_keep': s.state = 'none'; s.offers = null; shipSays(s, 'Of course.', true); break;
     default: return false;
   }
   return true;
@@ -341,7 +338,7 @@ export function crewOffer(s, o) {
 export function crewStruck(s) {
   if (!s.crew) return false;
   s.hp = 1; s.struck = true; s.engaged = false; s.rig = s.rig ?? 0.3;
-  toast(`The ${s.name} strikes her colours. Come alongside and board her (E).`, false, 5500);
+  mara('struck');
   return true;
 }
 export function crewBoarded(s) {

@@ -1,5 +1,6 @@
 // The harbour screens: the board (errands, commissions, letters, passengers), the market, the tavern (rest, harbour life, games),
 // the shipwright, greetings at the pier, the ship's companions, and the marks that tell the tutorial where to click.
+import { chip, coins, nope, voice, mara, written, quoted } from './tell.js';
 import { talkAt } from '../systems/quaytalk.js';
 import { bindRebuild, mendStage, rebuildRows } from '../systems/rebuild.js';
 import { seatRows, bindSeatRows, seatStepDone } from '../systems/seats.js';
@@ -34,10 +35,10 @@ import { lineAhead, takeLine } from '../systems/crown.js';
 import { purseAt, takePurse } from '../systems/race.js';
 import { drownedTake, drownedOpen, caysAsleep, regionAt, OIL_SELL, sellMul, buyMul, marketNote, caysQuiet, takeJob, clockAt, nowD, jobPay, DAY_SECONDS, recordMarks } from '../regions.js';
 import { pierOf } from '../world.js';
-import { $, toast } from './dom.js';
+import { $ } from './dom.js';
 import { isMarketDay, isFestival, waterAt } from '../systems/calendar.js';
 import { addMark } from '../systems/storyflags.js';
-import { sightsAt, afterHut, firstTime, CANDLE, OAR } from '../customs.js';
+import { sightsAt, afterHut, firstTime, CANDLE } from '../customs.js';
 import { layoutHarbour } from './harbourlayout.js';   // the calm panel: Hand in, Work, Word and Info, one-line cards, a detail strip (owner, 2026-12-02)
 import { placesOn, placesOff, renderPlaces } from './harbourplaces.js';
 
@@ -59,7 +60,7 @@ export function handIn(q, d, short = false) {
     state.serial[d.id + '#c'] = (state.serial[d.id + '#c'] || 0) + 1;
     state.quests = state.quests.filter((x) => x.id !== q.id); G.sea.syncQuests(state.quests.filter((x) => x.id === state.tracked));
     state.stats.commissions = (state.stats.commissions || 0) + 1;
-    toast(`They count the fruit twice and look at you. ${sh.miss} short. They pay for what is there, and a little less. (+${sh.pay} gold)`, false, 7000);
+    (coins(sh.pay), voice('harbourmaster', `${sh.miss} short, Captain. I will pay for what is here.`));
     G.audio.play('buy'); return;
   }
   if (questProgress(q, state) < need) return;
@@ -71,7 +72,7 @@ export function handIn(q, d, short = false) {
   state.quests = state.quests.filter((x) => x.id !== q.id);
   G.sea.syncQuests(state.quests.filter((q) => q.id === state.tracked));
   state.stats.commissions = (state.stats.commissions || 0) + 1;
-  if (!q.seat || q.reward) toast(q.seat ? `+${q.reward} gold` : `Commission done: ${questTitle(q, rt.dread)} (+${q.reward} gold)`, rt.dread > 0.5, q.seat ? 3500 : 6000);
+  if (!q.seat || q.reward) (q.seat ? 0 : chip('check', questTitle(q, rt.dread)), coins(q.reward));
   G.audio.play('treasure');
   if (q.seat) seatStepDone(q);   // one of the six: what they say to it opens on the card (systems/seats.js)
 }
@@ -82,7 +83,6 @@ export function acceptCommission(o) {
   state.quests.push(q);
   if (!state.tracked) state.tracked = q.id;
   G.sea.syncQuests(state.quests.filter((q) => q.id === state.tracked));
-  toast(`Commission taken: ${questTitle(q, rt.dread)}`, false, 5000);
   G.audio.play('buy');
 }
 export const REST_LINES = ['You sleep like a stone. Gulls wake you at dawn.', 'Somebody snored all night. Possibly you.', 'You dream of warm water and wake up hungry.'];
@@ -99,10 +99,10 @@ export function restAtTavern(cost) {
     state.time = 6 / 24; state.story.restDay = state.dayN;   // Mara is rested
     state.hp = G.ship.mods.maxHp;
     $('fade').classList.remove('on');
-    toast(dk ? REST_DARK[Math.floor(Math.random() * REST_DARK.length)] : REST_LINES[Math.floor(Math.random() * REST_LINES.length)], dk, 6000);
+    (dk && !state.story.sleepTalk ? (state.story.sleepTalk = 1, voice('innkeeper', 'You talked all night, Captain. It was not your voice.', true)) : 0);
     G.objectives.remark('rested', rt.dread);
-    { const x = hbd ? G.threads.onRest(hbd) : ''; if (x) setTimeout(() => toast(x, true, 8000), 2400); }
-    if (!state.story.tellRoom && G.lateTell()) { state.story.tellRoom = 1; setTimeout(() => toast('The innkeeper counted heads last night, got one, and charged you for one.', false, 7000), 4200); }   // a tell: never counted
+    { const x = hbd ? G.threads.onRest(hbd) : ''; if (x) setTimeout(() => mara(x), 2400); }
+    if (!state.story.tellRoom && G.lateTell()) { state.story.tellRoom = 1; setTimeout(() => voice('innkeeper', 'I counted heads last night, Captain. I got one, so I have charged you for one.'), 4200); }   // a tell: never counted
   }, 1100);
 }
 export function renderHarbour() {
@@ -196,35 +196,35 @@ function renderHarbourPane() {
       if (state.gold < chartCost) return; state.gold -= chartCost; state.charts[d.id] = true;
       const k = G.revealAround(d.x, d.z);
       const note = G.CHART_NOTES[d.custom]; if (note) state.notes.push({ text: `${d.name}'s chart: ${note}`, dark: ['nochildren', 'statues', 'bells'].includes(d.custom) });
-      toast(k ? `A hand-drawn chart of ${d.name}'s waters. ${k} island${k > 1 ? 's' : ''} added to your map.` : `A hand-drawn chart of ${d.name}'s waters. You know them all already. It is a lovely drawing.`, false, 6000);
+      chip('pin', k ? `+${k}` : '0');
       G.audio.play('buy'); renderHarbour(); });
     const ja = $('jobAccept');
-    if (ja) ja.addEventListener('click', () => { takeLine(d, j); state.job = takeJob(state, j); toast(j.due != null ? `Delivery taken: ${j.toName}, by ${clockAt(j.due)}.` : `Delivery taken: ${j.toName} (pays ${j.reward}g on arrival)`, j.dark); G.audio.play('buy'); renderHarbour(); });
+    if (ja) ja.addEventListener('click', () => { takeLine(d, j); state.job = takeJob(state, j); chip('crate', j.toName, { dark: j.dark }); G.audio.play('buy'); renderHarbour(); });
     pane.querySelectorAll('.thrAct').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.act; G.threads.harbourAct(id, d); if (id === 'hollow') return; renderHarbour(); }));
     const tkp = $('takePet'); if (tkp) tkp.addEventListener('click', () => { takePet(tkp.dataset.pet); renderHarbour(); });
     pane.querySelectorAll('.lifeStep').forEach((b) => b.addEventListener('click', () => {
       const r = life.takeStep(state, G.world, d, b.dataset.k); if (!r) return;
-      toast(r.toast, r.dark, 7000); G.audio.play(r.ended ? 'discover' : 'ui', { vol: r.ended ? 0.5 : 0.4 });
-      if (r.ended) { G.autosave(); setTimeout(() => toast(`${d.name} will not be quite the same again.`, r.dark, 5000), 2600); }
+      (coins(r.gold || 0), r.said ? voice(r.who, r.said) : 0); G.audio.play(r.ended ? 'discover' : 'ui', { vol: r.ended ? 0.5 : 0.4 });
+      if (r.ended) { G.autosave(); }
       renderHarbour(); }));
     bindHarbourRows(pane, d, renderHarbour);
     const tl = $('takeLetter'); if (tl) tl.addEventListener('click', () => { takeLetter(tl.dataset.letter); renderHarbour(); });
-    const tpu = $('takePurse'); if (tpu) tpu.addEventListener('click', () => { const g = takePurse(); toast(`+${g} gold`, false, 4000); G.audio.play('treasure'); renderHarbour(); });
+    const tpu = $('takePurse'); if (tpu) tpu.addEventListener('click', () => { const g = takePurse(); coins(g); G.audio.play('treasure'); renderHarbour(); });
     const dv = $('doDeliver'); if (dv) dv.addEventListener('click', () => { G.completeJobIfHere(d); renderHarbour(); });
     const dp = $('doDropoff'); if (dp) dp.addEventListener('click', () => {
       const p = state.passenger, two = !state.story.berths && !(state.stats.passengers || 0);   // the first fare is paid for two berths; the harbourmaster looks for the other one (once, never explained)
       if (two) { state.story.berths = 1; p.reward *= 2; markSeen(state, 'CL-H1-berth'); }
       state.gold += p.reward; state.passenger = null; state.stats.passengers = (state.stats.passengers || 0) + 1;
-      repOf(state, d.id).deliveries++; toast(`${p.name} waves goodbye from the pier. (+${p.reward}g${two ? ', two berths' : ''})`, false, 6000); G.audio.play('treasure');
-      if (two) setTimeout(() => toast('"And the other one?" The harbourmaster looks along your deck, then shrugs and stamps the book.', false, 7000), 2200);
+      repOf(state, d.id).deliveries++; (chip('guest', p.name), coins(p.reward)); G.audio.play('treasure');
+      if (two) setTimeout(() => voice('harbourmaster', 'And the other one?'), 2200);
       if (!two && state.crew.length < 2 && Math.random() < 0.3 && !state.crew.some((c) => c.name === p.name)) {   // now and then a passenger asks to sail along for a few days
         const ids = Object.keys(TRAITS); G.signOn({ name: p.name, look: 'who did not want to get off', trait: ids[Math.floor(Math.random() * ids.length)], wish: { kind: 'volcano', text: 'wants to see a fire mountain', done: false }, cost: 0 }, 3);
-        setTimeout(() => toast(`${p.name} asks to sail along for a few days. (${TRAITS[state.crew[state.crew.length - 1].trait].name} joins the crew.)`, false, 7000), 1800);
+        setTimeout(() => voice(p.name, 'Would you mind, Captain, if I stayed on a few days?'), 1800);
       }
       renderHarbour(); });
     const tp = $('takePass'); if (tp) tp.addEventListener('click', () => {
       state.passenger = pass; state.serial[d.id + '#p'] = (state.serial[d.id + '#p'] || 0) + 1; state.tracked = 'passenger';
-      toast(`${pass.name} ${/&/.test(pass.name) ? 'come' : 'comes'} aboard, bound for ${pass.toName}.`, false, 5000); renderHarbour(); });
+      chip('guest', pass.toName); renderHarbour(); });
     pane.querySelectorAll('[data-hand]').forEach((b) => b.addEventListener('click', () => { handIn(state.quests.find((q) => q.id === b.dataset.hand), d); renderHarbour(); }));
     pane.querySelectorAll('[data-short]').forEach((b) => b.addEventListener('click', () => { handIn(state.quests.find((q) => q.id === b.dataset.short), d, true); renderHarbour(); }));
     pane.querySelectorAll('[data-accept]').forEach((b) => b.addEventListener('click', () => { acceptCommission(offers.find((o) => o.id === b.dataset.accept)); renderHarbour(); }));
@@ -236,7 +236,7 @@ function renderHarbourPane() {
       const f = G.falseRumour(d), t = f || r.d, dist = f ? f.dist : r.dist;   // not everything a sailor says is true; nothing tells you which
       state.rumoured[t.id] = { name: t.name, x: Math.round(t.x), z: Math.round(t.z), source: `a drunk in ${d.name}`, found: false };
       if (f) state.rumoured[t.id].fake = f.variant;
-      toast(`Rumour: ${t.name}, ${bearingName(t.x - pierOf(d).x, t.z - pierOf(d).z)} of here, ~${Math.round(Math.hypot(t.x - pierOf(d).x, t.z - pierOf(d).z))}. Marked on your map.`, rt.dread > 0.5, 7000);
+      chip('pin', t.name);
       G.audio.play('buy'); renderHarbour();
     });
   } else if (rt.hbTab === 'market' && rt.hbPaper && paper.thisWeeks(state)) {   // the paper, open
@@ -253,7 +253,7 @@ function renderHarbourPane() {
       const tk = drownedTake(state); if (tk) tk.take();
       state.oil = oilCap(state.upgrades); state.patchKits = 3; state.hp = G.ship.mods.maxHp;
       (state.story.placeSet = state.story.placeSet || {})[d.id] = state.dayN;
-      toast(tk ? `They fill the lamp, fold sailcloth into the locker and mend the hull. They keep ${tk.label}. Nobody says thank you.` : 'They fill the lamp, fold sailcloth into the locker and mend the hull. They ask for nothing. That is worse.', true, 7000);
+      mara('drownedTake');
       G.audio.play('buy'); renderHarbour(); });
   } else if (rt.hbTab === 'market') {
     const hg = state.haggle && state.haggle.id === d.id && state.haggle.day === state.dayN ? state.haggle : null, hm = (hg ? hg.mult : 1) * (feastAt(d) ? 1.2 : 1) * FL.sell / G.dreamCost(d.id) * (isMarketDay() ? 1.25 : 1) * (G.threads.touched(d) ? 1.15 : 1) * G.threads.priceMul(d);
@@ -303,19 +303,19 @@ function renderHarbourPane() {
     if (!FL.back && SV('yard')) html += `<div class="sec">SHIPYARD</div><div class="qrow"><div><b>${pxi('paint')} Fit what you have found: paint, sails, pennants, figureheads</b></div><button id="openYard">Open</button></div>`;
     pane.innerHTML = html;
     { const bc = $('buyChain'); if (bc) bc.addEventListener('click', () => { if (state.gold < chainCost) return; state.gold -= chainCost; state.story.chain = (state.story.chain || 0) + 10; G.audio.play('buy'); renderHarbour(); }); }
-    { const bs = $('buyStores'); if (bs) bs.addEventListener('click', () => { if (fillStores(storeMul, FL.stores, nw)) { G.audio.play('buy'); toast(nw ? 'The bread locker is stocked.' : 'The casks are filled and the bread locker stocked.', false, 3000); } renderHarbour(); }); }
+    { const bs = $('buyStores'); if (bs) bs.addEventListener('click', () => { if (fillStores(storeMul, FL.stores, nw)) { G.audio.play('buy'); } renderHarbour(); }); }
     pane.querySelectorAll('[data-tbuy]').forEach((b) => b.addEventListener('click', () => { if (tradeBuy(d.region, b.dataset.tbuy, discount(rep) * (handOn('trader') ? 0.9 : 1) * FL.buy)) G.audio.play('buy'); renderHarbour(); }));
-    pane.querySelectorAll('[data-tsell]').forEach((b) => b.addEventListener('click', () => { const nSold = (cargo()[b.dataset.tsell] || 0), g = sellAll(d.region, b.dataset.tsell, hm * (handOn('trader') ? 1.1 : 1) * charterSell(d.region)); if (g && !FL.back) { const rr = repOf(state, d.id); rr.sold = (rr.sold || 0) + nSold; noteSold(d, b.dataset.tsell); } if (g) { G.audio.play('buy'); toast(`Sold for ${g} gold.`, false, 2500); } renderHarbour(); }));
+    pane.querySelectorAll('[data-tsell]').forEach((b) => b.addEventListener('click', () => { const nSold = (cargo()[b.dataset.tsell] || 0), g = sellAll(d.region, b.dataset.tsell, hm * (handOn('trader') ? 1.1 : 1) * charterSell(d.region)); if (g && !FL.back) { const rr = repOf(state, d.id); rr.sold = (rr.sold || 0) + nSold; noteSold(d, b.dataset.tsell); } if (g) { G.audio.play('buy'); coins(g); } renderHarbour(); }));
     { const bk = $('buyKit'); if (bk) bk.addEventListener('click', () => { const kc = Math.ceil(35 * discount(rep) * G.costMul() * buyMul(d, 'kit') * localMul(d, 'kit')); if (state.gold < kc || state.patchKits >= 3) return; state.gold -= kc; state.patchKits++; G.audio.play('buy'); renderHarbour(); }); }
-    { const bo = $('buyOil'); if (bo) bo.addEventListener('click', () => { const { cost } = G.buyOil(discount(rep) * G.costMul()); if (state.gold < cost) return; state.gold -= cost; state.oil = oilCap(state.upgrades); G.audio.play('buy'); toast('The lantern is full.', false, 2500); renderHarbour(); }); }
-    const sf = $('sellFish'); if (sf) sf.addEventListener('click', () => { state.gold += fishVal; toast(`Sold ${sale.fish.length} fish for ${fishVal} gold.`);
-      if (state.story.hook === 'aboard' && sale.fish.some((c) => c.hooked)) { state.story.hook = 'sold'; setTimeout(() => toast('"Second one this week," says the fishmonger, and drops the hook in a jar.', false, 7000), 1600); } state.catch = sale.fishLeft; G.audio.play('buy'); renderHarbour(); });
+    { const bo = $('buyOil'); if (bo) bo.addEventListener('click', () => { const { cost } = G.buyOil(discount(rep) * G.costMul()); if (state.gold < cost) return; state.gold -= cost; state.oil = oilCap(state.upgrades); G.audio.play('buy'); chip('lamp', '+'); renderHarbour(); }); }
+    const sf = $('sellFish'); if (sf) sf.addEventListener('click', () => { state.gold += fishVal; coins(fishVal);
+      if (state.story.hook === 'aboard' && sale.fish.some((c) => c.hooked)) { state.story.hook = 'sold'; setTimeout(() => voice('market', 'Second one this week.'), 1600); } state.catch = sale.fishLeft; G.audio.play('buy'); renderHarbour(); });
     const sb = $('sellBright'); if (sb) sb.addEventListener('click', () => {
       const cb = G.threads.c, hold = state.catch.filter((f) => f.bright), v = Math.round(hold.reduce((a, f) => a + f.value, 0) * 2.2);
       state.gold += v; state.catch = state.catch.filter((f) => !f.bright); if (cb) cb.end = 'sold'; addMark('salt');
-      toast(`+${v} gold. He does not weigh it. He lifts it once, nods, and is not on the quay when you look again.`, false, 8000); G.audio.play('buy'); renderHarbour(); });
-    { const so = $('sellOil'); if (so) so.addEventListener('click', () => { const v = Math.round((state.oil - 10) * OIL_SELL * hm); state.gold += v; state.oil = 10; G.audio.play('buy'); toast(`The Guild takes the oil: +${v} gold.`, false, 3500); renderHarbour(); }); }
-    const sfr = $('sellFruit'); if (sfr) sfr.addEventListener('click', () => { state.gold += fruitVal; toast(`Sold fruit for ${fruitVal} gold.`); state.fruit = { ...sale.fruitLeft }; G.audio.play('buy'); renderHarbour(); });
+      coins(v); G.audio.play('buy'); renderHarbour(); });
+    { const so = $('sellOil'); if (so) so.addEventListener('click', () => { const v = Math.round((state.oil - 10) * OIL_SELL * hm); state.gold += v; state.oil = 10; G.audio.play('buy'); coins(v); renderHarbour(); }); }
+    const sfr = $('sellFruit'); if (sfr) sfr.addEventListener('click', () => { state.gold += fruitVal; coins(fruitVal); state.fruit = { ...sale.fruitLeft }; G.audio.play('buy'); renderHarbour(); });
     if ($('buyAmmo')) $('buyAmmo').addEventListener('click', () => { if (state.gold < ammoCost) return; state.gold -= ammoCost; state.ammo += 10; G.audio.play('buy'); renderHarbour(); });
     { const oy = $('openYard'); if (oy) oy.addEventListener('click', () => G.openModal('yard')); }
     { const bp = $('buyPaper'); if (bp) bp.addEventListener('click', () => {
@@ -323,12 +323,12 @@ function renderHarbourPane() {
       const fac = sectorAt(d.x, d.z, state.seed).faction;
       state.gold -= paper.PAPER_COST;
       const p = life.lifeOf(state).paper = paper.printPaper(state, d, { dread: rt.dread, faction: fac.id, factionName: fac.name, frontOn: unlocked(state, 'passengers') });
-      rt.hbPaper = true; G.audio.play('buy'); toast(paper.BUY_LINE[p.stage], p.stage >= 3, 4000); renderHarbour(); }); }
+      rt.hbPaper = true; G.audio.play('buy'); renderHarbour(); }); }
     { const rp = $('readPaper'); if (rp) rp.addEventListener('click', () => { rt.hbPaper = true; G.audio.play('ui', { vol: 0.3 }); renderHarbour(); }); }
     const hgb = $('haggle'); if (hgb) hgb.addEventListener('click', () => {
       rollCheck(state, { label: 'Talk', kind: 'talk', dc: 12, harbour: d.id, extra: lvl ? [['standing', lvl]] : [] }, (ok, n) => {
         state.haggle = { id: d.id, day: state.dayN, n, mult: ok ? (n === 20 ? 1.5 : 1.3) : n === 1 ? 0.8 : 0.9 };
-        toast(ok ? 'The fishmonger laughs and gives in.' : n === 1 ? 'The fishmonger spits on the planks. By noon the whole harbour has heard.' : 'The fishmonger folds their arms. Prices just got worse.', false, 4000); if (!ok && n <= 5 && afterHut(state) && firstTime(state, 'candle')) setTimeout(() => toast(CANDLE, false, 6000), 4200); if (rt.harbourIsl) renderHarbour(); }); });
+        voice('market', ok ? 'All right, all right. Robbery, in daylight.' : n === 1 ? 'For that? Wait till I tell the others.' : 'Now it costs more.'); if (!ok && n <= 5 && afterHut(state) && firstTime(state, 'candle')) setTimeout(() => voice('Somebody at the next stall', quoted(CANDLE)), 4200); if (rt.harbourIsl) renderHarbour(); }); });
   } else if (rt.hbTab === 'tavern') {
     html += feelLine(FL.tavern);
     if (G.lifeOn()) {   // the house dish, the local game, and the old story this harbour keeps (harbourlife.js)
@@ -358,7 +358,7 @@ function renderHarbourPane() {
       rt.pendingHand = hand;
     } else html += '<small>A fiddler, a fire, a lot of very old chairs. Nobody here knows you yet.</small>';
     pane.innerHTML = html;
-    { const ed = $('eatDish'); if (ed) ed.addEventListener('click', () => { const dish = life.DISHES[d.style] || life.DISHES.classic, dc = Math.ceil(dish.cost * G.costMul()); if (state.gold < dc) return; state.gold -= dc; toast(`${dish.name}. ${life.eat(state, d)} (${dish.text})`, false, 7000); G.audio.play('buy'); renderHarbour(); }); }
+    { const ed = $('eatDish'); if (ed) ed.addEventListener('click', () => { const dish = life.DISHES[d.style] || life.DISHES.classic, dc = Math.ceil(dish.cost * G.costMul()); if (state.gold < dc) return; state.gold -= dc; (life.eat(state, d), chip('check', dish.name)); G.audio.play('buy'); renderHarbour(); }); }
     { const pl = $('playLocal'); if (pl) pl.addEventListener('click', () => {
       if (state.gold < 5 || life.playedToday(state, d)) return; state.gold -= 5; const isl = rt.harbourIsl, gm = life.gameOf(d);
       G.openModal('local'); rt.harbourIsl = isl;
@@ -367,26 +367,26 @@ function renderHarbourPane() {
         if (pr.gold) state.gold += pr.gold + 5;
         if (pr.ev && tier === 2) life.news(state, 'game', { where: d.name, game: gm.event, at: d.id });
         setTimeout(() => { rt.harbourIsl = isl; rt.hbTab = 'tavern'; if (rt.modal === 'local' || !rt.modal) { G.closeModal(true); rt.harbourIsl = isl; G.openModal('harbour'); }
-          if (pr.gold) toast(`+${pr.gold + 5} gold${pr.ev ? ' (festival prize)' : ''}${pr.keep ? `. And a keepsake: ${pr.keep.name}.` : ''}`, false, 6000); }, 30);
+          if (pr.gold) (coins(pr.gold + 5), pr.keep ? chip('star', pr.keep.name) : 0); }, 30);
       }); }); }
     { const tf = $('takeFrag'); if (tf) tf.addEventListener('click', () => { const fr = life.fragmentAt(state, d, true); if (!fr || fr.locked) return; const n = life.takeFragment(state, d, fr);
-      toast(fr.text, true, 14000); setTimeout(() => toast(`Written in your journal. (${n} of ${life.FRAG_TOTAL} old stories)`, false, 5000), 1500);
-      if (fr.mara) setTimeout(() => toast('Mara does not say anything for a long while.', false, 6000), 7000);   // her village, in an earlier dream; she never explains
+      written(fr.text, true); setTimeout(() => chip('page', `${n} / ${life.FRAG_TOTAL}`), 1500);
+      if (fr.mara)   // her village, in an earlier dream; she never explains
       G.audio.play('ui'); renderHarbour(); }); }
     { const rb = $('restBed'); if (rb) rb.addEventListener('click', () => restAtTavern(Math.ceil(8 * discount(rep) * G.costMul()))); }
     const af = $('askFish'); if (af) af.addEventListener('click', () => {
       const cl = G.threads.c;
-      if (cl && !cl.found && !cl.rumoured && state.fishAsk[d.id] !== state.dayN && Math.random() < 0.5) { cl.rumoured = true; state.fishAsk[d.id] = state.dayN; toast(`A fisher at the quay: "Out by ${cl.src.name} the water has gone a shade I have no word for. Nobody eats the fish there twice."`, false, 11000); G.audio.play('ui'); renderHarbour(); return; }
+      if (cl && !cl.found && !cl.rumoured && state.fishAsk[d.id] !== state.dayN && Math.random() < 0.5) { cl.rumoured = true; state.fishAsk[d.id] = state.dayN; voice('fisher', `Out by ${cl.src.name} the water has gone a shade I have no word for. Nobody eats the fish there twice.`); G.audio.play('ui'); renderHarbour(); return; }
       const unheard = FISH.filter((f) => !f.dark && !state.fishHeard[f.id]); if (!unheard.length || state.fishAsk[d.id] === state.dayN) return;
       const f = unheard[Math.floor(Math.random() * unheard.length)];
       state.fishHeard[f.id] = true; state.fishAsk[d.id] = state.dayN;
-      toast(`A fisher at the quay: "${HABITAT[f.id].say}" (Fisherman's log)`, false, 9000); G.audio.play('ui'); renderHarbour();
+      voice('fisher', HABITAT[f.id].say); G.audio.play('ui'); renderHarbour();
     });
     bindHandRows(pane, d, renderHarbour);
     const hh = $('hireHand'); if (hh) hh.addEventListener('click', () => {
       const h = rt.pendingHand; if (!h || state.gold < h.cost || state.crew.length >= 2) return;
-      state.gold -= h.cost; G.signOn(h, h.stay || 4); G.audio.play('buy'); toast(`${h.name} signs on. ${h.name} nods once and says nothing.`, false, 5000); if (afterHut(state) && firstTime(state, 'oar')) setTimeout(() => toast(OAR, false, 6000), 5200); G.objectives.remark('crew', rt.dread); renderHarbour(); });
-    pane.querySelectorAll('[data-dismiss]').forEach((b) => b.addEventListener('click', () => { state.crew = state.crew.filter((c) => c.name !== b.dataset.dismiss); toast(`${b.dataset.dismiss} goes ashore with a small wave.`); renderHarbour(); }));
+      state.gold -= h.cost; G.signOn(h, h.stay || 4); G.audio.play('buy'); chip('crew', h.name); if (afterHut(state) && firstTime(state, 'oar')) setTimeout(() => mara('oar'), 5200); G.objectives.remark('crew', rt.dread); renderHarbour(); });
+    pane.querySelectorAll('[data-dismiss]').forEach((b) => b.addEventListener('click', () => { state.crew = state.crew.filter((c) => c.name !== b.dataset.dismiss); chip('crew', b.dataset.dismiss); renderHarbour(); }));
     if ($('playPig')) $('playPig').addEventListener('click', () => { if (state.gold < 10) return; state.gold -= 10; state.stats.pig = (state.stats.pig || 0) + 1; const isl = rt.harbourIsl; G.openModal('pig'); rt.pigHome = isl; G.pig.start(G.LOCALS[Math.floor(Math.random() * G.LOCALS.length)], 10); });
   } else {
     if (rt.hbShipLine) html += `<p class="quote">${rt.hbShipLine}</p>`;
@@ -412,8 +412,8 @@ function renderHarbourPane() {
     pane.innerHTML = html;
     pane.querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', () => buyUpgrade(b.dataset.id)));
     pane.querySelectorAll('button[data-gbuy]').forEach((b) => b.addEventListener('click', () => buyGear(b.dataset.gbuy, d, rep)));
-    pane.querySelectorAll('button[data-gleave]').forEach((b) => b.addEventListener('click', () => { leave(b.dataset.gleave, d.id); G.audio.play('ui'); toast(`The ${b.dataset.gleave === 'bell' ? 'bell' : 'boat'} stays here, on the quay, until you come back for it.`, false, 4000); renderHarbour(); }));
-    pane.querySelectorAll('button[data-gtake]').forEach((b) => b.addEventListener('click', () => { takeBack(b.dataset.gtake); G.audio.play('ui'); toast(`The ${b.dataset.gtake === 'bell' ? 'bell' : 'boat'} comes back aboard.`, false, 3000); renderHarbour(); }));
+    pane.querySelectorAll('button[data-gleave]').forEach((b) => b.addEventListener('click', () => { leave(b.dataset.gleave, d.id); G.audio.play('ui'); renderHarbour(); }));
+    pane.querySelectorAll('button[data-gtake]').forEach((b) => b.addEventListener('click', () => { takeBack(b.dataset.gtake); G.audio.play('ui'); renderHarbour(); }));
     rt.upFlash = null;
   }
   if (hurt) {   // the burned market: what it needs, and the man with the cart (food and water, oil)
@@ -459,8 +459,8 @@ export function lettersAt(d) {
 }
 // ---- ship's companions: a stray cat on the pier and a gull on a piling. Optional, harbour events, never needed for anything.
 export const PETS = {
-  cat: { title: 'A ginger cat on the pier', sub: 'she has been watching your ship all morning', btn: 'Take her aboard', toast: 'The cat steps aboard as if she had paid for the ticket.' },
-  gull: { title: 'A gull on the piling', sub: 'it eyes your catch and not much else', btn: 'Offer a fish', toast: 'The gull hops onto the rail. It has opinions about your sailing.' },
+  cat: { title: 'A ginger cat on the pier', sub: 'she has been watching your ship all morning', btn: 'Take her aboard' },
+  gull: { title: 'A gull on the piling', sub: 'it eyes your catch and not much else', btn: 'Offer a fish' },
 };
 export const companions = {};
 export function addCompanion(kind) { if (!companions[kind]) companions[kind] = new Companion(G.ship, kind, hash2(state.seed, kind === 'cat' ? 5 : 6, 1)); return companions[kind]; }
@@ -473,7 +473,7 @@ export function petOffer(d) {
 }
 export function takePet(kind) {
   state.story.pets = { ...(state.story.pets || {}), [kind]: 1 };
-  addCompanion(kind); G.audio.play('discover'); toast(PETS[kind].toast, false, 6000); G.autosave();
+  addCompanion(kind); G.audio.play('discover'); G.autosave();
 }
 export function takeLetter(key) {
   state.story[key] = 'taken'; G.audio.play('ui');
@@ -531,7 +531,7 @@ function buyGear(id, d, rep) {
   const cost = gearCost(g, lv, rep, d.region); if (state.gold < cost) return;
   state.gold -= cost; state.upgrades[id] = lv + 1;
   if (!lv) takeBack(id); else G.refreshMods();   // a new one comes aboard; a better one stays where the old one was
-  G.audio.play('buy'); toast(`${g.name}: ${g.text[lv].split(':')[0]}.`, false, 4000);
+  G.audio.play('buy'); chip('star', g.name);
   renderHarbour();
 }
 export function buyUpgrade(id) {
@@ -543,7 +543,7 @@ export function buyUpgrade(id) {
   G.refreshMods();
   if (id === 'hull') state.hp = G.ship.mods.maxHp;
   G.audio.play('buy');
-  toast(`${u.name} upgraded to level ${lv + 1}`, rt.dread > 0.5);
+  chip('star', `${u.name} ${lv + 1}`, { dark: rt.dread > 0.5 });
   rt.upFlash = id; renderHarbour();
   { const gEl = $('hbGold'); gEl.classList.remove('spent'); void gEl.offsetWidth; gEl.classList.add('spent'); }
 }
@@ -561,7 +561,7 @@ export function initHarbour() {
     const el = e.target.closest && e.target.closest('.locked'); if (!el) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const sign = el.closest('#hbTabs'), tab = el.closest('#logTabs');
-    toast(tab ? 'Those pages are still blank.' : sign ? `The ${(el.firstChild ? el.firstChild.textContent : 'door').trim().toLowerCase()} is shut to us for now. It opens later in the voyage.` : 'Not yet. This opens later in the voyage.', false, 2600);
+    nope();
     G.audio.play('ui', { vol: 0.25 });
   }, true);
   // pressing a marked button clears every mark at once (the goal catches up a moment later)

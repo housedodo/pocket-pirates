@@ -5,8 +5,8 @@
 //   given    from the ones who waited for the six (src/seats.js): no use, not sold; at the Table each lies before its owner
 //   remnant  things with no explanation: kept, or sold at a harbour, where whoever buys one says one plain thing (some will not buy)
 // No achievements, no "new" badge, no count to complete. The words are drafts (docs/LORE_TO_WRITE.txt G).
+import { chip } from './ui/tell.js';
 import { state } from './core/state.js';
-import { toast } from './ui/dom.js';
 import { PEOPLE, LAST_DRAWING, KEEP } from './seats.js';
 
 export const CHEST = {
@@ -61,7 +61,7 @@ export const chestAny = () => list().some((x) => !x.sold);
 export function chestAdd(id, water = '', quiet = false) {
   if (!CHEST[id] || list().some((x) => x.id === id)) return false;
   list().push({ id, day: state.dayN, w: water });
-  if (!quiet) toast(`Into the sea chest: ${CHEST[id].name}.`, false, 5000);
+  if (!quiet) chip('star', CHEST[id].name);
   return true;
 }
 /** take a thing out again without a word (The Last Errand: they take their own back) */

@@ -14,12 +14,12 @@
 //   nerves  night far from land (after the first throw): alone in the dark, small wrong things gather (rt.nerves,
 //           not saved). A light that keeps pace astern and is gone when you turn to it; a bell with no ship; a count of the crew that
 //           comes out one too many. The lamp, a full crew and good spirits keep it back; the dawn clears it.
+import { mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { scene } from '../core/engine.js';
 import { DAY_LENGTH, tod } from '../daynight.js';
-import { toast } from '../ui/dom.js';
 import { angleDiff, clamp } from '../util.js';
 import { handLeaves, handLater } from './hands.js';
 import { pierWord } from './conduct.js';
@@ -127,7 +127,7 @@ function nervesTick(dt) {
     if (Math.abs(angleDiff(toIt, S.heading)) < 0.35 || Math.abs(angleDiff(toIt, camA)) < 0.2 || n < 0.15) N.light = 0;
   } else if (light && light.visible) { light.visible = false; light.material.opacity = 0; }
   if (n > 0.6 && !N.done.bell) { N.done.bell = true; G.audio.play('bell', { vol: 0.22 }); }   // a bell, and no ship anywhere
-  if (n > 0.85 && !N.done.count) { N.done.count = true; bump(-0.1); toast('Someone on deck is counting the crew under their breath. One too many, and they start again.', true, 7000); }
+  if (n > 0.85 && !N.done.count) { N.done.count = true; bump(-0.1); mara('counting'); }
   return on ? n : 0;
 }
 
@@ -153,7 +153,7 @@ function healthTick(days) {
   if (fd >= LOSE_AT && !state.story.lostSick) {   // once a voyage: the sickest goes home
     state.story.lostSick = true; bump(-0.1);
     const c = state.crew && state.crew.length ? state.crew.pop() : null;
-    toast(c ? `${c.name} is too sick to stand. You put them aboard a fishing boat bound for Tama, wrapped in your second-best coat.` : 'One of the crew is too sick to stand. A fishing boat bound for Tama takes them off, wrapped in your second-best coat.', false, 8000);
+    mara(c ? 'crewSick' : 'crewSickOne', c ? c.name : '');
   }
   if (!was && sick()) G.refreshMods();
   ratAcc += days;   // once a game day: the rats

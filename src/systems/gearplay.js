@@ -9,6 +9,7 @@
 //   panned with left and right, the rope on the left the air. E on the glint looks closer; E otherwise, or the air out, brings it up.
 //   The boat: E near a boat site (or outside the Glass Lagoon's reef or the Ribs' breakers) puts it in the water and you row it; the Gull
 //   waits at anchor. The reef and the breakers let the boat through (passes.js barrierPass). Too far from her, it turns for home.
+import { mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -19,7 +20,6 @@ import { Builder } from '../builder.js';
 import { mats } from '../psx.js';
 import { TILE } from '../textures.js';
 import { chestAdd } from '../chest.js';
-import { toast } from '../ui/dom.js';
 import { regionAt } from '../regions.js';
 import { hasSeen } from '../clues.js';
 import { angleDiff, smoothstep } from '../util.js';
@@ -68,22 +68,16 @@ export const gearDrag = () => 1 - (aboard('bell') ? GEAR_DRAG.bell : 0) - (aboar
 // ---- the sites: one per region (the clue rows are in clues.js, `gear: true`). Placed off a landmark of that region's water.
 export const SITES = [
   { id: 'home', region: 'home', gear: 'bell', lv: 1, lm: 'bell', dx: 6, dz: 30, clue: 'CL-G-home', view: 'street', chest: 'lampglass',
-    look: 'Under the water, roofs, and a doorstep. A diving bell could go down to it.',
     find: 'On a doorstep under the tower, set down neatly, the bell\'s clapper. Beside it a lamp glass, still warm to the hand through the water.' },
   { id: 'reef', region: 'reef', gear: 'bell', lv: 2, lm: 'wreck', dx: -26, dz: 18, clue: 'CL-G-reef', view: 'hold', chest: 'grounddie',
-    look: 'The Marigold\'s hold, under the sand and the sea. It would take a deep bell.', short: 'The chain runs out before the bottom. A deeper bell, with a pump.',
     find: 'In the hold, a plank with dice set out in a row. Every one has the same face ground smooth. Somebody did it carefully, one evening after another.' },
   { id: 'drowned', region: 'drowned', gear: 'bell', lv: 3, lm: 'street', dx: 24, dz: -22, clue: 'CL-G-drowned', view: 'door',
-    look: 'The street goes on under the water, further than the low tide shows. Down there it is dark.', short: 'Black, all the way down. The bell would need a lamp of its own.',
     find: 'Behind the blue door, a kitchen. The table is laid. The chair is pushed in, the way you leave a chair for someone who is told to wait.' },
   { id: 'free', region: 'free', gear: 'boat', lv: 1, lm: 'lagoon', dx: -4.5, dz: -4.5, clue: 'CL-G-free', near: 70,
-    look: 'Inside the reef, a stair cut in the inner shore. The Gull will never get in there. A small boat would.',
     find: 'A stair cut into the inner shore of the lagoon, going down into the water. The steps are worn in the middle. None of the wear goes up.' },
   { id: 'crown', region: 'crown', gear: 'boat', lv: 1, lm: 'archive', dx: 0, dz: 24, clue: 'CL-G-crown', chest: 'tomorrowkey',
-    look: 'A water gate under the fort, too low for the Gull. A small boat would go in under it.',
     find: 'Under the fort, a boat-shed. The oldest ledgers are kept dry in it, wrapped in oilcloth. The newest bundle is tied with a string, and on the label is tomorrow.' },
   { id: 'lantern', region: 'lantern', gear: 'boat', lv: 2, lm: 'press', dx: -21, dz: -6, clue: 'CL-G-lantern',
-    look: 'Rock has come down from the cliff under the press. Between the slabs the water runs in somewhere. A small boat could follow it, with a light.', short: 'It goes in under the cliff, and it is black in there. The boat needs a lantern.',
     find: 'In the cave under the press the water is warm, and the oil comes up in rings. Something below turns over, slowly, the way you turn over in bed.' },
 ];
 export const siteAt = (s) => ({ x: LM[s.lm].x + s.dx, z: LM[s.lm].z + s.dz });
@@ -218,29 +212,29 @@ export function gearAct(tg) {
   const s = tg.site;
   if (tg.act === 'back') { boardGull(); return; }
   if (tg.act === 'shallows') { if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: 'Going over...', need: 2.4, done: () => shallowsFind(tg.g) }; return; }
-  if (tg.act === 'boat') { if (tooRough()) { toast('Not in this, Captain. She would be over before she touched the water.', false, 4500); return; } takeBoat(); return; }   // big seas (deepseas.js)
+  if (tg.act === 'boat') { if (tooRough()) { mara('rough'); return; } takeBoat(); return; }   // big seas (deepseas.js)
   if (tg.act === 'stair') {
-    if (!isNight()) { toast('Not in daylight. Half the quay would see you come up.', false, 4500); return; }
+    if (!isNight()) { mara('daylight'); return; }
     if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: 'Up the stair, quietly...', need: 2.2, done: () => G.openBackDoor(tg.isl) };
     return;
   }
-  if (tg.act === 'look') { toast(s.look, false, 6500); (state.story.gearLook = state.story.gearLook || {})[s.id] = state.dayN; return; }
+  if (tg.act === 'look') { mara('look_' + s.id); (state.story.gearLook = state.story.gearLook || {})[s.id] = state.dayN; return; }
   if (tg.act === 'land') {
-    if ((state.upgrades.boat || 0) < s.lv) { toast(s.short, false, 5000); return; }
+    if ((state.upgrades.boat || 0) < s.lv) { mara('short_' + s.id); return; }
     if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: 'Going ashore...', need: 2.6, done: () => found(s) };
     return;
   }
   if (tg.act === 'bell') {
-    if ((state.upgrades.bell || 0) < s.lv) { toast(s.short, false, 5000); return; }
+    if ((state.upgrades.bell || 0) < s.lv) { mara('short_' + s.id); return; }
     if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: 'Lowering the bell...', need: 3, done: () => openDive(s) };
   }
 }
 /** the find: the clue, a note, a thing for the sea chest (once); again only its view */
 function found(s) {
-  if (siteDone(s)) { toast(s.again || 'It is as you left it.', false, 5000); return; }
+  if (siteDone(s)) { return; }
   G.seeClue(s.clue);
   state.notes.push({ text: s.find, dark: false });
-  if (rt.modal !== 'dive') toast(s.find, false, 9000);   // in the bell the line is under the view
+  if (rt.modal !== 'dive') mara('find_' + s.id);   // in the bell the line is under the view
   if (s.chest) setTimeout(() => chestAdd(s.chest, regionAt(G.ship.pos.x, G.ship.pos.z, state.seed)), 1200);
   if (s.id === 'drowned') state.story.maraQuiet = state.dayN;   // Mara says nothing at all this time (the storyboard, 5)
   G.audio.play('discover', { vol: 0.5 });
@@ -330,7 +324,7 @@ function frame(now) {
   const turn = (keysDown.has('ArrowLeft') || keysDown.has('KeyA') ? -1 : 0) + (keysDown.has('ArrowRight') || keysDown.has('KeyD') ? 1 : 0);
   D.pan = Math.max(0, Math.min(PW - W, D.pan + turn * 60 * dt));
   D.air -= dt;
-  if (D.air <= 0) { toast('The air runs short. The bell comes up.', false, 3500); G.closeModal(); return; }
+  if (D.air <= 0) { G.closeModal(); return; }
   const V = VIEWS[D.s.view];
   cx.drawImage(views[D.s.view], -Math.round(D.pan), 0);
   if (V.lamp) {   // the lamp bell: one cone of light, the rest black
@@ -368,7 +362,7 @@ export function partLine() {   // exported for tests
   const at = best ? best.id : '0,-1';
   gearAt().boat = at; gearAt().boatWashed = state.dayN; gearAt().boatTold = false;
   G.refreshMods();
-  toast('The tow line parts in the storm. The boat is gone into the dark water.', false, 6000);
+  mara('towParted');
   G.audio.play('ui');
   if (G.objectives && G.objectives.mate && !G.objectives.mate.busy) setTimeout(() => G.objectives.mate.say('It will come ashore somewhere, Captain. Boats do.'), 2500);
 }
@@ -483,7 +477,7 @@ export function gearTick(dt, t, wave = 1) {
   if (d > TETHER) {   // too far from her: the boat turns for home by itself (never a fail state)
     const want = Math.atan2(B.ax - S.pos.x, -(B.az - S.pos.z));
     S.heading += angleDiff(S.heading, want) * Math.min(1, dt * 1.5);
-    if (!B.far) { B.far = true; toast('The Gull is a long way off. The boat turns for her.', false, 4000); }
+    if (!B.far) { B.far = true; }
   } else if (d < TETHER - 40) B.far = false;
 }
 export const diveState = () => D;   // tests only

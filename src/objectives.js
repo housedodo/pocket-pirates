@@ -454,9 +454,9 @@ export class Objectives {
 
   complete(goal, side, next = null) {
     this.d.state.gold += goal.reward;
-    if (side) this.d.toast(`Goal complete: ${goal.title} (+${goal.reward} gold)`, false, 7000);
+    if (side) this.d.done(goal);
     else if (this.d.questCue) this.d.questCue(goal, next);   // main goals get the big banner instead of a toast
-    else this.d.toast(`Goal complete: ${goal.title} (+${goal.reward} gold)`, false, 7000);
+    else this.d.done(goal);
     if (side) this.state.goals.side[goal.id] = true;
   }
 

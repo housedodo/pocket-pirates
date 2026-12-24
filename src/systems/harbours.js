@@ -17,9 +17,9 @@
 //   wants    what a water wants shows as a gap in the harbour (an empty rope walk, bare frames, a dry rack); sell it there and the gap is
 //            filled for a week. What it makes lies piled on the pier while it is doing well (world.js harbourState, wt_* layers).
 //   lifeline any harbour, when the purse is nearly empty: a morning's plain work for a few coins, once a day there.
+import { coins, voice } from '../ui/tell.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { toast } from '../ui/dom.js';
 import { hash2 } from '../util.js';
 import { mark, REFUSE_AT } from './standing.js';
 import { friendLevel, sellable } from '../jobs.js';
@@ -73,7 +73,7 @@ const resolve = (d, kind, line, pay) => {
   const E = hev()[d.id]; if (!E) return; E.done = true;
   const r = state.rep[d.id]; if (r) r.helped = (r.helped || 0) + 1;
   mark(d.region, 2); if (pay) state.gold += pay;
-  if (line) toast(line + (pay ? ` (+${pay} gold)` : ''), false, 7000);
+  if (line) coins(pay || 0);
   if (G.audio) G.audio.play('buy');
 };
 export const feastAt = (d) => eventOf(d) === 'feast';
@@ -140,15 +140,15 @@ export function bindHarbourRows(pane, d, rerender) {
     const k = b.dataset.hb, E = hev()[d.id];
     if (havenAct(d, k)) { rerender(); return; }
     if (charterAct(d, k)) { rerender(); return; }
-    if (k === 'owed' && E) { state.gold += E.owed; toast(`The harbourmaster counts out ${E.owed} gold. "For the boom."`, false, 5000); E.owed = 0; G.audio.play('treasure'); }
+    if (k === 'owed' && E) { state.gold += E.owed; (coins(E.owed), voice('harbourmaster', 'For the boom.')); E.owed = 0; G.audio.play('treasure'); }
     if (k === 'fire') { state.time = Math.min(0.999, state.time + 2 / 24); resolve(d, 'fire', 'By noon the fire is out. Somebody brings the crew bread and does not let them pay for it.', PAY.fire); }
     if (k === 'fever' && fruitCount() >= 3) { let n = 3; const sp = sellable(state).fruit; for (const f of Object.keys(sp)) while (n > 0 && sp[f] > 0) { sp[f]--; state.fruit[f]--; n--; } resolve(d, 'fever', 'You leave the fruit at the end of the pier. Later a lamp in a window is lit, then another.', PAY.fever); }
     if (k === 'report') {
       const R = reportDue(); state.gold += R.pay; state.story.reported = R.now; mark('crown', 1); G.audio.play('buy');
       const late = state.hut && state.hut.rolls && state.hut.rolls.length && !state.story.reportSeen;
-      toast(late ? (state.story.reportSeen = state.dayN, `The clerk pays you ${R.pay} gold, then turns back a page to show you something: the same finds, already entered, in your own hand, dated next week.`) : `The clerk writes it all down in a tall book and pays you ${R.pay} gold.`, !!late, 8000);
+      (coins(R.pay), late ? (state.story.reportSeen = state.dayN, voice('The clerk', 'These are in the book already, Captain. In your hand. Dated next week.', true)) : 0);
     }
-    if (k === 'work') { const L = state.story.lifeline; L[d.id] = state.dayN; state.time = Math.min(0.999, state.time + 3 / 24); state.gold += PAY.lifeline; toast(`A morning unloading salt. Your back says so. (+${PAY.lifeline} gold)`, false, 5000); G.audio.play('buy'); }
+    if (k === 'work') { const L = state.story.lifeline; L[d.id] = state.dayN; state.time = Math.min(0.999, state.time + 3 / 24); state.gold += PAY.lifeline; coins(PAY.lifeline); G.audio.play('buy'); }
     rerender();
   }));
 }

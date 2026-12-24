@@ -11,6 +11,7 @@
 //     everybody went; then the table stands on the water ahead, a chair pulled out, and the voyage ends
 //   - Your Seat: the book, open, once (every voyage before: too dense to read), then a ship you do not know comes in; credits, title
 // Never explained.
+import { mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -22,7 +23,7 @@ import { smoothstep } from '../util.js';
 import { paintStill } from '../cavescene.js';
 import { runSeatRoom } from '../seatroom.js';
 import { finalThrow, AGAIN, OVER, GUITAR, UNSEEN, SEAT, ENDINGS } from '../table.js';
-import { $, toast } from '../ui/dom.js';
+import { $ } from '../ui/dom.js';
 import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
 import { mats } from '../psx.js';
@@ -181,7 +182,7 @@ export function guitarDock(d) {
   const st = state.story;
   if (st.guitar !== 'waiting' || d.id !== '0,-1') return;
   st.guitar = 'aboard';
-  setTimeout(() => { toast(GUITAR.found, false, 9000); setTimeout(() => G.objectives.mate.say(GUITAR.mara), 3500); }, 1800);
+  setTimeout(() => { mara('bundle'); setTimeout(() => G.objectives.mate.say(GUITAR.mara), 3500); }, 1800);
 }
 
 // ---------------------------------------------------------------- The Unseen Throw
@@ -212,7 +213,7 @@ export function unseenTick(dt, ship) {
   if (G.traffic) G.traffic.none = true;   // nobody new on the sea; those out of sight do not come back (traffic.js)
   if (k > 0.3 && !u.book) {   // the blank line is filled in, not in your hand
     u.book = 1; const n = 1 + Math.floor(Math.random() * 9);
-    state.notes.push({ text: UNSEEN.book(n), dark: true }); toast(UNSEEN.bookToast, true, 8000);
+    state.notes.push({ text: UNSEEN.book(n), dark: true }); mara('blankLine');
   }
   if (k > 0.65 && !u.mara) { u.mara = 1; G.objectives.mate.say(UNSEEN.mara); }
   if (k < 1) return;

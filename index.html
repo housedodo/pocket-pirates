@@ -44,6 +44,18 @@
     #toasts { position: fixed; z-index: var(--z-toast); pointer-events: none; left: 50%; top: 14%; transform: translateX(-50%); width: min(560px, 90vw); display: flex; flex-direction: column; gap: 8px; align-items: center; }
     .toast { padding: 8px 12px; font-size: 16px; text-align: center; animation: pop .2s steps(3); } .toast.out { animation: popout .24s steps(3) forwards; }   /* stepped like every other cue (audit) */
     .toast.dark { color: #ffd8f4; }
+    /* ui/tell.js: a sprite and a number; a person who speaks to you ashore; writing you found */
+    .toast.chip { display: flex; gap: 8px; align-items: center; padding: 5px 12px; width: fit-content; margin-inline: auto; color: var(--gold); background: #1b1538; box-shadow: 0 0 0 3px #0e0a20; }
+    .toast.chip.bad { color: #ff9a80; animation: nope .3s steps(4); } .toast.chip.dark { color: #ffb8e8; } body:has(#harbour.open) .toast.chip { margin-inline: 0; }
+    .toast.saidcard { display: flex; gap: 10px; align-items: center; text-align: left; background: var(--paper); color: var(--ink-dark); box-shadow: 0 0 0 3px var(--ink-brown); }
+    .toast.saidcard img { width: 64px; height: 64px; flex: none; image-rendering: pixelated; background: #8a5a2c; box-shadow: 0 0 0 2px var(--ink-brown); }
+    .toast.saidcard p { margin: 0; } .toast.saidcard b { display: block; color: #7a2a1a; font-weight: 400; }
+    .toast.saidcard.dark { background: #2a1838; color: #ffb8e8; box-shadow: 0 0 0 3px var(--horror); } .toast.saidcard.dark b { color: #ff9ae0; }
+    .toast.chip span { color: inherit !important; }
+    .toast.written { background: #ead9ae; padding: 14px 22px; box-shadow: 0 0 0 3px var(--ink-brown), 4px 4px 0 3px rgba(0,0,0,.4); } .toast.written span { color: var(--ink-dark) !important; }
+    .toast.written.dark { background: #b8a8b0; }
+    @keyframes nope { 0%, 100% { transform: none; } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    button.nope { animation: nope .3s steps(4); }
     @keyframes pop { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } } @keyframes popout { to { transform: translateY(-6px); opacity: 0; } }
     @keyframes pxin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
     .modal.open > .menu, .modal.open > .book { animation: pxin .18s steps(3); }   /* menus open in three steps, not one frame (audit) */
