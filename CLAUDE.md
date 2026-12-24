@@ -33,7 +33,7 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
   (`main.js BANK_FAR`) even with the lens lantern; the sky goes overcast and fogged, and islands and ships beyond the fog are not drawn.
 - **Haven Hesk** (`systems/foghaven.js`): the fog harbour, full game only; `?foghaven=abandoned|flicker|stirring|bustling|forsaken`.
   It lies across the bank from the Halved Isle (about 150 apart); Hesper's light is on its own rock, Hesk Light (`world.js
-  heskLight`, a tower like the one in the film The Lighthouse, her rowing boat). It is rebuilt with food and hands (crew who stay); until it is back only Hesper is there (`havenOpen`: market and errands at
+  heskLight`, a tower like the one in the film The Lighthouse, her rowing boat). It is rebuilt with food and hands (volunteers); until it is back only Hesper is there (`havenOpen`: market and errands at
   stirring, tavern, shipwright, passengers and local life at bustling).
 - **Houses by region** (`housefamilies.js`, `world.js REGION_FAMILY`): every harbour is built in one family (home and Free Cays chattel,
   Crown Willemstad gables, Lantern Bermuda, Reef stilt, Drowned classical marble of a lost civilisation), tavern, church, tower and
@@ -43,9 +43,12 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
 - **Danger** (`systems/danger.js`): raiders grow with their water and the days (`REGION_THREAT`), a hit can set the deck alight, a raider
   alongside a slow ship boards and takes gold and a crate; storm wear grows with dread. Sinking costs a third of the gold, the hold, the stores.
 - **Markets remember** (`systems/trade.js pressure`): selling lowers a good's price in that water, buying raises it; it fades over days.
-  A sullen crew sails slower (`voyage.js SAIL_WORK`). Upgrades show on the ship (`ship.js buildGearLook`).
+  Low spirits sail slower (`voyage.js SAIL_WORK`). Parts show on the ship (`ship.js buildGearLook`).
 - **Late game**: Haven Hesk's works (`foghaven.js WORKS`, home port) and the Captain's Charter (`systems/charter.js`, the Charter Road).
   Cosmetics are found in chests, wrecks and raiders' holds (`chest.js findLook`), never bought.
+- **Parts are built, not bought** (2026-12-24, `systems/yard.js`, `ui/yardcards.js`, `ui/bench.js`): only sails, lantern, hull. Materials are bought in their own water (`trade.js part: true`) or gathered ashore (`systems/gather.js`), left with a shipwright, built in a minigame for a fee. Four levels and a friendly harbour get you a deed to your own yard and trading post (`systems/ownyard.js`).
+- **Nobody is hired** (2026-12-24, `systems/hands.js`): volunteers and six specialists (one per region) only go to Haven Hesk, after that quest starts. How the specialists are met is the owner's to decide (`canMeet` is a stand-in).
+- **Raiders are to be run from** (2026-12-24, `danger.js raiderWatch`): they must see you first; upwind, shallows, dark, harbour or payment shakes them.
 - **The island is the menu, everywhere** (`ui/harbourplaces.js`, `harbourplaceart.js`, 2026-12-24): no board; you click the places by the pier. Phones and the back stair keep `ui/harbour.js`'s panel, which also draws the rows. **Docking is silent**: people speak in the tavern (`systems/quaytalk.js`). Test: `__game.openHarbour('0,-1', 'market')`.
 - **No box explains anything** (`src/ui/tell.js`, `src/maralines.js`, 2026-12-24, RULES 9b): people speak (`voice`), Mara says one line where nobody is (`mara(id)`), the rest is an icon with a number (`chip`, `coins`), a shake (`nope`) or nothing; found writing is paper (`written`). `toast()` is only for test tools. The list: `docs/MARA_MOMENTS.md`.
 - **Five interface colours** (2026-12-24, RULES 16a): brown box, wood button, cream text, gold = money or chosen, red = danger or short. Purple and pink only for the horror. Tokens at the top of `index.html`.

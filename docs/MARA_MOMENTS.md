@@ -173,6 +173,17 @@ The rule: if somebody is there, only they speak. If nobody is there and it matte
 | The Unseen Throw, the line in the book | Captain. The blank line in the book. It is not blank. | `blankLine` |
 | The Drowned table takes its share | They fixed everything, and nobody said a word. I would rather have paid. | `drownedTake` |
 
+## Building, raiders and aboard (2026-12-24, drafts)
+
+| When | Mara says | Name |
+|---|---|---|
+| Food ran out long ago | I cannot feel my feet on the ladder, Captain. Fruit. Today. | `sickBad` |
+| The glass finds a raider first | Black flag off there, Captain. They have not seen us. Let us keep it so. | `blackSail` |
+| A raider sees you | They have seen us. Close to the wind, Captain. That is where we are quicker. | `seenUs` |
+| You shake one off | They have dropped away, Captain. Breathe. | `lostHer` |
+| You pay one off | Let them have it. We keep the ship. | `boughtOff` |
+| Your yard is finished | Ours, Captain. I never had a roof that was ours. | `ownYard` |
+
 ## Where nobody says anything, on purpose
 
 - **The Sunken Street.** Mara goes quiet there, so there is no line. The ship's book keeps "a blue door. Mara did not say why."

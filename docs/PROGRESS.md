@@ -3505,3 +3505,10 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - Owner: "Build brown version". Every calm box, button, name and heading in `index.html` moved to five colours (RULES 16a); the panel, menu and button tiles in `src/pixelui.js` are brown. Near-duplicate browns, creams and reds were folded together (229 values in the page's styles down to about 107, horror, endings and test tools included).
 - The place name's coloured frame is a small flag in the colour of whoever holds the water (`main.js`, `.wflag`), at open sea only.
 - Horror colours, icons, the chart, the log's bookmarks, the endings and the test tools were left as they were.
+
+## 2026-12-24: build, don't buy (docs/proposals/SHIPWRIGHT.md, all seven steps)
+- Three parts only (sails, lantern, hull). Materials: coir, cloth, glass, brass, storm silk, pitch, timber bought in their own water; wool, timber, hardwood, iron, pitch gathered ashore (`systems/gather.js`).
+- A shipwright keeps what you leave with them; a fee to build; the bench minigame (`ui/bench.js`: shape, join, finish). Very clean work leaves a ribbon at the masthead.
+- Nobody is hired. Volunteers and six specialists go to Haven Hesk (`systems/hands.js`). Raiders: stronger, with ways out (`systems/danger.js raiderWatch`).
+- Your own yard and trading post (`systems/ownyard.js`).
+- Checked headless: shearing, a sail built through all three bench steps, a deed bought, all three yard stages raised, the keeper selling and gathering. Not judged: feel, prices, difficulty of the bench and of the raiders, a real pad, touch, the sound.

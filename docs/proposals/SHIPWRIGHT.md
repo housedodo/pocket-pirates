@@ -1,6 +1,6 @@
 # Build, don't buy: materials, the shipwright's bench, your own yard
 
-**Status: proposal, second draft, 2026-12-24. Nothing here is built. Names and numbers are drafts.**
+**Status: built, 2026-12-24 (all seven steps). The code is the truth; numbers are drafts.** Where it differs: the yard unlocks at four levels and a friend; Tansy teaches you to find spice at the old spots; timber and pitch can be both bought and gathered; Tama also sells coir; how the specialists are met is a stand-in.
 
 ## 1. The idea
 You no longer buy an upgrade. You find its parts, carry them to a shipwright and build it yourself. Three upgrades remain:

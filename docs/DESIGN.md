@@ -61,6 +61,8 @@ Every island has a bright decor set and a "wrong" decor set (dead palms, glowing
 They swap at dread 0.5, and terrain colours blend to a second vertex colour set.
 
 ## Systems added after the slice
+
+- **Building the parts** (2026-12-24): `systems/yard.js` (recipes, each shipwright's pile, the fee), `ui/yardcards.js` (the three drawings, the log's list), `ui/bench.js` (the minigame), `systems/gather.js` (flocks, trees, ore, pitch), `systems/ownyard.js` (your own yard and trading post). State in `state.story.yard`, `.gathered`, `.ownyard`.
 - **Upgrades:** buy at any harbour (E). Gold comes from treasure (+ crew bonus) and +15 per newly charted isle. Sails = speed and upwind ability, Rudder = turning, Lantern = night glow, Spyglass = view distance and zoom, Hull = hull strength, Cannons = damage and reload, Crew = dig speed and loot value. Lantern 3 (the beacon) also burns its oil x0.8 (`oilRate`, G-24): "keeps the dark back".
 - **Wind:** direction swings up to ~150 degrees over several minutes, strength gusts 45-125%. Waves scale with it. The wind meter (dial / pennant / rose / windsock, chosen in the pause menu) shows where it blows, a green-yellow-red ring around it shows how well the ship's nose would sail in each direction, a cream marker is the nose, and an orange marker points at the tracked mission.
 - **Day/night:** `DAY_LENGTH` in `daynight.js`. Windows, lanterns, fungus and eyes ignore the light level so they glow at night; the lighthouse beam gets stronger.

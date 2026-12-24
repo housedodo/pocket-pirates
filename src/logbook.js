@@ -13,6 +13,7 @@ import { isOpen } from './gates.js';
 import { GROUPS, byId } from './customize.js';
 import { TRAITS } from './tabletop.js';
 import { HANDS, settledAll, volunteers } from './systems/hands.js';
+import { partYard } from './ui/yardcards.js';
 import { pxi } from './pixelui.js';
 import { WEEK, weekday } from './systems/calendar.js';
 import { LANES, ROUND } from './seaplay.js';
@@ -286,6 +287,7 @@ export class Logbook {
       const P = life.promises(state), wayTo = (id) => { if (!id) return ''; const [cx, cz] = id.split(',').map(Number), d = this.d.world.desc(cx, cz); return d ? ` · ${bearingName(d.x - ship.pos.x, d.z - ship.pos.z)}` : ''; };
       if (P.length) html += h3('Promises') + P.map((p) => ent(`${pxi('ribbon')} ${p.who}`, `to ${p.to}${p.need ? ' ' + p.need : ''}${wayTo(p.toId)}${p.soon ? ' · not before tomorrow' : ''}${p.carry ? `<br>${p.carry}` : ''}`, '', '', trackBtn(state, 'p:' + p.key))).join('');
     }
+    html += partYard(h3, ent);   // the part you noted at a shipwright (ui/yardcards.js)
     const riddles = this.sec('riddles') ? ['', () => {}] : this.partRiddles();
     if (riddles[0]) html += riddles[0].replace('<h3>', '<h3 class="brk">');
     const open = SIDE_GOALS.filter((x) => !g.side[x.id]);

@@ -6,8 +6,8 @@ import { G } from '../core/runtime.js';
 import { pxi } from '../pixelui.js';
 import { chip } from './tell.js';
 import { UPGRADES, MAX_LEVEL, UP_CARD } from '../upgrades.js';
-import { GOODS } from '../systems/trade.js';
-import { recipe, have, complete, toLeave, leave, fee, levelOf, pin, pinned } from '../systems/yard.js';
+import { GOODS, cargo } from '../systems/trade.js';
+import { recipe, have, complete, toLeave, leave, fee, levelOf, pin, pinned, WHERE } from '../systems/yard.js';
 
 const need = (part, id) => Object.entries(recipe(part)).map(([k, n]) => {
   const h = Math.min(n, have(k, id));
@@ -38,4 +38,11 @@ export function bindYard(pane, id, opts, again, build) {
   pane.querySelectorAll('button[data-leave]').forEach((b) => b.addEventListener('click', () => { const n = leave(b.dataset.leave, id); if (n) chip('crate', `-${n}`); G.audio.play('ui'); again(); G.autosave(); }));
   pane.querySelectorAll('button[data-pin]').forEach((b) => b.addEventListener('click', () => { pin(b.dataset.pin); G.audio.play('ui', { vol: 0.4 }); again(); }));
   pane.querySelectorAll('button[data-build]').forEach((b) => b.addEventListener('click', () => build(b.dataset.build, opts.free ? 0 : fee(b.dataset.build, opts.rep))));
+}
+/** the log's orders page: the part you noted (or your own isle's next step), what it still wants and where that is had */
+export function partYard(h3, ent) {
+  const p = pinned(), r = p && recipe(p); if (!r) return '';
+  const u = UPGRADES.find((x) => x.id === p);
+  const short = (k, n) => n - ((cargo()[k] || 0) + Math.max(0, ...Object.values(state.story.yard.store).map((s) => s[k] || 0)));
+  return h3('For the shipwright') + ent(`${pxi(UP_CARD[p].icon)} ${u.name} ${levelOf(p) + 1}`, Object.entries(r).map(([k, n]) => (short(k, n) > 0 ? `${pxi('m_' + k)} ${short(k, n)} ${GOODS[k].one}: ${WHERE[k]}` : `${pxi('check')} ${GOODS[k].one}`)).join('<br>'));
 }
