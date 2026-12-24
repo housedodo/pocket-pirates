@@ -98,6 +98,7 @@ import { PITCH_MIN, updateCamera, initCamera1, initCamera2, camInput } from './u
 import { titleEl, startTitle, titleCam, titleKey, INTRO_DUR, endIntro, skipIntro, begin, initTitle1, initTitle2 } from './ui/title.js';
 import { fsEl, fsOk, toggleFullscreen, nightViewNow, showPauseMain, pauseBack, mixer, studio, soundSituation, initPause1, initPause2 } from './ui/pause.js';
 import { renderYard, initShipyard } from './ui/shipyard.js';
+import { initSailPaint } from './ui/sailpaint.js';
 import { hailShip, renderShipTrade, initShipTrade } from './ui/shiptrade.js';
 import { placesView, placesTick, placesKey, placeBack, placeOpen, placeWants, openPlace } from './ui/harbourplaces.js';
 import { quayTick } from './systems/quaytalk.js';
@@ -1220,6 +1221,7 @@ function discover(isl) {
 }
 
 initShipyard();   // (ui/shipyard.js)
+initSailPaint();   // (ui/sailpaint.js)
 
 // ---------------------------------------------------------------- combat helpers
 rt.lastHit = -99, rt.shake = 0;

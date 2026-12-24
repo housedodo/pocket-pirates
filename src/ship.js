@@ -8,6 +8,7 @@ import { clamp, lerp, smoothstep, angleDiff } from './util.js';
 import { computeMods } from './upgrades.js';
 import { makeGear } from './gear.js';
 import { HULLS, SAILS, FLAGS, byId, DEFAULT_CUSTOM } from './customize.js';
+import { makeShipArt } from './sailart.js';
 
 export const MAX_SPEED = 11;
 /** rowing speed (units/s) in still water; a storm's shove is mostly held off by the oars (main.js stormAndCalm ROW_HOLD) */
@@ -417,6 +418,7 @@ export class Ship {
     this.flagDark = meshOf(db, mats.gullDarkFlag);
     this.flagDark.visible = false;
     this.flag.add(this.flagBright, this.flagDark);
+    this.art = makeShipArt(); this.sail.add(this.art.sail); this.flagBright.add(this.art.flag);   // the captain's own paint (sailart.js)
     this.root.add(this.flag);
     this.gear = makeGear(); this.gear.davit.visible = this.gear.bell.visible = this.gear.chain.visible = this.gear.boat.visible = this.gear.line.visible = false; this.root.add(this.gear.g);   // the diving bell and the ship's boat (src/gear.js): shown when bought and aboard (systems/gearplay.js)
 
@@ -477,7 +479,7 @@ export class Ship {
   setUpgradeLook(lv = {}) {
     const sl = lv.sails || 0, hl = lv.hull || 0, key = ['sails', 'hull', 'cannons', 'rudder', 'lantern', 'spyglass', 'crew'].map((k) => lv[k] || 0).join('/');
     if (this.lookKey === key) return; this.lookKey = key;
-    this.sailLook.geometry.dispose(); this.sailLook.geometry = buildSailLook(sl);
+    this.sailLook.geometry.dispose(); this.sailLook.geometry = buildSailLook(sl); this.stockSails = sl === 0; this.showStock();
     this.hullLook.geometry.dispose(); this.hullLook.geometry = buildHullLook(hl);
     this.gearLook.geometry.dispose(); this.gearLook.geometry = buildGearLook(lv);
     this.topsail.visible = sl >= 2;   // the flying jib from the second level (was the third), so the sails show a step sooner
@@ -493,9 +495,21 @@ export class Ship {
     mats.sail.color.setRGB(...sl.tint);
     mats.flagP.color.set(byId(FLAGS, this.custom.flag).color);
     if (this.flagShapeNow !== this.custom.flagshape) { this.flagShapeNow = this.custom.flagshape; this.flagBright.geometry = flagGeo(this.custom.flagshape); }
+    this.art.set(this.custom.art, this.custom.flagshape);
+    this.showStock();
     for (const ch of [...this.figureGroup.children]) { this.figureGroup.remove(ch); ch.geometry.dispose(); }
     const g = buildFigure(this.custom.figure);
     if (g) this.figureGroup.add(new THREE.Mesh(g, mats.gullHull));
+  }
+
+  /** the stock canvas's brown patches would sit on top of a painted design; the shipwright's bands and seams still show */
+  showStock() { this.sailLook.visible = !(this.stockSails && this.art.sail.visible); }
+
+  /** the mainsail set full and square, to be looked at while it is painted (ui/sailpaint.js); `posed` holds her so until the pot is shut */
+  showSail() {
+    this.posed = true; this.art.belly(1);
+    const k = this.mods.sailScale;
+    this.sailPivot.scale.set(k, k, k); this.sailPivot.rotation.y = 0; this.sail.scale.x = 0.35;
   }
 
   /** G (main.js): the oars out remember the sail she carried; the oars in set it again, furled or not (a gale: half sail at most, which never tears) */
@@ -605,7 +619,7 @@ export class Ship {
     let swing = lerp(1.4, 0.1, Math.abs(this.rel) / Math.PI) * sgn;
     if (this.wrongSails) { sgn = -sgn; swing = -swing + Math.sin(t * 0.6) * 0.9; } // full dread: the sails fight the wind
     this.sailPivot.rotation.y += (swing - this.sailPivot.rotation.y) * Math.min(1, dt * 2.5);
-    const flat = 0.14 + 0.86 * this.trim;
+    const flat = this.posed ? 1 : 0.14 + 0.86 * this.trim;
     const k = this.mods.sailScale;
     this.sailPivot.scale.set(k, flat * k, k);
     // the sail's belly: full with the wind behind or across, fuller in a gust; pointed too close to the wind it goes slack and
@@ -617,6 +631,8 @@ export class Ship {
     const flutter = luff * (Math.sin(t * 19) * 0.22 + Math.sin(t * 31 + 1.3) * 0.12);
     if (this.bulge > 0) this.bulge = Math.max(0, this.bulge - dt);
     this.sail.scale.x = (this.sailBase + flutter) * (1 + 0.25 * Math.sin(Math.PI * (this.bulge || 0) / 0.4));
+    if (this.posed) { this.sailPivot.rotation.y = 0; this.sail.scale.x = 0.35; }
+    this.art.belly(this.sail.scale.x);
     this.luff = luff;
     this.jibBase = (this.jibBase ?? sgn) + (sgn * (1 - 0.6 * (this.luff || 0)) * (1 - 0.8 * calm) - (this.jibBase ?? sgn)) * Math.min(1, dt * 2.5);   // the flutter used to be added every frame: paused, it grew without end
     this.jib.scale.x = this.jibBase + (this.luff || 0) * Math.sin(t * 23) * 0.18;

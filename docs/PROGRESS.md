@@ -3505,3 +3505,12 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - Owner: "Build brown version". Every calm box, button, name and heading in `index.html` moved to five colours (RULES 16a); the panel, menu and button tiles in `src/pixelui.js` are brown. Near-duplicate browns, creams and reds were folded together (229 values in the page's styles down to about 107, horror, endings and test tools included).
 - The place name's coloured frame is a small flag in the colour of whoever holds the water (`main.js`, `.wflag`), at open sea only.
 - Horror colours, icons, the chart, the log's bookmarks, the endings and the test tools were left as they were.
+
+## 2026-12-24: paint your sail and flag (`src/sailart.js`, `src/ui/sailpaint.js`)
+The shipyard has a **Paint** button: a 24x32 grid cut to the mainsail's shape and a 24x14 grid for the pennant (the chosen pennant shape
+marked on it), 64 colours and any-colour mixer, brush in three sizes, fill, rub out, pick up, mirror, undo, clear. The design shows on the
+Gull as you paint and reads the same way round from both sides. Kept in `state.custom.art` (old saves have none). Free. The dread's skull
+flag still replaces the painted pennant; a gale's tears show over the paint; the stock canvas's brown patches hide under a design (the
+shipwright's bands and seams do not). Also fixed: the yard's turntable named the wrong side ("port" for starboard, "stern" for bow).
+Not done: the jib and topsail are not paintable; nobody at sea remarks on a design; the pad can move on the grid only once it has focus
+(untested with a real pad); not tried on a phone.
