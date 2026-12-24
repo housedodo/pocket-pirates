@@ -29,6 +29,17 @@ import { unlocked } from '../objectives.js';
 import { mark } from './standing.js';
 import { revealWreck } from './wrecks.js';
 
+export const CREWS = {
+  wolves: { name: 'the Red Widow', kind: 'schooner', faction: 'reef', where: (r, k, c) => (r === 'reef' && k < 0.55 && c.beat < 2) || (c.beat === 2 && k >= 0.6), hostile: true,   // her last beat is far out
+    hull: '#2a1c1c', sail: [0.62, 0.16, 0.14], line: 'A woman in a long coat at the rail, one hand on a pistol, not drawing it. "You are not her. Lower in the water, she was. Still: your hold."' },
+  tollmen: { name: 'the Toll', kind: 'merchant', faction: 'crown', where: (r, k) => (r === 'crown' || r === 'free') && k < 0.6, hostile: false,
+    hull: '#7a7a78', sail: [0.92, 0.9, 0.86], line: 'A thin man in a grey coat holds up a ledger and a pen. "The toll for the passage, Captain. It has always been paid. It is your turn."' },
+  beggars: { name: 'the Patience', kind: 'fisher', faction: 'free', where: (r, k) => (r === 'free' || r === 'home') && k < 0.5, hostile: false,
+    hull: '#4a6a8a', sail: [1, 0.9, 0.78], line: 'A woman at the tiller, three children along the rail, a goat. "We have not had water in two days. Anything, Captain. We will remember it."' },
+  collectors: { name: 'the Quiet Hand', kind: 'galleon', faction: 'drowned', where: (r, k) => k >= 0.6, hostile: false, deep: true,
+    hull: '#e8e6e0', sail: [0.6, 0.62, 0.64], line: 'Someone at the rail in a white collar, very polite, writing as they speak. "We collect, Captain. You have something of ours."' },
+};
+
 export const CREW_GAP = 1.5, CREW_TRY = 25, CREW_P = 0.14;   // days before the same crew comes again; s between tries; the chance a try finds one
 // (owner, 2026-12-02) the Red Widow is always faster than the Gull: 12% and 3 knots over whatever way the Gull has on, so no sails, wind or gust
 // lets you outrun her (the Gull tops out near 14 in play, about 24 with every bonus). Her turn rate is unchanged: a captain can still dodge a broadside.

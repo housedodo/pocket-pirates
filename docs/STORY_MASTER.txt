@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 53899c6 on 2026-12-24. 2033 in-game lines carry an ID.
+into the game. Built from commit 4b72e3e on 2026-12-24. 2037 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2033 lines.
+line says which file it goes back into. 2037 lines.
 
 
 
@@ -3860,6 +3860,12 @@ line says which file it goes back into. 2033 lines.
   RAID-0049 | That hut on stilts, on the Sandbar Cays. Nobody lives there?
   RAID-0050 | Thank you. That is one.
   RAID-0051 | We know. We wanted to hear you say it.
+
+### RAID / ADDED 2026-12-24
+  RAID-0052 | A woman in a long coat at the rail, one hand on a pistol, not drawing it. "You are not her. Lower in the water, she was. Still: your hold."
+  RAID-0053 | A thin man in a grey coat holds up a ledger and a pen. "The toll for the passage, Captain. It has always been paid. It is your turn."
+  RAID-0054 | A woman at the tiller, three children along the rail, a goat. "We have not had water in two days. Anything, Captain. We will remember it."
+  RAID-0055 | Someone at the rail in a white collar, very polite, writing as they speak. "We collect, Captain. You have something of ours."
 
 ### RAID / RETIRED (the text is no longer in the game; these IDs are never used again)
     was RAID-0001 | Red sails. That is Vosk. She will not talk, Captain.

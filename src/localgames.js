@@ -15,7 +15,7 @@ const UP = new THREE.Vector3(0, 1, 0), ELBOW_A = new THREE.Vector3(-0.75, 1.15, 
 
 const W = 320, H = 180;                 // the HUD's logical space
 const OX = 40000, OZ = 40000;            // the games are staged far out at sea, away from every island
-const C = { dark: '#120c1c', gold: '#ffd23a', red: '#e0503e', green: '#62cc5e', ink: '#fff6e4', grey: '#7a7680' };
+const C = { dark: '#1a0e06', gold: '#ffd23a', red: '#c8402a', green: '#62cc5e', ink: '#f4ead0', grey: '#7a7680' };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const FONT = '"DotGothic16", monospace';   // the interface font (STYLE 5), drawn only at whole multiples of its 16 px grid (txt)
 
@@ -152,15 +152,15 @@ export class LocalGames {
 
 // ---------------------------------------------------------------- HUD helpers (320x180 space)
 // The look is the interface's (STYLE 5): the pixel font on its 16 px grid with a hard dark outline, square panels in the dithered
-// navy with 4 px notched frames, meters as hard fills with the 4 px stripe, square pips and sparks. No round corners, no gradients,
+// brown with 4 px notched frames, meters as hard fills with the 4 px stripe, square pips and sparks. No round corners, no gradients,
 // no anti-aliased strokes (arcs and needles are stepped in squares), nothing made of pixels scaled or faded.
 let PXK = 4, P = 1;   // device pixels per HUD unit, and one 4 px interface pixel in HUD units (set each frame by hud)
 const snap = (v) => Math.round(v / P) * P;
 const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-let NAVY = null;   // the panel tile: two navies in the 4x4 Bayer dither, like --pxpanel
-function navy(c) {
-  if (!NAVY) { const t = document.createElement('canvas'); t.width = t.height = 4; const g = t.getContext('2d'); for (let i = 0; i < 16; i++) { g.fillStyle = BAY[i] < 6 ? '#241c4c' : '#1b1538'; g.fillRect(i & 3, i >> 2, 1, 1); } NAVY = c.createPattern(t, 'repeat'); }
-  NAVY.setTransform(new DOMMatrix().scale(P)); return NAVY;
+let BOARD = null;   // the panel tile: the interface's two browns in the 4x4 Bayer dither (RULES 16a)
+function board(c) {
+  if (!BOARD) { const t = document.createElement('canvas'); t.width = t.height = 4; const g = t.getContext('2d'); for (let i = 0; i < 16; i++) { g.fillStyle = BAY[i] < 6 ? '#3a2410' : '#2c1a0c'; g.fillRect(i & 3, i >> 2, 1, 1); } BOARD = c.createPattern(t, 'repeat'); }
+  BOARD.setTransform(new DOMMatrix().scale(P)); return BOARD;
 }
 function ol(c, w = 1) { c.lineWidth = Math.max(P, w * P * 0.75); c.strokeStyle = C.dark; c.stroke(); }
 /** a plain square box path on the pixel grid (r is ignored: no round corners) */
@@ -177,7 +177,7 @@ function txt(c, s, x, y, size = 10, col = C.ink, align = 'center', outline = tru
 function lighten(hex, k) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, f = (v) => Math.round(v + (255 - v) * k); return `rgb(${f(r)},${f(g)},${f(b)})`; }
 function meter(c, x, y, w, h, k, col) {
   x = snap(x); y = snap(y); w = snap(w); h = Math.max(2 * P, snap(h));
-  c.fillStyle = '#0b0716'; c.fillRect(x, y, w, h); frame(c, x, y, w, h);
+  c.fillStyle = '#140b04'; c.fillRect(x, y, w, h); frame(c, x, y, w, h);
   const f = Math.max(0, Math.min(1, k)), fw = snap(w * f); if (fw <= 0) return;
   c.fillStyle = col; c.fillRect(x, y, fw, h);
   c.fillStyle = lighten(col, 0.35); c.fillRect(x, y, fw, P);   // a lit top row
@@ -185,7 +185,7 @@ function meter(c, x, y, w, h, k, col) {
 }
 function pips(c, x, y, n, used, col = C.gold, r = 2.6) {
   const z = snap(r * 2) || 2 * P, gap = z + 2 * P;
-  for (let i = 0; i < n; i++) { const px = snap(x + (i - (n - 1) / 2) * gap - z / 2), py = snap(y - z / 2); c.fillStyle = i < used ? '#3a3070' : col; c.fillRect(px, py, z, z); frame(c, px, py, z, z); }
+  for (let i = 0; i < n; i++) { const px = snap(x + (i - (n - 1) / 2) * gap - z / 2), py = snap(y - z / 2); c.fillStyle = i < used ? '#5a3818' : col; c.fillRect(px, py, z, z); frame(c, px, py, z, z); }
 }
 /** a square pip (bells, balls): a hard square with a dark frame */
 function sq(c, x, y, r, col) { const z = Math.max(2 * P, snap(r * 2)), px = snap(x - z / 2), py = snap(y - z / 2); c.fillStyle = col; c.fillRect(px, py, z, z); frame(c, px, py, z, z); }
@@ -196,7 +196,7 @@ function linePx(c, x0, y0, x1, y1, col, w = 1) { c.fillStyle = col; const n = Ma
 function panel(c, x, y, w, h) {
   x = snap(x); y = snap(y); w = snap(w); h = snap(h);
   c.fillStyle = 'rgba(0,0,0,0.35)'; c.fillRect(x + P, y + h + P, w, P); c.fillRect(x + w + P, y + P, P, h);   // the hard drop shadow
-  c.fillStyle = navy(c); c.fillRect(x, y, w, h);
+  c.fillStyle = board(c); c.fillRect(x, y, w, h);
   c.fillStyle = 'rgba(255,255,255,0.1)'; c.fillRect(x, y, w, P); c.fillStyle = 'rgba(0,0,0,0.3)'; c.fillRect(x, y + h - P, w, P);
   frame(c, x, y, w, h);
 }
@@ -471,7 +471,7 @@ const GAMES = {
       if (g.shot) { const k = g.shot.t / 0.4; g.ball.visible = true; g.ball.position.set(0.8 + (X(g.shot.a) - 0.8) * k, 1.5 + (2.4 - 1.5) * k + Math.sin(k * Math.PI) * 1.2, 5 + (-4 - 5) * k); }
       else { g.ball.visible = g.balls > 0; g.ball.position.set(0.9, 1.45 + Math.sin(T * 3) * 0.03, 5.2); }
     };
-    g.hud = (c) => { panel(c, 252, 158, 60, 16); for (let i = 0; i < 5; i++) sq(c, 262 + i * 10, 166, 3, i < g.balls ? C.ink : '#3a3070'); };
+    g.hud = (c) => { panel(c, 252, 158, 60, 16); for (let i = 0; i < 5; i++) sq(c, 262 + i * 10, 166, 3, i < g.balls ? C.ink : '#5a3818'); };
     return g;
   },
   // ---- shrine: float the lanterns out through the gap in the reef, at night
@@ -508,7 +508,7 @@ const GAMES = {
       if (g.left > 0 && !g.flying.some((f) => f.y > 120)) use(0, 5.2, 0.9);
       for (; k < g.pool.length; k++) g.pool[k].visible = false;
     };
-    g.hud = (c) => { panel(c, 244, 158, 70, 16); for (let i = 0; i < 6; i++) { const lx = snap(250 + i * 10.5); c.fillStyle = i < g.left ? '#ffd890' : '#3a3070'; c.fillRect(lx, snap(162), snap(7), snap(8)); frame(c, lx, snap(162), snap(7), snap(8)); } };
+    g.hud = (c) => { panel(c, 244, 158, 70, 16); for (let i = 0; i < 6; i++) { const lx = snap(250 + i * 10.5); c.fillStyle = i < g.left ? '#ffd890' : '#5a3818'; c.fillRect(lx, snap(162), snap(7), snap(8)); frame(c, lx, snap(162), snap(7), snap(8)); } };
     return g;
   },
   // ---- wreckers: arm-wrestle at a lamplit table on the beach

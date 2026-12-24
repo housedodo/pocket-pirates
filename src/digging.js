@@ -253,8 +253,8 @@ export class DigGame {
     // the cursor: corner brackets
     if (this.active) { const X = OX + this.cx * CW - 1, Y = OY + this.cy * CH - 1, c = '#f4ead0'; for (const [x0, y0, sx2, sy2] of [[0, 0, 1, 1], [CW - 4, 0, -1, 1], [0, CH - 4, 1, -1], [CW - 4, CH - 4, -1, -1]]) { px(X + x0 + (sx2 < 0 ? 3 : 0) - (sx2 < 0 ? 4 : 0), Y + y0, 5, 2, c); px(X + x0, Y + y0 + (sy2 < 0 ? -1 : 0), 2, 5, c); } }
     // the shovel and the tide
-    for (let i = 0; i < (this.maxCracks || 2); i++) px(4 + i * 8, H - 9, 6, 6, i < this.cracks ? '#ff6a4a' : '#3a3070');
-    px(W - 46, H - 9, 42, 6, '#3a3070'); px(W - 46, H - 9, 42 * (1 - tide), 6, '#4fe0d0');
+    for (let i = 0; i < (this.maxCracks || 2); i++) px(4 + i * 8, H - 9, 6, 6, i < this.cracks ? '#ff6a4a' : '#5a3818');
+    px(W - 46, H - 9, 42, 6, '#5a3818'); px(W - 46, H - 9, 42 * (1 - tide), 6, '#4fe0d0');
   }
 
   /** the chest coming up: 0-0.4 the beach dims, 0.15-1.15 it rises out of a pit, 1.2-1.75 the lid opens, 1.55-2.5 the find rises, glinting */
