@@ -11,6 +11,7 @@
 //   collectors the Quiet Hand (deep water only): a clean white ship with too many lanterns and slack grey sails. Never hostile, never
 //              hurt. Asks for a thing from the sea chest by name. Refused, she keeps you company.
 // State: state.story.crews[id] = { met, beat, day, ... }. Never before the cannons.
+import { parleys } from './hailsignal.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -132,7 +133,8 @@ function dress(s, id, st = SHIP_STYLE) {
     if (s.sails[0]) s.sails[0].pivot.rotation.z = 0.12;   // the jury-rigged mast leans
     root.position.y -= 0.25;                                // low in the water
   } else if (id === 'collectors') {   // a row of small lanterns down both rails, lit day and night; slack sails; no flag
-    for (const sx of [-1, 1]) for (let k = 0; k < 7; k++) extra.box(sx * 1.25, 1.8, -2.6 + k * 0.85, 0.18, 0.24, 0.18, '#fff0c0', TILE.glow);
+    const lamps = new Builder(); for (const sx of [-1, 1]) for (let k = 0; k < 7; k++) lamps.box(sx * 1.25, 1.8, -2.6 + k * 0.85, 0.18, 0.24, 0.18, '#fff0c0', TILE.glow);
+    root.add(s.lamps7 = new THREE.Mesh(lamps.geometry(), mats.gullGear));   // their own mesh: she signals with them (hailsignal.js)
     extra.box(0, 1.3, -2.0, 2.4, 0.08, 4.4, L.trim);   // the trim along her waist (tar, or worn gilt)
     for (const sl of s.sails) sl.limp = true;
     s.flag.visible = false;
@@ -188,13 +190,16 @@ export function crewTick(dt) {
   const toward = (x, z) => Math.atan2(x - s.x, -(z - s.z));
   const fx = Math.sin(S.heading), fz = -Math.cos(S.heading), rx = Math.cos(S.heading), rz = Math.sin(S.heading);
   // the Widow (owner, 2026-11-25: her way of coming at you is part of her look): she always works round to your stern before she fires
-  if (s.crew === 'wolves' && s.hostile && !s.struck) {
+  if (parleys(s)) {   // first she comes alongside, guns quiet, to look at you: the choice opens by itself (hailsignal.js); then she fights as below
+    const tx = S.pos.x + rx * 15 * s.circle, tz = S.pos.z + rz * 15 * s.circle, td = Math.hypot(tx - s.x, tz - s.z); s.fireCd = Math.max(s.fireCd, 2.5); s.warned = false;
+    if (td > 5) steer(toward(tx, tz), clamp(S.speed + (td - 3) * 0.6, 3, WIDOW_PACE(S.speed)), 1.1); else { s.heading += clamp(angleDiff(s.heading, S.heading), -dt, dt); s.speed = S.speed; }
+  } else if (s.crew === 'wolves' && s.hostile && !s.struck) {
     const ax = S.pos.x - fx * 26, az = S.pos.z - fz * 26, astern = (-dx * fx + -dz * fz) < -0.75 * d;   // her bearing from you is behind your stern
     if (!astern) { steer(toward(ax + rx * 6 * s.circle, az + rz * 6 * s.circle), WIDOW_PACE(S.speed), 0.9); s.fireCd = Math.max(s.fireCd, 0.8); }
     else { const hx = S.pos.x - fx * 18, hz = S.pos.z - fz * 18; steer(toward(hx, hz), clamp(S.speed + (Math.hypot(hx - s.x, hz - s.z) - 2) * 0.4, 2, WIDOW_PACE(S.speed)), 1.0); }   // then she holds there, a little off your stern, and fires
   }
   if (s.crew === 'tollmen' && !s.hostile) {
-    if (!s.asked) { if ((rt.darkSight ?? 1) < 0.7 && d > 60) steer(s.heading, 5); else if (d > 22) steer(toYou, Math.max(7, S.speed + 3), 1.0); else { s.asked = true; s.speed = 2; toast('A grey brig comes alongside, gunports shut. A man at her rail holds up a ledger.', false, 5500); } }
+    if (!s.asked) { if ((rt.darkSight ?? 1) < 0.7 && d > 60) steer(s.heading, 5); else if (d > 22) steer(toYou, Math.max(7, S.speed + 3), 1.0); else { s.asked = true; s.speed = 2; } }
     else if (s.state !== 'paid') {   // she keeps station exactly one length off your beam, matching you, ledger up
       const tx = S.pos.x + rx * 14, tz = S.pos.z + rz * 14, td = Math.hypot(tx - s.x, tz - s.z);
       if (td > 4) steer(toward(tx, tz), clamp(S.speed + td * 0.5, 1, Math.max(11, S.speed + 4)), 1.2); else { s.heading += clamp(angleDiff(s.heading, S.heading), -dt, dt); s.speed = S.speed; } if (d > 140 && !s.warned) { s.warned = true; mark('crown', -2); refuse(s, 'You did not stop for the toll. Her gunports open.'); } }

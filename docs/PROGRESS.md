@@ -3476,3 +3476,10 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 ### 2026-12-24: every sign at Tama is up from the start
 - The places' names stand over them all the time (owner); before, a sign went away once you had been inside. The one pointed at, or chosen with keys or pad, turns gold.
   Signs that would touch are stacked and none leaves the screen (`harbourplaces.js lay`). A place the voyage has not opened yet has no sign.
+
+### 2026-12-24: ships signal, then speak in a bubble
+- `src/systems/hailsignal.js`: from 150 units a named ship signals in the world (the Patience a white sheet, the Red Widow one ball across your bow, the Toll a checked flag and a
+  bell, the Quiet Hand her lanterns, the market three pennants). `mustAnswer` says who opens the choices herself; a key already pressed does not answer (0.7 s).
+- `src/ui/hailbubble.js`: every ship that speaks (calls.js too) does it in one bubble over her mast; the choices open as the same bubble. Mara's box is hers alone again.
+  Below the hull when there is no room above, at the edge when she is off the screen. Phones keep the strip for the choices.
+- Checked headless: signals, answering, the three forced ships, a fisherman's call, a ship astern. Not judged: feel, sound, a real pad.

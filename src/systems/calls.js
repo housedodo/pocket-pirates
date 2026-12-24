@@ -3,8 +3,8 @@
 // same six things, whatever she was. Now it works as the sea's small events do (seaevents.js): sail close and she speaks by herself, once,
 // and rounds to beside you for a while. She has one thing, which suits what she is, where she is and how you stand. The prompt says what E
 // does and what it costs; one press, under way, no screen. To say no, sail on. Raiders the same: they say what they want, E gives it.
-// Only the four named crews (raiders.js) and the floating market keep their choices (ui/shiptrade.js): they speak as they come close,
-// and E opens the choices at once. Not here: the ghost ships, derelicts (seacraft.js), the customs cutter, the regatta.
+// All of them speak in a bubble over their mast (ui/hailbubble.js). Only the four named crews (raiders.js) and the floating market keep their
+// choices (ui/shiptrade.js): they signal from far off (hailsignal.js), speak as they come close, and E opens the choices. Not here: the ghost ships, derelicts (seacraft.js), the customs cutter, the regatta.
 import { mulberry32, clamp } from '../util.js';
 import { bottleNote } from '../lore.js';
 import { makeJob, findRumour, bearingName, nearby } from '../jobs.js';
@@ -22,6 +22,8 @@ import { mark } from './standing.js';
 import { hailNews } from './news.js';
 import { oilOn } from './storybeats.js';
 import { hailChance, crewSpeaks, REFUSALS } from '../ui/shiptrade.js';
+import { shipSays, shipHushed, shipSaying } from '../ui/hailbubble.js';
+import { parleys, SPEAK_AT } from './hailsignal.js';
 
 export const CALL_AT = 40, ANSWER_AT = 48, WAIT_T = 26, RAIDER_AT = 85;   // she calls this near; E answers this near; she keeps beside you this long (s); a raider shouts further
 export const RACE_T = 40, STAKE = 15;
@@ -90,13 +92,12 @@ function demand(s) {
   return crate ? { id: 'raid', say: `Something smells of ${GOODS[crate].one}. Heave a crate over, and we never met.`, do: `Heave over a crate of ${GOODS[crate].one}`, ok: () => cargo()[crate] > 0, act: () => { const C = cargo(); C[crate]--; if (!C[crate]) delete C[crate]; off('They fish it out with a boathook, and sheer off.'); } }
     : { id: 'raid', say: `Nice ship. Shame if something happened to her. ${cost} gold, Captain.`, do: 'Pay them off', cost, act: () => off('They count it, grinning, and sheer off.') };
 }
-function speak(s, text, dark = false) { const m = G.objectives && G.objectives.mate; if (!m) return; m.queue.unshift({ text, dark, who: s.name, call: s.id }); }
-const hush = (s) => { const m = G.objectives && G.objectives.mate; if (m) m.queue = m.queue.filter((q) => q.call !== s.id); };
+const speak = shipSays, hush = shipHushed;   // in a bubble over her mast
 
 /** each frame, after traffic.update (main.js): who is close enough to call, and who has waited long enough */
 export function callTick(dt) {
   if (!G.traffic || !rt.started || rt.modal || rt.boat || rt.endLock) return;
-  const S = G.ship, m = G.objectives && G.objectives.mate, talking = !m || m.busy || (m.hush && m.hush()), busy = talking || rt.dig || G.fishing.active;
+  const S = G.ship, m = G.objectives && G.objectives.mate, talking = !m || m.busy || !!shipSaying() || (m.hush && m.hush()), busy = talking || rt.dig || G.fishing.active;
   for (const s of G.traffic.ships) {
     const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z);
     if (s.race) { raceTick(s, dt); continue; }
@@ -112,7 +113,7 @@ export function callTick(dt) {
     }
     if (s.call || s.state !== 'none' || s.sinking) continue;
     if (s.special === 'regatta') { if (d < CALL_AT && !busy) { for (const q of G.traffic.ships) if (q.special === 'regatta') q.state = 'done'; say('They wave without slowing down. It is a race, and they are winning.'); } continue; }
-    if ((s.crew && !s.crewDerelict) || s.special === 'market') { if (!s.spoke && d < (s.hostile ? RAIDER_AT : CALL_AT) && !busy && (s.crew !== 'tollmen' || s.asked)) { s.spoke = true; speak(s, crewSpeaks(s), s.crew === 'collectors'); } continue; }
+    if ((s.crew && !s.crewDerelict) || s.special === 'market') { if (!s.spoke && s.state === 'none' && d < (s.crew === 'collectors' ? 62 : SPEAK_AT) && !rt.dig && !G.fishing.active && (!s.hostile || parleys(s)) && (s.crew !== 'tollmen' || s.asked)) { s.spoke = true; speak(s, crewSpeaks(s), s.crew === 'collectors'); } continue; }
     if (!plain(s)) continue;
     if (s.hostile) s.raider = true; else if (s.raider) { s.state = 'done'; continue; }   // one that has given up the chase does not wish you good morning
     if (s.hostile) { if (d < RAIDER_AT && s.hp >= s.maxHp && !s.submitted) { s.call = { t: 0, ...demand(s) }; speak(s, s.call.say); } continue; }

@@ -114,6 +114,8 @@ import { bottleWord, passengerWord } from './systems/hutword.js';
 import { rLetter } from './systems/rletters.js';
 import { chestAdd, findLook } from './chest.js';
 import { callTick, pickCall, startCall } from './systems/calls.js';
+import { signalTick } from './systems/hailsignal.js';
+import { bubbleTick, bubbleHas } from './ui/hailbubble.js';
 import { stillLine, deepUseState } from './systems/deepuse.js';
 import { eventTick, EVENTS, eventCard } from './systems/seaevents.js';   // hearing of the hut (T2)
 import { leadTick, leaderDesc, offLine } from './systems/leadlight.js';   // the Halved Isle by light
@@ -708,7 +710,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (rt.modal === 'ship') {
-    if (e.code === 'KeyE') { $('shClose').click(); return; }   // the same as the button (a pay-only hail: refusing it)
+    if (e.code === 'KeyE') { if (!rt.shForced || $('shClose').style.display !== 'none') $('shClose').click(); return; }   // the same as the button (a pay-only hail: refusing it)
     const n = parseInt(e.key, 10);
     if (n >= 1 && n <= 3) { const b = shipEl.querySelectorAll('#shList button')[n - 1]; if (b && !b.disabled) b.click(); }
     return;
@@ -1527,6 +1529,7 @@ function frame() {
   traffic.update(dt, waveT, lifeCtx);
   if (live) ghosts.update(dt, waveT, { ship, wave: stage.wave, fog: weather.fog, storm: weather.storm });   // the ghost ships (ghostships.js)
   crewTick(dt);   // the raider crews (systems/raiders.js)
+  signalTick(dt);   // a named ship signals from far off, and some will be answered (systems/hailsignal.js)
   callTick(dt);   // a passing ship calls out: one thing, one press (systems/calls.js)
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
@@ -1604,10 +1607,11 @@ function frame() {
         : tgt.kind === 'secret' ? (ship.speed > 0.6 ? '' : `[E] ${tgt.sc.label}`)
         : tgt.kind === 'relight' ? `[E] Light the lamp (${RELIGHT_OIL} oil)` : tgt.kind === 'patch' ? `[E] Patch the torn sail (${state.patchKits} ${state.patchKits === 1 ? 'kit' : 'kits'})`
         : tgt.kind === 'fruit' ? (state.harvest[tgt.isl.desc.id] != null && state.harvest[tgt.isl.desc.id] >= state.dayN ? 'Picked clean for today' : `[E] Pick ${plural(fruitName(fruitOf(tgt.isl.desc), tgt.isl.desc.dread), 2)}`)
-        : tgt.kind === 'ship' ? (tgt.s.mode === 'derelict' ? `[E] Board the drifting ${KINDS[tgt.s.kind].label}` : tgt.s.mode === 'ghost' ? '[E] Hail the pale ship' : `[E] Hail the ${tgt.s.name}`)
+        : tgt.kind === 'ship' ? (tgt.s.mode === 'derelict' ? `[E] Board the drifting ${KINDS[tgt.s.kind].label}` : tgt.s.mode === 'ghost' ? '[E] Hail the pale ship' : `[E] Answer the ${tgt.s.name.replace(/^The /, '')}`)
         : '[E] Salvage the wreck';
       if (tgt.kind === 'secret' && ship.speed > 0.6) promptEl.style.display = 'none';
       if (rt.heave) promptTxt.textContent = 'Dropping anchor...';
+      else if (bubbleHas(tgt)) promptEl.style.display = 'none';   // her bubble says it
     }
   } else promptEl.style.display = 'none';
 
@@ -1626,6 +1630,7 @@ function frame() {
   onbTick();
   if (onbAll() && rt.tNow > 18 && rt.helpMode !== 'full') helpEl.style.opacity = '0';
   if (rt.modal === 'harbour') { setText($('hbGold'), state.gold); setText($('hbPurse'), `${state.gold} gold`); }
+  bubbleTick(rawDt);   // the speech bubble of a ship that calls (ui/hailbubble.js)
   placesTick(rawDt);   // a harbour whose island is the menu (ui/harbourplaces.js)
   if (rt.modal === 'hut') hut.update(rawDt);
   if (rt.modal === 'ship') { setText($('shGold'), state.gold); }

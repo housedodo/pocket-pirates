@@ -7,6 +7,7 @@ import { rt, G } from '../core/runtime.js';
 import { $, toast } from './dom.js';
 import { pxi } from '../pixelui.js';
 import { crewOffers, crewOffer, crewLine } from '../systems/raiders.js';
+import { shipHushed } from './hailbubble.js';
 
 export let hailChance;   // set by the init function(s) below, at the point in boot where main.js had them
 
@@ -22,11 +23,10 @@ export function localStanding(x, z) {
 }
 export const REFUSALS = ['The crew glances at you and looks away.', 'A sailor waves you off. They are not in the mood.', 'The captain pretends not to hear you.', 'They hoist a little more sail and leave you behind.'];
 /** E on a named crew or the floating market: their choices. (An ordinary ship calls out by herself: systems/calls.js) */
-export function hailShip(sh) {
-  state.stats.hails++;
+export function hailShip(sh, forced = false) {   // forced: she opens it herself (systems/hailsignal.js mustAnswer)
+  state.stats.hails++; sh.met = true; sh.spoke = true; shipHushed(sh); rt.shForced = forced; rt.shHold = forced ? performance.now() + 700 : 0;   // a key already on its way does not answer for you
   if (sh.mode === 'ghost') { sh.state = 'done'; toast('Your hail comes back as your own voice, from a very long way off.', true, 6000); return; }
   if (sh.crew) sh.offers = null; else sh.state = 'open';   // what she wants now (systems/raiders.js)
-  const m = G.objectives && G.objectives.mate; if (m) { m.queue = m.queue.filter((q) => q.call !== sh.id); if (m.cur && m.cur.call === sh.id) { m.cur = null; m.el.style.display = 'none'; document.body.classList.remove('mate-on'); } }   // the strip lies where the speech box is
   rt.tradeShip = sh; G.openModal('ship');
 }
 export function shipOffers(sh) {
@@ -37,9 +37,7 @@ export function shipOffers(sh) {
     { id: 'oddment', label: 'An oddment from the back', cost: 12, desc: 'nobody remembers where it came from', used: false },
   ]);
 }
-// First they speak, then you choose (since 2026-12-24 they speak as they come close, and E opens the choices at once: systems/calls.js) (owner, 2026-11-26: "just like how Mara or a passenger would talk... first a conversation, then the
-// options appear at the bottom while the game is visible"): their words go through Mara's speech box under their own name, the game
-// running; when they have said it, the choices come up as a strip across the foot of the screen.
+// First they speak, in a bubble over their mast (ui/hailbubble.js), then E (or they themselves) opens the choices in the same bubble.
 function spoken(t) {   // only what they say (owner, 2026-11-26): the words inside the quotes, without the narration round them
   const m = t.match(/["\u201c]([^"\u201d]+)["\u201d]/g); return m ? m.map((q) => q.slice(1, -1)).join(' ') : t;
 }
@@ -48,7 +46,7 @@ export const crewSpeaks = (sh) => (sh.crew ? spoken(crewLine(sh)) : 'Everything 
 export function renderShipTrade() {
   const sh = rt.tradeShip;
   $('shName').textContent = sh.name;
-  $('shLine').textContent = sh.crew ? crewLine(sh) : '';
+  $('shLine').textContent = crewSpeaks(sh);
   $('shGold').textContent = state.gold;
   // the choices (owner, 2026-11-26): two or three, never more; what cannot be done is not shown; a price only where something is paid
   const all = shipOffers(sh).map((o, i) => ({ o, i })).filter(({ o }) => !o.used && !o.hidden);
@@ -58,15 +56,16 @@ export function renderShipTrade() {
     return `<button class="ch${o.must ? ' must' : ''}" data-i="${i}" ${short ? 'disabled' : ''}><span class="k">${k + 1}</span><span class="lb">${o.label}<small>${short ? `you have ${state.gold} of ${o.cost}` : o.desc}</small></span>${o.cost ? `<span class="cost">${pxi('coin')}${o.cost}</span>` : ''}</button>`; }).join('');
   $('shList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => doOffer(parseInt(b.dataset.i, 10))));
   $('shipmodal').classList.toggle('dark', sh.crew === 'collectors' || rt.dread > 0.5);
+  $('shClose').style.display = (rt.shForced && rt.shRefuse == null) || shown.some(({ o }) => o.id === 'cw_no') ? 'none' : '';   // she is waiting: one of these it is
   $('shClose').textContent = shown.length === 1 && shown[0].o.must ? 'Refuse anyway' : 'Wave goodbye';
 }
 G.shipOffer = (i) => doOffer(i);
 export function doOffer(i) {
   const sh = rt.tradeShip, o = shipOffers(sh)[i];
-  if (!o || o.used || state.gold < o.cost) return;
+  if (!o || o.used || state.gold < o.cost || performance.now() < (rt.shHold || 0)) return;
   const rng = mulberry32(sh.seed + 77 + i);
   if (o.id === 'defy') { G.closeModal(); toast('You hoist your colours. Fire when ready (Space).'); return; }
-  if (sh.crew && crewOffer(sh, o)) { state.gold -= o.cost; o.used = true; if (sh.round2) { sh.round2 = false; toast(spoken(crewLine(sh)), false, 4500); renderShipTrade(); return; }   // the Widow's second choice, same screen (raiders.js)
+  if (sh.crew && crewOffer(sh, o)) { state.gold -= o.cost; o.used = true; if (sh.round2) { sh.round2 = false; renderShipTrade(); return; }   // the Widow's second choice, same screen (raiders.js)
     if (sh.state === 'none') sh.offers = null; if (rt.modal === 'ship') G.closeModal(); return; }   // a named ship's meeting ends with the choice (audit 2026-11-26: one paid toll could then be refused)
   if (o.id === 'sellall') {
     const sale = sellable(state);   // what an errand in hand needs stays aboard (G-08)

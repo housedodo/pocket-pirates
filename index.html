@@ -556,6 +556,20 @@
     #shipmodal h2 { text-align: left; font-size: 16px !important; margin-bottom: 2px; } #shipmodal .goldline { position: absolute; right: 30px; margin-top: -30px; }
     #shipmodal #shList { display: flex; gap: 12px; } #shipmodal #shList .ch { flex: 1; margin: 6px 0; align-items: flex-start; }
     #shipmodal .ch .cost { color: var(--gold); } #shipmodal #shClose { width: auto; float: right; margin: 4px 0 0; padding: 6px 16px; }
+    /* a ship that calls you speaks in a bubble over her mast (ui/hailbubble.js); her choices open as the same bubble */
+    .hailbub { --bp: var(--paper-2); --bi: var(--ink-brown); position: absolute; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: 330px; padding: 6px 12px 8px; background: var(--bp); color: var(--bi); font-size: 16px; line-height: 1.35; box-shadow: 0 -4px 0 var(--bi), 0 4px 0 var(--bi), -4px 0 0 var(--bi), 4px 0 0 var(--bi); pointer-events: none; }
+    .hailbub.red { --bp: #5a1410; --bi: #1a0606; color: #fff4d8; } .hailbub.dark { --bp: #1d1430; --bi: #0a0614; color: #f0e4ff; }
+    .hailbub::after { content: ''; position: absolute; left: var(--tail, 50%); top: 100%; width: 12px; height: 12px; background: var(--bp); box-shadow: -4px 0 0 var(--bi), 4px 0 0 var(--bi), 0 4px 0 var(--bi); }
+    .hailbub.under::after { top: auto; bottom: 100%; box-shadow: -4px 0 0 var(--bi), 4px 0 0 var(--bi), 0 -4px 0 var(--bi); } .hailbub.notail::after { display: none; }
+    #hailbub { display: none; z-index: 3; } #hailbub b { display: block; font-weight: 400; color: #8a3a1c; } #hailbub.red b, #hailbub.dark b { color: var(--gold); } #hailbub p { margin: 0; } #hailbub s { text-decoration: none; opacity: 0; }
+    #hailbub u { display: block; margin-top: 3px; text-decoration: none; color: #8a3a1c; } #hailbub.red u, #hailbub.dark u { color: var(--gold); }
+    #shipmodal.bub { display: none; } #shipmodal.bub.open { display: block; }
+    #shipmodal.bub #shWide.hailbub { width: 360px; max-width: 360px; pointer-events: auto; background: var(--bp) !important; padding: 8px 12px 10px; overflow: visible; box-shadow: 0 -4px 0 var(--bi), 0 4px 0 var(--bi), -4px 0 0 var(--bi), 4px 0 0 var(--bi) !important; }
+    #shipmodal.bub h2 { margin: 0; color: #8a3a1c; text-shadow: none; } #shipmodal.bub .hailbub:is(.red, .dark) h2 { color: var(--gold); } #shipmodal.bub #shLine { display: block; text-align: left; margin: 0 0 6px; padding: 0; border: 0; background: none; color: inherit; opacity: 1; font-size: 16px; }
+    #shipmodal.bub .goldline { right: 12px; margin: 0; top: 8px; color: inherit; } #shipmodal.bub .goldline b { color: inherit; }
+    #shipmodal.bub #shList { flex-direction: column; gap: 6px; } #shipmodal.bub #shList .ch, #shipmodal.bub #shClose { background: #5a3818; box-shadow: 0 0 0 2px var(--ink-brown), inset 0 2px 0 #7a5028, inset 0 -3px 0 #3a2412; color: #fff4d8; text-shadow: none; }
+    #shipmodal.bub #shList .ch { margin: 0; padding: 5px 10px; } #shipmodal.bub #shClose { margin-top: 8px; padding: 4px 12px; } #shipmodal.bub #shList .ch .k { color: var(--gold); }
+    #shipmodal.bub button:is(:hover, :focus-visible):not(:disabled) { background: #8a5a2c !important; box-shadow: 0 0 0 2px var(--gold), inset 0 2px 0 #d8b05a, inset 0 -3px 0 #4a2c10 !important; }
     .up { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid #fff7d622; align-items: center; }
     .up .nm { font-weight: 700; } .up .pips { color: var(--gold); letter-spacing: .2em; }
     .up .ds { font-size: 16px; opacity: .85; grid-column: 1; }
@@ -948,7 +962,7 @@
     /* CHART-LOOK END */
       /* the interface at 2x only on screens of 1440p and up (audit 2026-11-26: the HUD was drawn at 1x against a world of 4x pixels; owner 2026-12-03:
        at 1080p fullscreen it stays 1x, as in a window, so it does not take the screen): whole numbers only, so DotGothic stays on its grid; #ebar and far labels are not zoomed */
-    @media (min-width: 2400px) and (min-height: 1300px) { #stats, #compass, #sailbar, #combatbox, #oilrow, #mate, #digui, #fishui, #prompt, #toasts, #qbanner, #help, #saveship, #shipmodal #shWide { zoom: 2; } }   /* #tracker sits in #stats and takes its 2x: zooming it too drew it at 4x */
+    @media (min-width: 2400px) and (min-height: 1300px) { #stats, #compass, #sailbar, #combatbox, #oilrow, #mate, #digui, #fishui, #prompt, #toasts, #qbanner, #help, #saveship, #shipmodal #shWide, #hailbub { zoom: 2; } }   /* #tracker sits in #stats and takes its 2x: zooming it too drew it at 4x */
     /* the dev panels fold away (owner, 2026-11-26): F4 or the [-] on the bar; remembered */
     body.devmin #devbar > :not(.dvmin) { display: none !important; } body.devmin #devbar { padding: 2px; opacity: .55; } body.devmin #devtab { opacity: .25; transform: scale(.6); transform-origin: left center; }
     body.devmin #mixer, body.devmin #studio { display: none !important; }
