@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Workshop probe</title><canvas id="game" width="320" height="200"></canvas>
+<script type="module">
+import { bootGame } from './src/boot.js';
+import { buildCatalogue } from './src/objects/catalogue.js';
+import { probeGame } from './src/report/probe.js';
+window.__probe = (async () => { const K = await bootGame(); K.catalogue = await buildCatalogue(K); return probeGame(K, (a, b) => { window.__at_probe = `${a} of ${b}`; }); })();
+window.__probe.catch((e) => { window.__probe_error = e.stack || String(e); });
+</script>

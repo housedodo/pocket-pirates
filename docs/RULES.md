@@ -89,6 +89,8 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 39a. **Only the full game is checked** (owner, 2026-11-28): smoke, screenshots and playthrough checks run the full game. Never run two headless checks at once (they starve each other and time out): run smoke alone, or on a snapshot copy of the repo.
 40. **The headless browser runs at about a tenth of real speed.** Wait on game state, not on wall-clock time. Never judge feel, latency or sound from it; say so.
 41. **Every change ends in the docs:** `PROGRESS.md` (what landed), and whichever of `CANON.md`, `STYLE.md`, `DESIGN.md`, `AUDIO.md` it touches. A doc that is wrong is a bug.
+42. **Story changes go through the story tool first** (owner, 2026-12-24: "this one should always be used to explore the changes in story"). Try the change in `tools/workshop/`, build it, update `links.js`, and `npm run workshop:story` must pass. A storyline that leads nowhere is reported to the owner, who edits or removes it.
+43. **A change to a model, an animation or a gameplay number gets an impact report** (owner, 2026-12-24): `npm run workshop:report`. Say in the answer what it found. "Breaks play" is fixed before it goes in.
 
 ## Before shipping
 - The font licence files are read and kept (Pirata One, Jersey 10, DotGothic16: SIL Open Font License as recorded; not yet opened and checked).

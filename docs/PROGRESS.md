@@ -3520,3 +3520,15 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - The game's stems were transcribed by a program to get the main theme, the tavern chords, the bell and the stage-3 pluck. Nothing in the game changed.
 - Checked by program: bar lengths, notes against chords, playable ranges, stuck notes, levels per phrase. Not judged by ear. The 24 bars are the owner's "about a minute"; RULES 26 (16 bars) stands for the stems in the game.
 - Open for the owner: the links between harbours with like names (Monia and Monia, Tama and Taa, Velto and Velo), and the last hummed note left out at the Table.
+
+## 2026-12-24: the Workshop, three tools beside the game
+- `tools/workshop/` (`npm run workshop`, its README says what each does): **Objects** (every model of the game by itself, marks, edits, sizes, neighbours, dread), **Story** (what leads to what; edit a part and the rest readapts), **Impact** (what a change does to collision, reach, sailing and other places). Nothing in `src/` changed.
+- Command line: `npm run workshop:story` and `npm run workshop:report`.
+- Found by the story check, **not changed, for the owner to decide**: the Red Widow, the Quiet Hand, the named wrecks, the pieces of an old story and the ghost ships lead nowhere; the Toll has one loose end; between the fog wall and the Table by the Water no goal or letter says where to go.
+- Found by the first impact report (before and after the harbour rebuild, `docs/workshop/impact.md`), **not changed**: the harbourmaster's desk stands over the water at 18 harbours and is not solid (`world.js` makes only the tavern, market and shipwright solid).
+- Not judged: whether a sentence in the report matches how the change feels. It measures, a player judges.
+
+## 2026-12-24: the Workshop's fourth tool, Voyage
+- `tools/workshop/src/voyage/` and `npm run workshop:voyage`: sails the whole game many times with four kinds of player (follows the story, explores, trades, plays badly) and draws a voyage as a timeline: story, places, finds, purchases, raiders, set-backs, gold, dread, hull, and the quiet stretches. Prices, pay, wages, raiders, speed, day length and distances can be changed; it says what that does and leaves out chance. Edits from the Story tool are sailed too.
+- Numbers come from the live code (`lib/voyage-facts.mjs`); the players and how long things take are **assumptions**, shown and editable, to be corrected after a real playtest.
+- What it found, **not changed**, all of it simulated: about 3 h 15 for somebody who follows the story; about half an hour of earning before the lens lantern and hull 3; a trader has bought every upgrade after about 9 hours and then has no use for gold; charter goods bring no more a crate than common ones; timber pays only as building material; raiders never sink anybody (the roughest number here); nobody who follows the story needs a rudder, a spyglass, cannons or crew upgrades.
