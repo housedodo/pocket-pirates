@@ -3,7 +3,7 @@
 // a captain who saw nothing still has the die and gets a real ending. Only "Hum the tune" is gentle, and it needs no throw.
 // Also here: Mara's village coming back to her, a piece at a time (the writer's decision: she remembers, slowly).
 import { isKnown, hasSeen, level, regionsSeen, d3Open } from './clues.js';
-import { conductWeight, extreme } from './systems/conduct.js';
+import { conductWeight } from './systems/conduct.js';
 import { allSeated } from './seats.js';
 
 /** the book's thumb on the scale: every earlier throw counts a little (high ones lift, low ones weigh), never more than 3 either way;
@@ -22,9 +22,7 @@ export function finalThrow(state, n) {
 }
 /** what can be done at the table, in the order it is offered */
 export function tableOptions(state) {
-  const st = state.story || {}, rolls = (state.hut && state.hut.rolls) || [], out = [], x = extreme(state);
-  if (x === 'heavy') return [{ id: 'heavy', label: 'Take the book she turns round to you' }];   // she will not let you throw (systems/conduct.js)
-  if (x === 'clean') out.push({ id: 'clean', label: 'Let her close the book on the page as it is' });   // nobody need throw
+  const st = state.story || {}, rolls = (state.hut && state.hut.rolls) || [], out = [];
   out.push({ id: 'throw', label: 'Throw the die' });
   if (allSeated(state)) out.push({ id: 'errand', label: 'Pass the die round' });   // the six are seated (seats.js; systems/lasterrand.js)
   if (isKnown(state, 'hum')) out.push({ id: 'tune', label: 'Hum the tune the two of them play' });
@@ -43,8 +41,6 @@ export const EPILOGUE = {
   leave: 'Logged: a blank line, left blank.',
   sit: 'Logged, in our own hand: the other chair is warm.',
   errand: 'Logged: seven throws, at the table by the water. All hands gone home but one.',
-  clean: 'Logged: nothing. The page was left clean, and the book was closed on it.',
-  heavy: 'Logged, in our own hand: a ship in our colours, lower in the water, run down.',
 };
 // each ending is its card (endcards.js: the game's own scene at the Table, as pixel art) and one short line (owner 2026-11-18: "the end cards
 // and then just a short ending description"; drafts for the writer)
@@ -56,9 +52,6 @@ export const ENDINGS = {
   leave: { title: 'THE UNSEEN THROW', lines: ['You push the chair in. There is a blank in the book where your number would be.'] },
   sit: { title: 'YOUR SEAT', dark: true, lines: ['You sit in the other chair. It is warm. The pen is in your hand.'] },
   errand: { title: 'THE LAST ERRAND', lines: ['Seven lines, and the page is full. You push your chair in with the rest.'], mara: 'Quiet, isn\'t it.' },   // all six chairs filled (owner, 2026-12-23; systems/lasterrand.js)
-  // the two ends of the record of deeds (systems/conduct.js; owner 2026-11-28: "they should be added"; drafts for the writer)
-  clean: { title: 'THE CLEAN PAGE', lines: ['She reads the page twice and closes the book on it. The die stays where it lies. In the morning the table is only a table, and nobody can say who set it.'] },
-  heavy: { title: 'LOWER IN THE WATER', dark: true, lines: ['She turns the book round to you and does not take it back. Out past the candles a ship in your colours strikes hers and runs. The guns are run out already. Nobody aboard asks you.'] },
 };
 
 // ---- what the endings leave behind (owner, 2026-11-18; systems/endgame.js runs them). Every line here is a draft for the writer.

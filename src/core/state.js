@@ -60,6 +60,9 @@ export const state = {
   life: (saved && saved.life) || null,   // harbour life: residents, dishes, local games, gossip, fragments (harbourlife.js)
   pos: (saved && saved.pos) || { x: 0, z: 0, h: 0 },
 };
+// two endings were cut (owner, 2026-12-24): a save that ended with one of them stands before the Table again, with the voyage open
+if (state.story.over === 'heavy') delete state.story.over;
+if (state.story.ending && (state.story.ending.id === 'clean' || state.story.ending.id === 'heavy')) delete state.story.ending;
 // state.story is a free bag of flags (RULES 31). Its containers get their empty shape here, in one place; a plain flag that is
 // absent means "not yet" and stays absent until it happens. (`threads` is left out: absent means "pick the voyage's threads".)
 const STORY_SHAPE = { lampsOut: {}, seen: {}, lm: {}, secrets: {}, marks: {}, keeps: [], lost: {}, relit: {}, lanes: {}, lh: {}, caves: {}, pets: {}, placeSet: {}, tp: {}, uiSeen: {}, pins: [], notyet: {}, chest: [], tales: {}, drownedKept: [], rhythm: {}, supper: {}, gearAt: {}, named: {}, ghosts: {}, unc: {}, bearings: [] };

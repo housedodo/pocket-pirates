@@ -3447,3 +3447,8 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - The lens stands on the pier and leans toward an open place; a ship lying in the way is drawn off to the pier's end. One of the six's cards now keeps the harbour behind it, everywhere.
 - Fill up buys food, water and oil. The hull is not in it: it is already mended free on docking.
 - Not on a phone, not up the back stair, not at any other harbour. To judge by playing: whether three offers are enough, and whether five places (four and the kitchen) are too many.
+
+### 2026-12-24: two endings cut
+- The Clean Page and Lower in the Water are gone: `table.js` (choices, texts, epilogues), `endscenes.js` (their shots and the two ships), `endgame.js`, `main.js`. Seven endings stand.
+- `systems/conduct.js` keeps the record, the reading and the weight on the die; `extreme()` now only changes the last line read and `CHAIRS.heavy`.
+- A captain with heavy harm gets the ordinary choices, the round of the six included. A save that had ended with one of the two opens at the Table again (`core/state.js`).

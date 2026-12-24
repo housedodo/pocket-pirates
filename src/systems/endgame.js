@@ -79,7 +79,7 @@ const BTN = {};
 /** the card's buttons: closed endings have only "Go on"; the game-over screen has only Begin again / Go back to the table */
 export function endButtons(mode) {
   const show = (id, on, label) => { const b = BTN[id] || $(id); b.style.display = on ? '' : 'none'; if (label) b.textContent = label; };
-  const closed = mode === 'rises' || mode === 'sit' || mode === 'heavy', over = mode === 'over';
+  const closed = mode === 'rises' || mode === 'sit', over = mode === 'over';
   show('endGo', !over, closed ? OVER.go : 'Keep sailing'); show('endTitle', !over && !closed);
   show('endAgain', over); show('endBack', over && !!store.get(TABLE_KEY));
 }
@@ -91,7 +91,7 @@ export function onEnding(id, roll) {
   if (id === 'tune' && !st.guitar) st.guitar = 'waiting';   // a new errand: something waits on Tama's quay
   if (id === 'errand') takeBackThings();   // each has taken their own thing; one drawing is left
   if (id === 'leave' && !st.unseen) st.unseen = { t: 0 };
-  if (id === 'rises' || id === 'sit' || id === 'heavy') st.over = id;          // no going on from here: only the title's two ways
+  if (id === 'rises' || id === 'sit') st.over = id;          // no going on from here: only the title's two ways
   endButtons(id);
 }
 

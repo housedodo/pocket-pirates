@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 9bce9c9 on 2026-12-24. 2199 in-game lines carry an ID.
+into the game. Built from commit f2b0089 on 2026-12-24. 2195 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2199 lines.
+line says which file it goes back into. 2195 lines.
 
 
 
@@ -3419,12 +3419,6 @@ line says which file it goes back into. 2199 lines.
   TBL-0051 | Logged: a middling throw. The lamps along the quay were lit early that night. Nobody remembers lighting them.
   TBL-0052 | She puts the pen down. The sea goes very flat, all the way out.
 
-### TBL / ADDED 2026-11-28
-  TBL-0053 | Logged: nothing. The page was left clean, and the book was closed on it.
-  TBL-0054 | Logged, in our own hand: a ship in our colours, lower in the water, run down.
-  TBL-0055 | She reads the page twice and closes the book on it. The die stays where it lies. In the morning the table is only a table, and nobody can say who set it.
-  TBL-0056 | She turns the book round to you and does not take it back. Out past the candles a ship in your colours strikes hers and runs. The guns are run out already. Nobody aboard asks you.
-
 ### TBL / ADDED 2026-12-23
   TBL-0057 | Logged: seven throws, at the table by the water. All hands gone home but one.
   TBL-0058 | Seven lines, and the page is full. You push your chair in with the rest.
@@ -3449,6 +3443,10 @@ line says which file it goes back into. 2199 lines.
     was TBL-0025 | Logged: a middling throw. That night the two of them were heard playing together, for one bar.
     was TBL-0030 | Down at the boat, Mara has lit the lamp. She does not call up.
     was TBL-0048 | She puts the pen down. Under the sea, something that was lying still is not.
+    was TBL-0053 | Logged: nothing. The page was left clean, and the book was closed on it.
+    was TBL-0054 | Logged, in our own hand: a ship in our colours, lower in the water, run down.
+    was TBL-0055 | She reads the page twice and closes the book on it. The die stays where it lies. In the morning the table is only a table, and nobody can say who set it.
+    was TBL-0056 | She turns the book round to you and does not take it back. Out past the candles a ship in your colours strikes hers and runs. The guns are run out already. Nobody aboard asks you.
 
 
 ####################################################################################################

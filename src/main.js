@@ -1084,7 +1084,7 @@ function openTable(arrive = false) {
   const chairs = rt.chairsSeen ? [] : chairLines(extreme(state) === 'heavy');   // the six (seats.js): who has come, before anything can be chosen
   if (chairs.length) {
     rt.chairsSeen = true; rt.cardBusy = false; openModal('card'); audio.play('card'); rt.tableCard = true;
-    const book = extreme(state) === 'heavy' ? '' : bookLines();   // all six: their lines in the book, and the empty one under them
+    const book = bookLines();   // all six: their lines in the book, and the empty one under them
     const pages = [...chairs.map((text) => ({ title: CHAIRS.title, node: `table|${seated(state).map(Number).join('')}`, text })), ...(book ? [{ title: 'THE BOOK', node: 'yours', text: book }] : [])];
     const page = (i) => { const g = pages[i]; if (!g) { closeModal(true); openTable(); return; }
       renderCard({ icon: 'pip', whole: true, art: paintStill('seats', g.node), title: g.title, dark: true, text: g.text, choices: [{ label: 'Go on', id: 'read' }] }, () => page(i + 1)); $('cardText').style.whiteSpace = 'pre-line'; };
@@ -1135,7 +1135,7 @@ function showEnding(id, roll = null, played = false) {
     playShot(id, e.lines, () => { releaseLive(4); hold(); setTimeout(() => { abyss.solo = 'leviathan'; rt.forced = 1; abyss.startEnding(true); }, 9000); });
     return;
   }
-  if (id === 'tune' || id === 'sleep' || id === 'dreams' || id === 'clean' || id === 'heavy') {   // a live scene each, the line over it, then the card's buttons over the live view (systems/endscenes.js SHOTS)
+  if (id === 'tune' || id === 'sleep' || id === 'dreams') {   // a live scene each, the line over it, then the card's buttons over the live view (systems/endscenes.js SHOTS)
     rt.endCard = null; el.querySelector('div').innerHTML = ''; playShot(id, e.lines, () => el.classList.add('live', 'show')); return;
   }
   if (id === 'errand') { rt.endCard = null; el.querySelector('div').innerHTML = ''; playLastErrand(e.lines[0], () => el.classList.add('live', 'show')); return; }   // (systems/lasterrand.js)
@@ -1151,8 +1151,7 @@ $('endTitle').addEventListener('click', rollCredits);
 initEndgame();   // the closed endings' buttons on this card and the title (systems/endgame.js)
 $('endGo').addEventListener('click', () => {
   const e = state.story.ending; $('ending').classList.remove('show', 'live'); if (!e) return;
-  if (e.id === 'rises' || e.id === 'heavy') releaseLive(); else if (e.id === 'tune' || e.id === 'sleep') releaseLive(); else if (e.id === 'dreams' || e.id === 'clean' || e.id === 'errand') releaseLive(3);   // the scripted scene lets go of the camera and the helm
-  if (e.id === 'heavy') { gameOver('heavy'); return; }   // the voyage is closed: the still, and the two ways back (systems/endgame.js)
+  if (e.id === 'rises') releaseLive(); else if (e.id === 'tune' || e.id === 'sleep') releaseLive(); else if (e.id === 'dreams' || e.id === 'errand') releaseLive(3);   // the scripted scene lets go of the camera and the helm
   if (e.id === 'rises') { abyss.solo = 'leviathan'; rt.forced = 1; abyss.startEnding(true); return; }   // the Eye opens, and nobody wakes: the voyage is over
   if (e.id === 'sit') { startSeat(rollCredits); return; }   // the book, then a ship you do not know (systems/endgame.js)
   if (e.id === 'sleep' || e.id === 'tune') {   // the sea is quiet again: morning, off Tama, as if you had only been out for the night (Good Dreams: nothing changes)

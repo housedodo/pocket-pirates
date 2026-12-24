@@ -1,14 +1,12 @@
 // Conduct: what the captain did, beside what the captain understood (owner, 2026-11-28: "instead of finding out questions and asking
-// them in the end, what other way could one be judged at the table... think of Undertale"; then "she reads the book aloud"; the two new
-// endings "should be added"). The clues still decide what the captain may understand at the Table; conduct is the second scale: the
+// them in the end, what other way could one be judged at the table... think of Undertale"; then "she reads the book aloud"). The clues still decide what the captain may understand at the Table; conduct is the second scale: the
 // voyage's record of deeds, never shown as a number.
 //   mercy  raiders let go when they struck, passengers carried, parcels and commissions delivered, the six's and residents' stories seen
 //          to the end, the family on the Patience helped, Haven Hesk brought back
 //   harm   raiders run down after they struck, the Patience robbed, Haven Hesk lost, hands who walked off, the bright fish sold (salt)
 // At the Table, before anything else, Mara reads the page aloud (READING). Conduct adds its own weight to the book's (table.js
-// bookWeight), and at the two ends of the scale it opens an ending of its own:
-//   THE CLEAN PAGE     no harm at all and a long record of mercy: she can close the book on it, and nobody throws
-//   LOWER IN THE WATER heavy harm: she will not let you throw; she turns the book round to you
+// bookWeight). The two ends of the scale once had endings of their own; those were cut (owner, 2026-12-24): now they only change how
+// the page is read (the last line of READING) and, for heavy harm, how the six sit at the Table (seats.js CHAIRS.heavy).
 // On the way there harbours say what is said of you (pierWord), so the reckoning never comes out of nowhere. Full game only.
 import { state } from '../core/state.js';
 import { haven } from './foghaven.js';

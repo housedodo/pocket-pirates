@@ -125,12 +125,8 @@ const SHOTS = {
     cam: (k, P) => ({ pos: [P.x - 21 + 3 * k, 2.6 + 0.5 * k, P.z - 0.8], look: [P.x, 3.6, P.z] }) },
   sleep: { time: 0.275, ship: true, len: 26, sky: { cloud: 0.15 },   // first light: the sea has breathed out; the island's table, the Gull off the shore; the camera drifts in
     cam: (k, P, d) => ({ pos: [P.x + 12 - 5 * k, 3.4 + 0.8 * k, P.z + 6], look: [d.x + 8, 5.5, d.z - 2] }) },
-  clean: { time: 0.3, ship: false, len: 24,   // the morning after: only a table, and nobody can say who set it; nothing moves but the light
-    cam: (k, P, d) => ({ pos: [P.x - 34 + 7 * k, 3.0, d.z + 14], look: [d.x + 6, 4.6, d.z] }) },
   rises: { time: 0.97, ship: true, len: 24, dread: 0.78, sky: { cloud: 0.3 },   // the sea goes very flat, all the way out; the camera looks out and down onto it
     cam: (k, P) => ({ pos: [P.x - 30, 2.4, P.z + 6], look: [P.x + 80, mix(5, 0.2, k), P.z - 12] }) },
-  heavy: { time: 0.72, ship: false, len: 26, sky: { cloud: 0.85 }, ships: true,   // dusk, close cloud; two hulls, one at anchor off the table, one running down on her
-    cam: (k, P, d) => ({ pos: [P.x - 18, 3.2, P.z + 20], look: [d.x + 36, 3.4 + k, d.z - 14] }) },
 };
 /** play the scene for an ending, then call onDone (main.js puts the card's buttons over the live view) */
 export function playShot(id, lines, onDone) {
@@ -146,20 +142,13 @@ export function playShot(id, lines, onDone) {
   if (c.force) w.force = { ...c.force };               // the weather is held (the Seat's skies do the same)
   if (c.warm) document.body.classList.add('endwarm');   // a warm grade over the whole picture: the one ending that is safe
   rt.camHeading = Math.PI; rt.yawT = 0; rt.camYaw = 0;
-  const P = ship.pos, T = { t: 0, ships: [], struck: false };
-  if (c.ships && G.traffic) {   // hers at anchor off the table; the other comes in from the open water on her, and runs on past
-    const T2 = G.traffic, hx = d.x + R - 26, hz = d.z - 20;
-    const her = T2.spawnAt('galleon', 'free', hx, hz, Math.PI, 'live', 0.3); her.special = 'seat'; her.state = 'race'; T.ships.push(her);
-    const sx = hx + 70, sz = hz + 120, hh = Math.atan2(hx - sx, -(hz - sz)), sch = T2.spawnAt('schooner', 'free', sx, sz, hh, 'live', 9); sch.special = 'seat'; sch.state = 'race'; T.ships.push(sch);
-    her.speed = 0;
-  }
+  const P = ship.pos, T = { t: 0 };
   rt.endTick = (dt) => {
     T.t += dt; const k = Math.min(1, T.t / c.len);
     rt.camOverride = c.cam(k * k * (3 - 2 * k), P, d);
-    if (c.ships && !T.struck && T.t > 9) { T.struck = true; rt.shake = 0.5; if (G.audio) G.audio.play('bump', { vol: 1 }); }   // the strike, and the run
   };
   rt.endTick(0);
-  rt.endCleanup = () => {  document.body.classList.remove('endwarm'); if (c.force) w.force = null; if (c.dread === 0) { rt.forced = null; rt.dread = 0.02; } for (const s of T.ships) { const T2 = G.traffic, i = T2 ? T2.ships.indexOf(s) : -1; if (i >= 0) { T2.scene.remove(s.root); if (s.wake) s.wake.dispose(T2.scene); T2.ships.splice(i, 1); } } T.ships = []; ship.root.visible = true; };
+  rt.endCleanup = () => { document.body.classList.remove('endwarm'); if (c.force) w.force = null; if (c.dread === 0) { rt.forced = null; rt.dread = 0.02; } ship.root.visible = true; };
   let i = 0;
   const next = () => { if (i < lines.length) caption(lines[i++], 5600, next); else onDone(); };
   setTimeout(next, 3000);
