@@ -46,7 +46,7 @@ look changes on purpose, update `docs/STYLE.md` in the same commit. Design's are
 ## 3. Palette (bright)
 - Sea: turquoise shallows `#4fe0d0`, deep `#1b86c6`; sand `#ecd69c`; palms `#4a9a40` / `#6aa456`; cream sails `#f4ecd0`.
 - Wood: oak `#8a5428` / `#a0662e`, dark `#5a3418`, rail `#c8a878` / `#d8b888`; iron `#2a2622`; brass `#b08a3a`.
-- UI: cream `#f4ead0`, ink `#2a1608`, gold `#ffd23a` / `#c9a85c`, navy panel `#1b1538`-`#241c4c`.
+- UI: cream `#f4ead0`, ink `#2a1608`, gold `#ffd23a` / `#c9a85c`, brown panel `#2c1a0c`-`#382211`, wood button `#6a4424`, red `#c8402a`; purple and pink only for the horror.
 - Each region has its own light and water (table in `docs/STYLE.md` 4): Crown clean cobalt, Free Cays golden and emerald, Reef salt-grey
   and jade, Lantern smoke and amber, the Drowned lead-grey.
 

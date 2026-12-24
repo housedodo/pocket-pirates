@@ -3500,3 +3500,8 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - About 280 text boxes in 35 files are gone. Spoken lines lost the description round them; narration was removed from the data too (`places.js`, `gearplay.js`, `namedisles.js`, `landmarks.js`). `toast()` is kept for the test tools and does nothing in the full build.
 - Ship calls answer in the bubble over the mast or with an icon; paying a ship shows the gold leaving.
 - Checked headless: all 20 landmarks (three visits each, by day, three of them by night), all eight sea events, every ship call, every choice with the four named crews, five harbour flows, a list of undefined names (none); no old box appeared. Not judged: whether each moment is still understood without words, the sound, a real pad.
+
+## The brown interface (2026-12-24)
+- Owner: "Build brown version". Every calm box, button, name and heading in `index.html` moved to five colours (RULES 16a); the panel, menu and button tiles in `src/pixelui.js` are brown. Near-duplicate browns, creams and reds were folded together (229 values in the page's styles down to about 107, horror, endings and test tools included).
+- The place name's coloured frame is a small flag in the colour of whoever holds the water (`main.js`, `.wflag`), at open sea only.
+- Horror colours, icons, the chart, the log's bookmarks, the endings and the test tools were left as they were.

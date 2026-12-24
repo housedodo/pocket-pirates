@@ -124,9 +124,9 @@ function icon(rows) {
 
 export function installPixelUI() {
   const root = document.documentElement.style;
-  root.setProperty('--pxpanel', `url(${tile('rgba(20,18,44,0.86)', 'rgba(30,28,62,0.86)', 'rgba(8,6,18,0.9)', 7)})`);
-  root.setProperty('--pxmenu', `url(${tile('#1b1538', '#241c4c', '#0e0a20', 11)})`);
-  root.setProperty('--pxbtn', `url(${tile('#2c2160', '#352870', '#1a1240', 13)})`);
+  root.setProperty('--pxpanel', `url(${tile('rgba(38,22,10,0.9)', 'rgba(48,29,14,0.9)', 'rgba(22,12,5,0.92)', 7)})`);
+  root.setProperty('--pxmenu', `url(${tile('#2c1a0c', '#382211', '#1a0e06', 11)})`);
+  root.setProperty('--pxbtn', `url(${tile('#6a4424', '#74492a', '#5a3818', 13)})`);   // the phone's pad and the test tools
   const css = Object.entries(ICONS).map(([k, rows]) => `.ico.${k} { background-image: url(${icon(rows)}); }`).join('\n')
     + Object.entries(GLYPHS).map(([k, rows]) => `.pxi.${k} { background-image: url(${icon(rows)}); }`).join('\n')
     + '\n' + Object.entries(ICONS).filter(([k]) => !GLYPHS[k]).map(([k, rows]) => `.pxi.${k} { background-image: url(${icon(rows)}); }`).join('\n');   // the HUD icons (coin, sail, hull...) usable inline too

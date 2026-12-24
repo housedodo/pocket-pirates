@@ -1576,7 +1576,7 @@ function frame() {
   } else rt.lastNear = null;
   const placeTxt = rt.lastNear ? rt.lastNear.desc.name : sec.name;
   const placeOut = abyss.hud('place', placeTxt);
-  if (placeOut !== rt.placeShown) { rt.placeShown = placeOut; $('placeline').innerHTML = ''; const sp = document.createElement('span'); sp.textContent = placeOut; $('placeline').appendChild(sp); $('placeline').style.setProperty('--pxedge', rt.lastNear ? '#120c1c' : sec.faction.color); }
+  const placeKey = placeOut + (rt.lastNear ? '' : sec.faction.id); if (placeKey !== rt.placeShown) { rt.placeShown = placeKey; $('placeline').innerHTML = ''; const sp = document.createElement('span'); sp.textContent = placeOut; $('placeline').appendChild(sp); if (!rt.lastNear) { const f = document.createElement('i'); f.className = 'wflag'; f.style.setProperty('--fc', sec.faction.color); $('placeline').prepend(f); } }
 
   const tgt = rt.tg;
   if (rt.dig && live) {

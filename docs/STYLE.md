@@ -209,7 +209,7 @@ purple and magenta cosmic horror as dread rises.
   into the wind. Arrow = wind, triangle = bow.
 - Bright stage: turquoise shallows `#4fe0d0`, deep blue `#1b86c6`, warm sand `#ecd69c`, palm greens
   `#4a9a40 / #6aa456`, red/white lighthouses, cream sails `#f4ecd0`.
-- UI ink and wood: cream `#f4ead0`, dark ink `#2a1608`, gold `#ffd23a / #c9a85c`, navy panel `#1b1538-#241c4c`.
+- UI ink and wood: cream `#f4ead0`, dark ink `#2a1608`, gold `#ffd23a / #c9a85c`, brown panel `#2c1a0c-#382211`, wood buttons `#6a4424` lit `#8a5a2c`, red `#c8402a`; purple only for the horror (RULES 16a).
 - Horror stage: near-black purples `#06030e`, magenta `#ff30c8 / #ff70d0`, sickly greens, a black sun with a
   magenta corona. Horror elements glow magenta; the friendly world glows warm yellow.
 - **Weather reads at a glance** (`src/weather.js`, `heavy` / `drizzle`): *light rain* is a pale grey sky (`#8e9aa6` /
@@ -283,7 +283,7 @@ purple and magenta cosmic horror as dread rises.
 
 ## 5. Interface (HUD and menus)
 - **Typefaces** (2026-11-12, the owner reverted the 2026-11-11 pairing for now: Jersey 10 overlapped in the HUD and the log): **DotGothic16** for all interface text and headings (16 px grid: 16, 32, 48 px), HUD included. **Pirata One** stays for the title logo, the harbour name banner, the chart's harbour labels and the paper's masthead. The Pirata One + Jersey 10 pairing is kept switched off in `src/chartstyles.js` (`UI_FONT = null`, CSS block in index.html) to bring back later.
-- Panels (`.panel`): an 8x8 dithered navy tile (`--pxpanel`, shown at 32px), **no CSS border**. The frame is
+- Panels (`.panel`): an 8x8 dithered dark brown tile (`--pxpanel`, shown at 32px), **no CSS border**. The frame is
   four hard box-shadows of 4px in `--pxedge` (gives notched pixel corners), a 4px pixel drop shadow,
   and 4px inset highlight/shade. Danger/horror panels set `--pxedge: #ff70d0`.
 - Menus (`.menu`): the same idea with a gold inner ring and a dark outer ring. Buttons have dithered
