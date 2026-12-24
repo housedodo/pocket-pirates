@@ -3604,3 +3604,28 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - Owner: "All of those changes were supposed to be on main". Merged: the Workshop, the night and world batch (`laughing-tesla`), the wonders batch (`stoic-cannon`) and the market batch (`ccr-d52b1bb1`).
 - Adapted to what main had become: no boxes (the new systems use voices and icons), the crew's deck figures are hidden (nobody is hired), only the wanted half of Made and Wanted (`trade.js wantsOf`; what a harbour sells follows from its water since the building materials), the masterwork bench left out (owner, "that way").
 - Restored the four named raider crews (`systems/raiders.js CREWS`, deleted by accident with the upgrades change). The tavern games wear the brown interface.
+
+### The Pained Raven, in-engine model (2026-11-18)
+`src/ravenship.js` (built live since the boardable version; `__game.raven(x, z, ry)` is the test hook): the empty Raven built from the game's own parts (design C: a hand above the water, no wake,
+full sail, lanterns lit, the cabin door open on a desk with one page). Pictures: `docs/concept/raven1_approach.png` to `raven5_page.png`
+(the page is the real card UI with the dated rows, the last date blank). **Not built:** boarding, the page as a clue, placement in the world.
+**Decided (owner, 2026-11-18, in CANON):** the page is the Raven's captain's; the blank last date means he left before throwing; the ship stays as a warning. **Also decided:** Mara makes one offhand joke aboard ("Hard to sail a boat without crew.", draft); the Other Captain thread stands beside the empty Raven (different captains). **Open:** none for the Raven's concept.
+
+### The empty Raven, boardable (2026-11-18)
+`src/ravenhulk.js` (a set piece beside the threads, wired in `threads.js` `hulk()`; not one of the seven, no Tide, no marks). Full game only, and only
+once the die is known (a first throw at the hut). One fixed spot per voyage in Reef water, 1,500 to 2,000 from Tama (`pick('raven')`), the model of
+`ravenship.js` standing still a hand above the sea (no bob, no wake). E within 40: "E: come alongside" (the anchor goes down first, as for any thread);
+E is a narrated sequence (owner: text read like a narrator while the camera shows the empty ship, no walking): three cards over camera cuts (alongside, the cabin door, the desk), the last the page (the game's own card, dated rows, last date blank); reading it once adds the clue `CL-RAV-a` (Reef; Q3 and Q4, weight 1), the
+keepsake "A page of dates" in the Ship's book, and 2.5 s later Mara's one offhand line ("Hard to sail a boat without crew, Captain.", draft). A second visit
+shows one card, the bare desk. **Verified headless:** not offered before the first throw; offered after; E reads the page; clue and keepsake land; the card closes;
+second visit is the bare desk; no console errors. **Not built:** walking aboard (owner: stays text for now),
+no sound for the Raven, no mention on the chart or in rumours (a bottle or Mara line pointing at it is the next step).
+
+### Design review fixes (2026-11-18, from the design agent's report)
+Done: round badge, glow shadows, blur on the fogged HUD and the touch buttons' round corners and bold monospace removed (`index.html`); the lamp-oil icon is a stepped pixel flame
+with hard bands; the Raven imports the Gull's hull table (`ship.js` now exports `SECTIONS`), has one transom light instead of two windows and a door (read as a face), its halos
+use the glow material; STYLE section 6 (slips, portolan, HUD line) and a Raven entry; RULES' second 24b/24c renamed 24e/24f. **Left for the owner or later:** the tavern mini-games'
+font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-font row (a dated decision); gradient scrims and vignettes in `index.html`; stale concept images.
+
+## 2026-12-24: the Pained Raven brought in (ccr-0815f4b9)
+- Owner: "Yes". The empty Raven is boardable in Reef water (`ravenhulk.js`, `ravenship.js`, `__game.raven`). Adapted: no narration cards (RULES 9b), the camera's three shots carry only their button, the page is the only writing; Mara's line is `ravenCrew`.

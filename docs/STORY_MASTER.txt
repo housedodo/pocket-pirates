@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 4b72e3e on 2026-12-24. 2037 in-game lines carry an ID.
+into the game. Built from commit 5e0b96d on 2026-12-24. 2039 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2037 lines.
+line says which file it goes back into. 2039 lines.
 
 
 
@@ -3619,6 +3619,9 @@ line says which file it goes back into. 2037 lines.
   CLUE-0039 | Under the fort the oldest books are kept dry. The newest is tied with tomorrow.
   CLUE-0040 | In the cave under the press the oil comes up warm. Something turns over below.
 
+### CLUE / ADDED 2026-12-24
+  CLUE-0041 | A page of dates, a figure by each. The last has none.
+
 
 ####################################################################################################
 ## SOURCE CARD   (../index.html): the ending card, the credits and the demo end card (index.html)
@@ -4199,6 +4202,9 @@ line says which file it goes back into. 2037 lines.
   MARA-0105 | Let them have it. We keep the ship.
   MARA-0106 | I cannot feel my feet on the ladder, Captain. Fruit. Today.
   MARA-0107 | I counted us again, Captain. I keep getting one too many.
+
+### MARA / ADDED 2026-12-24
+  MARA-0108 | Hard to sail a boat without crew, Captain.
 
 ### MARA / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.

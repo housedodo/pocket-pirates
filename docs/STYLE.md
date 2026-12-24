@@ -366,11 +366,10 @@ purple and magenta cosmic horror as dread rises.
 - A battered **pixel tome**: dithered, scratched and stained leather cover with missing stitches and dented
   brass corners; dithered pages with foxing, ink blots in the margins, a coffee ring, a crease and a
   dog-ear. **Edges are torn** (transparent pixels), and the pages sit on a stack of hard pixel shadows.
-- Bookmarks are cloth ribbons sticking out of the right side, with frayed pixel ends, uneven lengths and
+- Bookmarks are paper slips (section 5; three of them, RULES 12), with frayed pixel ends and
   labels in the pixel font. Page text gets the `#roughpx` filter (small displacement + alpha threshold).
-- The chart is rendered at half resolution and posterised with an ordered dither. Islands are
-  **low-poly fans** (~8 rough corners, flat shaded facets). Only thick, rough strokes; labels in the pixel font;
-  folds, stains and pencil notes on the parchment.
+- The chart is an inked portolan on vellum (section 5), rendered at half resolution and posterised with an ordered dither.
+  Only thick, rough strokes; labels in the pixel font; folds and stains on the parchment.
 
 ## 7. Writing
 - Short, warm, a little funny when it is sunny ("She is small, but she is ours"). As dread rises,
@@ -407,3 +406,9 @@ purple and magenta cosmic horror as dread rises.
 - **The other buildings** (`housefamilies.js FINISH_B`, 2026-12-23): taverns, churches, bell towers and warehouses have the same finish as the houses beside them, in the family's materials. It is laid over the building, so size, door, chimney and bell stay in place.
 - **No windows under the roof in the Free Cays, the Reef and the Drowned** (owner, 2026-12-23): `kit.plainEnds`, houses and other buildings, the wells and the sunken roofs too; thatch closes its own ends with thatch. `Builder.gable` puts `TILE.wall`, with two lit windows, on its ends unless it is given another `endTile`.
 - **Free Cays windows after dark** (owner, 2026-12-23): the lamps show in the lower windows from 18:00, whole panes or slits between closed slats. Most go out at 22:00; some houses and the tavern burn on. None by day, in the dark mood, or in a harbour whose people are gone (`world.js litWindows`, `housefamilies.js lampPane`).
+
+## The Pained Raven (2026-11-18)
+`src/ravenship.js`: the Gull's own hull table scaled 2.3x, three masts of full sail, built with `Builder` and the atlas like every ship. Palette: pale
+violet-grey hull and sails with a bone trim, the one place the game uses that hull colour (it is the Gull's opposite; owner: clean, empty, untouched by time).
+It stands a hand above the water, never bobs and has no wake. Lights: the stern and bow lanterns and one transom light over the cabin door, glow tile; no
+two windows beside a door (that reads as a face). Inside the cabin the walls and floor are self-lit amber so a lit room reads at night.

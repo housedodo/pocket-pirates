@@ -100,6 +100,7 @@ import { tunePan, lullDread, lullabyTick, playersEar } from './systems/lullaby.j
 import { lostTick, LOST_CARDS, lostSeen } from './systems/lostsailors.js';
 import { buildBiome } from './concepts.js';   // dev concept scenes (__game.biome)
 import { edgeTick, startEdge, edgeFog, edgeWokeLine, inEdgeHole } from './systems/edge.js';
+import { buildRaven } from './ravenship.js';   // the Pained Raven (ravenhulk.js builds it live; __game.raven is the test hook)
 import { PITCH_MIN, updateCamera, initCamera1, initCamera2, camInput } from './ui/camera.js';
 import { titleEl, startTitle, titleCam, titleKey, INTRO_DUR, endIntro, skipIntro, begin, initTitle1, initTitle2 } from './ui/title.js';
 import { fsEl, fsOk, toggleFullscreen, nightViewNow, showPauseMain, pauseBack, mixer, studio, soundSituation, initPause1, initPause2 } from './ui/pause.js';
@@ -320,6 +321,7 @@ function threadChoice() {
 threads.setup(threadChoice());
 threads.bind({
   after: (s, fn) => after(s, fn),   // story delays on the game's clock (systems/later.js)
+  openCard: (c) => openCard(c), seeClue: (id) => seeClue(id), camera: (o) => { rt.camOverride = o; }, modal: () => rt.modal,
   get state() { return state; }, audio, ship, addMark, clearMark, keep,
   say: (t) => { if (!objectives.mate.busy) objectives.mate.say(t); },
   openScene: (kind, id) => openCave({ id, kind }), low: () => lowWater(), night: () => tod.night, bearing: (dx, dz) => bearingName(dx, dz),
@@ -1722,6 +1724,8 @@ window.__game = { crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickC
   /** biome concept scenes (dev): kind 'coral' | 'rain' | 'sunken' */
   async biome(kind, x, z) {   // concepts.js is imported statically: a dynamic import here would split the bundle
     if (this._biome) scene.remove(this._biome); this._biome = buildBiome(scene, kind, x, z); return true; },
+  /** the Pained Raven concept (dev): the empty ship at (x, z) heading ry */
+  raven(x, z, ry = 0) { if (this._raven) scene.remove(this._raven); this._raven = buildRaven(scene, x, z, ry); return true; },
   /** design lineups for screenshots: 'villagers' or 'houses' on a raft at (x, z) */
   showcase(kind, x = 0, z = 60) {
     if (this._show) scene.remove(this._show);

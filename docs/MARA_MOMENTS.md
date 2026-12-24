@@ -1,6 +1,6 @@
 # What Mara says now that the text boxes are gone
 
-Owner, 2026-12-24: "show me which moments mara should say and remove the text boxes". There are 103 lines. Most are heard once, or rarely.
+Owner, 2026-12-24: "show me which moments mara should say and remove the text boxes". There are 104 lines. Most are heard once, or rarely.
 To change one, edit the sentence here and hand the file back, or write "cut" beside it. In the code they all sit in one file, `src/maralines.js`, under the name in the last column.
 
 The rule: if somebody is there, only they speak. If nobody is there and it matters, Mara says one short line. Everything else is an icon with a number, a sound, or nothing.
@@ -18,6 +18,7 @@ The rule: if somebody is there, only they speak. If nobody is there and it matte
 | You run onto a shallow, the first time | That is the bottom! Too shallow for us, Captain. Back her off. | `grounded` |
 | The towed boat fills in heavy sea | The boat filled up and went down. I had to cut the line. | `swamped` |
 | The tow line breaks in a storm | The line has parted. The boat is gone, Captain. | `towParted` |
+| Aboard the empty Raven, after the page | Hard to sail a boat without crew, Captain. | `ravenCrew` |
 | A crate goes overboard in the deep dread | A crate went over the side! It is floating, Captain. | `crateOver` |
 | You try to launch the boat in big seas | Not in this, Captain. She would be over before she touched the water. | `rough` |
 | You try a night dive by day | Not in daylight. Half the quay would see you come up. | `daylight` |

@@ -39,6 +39,7 @@ export const CLUES = [
   { id: 'CL-T-house',   region: 'crown',   q: [1, 3], w: 1, cap: null, line: 'A house that keeps a book of who stayed. Our name is in it.' },
   { id: 'CL-T-captain', region: 'reef',    q: [3],    w: 1, cap: null, line: 'A ship like ours in the wrong colours, lower in the water.' },
   { id: 'CL-T-colour',  region: 'drowned', q: [2],    w: 1, cap: null, line: 'A patch of sea the wrong colour. The fish from it taste of nothing.' },
+  { id: 'CL-RAV-a',    region: 'reef',    q: [3, 4], w: 1, cap: null, line: 'A page of dates, a figure by each. The last has none.' },   // the empty Raven (ravenhulk.js, CANON 2026-11-18)
   // R.'s letters, the first batch for the thin questions (owner, 2026-11-19, T7: "create a first batch and i will refine it"; drafts).
   // Each comes in a bottle picked up in its own water after the first throw (systems/rletters.js); the line is the letter itself.
   { id: 'CL-RL-reef',    region: 'reef',    q: [5],    w: 1, cap: null, line: 'The bells out here ring like they mean it. At Tama they hardly touch the rope. I asked the ringer why. He said it is not for us. - R.' },

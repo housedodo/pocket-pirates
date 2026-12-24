@@ -14,7 +14,7 @@ export const MAX_SPEED = 11;
 export const ROW_SPEED = 3.4;
 /** the most sail the crew set again when the oars come in during a gale (main.js stormAndCalm tears above 0.6, storybeats.js sailTick strains above 0.55) */
 export const OARS_IN_GALE = 0.55;
-const SECTIONS = [
+export const SECTIONS = [
   { z: 3.0, w: 0.95, deck: 1.0, keel: -0.05 },
   { z: 2.0, w: 1.25, deck: 0.95, keel: -0.3 },
   { z: 0.5, w: 1.4, deck: 0.85, keel: -0.45 },
