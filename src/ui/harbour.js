@@ -16,6 +16,8 @@ import { unlocked, goalReached } from '../objectives.js';
 import { pxi } from '../pixelui.js';
 import { UPGRADES } from '../upgrades.js';
 import { yardCards, bindYard } from './yardcards.js';
+import { deedRows, bindDeed } from '../systems/ownyard.js';
+import './bench.js';   // the building minigame (G.bench)
 import { finish, worthCalling } from '../systems/yard.js';
 import { storesNeed, fillStores, STORE_PRICE } from '../systems/voyage.js';
 import { localMul, noWater } from '../systems/namedplaces.js';
@@ -148,6 +150,7 @@ function renderHarbourPane() {
     if (rt.openLetter) html += `<div class="sec">A LETTER</div><div class="letterOpen"><p>${rt.openLetter.text}</p><small>${rt.openLetter.from} · kept in your log</small></div>`;
     for (const lt of lettersAt(d)) html += `<div class="sec">A LETTER</div><div class="qrow letter"><div><b>${pxi('letter')} ${lt.title}</b><br><small>${lt.sub}</small></div><button id="takeLetter" data-letter="${lt.key}">Take it</button></div>`;
     if (due.length) html += `<div class="sec">FINISH HERE</div>${due.join('')}`;
+    html += deedRows(d);   // a deed to an isle of your own (systems/ownyard.js)
     html += harbourRows(d);   // the harbour's trouble, the customs house, a morning's work (systems/harbours.js)
     if (G.lifeOn() && havenOpen(d, 'life')) {   // the harbour's own person and their story (harbourlife.js), and this harbour's day in the week
       for (const r of asleep ? [] : life.residentRows(state, G.world, d, { night: state.time * 24 >= 19 || state.time * 24 < 5 })) {
@@ -226,6 +229,7 @@ function renderHarbourPane() {
     pane.querySelectorAll('[data-hand]').forEach((b) => b.addEventListener('click', () => { handIn(state.quests.find((q) => q.id === b.dataset.hand), d); renderHarbour(); }));
     pane.querySelectorAll('[data-short]').forEach((b) => b.addEventListener('click', () => { handIn(state.quests.find((q) => q.id === b.dataset.short), d, true); renderHarbour(); }));
     pane.querySelectorAll('[data-accept]').forEach((b) => b.addEventListener('click', () => { acceptCommission(offers.find((o) => o.id === b.dataset.accept)); renderHarbour(); }));
+    bindDeed(pane, d, renderHarbour);
     bindSeatRows(pane, acceptCommission);
     const rb = $('rumourBuy');
     if (rb) rb.addEventListener('click', () => {
@@ -516,7 +520,7 @@ export function buildPart(part, cost) {
     G.audio.play('buy'); chip('star', `${u.name} ${state.upgrades[part]}`, { dark: rt.dread > 0.5 });
     G.autosave();
   };
-  if (G.bench) G.bench(part, state.upgrades[part] + 1, done); else { done(); renderHarbour(); }
+  G.bench(part, state.upgrades[part] + 1, () => { done(); renderHarbour(); });
 }
 
 /** boot code that ran at this point in main.js; main.js calls it in the same place */

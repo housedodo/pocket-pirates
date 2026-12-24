@@ -38,6 +38,7 @@ export const MARA_TELLS = {
   ghostHail: 'That was your voice, Captain.',
   blockade: 'There is a boom across the harbour mouth. It will be that dark ship, Captain.',
   // ---- aboard
+  ownYard: 'Ours, Captain. I never had a roof that was ours.',
   blackSail: 'Black flag off there, Captain. They have not seen us. Let us keep it so.',
   seenUs: 'They have seen us. Close to the wind, Captain. That is where we are quicker.',
   lostHer: 'They have dropped away, Captain. Breathe.',

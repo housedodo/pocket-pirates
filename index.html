@@ -310,6 +310,8 @@
     #harbour #hbPane .hbi.lab .hbsec { display: block; }
     #hbPane .hbsec i { margin-left: 4px; font-style: normal; color: var(--gold); }
     #hbPane .hbshop .hbi .qrow, #hbPane.hbshop .hbi .qrow { padding: 4px 8px; }
+    #oyWide { width: min(820px, 94vw); max-height: 88vh; overflow-y: auto; text-align: left; } #oyWide .upgrid { margin-bottom: 8px; }
+    #oyWide .qrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0; } #oyWide button.on { color: var(--gold); }
     .mats { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 3px 0 1px; }
     .mat { display: inline-flex; align-items: center; gap: 3px; } .mat b { font-weight: normal; } .mat small { opacity: .75; } .mat.short b { color: #e0533a; }
     #harbour.hbs #hbWide #hbPane .upc .mat.short b { color: #c8402a; }
@@ -610,6 +612,11 @@
     #devbar { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: var(--z-dev); display: flex; flex-wrap: wrap; justify-content: center; max-width: 96vw; gap: 6px; align-items: center; padding: 6px 10px; background: rgba(11, 7, 22, .88); box-shadow: 0 0 0 3px #3a3070; font: 16px DotGothic16, monospace; color: var(--paper); }
     #devbar button, #devbar select { font: 16px DotGothic16, monospace; color: var(--paper); background: #241c4c; border: 0; padding: 2px 8px; cursor: pointer; }
     #devbar select { max-width: 260px; } #devbar input[type=range] { width: 120px; accent-color: #ff30c8; } #devbar .dvd { color: var(--horror); min-width: 120px; } #devbar .dvsep { width: 10px; } #devbar .dvq, #devbar .dvt { color: var(--gold); min-width: 44px; }
+    #bench { position: fixed; inset: 0; z-index: 90; display: none; place-items: center; background: rgba(20, 10, 4, .6); touch-action: none; }
+    #bench.open { display: grid; } #bench .panel { width: min(500px, 94vw); padding: 10px 14px; text-align: center; pointer-events: auto; }
+    #bench canvas { display: block; width: 100%; max-width: 480px; max-height: 62vh; aspect-ratio: 200 / 120; margin: 8px auto; image-rendering: pixelated; cursor: pointer; }
+    #benchmsg { font-size: 16px; min-height: 22px; margin-bottom: 6px; }
+    #bench button { font: 16px DotGothic16, monospace; color: var(--paper); background: var(--wood, #6e4526); border: 0; padding: 6px 14px; cursor: pointer; box-shadow: 0 0 0 3px var(--pxedge); }
     #digmsg { font-size: 16px; min-height: 44px; }
     #diglegend { font-size: 16px; color: #ecdcb0; margin-top: 6px; }
     #digcv { display: block; width: 100%; max-width: 400px; margin: 6px auto 0; aspect-ratio: 200 / 168; image-rendering: pixelated; cursor: pointer; box-shadow: 0 -3px 0 var(--pxedge), 0 3px 0 var(--pxedge), -3px 0 0 var(--pxedge), 3px 0 0 var(--pxedge); }

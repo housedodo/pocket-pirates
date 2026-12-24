@@ -140,6 +140,7 @@ import { GhostShips } from './ghostships.js';   // the six island ships are ghos
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
 import { gatherTick } from './systems/gather.js';
+import { ownYardEl, renderOwnYard, ownYardTick } from './systems/ownyard.js';
 import { deepTick, deepSwell } from './systems/deepseas.js';   // stores, the crew's spirits, night nerves (owner, 2026-11-23)
 import { gearTick, gearDrag, savePos, initDive, diveElement, diveClosed } from './systems/gearplay.js';   // the diving bell and the ship's boat (owner, 2026-11-23)   // the other ways through (T4)
 import { econ, econTick, econLine } from './systems/econ.js';   // ?econ=1: gold per hour by source (G-25)
@@ -616,7 +617,7 @@ function openModal(name) {
   rt.modal = name;
   keys.clear();
   fishing.suspend(); digGame.suspend();   // a menu never ends a line, a dig or a timed action: they wait under it (G-01)
-  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, pig: pigEl, cave: caveEl, local: localGames.el, dive: diveElement() })[name].classList.add('open');
+  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, pig: pigEl, cave: caveEl, local: localGames.el, dive: diveElement(), ownyard: ownYardEl() })[name].classList.add('open');
   if (name === 'pause') { showPauseMain(); }
   if (name === 'harbour') rt.openLetter = null;
   if (name === 'chart') { abyss.onMapOpen(ship);
@@ -628,6 +629,7 @@ function openModal(name) {
   if (name === 'harbour') renderHarbour();
   document.body.classList.toggle('ashore', name === 'harbour' || name === 'yard');
   if (name === 'ship') renderShipTrade();
+  if (name === 'ownyard') renderOwnYard();
   if (name === 'yard') { rt.yardTry = { ...state.custom }; rt.yardTab = 'hull'; rt.yardIdle = 0; renderYard(); }
   if (name === 'hut') hut.open();
   audio.play(name === 'pause' ? 'pause' : 'ui');
@@ -637,7 +639,7 @@ function closeModal(silent = false) {
   rt.hbPaper = false; rt.tableCard = false; rt.cardAshore = false;
   if (!rt.modal) return;
   document.body.classList.remove('ashore');
-  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish();
+  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); ownYardEl().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish();
   if (rt.modal === 'pause') audio.setPaused(false);
   if (rt.modal === 'hut') hutLeft();
   if (rt.modal === 'card') sighting.dismiss();
@@ -1518,6 +1520,7 @@ function frame() {
   crewTick(dt);   // the raider crews (systems/raiders.js)
   signalTick(dt);   // a named ship signals from far off, and some will be answered (systems/hailsignal.js)
   callTick(dt);   // a passing ship calls out: one thing, one press (systems/calls.js)
+  ownYardTick();   // your own yard on its isle (systems/ownyard.js)
   gatherTick(dt, waveT);   // the flocks, trees and ore ashore (systems/gather.js)
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)

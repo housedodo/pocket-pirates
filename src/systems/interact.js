@@ -2,6 +2,7 @@
 // and the anchor that holds her still meanwhile (anchorTick, HEAVE_KINDS: RULES 18, E works under way). Moved out of main.js (task R5).
 // main.js computes the interaction once a frame into rt.tg (frame step 4); the prompt, the anchor and E all read that one value.
 // Everything main.js owns comes through G, read at call time; screens (ui/ other than dom.js) too, since systems sit below them.
+import { ownYardInteract } from './ownyard.js';
 import { gatherInteract, gather } from './gather.js';
 import { chip, coins, nope, voice, mara, written, quoted } from '../ui/tell.js';
 import { pierWord } from './hutword.js';
@@ -86,6 +87,7 @@ export function getInteract() {
     const lb = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16); if (lb && lb.desc.lm) return { kind: 'landmark', key: 'lm' + lb.desc.id, isl: lb };
     return null;
   }
+  { const oy = ownYardInteract(); if (oy) return oy; }   // your own isle (systems/ownyard.js)
   const hi = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 18);
   if (hi && hi.desc.hut && G.world.hutShown) return { kind: 'hut', key: 'hut', isl: hi };
   const sg = G.sighting.near(G.ship.pos.x, G.ship.pos.z); if (sg) return { kind: 'sighting', key: 'sight', s: sg };
@@ -127,7 +129,7 @@ export function getInteract() {
   return far;
 }
 
-export const HEAVE_KINDS = new Set(['spice', 'board', 'gear', 'thread', 'spring', 'cave', 'treasure', 'fruit', 'gather', 'wreck', 'landmark', 'patch', 'supper', 'derelict']);
+export const HEAVE_KINDS = new Set(['spice', 'board', 'gear', 'thread', 'spring', 'cave', 'treasure', 'fruit', 'gather', 'ownyard', 'wreck', 'landmark', 'patch', 'supper', 'derelict']);
 // E forgives (SYSTEMS_FEEL G-03, G-04, G-10; numbers to tune by hand):
 export const E_GRACE_T = 0.6;      // s: the last thing in reach stays E-able this long after it leaves reach...
 export const E_GRACE_D = 6;        // ...while the ship has moved no more than this since it was last in reach (about "its range + 6"; never a harbour)
@@ -338,6 +340,7 @@ function doInteract(tg) {
       }
       G.audio.play('dig');
     }
+  } else if (tg.kind === 'ownyard') { G.openModal('ownyard');
   } else if (tg.kind === 'gather' && !rt.dig) { gather(tg);
   } else if (tg.kind === 'fruit' && !rt.dig) {
     const d = tg.isl.desc, f = fruitOf(d);

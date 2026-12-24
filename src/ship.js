@@ -227,6 +227,8 @@ function buildHullLook(level) {
 function buildGearLook(lv) {
   const b = new Builder(), ln = lv.lantern || 0;
   if (ln >= 1) { b.box(0, 7.25, -0.3, 0.26 + 0.06 * ln, 0.32 + 0.06 * ln, 0.26 + 0.06 * ln, '#b08a3a', TILE.stone); b.box(0, 7.3, -0.3, 0.2 + 0.05 * ln, 0.22 + 0.05 * ln, 0.3 + 0.06 * ln, '#e8e0b0', TILE.white); b.box(0, 7.6 + 0.06 * ln, -0.3, 0.32, 0.06, 0.32, '#2a2622', TILE.stone); }   // glass, not lit
+  // very clean work at the shipwright's bench leaves its mark (ui/bench.js): a ribbon at the masthead for each, nothing more
+  ['clean_sails', 'clean_lantern', 'clean_hull'].forEach((k, i) => { if (lv[k]) b.box(0.14, 6.85 - i * 0.2, -0.12 + i * 0.02, 0.04, 0.12, 0.7, ['#c8402a', '#e8b23a', '#3a7a9a'][i], TILE.white); });
   return b.geometry();
 }
 
@@ -449,7 +451,7 @@ export class Ship {
 
   /** show the shipwright upgrades on the ship itself: lv = state.upgrades */
   setUpgradeLook(lv = {}) {
-    const sl = lv.sails || 0, hl = lv.hull || 0, key = ['sails', 'hull', 'lantern'].map((k) => lv[k] || 0).join('/');
+    const sl = lv.sails || 0, hl = lv.hull || 0, key = ['sails', 'hull', 'lantern', 'clean_sails', 'clean_hull', 'clean_lantern'].map((k) => lv[k] || 0).join('/');
     if (this.lookKey === key) return; this.lookKey = key;
     this.sailLook.geometry.dispose(); this.sailLook.geometry = buildSailLook(sl);
     this.hullLook.geometry.dispose(); this.hullLook.geometry = buildHullLook(hl);

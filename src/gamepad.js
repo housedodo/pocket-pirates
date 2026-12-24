@@ -29,7 +29,7 @@ const shown = (el) => el && (el.classList.contains('show') || el.classList.conta
 export function padScreen() {
   if (rt.introT >= 0) return null;
   if (shown($('thPanel'))) return $('thPanel');
-  if (rt.modal === 'local') return 'local';
+  if (rt.modal === 'local' || rt.bench) return 'local';   // (the shipwright's bench reads keys too, ui/bench.js)
   if (rt.modal) return document.querySelector('.modal.open');
   for (const id of ['ending', 'demoend', 'credits']) if (shown($(id))) return $(id);
   if (!rt.started && rt.titleScene) return $('titleMenu');
