@@ -33,8 +33,18 @@ You sail with Mara. Nobody signs on in a tavern, and nobody draws wages.
 - **Carrying them:** one or two at a time, as passengers. Running from a raider with people aboard is the tense version of the trip.
 - **What you see:** each one turns up at Hesk at their work: a roof, a boat, a lit window.
 
-**The six specialists** (gunner, trader, spicer, pilot, diver, go-between) become Hesk's skilled volunteers: each settles there and
-offers their skill when you dock, not at sea. Their work stays in the game without a crew system.
+**The six specialists** stay, **one from each region** (owner, 2026-12-24). They become Hesk's skilled volunteers: each settles
+there and offers a skill when you dock, not at sea. **The owner decides how you meet each one**, so the old earn-them conditions
+(raiders sunk, crates run, and so on) go.
+
+| Region | Specialist | At Haven Hesk (suggestion) |
+|---|---|---|
+| Tama (home) | Nell Wick, go-between | Brings word from harbours that will not talk to you |
+| Free Cays | Old Tansy, herbalist | Grows spice you can collect |
+| Crown | Odile Marr, trader | Better prices at the Hesk market |
+| Reef | Bram Coyle, gunner | Makes shot and chain shot |
+| Lantern | Juno Cray, pilot (today from anywhere) | Marks shallows on your chart, as escape routes |
+| Drowned | Teodor Sill, diver (today from the Reef) | Refits the bell for more air |
 
 **Still to remove or rewrite:** wages, hands lost to a sullen crew or sickness, personal wishes, and the lines that speak of a crew
 (digging is "you and Mara"). Food stores stay, since Hesk needs food.
@@ -61,7 +71,7 @@ daily use.
 possible with good sailing (stay off her broadside, chain shot into her rig, then run). It pays little, so hunting raiders is not a
 living. The **Hull** upgrade means surviving the chase, not winning the battle.
 
-**Follows from this:** the side goal "sink one" becomes "get away from one". The gunner can no longer be earned by sinking three.
+**Follows from this:** the side goal "sink one" becomes "get away from one".
 The named ships need a way through that is not only gunfire. Each needs checking before it is built.
 
 **Trade-off:** being caught again and again is frustrating. So raiders stay rare enough to be an event, warnings come early, and
@@ -157,6 +167,6 @@ leave over the following days at that water's prices, and can slowly gather one 
 | 7 | Own yard and trading post |
 
 ## 11. Still to decide
-1. Do the six specialists settle at Hesk as proposed, or go entirely?
+1. How you meet each of the six specialists (the owner will decide).
 2. Is "four parts and good standing" right?
 3. Should your yard change as the dread rises? It is story, so nothing is written until you say so.
