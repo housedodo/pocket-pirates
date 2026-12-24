@@ -102,7 +102,7 @@ import { hailShip, renderShipTrade, initShipTrade } from './ui/shiptrade.js';
 import { placesView, placesTick, placesKey, placeBack, placeOpen, placeWants, openPlace } from './ui/harbourplaces.js';
 import { quayTick } from './systems/quaytalk.js';
 import { mendStage, rebuildLog, devMend } from './systems/rebuild.js';
-import { renderHarbour, lettersAt, PETS, companions, petOffer, takePet, tabOpened, buyUpgrade, initHarbour } from './ui/harbour.js';
+import { renderHarbour, lettersAt, PETS, companions, petOffer, takePet, tabOpened, initHarbour } from './ui/harbour.js';
 import { playerHit, dangerTick, followerTick, setStandingMark } from './systems/danger.js';
 import { reading as conductReading, extreme } from './systems/conduct.js';
 import { chairLines, bookLines, seated, CHAIRS, LAST } from './seats.js';
@@ -139,6 +139,7 @@ import { avertedSpawn } from './systems/averted.js';   // dev: __game.averted() 
 import { GhostShips } from './ghostships.js';   // the six island ships are ghost ships of legend now (CANON 2026-12-02)
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
+import { gatherTick } from './systems/gather.js';
 import { deepTick, deepSwell } from './systems/deepseas.js';   // stores, the crew's spirits, night nerves (owner, 2026-11-23)
 import { gearTick, gearDrag, savePos, initDive, diveElement, diveClosed } from './systems/gearplay.js';   // the diving bell and the ship's boat (owner, 2026-11-23)   // the other ways through (T4)
 import { econ, econTick, econLine } from './systems/econ.js';   // ?econ=1: gold per hour by source (G-25)
@@ -1517,6 +1518,7 @@ function frame() {
   crewTick(dt);   // the raider crews (systems/raiders.js)
   signalTick(dt);   // a named ship signals from far off, and some will be answered (systems/hailsignal.js)
   callTick(dt);   // a passing ship calls out: one thing, one press (systems/calls.js)
+  gatherTick(dt, waveT);   // the flocks, trees and ore ashore (systems/gather.js)
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
   if (live) raceTick(dt, { world, traffic, ship, sched: lifeCtx.sched, ok: laterOK(), wind: windNow });   // the Sunday race (systems/race.js)
@@ -1575,7 +1577,7 @@ function frame() {
     if (rt.dig.key !== 'dev-dig' && (!tgt || tgt.key !== rt.dig.key)) { rt.dig = null; digGame.cancel(); }
     else if (rt.dig.mini) { digGame.update(dt); digLeaveTick(keys.has('KeyE')); }
     else {
-      rt.dig.t += dt;
+      rt.dig.t += dt; if (rt.dig.tick) rt.dig.tick(rt.dig);
       promptFill.style.width = `${Math.min(100, (rt.dig.t / rt.dig.need) * 100)}%`;
       if (rt.dig.t >= rt.dig.need) { const done = rt.dig.done; rt.dig = null; done(); }
     }
@@ -1749,7 +1751,7 @@ window.__game = { deepUse: deepUseState, calls: { pickCall, startCall }, bowSpra
     ship.pos.set(x + 15, 0, z + 2.5); ship.heading = Math.PI / 2; ship.speed = 0; ship.trim = 1;
   },
   later: { after, pending: laterPending }, landedAt: (id) => landedAt(state, id), landThrow: () => landThrow(state, ship.pos), noonPending, ringNoon, saveNow: () => saveNow(), rt, showEnding,   // test hooks   // test hook: story delays on the game's clock
-  sectorAt: (x, z) => sectorAt(x, z, state.seed), homeMarks, pennantsAt, completeJobIfHere, farLight: () => U.uFarLight.value.toArray(), raceNow, traffic, abyss, hut, ship, world, state, begin, scene, camera, renderer, wind, weather, fauna, traffic, sea, audio, fishing, combat, objectives, hurtPlayer, openModal, closeModal, buyUpgrade, refreshMods,
+  sectorAt: (x, z) => sectorAt(x, z, state.seed), homeMarks, pennantsAt, completeJobIfHere, farLight: () => U.uFarLight.value.toArray(), raceNow, traffic, abyss, hut, ship, world, state, begin, scene, camera, renderer, wind, weather, fauna, traffic, sea, audio, fishing, combat, objectives, hurtPlayer, openModal, closeModal, refreshMods,
 };
 if (DEV) window.__game.spawnCrew = spawnCrew;
 if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.averted(), __game.goDeep('cistern' | 'lattice' | 'treads' | 'lintel' | 'colonnade' | 'still')

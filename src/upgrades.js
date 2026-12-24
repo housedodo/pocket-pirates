@@ -1,8 +1,8 @@
-// The Gull's three parts, built at a shipwright (systems/shipyard_build.js; owner, 2026-12-24: sails, lantern and hull only). 3 levels each.
+// The Gull's three parts, built at a shipwright (systems/yard.js; owner, 2026-12-24: sails, lantern and hull only). 3 levels each.
 export const UPGRADES = [
-  { id: 'sails', name: 'Sails', text: ['Fine canvas: +12% top speed, bites better upwind', 'Double-stitched sails: +24% speed', 'Storm-silk sails: +36% speed, handles headwinds'], cost: [120, 300, 650] },
-  { id: 'lantern', name: 'Lantern', text: ['Brass lantern: see 15% further at night and in fog', 'Lens lantern: see 30% further', 'Beacon lantern: 45% further, and keeps the dark back'], cost: [80, 200, 450] },
-  { id: 'hull', name: 'Hull', text: ['Oak reinforcement: +30 hull strength', 'Iron-banded hull: +60 hull strength', 'Ironwood hull: +90 hull strength'], cost: [100, 260, 520] },
+  { id: 'sails', name: 'Sails', text: ['Fine canvas: +12% top speed, bites better upwind', 'Double-stitched sails: +24% speed', 'Storm-silk sails: +36% speed, handles headwinds'] },
+  { id: 'lantern', name: 'Lantern', text: ['Brass lantern: see 15% further at night and in fog', 'Lens lantern: see 30% further', 'Beacon lantern: 45% further, and keeps the dark back'] },
+  { id: 'hull', name: 'Hull', text: ['Oak reinforcement: +30 hull strength', 'Iron-banded hull: +60 hull strength', 'Ironwood hull: +90 hull strength'] },
 ];
 export const MAX_LEVEL = 3;
 // the card: what you start with, a pixel icon, and what a level opens up (shown as a tag)

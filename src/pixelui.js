@@ -55,6 +55,17 @@ const ICONS = {
 // Small 7x7 pixel icons used in text (quests, the log, menus) instead of emoji and symbol glyphs.
 // Use pxi('name') to get the markup.
 const GLYPHS = {
+  // building materials (systems/yard.js)
+  m_wool: ['..WWW..', '.WWWWW.', 'WWWwWWW', 'WWWWWWw', '.wWWWw.', '..k.k..', '..k.k..'],
+  m_coir: ['..ooo..', '.oBBBo.', 'oBo.oBo', 'oB...Bo', 'oBo.oBo', '.oBBBo.', '..ooo.o'],
+  m_cloth: ['.......', 'SSSSSS.', 'SRRRRSS', 'SSSSSSS', 'SRRRRSS', 'SSSSSS.', '.......'],
+  m_silk: ['.......', 'bbbbbb.', 'bWWWWbb', 'bbbbbbb', 'bWWWWbb', 'bbbbbb.', '...y...'],
+  m_brass: ['..yyy..', '.y...y.', '.y.Y.y.', '.y...y.', '..yyy..', '...y...', '..ooo..'],
+  m_glass: ['..www..', '.wWbbw.', 'wWbbbbw', 'wbbbbbw', 'wbbbbbw', '.wbbbw.', '..www..'],
+  m_timber: ['.......', 'BBBBBo.', 'bbbbbSo', 'BBBBBo.', '.BBBBBo', '.bbbbbS', '.BBBBBo'],
+  m_hardwood: ['.......', 'rrrrro.', 'RRRRRSo', 'rrrrro.', '.rrrrro', '.RRRRRS', '.rrrrro'],
+  m_pitch: ['...k...', '..kKk..', '.kKKKk.', 'kKKwKKk', 'kKKKKKk', '.kKKKk.', '..kkk..'],
+  m_iron: ['.......', '..kkk..', '.kwwkk.', 'kwkkkKk', 'kkkKKKk', '.kKKKk.', '.......'],
   fish: ['.......', 'b..bbb.', 'bbbbbbb', '.bbbbWb', 'bbbbbbb', 'b..bbb.', '.......'],
   banana: ['......#', '.....y#', '....yy.', '...yy..', '..yy...', 'yyy....', '.......'],
   coconut: ['..BBB..', '.BBBBB.', 'BBoBBBB', 'BBBBBBB', 'BBBBBBB', '.BBBBB.', '..BBB..'],

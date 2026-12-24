@@ -14,13 +14,15 @@ import { makePassenger } from '../passengers.js';
 import { sectorAt } from '../sectors.js';
 import { unlocked, goalReached } from '../objectives.js';
 import { pxi } from '../pixelui.js';
-import { UPGRADES, MAX_LEVEL, UP_CARD } from '../upgrades.js';
+import { UPGRADES } from '../upgrades.js';
+import { yardCards, bindYard } from './yardcards.js';
+import { finish, worthCalling } from '../systems/yard.js';
 import { storesNeed, fillStores, STORE_PRICE } from '../systems/voyage.js';
 import { localMul, noWater } from '../systems/namedplaces.js';
 import { settled } from '../systems/hands.js';
 import { harbourRows, bindHarbourRows, feastAt, feelOf, noteSold } from '../systems/harbours.js';
 import { havenOpen } from '../systems/foghaven.js';
-import { GOODS, tradeOn, price as tradePrice, sellPrice, cargo, carried, room, buy as tradeBuy, sellAll, sellQuote, DECK } from '../systems/trade.js';
+import { GOODS, tradeOn, price as tradePrice, sellPrice, cargo, carried, room, buy as tradeBuy, sellAll, sellQuote, DECK, sold } from '../systems/trade.js';
 import { CHAIN_COST } from '../combat.js';
 import { GEAR, aboard, leftAt, leave, takeBack, inBoat, washedUp, soldHere, priceHere, SOLD_IN, SOLD_ELSEWHERE } from '../systems/gearplay.js';
 import { rollCheck } from '../tabletop.js';
@@ -42,10 +44,9 @@ import { sightsAt, afterHut, firstTime, CANDLE } from '../customs.js';
 import { layoutHarbour } from './harbourlayout.js';   // the calm panel: Hand in, Work, Word and Info, one-line cards, a detail strip (owner, 2026-12-02)
 import { placesOn, placesOff, renderPlaces } from './harbourplaces.js';
 
-export let upCost, tutorialGoal, priceNote;   // set by the init function(s) below, at the point in boot where main.js had them
+export let tutorialGoal, priceNote;   // set by the init function(s) below, at the point in boot where main.js had them
 
 // ---------------------------------------------------------------- harbour shipwright
-export const UP_MUL = [1.3, 1.6, 1.9];   // economy: the shipwright charges more, steeply for the higher levels
 // a fruit commission the crew got into (systems/voyage.js): handed over short it pays less; too short, and it is not taken
 export const SHORT_MIN = 0.6, SHORT_PAY = 0.75;
 export function shortOf(q) {
@@ -281,7 +282,7 @@ function renderHarbourPane() {
       html += `<div class="sec">CARGO</div><small>The hold: ${Math.min(carried(), room())} of ${room()} crates.${carried() > room() ? ` ${carried() - room()} more lashed on deck: she sits low.` : ''}</small>`;
       for (const [k, gd] of Object.entries(GOODS)) {
         if (gd.found && !(cargo()[k] > 0)) continue;   // a spice shows only once you carry it (systems/spice.js)
-        const sells = !gd.found && !FL.noBuy && (gd.luxury ? (FL.luxury || chartered(d.region)) && gd.from === d.region : FL.made || gd.from !== d.region);   // a dying harbour has nothing of its own to sell; a thriving one has its fine goods
+        const sells = sold(k, d.region, FL, chartered(d.region));   // (materials for the yard only in their own water)
         if (!sells && !(cargo()[k] > 0)) continue;
         const tk = settled('trader') && d.fogHaven ? [0.9, 1.1] : [1, 1];   // the trader's prices at Hesk (systems/hands.js)
         const pb = Math.ceil(tradePrice(d.region, k) * discount(rep) * tk[0] * FL.buy), ps = Math.round(sellPrice(d.region, k) * hm * tk[1]), have = cargo()[k] || 0;
@@ -380,28 +381,14 @@ function renderHarbourPane() {
     html += priceNote();   // the shipwright talks here, not over the welcome
     html += feelLine(FL.wright);
     if (FL.yardShut) { pane.innerHTML = html; lockPane(state, $('hbPane')); tutorialMarks(); return; }   // nothing is built here now (systems/harbours.js)
-    // one card per upgrade: icon, level, what you have, what the next level gives, what it opens up, the price
-    html += '<div class="upgrid">' + UPGRADES.map((u) => {
-      const lv = state.upgrades[u.id], maxed = lv >= MAX_LEVEL, C = UP_CARD[u.id] || {};
-      const top = !FL.yardTop && lv + 1 >= MAX_LEVEL, cost = maxed ? 0 : upCost(u, lv, rep), can = !maxed && !top && state.gold >= cost, opens = !maxed && C.opens && C.opens[lv + 1];
-      const now = lv ? u.text[lv - 1].split(':')[0] : C.stock;
-      const pips = Array.from({ length: MAX_LEVEL }, (_, k) => `<i class="${k < lv ? 'on' : ''}${k === lv - 1 && rt.upFlash === u.id ? ' pop' : ''}"></i>`).join('');
-      return `<div class="upc${maxed ? ' max' : ''}${can ? '' : ' poor'}${rt.upFlash === u.id ? ' bought' : ''}">
-        <div class="upi">${pxi(C.icon || 'sail')}</div>
-        <div class="upb"><div class="upt"><b>${u.name}</b><span class="lvp">${pips}</span></div>
-          <div class="upnow">Now: ${now}</div>
-          ${maxed ? '<div class="upnext done">The finest there is.</div>' : `<div class="upnext">${u.text[lv]}</div>`}
-          ${opens ? `<div class="upopen">${pxi('open')}${opens}</div>` : ''}${top ? '<div class="upopen">Not to be had here now: no materials come in.</div>' : ''}</div>
-        <div class="upbuy">${maxed ? '<span class="upmax">MASTERWORK</span>' : `<button data-id="${u.id}" ${can ? '' : 'disabled'}>${pxi('coin')}${cost}</button>${can ? '' : `<small class="short">${cost - state.gold} short</small>`}`}</div>
-      </div>`;
-    }).join('') + '</div>';
+    const yo = { rep, yardTop: FL.yardTop };
+    html += yardCards(d.id, yo);   // sails, lantern, hull: brought, not bought (systems/yard.js)
     html += gearCards(d, rep);   // the diving bell and the ship's boat (systems/gearplay.js): bought, taken along or left here
     pane.innerHTML = html;
-    pane.querySelectorAll('button[data-id]').forEach((b) => b.addEventListener('click', () => buyUpgrade(b.dataset.id)));
+    bindYard(pane, d.id, yo, renderHarbour, buildPart);
     pane.querySelectorAll('button[data-gbuy]').forEach((b) => b.addEventListener('click', () => buyGear(b.dataset.gbuy, d, rep)));
     pane.querySelectorAll('button[data-gleave]').forEach((b) => b.addEventListener('click', () => { leave(b.dataset.gleave, d.id); G.audio.play('ui'); renderHarbour(); }));
     pane.querySelectorAll('button[data-gtake]').forEach((b) => b.addEventListener('click', () => { takeBack(b.dataset.gtake); G.audio.play('ui'); renderHarbour(); }));
-    rt.upFlash = null;
   }
   if (hurt) {   // the burned market: what it needs, and the man with the cart (food and water, oil)
     const cart = ['buyStores', 'buyOil'].map((id) => $(id) && $(id).closest('.qrow')).filter(Boolean);
@@ -431,7 +418,7 @@ export function tutorialMarks() {
   if (rt.hbTab === 'board') for (const id of always) { const el = $(id); if (el && !el.disabled && !el.classList.contains('locked')) el.classList.add('hl'); }
   if (!g || rt.hbTab !== g.tab) return;
   for (const id of g.mark || []) {
-    const el = id === 'buy' ? $('hbPane').querySelector('button[data-id]:not([disabled]):not(.locked)') : $(id);
+    const el = id === 'buy' ? $('hbPane').querySelector('button[data-build]:not([disabled]), button[data-leave]') : $(id);
     if (el && !el.disabled && !el.classList.contains('locked')) el.classList.add('hl');
   }
 }
@@ -488,7 +475,7 @@ export function postBadges(d, rep) {
   let due = (state.job && state.job.toId === d.id ? 1 : 0) + (state.passenger && state.passenger.toId === d.id ? 1 : 0);
   due += state.quests.filter((x) => x.giverId === d.id && questProgress(x, state) >= questNeed(x)).length;
   const goods = state.catch.length + Object.values(state.fruit).reduce((a, n) => a + n, 0);
-  const canUp = UPGRADES.some((u) => state.upgrades[u.id] < MAX_LEVEL && state.gold >= upCost(u, state.upgrades[u.id], rep));
+  const canUp = worthCalling(d.id, rep);
   const set = (t, v) => { $('hbTabs').querySelector(`[data-t="${t}"] em`).textContent = v || ''; };
   set('board', due); set('market', goods);
   if (lettersAt(d).length) $('hbTabs').querySelector('[data-t="board"] em').innerHTML = pxi('letter');   // a little letter on the sign
@@ -521,23 +508,19 @@ function buyGear(id, d, rep) {
   G.audio.play('buy'); chip('star', g.name);
   renderHarbour();
 }
-export function buyUpgrade(id) {
-  const u = UPGRADES.find((x) => x.id === id), lv = state.upgrades[id];
-  const cost = u && lv < MAX_LEVEL ? upCost(u, lv, repOf(state, rt.harbourIsl.desc.id)) : 0;
-  if (!u || lv >= MAX_LEVEL || state.gold < cost) return;
-  state.gold -= cost;
-  state.upgrades[id] = lv + 1;
-  G.refreshMods();
-  if (id === 'hull') state.hp = G.ship.mods.maxHp;
-  G.audio.play('buy');
-  chip('star', `${u.name} ${lv + 1}`, { dark: rt.dread > 0.5 });
-  rt.upFlash = id; renderHarbour();
-  { const gEl = $('hbGold'); gEl.classList.remove('spent'); void gEl.offsetWidth; gEl.classList.add('spent'); }
+/** the shipwright takes the drawing down and you set to work at the bench (ui/bench.js); walking away costs nothing */
+export function buildPart(part, cost) {
+  const d = rt.harbourIsl.desc, u = UPGRADES.find((x) => x.id === part);
+  const done = () => {
+    if (!finish(part, d.id, cost)) return;
+    G.audio.play('buy'); chip('star', `${u.name} ${state.upgrades[part]}`, { dark: rt.dread > 0.5 });
+    G.autosave();
+  };
+  if (G.bench) G.bench(part, state.upgrades[part] + 1, done); else { done(); renderHarbour(); }
 }
 
 /** boot code that ran at this point in main.js; main.js calls it in the same place */
 export function initHarbour() {
-  upCost = (u, lv, rep) => Math.ceil(u.cost[lv] * UP_MUL[lv] * discount(rep) * G.costMul());
   rt.hbTab = 'board', rt.hbPaper = false;   // hbPaper: the Friday paper lies open on the market pane
   $('hbTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !rt.harbourIsl) return; if (b.dataset.t === 'sail') { G.closeModal(); return; } if (!isOpen(state, 'tab', b.dataset.t)) return; rt.hbTab = b.dataset.t; rt.hbPaper = false; (state.story.uiSeen || (state.story.uiSeen = {}))[rt.hbTab] = true; G.audio.play('ui', { vol: 0.4 }); renderHarbour(); });
   // a red number on a sign when something waits there

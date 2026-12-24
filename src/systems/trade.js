@@ -6,8 +6,16 @@ import { state } from '../core/state.js';
 import { hash2, mulberry32 } from '../util.js';
 
 export const GOODS = {
-  cloth: { name: 'Bolts of cloth', one: 'cloth', from: 'crown', base: 22 },
-  coir:  { name: 'Coir rope', one: 'coir rope', from: 'free', base: 18 },
+  // part: a building material for the Gull (systems/yard.js, 2026-12-24): sold only in its own water, so it has to be fetched
+  cloth: { name: 'Bolts of cloth', one: 'cloth', from: 'crown', base: 22, part: true },
+  coir:  { name: 'Coir rope', one: 'coir rope', from: 'free', base: 18, part: true, also: 'home' },
+  brass: { name: 'Brass fittings', one: 'brass fittings', from: 'crown', base: 30, part: true },
+  silk:  { name: 'Storm silk', one: 'storm silk', from: 'crown', base: 60, luxury: true, part: true },
+  pitch: { name: 'Pitch', one: 'pitch', from: 'reef', base: 20, part: true },
+  // gathered ashore (systems/gather.js), never sold at a market
+  wool:     { name: 'Wool', one: 'wool', found: true, gathered: true, base: 12, wanted: ['crown'] },
+  iron:     { name: 'Iron', one: 'iron', found: true, gathered: true, base: 14, wanted: ['reef'] },
+  hardwood: { name: 'Hardwood', one: 'hardwood', found: true, gathered: true, base: 24, wanted: ['crown'] },
   timber: { name: 'Timber', one: 'timber', from: 'free', base: 16 },   // what a broken harbour is mended with (systems/rebuild.js, 2026-12-24)
   // spices (owner, 2026-11-24: "spices are only available in specific spots"): never sold at a market, only found (systems/spice.js);
   // wanted dear in their waters, and the Guild pays well for any
@@ -23,7 +31,7 @@ export const GOODS = {
   powder:  { name: 'Reef powder', one: 'powder', from: 'reef', base: 46, luxury: true },
   candles: { name: 'Guild candles', one: 'candles', from: 'lantern', base: 34, luxury: true },
   linen:   { name: 'Tama linen', one: 'linen', from: 'home', base: 30, luxury: true },
-  glass: { name: 'Lamp glass', one: 'glass', from: 'lantern', base: 24 },
+  glass: { name: 'Lamp glass', one: 'glass', from: 'lantern', base: 24, part: true },
   salt:  { name: 'Salt', one: 'salt', from: 'home', base: 14 },
 };
 export const WANTS = { crown: 'coir', free: 'cloth', reef: 'salt', lantern: 'rum', home: 'glass' };
@@ -31,6 +39,13 @@ export const MADE_MUL = 0.55, WANT_MUL = 1.75, DRIFT = 0.22, SELL_CUT = 0.9;   /
 export const HOLD = 4, HOLD_HULL = 2;     // crates the hold takes, and more per hull level
 export const RUMOUR_P = 0.3;
 
+/** does a market of this water, as it is (FEEL), have `k` to sell? */
+export function sold(k, region, FL, chartered) {
+  const g = GOODS[k]; if (g.found || FL.noBuy) return false;
+  if (g.luxury) return (FL.luxury || chartered) && g.from === region;
+  if (g.part) return g.from === region || g.also === region;
+  return FL.made || g.from !== region;   // a dying harbour has nothing of its own to sell; a thriving one has its fine goods
+}
 export const tradeOn = (d) => d && d.region !== 'drowned';
 const week = () => Math.floor((state.dayN || 0) / 7);
 const strHash = (s) => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };   // (the name's length alone made home, free and reef drift as one, and coir with salt)

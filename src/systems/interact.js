@@ -2,6 +2,7 @@
 // and the anchor that holds her still meanwhile (anchorTick, HEAVE_KINDS: RULES 18, E works under way). Moved out of main.js (task R5).
 // main.js computes the interaction once a frame into rt.tg (frame step 4); the prompt, the anchor and E all read that one value.
 // Everything main.js owns comes through G, read at call time; screens (ui/ other than dom.js) too, since systems sit below them.
+import { gatherInteract, gather } from './gather.js';
 import { chip, coins, nope, voice, mara, written, quoted } from '../ui/tell.js';
 import { pierWord } from './hutword.js';
 import { guitarDock } from './endgame.js';
@@ -117,14 +118,16 @@ export function getInteract() {
   { const ci = callInteract(); if (ci) return ci; }   // a ship that has called out: E says yes (systems/calls.js)
   const sh = G.traffic.nearestHail(G.ship.pos.x, G.ship.pos.z, 34);
   if (sh) return { kind: 'ship', key: 'ship' + sh.id, s: sh };
+  const gt = gatherInteract(); if (gt && gt.needed) return gt;   // material for the yard comes before the fruit (systems/gather.js)
   const fi = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 14, ['jungle', 'sandbar']);
-  if (fi) return { kind: 'fruit', key: 'fruit' + fi.desc.id, isl: fi };
+  if (fi && !(gt && state.harvest[fi.desc.id] >= state.dayN)) return { kind: 'fruit', key: 'fruit' + fi.desc.id, isl: fi };
+  if (gt) return gt;
   { const li = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 45); if (li && G.world.lit && li.desc.lampAt && lampDead(state, li.desc, nightKey())) return { kind: 'relight', key: 'relight:' + li.desc.id, isl: li }; }   // a dead Guild light
   { const su = supperTarget(); if (su) return su; }   // a Guild keeper on his gallery at dusk (lantern.js, P-LANT-3)
   return far;
 }
 
-export const HEAVE_KINDS = new Set(['spice', 'board', 'gear', 'thread', 'spring', 'cave', 'treasure', 'fruit', 'wreck', 'landmark', 'patch', 'supper', 'derelict']);
+export const HEAVE_KINDS = new Set(['spice', 'board', 'gear', 'thread', 'spring', 'cave', 'treasure', 'fruit', 'gather', 'wreck', 'landmark', 'patch', 'supper', 'derelict']);
 // E forgives (SYSTEMS_FEEL G-03, G-04, G-10; numbers to tune by hand):
 export const E_GRACE_T = 0.6;      // s: the last thing in reach stays E-able this long after it leaves reach...
 export const E_GRACE_D = 6;        // ...while the ship has moved no more than this since it was last in reach (about "its range + 6"; never a harbour)
@@ -335,6 +338,7 @@ function doInteract(tg) {
       }
       G.audio.play('dig');
     }
+  } else if (tg.kind === 'gather' && !rt.dig) { gather(tg);
   } else if (tg.kind === 'fruit' && !rt.dig) {
     const d = tg.isl.desc, f = fruitOf(d);
     if (state.harvest[d.id] != null && state.harvest[d.id] >= state.dayN) { nope(f, '0'); return; }
