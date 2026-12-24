@@ -141,6 +141,8 @@ import { markTick } from './systems/markbirds.js';   // the gulls over the empty
 import { stareDev } from './systems/stare.js';   // dev: __game.stare('arm' | 'now' | 'reset')
 import { avertedSpawn } from './systems/averted.js';   // dev: __game.averted()   // the four monumental places   // the six named places (namedisles.js)
 import { GhostShips } from './ghostships.js';   // the six island ships are ghost ships of legend now (CANON 2026-12-02)
+import { FarIsle } from './farisle.js';   // the isle that is never reached (farisle.js)
+import { Wonders } from './wonders/index.js';   // six wrong things on the open sea, once each for now (src/wonders/)
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
 import { gatherTick } from './systems/gather.js';
@@ -288,6 +290,8 @@ rt.seaWave = 1;
 const fauna = new Fauna(scene, world); G.fauna = fauna; const drift = new Drift(scene, world);
 const traffic = new Traffic(scene, world, state.seed);
 const ghosts = new GhostShips(scene, { world, region: (x, z) => regionAt(x, z, state.seed), canSpeak: () => laterOK() && !eventQuiet() && !objectives.mate.busy, say: (t) => objectives.mate.aside(t) });   // full game, seed 1337 only (ghostships.js)
+const farIsle = new FarIsle(scene, { world });   // full game, seed 1337 only (farisle.js)
+const wonders = new Wonders(scene, { world });   // full game, seed 1337 only (src/wonders/)
 traffic.holdRegatta = () => holdRegatta(world, ship);   // the Sunday race in Home Sound (systems/race.js)
 const homeMarks = new HomeMarks(scene, world, traffic, state.seed, secrets.kestrel);   // three boats on their marks by day (systems/homemarks.js)
 traffic.onCustoms = () => {   // a Crown customs cutter has looked in the hold (regions.js)
@@ -521,6 +525,7 @@ function forecastLine() {
 }
 // a harbour grows with your trade there: more boats, then a busier quay, then flags over the pier
 function noonBells() {   // villages that keep the bells ring them at noon; you hear them if you are near
+  wonders.noon(ship);   // far out, something answers once (wonders/answer.js)
   for (const isl of world.islands.values()) {
     const d = isl.desc; if (d.custom !== 'bells') continue;
     const dist = Math.hypot(d.x - ship.pos.x, d.z - ship.pos.z), vol = dist < 260 ? clamp(1 - dist / 280, 0.15, 0.8) : 0;
@@ -1303,7 +1308,7 @@ function frame() {
   const stepT = Math.floor(rt.animT * 12) / 12;
 
   // ---- time of day & wind
-  if (live) { const pt = state.time; state.time = advanceTime(state.time, dt); if (state.time < pt) { noteSkip(); state.dayN++; }
+  if (live) { const pt = state.time; state.time = wonders.clock(pt, advanceTime(state.time, dt), ship); if (state.time < pt) { noteSkip(); state.dayN++; }
     if (pt < 0.5 && state.time >= 0.5) noonBells();
     if (lowWater() && !state.hints['low:moon'] && laterOK() && !objectives.pending && !objectives.mate.busy && !eventQuiet()) { state.hints['low:moon'] = true; objectives.mate.say('The sea has gone out a long way tonight, Captain. It does that round a new moon, and a full one.'); }   // no tides: the sea draws back on those nights (systems/calendar.js)
     if (pt < 0.27 && state.time >= 0.27) weekMorning(); }
@@ -1524,6 +1529,8 @@ function frame() {
   if (live) shippingTick(dt, waveT, lifeCtx);   // the named merchants and the raids out of sight (systems/shipping.js)
   traffic.update(dt, waveT, lifeCtx);
   if (live) ghosts.update(dt, waveT, { ship, wave: stage.wave, fog: weather.fog, storm: weather.storm });   // the ghost ships (ghostships.js)
+  if (rt.started) farIsle.update(dt, { ship, fogFar: stage.fogFar, hide: !!rt.edge || glimpse.k > 0.01 });   // the isle that is never reached (farisle.js)
+  if (live) wonders.update(dt, { ship, fogFar: stage.fogFar, waveT, wave: stage.wave, hide: !!rt.edge || glimpse.k > 0.01 });   // src/wonders/
   crewTick(dt);   // the raider crews (systems/raiders.js)
   signalTick(dt);   // a named ship signals from far off, and some will be answered (systems/hailsignal.js)
   callTick(dt);   // a passing ship calls out: one thing, one press (systems/calls.js)
@@ -1685,7 +1692,7 @@ $('oilrow').classList.toggle('off', !!state.story.lampOff);
 installGamepad(() => {});
 installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') helpEl.innerHTML = helpText(rt.helpMode === 'full'); });
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
-window.__game = { crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
+window.__game = { crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, farIsle, wonders, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   mend: (id, place, stage) => { const [x, z] = id.split(',').map(Number); devMend(world.desc(x, z), place, stage); },
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),

@@ -59,6 +59,9 @@ export const FISH = [
   { id: 'squid', name: 'Lamp squid', w: 1.4, diff: 0.55, price: 15, kg: [0.4, 2.5], min: 0, max: 0.85, night: true, at: { regions: ['lantern'], zones: ['open', 'mid', 'deep'] } },
   { id: 'thimble', name: 'Hermit crab in a thimble', w: 12, diff: 0.4, price: 220, kg: [0.1, 0.2], min: 0, max: 1, at: { regions: ['drowned'], zones: ['shallows', 'harbour'] } },
   { id: 'oarfish', name: 'Oarfish', w: 1.6, diff: 0.88, price: 3, kg: [25, 90], min: 0, max: 0.9, at: { zones: ['deep'] } },
+  { id: 'bonefish', name: 'Bonefish', w: 3, diff: 0.62, price: 9, kg: [1, 4], min: 0, max: 0.65 },
+  { id: 'angel', name: 'Queen angelfish', w: 1.5, diff: 0.45, price: 13, kg: [0.4, 1.6], min: 0, max: 0.6 },
+  { id: 'tarpon', name: 'Tarpon', w: 1.5, diff: 0.82, price: 3, kg: [15, 70], min: 0, max: 0.65 },
 ];
 /** a species with an `at` bites only there; everything else may bite anywhere (habitatFit says how gladly) */
 export const livesHere = (f, env) => !f.at || !!env && (!f.at.regions || f.at.regions.includes(env.region)) && f.at.zones.some((z) => env.zones.includes(z));
@@ -158,7 +161,6 @@ export class Fishing {
     this.bar = document.getElementById('fishbar');
     this.zoneEl = document.getElementById('fishzone');
     this.markEl = document.getElementById('fishmark');
-    this.progEl = document.getElementById('fishprog');
     this.ringCv = document.getElementById('fishring'); this.rg = this.ringCv.getContext('2d'); this.rg.imageSmoothingEnabled = false;
     this.ui.addEventListener('pointerdown', (e) => { this.press(true); e.preventDefault(); });
   }
@@ -309,8 +311,8 @@ export class Fishing {
       const out0 = Math.cos(pitch) * this.rodLen; this.rod.position.copy(base); this.rod.lookAt(_tip.set(base.x + rx * out0, base.y + Math.sin(pitch) * this.rodLen, base.z + rz * out0));
       this.ui.style.display = 'block'; this.bar.style.display = 'block'; this.msg.className = '';
       this.msg.textContent = 'Press C to cast: short = small fish, far = big fish (harder)';
-      this.zoneEl.style.left = '0%'; this.zoneEl.style.width = `${this.power * 100}%`; this.zoneEl.style.background = 'rgba(255, 210, 58, .5)';
-      this.markEl.style.left = `${this.power * 100}%`; this.progEl.style.width = '0%'; if (this.tenEl) this.tenEl.parentNode.style.display = 'none';
+      this.zoneEl.style.left = '0%'; this.zoneEl.style.width = `${this.power * 100}%`;
+      this.markEl.style.left = `${this.power * 100}%`; if (this.tenEl) this.tenEl.parentNode.style.display = 'none';
       return;
     }
     if (this.mode === 'cast') {

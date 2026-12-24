@@ -3542,3 +3542,37 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - 2026-12-04: **World life, owner-approved batch (ideas 1-4, 6-10; 5 the rival captain left out on purpose)**, six agents, merged and smoked; notes in `docs/life/01..06`. (1) `harbourtime.js`: harbours change while you are away (works, festival, a warehouse fire: smoke 3 d, ruin 11 d, rebuild 8 d, then a fresh one), seen in the chart words and in the harbour. (2) `shipping.js`: 12 named merchants on fixed routes that nudge prices, raids on them, dynamic wrecks. (3) `fronts.js`: weather fronts that cross the sea at about 12.7 u/s, the same for the same seed and time. (4) `harbourrhythm.js` and `islandsigns.js`: lit windows, lamplighter, market throng; a castaway's signs on low islands. (6) `crewlife.js`: hired hands keep to the deck (the old hands loop in `ship.js` is off). (7-9) `animalroutes.js`, `drift.js`: animals on routes, flotsam and bottles drifting by the seed. Checked headless: ships, raid, wreck, fronts determinism, harbour state sweep over 120 days. Not seen: the harbour burn and works looks from the game camera, the raid smoke plume, crew from the game camera at deep dread. Not judged: feel.
 - 2026-12-04: **World-life follow-ups (owner answers)**: a glutted market lowers a harbour's plenty (`harbourtime.js nudgePlenty`: any traded good at trade pressure -0.25 or lower in that water takes one step off, not while a patron's story runs). **Blockades are off for now** (`harbours.js eventOf`: that slot gives no event; fire, fever and feast keep their days). Flotsam on shores is allowed (RULES 24c stands as is); no bottle to throw; island signs stay on a few islands; harbours far away not reacting to fronts, and ships not avoiding them, are accepted. Smoke passed; not seen by eye.
 - 2026-12-06: **Weather fronts rarer and looser** (owner: too often, too straight, out of place): 8 slots, shorter lives (about a third of the weather), and the far wall (`fronts.js FrontWalls`) is now soft noise puffs with a wandering base and a ragged top, muddied toward the fog colour, coming in slowly over 1900 to 1000 away (docs/life/03). Smoke passed; seen once headless at dusk (a loose brown mass over the horizon). Not judged: how often it feels, other hours and stages.
+
+- 2026-12-03: **The Far Isle** (`src/farisle.js`; owner): a small island far out in the Dim (about 1790 from Tama, the widest open water there)
+  that always seems a short sail away. Close in and it slides back into the haze faster than you sail at it; back off and it is there again.
+  Not a world cell: nothing to strike, no landfall, no name, never charted. Full game, seed 1337. Open: whether Mara or a harbour ever
+  mentions it (nothing does now), and how the chase feels at real speed (the headless browser cannot judge it).
+- 2026-12-03: **Six wonders on the open sea** (`src/wonders/`; owner: 1, 7, 10, 11, 12 and 13 of the list, spread out, once each for now):
+  the second Tama (the Dim), the strait that bends (the Slack), the same island (the Trade Belt), the quiet hour (the Slack), the other
+  hand on the chart (to a buoy in the Shoals) and the bell with no tower (the Shoals, at noon). DESIGN.md has where and how. Open: how
+  many times each should happen (TIMES, to be set by playtesting), whether Mara or a harbour ever speaks of any of them, and how the
+  strait's turn and the mirage's retreat feel at real speed (the headless browser cannot judge feel or sound).
+- 2026-12-03: **The band drops a beat** (`src/wonders/beat.js`, `layers.js skipBeats`; owner: "build 5"): once, after the hut, at sea away
+  from Tama and the other wonders, while the band is heard, the music skips one beat in time and plays on. Verified headless: all 34 stems
+  restart together, the phrase grid moves by exactly one beat, the trigger fires once. Not verified: how it sounds (the headless browser
+  cannot judge sound); whether the 6 ms dip is clean on real speakers.
+- 2026-12-03: **Five more fish** (`fishing.js` FISH and HABITAT, `fishart.js` SPEC; owner): flying fish (open water, by day; the easiest
+  catch, wings on its portrait), parrotfish (rocky shores and reefs, afternoons; a beak and pink-edged scales), bonefish (the shallows at
+  first light; small but hard), queen angelfish (wrecks, afternoons; trailing fins and a crown spot), tarpon (the mangroves, which had no
+  fish of their own, dusk into the night; big, hard, low price per kg, a dorsal thread). All bright-sea fish (dread up to 0.6 to 0.7), in
+  the Catch book (17 bright species now), sold like the rest, asked about at the quay. Flying fish weight 2.5 so they take about a third of
+  open-water bites at midday, not most. Fishers' lines are drafts (FSH-0055 to 0064 in STORY_MASTER). Not playtested for feel.
+
+
+### The fishing panel and the tavern games match the interface (2026-12-03)
+- The bite ring (`fishing.js drawRing`) is set pixel by pixel on an 80 px canvas shown at 3x: hard edges, a dithered navy face and
+  rims, a Bayer-dithered bevel on the band, fading marks (night, reef) as a dither instead of see-through, a stepped needle, a fish on
+  the hub, square misses. Rules and timing unchanged.
+- The cast bar: a hard striped gold fill, quarter ticks, a gold post on a dark frame; the empty progress strip that sat under it
+  (never used) is gone.
+- The tavern games (`localgames.js`): Trebuchet is gone; the HUD uses DotGothic16 only at whole multiples of its 16 px grid, with
+  square dithered-navy panels and 4 px notched frames, striped meters, square pips and sparks, stepped arcs and needles. Pop-up words
+  rise in whole pixels and are no longer scaled or faded; the result banner no longer wobbles. The title has a hard outline (no
+  blur), the line is a `.panel`, Leave is a `.btn`. STYLE 5 has the entry.
+- Verified headless (pictures of aim, bite and reel, the auction, kite, bells and arm-wrestle), build, smoke. Not verified: feel
+  at real speed, and the other four games (nets, skip, shy, lanterns) by picture: their HUD uses the same helpers.
