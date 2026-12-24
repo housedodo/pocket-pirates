@@ -3468,3 +3468,7 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - A raider asks for gold or, if there is one aboard, a crate. One that has given up the chase says nothing more. A ship with her lamp out at night may be one that needs oil.
 - The named crews speak once as they come close; E opens their choices straight away, and the Widow's second line shows as a toast (it was hidden).
 - Test: `__game.calls.pickCall(ship, id)`, `startCall(ship, call)`.
+
+### 2026-12-24: the old icons are back
+- `src/pixelui.js` holds the 7x7 icons as before 2026-12-23; the chart signs are in `chartstyles.js` and `chart.js`, the sea sketches in `sealog.js`, the save ship in `main.js`.
+- Gone: the fine icons, their eerie steps (`iconeerie.js`) and `tools/iconart/`; all in the git history (3df860d, a73cc80). `src/iconart.js` keeps the bite ring only.

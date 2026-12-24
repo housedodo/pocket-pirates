@@ -207,7 +207,7 @@ New colours come from these tables. Do not add a hex literal in `main.js`.
 - Two typefaces: DotGothic16 for everything, Pirata One for the logo, harbour names, chart harbour labels and the paper's masthead. 16 px grid (16, 32, 48). Nothing below 14 px.
 - Every UI canvas is drawn small and shown with `image-rendering: pixelated`. No gradients (Bayer dither between 3 or 4 colours), no blur, no rounded corners, no hairlines, no smooth easing on things made of pixels: use `steps(n)`.
 - Panels are `.panel` (dithered navy tile, four hard 4 px box-shadows, no CSS border); horror panels set `--pxedge: #ff70d0`.
-- Icons are the owner's art as text in `src/iconart.js` (`BIG` about 28x28, `SMALL` half size), used with `pxi('name')`. A new icon goes there in the same format.
+- Icons are 7x7 character grids in `src/pixelui.js`, used with `pxi('name')`. A new icon goes there in the same format.
 - The HUD is wordless: time, place, the slip (gold only in Orders and where it is spent, owner 2026-12-02) (what, where, which way and how far, in that order). A new gauge names itself once with `nameMeter` and is then silent. Mara's box never covers the ship or the water ahead of the bow.
 - Three bookmarks only: Chart, Orders, Ship's book. New pages are sections of one of them. Nothing is a locked tab.
 - Distances are plain units from Tama's pier, the same number on the board, the slip, Orders and the chart.

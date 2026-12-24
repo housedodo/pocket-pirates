@@ -81,7 +81,7 @@ Draw at the small size and I scale it up myself. For 3D things, see section 9 fo
 
 | Asset | Pixel size to draw at | Shown at |
 |---|---|---|
-| HUD icon | 28x28, and a 14x14 drawing of it | one to one |
+| HUD icon | 7x7 | 21x21 (x3) |
 | Small icon / inventory / anchor | 8x8 or 16x16 | x4 |
 | Villager portrait | 16x16 | 64x64 (x4) |
 | Item or goods icon (shop, hold) | 16x16 | x4 |

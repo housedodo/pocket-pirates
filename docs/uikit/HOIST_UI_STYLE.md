@@ -13,7 +13,7 @@ Chunky, dithered pixels on a 4 px grid: navy night panels at sea, wood, cork and
 1. **Hard pixels.** Draw small, enlarge by whole numbers with nearest neighbour. No anti-aliasing, blur, glow or soft shadow.
 2. **No rounded corners.** Corners are notched: the frame's four sides stop one step short of the corner.
 3. **No smooth gradients.** Two to four flat tones, mixed with the 4x4 Bayer dither (section 6).
-4. **No emoji, no symbol characters, no vector or line icons.** Every icon is a pixel sprite of about 28x28.
+4. **No emoji, no symbol characters, no vector or line icons.** Every icon is a 7x7 pixel sprite.
 5. **Two typefaces.** DotGothic16 for everything, at 16, 24, 32 or 48 px. Pirata One for the logo, place names and the newspaper masthead only. Never bold or italic.
 6. **Gold is never written on paper.** On paper: dark ink, and brick red for pay and counts.
 7. **The HUD is nearly wordless.** Time, place, the current goal. No numbers the player did not ask for.
@@ -40,7 +40,7 @@ wood `#8a5a30` · grey `#8a8e98` `#2c2a30` · red `#e04838` `#a82a20` · cream `
 ## 4. Sizes
 | Thing | Drawn at | Shown at |
 |---|---|---|
-| Icon in text | about 28x28 | 28 px, one to one; stars, ticks and pips have their own 14x14 drawing |
+| Icon in text | 7x7 | 21 px (3x); stars, ticks and pips 14 px (2x) |
 | Notice-board sprite | 8x8 | 16 px |
 | First mate's mark | 8x8 | 32 px |
 | Portrait | 16x16 | 64 px |
@@ -66,7 +66,7 @@ messages top centre; the prompt bottom centre. The middle of the screen stays em
 ## 6. How a sprite is drawn
 - Silhouette first: it must be known as one flat shape at its real size.
 - Light comes from the top left. A light tone up there, the main tone, a dark tone low and right.
-- Icons, 28x28: a dark brown outline (`#2a1608`), two or three tones of each colour, light from the top left. Each also has a 14x14 drawing for small places.
+- 7x7 icons: two to four colours, a dark outline only where the shape needs it, one empty pixel round it if there is room.
 - Portraits: dark outline, skin in three flat tones, both eyes, a nose shadow, a mouth; one thing that tells who it is (hat, pipe, scarf).
 - Animals and fish face right. Outline in a darker version of their own colour, not black. Eyes small and real, never cartoon eyes.
 - Dither: compare the tone with this 4x4 table (0 to 15) and pick the lighter or darker colour: `0 8 2 10 / 12 4 14 6 / 3 11 1 9 / 15 7 13 5`.
@@ -94,9 +94,9 @@ Good: `A stone under the sand.` Bad: `You have discovered a mysterious rock!`
 **A picture of a screen:** "Use the attached sheets and screens as the only style reference. Draw a 1280x720 game screen of [what]. Pixel art on a
 4 px grid, nearest neighbour, notched navy panels with a 4 px dark frame, DotGothic16 lettering, no rounded corners, no gradients, no glow, no emoji."
 
-**A new icon:** "Answer in the text format of section 6. A 28x28 sprite of [what], and a 14x14 one,, only colours from the icon palette, readable as a silhouette. Give three versions."
+**A new icon:** "Answer in the text format of section 6. A 7x7 sprite of [what], only colours from the icon palette, readable as a silhouette. Give three versions."
 
 **A screen in code:** "Use `hoist-ui.css` as it is and add no new colours or fonts. Build [what] with the classes `.panel .menu .btn .bar .board .note .book .page .entry`."
 
 ## 10. Check before you hand it over
-Hard edges everywhere? Notched corners? Only colours from section 3? Icons 28x28? No gold on paper? Centre of the sea view empty? Fewer words possible?
+Hard edges everywhere? Notched corners? Only colours from section 3? Icons 7x7? No gold on paper? Centre of the sea view empty? Fewer words possible?

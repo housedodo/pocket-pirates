@@ -58,8 +58,7 @@ import './customize.js';
 import { Wind } from './wind.js';
 import { WindFX } from './windfx.js';
 import './windmeters.js';
-import { eerieIcons } from './pixelui.js';
-import { BIG, paint } from './iconart.js';
+import { eerieTick } from './pixelui.js';
 import { applyTimeOfDay, advanceTime, tod, NIGHT_SET, NIGHT_VIEWS } from './daynight.js';
 import { computeMods } from './upgrades.js';
 import { hasTrait, drawCard, renderCard, setDieWear } from './tabletop.js';
@@ -398,7 +397,9 @@ function saveNow() {
   store.set(SAVE_KEY, data);
   return true;
 }
-paint($('ssCv').getContext('2d'), BIG.saveship);
+const SS_ART = ['.........FF.........', '.........M..........', '........MSS.........', '........MSSs........', '........MSSSs.......', '........MSSSSs......', '........MSSSSSs.....', '........MSSSSSss....', '........M...........', '..HHHHHHHHHHHHHHH...', '...HhhhhhhhhhhhHH...'];
+const SS_COL = { M: '#6b4a2e', S: '#f4ecd0', s: '#cbbf9a', H: '#5a3a1c', h: '#8a5a30', F: '#d24a3e' };
+{ const c = $('ssCv').getContext('2d'); SS_ART.forEach((row, y) => [...row].forEach((ch, x) => { if (SS_COL[ch]) { c.fillStyle = SS_COL[ch]; c.fillRect(x, y, 1, 1); } })); }
 function autosave() {   // a quest was finished or you docked: save now and show the ship
   if (!saveNow()) return;
   const el = $('saveship'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
@@ -1394,7 +1395,7 @@ function frame() {
   rt.dread += (target - rt.dread) * Math.min(1, rawDt * (rt.forced !== null ? 1.2 : 0.4));
   if (params.get('shot')) rt.dread = target;
   if (rt.glitchT > 0) { rt.glitchT -= rawDt; rt.dread = settings.comfort.flash ? 1 : rt.preGlitch; if (rt.glitchT <= 0) { rt.dread = rt.preGlitch; hutEl.classList.remove('glitching'); } } // the hut's bad throw
-  rt.dark = rt.dread > DARK_THRESHOLD; eerieIcons(rt.dread);
+  rt.dark = rt.dread > DARK_THRESHOLD; eerieTick(rt.dread);
   const stage = sampleStage(rt.dread);
   stage.wave *= deepSwell(rt.dread);   // the deep seas' swell: one number for the drawn sea and every floating hull (systems/deepseas.js)
   regionLook(stage, ship.pos, rawDt, rt.dread, state.seed);   // each region's own light, blended slowly across borders (systems/regionlook.js)

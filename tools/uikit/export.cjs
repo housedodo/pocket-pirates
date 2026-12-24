@@ -17,8 +17,7 @@ const OUT = process.argv[2] || 'uikit-out', WHAT = process.argv[3] || 'all', URL
       const un = (v) => (v.match(/url\("?(data:[^")]+)"?\)/) || [])[1];
       const rows = (r, col) => { const [c, g] = cv(Math.max(...r.map((x) => x.length)), r.length); r.forEach((row, y) => [...row].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); return c.toDataURL(); };
       // icons: read from the style the game installs
-      const art = await imp('iconart.js'), pic = (a) => { const [c, g] = cv(...art.sizeOf(a)); art.paint(g, a); return c.toDataURL(); }, HUD = new Set('coin sun moon dawn dusk cloud cloudn rain storm fog flag hull sail'.split(' '));
-      for (const k of Object.keys(art.SMALL)) if (!/^(pin|seal|twine)$/.test(k)) { await add(HUD.has(k) ? 'hud' : 'icons', k, pic(art.BIG[k]), art.sizeOf(art.BIG[k])[0]); await add('icons_small', k, pic(art.SMALL[k]), art.sizeOf(art.SMALL[k])[0], 'half size, for small places'); }
+      const seen = new Set(), SMALL = new Set(['star', 'nostar', 'pip', 'nopip', 'check', 'open', 'next']), HUD = new Set();
       for (const sh of document.styleSheets) for (const r of sh.cssRules) { const m = r.selectorText && r.selectorText.match(/^\.(ico|pxi)\.(\w+)$/), u = m && un(r.style.backgroundImage || ''); if (!u) continue; if (m[1] === 'ico') HUD.add(m[2]); if (seen.has(m[2])) continue; seen.add(m[2]); await add(HUD.has(m[2]) ? 'hud' : 'icons', m[2], u, SMALL.has(m[2]) ? 14 : 21); }
       const rs = document.documentElement.style;
       for (const k of ['anchor', 'guest', 'eye']) await add('portraits', 'mate_' + k, un(rs.getPropertyValue(`--px-${k}`)), 32);
@@ -29,8 +28,8 @@ const OUT = process.argv[2] || 'uikit-out', WHAT = process.argv[3] || 'all', URL
       await add('hud', 'saveship', document.getElementById('ssCv').toDataURL(), 40, 'autosave');
       { const { drawWind, PX } = await imp('windmeters.js'); for (const [n, w] of [['wind_ring', { dir: 0.9, strength: 1 }], ['wind_ring_calm', { dir: 0, strength: 0, calm: true }]]) { const [c, g] = cv(PX, PX); drawWind(g, w, 0.35, 0, null); await add('hud', n, c.toDataURL(), 144, 'drawn live'); } }
       { const g = await imp('greetings.js'); for (const id of g.SPEAKER_IDS) await add('portraits', id, g.portrait(id), 64, g.speakerName(id)); }
-      { const { SPR } = await imp('chartstyles.js'); for (const [k, r] of Object.entries(SPR)) await add('chart', k, rows(r, { '#': '#342012', '+': '#8a7054' }), r[0].length * 2, 'one ink'); }
-      { const { SEALOG } = await imp('systems/sealog.js'); for (const e of SEALOG) await add('sketches', e.id, pic(art.SEA[e.id]), 64, e.name); }
+      { const { SPR } = await imp('chartstyles.js'); for (const [k, r] of Object.entries(SPR)) await add('chart', k, rows(r, { '#': '#342012' }), r[0].length * 2, 'one ink'); }
+      { const { SEALOG } = await imp('systems/sealog.js'); for (const e of SEALOG) await add('sketches', e.id, rows(e.rows, { '#': '#3a2a1a', '+': '#8a7458' }), 60, e.name); }
       { const A = await imp('fishart.js'), { FISH } = await imp('fishing.js'); for (const f of FISH) await add('catch', f.id, A.fishArt(f.id), 144, f.name); await add('catch', 'bright', A.fishArt('bright'), 144, '(no name)'); await add('catch', 'shadow_example', A.fishShadow('snapper'), 144, 'not caught yet'); }
       { const C = await imp('chestart.js'); for (let i = 0; i < C.LOOKS; i++) { const a = C.bakeChest(i, 3), [c, g] = cv(C.CHEST_W, C.BODY_H + a.lidH); g.drawImage(a.body, 0, a.lidH); g.drawImage(a.lid, 0, C.FACE_Y); await add('chests', 'chest_' + i, c.toDataURL(), 152); }
         for (const k of ['chart', 'goods', 'part', 'plank', 'page', 'curio', 'jar', 'cache', 'shot', 'coins']) { const [c, g] = cv(16, 14); C.drawFind((x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); }, k, 1, 1); await add('finds', k, c.toDataURL(), 48); } }

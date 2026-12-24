@@ -41,7 +41,7 @@ look changes on purpose, update `docs/STYLE.md` in the same commit. Design's are
 - **Pixel grid**: the world renders to ~270 lines and scales up nearest-neighbour; UI canvases are drawn small and shown with
   `image-rendering: pixelated`. Shading on UI uses the 4x4 Bayer dither `[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]` between 3-4
   palette colours. No smooth gradients, no thin lines (1 grid pixel minimum), no rounded corners, no blur.
-- **Icons**: the owner's art as text in `src/iconart.js` (`BIG` about 28x28 with a dark outline and 2-3 tones a colour, `SMALL` its 14px drawing; both are needed), used as `pxi('name')`.
+- **Icons**: 7x7 or 8x8 string rows in `src/pixelui.js` (`ICONS`, `ICON_COLS`), used as `pxi('name')`.
 
 ## 3. Palette (bright)
 - Sea: turquoise shallows `#4fe0d0`, deep `#1b86c6`; sand `#ecd69c`; palms `#4a9a40` / `#6aa456`; cream sails `#f4ecd0`.

@@ -6,27 +6,27 @@
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { regionAt } from '../regions.js';
-import { SEA, paint, sizeOf } from '../iconart.js';
 
-// the sketches are the owner's art: SEA in iconart.js, by id
+// each sketch: rows of '#' (pencil), '+' (light pencil), '.' (paper)
 export const SEALOG = [
-  { id: 'dolphins', name: 'Dolphins', note: 'riding the bow wave' },
-  { id: 'flyfish', name: 'Flying fish', note: 'off the bow, all at once' },
-  { id: 'turtles', name: 'A sea turtle', note: 'slow, and unbothered' },
-  { id: 'whales', name: 'A whale', note: 'the spout first, then the back' },
-  { id: 'migration', name: 'Whales, going east', note: 'every one the same way' },
-  { id: 'jelly', name: 'Jellyfish', note: 'a bloom, just under the water' },
-  { id: 'logbird', name: 'A bird on a log', note: 'resting a long way from land' },
-  { id: 'weed', name: 'Drift weed', note: 'going down the wind' },
+  { id: 'dolphins', name: 'Dolphins', note: 'riding the bow wave', rows: ['..........', '....#.....', '...##.....', '.#######..', '##+++++##.', '.######..#', '......#...'] },
+  { id: 'flyfish', name: 'Flying fish', note: 'off the bow, all at once', rows: ['..........', '.#....#...', '..#..##...', '..######..', '.##++++#..', '...####...', '..........'] },
+  { id: 'turtles', name: 'A sea turtle', note: 'slow, and unbothered', rows: ['..........', '..#....#..', '...####...', '.#######..', '.#++++##..', '..####.#..', '.#....#...'] },
+  { id: 'whales', name: 'A whale', note: 'the spout first, then the back', rows: ['...#.#....', '....#.....', '..#####...', '.#++++###.', '##++++++##', '.#######.#', '..........'] },
+  { id: 'migration', name: 'Whales, going east', note: 'every one the same way', rows: ['..#...#...', '.###.###..', '##+####+#.', '.#####.###', '...#####..', '..#++++##.', '...####...'] },
+  { id: 'jelly', name: 'Jellyfish', note: 'a bloom, just under the water', rows: ['..........', '..####....', '.#++++#...', '.######...', '..#.#.#...', '..#.#..#..', '.#..#.#...'] },
+  { id: 'logbird', name: 'A bird on a log', note: 'resting a long way from land', rows: ['....##....', '...####...', '....##+...', '....#.....', '##########', '#++++++++#', '##########'] },
+  { id: 'weed', name: 'Drift weed', note: 'going down the wind', rows: ['..........', '.#..#..#..', '..##.##...', '.#.##.#.#.', '..#..##...', '.#.##..#..', '..........'] },
   // the deep two: blank frames until met in deep water
-  { id: 'shadow', name: 'The long shadow', note: 'under the keel, longer than the ship', deep: true },
-  { id: 'lights', name: 'Lights below', note: 'cold, and keeping pace', deep: true },
+  { id: 'shadow', name: 'The long shadow', note: 'under the keel, longer than the ship', deep: true, rows: ['..........', '..........', '++++++++++', '##########', '##########', '++++++++++', '..........'] },
+  { id: 'lights', name: 'Lights below', note: 'cold, and keeping pace', deep: true, rows: ['..........', '.+......+.', '..........', '....+.....', '.+.......+', '......+...', '..+.......'] },
 ];
 const SKETCH = {};
 function sketchUrl(e) {
   if (SKETCH[e.id]) return SKETCH[e.id];
-  const cv = document.createElement('canvas'), [w, h] = sizeOf(SEA[e.id]); cv.width = 32; cv.height = 28;
-  paint(cv.getContext('2d'), SEA[e.id], Math.floor((32 - w) / 2), Math.floor((28 - h) / 2));
+  const W = e.rows[0].length, H = e.rows.length, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  e.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; c.fillStyle = ch === '#' ? '#3a2a1a' : '#8a7458'; c.fillRect(x, y, 1, 1); }));
   return (SKETCH[e.id] = cv.toDataURL());
 }
 const log = () => state.story.sealog || (state.story.sealog = {});
