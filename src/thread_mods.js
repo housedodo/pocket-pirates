@@ -313,7 +313,7 @@ export function captainMod(hub) {
     onRest(d) {
       if (tp.stage !== 'seen') return null;
       tp.stage = 'aboard'; tp.deadline = hub.api.state.dayN + 3; tp.saved = { ...hub.state.custom };
-      hub.api.setLook({ hull: 'midnight', sail: 'night', flag: 'black', art: null });
+      hub.api.setLook({ hull: 'midnight', sail: 'night', flag: 'black' });
       hub.api.refreshMods();
       hub.api.say('Captain? Whose ship is this?');
       return null;

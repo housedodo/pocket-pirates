@@ -80,10 +80,10 @@ const SWAY_BODY = /* glsl */`
   }`;
 
 export function psxMaterial(opts = {}) {
-  const { dark = false, grime = false, notide = false, haze = true, sway = false, noglow = false, vertex, fragmentColor, key = '', ...params } = opts;
+  const { dark = false, grime = false, notide = false, haze = true, sway = false, vertex, fragmentColor, key = '', ...params } = opts;
   const m = new THREE.MeshBasicMaterial(params);
   if (dark || grime || !haze || sway) m.defines = Object.assign({}, dark ? { USE_DARKCOL: '' } : {}, grime ? { USE_GRIME: '' } : {}, notide ? { NO_TIDE: '' } : {}, haze ? {} : { NO_HAZE: '' }, sway ? { USE_SWAY: '' } : {});
-  m.customProgramCacheKey = () => `psx${dark ? 'D' : ''}${grime ? 'G' : ''}${notide ? 'N' : ''}${haze ? '' : 'H'}${sway ? 'W' : ''}${noglow ? 'X' : ''}${key}`;
+  m.customProgramCacheKey = () => `psx${dark ? 'D' : ''}${grime ? 'G' : ''}${notide ? 'N' : ''}${haze ? '' : 'H'}${sway ? 'W' : ''}${key}`;
   m.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, U);
     let v = shader.vertexShader;
@@ -115,7 +115,7 @@ export function psxMaterial(opts = {}) {
       #ifdef USE_MAP
         glow = max(step(0.85, diffuseColor.r) * step(0.62, diffuseColor.g) * (1.0 - step(0.42, diffuseColor.b)),
                    step(0.9, diffuseColor.r) * (1.0 - step(0.35, diffuseColor.g)) * step(0.55, diffuseColor.b));
-      #endif${noglow ? '\n      glow = 0.0;   // the captain\'s own paint is paint, however yellow (sailart.js)' : ''}`);
+      #endif`);
     f = f.replace('#include <color_fragment>', `#include <color_fragment>
       diffuseColor.rgb *= mix(uLight, 1.0, glow);
       diffuseColor.rgb *= mix(1.0, farLight(), glow);

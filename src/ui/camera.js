@@ -93,7 +93,7 @@ export function updateCamera(rawDt, live, ashore) {
     if (!rt.yardDrag) { rt.yardIdle += rawDt; if (rt.yardIdle > 2.5) rt.yardYaw += rawDt * 0.35; }
     const a = G.ship.heading + rt.yardYaw, r = 11 * rt.yardZoom;
     camPos.set(G.ship.pos.x + Math.sin(a) * r, 3.2 + 2 * rt.yardZoom, G.ship.pos.z - Math.cos(a) * r); camLook.set(G.ship.pos.x, 2.6, G.ship.pos.z);
-    $('yAngle').textContent = ['bow', 'starboard', 'stern', 'port'][Math.round((((rt.yardYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 2)) % 4];
+    $('yAngle').textContent = ['stern', 'port', 'bow', 'starboard'][Math.round((((rt.yardYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 2)) % 4];
   }
   if (rt.camLeave) {   // from a set framing back to the follow camera, eased (Good Dreams' card: endcards.js)
     const L = rt.camLeave; L.t += rawDt; const k = Math.min(1, L.t / L.dur), e = k * k * (3 - 2 * k);
@@ -110,7 +110,6 @@ export function updateCamera(rawDt, live, ashore) {
   if (rt.camOverride) { camPos.set(...rt.camOverride.pos); camLook.set(...rt.camOverride.look); }
   camera.position.copy(camPos);
   camera.lookAt(camLook);
-  if (rt.modal === 'yard' && rt.paintShift) camera.translateX(-rt.paintShift * camPos.distanceTo(camLook) * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect);   // painting: she sits in the room the paint pot leaves (ui/sailpaint.js)
   if ((live || params.get('shot')) && !rt.edge && !still) camera.rotateZ(G.abyss.roll(rt.tNow));   // the Edge's shots stay level
   camera.updateMatrixWorld();
 }
