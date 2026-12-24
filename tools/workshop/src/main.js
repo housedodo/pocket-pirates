@@ -1,7 +1,7 @@
-// The Workshop's frame: three tools on one page, each loaded when first opened.
+// The Workshop's frame: four tools on one page, each loaded when first opened.
 import './style.css';
 import { h, fill } from './ui.js';
-const TOOLS = { objects: ['Objects', () => import('./objects/view.js').then((m) => m.mountObjects)], story: ['Story', () => import('./story/view.js').then((m) => m.mountStory)], impact: ['Impact', () => import('./report/view.js').then((m) => m.mountImpact)] };
+const TOOLS = { objects: ['Objects', () => import('./objects/view.js').then((m) => m.mountObjects)], story: ['Story', () => import('./story/view.js').then((m) => m.mountStory)], impact: ['Impact', () => import('./report/view.js').then((m) => m.mountImpact)], voyage: ['Voyage', () => import('./voyage/view.js').then((m) => m.mountVoyage)] };
 const main = document.getElementById('w-main'), nav = document.getElementById('w-nav'), open = {}; let cur = null;
 fill(nav, Object.entries(TOOLS).map(([id, [name]]) => h('a', { href: `#${id}`, 'data-id': id }, name)));
 async function go() {

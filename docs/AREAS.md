@@ -34,7 +34,7 @@ area only when the task says so or when the change crosses over (then say which 
 - `src/systems/endscenes.js` and `src/seatroom.js` (design and gameplay, owner 2026-12-20): the three endings that are played, not shown: the hum and the live night shot (The Tune Is Kept), the ship taking you away from the Table (The Unseen Throw), and the room you can only sit in (Your Seat; `startSeat` in `systems/endgame.js`).
 - Pixel art drafts (design): the **codixel** skill (`.claude/skills/codixel`, MIT, from github.com/mankidev/codixel; owner 2026-11-18: use it for the end cards and later pixel art). Previews first, then the owner approves, then it is ported into `src/cavescene.js` as procedural code (RULES 24: no image files in the game). First use: `docs/proposals/endcards/make.cjs` (`node docs/proposals/endcards/make.cjs <out dir>`).
 
-- `tools/workshop/` (everyone): the object, story and impact tools. Design owns `src/objects`, gameplay owns `src/story` and `src/report`. A new storyline or clue also gets its row in `tools/workshop/src/story/links.js`.
+- `tools/workshop/` (everyone): the object, story, impact and voyage tools. Design owns `src/objects`, gameplay owns `src/story`, `src/report` and `src/voyage`. A new storyline or clue also gets its row in `tools/workshop/src/story/links.js`.
 
 ## Crossing over
 Cave, thread or new-island changes touch all three: gameplay owns the beat, design owns how it looks, audio owns how it sounds.

@@ -1,4 +1,4 @@
-// The Workshop: three tools round the game's own code (objects, story, impact). See README.md in this folder.
+// The Workshop: four tools round the game's own code (objects, story, impact, voyage). See README.md in this folder.
 //   npm run workshop          opens it on http://127.0.0.1:5180
 //   npm run workshop:build    a static copy in tools/workshop/dist
 import { fileURLToPath } from 'node:url';
@@ -32,12 +32,12 @@ function sourceTagger() {
 }
 /** the game's page, as text (boot.js) */
 const gamePage = () => ({ name: 'workshop-gamepage', resolveId: (id) => (id === 'virtual:gamepage' ? '\0gamepage' : null), load: (id) => (id === '\0gamepage' ? `export default ${JSON.stringify(fs.readFileSync(path.join(GAME, 'index.html'), 'utf8'))}` : null) });
-/** what the story tool takes from the live game (lib/story-facts.mjs, run on its own so its stand-in page never touches Vite's own process) */
-function storyFacts() {
-  const ID = '\0storyfacts'; let kept = null;
+/** what the story and the voyage tool take from the live game (lib/<name>.mjs, run on its own so its stand-in page never touches Vite's process) */
+function facts(name, script) {
+  const ID = `\0${name}`; let kept = null;
   return {
-    name: 'workshop-storyfacts', resolveId: (id) => (id === 'virtual:storyfacts' ? ID : null),
-    load(id) { if (id !== ID) return null; kept = kept || execFileSync(process.execPath, [path.join(HERE, 'lib/story-facts.mjs'), GAME], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'inherit'] }).toString(); return `export default ${kept}`; },
+    name: `workshop-${name}`, resolveId: (id) => (id === `virtual:${name}` ? ID : null),
+    load(id) { if (id !== ID) return null; kept = kept || execFileSync(process.execPath, [path.join(HERE, script), GAME], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'inherit'] }).toString(); return `export default ${kept}`; },
     handleHotUpdate({ file, server }) { if (!file.startsWith(path.join(GAME, 'src') + path.sep)) return; kept = null; const m = server.moduleGraph.getModuleById(ID); if (m) server.moduleGraph.invalidateModule(m); },
   };
 }
@@ -72,5 +72,5 @@ export default {
   server: { port: +process.env.WORKSHOP_PORT || 5180, strictPort: true, hmr: process.env.WORKSHOP_PORT ? false : undefined, host: '127.0.0.1', fs: { allow: [path.resolve(HERE, '../..'), GAME] } },
   build: { outDir: process.env.WORKSHOP_OUT || path.join(HERE, 'dist'), emptyOutDir: true, target: 'es2020', chunkSizeWarningLimit: 4000 },
   define: { __BUILD_STAMP__: JSON.stringify(rev), __WORKSHOP_REV__: JSON.stringify(rev) },
-  plugins: [gamePage(), storyFacts(), numbers(), sourceTagger(), sheetStore()],
+  plugins: [gamePage(), facts('storyfacts', 'lib/story-facts.mjs'), facts('voyagefacts', 'lib/voyage-facts.mjs'), numbers(), sourceTagger(), sheetStore()],
 };

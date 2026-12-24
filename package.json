@@ -11,7 +11,8 @@
     "workshop": "vite --config tools/workshop/vite.config.js",
     "workshop:build": "vite build --config tools/workshop/vite.config.js",
     "workshop:report": "node tools/workshop/report.cjs",
-    "workshop:story": "node tools/workshop/story-check.mjs"
+    "workshop:story": "node tools/workshop/story-check.mjs",
+    "workshop:voyage": "node tools/workshop/voyage-check.mjs"
   },
   "dependencies": {
     "three": "^0.186.1"
