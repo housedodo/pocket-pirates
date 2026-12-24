@@ -4,6 +4,7 @@
 // trades like anywhere. Full game only. Numbers are here; the market rows are in ui/harbour.js.
 import { state } from '../core/state.js';
 import { hash2, mulberry32 } from '../util.js';
+import { priceLean } from './harbourtime.js';
 
 export const GOODS = {
   // part: a building material for the Gull (systems/yard.js, 2026-12-24): sold only in its own water, so it has to be fetched
@@ -61,8 +62,10 @@ export function pressure(region, good) {
   return v;
 }
 function push(region, good, dv) { const v = Math.max(PUSH_MIN, Math.min(PUSH_MAX, pressure(region, good) + dv)); mkt()[region + ':' + good] = { v, day: today() }; }
+/** a ship's arrival or loss moves a water's market (systems/shipping.js): bounded by PUSH_MIN/MAX, fades like any push */
+export const nudge = (region, good, dv) => push(region, good, dv);
 /** the price of one crate of `good` in a harbour of `region`, this week, after what the captain has bought and sold there */
-export function price(region, good) { return Math.max(2, Math.round(basePrice(region, good) * (1 + pressure(region, good)))); }
+export function price(region, good) { return Math.max(2, Math.round(basePrice(region, good) * (1 + pressure(region, good) + priceLean(region, good, state.dayN || 0)))); }   // + how this water is doing, within 5% (harbourtime.js)
 function basePrice(region, good) {
   const G = GOODS[good];
   if (G.found) return Math.max(2, Math.round(G.base * ((G.wanted || []).includes(region) ? 1.6 : 0.8) * (region === 'lantern' ? 1.25 : 1) * drift(region, good)));   // spice: only sold, never bought

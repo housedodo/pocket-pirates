@@ -274,6 +274,12 @@ purple and magenta cosmic horror as dread rises.
   beam on only during a flash); the chart inks it beside the light in dots and dashes. At dusk a lone Guild rock's keeper stands on
   the gallery (dark coat, cap, an amber lantern) and lowers a plank basket on a pale line. Once a voyage after the first throw, a lone
   stake with a white rag stands in open Reef water (full game only).
+- **A harbour by the hour and signs of life** (2026-12-04, `src/harbourrhythm.js`, `src/islandsigns.js`, docs/life/04): lit windows are one flat
+  warm quad (`#ffd890` or amber, `mats.glow`) a third larger than the pane, on at dusk, off at each house's bedtime, a few early at dawn; the
+  tavern's last. A lamplighter (the old salt with a long pole) walks the quay at dusk and dawn and four street lamps follow him. A market throng
+  of 4 to 10 stands round two stalls by day. The dread takes them away one by one (no new thing appears). A castaway's beach (low sandy isles):
+  a ring of stones on a mound of trodden sand, a lean-to built over days of posts, ridge, thatch, a fish rack, then a fallen frame; at night a
+  small orange flame and a flat glow pool, by day a thin slow grey thread of smoke. No icons, nothing on the chart.
 
 - **The slow burn** (2026-12-10, `systems/uncanny.js`): with the dread, warm colours (reds, yellows: the Gull's flag and sails, roofs,
   fruit) grey before blues and greens (`uDrain`); the middle distance goes milky before the horizon; the light dips for a few seconds every

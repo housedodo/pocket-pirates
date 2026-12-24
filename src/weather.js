@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { fbm, smoothstep, clamp, mulberry32 } from './util.js';
 import { settings } from './core/config.js';
+import { state } from './core/state.js';
+import { Fronts, FrontWalls } from './systems/fronts.js';   // travelling storm fronts (2026-12-04)
 
 // Rolling weather: overcast -> rain -> storms (with lightning), plus fog banks.
 // Driven by slow noise, scaled by dread (the further out, the nastier it gets).
@@ -29,6 +31,7 @@ export class Weather {
     this.front = 0; this.frontAhead = 0;   // a scheduled storm front (set by the game from the calendar)
     this.region = { rain: 1, storm: 1, fog: 1 };   // regional character (set from the sector's faction)
     this.rng = mulberry32(2024);
+    this.fronts = new Fronts(state.seed); this.walls = new FrontWalls(scene);   // storms that travel: a pure function of (seed, world clock, place)
 
     this.px = new Float32Array(N), this.py = new Float32Array(N), this.pz = new Float32Array(N);
     for (let i = 0; i < N; i++) { this.px[i] = (this.rng() - 0.5) * BOX * 2; this.py[i] = this.rng() * HEIGHT; this.pz[i] = (this.rng() - 0.5) * BOX * 2; }
@@ -60,10 +63,12 @@ export class Weather {
   update(dt, t, dread, windDir, windStr, cam, tod) {
     const n1 = fbm(t / 190 + 3.1, 0.5, 11), n2 = fbm(t / 260 + 9.7, 0.5, 23);
     const rainMul = (0.55 + 0.45 * dread) * this.region.rain, stormMul = (0.45 + 0.55 * dread) * this.region.storm, fogMul = (0.3 + 0.7 * dread) * this.region.fog;
+    this.cam = cam; this.W = (state.dayN || 0) + (state.time || 0);   // world clock in days: the fronts read it, so a load agrees
+    const fr = this.fronts.update(this.W, cam.position.x, cam.position.z);   // the fronts' weather here, now and a little ahead
     const target = this.force || {
-      cloud: smoothstep(0.4, 0.62, n1),
-      rain: smoothstep(0.55, 0.68, n1) * rainMul,
-      storm: smoothstep(0.64, 0.76, n1) * stormMul,
+      cloud: Math.max(smoothstep(0.4, 0.62, n1), fr.cloud),
+      rain: Math.max(smoothstep(0.55, 0.68, n1) * 0.75 * rainMul, fr.rain * rainMul),   // the noise keeps a gentle drizzle; the storm itself is a front's
+      storm: fr.storm * stormMul,
       fog: smoothstep(0.5, 0.82, n2) * fogMul,
     };
     if (!this.force && this.front > 0) {   // the front: cloud first, then rain, then the blow
@@ -73,11 +78,11 @@ export class Weather {
     const n3 = fbm(t / 150 + 5.3, 0.5, 31);
     if (this.calmHold > 0) this.calmHold -= dt;
     if (this.noCalm > 0) this.noCalm -= dt;
-    const calmT = this.calmHold > 0 ? 1 : this.noCalm > 0 ? 0 : this.force ? (this.force.calm || 0) : smoothstep(0.64, 0.74, n3) * (1 - smoothstep(0.45, 0.6, n1));
+    const calmT = this.calmHold > 0 ? 1 : this.noCalm > 0 ? 0 : this.force ? (this.force.calm || 0) : smoothstep(0.64, 0.74, n3) * (1 - smoothstep(0.45, 0.6, n1)) * (1 - fr.cloud);
     this.calm += (calmT - this.calm) * Math.min(1, dt * 0.3);
     // what the sky will do in a few minutes: a red evening sky warns of a storm tomorrow
     const ahead = fbm((t + 160) / 190 + 3.1, 0.5, 11);
-    this.stormAhead = Math.max(smoothstep(0.62, 0.74, ahead) * stormMul, this.frontAhead * 0.9);
+    this.stormAhead = Math.max(fr.aheadStorm * stormMul, this.frontAhead * 0.9);   // a front on its way here
     const dusk = tod.twilight || 0;
     this.redSky += ((this.stormAhead > 0.3 && this.storm < 0.2 ? dusk : 0) - this.redSky) * Math.min(1, dt * 0.5);
     { const wet = Math.max(this.rain, this.storm); if (wet > 0.4) this.wetSeen = 1; if (wet < 0.15 && this.wetSeen) { this.washed = 1; this.wetSeen = 0; } this.washed = Math.max(0, (this.washed || 0) - dt / 240); }   // after rain the air is washed clear for a while (apply)
@@ -132,6 +137,7 @@ export class Weather {
 
   /** Mutates the per-frame stage so everything downstream sees the weather. */
   apply(stage, night = 0) {
+    if (this.cam) this.walls.draw(this.fronts, this.cam, stage, night, this.flash, this.W * 690);   // the fronts' walls on the horizon (systems/fronts.js)
     // the weather's greys are daylight greys: at night they are darkened by the same amount as the night itself, so rain or fog never
     // lights up the dark, and at night the weather pulls less hard on the sky so the night keeps its own blue (visual QA 2026-11-19: a rainy
     // night was a bright periwinkle beside a black clear night)

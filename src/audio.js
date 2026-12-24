@@ -5,16 +5,17 @@ import { canSynth, synth } from './synth.js';
 import { SeaLayers, LAYERS, Tavern, TAVERN, HutMusic, HUT } from './layers.js';
 import { smoothstep } from './util.js';
 import { stageOf } from './palette.js';
-/** where each music stage fades (dread): stage 1 full to [0], gone at [1]; stage 2 gone between [2] and [3]; stage 3 between [4] and [5].
+/** where each music stage fades (dread): stage 1 full to [0], gone at [1]; stage 2 gone between [2] and [3]; stage 3 between [4] and [5];
+ *  then silence, and stage 5 (s5_*) in from [6], full at [7] (only at the very top, owner 2026-12-04).
  *  Dread 0.36 is about 975 units from Tama, 0.45 the Trade Belt's edge (1150), 0.52 about 1315, 0.64 about 1570 (palette.js STRATA). */
-export const MUSIC_BANDS = [0.36, 0.45, 0.52, 0.64, 0.78, 0.9];
+export const MUSIC_BANDS = [0.36, 0.45, 0.52, 0.64, 0.78, 0.9, 0.94, 0.99];
 
 // Master switch for all sound (files in public/audio/, else the synthesised fallback).
 const VARY = new Set(['buy', 'cast', 'bite', 'catch', 'card']);   // one-shots that come in runs: a little pitch drift each time
 
 export const CUES = {
   loops: [
-    'sea', 'rain', 'rain_2', 'rain_storm', 'gulls', 'coast', 'forest',   // wind, the stage ambience amb_1..5, amb_night and oars were removed
+    'sea', 'rain', 'rain_2', 'rain_storm', 'gulls', 'coast', 'forest', 'rustling_dark',   // wind, the stage ambience amb_1..5, amb_night and oars were removed
     ...LAYERS,   // stage 1 on open sea: one instrument more with every quest (src/layers.js)
     ...TAVERN,   // the harbour tavern, muffled through the wall
     ...HUT,      // the hut's theme, on the first visit
@@ -23,7 +24,7 @@ export const CUES = {
   // it is not listed, so it is never loaded and never synthesised. Add a name back here (and its file) to bring one back.
   oneShots: ['ui', 'dig', 'buy', 'pause', 'chapter', 'fail', 'success', 'card', 'roll_d6', 'roll_d20', 'cast', 'bite', 'catch',
     'thunder', 'oar', 'bell', 'deepbell',
-    'strike', 'strike_gold', 'strike_miss', 'stone', 'find', 'fog_note'],   // tones (TONES below): synthesised notes, no file   // oar: one soft stroke while rowing (synthesised)   // thunder: the recorded distant roll (with rain)   // bell: Tama's noon bell, one stroke of the band's bell (s1_bell), owner 2026-11-14   // deepbell: the Bell Below thread's strokes (the owner's church bell, 2026-11-15)
+    'strike', 'strike_gold', 'strike_miss', 'stone', 'find', 'fog_note', 'dark_drone'],   // tones (TONES below): synthesised notes, no file   // oar: one soft stroke while rowing (synthesised)   // thunder: the recorded distant roll (with rain)   // bell: Tama's noon bell, one stroke of the band's bell (s1_bell), owner 2026-11-14   // deepbell: the Bell Below thread's strokes (the owner's church bell, 2026-11-15)
 };
 /** the tones: soft bell-like notes made at the moment they play (`chime`), never a file. Each is a cue like any other: listed in
  *  `CUES.oneShots`, on the mixer's Effects row, and in docs/AUDIO.md. A row is a chord or a run: [freq, dur, vol, delay ms] */
@@ -108,7 +109,7 @@ export class AudioBus {
     try { Object.assign(this.vol, JSON.parse(localStorage.getItem('pocket-pirates-mixer') || '{}')); } catch (e) { /* storage blocked */ }
     this.setMuted(this.muted); this.setMusic(this.musicOn);
     // one-shots first (cheap), then ambience, then music, yielding between cues so the game stays smooth
-    const order = [...CUES.oneShots, 'sea', 'rain', 'rain_2', 'rain_storm', 'gulls', 'coast', 'forest', ...LAYERS, ...TAVERN, ...HUT];
+    const order = [...CUES.oneShots, 'sea', 'rain', 'rain_2', 'rain_storm', 'gulls', 'coast', 'forest', 'rustling_dark', ...LAYERS, ...TAVERN, ...HUT];
     for (const k of order) {
       await this.load(k);
       if (CUES.loops.includes(k)) this.startLoop(k);
@@ -151,6 +152,8 @@ export class AudioBus {
       const env = this.ctx.createGain(); env.gain.value = 0;   // the colony comes and goes (see driftGulls)
       src.connect(lp).connect(gain).connect(env).connect(this.ambBus);
       this.tone = lp; this.gullEnv = env; this.gullOn = false; this.gullSwitch = 3 + Math.random() * 6;
+    } else if (key === 'rustling_dark') {   // its own slow pan (see rustle)
+      const pn = this.ctx.createStereoPanner(); src.connect(gain).connect(pn).connect(this.ambBus); this.rustlePan = pn;
     } else if (LAYERS.includes(key)) this.layers.add(key, src, gain);   // its own panner, the shared low-pass; started with the others
     else if (TAVERN.includes(key)) this.tavern.add(key, src, gain);
     else if (HUT.includes(key)) this.hut.add(key, src, gain);
@@ -250,6 +253,49 @@ export class AudioBus {
   /** seconds until the band's next beat (99 BPM, from the moment the stems started), 0 when no stems play */
   toBeat() { const L = this.layers; if (!this.ctx || !L || !L.ready || L.t0 == null) return 0; const b = 60 / 99, x = (this.ctx.currentTime - L.t0) % b; return x < 0.02 ? 0 : b - x; }
 
+  /** the dark drone (owner, 2026-12-04: "let the dark drone play when the dread is rising and the fog is down, it should just appear
+   *  occasionally, slowly panning in and out"): past the bright sea (dread over 0.3) and in fog (weather fog, the Halved Isle's bank or the
+   *  chapter's fog wall), now and then (rarely: 4-8 min apart, 3-6 in the deep) one slow swell (the file swells and dies away by itself, ~15 s). It comes in from one side, drifts
+   *  toward the middle and back out. The rest between grows a little shorter as the dread rises. Through the sea's music (steps aside in harbour and at the hut) */
+  darkDrone(dt, s) {
+    const dread = s.dread || 0, fog = s.fog || 0, ok = dread > 0.3 && fog > 0.4 && this.buffers.has('dark_drone');
+    if (this.droneT == null) this.droneT = 60 + Math.random() * 60;
+    if (!ok) { this.droneT = Math.max(this.droneT, 60 + Math.random() * 60); return; }   // fog just come down: a good while before the first
+    this.droneT -= dt;
+    if (this.droneT > 0) return;
+    const dk = smoothstep(0.3, 0.9, dread);
+    this.droneT = (240 + Math.random() * 240) * (1 - 0.25 * dk);   // rare (owner, 2026-12-04: "not too often"): 4-8 min apart at the edge of the bright sea, 3-6 min in the deep
+    const t = this.ctx.currentTime, buf = this.buffers.get('dark_drone'), len = buf.duration;
+    const src = this.ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = 0.94 + Math.random() * 0.08;
+    const g = this.ctx.createGain(), pn = this.ctx.createStereoPanner(), side = Math.random() < 0.5 ? -1 : 1, v = this.v('dark_drone') * (0.6 + 0.4 * dk) * Math.min(1, fog / 0.6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 5);   // it appears: no attack
+    const P = 64, curve = new Float32Array(P);
+    for (let i = 0; i < P; i++) { const x = i / (P - 1); curve[i] = side * (0.9 - 0.75 * Math.sin(Math.PI * x)); }   // in from the side, toward the middle, back out
+    pn.pan.setValueCurveAtTime(curve, t, Math.min(len, 22));
+    src.connect(g).connect(pn).connect(this.seaMusic);
+    src.start(t);
+  }
+
+  /** the dark rustling (owner, 2026-12-04: "a loop in dread that occasionally plays"): past the bright sea (dread over 0.36), now and then
+   *  it fades in slowly (~10 s), stays 25-60 s, drifting a little across the stereo field, and fades out (~14 s). Rests 5-10 min at the edge
+   *  of the bright sea, 3.5-7 min in the deep (rare, owner 2026-12-04). Anywhere (it is ambience, not music) */
+  rustle(dt, s) {
+    if (!this.loops.has('rustling_dark')) return;
+    const R = this.rus || (this.rus = { on: false, t: 120 + Math.random() * 120, k: 0, ph: Math.random() * 6.283, side: 1 });
+    const dread = s.dread || 0, ok = dread > 0.36, dk = smoothstep(0.36, 0.9, dread);
+    R.t -= dt;
+    if (!ok) { R.on = false; R.t = Math.max(R.t, 120 + Math.random() * 120); }
+    else if (R.t <= 0) {
+      R.on = !R.on;
+      R.t = R.on ? 25 + Math.random() * 35 : (300 + Math.random() * 300) * (1 - 0.3 * dk);   // rare (owner, 2026-12-04): 5-10 min apart at the edge of the bright sea, 3.5-7 min in the deep
+      if (R.on) { R.side = Math.random() < 0.5 ? -1 : 1; R.ph = 0; }
+    }
+    R.k = Math.max(0, Math.min(1, R.k + (R.on ? dt / 10 : -dt / 14)));
+    R.ph += dt;
+    if (this.rustlePan) this.rustlePan.pan.setTargetAtTime(R.side * (0.6 - 0.45 * Math.sin(Math.min(1, R.ph / 60) * Math.PI)), this.ctx.currentTime, 1.5);   // in from a side, across toward the middle
+    this.setLoop('rustling_dark', R.k * R.k * (3 - 2 * R.k) * (0.6 + 0.4 * dk));
+  }
+
   /** the gulls are not constant: they call for a few seconds, then go quiet for a good while (closer to them: longer calls, shorter gaps) */
   driftGulls(dt, near) {
     if (!this.gullEnv) return;
@@ -302,13 +348,15 @@ export class AudioBus {
       // the stage-1 band (day and night, every variation) carries the bright sea out through the Trade Belt (owner, 2026-11-27: "reach
       // further out, it is essential for the bright feeling and exploring"): full to S1_FULL (about 975 from Tama), gone at S1_GONE (the
       // Belt's edge, 1150); stage 2 to S2_GONE, stage 3 (s3_*) on to the deep (0.9), then nothing (numbers: MUSIC_BANDS at the top)
-      const [S1_FULL, S1_GONE, S2_FULL, S2_GONE, S3_FULL, S3_GONE] = MUSIC_BANDS;
-      const lv = this.layers.update(dt, { quests: s.quests || 0, open: s.open, wind: s.wind, stage: 1 - smoothstep(S1_FULL, S1_GONE, dread), stage2: smoothstep(S1_FULL, S1_GONE, dread) * (1 - smoothstep(S2_FULL, S2_GONE, dread)), stage3: smoothstep(S2_FULL, S2_GONE, dread) * (1 - smoothstep(S3_FULL, S3_GONE, dread)), battle: !!s.battle, night: s.night, freecays: s.freecays, players: s.players, lull: s.lull, steer: s.steer ?? null });   // stage 1 band, then stage 2, then stage 3
-      for (const k of LAYERS) if (k in lv) this.setLoop(k, lv[k] * 1.5 * (1 - (s.hush || 0)));   // hush: a monumental place takes the music away (systems/megaliths.js)   // the stems are mastered quiet (about -25 LUFS each); measured in game the full band is about -28 LUFS (review 2026-11-15)
+      const [S1_FULL, S1_GONE, S2_FULL, S2_GONE, S3_FULL, S3_GONE, S5_IN, S5_FULL] = MUSIC_BANDS;
+      const lv = this.layers.update(dt, { dread, quests: s.quests || 0, open: s.open, wind: s.wind, stage: 1 - smoothstep(S1_FULL, S1_GONE, dread), stage2: smoothstep(S1_FULL, S1_GONE, dread) * (1 - smoothstep(S2_FULL, S2_GONE, dread)), stage3: smoothstep(S2_FULL, S2_GONE, dread) * (1 - smoothstep(S3_FULL, S3_GONE, dread)), stage5: smoothstep(S5_IN, S5_FULL, dread), battle: !!s.battle, night: s.night, freecays: s.freecays, players: s.players, lull: s.lull, steer: s.steer ?? null });   // stage 1 band, then stage 2, then stage 3
+      for (const k of LAYERS) if (k in lv) this.setLoop(k, lv[k] * 1.5 * (1 - (s.hush || 0)));   // the stems are mastered quiet (about -25 LUFS each); measured in game the full band is about -28 LUFS (review 2026-11-15)
     }
     this.setLoop('sea', 0.3 + s.speed * 0.45);
     this.driftT = (this.driftT || 0) - dt;   // the sea (19 s) and the storm (30 s) loops drift slowly in pitch so they never come round the same (review)
     if (this.driftT <= 0 && this.srcs) { this.driftT = 15 + Math.random() * 15; for (const k of ['sea', 'rain_storm']) { const sr = this.srcs.get(k); if (sr) sr.playbackRate.setTargetAtTime(0.97 + Math.random() * 0.06, this.ctx.currentTime, 6); } }
+    this.darkDrone(dt, s);
+    this.rustle(dt, s);
     this.rainBeds(dt, s);
     this.setLoop('gulls', (s.gulls || 0) * 0.9);
     this.driftGulls(dt, s.gulls || 0);

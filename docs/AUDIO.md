@@ -19,6 +19,10 @@ The pause menu has Sound and Music toggles.
 | Free Cays waters, dusk to daybreak | the somber guitar `fc_night` and violin `fc_violin` instead of the night band and pad: alone or together, in slow swells with long silences |
 | Stage 2 (dread ~0.25-0.5), open sea | `s2_*` |
 | Dread 0.45-0.9 | stage 3: `s3_bass`, `s3_bell` (bent), `s3_pluck` (2026-11-15, in place of `music_3`) |
+| Dread 0.9-0.94 | nothing (only the sea) |
+| Dread 0.94 up (full by 0.99) | stage 5: `s5_drone`, `s5_bell` (low), `s5_drums` (2026-12-04) |
+| Dread over 0.36, anywhere | now and then the dark rustling `rustling_dark` (ambience), 25-60 s at a time |
+| Fog down, dread over 0.3 | now and then the dark drone `dark_drone`, one slow swell panning in from a side and out again |
 | A raider fight (cannons out) | the battle layer `s1_raiders` on top, the whole band |
 | By any shore | the sea music eases down to 40% |
 | In a harbour / in the tavern | the tavern tune `tav_*`, muffled (fainter elsewhere in the harbour); the sea music steps aside |
@@ -29,6 +33,16 @@ The dev build's dev bar (top) sets the quest, the hour and the dread, so every r
 
 ## Player volume sliders (pause menu)
 The pause menu stays short (Resume, Captain's log, Ask Mara, Settings, Controls, New voyage; **Settings > Sound and music** is the panel below). **Sound and music** opens its own panel with the Sound and Music on/off toggles and three sliders: **Music**, **Sea, rain, gulls** (every loop that is not music: sea, rain, gulls, coast, forest) and **Effects** (one-shot sounds). They are 0-100%, saved in the player's settings, and multiply the mix made in the dev mixer (`AudioBus.userVol`, `ambBus`, `sfxBus`, `musicBus`). The sound plays for a moment while a slider is dragged so the level can be heard even though the game is paused.
+
+## The music rests (`SeaLayers.rest`, end of `update` in `src/layers.js`; 2026-12-04)
+Owner: "the music shouldn't play the whole time, especially not later in the dread stages; I want some pauses in between so only the sfx can
+be heard". All the sea's music (every stage, day and night, the night piano and pad included) plays for a while, fades out over about 12 s and
+leaves only the sea, the weather and the effects, then fades back in over about 15 s. The deeper the dread, the shorter the music and the
+longer the rest: bright sea 2.5-4.5 min of music to 30-60 s of rest; top of the dread 50-110 s of music to 1.5-3 min of rest (eased between,
+dread 0.2 to 0.95). Not in a fight (the battle layer and band come back at once), not while the tune steers you out of fog (L9), not over the
+Free Cays' players or the kept tune; a newly arrived instrument is always heard come in. The tavern and the hut are not touched. The dark drone
+and the rustling go on in the rests. Checked headless over a simulated hour: music 83% of the time in stage 1 (with the band's own quiet
+scenes), 71% in stages 2-3, 46% in stage 5 (silences up to about 2.5 min), 100% in a fight.
 
 ## The sound mixer (testing volumes in the game)
 Open the game with `?dev=1` (e.g. `http://localhost:5173/?dev=1`), then press **F8** (or Pause > Sound mixer).
@@ -142,9 +156,9 @@ end). The first time only: it rises over the last ~280 units as you sail up to t
 the theme is never heard there again (`state.story.hutMusicDone`, `hutMusicTarget` in main.js). F8 mixer: group "The hut".
 
 ## Night (`n1_*`, in `src/layers.js`)
-A calmer version of the song: `n1_pluck`, `n1_shaperbox`, `n1_strings`, `n1_bell` (16 bars at 99 BPM, same length as the band, F minor,
+A calmer version of the song: `n1_shaperbox`, `n1_strings`, `n1_bell` (16 bars at 99 BPM, same length as the band, F minor,
 through HOIST with more space: `HoistLayers <stemdir> <outdir> night`, `tools/hoist/`; WAV masters with the composer). From dusk
-to daybreak it takes over from the stage-1 band (about 15 s cross-fade, all four together, breathing gently, as loud as the day band); the band comes back at
+to daybreak it takes over from the stage-1 band (about 15 s cross-fade, all three together, breathing gently, as loud as the day band); the band comes back at
 dawn. Only once the first quest has brought music. They start on the same sample as the band, so the hand-over stays in time. The
 night is 4 minutes now (the day 11.5), about six times through the song. F8 mixer: group "Night".
 - **The night pad** (`n1_pad`, from `Night_pad.wav`, through HOIST night: TIDE 0.26, MIX 0.62; about as loud as the four-part night
@@ -153,6 +167,18 @@ night is 4 minutes now (the day 11.5), about six times through the song. F8 mixe
   holds 5-9 phrases and the band only 2-4; in **wind** it is the other way round (pad 2-4, band 4-8). In an 8-minute simulation:
   calm, pad 65% of the time; windy, band 70%.
 
+- **The night piano** (`n3_piano`, the owner's `piano_night`, 2026-12-04; through HOIST night settings, set `piano`: TIDE 0.18, MIX 0.58;
+  250% in volumes.json so it sits about as loud as the pad). A fourth turn of the night beside the first band, the pad and the second band,
+  alone, 3-6 phrases at a time, picked like the bands (the pad still leads on calm seas). Stage 1 nights only; in stage 2 its turn goes to the
+  high-dread night band. Checked headless: in an hour of calm night it led about 21% of the time, the pad 47%, and it overlapped the band only
+  in the crossfades. In the demo too (no dread in it). F8 mixer: group "Night".
+
+## The dark rustling (`rustling_dark`, `AudioBus.rustle` in `src/audio.js`; 2026-12-04)
+Owner: "a loop in dread that occasionally plays". Past the bright sea (dread over 0.36), anywhere: it fades in over about 10 s, stays 25-60 s
+while it drifts from a side toward the middle, and fades out over about 14 s; it rests 5-10 min at the edge of the bright sea, 3.5-7 min in the deep (rare, owner 2026-12-04),
+and is louder the deeper (60-100%). It is ambience (the ambience slider), not music. As sent, not through HOIST. Full game only (`DEMO_SKIP`).
+
+
 ## Stage 3 (`s3_*`, in `src/layers.js`; 2026-11-15, in place of `music_3`)
 The owner's `stage_3_Bass`, `stage_3_Bell_bent` and `stage_3_Pluck` (16 bars, 99 BPM, F minor, the band's length), through HOIST between
 GREY SKIES and THE DEEP (`tools/hoist`: `HoistLayers <stemdir> <outdir> stage3`: bass tide 0.25, dread 0.45, mix 0.40; bell and pluck tide 0.45,
@@ -160,9 +186,24 @@ dread 0.50, mix 0.60-0.65). In from dread 0.52-0.64, out by 0.78-0.9 (then nothi
 20-45 s now and then, so it thins rather than adds. Levels in `volumes.json` (bass 140%, bell 60%, pluck 180%) bring each to about -26 LUFS
 like the stage-2 stems. It is locked to the band, so the battle layer stays on the beat over it.
 
+## Stage 5 (`s5_*`, in `src/layers.js`; 2026-12-04)
+The owner's `stage_5_Subdrone`, `stage_5_Bell_low` and `stage_5_drums` (16 bars, 99 BPM, the band's length), through HOIST past THE DEEP
+(`tools/hoist`: `HoistLayers <stemdir> <outdir> stage5`: drone tide 0.15, dread 0.85, mix 0.35; bell 0.40 / 0.95 / 0.70; drums 0.25 / 0.85 / 0.55).
+Only at the very top of the dread (owner): after stage 3 leaves (0.78-0.9) there is silence, then stage 5 comes in from 0.94 and is full by 0.99
+(`MUSIC_BANDS` [6], [7]). Like stage 3 it plays day and night on open sea; the drone holds, the bell or the drums rests for 20-45 s now and then.
+Levels in `volumes.json` (drone 40%, bell 60%, drums 130%) bring each to about -26 LUFS. Full game only (`DEMO_SKIP`). F8 mixer: group "Stage 5".
+
+## The dark drone (`dark_drone`, `AudioBus.darkDrone` in `src/audio.js`; 2026-12-04)
+Owner: "let the dark drone play when the dread is rising and the fog is down, it should just appear occasionally, slowly panning in and out".
+The file is one swell that dies away by itself (about 15 s loud, then silence), so it is played as a one-shot, not a loop. When the dread is
+over 0.3 and the fog is down (weather fog over 0.4, the Halved Isle's bank, or the chapter's fog wall), one swell comes rarely (owner, 2026-12-04: "not too often"): every
+4-8 min at the edge of the bright sea, every 3-6 min in the deep (1-2 min after the fog comes down at the soonest). It fades in over 5 s (no attack), pitch
+0.94-1.02, and pans from one side toward the middle and back out over about 22 s. It goes through the sea's music, so it steps aside in
+harbour and at the hut. (Before the owner asked for fewer, it came every 40-200 s.)
+
 ## The night past the bright sea (`nd_*`, in `src/layers.js`; 2026-11-28)
 Owner: "for the night part just play stage 1 night music but with the hoist plugin out on high dread so it sounds more dissonant".
-`nd_pluck`, `nd_shaperbox`, `nd_strings`, `nd_bell`, `nd_pad` are the first night band and its pad again, through HOIST at DREAD 0.58-0.60
+`nd_shaperbox`, `nd_strings`, `nd_bell`, `nd_pad` are the first night band and its pad again, through HOIST at DREAD 0.58-0.60
 (SOMETHING'S WRONG almost full: the detune, the flat drift, the dips; THE DEEP not yet, so no ghosts or whispers), TIDE 0.30-0.34, MIX
 0.45-0.50 (`tools/hoist` set `nightdread`). Input: the game's `n1_*.ogg` decoded to WAV, since the dry masters stay with the composer; so
 they carry the night set's space twice, which is why the mix is lower. If the masters come, render them from those instead. Loudness

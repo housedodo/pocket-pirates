@@ -17,6 +17,8 @@ for ext in ['.wav', '.mp3', '.ogg']:
     for f in sorted(os.listdir(adir)):
         if f.endswith(ext):
             sounds[f[:-len(ext)]] = f'data:{MIME[ext]};base64,{b64(os.path.join(adir, f))}'
+# stems kept on disk for the trailer scripts but no longer played by the game (the night's pluck, owner 2026-12-04): not shipped
+for k in ('n1_pluck', 'nd_pluck'): sounds.pop(k, None)
 vpath = os.path.join(adir, 'volumes.json')
 volumes = json.load(open(vpath)) if os.path.exists(vpath) else {}
 def build(boot):

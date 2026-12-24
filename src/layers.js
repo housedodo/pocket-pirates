@@ -19,17 +19,21 @@ const ARP2 = 's1_guitar2';
 // in, by day, not in a fight) it fades in slowly on a phrase over the band, plays for three to five phrases and fades out again
 const COUNTER = 's1_counter';
 // the night: a calmer version of the song (pluck, shaperbox, strings, bell; same length, through HOIST with more space).
-// From dusk to daybreak it plays instead of the band, all four together, breathing gently; the band comes back at dawn.
-const NIGHT = ['n1_pluck', 'n1_shaperbox', 'n1_strings', 'n1_bell'];
+// From dusk to daybreak it plays instead of the band, all together, breathing gently; the band comes back at dawn. The pluck (the night's
+// main melody, n1_pluck) was taken out (owner, 2026-12-04): the night keeps only the shaperbox, strings and bell, with no tune on top.
+const NIGHT = ['n1_shaperbox', 'n1_strings', 'n1_bell'];
 // the night pad: one big, slow pad for calm seas, long and peaceful. The night switches between the band (it carries the melody)
 // and the pad, crossfading over ~12 s on a phrase; on a calm sea the pad stays longer and comes back sooner, in wind the band does
 const PAD = 'n1_pad';
+// the night piano (the owner's piano_night, 2026-12-04, through HOIST's calm night settings): a fourth turn of the night, alone, beside the
+// first band, the pad and the second band. Stage 1 nights only; in stage 2 its turn goes to the high-dread night band like the others'
+const PIANO = 'n3_piano';
 // the same night past the bright sea (owner, 2026-11-28: "for the night part just play stage 1 night music but with the hoist plugin out on
 // high dread so it sounds more dissonant"): the first night band and its pad again, through HOIST at DREAD 0.58 (tools/hoist set nightdread:
 // the detune, the flat drift, the dips). Each one is its twin's double: the same moves, the same breath, but weighed by stage 2 instead of
-// stage 1, so the two hand over as the dread rises. In stage 2 the second night band's turn goes to this band as well (it has no dark
+// stage 1, so the two hand over as the dread rises. Its pluck (nd_pluck) went with n1_pluck (2026-12-04). In stage 2 the second night band's turn goes to this band as well (it has no dark
 // version), and at night stage 2's own stems step aside for it.
-const DARK = { nd_pluck: 'n1_pluck', nd_shaperbox: 'n1_shaperbox', nd_strings: 'n1_strings', nd_bell: 'n1_bell', nd_pad: 'n1_pad' };
+const DARK = { nd_shaperbox: 'n1_shaperbox', nd_strings: 'n1_strings', nd_bell: 'n1_bell', nd_pad: 'n1_pad' };
 const NIGHTD = Object.keys(DARK);
 // the second night band (the owner's somber_night stems, 2026-11-15): two Sandbar fiddles, a Serum part and a night bell, through HOIST
 // like the first. The night now turns between three: the first band, the pad, and this band. In this band only two or three play at a
@@ -49,7 +53,11 @@ const STAGE2 = ['s2_bass', 's2_drums', 's2_guitar', 's2_pluck'];
 // dread stage 3 (the owner's stage_3 stems, 2026-11-15, in place of music_3): bass, a bent bell and a pluck, through HOIST between GREY
 // SKIES and THE DEEP. The bass holds; the bell and the pluck take turns resting, so it thins rather than adds (horror by removing)
 const STAGE3 = ['s3_bass', 's3_bell', 's3_pluck'];
-export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, ...NIGHTD, ...NIGHT2, ...FC, ...STAGE2, ...STAGE3];
+// dread stage 5 (the owner's stage_5 stems, 2026-12-04): sub drone, a low bell and drums, through HOIST past THE DEEP. Only at the very
+// top of the dread (owner: "only at the very top"), after the silence that follows stage 3. Like stage 3 the drone holds; the bell and the
+// drums take turns resting, so it thins rather than adds
+const STAGE5 = ['s5_drone', 's5_bell', 's5_drums'];
+export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, PIANO, ...NIGHTD, ...NIGHT2, ...FC, ...STAGE2, ...STAGE3, ...STAGE5];
 const FIRST = ['s1_bass', 's1_shaperbox'];   // the first quest brings these two in together
 // [home pan -1..1, how far it wanders, how fast]: bass and drums stay near the middle, the rest spread out
 const PLACE = {
@@ -58,7 +66,8 @@ const PLACE = {
   s2_bass: [0, 0.1, 0.029], s2_drums: [-0.1, 0.14, 0.02], s2_guitar: [-0.5, 0.3, 0.037], s2_pluck: [0.45, 0.3, 0.031],
   n2_fiddle: [-0.35, 0.3, 0.019], n2_fiddle2: [0.35, 0.3, 0.023], n2_serum: [0, 0.18, 0.011], n2_bell: [0.55, 0.3, 0.025],
   s3_bass: [0, 0.08, 0.023], s3_bell: [0.5, 0.35, 0.019], s3_pluck: [-0.45, 0.3, 0.027],
-  fc_night: [0.22, 0.2, 0.011], fc_violin: [-0.24, 0.2, 0.013], n1_pluck: [0.4, 0.3, 0.021], n1_shaperbox: [-0.35, 0.3, 0.017], n1_strings: [0, 0.2, 0.013], n1_bell: [0.55, 0.3, 0.025],
+  s5_drone: [0, 0.08, 0.017], s5_bell: [-0.5, 0.35, 0.013], s5_drums: [0.3, 0.2, 0.019],
+  fc_night: [0.22, 0.2, 0.011], fc_violin: [-0.24, 0.2, 0.013], n1_shaperbox: [-0.35, 0.3, 0.017], n3_piano: [-0.15, 0.25, 0.009], n1_strings: [0, 0.2, 0.013], n1_bell: [0.55, 0.3, 0.025],
 };
 const FADE_IN = 30;      // seconds for a new instrument to come all the way in
 const PHRASE = 4 * 4 * 60 / 99;   // 4 bars at 99 BPM (9.7 s): scenes change on a phrase
@@ -75,12 +84,13 @@ export class SeaLayers {
     this.t = 0; this.bg = 0; this.open = 1;
     this.pace = 1;           // test flag (?dev=1&musicpace=4): everything moves this many times faster
     this.rnd = Math.random;
-    this.order = [...BAND]; this.battle = 0; this.night = 0; this.s2rest = null; this.s2next = 30; this.s3rest = null; this.s3next = 40;
+    this.order = [...BAND]; this.battle = 0; this.night = 0; this.s2rest = null; this.s2next = 30; this.s3rest = null; this.s3next = 40; this.s5rest = null; this.s5next = 45;
+    this.rest = { on: true, t: 180 + Math.random() * 60, k: 1, lastN: 0 };   // the music's rests (see the end of update)
     this.counter = { k: 0, phase: 'rest', t: 150 + Math.random() * 120, len: 0 };   // the counter melody's own slow cycle
     this.arp = { which: 0, m: [1, 0], hold: (2 + Math.floor(Math.random() * 6)) * PHRASE, armed: -1, min: 2, span: 6 };   // which arp take plays, and how far each is faded in
     this.pl = { which: 0, m: [1, 0, 0], hold: (3 + Math.floor(Math.random() * 5)) * PHRASE, armed: -1, min: 3, span: 6 };   // the same for the two pluck takes (they hold a little longer)
     this.fc = { phase: 'rest', t: 10, k: [0, 0], want: [0, 0], ep: null, last: [], clock: 0 }; this.freecays = 0;   // the Free Cays night guitar: how far in the region (eased), and its slow cycle
-    this.nm = { mode: 0, w: [1, 0, 0], hold: (3 + Math.floor(Math.random() * 3)) * PHRASE, set: new Set(NIGHT2.slice(0, 3)), setHold: 0 };   // the night: first band (0), pad (1) or second band (2), each one's crossfade weight; the second band's line-up
+    this.nm = { mode: 0, w: [1, 0, 0, 0], hold: (3 + Math.floor(Math.random() * 3)) * PHRASE, set: new Set(NIGHT2.slice(0, 3)), setHold: 0 };   // the night: first band (0), pad (1), second band (2) or piano (3), each one's crossfade weight; the second band's line-up
     this.scene = new Set(); this.sceneFull = true; this.sceneLeft = 0; this.recent = []; this.lastN = 0; this.t0 = 0; this.phrase = -1; this.smalls = 0;
   }
   get ready() { return this.srcs.size > 0; }
@@ -168,6 +178,9 @@ export class SeaLayers {
     // stage 3: the bell or the pluck rests now and then, longer than in stage 2 (the deeper, the emptier)
     this.s3next -= d;
     if (this.s3next <= 0) { if (this.s3rest) { this.s3rest = null; this.s3next = 20 + this.rnd() * 25; } else { this.s3rest = ['s3_bell', 's3_pluck'][Math.floor(this.rnd() * 2)]; this.s3next = 20 + this.rnd() * 25; } }
+    // stage 5: the bell or the drums rests now and then, as in stage 3 (the drone never)
+    this.s5next -= d;
+    if (this.s5next <= 0) { if (this.s5rest) { this.s5rest = null; this.s5next = 20 + this.rnd() * 25; } else { this.s5rest = ['s5_bell', 's5_drums'][Math.floor(this.rnd() * 2)]; this.s5next = 20 + this.rnd() * 25; } }
     this.lp.frequency.setTargetAtTime(Math.max(800, (1500 + 1500 * wave) * (1 - 0.35 * wind) * (1 + 0.35 * this.battle)), T, 0.5);
 
     // scenes: a newcomer brings a full-band scene (long enough to hear it arrive); otherwise a new scene when the last has run out,
@@ -210,20 +223,20 @@ export class SeaLayers {
     }
     { // the night: the first band, the pad or the second band, switched on a phrase; calm seas favour the pad (it holds longer and comes
       // back sooner), wind the two bands. Never the same twice in a row
-      const N = this.nm, calm = wind < 0.45, has2 = NIGHT2.every((k) => this.srcs.has(k)), hasPad = this.srcs.has(PAD);
+      const N = this.nm, calm = wind < 0.45, has2 = NIGHT2.every((k) => this.srcs.has(k)), hasPad = this.srcs.has(PAD), hasPiano = this.srcs.has(PIANO);
       N.hold -= d;
       if (nk > 0.5 && N.hold <= 0 && (onPhrase || this.pace !== 1)) {
-        const opts = [0, ...(hasPad ? [1] : []), ...(has2 ? [2] : [])].filter((m) => m !== N.mode);
+        const opts = [0, ...(hasPad ? [1] : []), ...(has2 ? [2] : []), ...(hasPiano ? [3] : [])].filter((m) => m !== N.mode);
         if (opts.length) {
           const wt = opts.map((m) => (m === 1 ? (calm ? 2 : 0.6) : 1)), sum = wt.reduce((a, b) => a + b, 0);
           let r = this.rnd() * sum, i = 0; while (i < opts.length - 1 && (r -= wt[i]) > 0) i++;
           N.mode = opts[i];
-          const len = N.mode === 1 ? (calm ? 5 + this.rnd() * 5 : 2 + this.rnd() * 3) : (calm ? 2 + this.rnd() * 3 : 4 + this.rnd() * 5);
+          const len = N.mode === 3 ? 3 + this.rnd() * 4 : N.mode === 1 ? (calm ? 5 + this.rnd() * 5 : 2 + this.rnd() * 3) : (calm ? 2 + this.rnd() * 3 : 4 + this.rnd() * 5);
           N.hold = Math.floor(len) * PHRASE;
         }
       }
       if (nk < 0.1) { N.mode = 0; N.hold = Math.min(N.hold, (3 + Math.floor(this.rnd() * 3)) * PHRASE); }   // a night always opens with the first band
-      for (let i = 0; i < 3; i++) N.w[i] += ((N.mode === i ? 1 : 0) - N.w[i]) * (1 - Math.exp(-d / 5));   // ~12 s to cross over
+      for (let i = 0; i < 4; i++) N.w[i] += ((N.mode === i ? 1 : 0) - N.w[i]) * (1 - Math.exp(-d / 5));   // ~12 s to cross over
       // the second band's line-up: two or three of the four (now and then all four), changing every 2-4 phrases, never the same twice
       N.setHold -= d;
       if (N.setHold <= 0 && (onPhrase || this.pace !== 1)) {
@@ -268,17 +281,17 @@ export class SeaLayers {
       const st = this.st.get(k);
       if (!st || k === ARP2 || k === PLUCK2 || k === PLUCK3) continue;   // the second arp and second pluck follow their part's slot (below)
       if (on.includes(k)) st.intro = Math.min(1, st.intro + d / FADE_IN);
-      if (STAGE2.includes(k) || STAGE3.includes(k)) {
-        const s3 = STAGE3.includes(k), restT = (s3 ? this.s3rest : this.s2rest) === k ? 0 : 1;
+      if (STAGE2.includes(k) || STAGE3.includes(k) || STAGE5.includes(k)) {
+        const s5 = STAGE5.includes(k), s3 = s5 || STAGE3.includes(k), restT = (s5 ? this.s5rest : s3 ? this.s3rest : this.s2rest) === k ? 0 : 1;   // (s3: stage 3 or 5, the deep ones that keep playing at night)
         st.inScene += (restT - st.inScene) * (1 - Math.exp(-d / 3));
         st.next -= d;
         if (st.next <= 0) { st.swell = 0.75 + 0.25 * this.rnd(); st.next = 10 + this.rnd() * 15; }
         st.breath += (st.swell - st.breath) * (1 - Math.exp(-d / 5));
         const [home, wander, sp] = PLACE[k];
         this.pans.get(k).pan.setTargetAtTime(Math.max(-0.9, Math.min(0.9, home + wander * Math.sin(this.t * sp * 6.283 + st.ph))), T, 1);
-        out[k] = (n >= 1 ? 1 : 0) * ((s3 ? s.stage3 : s.stage2) || 0) * st.inScene * st.breath * 0.8 * (0.4 + 0.6 * this.open)
+        out[k] = (n >= 1 ? 1 : 0) * ((s5 ? s.stage5 : s3 ? s.stage3 : s.stage2) || 0) * st.inScene * st.breath * 0.8 * (0.4 + 0.6 * this.open)
           * (1 - nk * fk)   // on a Free Cays night the Two Players have the water to themselves (review 14)
-          * (s3 ? 1 : this.srcs.has('nd_pluck') ? 1 - nk : k === 's2_drums' ? 1 - 0.7 * nk : 1);   // at night stage 2 steps aside for the night band at high dread (nd_*); without it, only its drums rest (review 15)
+          * (s3 ? 1 : this.srcs.has('nd_shaperbox') ? 1 - nk : k === 's2_drums' ? 1 - 0.7 * nk : 1);   // at night stage 2 steps aside for the night band at high dread (nd_*); without it, only its drums rest (review 15)
         continue;
       }
       if (FC.includes(k)) {   // the Free Cays night: this voice's level follows the episode (see below)
@@ -287,6 +300,12 @@ export class SeaLayers {
         const drift = home + wander * Math.sin(this.t * sp * 6.283 + st.ph), there = s.players ? (i ? s.players.vPan : s.players.gPan) : drift, nr = s.players ? s.players.near : 0;
         this.pans.get(k).pan.setTargetAtTime(s.steer != null ? s.steer : Math.max(-0.9, Math.min(0.9, drift + (there - drift) * nr)), T, s.steer != null ? 0.6 : 2);   // near them: from where each of them sits; lost in fog with the tune known: from the way out (L9)
         out[k] = smooth(F.k[i]) * (1 - 0.16 * smooth(F.k[1 - i])) * (this.kept > 0 ? 1 : nk * Math.max(fk, i ? 0 : Math.min(1, s.guitar || 0)) * Math.max(s.stage ?? 1, s.lull || 0, s.guitar || 0) * (0.4 + 0.6 * this.open));   // the kept guitar: its voice anywhere (systems/endgame.js)   // a little lower when both play; the Cays' quiet keeps them playing
+        continue;
+      }
+      if (k === PIANO) {   // the night piano, alone, while its turn holds
+        const [home, wander, sp] = PLACE[k];
+        this.pans.get(k).pan.setTargetAtTime(s.steer != null ? s.steer : home + wander * Math.sin(this.t * sp * 6.283 + st.ph), T, s.steer != null ? 0.6 : 2);
+        out[k] = nk * (1 - fk) * smooth(Math.max(0, Math.min(1, this.nm.w[3]))) * (s.stage ?? 1) * (0.4 + 0.6 * this.open) * Math.min(1, this.bg / 0.66);
         continue;
       }
       if (k === PAD) {   // the night pad, in place of the night band while it holds
@@ -313,7 +332,7 @@ export class SeaLayers {
         st.breath += (st.swell - st.breath) * (1 - Math.exp(-d / 6));
         const [home, wander, sp] = PLACE[DARK[k]];
         this.pans.get(k).pan.setTargetAtTime(s.steer != null ? s.steer : Math.max(-0.9, Math.min(0.9, home + wander * Math.sin(this.t * sp * 6.283 + st.ph))), T, s.steer != null ? 0.6 : 1);
-        const w = this.nm.w, turn = k === 'nd_pad' ? w[1] : w[0] + w[2];
+        const w = this.nm.w, turn = k === 'nd_pad' ? w[1] : w[0] + w[2] + w[3];
         out[k] = nk * (1 - fk) * (k === 'nd_pad' ? 0.95 : st.breath) * (s.stage2 || 0) * (0.4 + 0.6 * this.open) * smooth(Math.max(0, Math.min(1, turn))) * Math.min(1, this.bg / 0.66);
         continue;
       }
@@ -365,6 +384,25 @@ export class SeaLayers {
     // the tune is kept: the other parts step back while the Two Players play (keepTune), and come back slowly after
     this.keptK = Math.max(0, Math.min(1, (this.keptK || 0) + (this.kept > 0 ? d / 6 : -d / 12))); if (this.kept > 0) this.kept -= d;
     if (this.keptK > 0) for (const k in out) if (!FC.includes(k)) out[k] *= 1 - this.keptK;
+    // the music rests (owner, 2026-12-04: "the music shouldn't play the whole time, especially not later in the dread stages; I want some
+    // pauses in between so only the sfx can be heard"): all the sea's music plays for a while, fades out (~12 s) and leaves only the sea,
+    // the weather and the effects, then fades back in (~15 s). The deeper the dread, the shorter the music and the longer the silence:
+    // in the bright sea about 2.5-4.5 minutes of music to 30-60 s of rest; at the top of the dread 50-110 s of music to 1.5-3 minutes of
+    // rest. Never in a fight (the battle layer and the band come back), never while the tune steers you out of the fog (L9), never over
+    // the Free Cays' players (they keep their own silences) or the kept tune
+    { const R = this.rest, dk = smooth(Math.max(0, Math.min(1, ((s.dread || 0) - 0.2) / 0.75))), hold = this.battle > 0.3 || s.steer != null || this.kept > 0;
+      R.t -= d;
+      if (on.length !== R.lastN) { R.lastN = on.length; if (!R.on) { R.on = true; } R.t = Math.max(R.t, FADE_IN + 3 * PHRASE); }   // a newcomer is heard arrive
+      if (hold) { if (!R.on) R.on = true; R.t = Math.max(R.t, 40); }
+      else if (R.t <= 0) {
+        R.on = !R.on;
+        const r = this.rnd();
+        R.t = R.on ? (150 + 120 * r) * (1 - dk) + (50 + 60 * r) * dk : (30 + 30 * r) * (1 - dk) + (90 + 90 * r) * dk;
+      }
+      R.k = Math.max(0, Math.min(1, R.k + (R.on ? d / 15 : -d / 12)));
+      const g = smooth(R.k);
+      for (const k in out) if (k !== BATTLE && !FC.includes(k)) out[k] *= g;
+    }
     return out;
   }
 }

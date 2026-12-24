@@ -30,6 +30,7 @@ import { isHaven, havenPlenty, havenRows, havenAct, havenOpen } from './foghaven
 import { peopleRows, peopleAct } from './hands.js';
 import { namedFeel } from './namedplaces.js';
 import { charterRows, charterAct } from './charter.js';
+import { nudgePlenty } from './harbourtime.js';
 
 export const EVENT_DAYS = 3, EVENT_P = 18, NEGLECT_FROM = 21, NEGLECT_PER_DAY = 0.25, STEP_DAYS = 3;   // slow on purpose (owner, 2026-11-25: "make sure it does not change that fast, otherwise it would be a chore"): three weeks away before it starts, and the level moves one step every three days at most
 export const PAY = { fire: 20, fever: 35, blockade: 45, island: 5, wreck: 25, sketch: 10, lifeline: 12 };
@@ -54,6 +55,7 @@ export function plentyLevel(d) {
   }
   const k = d.dread || 0;   // in deep water the growth runs backwards
   if (k >= 0.7) lv = Math.min(lv, 0) - 2; else if (k >= 0.55) lv = Math.min(lv, 0) - 1;
+  lv = nudgePlenty(d, lv);   // the slow life of the place while you are away: one step at most (systems/harbourtime.js)
   return Math.max(-2, Math.min(3, lv));
 }
 const hev = () => state.story.hev || (state.story.hev = {});
@@ -65,7 +67,7 @@ export function eventOf(d) {
   if (E && E.w === w) return E.done ? null : E.kind;
   if (E && !E.done && E.seen && state.rep[d.id]) state.rep[d.id].scar = (state.rep[d.id].scar || 0) + 1;   // trouble you saw and left: it marks the place
   const h = Math.abs(hash2(w, idHash(d.id), (state.seed || 1) + 313)) % 100;
-  let kind = h < EVENT_P ? ['fire', 'fever', 'blockade', 'feast'][h % 4] : null;
+  let kind = h < EVENT_P ? ['fire', 'fever', null, 'feast'][h % 4] : null;   // no blockades for now (owner, 2026-12-04); the slot stays so the other events keep their days
   if (d.id === '0,-1' && (kind === 'fever' || kind === 'blockade')) kind = null;   // home has only fires and feasts
   hev()[d.id] = { w, kind, done: !kind, owed: (E && E.owed) || 0 };   // what the harbourmaster owes you outlasts the trouble
   return kind;
