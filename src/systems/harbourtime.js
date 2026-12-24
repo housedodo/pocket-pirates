@@ -121,12 +121,15 @@ export const BG_RULES = {
   bg_fest: (i, ph, d) => conditionNow(d).fest && i.event !== 'feast',
 };
 
-/** builds the layers (world.js harbourState, one line): L(key) gives a Builder; H = { TILE, bigSmoke, flagLine, kit, familyHouse } */
+/** builds the layers (world.js harbourState, one line): L(key) gives a Builder; H = { TILE, bigSmoke, flagLine, kit, familyHouse, shore(x, z) } */
 export function buildTimeLooks(d, L, g, H) {
   if (DEMO() || isHavenDesc(d)) return;
   const { yy, R, dockTh, dockAt } = g, face = -dockTh - Math.PI / 2, { TILE } = H;
+  // a lot to the side of the pier, drawn in toward the middle where the island is too narrow for it: nothing of it may stand in water the
+  // Gull can sail (3.4: the half-width of the widest thing on a lot)
+  const lot = (r, side) => { const [x, z] = dockAt(r, side), k = Math.min(1, (H.shore(x, z) - 3.4) / Math.hypot(x, z)); return [x * k, z * k]; };
   // the warehouse lot (a plain long shed): charred, rebuilt, or finished
-  const [wx, wz] = dockAt(R * 0.4, 14.5);
+  const [wx, wz] = lot(R * 0.4, 14.5);
   const shell = (b, charred) => {
     const wall = charred ? '#2e2a28' : '#b09a78';
     b.box(0, 0, 0, 5.2, 2.6, 3.6, wall, TILE.wall);
@@ -144,7 +147,7 @@ export function buildTimeLooks(d, L, g, H) {
     b.pop(); }
   { const b = L('bg_done'); b.push(wx, yy, wz, face); shell(b, false); b.gable(0, 2.6, 0, 5.6, 1.5, 4.0, '#9a6a4a', TILE.roof, '#b09a78'); b.box(0, 0, 1.81, 1.4, 1.8, 0.06, '#5a4632', TILE.planks); b.pop(); }
   // scaffolding up on a house of the harbour's family (a house with the works round it), on its own plot
-  { const [x, z] = dockAt(R * 0.4, -17), b = L('bg_works'); b.push(x, yy, z, face);
+  { const [x, z] = lot(R * 0.4, -17), b = L('bg_works'); b.push(x, yy, z, face);
     if (H.kit) H.familyHouse(b, H.kit, x, z); else { b.box(0, 0, 0, 3, 2.4, 2.6, '#e8dcc0', TILE.wall); b.gable(0, 2.4, 0, 3.3, 1.2, 2.9, '#a8553a', TILE.roof, '#e8dcc0'); }
     for (const [sx, sz] of [[-1.9, 1.7], [1.9, 1.7], [-1.9, -1.7], [1.9, -1.7]]) b.box(sx, 0, sz, 0.14, 4.4, 0.14, '#8a6a42', TILE.bark);
     b.box(0, 1.5, 1.8, 4.0, 0.1, 0.5, '#8a6a42', TILE.planks); b.box(0, 2.9, 1.8, 4.0, 0.1, 0.5, '#8a6a42', TILE.planks); b.box(0, 4.3, 1.8, 4.0, 0.1, 0.5, '#8a6a42', TILE.planks);

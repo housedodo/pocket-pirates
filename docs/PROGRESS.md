@@ -3639,3 +3639,6 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Two faults in `tools/workshop`: the catalogue threw on a version without the raider crews, and `report.cjs` hid that behind "did not start" (its 30 s start limit also covered the whole measurement). Both fixed; the saved report is main before today's merges against now.
 - It finds one new collision: at Port Velay the Gull sails through something drawn at hull height (3.1 out from the solid edge), and the rigging goes through something there. Not fixed.
 - The quay collisions of the earlier saved report are gone.
+
+## 2026-12-24: the harbour lots stay on land
+- The scaffolding lot (six harbours) and the warehouse lot (one) of `systems/harbourtime.js` lay past the shore; the report caught it at Port Velay. Both are now drawn in toward the middle where the island is narrow. The impact report against main before today no longer lists any collision.

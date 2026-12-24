@@ -1305,7 +1305,7 @@ function harbourState(d, cr, g) {
     bb.push(0, 0, 0, ry); for (let i = -6; i <= 6; i++) { bb.push(i * 2.4, 0.15, z1 + 20 + Math.cos(i * 0.4) * 1.2, i * 0.3); bb.box(0, 0, 0, 0.6, 0.5, 2.2, '#4a3a28', TILE.bark); bb.pop(); }   // a boom of logs chained across the mouth
     shipSil(bb, 0, z1 + 34, Math.PI / 2, 1.2, '#6a3a26', '#1a120c'); bb.pop();   // one big dark ship behind it, sails set
   }
-  buildTimeLooks(d, L, g, { TILE, bigSmoke, flagLine, kit: CUR_KIT, familyHouse });   // the slow life of a harbour (systems/harbourtime.js)
+  buildTimeLooks(d, L, g, { TILE, bigSmoke, flagLine, kit: CUR_KIT, familyHouse, shore: (x, z) => shoreR(d, Math.atan2(z, x)) });   // the slow life of a harbour (systems/harbourtime.js)
   { const fa = L('ev_feast');
     { const [ax, az] = dockAt(R * 0.6, 1.4), pts = [[ax, yy + 4, az]]; fa.box(ax, yy, az, 0.2, 4.2, 0.2, '#6b4a2e', TILE.bark);   // bunting from the pier to the square, and lanterns along it
       for (let i = 1; i <= 3; i++) { const t = i / 3, x = ax * (1 - t), z = az * (1 - t); fa.box(x, yy, z, 0.2, 4.2, 0.2, '#6b4a2e', TILE.bark); pts.push([x, yy + 4, z]); }
