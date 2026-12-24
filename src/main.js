@@ -64,6 +64,9 @@ import './windmeters.js';
 import { eerieTick } from './pixelui.js';
 import { applyTimeOfDay, advanceTime, tod, NIGHT_SET, NIGHT_VIEWS } from './daynight.js';
 import { computeMods } from './upgrades.js';
+import { towTick } from './systems/tow.js';
+import { workshopsTick } from './workshops.js';
+import { customsAtSea } from './systems/customs.js';
 import { hasTrait, drawCard, renderCard, setDieWear } from './tabletop.js';
 import './fishing.js';
 import { Sighting, SIGHTS } from './sighting.js';
@@ -295,6 +298,7 @@ const wonders = new Wonders(scene, { world });   // full game, seed 1337 only (s
 traffic.holdRegatta = () => holdRegatta(world, ship);   // the Sunday race in Home Sound (systems/race.js)
 const homeMarks = new HomeMarks(scene, world, traffic, state.seed, secrets.kestrel);   // three boats on their marks by day (systems/homemarks.js)
 traffic.onCustoms = () => {   // a Crown customs cutter has looked in the hold (regions.js)
+  if (customsAtSea()) { audio.play('ui', { vol: 0.5 }); return; }   // spice in the hold: she may take it (systems/customs.js)
   const j = state.job;
   if (j && j.dark) { state.job = null; crownLine(state, 'black'); (chip('crate', '-1', { bad: true }), voice('The customs officer', 'We will keep this one, Captain. It goes in the book.')); }
   else { state.gold += 5; (coins(5), voice('The customs officer', 'Papers in order. Mind how you go.')); if (firstTime(state, 'slip')) state.notes.push({ text: CUSTOMS_SLIP, dark: false }); }   // the slip, kept in the log (customs.js, L-08)
@@ -1363,6 +1367,7 @@ function frame() {
   camInput(dt, live, keys); if (live) rumbleTick();   // zoom by keys and pad (G-15); rumble for the anchor and the strain (G-19)
   ship.calm = weather.calm;   // a dead calm shows on her: the canvas hangs and the pennant drops (ship.js place)
   if (live || params.get('autostart')) ship.update(dt, shipInput, windNow, rt.tNow);
+  towTick();   // a boat on the line slows her (systems/tow.js)
   if (live && dt > 0) { stormAndCalm(dt); tabletopTick(dt); seaGate(dt); clueTick(dt); seamTick(dt); tackTick(dt); seaTick(dt, windNow); oilTick(dt); sailTick(dt, windNow); fogLost(dt); }
   rt.tg = getInteract();   // what E would do here: once a frame (systems/interact.js); the anchor, E and the prompt all read it
   if (live) { anchorTick(); oarTick(dt); }
@@ -1526,6 +1531,7 @@ function frame() {
   threads.update(vdt, ship, laterOK(), waveT, lifeCtx.wave, (txt) => { if (!objectives.mate.busy && !eventQuiet()) objectives.mate.say(txt); });
   for (const k of ['_pet', '_pet2']) if (window.__game[k]) window.__game[k].update(vdt);
   for (const c of Object.values(companions)) { c.m.g.visible = c.fly > 0 || rt.dread < 0.6; if (c.m.g.visible) c.update(vdt); }
+  traffic.distressOK = laterOK();   // a boat in distress may appear (systems/tow.js)
   if (live) shippingTick(dt, waveT, lifeCtx);   // the named merchants and the raids out of sight (systems/shipping.js)
   traffic.update(dt, waveT, lifeCtx);
   if (live) ghosts.update(dt, waveT, { ship, wave: stage.wave, fog: weather.fog, storm: weather.storm });   // the ghost ships (ghostships.js)
@@ -1537,6 +1543,7 @@ function frame() {
   ownYardTick();   // your own yard on its isle (systems/ownyard.js)
   gatherTick(dt, waveT);   // the flocks, trees and ore ashore (systems/gather.js)
   crewLifeTick(vdt, ship, weather.storm);   // the hands on deck: mend, fish, sleep, argue, huddle (systems/crewlife.js)
+  workshopsTick();   // the still shed at Tama and the bench at Haven Hesk, once built (workshops.js)
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
   if (live) raceTick(dt, { world, traffic, ship, sched: lifeCtx.sched, ok: laterOK(), wind: windNow });   // the Sunday race (systems/race.js)
@@ -1612,7 +1619,7 @@ function frame() {
         : tgt.kind === 'secret' ? (ship.speed > 0.6 ? '' : `[E] ${tgt.sc.label}`)
         : tgt.kind === 'relight' ? `[E] Light the lamp (${RELIGHT_OIL} oil)` : tgt.kind === 'patch' ? `[E] Patch the torn sail (${state.patchKits} ${state.patchKits === 1 ? 'kit' : 'kits'})`
         : tgt.kind === 'fruit' ? (state.harvest[tgt.isl.desc.id] != null && state.harvest[tgt.isl.desc.id] >= state.dayN ? 'Picked clean for today' : `[E] Pick ${plural(fruitName(fruitOf(tgt.isl.desc), tgt.isl.desc.dread), 2)}`)
-        : tgt.kind === 'ship' ? (tgt.s.mode === 'derelict' ? `[E] Board the drifting ${KINDS[tgt.s.kind].label}` : tgt.s.mode === 'ghost' ? '[E] Hail the pale ship' : `[E] Answer the ${tgt.s.name.replace(/^The /, '')}`)
+        : tgt.kind === 'ship' ? (tgt.s.special === 'distress' ? '[E] Take the boat in distress in tow' : tgt.s.mode === 'derelict' ? `[E] Board the drifting ${KINDS[tgt.s.kind].label}` : tgt.s.mode === 'ghost' ? '[E] Hail the pale ship' : `[E] Answer the ${tgt.s.name.replace(/^The /, '')}`)
         : '[E] Salvage the wreck';
       if (tgt.kind === 'secret' && ship.speed > 0.6) promptEl.style.display = 'none';
       if (rt.heave) promptTxt.textContent = 'Dropping anchor...';

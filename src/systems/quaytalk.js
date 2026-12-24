@@ -23,6 +23,7 @@ import { rGreeting } from './rletters.js';
 import { namedPier } from './namedplaces.js';
 import { refuseAt } from './harbours.js';
 import { tradeRumour } from './trade.js';
+import { pierTalk } from './pierbook.js';
 import { wreckRumour } from './wrecks.js';
 import { havenOpen } from './foghaven.js';
 import { mendStage, thanksAt, thanksHeard, brokenSay } from './rebuild.js';
@@ -84,7 +85,7 @@ function voice(d) {
   const cx = cxOf(d, rep);
   if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < 0.35 * talkative()) say = customLine(state, d, cx);   // a regional custom (customs.js, the lore bible)
   if (!say && free && G.laterOK() && rt.dread < 0.6 && Math.random() < talkative()) say = G.taleAt(d);
-  if (!say && free && G.laterOK()) say = tradeRumour(d);
+  if (!say && free && G.laterOK()) say = tradeRumour(d) || pierTalk(d, G.world);   // a good price, or what another quay of this water wants (trade.js, pierbook.js)
   if (!say && free && G.laterOK()) say = wreckRumour(G.world, d);   // a wreck in its water (wrecks.js)   // where a good price is this week (trade.js)
   if (!say && free && G.laterOK() && (g.day[d.id] == null || Math.random() < 0.3 * talkative())) say = pickGreeting({ hour: state.time * 24, weather: G.weather.label, dread: rt.dread, rnd: Math.random, custom: d.custom, event: isFestival(d) ? 'festival' : isMarketDay() ? 'market' : isLanternNight() ? 'lantern' : null, boat: (() => { const b = boatStatus(d, state.dayN, rt.dread, state.seed); return b.today === 'stayed' ? 'stayed' : b.yesterday === 'lost' ? 'lost' : null; })() });
   if (!say && free) { const tl = G.threads.harbourLine(d); if (tl) say = { speaker: 'fisher', text: tl, dark: true, story: true }; }

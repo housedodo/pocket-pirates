@@ -92,5 +92,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 42. **Story changes go through the story tool first** (owner, 2026-12-24: "this one should always be used to explore the changes in story"). Try the change in `tools/workshop/`, build it, update `links.js`, and `npm run workshop:story` must pass. A storyline that leads nowhere is reported to the owner, who edits or removes it.
 43. **A change to a model, an animation or a gameplay number gets an impact report** (owner, 2026-12-24): `npm run workshop:report`. Say in the answer what it found. "Breaks play" is fixed before it goes in.
 
+41a. **A harbour's wants are fixed** (owner, 2026-12-04; adapted 2026-12-24): its two wanted goods come from the harbour's id alone (`systems/trade.js wantsOf`), never from the week, the day or the dread. Never reroll them; the pier book and the player's memory depend on it. Fruit belongs to a water (`fruit.js REGION_FRUIT`); a fruit glut refuses by days, never shows a number.
+
 ## Before shipping
 - The font licence files are read and kept (Pirata One, Jersey 10, DotGothic16: SIL Open Font License as recorded; not yet opened and checked).

@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit cfbe9b5 on 2026-12-24. 2032 in-game lines carry an ID.
+into the game. Built from commit 53899c6 on 2026-12-24. 2033 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2032 lines.
+line says which file it goes back into. 2033 lines.
 
 
 
@@ -2830,6 +2830,9 @@ line says which file it goes back into. 2032 lines.
   MAIN-0791 | They are dropped off at the next harbour with a story to tell.
   MAIN-0792 | Into Glass Lagoon under sail? Oars out, slow, and do not argue with the reef.
   MAIN-0793 | A lead and a marked line, out of the wreckage at the Ribs. You sound ahead in shoal water and the ship is held off.
+
+### MAIN / ADDED 2026-12-24
+  MAIN-0794 | That is enough of those for now, Captain.
 
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)

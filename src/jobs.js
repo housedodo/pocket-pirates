@@ -2,7 +2,7 @@ import { deadlineFor } from './regions.js';
 import { standingPoints } from './systems/standing.js';
 import { hash2, mulberry32, pick, smoothstep } from './util.js';
 import { FISH } from './fishing.js';
-import { FRUIT_ORDER, FRUITS, fruitOf, fruitName, plural } from './fruit.js';
+import { FRUIT_ORDER, FRUITS, fruitOf, fruitName, plural, grownIn } from './fruit.js';
 import { CELL, pierOf } from './world.js';
 import { dreadAtDistance } from './palette.js';
 import { pxi } from './pixelui.js';
@@ -98,7 +98,7 @@ export function commissionsFor(world, from, serial) {
       const f = pool[Math.floor(rng() * pool.length) % pool.length], n = f.w < 2 ? 1 : 1 + Math.floor(rng() * 3);
       out.push({ ...base, species: f.id, n, reward: Math.min(130, Math.round(12 + f.price * (f.kg[0] + f.kg[1]) / 2 * n * 0.8 + 5 * n)) });
     } else if (k === 'fruit') {
-      const fr = FRUIT_ORDER[Math.floor(rng() * FRUIT_ORDER.length)], n = 4 + Math.floor(rng() * 5);
+      const abroad = FRUIT_ORDER.filter((x) => !grownIn(from.region, x)), pool = abroad.length ? abroad : FRUIT_ORDER, fr = pool[Math.floor(rng() * pool.length)], n = 4 + Math.floor(rng() * 5);   // an errand asks for a fruit this water does not grow (fruit.js)
       out.push({ ...base, fruit: fr, n, reward: 10 + n * 4 });
     } else if (k === 'crates') {
       const c = makeCrates(world, from, rng); if (!c) continue;

@@ -20,7 +20,7 @@ const GATE = {
     openYard: 'passenger',                                     // paint and figureheads a little after the first upgrade
   },
   // harbour buttons, by data attribute (commissions)
-  data: { accept: 'tavern', seat: 'tavern', hand: 'tavern' },   // commissions open with the tavern chapter (Odd jobs is an optional goal now)
+  data: { accept: 'tavern', seat: 'tavern', hand: 'tavern', sfruit: 'calm' },   // commissions open with the tavern chapter (Odd jobs is an optional goal now)
   // captain's log tabs
   log: { map: 'sail', goals: 'sail', journal: 'dig', riddles: 'dig', ship: 'upgrade', quests: 'job', standing: 'job' },
 };

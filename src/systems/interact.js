@@ -54,6 +54,8 @@ import { namedDock, namedPier, depthsInteract, namedDive, bentInteract, bentAsho
 import { callInteract, answerCall } from './calls.js';
 import { towerInteract, towerAct } from './deepuse.js';
 import { havenDock, havenOpen, worksDock } from './foghaven.js';
+import { customsDock } from './customs.js';
+import { towDock } from './tow.js';
 import { crewBoarded } from './raiders.js';
 import { tradeRumour } from './trade.js';
 import { learn } from './news.js';
@@ -118,6 +120,8 @@ export function getInteract() {
   { const dv = derelictNear(); if (dv) return dv; }   // a drifting derelict to search (systems/seacraft.js)
   for (const s of G.traffic.ships) if (s.struck && !s.boarded && !s.sinking && Math.hypot(s.x - G.ship.pos.x, s.z - G.ship.pos.z) < 16) return { kind: 'board', key: 'board' + s.id, s, prompt: '[E] Board her' };   // dismasted by chain shot (combat.js)
   { const ci = callInteract(); if (ci) return ci; }   // a ship that has called out: E says yes (systems/calls.js)
+  const low = G.traffic.ships.find((s) => s.special === 'distress' && s.state === 'none' && !s.sinking && Math.hypot(s.x - G.ship.pos.x, s.z - G.ship.pos.z) < 34);   // a boat in distress (systems/tow.js)
+  if (low) return { kind: 'ship', key: 'ship' + low.id, s: low };
   const sh = G.traffic.nearestHail(G.ship.pos.x, G.ship.pos.z, 34);
   if (sh) return { kind: 'ship', key: 'ship' + sh.id, s: sh };
   const gt = gatherInteract(); if (gt && gt.needed) return gt;   // material for the yard comes before the fruit (systems/gather.js)
@@ -238,7 +242,7 @@ function doInteract(tg) {
     { const bl = dockBlocked(d); if (bl) { mara('blockade'); backHint(); return; } }
     dockQuiet(d);   // nobody comes down to talk; what there is to hear waits ashore (systems/quaytalk.js)
     if (havenDock(d)) { backHint(); return; }
-    worksDock(d);   // the great works: the quay mends her, the bell's night cheers the crew (systems/foghaven.js)   // the fog harbour: her note, and nobody to take your line once she is gone (systems/foghaven.js)   // a blockade: nobody comes out (systems/harbours.js)
+    worksDock(d); customsDock(d); towDock(d);   // the great works: the quay mends her, the bell's night cheers the crew (systems/foghaven.js)   // the fog harbour: her note, and nobody to take your line once she is gone (systems/foghaven.js)   // a blockade: nobody comes out (systems/harbours.js)
     if (refuses(d, rep)) {   // the empty quay: nobody takes your line until what is owed is paid (a thriving harbour sooner, a dying one never: harbours.js refuseAt)
       if (rt.oweAsk === d.id && rt.tNow - (rt.oweAskT || 0) < 30) {   /* E again soon after being told: pay (a later visit is told again first) */ const g = payOwed(d.region); if (g) { rt.oweAsk = null; G.audio.play('buy'); coins(-g); } else nope('coin', owed(d.region)); return; }
       rt.oweAsk = d.id; rt.oweAskT = rt.tNow; voice('harbourmaster', `You are in my book, Captain. ${owed(d.region)} gold, and somebody will take your line. (E)`); backHint(); return;

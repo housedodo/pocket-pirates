@@ -9,6 +9,7 @@ import { $ } from './dom.js';
 import { pxi } from '../pixelui.js';
 import { crewOffers, crewOffer, crewLine } from '../systems/raiders.js';
 import { shipHushed } from './hailbubble.js';
+import { towStart } from '../systems/tow.js';
 
 export let hailChance;   // set by the init function(s) below, at the point in boot where main.js had them
 
@@ -26,6 +27,7 @@ export const REFUSALS = ['Somebody aboard her glances at you and looks away.', '
 /** E on a named crew or the floating market: their choices. (An ordinary ship calls out by herself: systems/calls.js) */
 export function hailShip(sh, forced = false) {   // forced: she opens it herself (systems/hailsignal.js mustAnswer)
   state.stats.hails++; sh.met = true; sh.spoke = true; shipHushed(sh); rt.shForced = forced; rt.shHold = forced ? performance.now() + 700 : 0;   // a key already on its way does not answer for you
+  if (sh.special === 'distress') { towStart(sh); return; }   // a boat in distress: a line, and home (systems/tow.js)
   if (sh.mode === 'ghost') { sh.state = 'done'; mara('ghostHail', '', true); return; }
   if (sh.crew) sh.offers = null; else sh.state = 'open';   // what she wants now (systems/raiders.js)
   rt.tradeShip = sh; G.openModal('ship');
