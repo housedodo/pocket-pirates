@@ -3472,3 +3472,7 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 ### 2026-12-24: the old icons are back
 - `src/pixelui.js` holds the 7x7 icons as before 2026-12-23; the chart signs are in `chartstyles.js` and `chart.js`, the sea sketches in `sealog.js`, the save ship in `main.js`.
 - Gone: the fine icons, their eerie steps (`iconeerie.js`) and `tools/iconart/`; all in the git history (3df860d, a73cc80). `src/iconart.js` keeps the bite ring only.
+
+### 2026-12-24: every sign at Tama is up from the start
+- The places' names stand over them all the time (owner); before, a sign went away once you had been inside. The one pointed at, or chosen with keys or pad, turns gold.
+  Signs that would touch are stacked and none leaves the screen (`harbourplaces.js lay`). A place the voyage has not opened yet has no sign.

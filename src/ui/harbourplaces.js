@@ -1,5 +1,5 @@
 // The island is the menu (owner, 2026-12-24: "build it on Tama as a trial"; the other harbours keep the board and its signs). You dock and see
-// the harbour with nothing over it. Its places (harbourplaceart.js) are the buttons: point at one, or step through them, and it says its name;
+// the harbour with nothing over it. Its places (harbourplaceart.js) are the buttons, each with its name on a sign over it;
 // one click opens it as one small panel with no tabs and no pages, at most three offers, and one more click does the thing. "Fill up" and
 // "Set sail" are always at the foot. Hollis's kitchen goes straight to what Hollis has to say.
 //
@@ -70,18 +70,25 @@ export function placesTick(dt) {
   rt.ashoreCam.look.lerp(_v, k);
   if (!rt.hbAt && !rt.hbAll) lay(d);
 }
-/** the buttons lie over the places as the lens sees them */
+/** the buttons lie over the places as the lens sees them, each with its sign above; signs that would touch are stacked, the farther one higher */
 function lay(d) {
-  const W = innerWidth, H = innerHeight;
+  const W = innerWidth, H = innerHeight, at = [];
   for (const b of $('hbSpots').children) {
     const p = d.places[b.dataset.p], c = Math.cos(p.ry), s = Math.sin(p.ry); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const sx of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) for (const sy of [0, 1]) {
       const lx = sx * p.w, lz = sz * p.d; _v.set(d.x + p.x + lx * c + lz * s, p.y + sy * p.h, d.z + p.z - lx * s + lz * c).project(camera);
       const x = (_v.x + 1) / 2 * W, y = (1 - _v.y) / 2 * H; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
     }
-    const st = `left:${Math.round(x0)}px;top:${Math.round(y0)}px;width:${Math.round(x1 - x0)}px;height:${Math.round(y1 - y0)}px`;
-    if (b._st !== st) { b._st = st; b.style.cssText = st; }
+    const sign = b.firstChild; if (!b._w) { b._w = sign.offsetWidth; b._h = sign.offsetHeight; }
+    at.push({ b, x0, x1, y0, y1, w: b._w / 2 + 5, h: b._h + 8 });
   }
+  at.sort((p, q) => q.y0 - p.y0);
+  at.forEach((o, i) => {
+    const mid = (o.x0 + o.x1) / 2; o.x = Math.max(o.w + 4, Math.min(W - o.w - 4, mid)); o.y = o.y0;
+    for (let again = true; again;) { again = false; for (let k = 0; k < i; k++) { const q = at[k]; if (Math.abs(o.x - q.x) < o.w + q.w && o.y > q.y - q.h && o.y - o.h < q.y) { o.y = q.y - q.h; again = true; } } }
+    const st = `left:${Math.round(o.x0)}px;top:${Math.round(o.y0)}px;width:${Math.round(o.x1 - o.x0)}px;height:${Math.round(o.y1 - o.y0)}px;--dx:${Math.round(o.x - mid)}px;--up:${Math.round(o.y0 - o.y)}px`;
+    if (o.b._st !== st) { o.b._st = st; o.b.style.cssText = st; }
+  });
 }
 
 // ---------------------------------------------------------------- reading the panes ui/harbour.js draws
@@ -141,7 +148,6 @@ function supplies(draw) {
 // ---------------------------------------------------------------- drawing
 let redraw = null;
 const seen = () => state.story.uiSeen || (state.story.uiSeen = {});
-const seenKey = (id) => (id === 'kitchen' || id === 'board' ? 'at_' + id : id);
 const nameOf = (d, id) => { if (id !== 'kitchen') return NAME[id]; const p = cook(d); return p ? p.place.charAt(0) + p.place.slice(1).toLowerCase() : 'Kitchen'; };
 /** the places you can go into now, from left to right */
 export function placesHere(d) {
@@ -188,12 +194,11 @@ function fillUp() {
 }
 function spots(d, goal) {
   const box = $('hbSpots'), ids = placesHere(d), had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.p : null;
-  const g = goal(), mark = g ? g.tab : null, first = (id) => !seen()[seenKey(id)];
+  const g = goal(), mark = g ? g.tab : null;
   box.textContent = '';
   ids.forEach((id, i) => {
     const b = el('button', 'hbspot'); b.type = 'button'; b.dataset.p = id;
     b.append(el('span', '', ''), el('i', '', String(i + 1))); b.firstChild.textContent = nameOf(d, id); b.firstChild.append(b.lastChild);
-    b.classList.toggle('new', first(id) || id === mark);           // its name stands over it until you have been inside once (and while the first goals send you there)
     b.classList.toggle('next', id === mark);
     b.setAttribute('aria-label', nameOf(d, id));
     b.onclick = () => openPlace(id); box.append(b);
@@ -203,7 +208,7 @@ function spots(d, goal) {
 }
 export function openPlace(id) {
   if (!placesOn() || !placesHere(rt.harbourIsl.desc).includes(id)) return false;
-  seen()[seenKey(id)] = true; if (id !== 'kitchen') seen()[TAB[id]] = true;
+  if (id !== 'kitchen') seen()[TAB[id]] = true;
   rt.hbAll = false; rt.hbPaper = false; rt.hbAt = id; G.audio.play('ui', { vol: 0.4 }); redraw();
   if (id === 'kitchen') { const t = $('hbPane').querySelector('[data-seat]:not(.locked):not([disabled])'), done = $('hbPane').querySelector('[data-hand]'); if (t && !done) { rt.hbAt = null; t.click(); if (rt.modal === 'harbour') redraw(); } }   // straight to what Hollis has to say
   return true;
