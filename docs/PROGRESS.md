@@ -3460,3 +3460,11 @@ round, each says one thing and goes, a candle goes out with each, footprints run
 - **The Lintel**: `lintelPass`: only right through; the clock, the day and half a day's stores move, the sky does not jump.
 - **The Colonnade**: `rowsTick`: with the lamp put out (L) or dry, the white sheet thins, a light shows behind it, and past it the ship is at `HOME`. The sheet had stood edge-on since it was built; it closes the end now.
 - Test: `__game.goDeep('cistern' | 'still' | 'lintel' | 'colonnade')`, `__game.deepUse()`.
+
+### 2026-12-24: ships call out (`src/systems/calls.js`)
+- **Before**: E, a chance of being turned away (up to 72% where nobody knew you), a wait, a screen with three of the same six offers whatever the ship, a click, a click to leave.
+- **Now**: 17 calls (`CALLS`) picked by ship, water, hour, dread, stores and hold; none comes again within five ships, three come once in a game. Within `CALL_AT` she speaks and keeps
+  beside the Gull for `WAIT_T` seconds; E within `ANSWER_AT`. Those who will not talk (`hailChance`, 5 to 55%) wave you off by themselves. The race: `RACE_T` s, who has made more way on the heading.
+- A raider asks for gold or, if there is one aboard, a crate. One that has given up the chase says nothing more. A ship with her lamp out at night may be one that needs oil.
+- The named crews speak once as they come close; E opens their choices straight away, and the Widow's second line shows as a toast (it was hidden).
+- Test: `__game.calls.pickCall(ship, id)`, `startCall(ship, call)`.

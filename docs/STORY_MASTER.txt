@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 8a24446 on 2026-12-24. 2206 in-game lines carry an ID.
+into the game. Built from commit 4414828 on 2026-12-24. 2211 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2206 lines.
+line says which file it goes back into. 2211 lines.
 
 
 
@@ -646,7 +646,6 @@ line says which file it goes back into. 2206 lines.
   OBJ-0088 | [hints] Look at the chart. Was it always there?
 
 ### OBJ / SIDE_GOALS
-  OBJ-0090 | Hail a passing ship with E. Not every ship will want to talk.
   OBJ-0091 | Pick up a message in a bottle by sailing into it.
   OBJ-0093 | Press E near a jungle or sandbar isle to pick its fruit.
   OBJ-0094 | Spot a pod of dolphins.
@@ -766,6 +765,9 @@ line says which file it goes back into. 2206 lines.
   OBJ-0209 | He read it twice and burned it, Captain. What does Perrin write about the weather?
   OBJ-0210 | Perrin's note in the Ship's book says where, and roughly which way from Tama. Dock there and the letter goes ashore.
 
+### OBJ / ADDED 2026-12-24
+  OBJ-0211 | Sail close to a passing ship. Not every ship will want to talk.
+
 ### OBJ / RETIRED (the text is no longer in the game; these IDs are never used again)
     was OBJ-0012 | [text] Perrin's riddle is in your log (Journal). Find the right shore of Hollow Cay Galen and dig.
     was OBJ-0013 | [intro] Now to find the shore that riddle means. Stop the ship there and press E to dig.
@@ -790,6 +792,7 @@ line says which file it goes back into. 2206 lines.
     was OBJ-0078 | [hints] Raiders only fire when they are close. Turn so they are beside you and press Space.
     was OBJ-0079 | [hints] Harbours repair the hull for free, and sell cannonballs.
     was OBJ-0089 | Reef the sails (S) until you slow down, then press C to cast a line.
+    was OBJ-0090 | Hail a passing ship with E. Not every ship will want to talk.
     was OBJ-0092 | Buy something at a shipyard: paint, sails, a pennant, a figurehead.
     was OBJ-0114 | [raider] Raiders, off the bow! They are Reef Brotherhood. You can outrun them, pay tribute, or fight with Space.
     was OBJ-0117 | [notarget] No raider in range. Space only fires at raiders that are attacking us.
@@ -2370,34 +2373,12 @@ line says which file it goes back into. 2206 lines.
 ### MAIN / loot
   MAIN-0131 | Your hail comes back as your own voice, from a very long way off.
 
-### MAIN / hint
-  MAIN-0132 |  (Perhaps they would listen if you were better known in these waters.)
-
-### MAIN / FACTION_GREET
-  MAIN-0133 | [crown] Ahoy! The Crown Traders always have time for honest custom.
-  MAIN-0134 | [free] The Free Cays welcome you, friend! Come aboard, metaphorically.
-  MAIN-0135 | [reef] Make it quick. We have somewhere to be, and none of it is here.
-  MAIN-0136 | [lantern] The Lantern Guild keeps the lamps burning. State your business.
-
 ### MAIN / shipOffers
-  MAIN-0137 | they take the coin and let you pass in peace
-  MAIN-0139 | press Space to fire once they are in range
   MAIN-0140 | Sell your catch aboard
   MAIN-0141 | fish and fruit fetch a third more than ashore
   MAIN-0142 | the islands round here, as the traders know them
   MAIN-0143 | An oddment from the back
   MAIN-0144 | nobody remembers where it came from
-
-### MAIN / rng
-  MAIN-0145 | marks a treasure isle on your map
-  MAIN-0146 | +15% speed for 3 minutes
-  MAIN-0147 | your crew digs 30% faster for 3 minutes
-  MAIN-0149 | you jot one down in your journal
-  MAIN-0150 | a delivery job for a nearby harbour
-
-### MAIN / sh
-  MAIN-0151 | A trader leans on the rail among the lanterns: "Everything must go. Everything always goes. Come aboard, captain."
-  MAIN-0152 | The raider captain grins: "Nice ship. Shame if something happened to it. A little tribute, perhaps?"
 
 ### MAIN / fish
   MAIN-0153 | Nothing in the hold to sell. They are very polite about it.
@@ -2415,28 +2396,7 @@ line says which file it goes back into. 2206 lines.
 
 ### MAIN / it
   MAIN-0161 | From the floating market: ${it}
-  MAIN-0162 | The raiders take your coin, grinning, and sail on.
-  MAIN-0163 | The raiders squint at the horizon, then think better of it.
-  MAIN-0164 | They laugh, and open fire!
   MAIN-0165 | You hoist your colours. Fire when ready (Space).
-
-### MAIN / r
-  MAIN-0166 | Fresh supplies stowed: the ship feels lighter.
-  MAIN-0167 | Rum rations handed out: the crew is in high spirits.
-
-### MAIN / lines
-  MAIN-0168 | Watch the evening sky. Red means a blow.
-  MAIN-0169 | Rain all week out east.
-  MAIN-0170 | Fair skies for the next day or so.
-  MAIN-0171 | Keep to the lit harbours after dark.
-  MAIN-0172 | Lighthouses burn only after dusk, so mind your hour.
-
-### MAIN / text
-  MAIN-0173 | A tall tale, written in your journal: "${text}"
-  MAIN-0174 | You already have a delivery to make.
-
-### MAIN / j
-  MAIN-0175 | They have nothing to send right now.
 
 ### MAIN / CHART_NOTES
   MAIN-0176 | [whitewash] in the margin, in white paint: "Mind the reef. It is not painted."
@@ -2583,12 +2543,6 @@ line says which file it goes back into. 2206 lines.
   MAIN-0285 | Down in the green dark: a ship on her side, KESTREL on the stern. Her lamp comes up, and her bell, still ringing.
   MAIN-0286 | From the low water: ${loot.name}
   MAIN-0288 | Smoke on an empty island: a man who has been there longer than the lighthouse.${best ? ' He drew an island on my chart.' : ''}
-  MAIN-0290 | From the drifting ${KINDS[sh.kind].label}: ${loot.name}
-  MAIN-0291 | You board the empty ship and find: ${loot.name} (+${loot.value}g)
-  MAIN-0292 | Chart scrap: ${r.d.name} lies ${bearingName(r.d.x - sh.x, r.d.z - sh.z)} of here. It is marked on your map.
-  MAIN-0293 | Winds from the ${wind.fromName}, they say, and shifting.
-  MAIN-0294 | News from the ${sh.name}: ${lines[Math.floor(rng() * lines.length)]}
-  MAIN-0295 | Message taken: deliver ${j.item} to ${j.toName} (+${j.reward}g)
   MAIN-0296 | A map: treasure on ${r.d.name}, ${bearingName(r.d.x - ship.pos.x, r.d.z - ship.pos.z)} of here. Marked on your chart.
   MAIN-0297 | Look at ${c.name}. I have never seen anyone smile with only their eyebrows before.
   MAIN-0298 | She has a book. My name is in it now. Twice. She let me throw once. It came up {fate}. It will come up {fate} for you too. - R.
@@ -3041,6 +2995,46 @@ line says which file it goes back into. 2206 lines.
   MAIN-0706 | Over the side...
   MAIN-0707 | The line runs out, and out. It does not find the bottom.
 
+### MAIN / ADDED 2026-12-24
+  MAIN-0708 | More than we can salt, Captain. Take one off our hands?
+  MAIN-0709 | Good morning on the water! Fresh this hour. You will not find it cheaper ashore.
+  MAIN-0710 | Ahoy! Our net has caught on something and we have one good knife between us, and it is not good. Lend a hand?
+  MAIN-0711 | It comes up all at once. They look at what is in it, and put it back, and thank you, and go.
+  MAIN-0712 | It comes free with a jump. They pass you a snapper, and wave with the knife.
+  MAIN-0713 | Which way is ${d.name}, Captain? We have been sailing at it since yesterday, and it does not get any nearer.
+  MAIN-0714 | Which way to ${d.name}, Captain? My brother has the chart, and my brother is in ${d.name}.
+  MAIN-0715 | They thank you, and put the helm over. It was the way they were going.
+  MAIN-0716 | He looks along your arm, slaps his forehead, and puts the helm over.
+  MAIN-0717 | She is loaded to the hatches and I would like to see my feet. One crate, under the harbour price?
+  MAIN-0718 | Save yourself the harbour dues, Captain. One crate, over the rail, no papers.
+  MAIN-0719 | It comes across on a rope, and only swings once.
+  MAIN-0720 | Is that ${GOODS[g].one} I can smell? I have a buyer waiting and nothing to give him. I will pay over the harbour.
+  MAIN-0721 | You look thin over there. We victualled yesterday, and the cook has bought for an army. Biscuit and water?
+  MAIN-0722 | Two casks and a sack. The cook waves a ladle.
+  MAIN-0723 | She dips her colours to you, slowly, the way the big ones do.
+  MAIN-0724 | She answers with one gun. It rolls right round the horizon and comes back.
+  MAIN-0725 | She is pretty, your Gull. Is she quick? ${STAKE} gold says not. The way you are heading, until I say.
+  MAIN-0726 | "Go!" she shouts, a little before she says it.
+  MAIN-0727 | I won half a chart at dice, Captain, and I have not the back for digging. Have you?
+  MAIN-0728 | It is somebody's birthday. We have not settled whose. A bottle for your lot?
+  MAIN-0729 | Somebody starts to sing, and is not stopped in time. They will dig faster for a while.
+  MAIN-0730 | Hold off, Captain, hold off! We are here! Our lamp is dry. Could you spare a little oil?
+  MAIN-0731 | Their lamp comes up, and there are faces round it.
+  MAIN-0732 | Are you calling at ${j.toName}? We are not, and we said we would.
+  MAIN-0733 | It comes over in a bucket.
+  MAIN-0734 | I heard one for your journal, Captain. "${text}"
+  MAIN-0735 | You passed us an hour ago, Captain. Going the same way.
+  MAIN-0736 | What day do you make it, Captain? ... No. Then it is us.
+  MAIN-0737 | Merry Gull? We have a letter for a Merry Gull. We have had it for years.
+  MAIN-0738 | A letter for the Merry Gull, from a ship that had carried it for years. Inside, one sheet, with nothing on it. The fold is worn through.
+  MAIN-0739 | One sheet, with nothing on it. The fold is worn through.
+  MAIN-0740 | Something smells of ${GOODS[crate].one}. Heave a crate over, and we never met.
+  MAIN-0741 | They fish it out with a boathook, and sheer off.
+  MAIN-0742 | Nice ship. Shame if something happened to her. ${cost} gold, Captain.
+  MAIN-0743 | They count it, grinning, and sheer off.
+  MAIN-0744 | There! ... Yes, all right. Yours. Something was the matter with my sails.
+  MAIN-0745 | There! Mine, I think. Leave it with the harbour master, Captain. A pleasure.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -3064,8 +3058,35 @@ line says which file it goes back into. 2206 lines.
     was MAIN-0108 | Nothing here but sand. Reread the riddle in your log (Journal) and try another shore.
     was MAIN-0112 | The tide comes in and fills every hole. The crew waits for it to go out again.
     was MAIN-0121 | Down in the green dark: a ship on her side, KESTREL on the stern. Her strongbox comes up, and her bell, still ringing. (+180 gold)
+    was MAIN-0132 |  (Perhaps they would listen if you were better known in these waters.)
+    was MAIN-0133 | [crown] Ahoy! The Crown Traders always have time for honest custom.
+    was MAIN-0134 | [free] The Free Cays welcome you, friend! Come aboard, metaphorically.
+    was MAIN-0135 | [reef] Make it quick. We have somewhere to be, and none of it is here.
+    was MAIN-0136 | [lantern] The Lantern Guild keeps the lamps burning. State your business.
+    was MAIN-0137 | they take the coin and let you pass in peace
     was MAIN-0138 | they may believe you have a fleet behind you (45%)... or open fire
+    was MAIN-0139 | press Space to fire once they are in range
+    was MAIN-0145 | marks a treasure isle on your map
+    was MAIN-0146 | +15% speed for 3 minutes
+    was MAIN-0147 | your crew digs 30% faster for 3 minutes
     was MAIN-0148 | a forecast and a rumour of the sea
+    was MAIN-0149 | you jot one down in your journal
+    was MAIN-0150 | a delivery job for a nearby harbour
+    was MAIN-0151 | A trader leans on the rail among the lanterns: "Everything must go. Everything always goes. Come aboard, captain."
+    was MAIN-0152 | The raider captain grins: "Nice ship. Shame if something happened to it. A little tribute, perhaps?"
+    was MAIN-0162 | The raiders take your coin, grinning, and sail on.
+    was MAIN-0163 | The raiders squint at the horizon, then think better of it.
+    was MAIN-0164 | They laugh, and open fire!
+    was MAIN-0166 | Fresh supplies stowed: the ship feels lighter.
+    was MAIN-0167 | Rum rations handed out: the crew is in high spirits.
+    was MAIN-0168 | Watch the evening sky. Red means a blow.
+    was MAIN-0169 | Rain all week out east.
+    was MAIN-0170 | Fair skies for the next day or so.
+    was MAIN-0171 | Keep to the lit harbours after dark.
+    was MAIN-0172 | Lighthouses burn only after dusk, so mind your hour.
+    was MAIN-0173 | A tall tale, written in your journal: "${text}"
+    was MAIN-0174 | You already have a delivery to make.
+    was MAIN-0175 | They have nothing to send right now.
     was MAIN-0212 | Perrin: "Be a dear and check my chart. ${d.name}, ${state.story.check.dir} of Tama, should have ${detail}. Nobody has been there to tell me, so I need eyes. Bring back my compass if you find it. It's the one that's wrong."
     was MAIN-0213 | The harbourmaster hands you a folded note from Old Perrin. (Journal)
     was MAIN-0216 | Keep sailing: everything inside the fog is still yours to do.
@@ -3086,6 +3107,12 @@ line says which file it goes back into. 2206 lines.
     was MAIN-0280 | The black hut? Out past the ${bearingName(world.hutDesc.x - d.x, world.hutDesc.z - d.z)} water. There is a table, they say.
     was MAIN-0287 | The tide is out and the wreck is bare. ${loot.name} (+${loot.value} gold). The water is already coming back.
     was MAIN-0289 | A table at the water's edge. One chair on this side, one on the other. A die, waiting.${memory ? ' Mara, quietly: "I do not think we are here to throw."' : ''}
+    was MAIN-0290 | From the drifting ${KINDS[sh.kind].label}: ${loot.name}
+    was MAIN-0291 | You board the empty ship and find: ${loot.name} (+${loot.value}g)
+    was MAIN-0292 | Chart scrap: ${r.d.name} lies ${bearingName(r.d.x - sh.x, r.d.z - sh.z)} of here. It is marked on your map.
+    was MAIN-0293 | Winds from the ${wind.fromName}, they say, and shifting.
+    was MAIN-0294 | News from the ${sh.name}: ${lines[Math.floor(rng() * lines.length)]}
+    was MAIN-0295 | Message taken: deliver ${j.item} to ${j.toName} (+${j.reward}g)
     was MAIN-0299 | The harbourmaster hands you a folded note from Old Perrin. (Ship's book)
     was MAIN-0352 | At the bottom of the tide the wall leaves a road of glass water. Miss the hour and it takes your planks.
     was MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.

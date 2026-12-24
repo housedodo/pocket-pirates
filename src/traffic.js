@@ -184,7 +184,7 @@ export class Traffic {
   nearestHail(x, z, range = 24) {
     let best = null, bd = range;
     for (const s of this.ships) {
-      if (s.state !== 'none' || s.sinking) continue;
+      if (s.state !== 'none' || s.sinking || (s.mode === 'live' && !s.crew && s.special !== 'market')) continue;   // an ordinary ship calls out by herself (systems/calls.js)
       const d = Math.hypot(s.x - x, s.z - z) - 2 * KINDS[s.kind].scale;
       if (d < bd) { bd = d; best = s; }
     }
@@ -344,7 +344,7 @@ export class Traffic {
       if (s.rig != null) s.sails.forEach((sl, k) => { sl.pivot.visible = s.rig > 0 && (k === 0 || s.rig > 0.5); if (sl.jib) sl.jib.visible = s.rig > 0.5; });   // chain shot: the extra masts go first, then the main
       if (s.struck || s.submitted) s.flag.visible = false;   // colours struck
       s.flag.rotation.y = Math.PI - rel + Math.sin(t * 8 + i) * 0.2;
-      if (s.lamps) s.lamps.visible = s.mode === 'live' && !s.sinking && mats.glow.opacity > 0.3;   // lit at night and in a storm (the world's lamp level)
+      if (s.lamps) s.lamps.visible = s.mode === 'live' && !s.dark && !s.sinking && mats.glow.opacity > 0.3;   // lit at night and in a storm (the world's lamp level)
       if (s.sinking) { s.root.position.y -= s.sinkT * 0.9; s.root.rotation.z += s.sinkT * 0.25; s.root.rotation.x += s.sinkT * 0.1; }
     }
   }

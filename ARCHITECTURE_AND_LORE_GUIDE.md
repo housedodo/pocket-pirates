@@ -26,7 +26,7 @@ down; you throw too. Nothing is ever explained. What you noticed on the way deci
 | Layer | What the player does | What it feeds |
 |---|---|---|
 | Seconds | Trim, tack, read the wind ring, ride the swell | The joy of sailing; this must stay the best part |
-| Minutes | E under way: fish, dig, salvage, pick fruit, hail a ship; harbours: board, market, tavern, shipwright | Gold |
+| Minutes | E under way: fish, dig, salvage, pick fruit, answer a ship; harbours: board, market, tavern, shipwright | Gold |
 | Hours | Gold buys ship upgrades; upgrades open the strata (S0 to S5) | Reach, and reach is dread |
 | The voyage | Seeing things fills a hidden clue ledger; the ledger opens capabilities and choices at the Table | The ending |
 

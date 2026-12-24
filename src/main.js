@@ -98,7 +98,7 @@ import { PITCH_MIN, updateCamera, initCamera1, initCamera2, camInput } from './u
 import { titleEl, startTitle, titleCam, titleKey, INTRO_DUR, endIntro, skipIntro, begin, initTitle1, initTitle2 } from './ui/title.js';
 import { fsEl, fsOk, toggleFullscreen, nightViewNow, showPauseMain, pauseBack, mixer, studio, soundSituation, initPause1, initPause2 } from './ui/pause.js';
 import { renderYard, initShipyard } from './ui/shipyard.js';
-import { hailShip, renderShipTrade, initShipTrade, hailTick } from './ui/shiptrade.js';
+import { hailShip, renderShipTrade, initShipTrade } from './ui/shiptrade.js';
 import { placesView, placesTick, placesKey, placeBack, placeOpen, placeWants, openPlace } from './ui/harbourplaces.js';
 import { renderHarbour, lettersAt, PETS, companions, petOffer, takePet, tabOpened, showGreeting, greetAdvance, buyUpgrade, initHarbour } from './ui/harbour.js';
 import { playerHit, dangerTick, followerTick, setStandingMark } from './systems/danger.js';
@@ -114,6 +114,7 @@ import { getInteract, tryInteract, anchorTick, digLeaveTick } from './systems/in
 import { bottleWord, passengerWord } from './systems/hutword.js';
 import { rLetter } from './systems/rletters.js';
 import { chestAdd, findLook } from './chest.js';
+import { callTick, pickCall, startCall } from './systems/calls.js';
 import { stillLine, deepUseState } from './systems/deepuse.js';
 import { eventTick, EVENTS, eventCard } from './systems/seaevents.js';   // hearing of the hut (T2)
 import { leadTick, leaderDesc, offLine } from './systems/leadlight.js';   // the Halved Isle by light
@@ -1473,7 +1474,6 @@ function frame() {
   ship.place(vdt, waveT, stage.wave, rt.dark, tod.night);
   if (DEV) sinkTick(vdt, waveT, stage);   // the rolling record for F2 (systems/sinkcapture.js)
   moonTick(dt);   // the moon's round and her eclipses (systems/moon.js)
-  hailTick();   // a hail: they speak in the speech box, then the choices (ui/shiptrade.js)
   voyageTick(dt); newsTick(dt);   // what you know of each harbour, as you last saw it (systems/news.js)
   gearTick(vdt, waveT, stage.wave);   // the bell and the boat on the Gull, the boat on the water (systems/gearplay.js)
   if (rt.anchorBit) { rt.anchorBit = false; fauna.splash(ship.pos.x + Math.sin(ship.heading) * 3.2, ship.pos.z - Math.cos(ship.heading) * 3.2, stage.wave, waveT, 1.1); }   // the anchor bites: a ring of foam at the bow
@@ -1526,6 +1526,7 @@ function frame() {
   traffic.update(dt, waveT, lifeCtx);
   if (live) ghosts.update(dt, waveT, { ship, wave: stage.wave, fog: weather.fog, storm: weather.storm });   // the ghost ships (ghostships.js)
   crewTick(dt);   // the raider crews (systems/raiders.js)
+  callTick(dt);   // a passing ship calls out: one thing, one press (systems/calls.js)
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
   spiceTick();   // the herbalist names a spice place as it comes into view (systems/spice.js)
@@ -1647,7 +1648,7 @@ function frame() {
   const eb = $('ebar');
   if (tgtE && live) {
     _v.set(tgtE.x, 5 * KINDS[tgtE.kind].scale + 3, tgtE.z).project(camera);
-    if (_v.z < 1 && !rt.hailPending) { eb.style.display = 'block'; eb.style.left = `${Math.max(230, Math.min(window.innerWidth - 230, (_v.x * 0.5 + 0.5) * window.innerWidth))}px`; eb.style.top = `${Math.max(150, (-_v.y * 0.5 + 0.5) * window.innerHeight)}px`; /* kept clear of the HUD columns (audit) */ $('ename').textContent = tgtE.name; $('efill').style.width = `${Math.max(0, (tgtE.hp / tgtE.maxHp) * 100)}%`; } else eb.style.display = 'none';
+    if (_v.z < 1) { eb.style.display = 'block'; eb.style.left = `${Math.max(230, Math.min(window.innerWidth - 230, (_v.x * 0.5 + 0.5) * window.innerWidth))}px`; eb.style.top = `${Math.max(150, (-_v.y * 0.5 + 0.5) * window.innerHeight)}px`; /* kept clear of the HUD columns (audit) */ $('ename').textContent = tgtE.name; $('efill').style.width = `${Math.max(0, (tgtE.hp / tgtE.maxHp) * 100)}%`; } else eb.style.display = 'none';
   } else eb.style.display = 'none';
   audio.setLoop('coast', coastLevel(ashore, tod.night));
   audio.setLoop('forest', forestLevel(ashore) * 0.3);   // ashore on a forest island: very quietly under everything
@@ -1680,7 +1681,7 @@ $('oilrow').classList.toggle('off', !!state.story.lampOff);
 installGamepad(() => toast('Controller connected: stick to sail, A to interact, Y for the log, Start to pause.', false, 6000));
 installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') helpEl.innerHTML = helpText(rt.helpMode === 'full'); });
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
-window.__game = { deepUse: deepUseState, bowSpray, shipWake, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
+window.__game = { deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,

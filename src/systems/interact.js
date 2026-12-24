@@ -48,6 +48,7 @@ import { REFUSE_AT, owed, payOwed, mark } from './standing.js';
 import { handOn } from './hands.js';
 import { dockBlocked, refuses, refuseAt, refuseLine, noQuestions } from './harbours.js';
 import { namedDock, namedPier, depthsInteract, namedDive, bentInteract, bentAshore } from './namedplaces.js';
+import { callInteract, answerCall } from './calls.js';
 import { towerInteract, towerAct } from './deepuse.js';
 import { havenDock, havenOpen, worksDock } from './foghaven.js';
 import { crewBoarded } from './raiders.js';
@@ -111,7 +112,8 @@ export function getInteract() {
   { const ra = raceHere(); if (ra) return ra; }   // at the regatta's start line: E to race (race.js, owner 2026-11-19)
   { const dv = derelictNear(); if (dv) return dv; }   // a drifting derelict to search (systems/seacraft.js)
   for (const s of G.traffic.ships) if (s.struck && !s.boarded && !s.sinking && Math.hypot(s.x - G.ship.pos.x, s.z - G.ship.pos.z) < 16) return { kind: 'board', key: 'board' + s.id, s, prompt: '[E] Board her' };   // dismasted by chain shot (combat.js)
-  const sh = !rt.hailPending && G.traffic.nearestHail(G.ship.pos.x, G.ship.pos.z, 24);   // (none while a hail is being answered)
+  { const ci = callInteract(); if (ci) return ci; }   // a ship that has called out: E says yes (systems/calls.js)
+  const sh = G.traffic.nearestHail(G.ship.pos.x, G.ship.pos.z, 34);
   if (sh) return { kind: 'ship', key: 'ship' + sh.id, s: sh };
   const fi = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 14, ['jungle', 'sandbar']);
   if (fi) return { kind: 'fruit', key: 'fruit' + fi.desc.id, isl: fi };
@@ -367,6 +369,7 @@ function doInteract(tg) {
       state.fruit[f] = (state.fruit[f] || 0) + n; state.harvest[d.id] = state.dayN; state.stats.fruitPicked += n;
       toast(`The crew picked ${n} ${plural(fruitName(f, d.dread), n)}.`, d.dread > 0.5, 4500);
     } };
+  } else if (tg.kind === 'call') { answerCall(tg.s);
   } else if (tg.kind === 'ship') {
     G.hailShip(tg.s);
   } else if (tg.kind === 'wreck' && !rt.dig) {
