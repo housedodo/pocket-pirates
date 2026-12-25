@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { fbm, smoothstep, clamp, mulberry32 } from './util.js';
 import { settings } from './core/config.js';
 import { state } from './core/state.js';
-import { Fronts, FrontWalls } from './systems/fronts.js';   // travelling storm fronts (2026-12-04)
+import { Fronts } from './systems/fronts.js';   // travelling storm fronts (2026-12-04)
 
 // Rolling weather: overcast -> rain -> storms (with lightning), plus fog banks.
 // Driven by slow noise, scaled by dread (the further out, the nastier it gets).
@@ -31,7 +31,7 @@ export class Weather {
     this.front = 0; this.frontAhead = 0;   // a scheduled storm front (set by the game from the calendar)
     this.region = { rain: 1, storm: 1, fog: 1 };   // regional character (set from the sector's faction)
     this.rng = mulberry32(2024);
-    this.fronts = new Fronts(state.seed); this.walls = new FrontWalls(scene);   // storms that travel: a pure function of (seed, world clock, place)
+    this.fronts = new Fronts(state.seed);   // storms that travel: a pure function of (seed, world clock, place)
 
     this.px = new Float32Array(N), this.py = new Float32Array(N), this.pz = new Float32Array(N);
     for (let i = 0; i < N; i++) { this.px[i] = (this.rng() - 0.5) * BOX * 2; this.py[i] = this.rng() * HEIGHT; this.pz[i] = (this.rng() - 0.5) * BOX * 2; }
@@ -137,7 +137,6 @@ export class Weather {
 
   /** Mutates the per-frame stage so everything downstream sees the weather. */
   apply(stage, night = 0) {
-    if (this.cam) this.walls.draw(this.fronts, this.cam, stage, night, this.flash, this.W * 690);   // the fronts' walls on the horizon (systems/fronts.js)
     // the weather's greys are daylight greys: at night they are darkened by the same amount as the night itself, so rain or fog never
     // lights up the dark, and at night the weather pulls less hard on the sky so the night keeps its own blue (visual QA 2026-11-19: a rainy
     // night was a bright periwinkle beside a black clear night)

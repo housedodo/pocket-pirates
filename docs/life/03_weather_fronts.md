@@ -29,7 +29,7 @@ on where the player has been, so a load agrees with the save and the same hour a
   they are the player's local weather, so a harbour gets rain and gusts exactly when a front passes over it.
 
 ## Seen from afar
-- `FrontWalls`: three pooled meshes (arc of a dark banded curtain with a ragged top and a rain curtain at the foot), drawn on the
+- (Removed 2026-12-25, owner: nothing is drawn in the distance.) `FrontWalls`: three pooled meshes (arc of a dark banded curtain with a ragged top and a rain curtain at the foot), drawn on the
   nearest fronts within 1800 units, `fog: false` so they show past the haze. They move as the fronts move, gather and fade with the
   envelope, and vanish as the camera enters the front (the real rain takes over). No per-frame allocation.
 - The sky dome's storm bank (`sky.js`, `fx.stormDir`) now points at the front that matters (not just upwind) and shows for fronts

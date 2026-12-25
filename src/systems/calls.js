@@ -72,18 +72,24 @@ export const CALLS = {
 };
 
 // Owner, 2026-12-25: "boats ... stop next to me if they need something and only i can sail away or give them the item and then they
-// leave". She comes up beside you and stops there. She gives up only when you go: LEFT_AT from her once she lies still, or, if you never
-// slow down for her, after CHASE_T.
-const LEFT_AT = 48, CHASE_T = 40, BESIDE = 15;
+// leave". She comes up beside you and stops there if you do. Sail on and she keeps up for FOLLOW_T seconds, no more (owner, the same day: "the ship
+// should leave after 5s of following me"), then turns away; so she does once you have answered.
+const LEFT_AT = 48, FOLLOW_T = 5, UNDER_WAY = 2, BESIDE = 15, AWAY_T = 9;
+/** she is done with you: she turns off your course and goes */
+export function turnAway(s) { s.away = AWAY_T; s.speed = Math.max(s.cruise || 0, s.speed, 5); }
+function awayTick(s, dt) {
+  const S = G.ship; s.away -= dt; if (s.sinking || s.hostile || s.towed) { s.away = 0; return; }
+  const off = Math.atan2(s.x - S.pos.x, -(s.z - S.pos.z)); s.heading += clamp(Math.atan2(Math.sin(off - s.heading), Math.cos(off - s.heading)), -0.6 * dt, 0.6 * dt);
+}
 export function alongside(s, w, dt) {   // w: what keeps her state (the call, or the ship herself). Returns true once you have left her
   const S = G.ship, d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z);
   if (w.side == null) w.side = ((s.x - S.pos.x) * Math.cos(S.heading) + (s.z - S.pos.z) * Math.sin(S.heading)) >= 0 ? 1 : -1;
+  if (S.speed > UNDER_WAY) { w.chase = (w.chase || 0) + dt; if (w.chase > FOLLOW_T) return true; }
   if (w.lay) { s.speed = Math.max(0, s.speed - 5 * dt); return d > LEFT_AT; }
   const tx = S.pos.x + Math.cos(S.heading) * BESIDE * w.side, tz = S.pos.z + Math.sin(S.heading) * BESIDE * w.side, td = Math.hypot(tx - s.x, tz - s.z);
   if (td > 6) { const want = Math.atan2(tx - s.x, -(tz - s.z)); s.heading += clamp(Math.atan2(Math.sin(want - s.heading), Math.cos(want - s.heading)), -0.9 * dt, 0.9 * dt); s.speed = clamp(S.speed + (td - 4) * 0.4, 2, S.speed + 5); }
-  else { s.speed = S.speed; if (S.speed < 2) w.lay = true; }
-  w.chase = (w.chase || 0) + dt;
-  return w.chase > CHASE_T || d > 120;
+  else { s.speed = S.speed; if (S.speed < UNDER_WAY) w.lay = true; }
+  return d > 120;
 }
 const plain = (s) => s.mode === 'live' && !s.crew && !s.sinking && s.special == null;
 export function pickCall(s, only) {
@@ -115,10 +121,11 @@ export function callTick(dt) {
   for (const s of G.traffic.ships) {
     const d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z);
     if (s.race) { raceTick(s, dt); continue; }
+    if (s.away > 0) awayTick(s, dt);
     if (s.call && !s.call.done) {   // she has called: she keeps beside you, unhurried, then goes on her way
       if (s.hostile) { if (s.hp < s.maxHp || s.submitted || s.struck) { s.call.done = true; hush(s); } continue; }
       if (s.call.id === 'raid') { s.call.done = true; continue; }
-      if (alongside(s, s.call, dt)) { s.call.done = true; if (s.cruise) s.speed = s.cruise; hush(s); }
+      if (alongside(s, s.call, dt)) { s.call.done = true; turnAway(s); hush(s); }
       continue;
     }
     if (s.call || s.state !== 'none' || s.sinking) continue;
@@ -155,6 +162,7 @@ export function answerCall(s) {
   if (s.cruise) s.speed = s.cruise;
   if (G.audio) G.audio.play(c.cost ? 'buy' : 'ui', { vol: 0.5 }); if (c.cost) coins(-c.cost);
   c.act();
+  if (!s.race && !s.hostile && c.id !== 'raid' && c.id !== 'way') turnAway(s);   // (shown the way, she sails there)
 }
 /** the schooner's race: no line and no marks, she shouts when it is over; who has made more way along the heading they set off on */
 function raceTick(s, dt) {

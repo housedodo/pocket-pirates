@@ -12,7 +12,7 @@
 //              hurt. Asks for a thing from the sea chest by name. Refused, she keeps you company.
 // State: state.story.crews[id] = { met, beat, day, ... }. Never before the cannons.
 import { shipSays, shipHushed } from '../ui/hailbubble.js';
-import { alongside } from './calls.js';
+import { alongside, turnAway } from './calls.js';
 import { chip, voice, mara, written, quoted } from '../ui/tell.js';
 import { parleys } from './hailsignal.js';
 import * as THREE from 'three';
@@ -202,7 +202,7 @@ export function crewTick(dt) {
   }
   // the Patience and the Quiet Hand, once they have spoken: she heaves to beside you until you answer or sail off (owner, 2026-12-25)
   if ((s.crew === 'beggars' || s.crew === 'collectors') && s.spoke && !s.hostile && s.state === 'none') {
-    if (alongside(s, s.lie || (s.lie = {}), dt)) { s.state = 'paid'; s.heading += Math.PI * 0.7; s.speed = 5; shipHushed(s); }
+    if (alongside(s, s.lie || (s.lie = {}), dt)) { s.state = 'paid'; turnAway(s); shipHushed(s); }
   } else if ((s.crew === 'beggars' || s.crew === 'collectors') && s.state === 'paid') steer(s.heading, 5);
   else if (s.crew === 'tollmen' && !s.hostile) {
     if (!s.asked) { if ((rt.darkSight ?? 1) < 0.7 && d > 60) steer(s.heading, 5); else if (d > 22) steer(toYou, Math.max(7, S.speed + 3), 1.0); else { s.asked = true; s.speed = 2; } }
