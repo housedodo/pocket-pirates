@@ -26,7 +26,7 @@ let bad = 0; const rec = (ok, n, note = '') => { if (!ok) bad++; console.log(`${
   for (const h of marks) {
     const s = await p.evaluate(async (h) => {
       const G = window.__game, { rt } = await import('/src/core/runtime.js'), W = await import('/src/world.js'), d = W.describeCell(...h.id.split(',').map(Number), 1337), a = d.dockTh, R = W.shoreR(d, a);
-      for (const e of document.body.children) if (e.id !== 'app' && !e.querySelector('canvas') && e.tagName !== 'CANVAS') e.style.visibility = 'hidden'; G.weather.force = { cloud: 0.15, rain: 0, storm: 0, fog: 0 }; rt.forced = 0.1; G.state.story.wall = 9999;
+      if (!window.__bare) { window.__bare = 1; const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0]; c.classList.add('sea'); const y = document.createElement('style'); y.textContent = 'body * { visibility: hidden !important } canvas.sea { visibility: visible !important }'; document.head.appendChild(y); } G.weather.force = { cloud: 0.15, rain: 0, storm: 0, fog: 0 }; rt.forced = 0.1; G.state.story.wall = 9999;
       G.teleport(d.x + Math.cos(a) * (R + 45), d.z + Math.sin(a) * (R + 45), 0);
       const t0 = Date.now(); while (Date.now() - t0 < 9000 && !(G.world.islands.get(h.id) && G.world.islands.get(h.id).desc.markAt)) await new Promise((r) => setTimeout(r, 60));
       rt.camOverride = { pos: [d.x + Math.cos(a + 0.45) * (R + 24), 15 + d.H, d.z + Math.sin(a + 0.45) * (R + 24)], look: [d.x, d.H * 0.6 + 2, d.z] };
