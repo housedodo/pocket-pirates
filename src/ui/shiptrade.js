@@ -8,7 +8,6 @@ import { rt, G } from '../core/runtime.js';
 import { $ } from './dom.js';
 import { pxi } from '../pixelui.js';
 import { crewOffers, crewOffer, crewLine } from '../systems/raiders.js';
-import { shipHushed } from './hailbubble.js';
 import { towStart } from '../systems/tow.js';
 
 export let hailChance;   // set by the init function(s) below, at the point in boot where main.js had them
@@ -26,7 +25,7 @@ export function localStanding(x, z) {
 export const REFUSALS = ['Somebody aboard her glances at you and looks away.', 'A sailor waves you off. They are not in the mood.', 'The captain pretends not to hear you.', 'They hoist a little more sail and leave you behind.'];
 /** E on a named crew or the floating market: their choices. (An ordinary ship calls out by herself: systems/calls.js) */
 export function hailShip(sh, forced = false) {   // forced: she opens it herself (systems/hailsignal.js mustAnswer)
-  state.stats.hails++; sh.met = true; sh.spoke = true; shipHushed(sh); rt.shForced = forced; rt.shHold = forced ? performance.now() + 700 : 0;   // a key already on its way does not answer for you
+  state.stats.hails++; sh.met = true; sh.spoke = true; rt.shForced = forced; rt.shHold = forced ? performance.now() + 700 : 0;   // a key already on its way does not answer for you
   if (sh.special === 'distress') { towStart(sh); return; }   // a boat in distress: a line, and home (systems/tow.js)
   if (sh.mode === 'ghost') { sh.state = 'done'; mara('ghostHail', '', true); return; }
   if (sh.crew) sh.offers = null; else sh.state = 'open';   // what she wants now (systems/raiders.js)
@@ -40,12 +39,12 @@ export function shipOffers(sh) {
     { id: 'oddment', label: 'An oddment from the back', cost: 12, desc: 'nobody remembers where it came from', used: false },
   ]);
 }
-// First they speak, in a bubble over their mast (ui/hailbubble.js), then E (or they themselves) opens the choices in the same bubble.
+// They come alongside without a word; E (or they themselves, hailsignal.js mustAnswer) opens the choices, with what they say above them.
 function spoken(t) {   // only what they say (owner, 2026-11-26): the words inside the quotes, without the narration round them
   const m = t.match(/["\u201c]([^"\u201d]+)["\u201d]/g); return m ? m.map((q) => q.slice(1, -1)).join(' ') : t;
 }
-/** what they say as they come close (systems/calls.js) */
-export const crewSpeaks = (sh) => (sh.crew ? spoken(crewLine(sh)) : 'Everything must go. Everything always goes. Come aboard, Captain.');
+/** what they say */
+const crewSpeaks = (sh) => (sh.crew ? spoken(crewLine(sh)) : 'Everything must go. Everything always goes. Come aboard, Captain.');
 export function renderShipTrade() {
   const sh = rt.tradeShip;
   $('shName').textContent = sh.name;

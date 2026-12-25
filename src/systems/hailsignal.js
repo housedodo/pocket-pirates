@@ -1,6 +1,6 @@
 // How a named ship calls you (owner, 2026-12-24, "Build signal and bubble"). Far off she does something you can see and hear, in the world and
 // nowhere else: the Patience waves a white sheet, the Red Widow puts one ball across your bow, the Toll runs up a checked flag and rings, the
-// Quiet Hand's lanterns go out and come back, the floating market runs up its pennants. Close to, she speaks in a bubble (ui/hailbubble.js)
+// Quiet Hand's lanterns go out and come back, the floating market runs up its pennants. Close to, she comes alongside
 // and E answers her; to say no, sail on. Three do not take no for an answer (mustAnswer): the Red Widow once she is alongside, the Toll when you
 // have crossed him before, the Quiet Hand always. The Patience never forces you.
 import * as THREE from 'three';

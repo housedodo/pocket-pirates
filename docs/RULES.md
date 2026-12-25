@@ -28,7 +28,8 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 16a. **Five interface colours** (owner, 2026-12-24; tokens at the top of `index.html`): dark brown `#2c1a0c` (boxes, dark text), wood `#6a4424` lit `#8a5a2c`
     (buttons, frames), cream `#f4ead0` (paper, text, headings, names), gold `#ffd23a` (money and what is chosen, nothing else), red `#c8402a` (danger, what is short).
     **Purple and pink mean the horror** and appear only with it. No blue, teal or green in a calm box; icons, the chart and the region flag keep their own colours.
-16b. **Every box is ship planks** (owner, 2026-12-25): the menus, the HUD, Mara's box, whoever speaks at sea or ashore (`pixelui.js planks`, `--pxmenu`, always at 64px). Found writing, letters, the paper and the log stay paper; a raider's bubble stays red, the horror's stays purple.
+16b. **Every box is ship planks** (owner, 2026-12-25): the menus, the HUD, Mara's box, whoever speaks at sea or ashore (`pixelui.js planks`, `--pxmenu`, always at 64px). Found writing, letters, the paper and the log stay paper; the horror's stays purple.
+16c. **No speech bubbles** (owner, 2026-12-25). A ship with something for you comes alongside without a word: she stops beside you if you lie still, keeps up five seconds if you sail on, and goes. Nobody at sea speaks before E is pressed, except Mara. What is said stands in the speech box (`tell.js voice`).
 17. **Mara's box never covers the ship** or the water ahead of the bow: bottom left at sea, under the book in the log.
 18. **E works under way.** Anything that needs the ship still drops the anchor first and starts by itself (`HEAVE_KINDS`, `anchorTick`). Never ask the player to stop by hand, and never cancel an action because the ship drifted.
 19. **A letter is shown where it is taken.** Do not send the player to another screen to read what they were just handed.

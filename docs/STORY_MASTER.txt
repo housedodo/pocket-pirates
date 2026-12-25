@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 0d69cfe on 2026-12-25. 2315 in-game lines carry an ID.
+into the game. Built from commit 540071a on 2026-12-25. 2313 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -603,7 +603,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2315 lines.
+line says which file it goes back into. 2313 lines.
 
 
 
@@ -736,9 +736,6 @@ line says which file it goes back into. 2315 lines.
   OBJ-0203 | Fit something you found at a shipyard: paint, sails, a pennant, a figurehead. Finds turn up in chests and wrecks.
 
 ### OBJ / ADDED 2026-12-24
-  OBJ-0211 | Sail close to a passing ship. Not every ship will want to talk.
-
-### OBJ / ADDED 2026-12-24
   OBJ-0212 | Somebody in a tavern must know about the hut.
   OBJ-0213 | Go into the tavern of any harbour except Tama. Sailors talk.
 
@@ -793,6 +790,9 @@ line says which file it goes back into. 2315 lines.
   OBJ-0261 | That will do for one stretch, Captain. Home. I want to know what the paper says.
   OBJ-0262 | Home for a bit. They will be glad to see us.
   OBJ-0263 | That is everything we set out to do, Captain. The harbours still talk, if we ask. Passengers, errands and treasure are all still there.
+
+### OBJ / ADDED 2026-12-25
+  OBJ-0264 | Sail close to a passing ship. If she comes alongside, speak to her.
 
 ### OBJ / RETIRED (the text is no longer in the game; these IDs are never used again)
     was OBJ-0012 | [text] Perrin's riddle is in your log (Journal). Find the right shore of Hollow Cay Galen and dig.
@@ -905,6 +905,7 @@ line says which file it goes back into. 2315 lines.
     was OBJ-0208 | He wants a letter carried. His note is in the Ship's book.
     was OBJ-0209 | He read it twice and burned it, Captain. What does Perrin write about the weather?
     was OBJ-0210 | Perrin's note in the Ship's book says where, and roughly which way from Tama. Dock there and the letter goes ashore.
+    was OBJ-0211 | Sail close to a passing ship. Not every ship will want to talk.
     was OBJ-0216 | Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope in the Cays.
     was OBJ-0222 | Stay the night. The paper is in.
     was OBJ-0223 | Bring the Gull home to Tama, and stay the night.
@@ -2834,8 +2835,6 @@ line says which file it goes back into. 2315 lines.
   MAIN-0736 | What day do you make it, Captain? ... No. Then it is us.
   MAIN-0737 | Merry Gull? We have a letter for a Merry Gull. We have had it for years.
   MAIN-0738 | A letter for the Merry Gull, from a ship that had carried it for years. Inside, one sheet, with nothing on it. The fold is worn through.
-  MAIN-0740 | Something smells of ${GOODS[crate].one}. Heave a crate over, and we never met.
-  MAIN-0742 | Nice ship. Shame if something happened to her. ${cost} gold, Captain.
   MAIN-0744 | There! ... Yes, all right. Yours. Something was the matter with my sails.
   MAIN-0745 | There! Mine, I think. Leave it with the harbour master, Captain. A pleasure.
 
@@ -3248,7 +3247,9 @@ line says which file it goes back into. 2315 lines.
     was MAIN-0732 | Are you calling at ${j.toName}? We are not, and we said we would.
     was MAIN-0733 | It comes over in a bucket.
     was MAIN-0739 | One sheet, with nothing on it. The fold is worn through.
+    was MAIN-0740 | Something smells of ${GOODS[crate].one}. Heave a crate over, and we never met.
     was MAIN-0741 | They fish it out with a boathook, and sheer off.
+    was MAIN-0742 | Nice ship. Shame if something happened to her. ${cost} gold, Captain.
     was MAIN-0743 | They count it, grinning, and sheer off.
     was MAIN-0761 | We will keep this one, Captain. It goes in the book.
     was MAIN-0769 | Would you mind, Captain, if I stayed on a few days?

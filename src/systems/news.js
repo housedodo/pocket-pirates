@@ -45,11 +45,12 @@ export function newsLine(d) {
   return when === 'dated tomorrow' ? `${how}, dated tomorrow: ${what}` : `${how} ${when}: ${what}`;
 }
 /** a hailed ship's harbour news (ui/shiptrade.js): up to two known harbours near her, as they were when she left them; a line, or null */
-export function hailNews(sh, rng) {
-  const B = book(), deep = (rt.dread || 0) >= 0.55;
-  const near = Object.keys(state.discovered).map((id) => { const [cx, cz] = id.split(',').map(Number); return G.world.desc(cx, cz); })
+const newsNear = (sh) => { const B = book(); return Object.keys(state.discovered).map((id) => { const [cx, cz] = id.split(',').map(Number); return G.world.desc(cx, cz); })
     .filter((d) => d && d.type === 'harbour' && !(B[d.id] && now() - B[d.id].at < 0.5))
-    .sort((a, b) => Math.hypot(a.x - sh.x, a.z - sh.z) - Math.hypot(b.x - sh.x, b.z - sh.z)).slice(0, 2);
+    .sort((a, b) => Math.hypot(a.x - sh.x, a.z - sh.z) - Math.hypot(b.x - sh.x, b.z - sh.z)).slice(0, 2); };
+export const hasNews = (sh) => newsNear(sh).length > 0;
+export function hailNews(sh, rng) {   // (telling it is what makes the captain know it: only once they are spoken to)
+  const B = book(), deep = (rt.dread || 0) >= 0.55, near = newsNear(sh);
   if (!near.length) return null;
   const parts = near.map((d) => {
     const days = deep ? -1 : 1 + Math.floor(rng() * 3);

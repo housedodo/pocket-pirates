@@ -132,7 +132,6 @@ import { rLetter, letterDue } from './systems/rletters.js';
 import { chestAdd, findLook } from './chest.js';
 import { callTick, pickCall, startCall } from './systems/calls.js';
 import { signalTick } from './systems/hailsignal.js';
-import { bubbleTick, bubbleHas } from './ui/hailbubble.js';
 import { stillLine, deepUseState } from './systems/deepuse.js';
 import { eventTick, EVENTS, eventCard } from './systems/seaevents.js';   // hearing of the hut (T2)
 import { leadTick, leaderDesc, offLine } from './systems/leadlight.js';   // the Halved Isle by light
@@ -1622,7 +1621,6 @@ function frame() {
         : '[E] Salvage the wreck';
       if (tgt.kind === 'secret' && ship.speed > 0.6) promptEl.style.display = 'none';
       if (rt.heave) promptTxt.textContent = 'Dropping anchor...';
-      else if (bubbleHas(tgt)) promptEl.style.display = 'none';   // her bubble says it
     }
   } else promptEl.style.display = 'none';
 
@@ -1641,7 +1639,6 @@ function frame() {
   onbTick();
   if (onbAll() && rt.tNow > 18 && rt.helpMode !== 'full') helpEl.style.opacity = '0';
   if (rt.modal === 'harbour') { setText($('hbGold'), state.gold); setText($('hbPurse'), `${state.gold} gold`); }
-  bubbleTick(rawDt);   // the speech bubble of a ship that calls (ui/hailbubble.js)
   quayTick(); placesTick(rawDt);   // a harbour whose island is the menu (ui/harbourplaces.js)
   if (rt.modal === 'hut') hut.update(rawDt);
   if (rt.modal === 'ship') { setText($('shGold'), state.gold); }
