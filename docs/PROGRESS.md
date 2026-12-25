@@ -3658,3 +3658,9 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - **The Lattice removed** (owner, from play): the dark prisms in the Dim that kept their distance. The Far Isle and the second Tama stay.
 - **Every island its own name** (`src/isle_names.js`, by cell, seed 1337 only): 236 of 303 renamed. Harbours, hand-made places and Hollow Cay Galen keep theirs (except the second Monia, now Harbour Anvil). Islands added to the world later need a name there.
 - **Wind dial:** the arrow is back; the compass needle, its calm rings and the curls round the dial are gone (`windmeters.js`).
+
+## 2026-12-25: eight clearings, scarcer gathering
+- **Clearings** (`src/clearings.js`, seed 1337 only): 38 rolled islands taken out in eight groups, mostly 1200 to 2000 out (409 to 371 in the grid). No harbour, treasure isle, hand-made place, cave, camp or wreck. Every other island is identical (compared field by field; seeds 11 and 2024 untouched), as are the named wrecks, shallows, passes, hut, Guild towers and thread sites. The Colour's spring picks another far atoll in new games. Cleared cells hold no barrels, bottles or shoals. A save with its own yard or the spring on a cleared isle keeps that isle (`keepIsles`).
+- Widest open water is now radius 478 at (530, -1350), where the north clearing meets water that was already open; `spacing_checks.cjs` allows 500 (and a hop of 270) on seed 1337. Its failures at Caravan Reef and the 600 to 900 hop are older.
+- **Gathering** (`gather.js`): regrow days tripled (wool and timber 9, hardwood 18, iron 12, pitch 6); beyond `BARE_R` 1200 about half the isles give nothing. Two a stop, as before.
+- Not judged: how long a clearing feels in weak wind, and the pace of building the parts.

@@ -6,6 +6,7 @@ import { shipGeos } from './ship.js';
 import { waveHeight } from './ocean.js';
 import { hash2, mulberry32, smoothstep, clamp } from './util.js';
 import { CELL } from './world.js';
+import { isCleared } from './clearings.js';
 import { dreadAtDistance } from './palette.js';
 import { wreckInCell } from './systems/wrecks.js';
 // made once: the frame's tints (task R6)
@@ -130,6 +131,7 @@ export class SeaFeatures {
     if (this.world.desc(cx, cz)) return items;
     { const fw = wreckInCell(this.world, cx, cz);   // a named wreck (systems/wrecks.js)
       if (fw) { const id = 'fw:' + fw.id, g = wreckMesh(hash2(cx, cz, 9) % 628 / 100, fw.x, fw.z); items.push({ type: 'wreck', id, x: fw.x, z: fw.z, mesh: g, dread: dreadAtDistance(Math.hypot(fw.x, fw.z)), salvaged: this.collected.has(id), rngSeed: hash2(cx, cz, this.seed + 5), fixed: fw }); this.scene.add(g); return items; } }
+    if (isCleared(`${cx},${cz}`, this.seed)) return items;   // a clearing is empty water (clearings.js)
     const rng = mulberry32(hash2(cx, cz, this.seed + 777));
     const roll = rng();
     const bx = cx * CELL + (rng() - 0.5) * 70, bz = cz * CELL + (rng() - 0.5) * 70;

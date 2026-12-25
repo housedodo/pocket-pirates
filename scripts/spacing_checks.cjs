@@ -13,6 +13,8 @@ const { chromium } = require('playwright');
 const URL = (process.argv[2] && !process.argv[2].startsWith('--')) ? process.argv[2] : 'http://127.0.0.1:5173';
 const SEEDS = [1337, 11, 2024, 90210];
 const LIM = { gap: 24, harbour: 160, named: 60, open: 460, hop: 260 };
+const CLEARED_LIM = { open: 500, hop: 270 };   // seed 1337: the owner's eight clearings (src/clearings.js, 2026-12-25) leave wider water on purpose
+const limOf = (seed) => (seed === 1337 ? CLEARED_LIM : LIM);
 let fails = 0;
 const rec = (ok, what) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); if (!ok) fails++; };
 
@@ -79,9 +81,9 @@ function check(isl, seed) {
       const bad = o.named.filter((q) => q.gap < LIM.named);
       rec(o.named.length === 10 && !bad.length, `seed ${seed}: each of the ten named places >= ${LIM.named} clear of its ring or decor edge (${o.named.map((q) => `${q.name} ${q.gap.toFixed(0)}`).join(', ')})`);
     }
-    rec(o.open.r <= LIM.open, `seed ${seed}: widest open water inside r 1950 is radius ${o.open.r.toFixed(0)} at (${o.open.x},${o.open.z}) (limit ${LIM.open})`);
-    const hb = Object.entries(o.hops).filter(([, v]) => v.p90 > LIM.hop);
-    rec(!hb.length, `seed ${seed}: neighbour hop p90 <= ${LIM.hop} in every ring (${Object.entries(o.hops).map(([k, v]) => `${k * 300}-${k * 300 + 300}: ${Math.round(v.p90)}`).join(', ')})`);
+    rec(o.open.r <= limOf(seed).open, `seed ${seed}: widest open water inside r 1950 is radius ${o.open.r.toFixed(0)} at (${o.open.x},${o.open.z}) (limit ${limOf(seed).open})`);
+    const hb = Object.entries(o.hops).filter(([, v]) => v.p90 > limOf(seed).hop);
+    rec(!hb.length, `seed ${seed}: neighbour hop p90 <= ${limOf(seed).hop} in every ring (${Object.entries(o.hops).map(([k, v]) => `${k * 300}-${k * 300 + 300}: ${Math.round(v.p90)}`).join(', ')})`);
   }
   await b.close();
   console.log(`\n${fails ? `SPACING CHECKS FAILED (${fails})` : 'SPACING CHECKS PASSED'}`);

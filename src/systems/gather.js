@@ -19,19 +19,21 @@ import { recipe, have } from './yard.js';
 
 // days before an isle gives again, how much it gives, how long it takes, and what the work sounds like
 const KIND = {
-  wool:     { regrow: 3, n: 2, need: 2.4, prompt: '[E] Shear the flock', label: 'Shearing...', sound: 'oar', every: 0.6 },
-  timber:   { regrow: 3, n: 2, need: 3.2, prompt: '[E] Fell a tree', label: 'Felling...', sound: 'dig', every: 1 },
-  hardwood: { regrow: 6, n: 2, need: 4.2, prompt: '[E] Fell the marked tree', label: 'Felling...', sound: 'dig', every: 1 },
-  iron:     { regrow: 4, n: 2, need: 3.4, prompt: '[E] Break out the ore', label: 'Breaking ore...', sound: 'stone', every: 0.8 },
-  pitch:    { regrow: 2, n: 2, need: 2.6, prompt: '[E] Tap the mangroves', label: 'Tapping...', sound: 'catch', every: 1.2 },
+  wool:     { regrow: 9, n: 2, need: 2.4, prompt: '[E] Shear the flock', label: 'Shearing...', sound: 'oar', every: 0.6 },
+  timber:   { regrow: 9, n: 2, need: 3.2, prompt: '[E] Fell a tree', label: 'Felling...', sound: 'dig', every: 1 },
+  hardwood: { regrow: 18, n: 2, need: 4.2, prompt: '[E] Fell the marked tree', label: 'Felling...', sound: 'dig', every: 1 },
+  iron:     { regrow: 12, n: 2, need: 3.4, prompt: '[E] Break out the ore', label: 'Breaking ore...', sound: 'stone', every: 0.8 },
+  pitch:    { regrow: 6, n: 2, need: 2.6, prompt: '[E] Tap the mangroves', label: 'Tapping...', sound: 'catch', every: 1.2 },
 };
-export const HARDWOOD_R = 600, REACH = 16, SEE = 220;
+// (owner, 2026-12-25: "make gathering scarcer": the days are three times what they were, and beyond BARE_R about half the isles give nothing)
+export const HARDWOOD_R = 600, BARE_R = 1200, REACH = 16, SEE = 220;
 const TYPES = ['jungle', 'sandbar', 'rocky', 'volcano', 'mangrove'];
 
 /** what this island has to give, by its kind and its seed */
 export function sourcesAt(d) {
   if (d.lm || d.nm || d.blight || d.fogHaven || d.heskLight) return [];   // the hand-made places are left as they are
   const h = hash2(d.seed, 41, 3), far = Math.hypot(d.x, d.z), out = [];
+  if (far > BARE_R && hash2(d.seed, 59, 7) & 1) return out;
   if (d.type === 'jungle') { out.push('timber'); if (h % 3 === 0) out.push('wool'); if (far > HARDWOOD_R && h % 2 === 0) out.push('hardwood'); }
   else if (d.type === 'sandbar') { if (h % 2 === 0 || far < 200) out.push('wool'); }   // the flock off Tama is always there
   else if (d.type === 'rocky' || d.type === 'volcano') out.push('iron');

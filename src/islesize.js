@@ -70,6 +70,7 @@ export function sizeFactor(cx, cz, seed, type) {
 }
 
 let raw = false;          // set while a raw descriptor is being rolled
+export const rollingRaw = () => raw;
 let DESCRIBE = null;      // world.js describeCell
 const RAW = new Map(), HELD = new Map();   // per seed:cell
 function rawDesc(cx, cz, seed) {

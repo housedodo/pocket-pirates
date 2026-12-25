@@ -4,7 +4,7 @@ import { styleOf, shapeOf, STYLE_DEF, SHAPES, stairs, slopeHouses, flagCloth, ru
 import { pushOut } from './solids.js';
 import { regionDecor } from './regiondecor.js';
 import { SEA_ON } from './seawater.js';
-import { applySize } from './islesize.js';
+import { applySize, rollingRaw } from './islesize.js';
 import { rowboat } from './rowboat.js';
 import { lean, form, bandTint, isleBand, shoreK, formHeight, bandRock, bandSpire, broadleaf, seaArch } from './isleforms.js';
 import * as THREE from 'three';
@@ -16,6 +16,7 @@ import { dreadAtDistance } from './palette.js';
 import { MARK } from './systems/mark.js';   // the empty patch of sea the picked islands' cairns are laid towards (darkRuins)
 import { makeName, makePuzzle } from './lore.js';
 import { ISLE_NAMES } from './isle_names.js';
+import { isCleared } from './clearings.js';
 import { FRUITS, fruitOf } from './fruit.js';
 import { arcIdOf, ARCS } from './harbourlife.js';
 import { BG_RULES, buildTimeLooks } from './systems/harbourtime.js';
@@ -156,6 +157,7 @@ function harbourWins(cx, cz, seed) {
 export const CUSTOMS = ['whitewash', 'lanterns', 'nochildren', 'choir', 'nightboats', 'kites', 'bells', 'laundry', 'statues', 'silent'];
 export function describeCell(cx, cz, seed, F = FORCED) {
   const key = `${cx},${cz}`;
+  if (F === FORCED && isCleared(key, seed) && !rollingRaw()) return null;   // open water now (clearings.js); its neighbours' sizes still count it
   const rng = mulberry32(hash2(cx, cz, seed));
   let forced = has(F, key) ? F[key] : undefined;
   if (forced && (forced.named || forced.only) && seed !== NAMED_SEED) forced = forced.was;   // the six named places take over rolled islands of the world of seed 1337; any other seed rolls as ever
