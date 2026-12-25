@@ -8,6 +8,7 @@
 //  - Fragments: each harbour holds one piece of an old story (the table by the water, the one who keeps the count).
 //    Never explained; you only see the whole by visiting them all.
 // main.js draws the rows (board and tavern) and calls these; state.life holds everything.
+import { storyOn } from './stories.js';
 import { hash2 } from './util.js';
 import { G } from './core/runtime.js';
 import { nearby, sellable } from './jobs.js';
@@ -165,6 +166,7 @@ export function residentRows(state, world, d, ctx) {
   // the home story
   const id = d.id, arcId = (L.arcs[id] && L.arcs[id].arc) || arcIdOf(d), A = ARCS[arcId];
   let a = L.arcs[id];
+  if (!storyOn('residents')) return rows;
   if (!A) return otherRows(state, L, d, ctx, rows);   // no story of its own here
   if (!a) { const p = pickPartner(world, d); a = { arc: arcId, step: 0, day: -1, homeName: d.name, partnerName: p ? p.name : d.name, partner: p ? p.id : null }; }
   if (a.done) rows.push({ key: id, after: A.after, who: A.who, dark: ARCS[arcId].steps[3].dark });
@@ -292,7 +294,7 @@ const FAR = 600;   // a harbour this far from Tama (0, -118) may keep one of the
  * its game and its dish, and only once the story has reached its later chapters (ok) */
 export function fragmentAt(state, d, ok) {
   const L = lifeOf(state);
-  if (!ok || L.fragAt[d.id]) return null;
+  if (!ok || L.fragAt[d.id] || !storyOn('fragments')) return null;
   const known = (L.arcs[d.id] && L.arcs[d.id].step > 0 ? 1 : 0) + (L.played[d.id] != null ? 1 : 0) + (L.ate[d.id] != null ? 1 : 0);
   if (known < 2) return { locked: true };
   if (Math.hypot(d.x, d.z + 118) > FAR) {   // far out: the next of the earlier dreams, while any is left

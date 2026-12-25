@@ -1,6 +1,7 @@
 // npm run workshop:story   Is the story whole? Reads the live game, checks the graph and that every link still stands in the code.
 //   node tools/workshop/story-check.mjs            the game as it is
 //   node tools/workshop/story-check.mjs --sheet    with the changes saved in docs/workshop/story.json
+// It also fails when a side story touches the main one, or the main one needs a side story (src/stories.js).
 //   node tools/workshop/story-check.mjs --quiet    only what is broken
 //   node tools/workshop/story-check.mjs --try      tries thousands of edits and checks that the story readapts every time
 // Exit code 1 when something can never happen, waits in a ring, or a link has gone from the code.
@@ -20,7 +21,7 @@ for (const b of base.beats) {
   if (read[f] === undefined) read[f] = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
   if (read[f] === null) drift.push(`${b.id}: src/${b.src} is gone`); else if (b.proof && !read[f].includes(b.proof)) drift.push(`${b.id}: "${b.proof}" is no longer in src/${b.src}`);
 }
-const P = check(S, F.banned), bad = P.filter((p) => p.level === 'break' || p.level === 'order' || p.level === 'words'), by = index(S);
+const P = check(S, F.banned), bad = P.filter((p) => p.level === 'break' || p.level === 'order' || p.level === 'words' || p.level === 'tie'), by = index(S);
 if (!arg('--quiet')) {
   console.log(`${S.beats.length} beats in ${S.lanes.length} storylines; ${reachable(S).size} can happen.`);
   for (const b of S.beats) if (b.kind === 'ending') { const r = route(S, b.id); console.log(`  ${r ? 'open  ' : 'SHUT  '} ${b.title}${r ? `, at least ${r.length} steps` : ''}`); }

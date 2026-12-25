@@ -84,7 +84,7 @@ export async function mountStory(root) {
 
   // ---- loose ends
   function drawLoose() {
-    const P = problems(), L = E.lanesOf(S), bad = P.filter((p) => ['break', 'order', 'words'].includes(p.level)), small = P.filter((p) => ['thin', 'unused'].includes(p.level)), dim = E.unled(S);
+    const P = problems(), L = E.lanesOf(S), bad = P.filter((p) => ['break', 'order', 'words', 'tie'].includes(p.level)), small = P.filter((p) => ['thin', 'unused'].includes(p.level)), dim = E.unled(S);
     const lead = (b) => S.beats.filter((x) => x.kind === 'goal' && x.id !== 'table' && x.part <= b.part && x.id !== b.id).pop();
     const card = (l) => h('section.s-loose', {}, h('h2', {}, l.name), h('p', {}, l.state === 'loose' ? 'Leads nowhere. Nothing in the story asks for it or changes because of it.' : ['Loose: ', l.ends.map((b, i) => [i ? ', ' : '', link(b.id)])]), h('p.small', {}, l.beats.map((b) => b.title).join(' > ')),
       E.ideasFor(l.id).map((i) => h('div.s-idea', {}, h('div', {}, h('b', {}, i.name), h('p', {}, i.why)), h('button.main', { type: 'button', onclick: () => take(E.join(S, i.by), 'Joined') }, 'Do this'))),

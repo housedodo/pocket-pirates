@@ -28,24 +28,25 @@ export const QUESTIONS = [
 ];
 const WATERS = { home: 'Home Sound', crown: 'Crown waters', free: 'Free Cays', lantern: 'Lantern waters', reef: 'Reef waters', drowned: 'Drowned waters', deep: 'Deep dread' };
 export const LANES = [
+  // kind (src/stories.js): 'side' stands alone and may not touch the main story; 'world' is there without a story; the rest is the main story
   { id: 'spine', name: 'The main story', note: "Mara's goals, the hut, the homecomings, the Table" },
   { id: 'questions', name: 'The seven questions', note: 'what the captain comes to understand' },
   { id: 'home', name: 'Signs near home', note: 'small wrong things, and the bells' },
   { id: 'free', name: 'Signs in the Free Cays' }, { id: 'crown', name: 'Signs in the Crown waters' }, { id: 'lantern', name: 'Signs in the Lantern waters' },
   { id: 'reef', name: 'Signs in the Reef' }, { id: 'drowned', name: 'Signs in the Drowned waters' },
-  { id: 'lost', name: 'The lost sailors' }, { id: 'letters', name: "R.'s letters" }, { id: 'threads', name: 'The seven threads', note: 'three wake in each voyage' },
+  { id: 'lost', name: 'The lost sailors' }, { id: 'letters', name: "R.'s letters" }, { id: 'threads', name: 'The four threads', note: 'awake in every voyage, each from its chapter' },
   { id: 'six', name: 'The six', note: 'three errands each' },
   { id: 'gear', name: 'Fitting out', note: 'what the ship must have to go on' }, { id: 'deeds', name: 'What you did', note: 'the page Mara reads aloud' },
-  { id: 'patience', name: 'The Patience' }, { id: 'widow', name: 'The Red Widow' }, { id: 'toll', name: 'The Toll' }, { id: 'quiet', name: 'The Quiet Hand' },
-  { id: 'hesk', name: 'Haven Hesk' }, { id: 'charter', name: 'The Charter' }, { id: 'hands', name: 'Hands for hire' }, { id: 'residents', name: 'Harbour residents' },
-  { id: 'wrecks', name: 'The named wrecks' }, { id: 'fragments', name: 'Pieces of an old story' }, { id: 'edge', name: 'The Edge' },
-  { id: 'ghosts', name: 'The ghost ships' }, { id: 'places', name: 'Strange places' }, { id: 'sea', name: 'The sea itself' }, { id: 'fair', name: 'Fair days' },
+  { id: 'patience', name: 'The Patience', kind: 'side', story: 'patience' }, { id: 'widow', name: 'The Red Widow', kind: 'side', story: 'widow' }, { id: 'toll', name: 'The Toll', kind: 'side', story: 'toll' }, { id: 'quiet', name: 'The Quiet Hand', kind: 'side', story: 'quiet' },
+  { id: 'hesk', name: 'Haven Hesk', kind: 'side', story: 'hesk' }, { id: 'charter', name: 'The Charter', kind: 'side', story: 'charter' }, { id: 'hands', name: 'The specialists', note: 'they only go to Haven Hesk', kind: 'side', story: 'hesk' }, { id: 'residents', name: 'Harbour residents', kind: 'side', story: 'residents' },
+  { id: 'wrecks', name: 'The named wrecks', kind: 'world' }, { id: 'fragments', name: 'Pieces of an old story', kind: 'side', story: 'fragments' }, { id: 'edge', name: 'The Edge', kind: 'side', story: 'edge' },
+  { id: 'ghosts', name: 'The ghost ships', kind: 'side', story: 'ghosts' }, { id: 'places', name: 'Strange places', kind: 'world' }, { id: 'sea', name: 'The sea itself', kind: 'world' }, { id: 'fair', name: 'Fair days', kind: 'world' },
 ];
 const at = (r) => (r <= 430 ? 1 : r <= 820 ? 2 : r <= 1250 ? 3 : r <= 1650 ? 4 : 5);
 
 export function buildStory(F) {
   const beats = [], put = (b) => { beats.push({ need: [], feeds: [], line: '', what: '', kind: 'scene', src: '', ...b }); return b.id; };
-  const lanes = LANES.map((l) => ({ ...l }));
+  const onStory = (id) => !!F.stories[id] && F.stories[id].kind !== 'off', lanes = LANES.filter((l) => !l.story || onStory(l.story)).map((l) => ({ ...l }));
 
   // ---- the main story: each goal follows the one before
   let last = null;
@@ -60,7 +61,7 @@ export function buildStory(F) {
   if (beat('hut')) Object.assign(beat('hut'), { what: 'Find the dark hut and throw the die once. Four times, once a chapter from III to VI, on another island each time.', feeds: [['weight', 'every throw at the hut weighs the last one']] });
   if (beat('hut') && beat('gossip')) { beat('gossip').what = 'Somebody tells the way to the hut: a voice on a pier, a bottle or a passenger, whichever comes first.'; }
   put({ id: 'diver', lane: 'spine', part: 6, title: 'The diver on the water', what: 'Once, after the first throw. Then the die lies back on the table.', need: ['hut'], src: 'systems/storybeats.js', proof: 'showDemoEnd', apart: 'CANON 7: nothing explains him' });
-  put({ id: 'putdown', lane: 'spine', kind: 'choice', pick: 'hutdie', part: 6, title: 'Set the die down', what: 'From the second hut on, put the die back without throwing. It is written down as a low throw, unless the Throwers\' Wreck has been read: then, once, nothing is.', need: ['hut'], src: 'table.js', proof: 'st.kept' });
+  put({ id: 'putdown', lane: 'spine', kind: 'choice', pick: 'hutdie', part: 6, title: 'Set the die down', what: 'From the second hut on, put the die back without throwing. It is written down as a low throw, unless the Throwers\' Wreck has been read: then, once, nothing is.', need: ['hut'], src: 'table.js', proof: 'st.kept', apart: 'CANON 2026-12-25: refusing opens no ending any more, it is only written down' });
   put({ id: 'throwmore', lane: 'spine', kind: 'choice', pick: 'hutdie', part: 6, title: 'Throw again at the hut', what: 'Every throw is written down and leans on the last one, up to 3 either way.', need: ['hut'], feeds: [['weight', 'more throws, more weight']], src: 'table.js', proof: 'export function finalThrow' });
 
   // ---- fitting out
@@ -70,7 +71,7 @@ export function buildStory(F) {
   gear('bell2', 3, 'Deep bell', 'Only in Reef yards.', ['bell1']);
   gear('boat2', 3, 'Boat with a lantern', 'Only in Lantern harbours. Into sea caves.', ['boat1']);
   gear('bell3', 4, 'Lamp bell', 'Only in Reef yards. For the dark.', ['bell2']);
-  gear('strong', 4, 'Lens lantern and a strong hull', 'The lens lantern in chapter V, and the best hull or the best sails in VI.', ['upgrade'], { src: 'objectives.js', proof: "'strong'" });
+// (the lens lantern and the strong hull are goals of their own: 'lens', 'strong')
   const wall = (id, part, title, what, need) => put({ id, lane: 'gear', kind: 'gate', part, title, what, need, src: id === 'wall3' ? 'objectives.js' : 'systems/passes.js', proof: id === 'wall3' ? 'export const gateRadius' : 'state.story.crossed' });
   put({ id: 'pass-light', lane: 'gear', part: 4, title: 'The light that does not turn', what: 'At night, learn the rhythm of a Guild light near the wall and stay on its line.', need: ['hut'], src: 'systems/passes.js', proof: 'LINE_HALF' });
   put({ id: 'pass-slick', lane: 'gear', part: 4, title: 'The slick through the wall', what: 'A road of glass water goes out through the fog.', need: ['hut'], src: 'systems/passes.js', proof: 'slick' });
@@ -132,14 +133,15 @@ export function buildStory(F) {
   put({ id: 'mara4', lane: 'questions', part: 6, title: "Mara's village comes back", what: 'Four short memories, spread over the voyage: the bell, the street, the door, the name she will not say.', need: ['hut'], line: F.memory[0] || '', src: 'table.js', proof: 'MARA_MEMORY', feeds: [['q6', 'the same bell, street and door']] });
 
   // ---- the Table and the endings
-  put({ id: 'table', lane: 'spine', kind: 'goal', part: 8, title: 'The Table by the Water', what: 'It stands for every captain who has thrown once, or understands three questions.', need: ['wall3', { any: ['hut', { n: 3, of: QUESTIONS.map(([n]) => 'q' + n) }] }], src: 'clues.js', proof: 'export const tableOpen' });
+  Object.assign(beat('table'), { title: 'The Table by the Water', what: 'It stands for every captain who has thrown once, or understands three questions.', need: [...beat('table').need, 'wall3', { any: ['hut', { n: 3, of: QUESTIONS.map(([n]) => 'q' + n) }] }], src: 'clues.js', proof: 'export const tableOpen' });
   put({ id: 'reading', lane: 'deeds', part: 8, title: 'Mara reads the page aloud', what: 'What the captain did, line by line. It leans on the last throw by at most 2.', need: ['table'], feeds: [['throw', 'deeds weigh the last throw']], src: 'systems/conduct.js', proof: 'export function reading' });
   put({ id: 'weight', lane: 'deeds', part: 8, title: 'What the book weighs', what: 'Earlier throws and deeds together, never more than 3 either way.', need: ['table'], feeds: [['throw', 'moves the last throw']], src: 'table.js', proof: 'export function bookWeight' });
   const last9 = (id, title, what, need = [], feeds = []) => put({ id, lane: 'spine', kind: 'choice', pick: 'table', part: 8, title, what, need: ['table', ...need], feeds, src: 'table.js', proof: id === 'tableask' ? "id: 'ask'" : `id: '${id}'` });
-  last9('throw', 'Throw the die', '20 is the Long Sleep, 10 to 19 Good Dreams, 1 to 9 She Rises.');
+  last9('throw', 'Throw the die', 'One to nine: She Rises. Ten or more: she writes it down, you sail on, and the Table stays. Once a day.');
   last9('tune', 'Hum the tune', "Needs the Two Players' tune.", ['CL-F1-a']);
   last9('sit', 'Sit in the other chair', 'Needs "Who sat before you?" in full.', ['q3full']);
-  last9('leave', 'Go back to the boat', 'Only for a captain who once set the die down, or threw no more than once.', [{ any: ['putdown', { not: 'throwmore' }] }]);
+  last9('leave', 'Go back to the boat', 'Nothing is over. The Table stays.');
+  Object.assign(beat('leave'), { src: 'main.js', proof: 'ENDINGS.leave.off', apart: 'CANON 2026-12-25: walking away is not an ending' });
   last9('errand', 'Pass the die round', 'Needs all six seated.', F.people.map((p) => `${p.id}3`));
   put({ id: 'tableask', lane: 'spine', part: 8, title: 'Ask her who counts', what: 'Once. She writes one word. Then the choices come back.', need: ['table', 'q1'], src: 'table.js', proof: "id: 'ask'", apart: 'CANON 2026-11-12: she writes YOU, never explained' });
   const by = { sleep: 'throw', dreams: 'throw', rises: 'throw', tune: 'tune', leave: 'leave', sit: 'sit', errand: 'errand' };
@@ -164,10 +166,10 @@ export function buildStory(F) {
   // ---- the crews
   const crew = Object.fromEntries(F.crews.map((c) => [c.id, c.line])), R = (id, lane, part, title, what, need, o = {}) => put({ id, lane, part, title, what, need, src: 'systems/raiders.js', ...o });
   R('pat1', 'patience', 3, 'The Patience asks for help', 'A family on a patched sloop.', ['tavern'], { line: crew.beggars, proof: "name: 'the Patience'" });
-  R('pathelp', 'patience', 3, 'Help the family', 'Water, a patch kit or a coin.', ['pat1'], { kind: 'choice', pick: 'patience', proof: "case 'cw_water'", feeds: [['reading', 'helped'], ['h-spicer', 'she joins a captain who was kind']] });
-  R('patrob', 'patience', 3, 'Take what they have', 'They had almost nothing.', ['pat1'], { kind: 'choice', pick: 'patience', proof: 'They had almost nothing', feeds: [['reading', 'robbed'], ['pathelp', 'after it they do not ask']] });
+  R('pathelp', 'patience', 3, 'Help the family', 'Water, a patch kit or a coin.', ['pat1'], { kind: 'choice', pick: 'patience', proof: "case 'cw_water'" });
+  R('patrob', 'patience', 3, 'Take what they have', 'They had almost nothing.', ['pat1'], { kind: 'choice', pick: 'patience', proof: 'They had almost nothing', feeds: [['pathelp', 'after it they do not ask']] });
   R('pat2', 'patience', 3, "The husband's boat", 'The second time, they mark a wreck on the chart.', ['pathelp'], { proof: "revealWreck(G.world, 'husband'", feeds: [['w-husband', 'puts it on the chart']] });
-  R('pat3', 'patience', 3, 'The stilt hut is lit', 'The third time. They live on the Sandbar Cays from then on.', ['pat2'], { proof: 'patienceHome', feeds: [['reading', 'helped to the end']] });
+  R('pat3', 'patience', 3, 'The stilt hut is lit', 'The third time. They live on the Sandbar Cays from then on.', ['pat2'], { proof: 'patienceHome' });
   R('wid1', 'widow', 3, 'The Red Widow comes alongside', 'Captain Vosk hunts a ship like the Gull, lower in the water.', ['tavern'], { line: crew.wolves, proof: "name: 'the Red Widow'" });
   R('wid2', 'widow', 4, 'Struck a second time', '"You again. Not you. Never you."', ['wid1'], { proof: 'You again. Not you.' });
   R('wid3', 'widow', 7, 'The Red Widow, adrift', 'Nobody aboard. The last line of her log: "She was ours all along."', ['wid2', 'wall2'], { proof: 'She was ours all along' });
@@ -182,14 +184,13 @@ export function buildStory(F) {
   // ---- Haven Hesk, the Charter, the hands, the residents
   const K = (id, part, title, what, need, o = {}) => put({ id, lane: 'hesk', part, title, what, need, src: 'systems/foghaven.js', proof: 'havenOpen', ...o });
   K('hesk1', 4, 'Hesper, alone in the fog', 'Haven Hesk is empty. Only the keeper stayed.', ['riddle2']);
-  K('heskgive', 4, 'Bring food and people', 'The harbour comes back, stage by stage.', ['hesk1'], { kind: 'choice', pick: 'hesk', feeds: [['reading', 'the lights back on']] });
-  K('heskleave', 4, 'Stay away too long', 'She is gone. A note under a lamp.', ['hesk1'], { kind: 'choice', pick: 'hesk', feeds: [['reading', 'a note under a lamp']] });
-  K('heskhome', 6, 'A home port', "The great works: a stone quay, glass for the light, a bell.", ['heskgive'], { proof: 'WORKS', feeds: [['wall2', 'supplies close to the far sea']] });
+  K('heskgive', 4, 'Bring food and people', 'The harbour comes back, stage by stage.', ['hesk1'], { kind: 'choice', pick: 'hesk' });
+  K('heskleave', 4, 'Stay away too long', 'She is gone. A note under a lamp.', ['hesk1'], { kind: 'choice', pick: 'hesk' });
+  K('heskhome', 6, 'A home port', "The great works: a stone quay, glass for the light, a bell.", ['heskgive'], { proof: 'WORKS' });
   for (const c of F.charters) put({ id: 'ch-' + c.id, lane: 'charter', kind: 'gear', part: 3, title: c.name, what: `${c.cost} gold, once known in those waters.`, line: c.line, need: ['tavern'], src: 'systems/charter.js', proof: `${c.id}:` });
   put({ id: 'road', lane: 'charter', part: 6, title: 'The Charter Road', what: 'All four signed: lit buoys from Tama to the Sunken Street, and storms do half the harm on it.', need: F.charters.map((c) => 'ch-' + c.id), feeds: [['CL-D1-a', 'a safe road to the Sunken Street'], ['g-drowned', 'the same road']], src: 'systems/charter.js', proof: 'const ROAD' });
-  const EARN = { gunner: [['spare', 'hunt']], spicer: [['pathelp', 'job']], diver: ['bell1'] };
-  for (const h of F.hands) put({ id: 'h-' + h.id, lane: 'hands', part: h.id === 'gunner' ? 4 : 3, title: `${h.name}, ${h.job}`, what: `${h.how} ${h.text.charAt(0).toUpperCase() + h.text.slice(1)}.`, line: h.line, need: ['tavern', ...(EARN[h.id] || []).map((e) => (Array.isArray(e) ? { any: e } : e))], feeds: [['reading', 'a hand who walks off is on the page'], ...(h.id === 'diver' ? [['g-reef', 'half again as much air']] : [])], src: 'systems/hands.js', proof: h.name });
-  for (const a of F.residents) put({ id: 'a-' + a.id, lane: 'residents', part: 2, title: a.who, what: 'Four visits, one harbour, one ending.', line: a.line, need: ['job'], feeds: [['reading', 'a story seen to the end']], src: 'harbourlife.js', proof: `${a.id}: { who:` });
+  for (const h of F.hands) put({ id: 'h-' + h.id, lane: 'hands', part: 4, title: `${h.name}, ${h.job}`, what: `${h.how} ${h.text.charAt(0).toUpperCase() + h.text.slice(1)}.`, line: h.line, need: ['hesk1'], src: 'systems/hands.js', proof: 'export const HANDS' });
+  for (const a of F.residents) put({ id: 'a-' + a.id, lane: 'residents', part: 2, title: a.who, what: 'Four visits, one harbour, one ending.', line: a.line, need: ['job'], src: 'harbourlife.js', proof: `${a.id}: { who:` });
 
   // ---- wrecks, pieces, the Edge, ghosts, places, the sea, fair days
   for (const w of F.wrecks) put({ id: 'w-' + w.id, lane: 'wrecks', part: at(w.r), region: w.region, title: w.name.charAt(0).toUpperCase() + w.name.slice(1), what: 'Heard of on a pier, then found. Gold.', line: w.line, need: [w.r > 1650 ? 'wall2' : w.r <= 430 ? 'harbour' : 'chart'], src: 'systems/wrecks.js', proof: `id: '${w.id}'` });
@@ -210,20 +211,22 @@ export function buildStory(F) {
   put({ id: 'race', lane: 'fair', part: 2, title: 'The Sunday race', what: 'Four boats off Tama and a purse.', need: ['tack'], src: 'systems/race.js', proof: 'committee boat', apart: 'CANON 2026-11-19: found by the player, nothing points at it' });
   put({ id: 'paper', lane: 'fair', part: 2, title: 'The Harbour Tidings', what: 'Every Friday. The higher the dread, the less it sounds like a paper.', need: ['job'], src: 'newspaper.js', proof: 'PAPER_DAY', apart: 'part of the slow burn: the same thing turning strange' });
 
+  // what is off (src/stories.js) is not on the map: its beats go, with every sign and influence of theirs. A plain need for one stays, and
+  // the check then says so
+  const gone = (b) => !lanes.some((l) => l.id === b.lane) || (b.id === 'diver' && !onStory('diver')) || (/^(th-|CL-T-)/.test(b.id) && !onStory(b.id.replace(/^(th-|CL-T-)/, '')));
+  const out = new Set(beats.filter(gone).map((b) => b.id)), kept = beats.filter((b) => !out.has(b.id));
+  for (const b of kept) {
+    b.feeds = b.feeds.filter(([to]) => !out.has(to)); for (const c of b.need) if (c.signs) c.of = c.of.filter((id) => !out.has(id));
+    if ((lanes.find((l) => l.id === b.lane) || {}).kind === 'side') b.apart = b.apart || 'a side story: CANON 2026-12-25';
+  }
+  beats.length = 0; beats.push(...kept);
+
   return { parts: PARTS.map((p) => ({ ...p })), lanes, beats };
 }
 
 /** ways to join a loose storyline to the rest, using only what the game already shows. `by` is what the engine does if you take it. */
 export const IDEAS = {
-  widow: [
-    { name: 'Make her last log a sign for "Who sat before you?"', why: 'It already says so: "She was ours all along." Reading it would count like the Name Wall does, and "Your Seat" gets one more way in.', by: { sign: 'wid3', q: 3, region: 'drowned' } },
-    { name: 'Lead from her log to the wreck like the Gull', why: 'Both are "lower in the water". The log would put that wreck on the chart, so two loose ends become one short story.', by: { lead: 'wid3', to: 'w-gull', how: 'puts it on the chart', need: true, sign: 'w-gull', q: 3, region: 'drowned' } },
-  ],
-  toll: [{ name: 'Make the third page a sign for "Who counts?"', why: 'Our ship on every page ahead, in our own hand. It says the same thing as the Customs Pier ledger.', by: { sign: 'toll3', q: 1, region: 'crown' } }],
-  quiet: [{ name: 'Make "We know" a sign for "What does a throw cost?"', why: 'They ask for the number and know it already. The game even stores the answer and never uses it.', by: { sign: 'qh2', q: 4, region: 'deep' } }],
   wrecks: [
     { name: 'Two wrecks become signs', why: 'The payship\'s coins of a year not come yet belong to "Who counts?"; the ship like the Gull belongs to "Who sat before you?". The rest stay scenery with gold.', by: { list: [{ sign: 'w-payship', q: 1, region: 'crown' }, { sign: 'w-gull', q: 3, region: 'drowned' }] } },
   ],
-  fragments: [{ name: 'Count the pieces as one sign', why: 'Three pieces in the book would count once for "What does a throw cost?": the rhyme, the egg ledger and the carving all speak of counting.', by: { sign: 'frag', q: 4, region: 'free' } }],
-  ghosts: [{ name: 'Put them down as standing alone', why: 'They are legends, not part of the mystery. Saying so once keeps them out of every later check.', by: { apart: 'ghost6', reason: 'the owner: legends of the sea, not part of the mystery' } }],
 };

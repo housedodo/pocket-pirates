@@ -1,33 +1,30 @@
 // Conduct: what the captain did, beside what the captain understood (owner, 2026-11-28: "instead of finding out questions and asking
 // them in the end, what other way could one be judged at the table... think of Undertale"; then "she reads the book aloud"). The clues still decide what the captain may understand at the Table; conduct is the second scale: the
 // voyage's record of deeds, never shown as a number.
-//   mercy  raiders let go when they struck, passengers carried, parcels and commissions delivered, the six's and residents' stories seen
-//          to the end, the family on the Patience helped, Haven Hesk brought back
-//   harm   raiders run down after they struck, the Patience robbed, Haven Hesk lost, hands who walked off, the bright fish sold (salt)
+//   mercy  raiders let go when they struck, passengers carried, parcels and commissions delivered, the six's stories seen to the end
+//   harm   raiders run down after they struck, hands who walked off, the bright fish sold (salt)
+// The side stories (stories.js: Haven Hesk, the Patience, the residents) are not on the page and weigh nothing (owner, 2026-12-25).
 // At the Table, before anything else, Mara reads the page aloud (READING). Conduct adds its own weight to the book's (table.js
 // bookWeight). The two ends of the scale once had endings of their own; those were cut (owner, 2026-12-24): now they only change how
 // the page is read (the last line of READING) and, for heavy harm, how the six sit at the Table (seats.js CHAIRS.heavy).
 // On the way there harbours say what is said of you (pierWord), so the reckoning never comes out of nowhere. Full game only.
 import { state } from '../core/state.js';
-import { haven } from './foghaven.js';
 
 export const CLEAN_MERCY = 30, HEAVY_HARM = 20, HEAVY_HUNTED = 3, WEIGHT_PER = 12;   // tune by hand
 
 export function record(st = state) {
   const s = st.stats || {}, D = (st.story && st.story.deeds) || {}, crews = (st.story && st.story.crews) || {}, beg = crews.beggars || {};
-  const arcs = (st.life && st.life.arcs) || {}, residents = Object.values(arcs).filter((a) => a && a.done).length;
-  let restored = false, lost = false; try { const h = haven(); restored = h.r >= 0.999; lost = h.stage === 'forsaken'; } catch (e) { /* no world yet */ }
   const salt = !!(st.story && st.story.marks && st.story.marks.salt);
   return {
     parcels: (s.deliveries || 0) + (s.commissions || 0), carried: s.passengers || 0, spared: D.spared || 0, hunted: D.hunted || 0,
-    fought: Math.max(0, (s.sunk || 0) - (D.hunted || 0)), stories: (s.patrons || 0) + residents, helped: beg.helped || 0, robbed: beg.refused || 0,
-    restored, lost, left: D.left || 0, salt,
+    fought: Math.max(0, (s.sunk || 0) - (D.hunted || 0)), stories: s.patrons || 0, robbed: beg.refused || 0,   // (robbed: only for what a quay says of you, pierWord)
+    left: D.left || 0, salt,
   };
 }
 export function scores(st = state) {
   const r = record(st);
-  const mercy = r.spared * 3 + r.carried + r.parcels * 0.5 + r.stories * 3 + r.helped * 3 + (r.restored ? 8 : 0);
-  const harm = r.hunted * 4 + r.robbed * 5 + (r.lost ? 8 : 0) + r.left * 2 + (r.salt ? 3 : 0);
+  const mercy = r.spared * 3 + r.carried + r.parcels * 0.5 + r.stories * 3;
+  const harm = r.hunted * 4 + r.left * 2 + (r.salt ? 3 : 0);
   return { mercy, harm, r };
 }
 /** table.js: conduct's own weight on the last throw (-2..2), added to the book's */
@@ -49,8 +46,6 @@ export function reading(st = state) {
   out.push(r.carried ? `"Carried: ${say(r.carried)}. ${r.carried === 1 ? 'Set down where they asked.' : 'Each one set down where they asked.'}"` : '"Nobody carried."');
   if (r.spared || r.hunted) out.push(r.hunted ? `"Ships that struck to us: ${say(r.spared + r.hunted)}. ${cap(say(r.hunted))} run down." Beside each of those, a small line, all the same length.` : `"Ships that struck to us: ${say(r.spared)}. Every one let go." There is nothing drawn beside them.`);
   if (r.fought) out.push(`"Ships that came at us and went down: ${say(r.fought)}."`);
-  if (r.helped || r.robbed) out.push(r.robbed ? '"The family on the patched sloop: robbed." Mara stops, reads it again, and goes on.' : '"The family on the patched sloop: helped."');
-  if (r.restored) out.push('"Haven Hesk: the lights back on."'); else if (r.lost) out.push('"Haven Hesk: a note under a lamp."');
   if (r.stories) out.push(`"Stories seen to the end, in other people's harbours: ${say(r.stories)}."`);
   if (r.left) out.push(`"Hands who walked down the gangplank: ${say(r.left)}."`);
   out.push(x === 'clean' ? '"The rest of the page is clean," Mara says. "She has not written anything else."' : x === 'heavy' ? '"There is more," Mara says, and does not read it.' : '"That is all of it, Captain."');

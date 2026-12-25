@@ -10,6 +10,7 @@
 // it, nothing marks it. Full game only. The look is systems/edgeworld.js.
 import * as THREE from 'three';
 import { rt } from '../core/runtime.js';
+import { storyOn } from '../stories.js';
 import { state } from '../core/state.js';
 import { renderer, ocean, scene, camera, post } from '../core/engine.js';
 import { buildEdgeWorld, disposeEdgeWorld, eyesTick } from './edgeworld.js';
@@ -207,7 +208,7 @@ export function edgeTick({ dt, dread, ship, quiet, world, fadeEl, onDone }) {
   if (!rt.edge) {
     if (state.story.edgeRun) { startEdge(ship, fadeEl, state.story.edgeRun); if (state.story.edgeRun.over) { finish(ship, world, 'over', true); onDone('over'); return; } }
     else {
-      if (state.story.edge !== undefined || dread < 0.9 || quiet) return;
+      if (!storyOn('edge') || state.story.edge !== undefined || dread < 0.9 || quiet) return;
       if ((tryT -= dt) > 0) return; tryT = 2;
       const c = clearFor(ship, world); if (!c) return;
       startEdge(ship, fadeEl, null, c);

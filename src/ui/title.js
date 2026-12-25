@@ -2,7 +2,8 @@
 // New voyage, the dev thread chooser, and the opening cinematic over Tama (begin, skip, end). State in rt (titleScene, introT...).
 import { overTitle, gameOver } from '../systems/endgame.js';
 import { TITLE_SCENES, drawTitleLogo } from '../title.js';
-import { THREAD_DEFS, pickAwake } from '../marks.js';
+import { THREAD_DEFS } from '../marks.js';
+import { storyOn } from '../stories.js';
 import { params, store, saved, DEV, session, SAVE_KEY, THREADS_KEY } from '../core/config.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -91,8 +92,8 @@ export function initTitle1() {
     if (DEV && !params.get('threads')) btn.style.display = '';
     const cur = () => store.get(THREADS_KEY) || { mode: 'seeded', ids: [] };
     const render = () => {
-      const c = cur(), seeded = pickAwake(state.seed);
-      $('thSeed').textContent = `(this seed wakes: ${seeded.map((id) => THREAD_DEFS.find((t) => t.id === id).name).join(', ')})`;
+      const c = cur();
+      $('thSeed').textContent = `(${THREAD_DEFS.filter((t) => storyOn(t.id)).map((t) => t.name).join(', ')})`;
       panel.querySelectorAll('input[name=thmode]').forEach((r) => { r.checked = r.value === c.mode; });
       $('thList').innerHTML = THREAD_DEFS.map((t) => `<label class="throw ${c.mode === 'chosen' ? '' : 'off'}"><input type="checkbox" data-id="${t.id}" ${c.mode === 'chosen' && (c.ids || []).includes(t.id) ? 'checked' : ''} ${c.mode === 'chosen' ? '' : 'disabled'}> <span>${t.name}</span> <small>${t.note}</small> ${t.built ? '' : '<em>not built</em>'}</label>`).join('');
     };

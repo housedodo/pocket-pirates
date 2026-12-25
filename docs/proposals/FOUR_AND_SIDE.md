@@ -1,8 +1,9 @@
 # Four main stories, and side stories that stand alone
 
-Proposal, 2026-12-25. The owner's brief: four main story endings (She Rises, Your Seat, the other captains, The Tune Is Kept); side
+2026-12-25. The owner's brief: four main story endings (She Rises, Your Seat, the other captains, The Tune Is Kept); side
 stories as a separate endeavour, not tied to the main story and playable without it, though progress is still needed to reach
-their places; Haven Hesk is a side story. Nothing here is built. What is marked **you decide** is open.
+their places; Haven Hesk is a side story. **Built 2026-12-25, as written** (owner: "yes, build it as written"). Both open questions were answered with the proposal:
+the seventh chair is the player's, and a high throw means you sail on.
 
 ## 1. The one rule
 
@@ -33,11 +34,10 @@ The only link that stays is the fog: a chapter opens the water, and the side sto
 - She Rises is the spine: everybody plays it. The other three are earned beside it, and any number of them can be open at the Table.
 - The Bell Below, the Colour, the Other Captain and Music out of the Fog are awake in every game. Today three of seven are picked at random.
 - The six are already spread over the waters in the order the chapters open them, so their errands do not move.
-- **You decide: the seventh captain.** There are six people and the seventh chair is the player's. I would keep that: it joins this story to Your Seat.
+- **The seventh captain** is the player: there are six people, and the seventh chair joins this story to Your Seat.
 
-**You decide: a high throw.** Today a throw can also end in the Long Sleep or Good Dreams, and walking away is the Unseen Throw. I would let
-all three stop being endings: she writes it down, you sail on, and the Table is still there. A low throw is She Rises. The die stays a real
-risk, and side stories can still be finished after a good throw.
+**A high throw** (ten or more) is written down, you sail on, and the Table is still there, one throw a day. Walking away is the same. The Long Sleep,
+Good Dreams and the Unseen Throw are not endings any more. A low throw is She Rises.
 
 ## 3. The side stories
 

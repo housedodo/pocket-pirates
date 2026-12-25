@@ -10,6 +10,7 @@
 // screen-door (Bayer) fade for appearing and vanishing, tattered sails (stepped holes that flicker) and slow vertex waves in the sail. A depth pre-pass
 // (colour off) lets only the nearest layer of the ship show, so the hull is not a jumble of its own back faces. At night the body goes dark with the world
 // but the rim and a faint self-light stay: that is the ghosts' "light at night" (CANON 2026-11-18), with no lantern.
+import { storyOn } from './stories.js';
 import * as THREE from 'three';
 import { buildIslandShip, tuneRig } from './islandships.js';
 import { psxMaterial, getAtlas } from './psx.js';
@@ -208,6 +209,7 @@ export class GhostShips {
     this.clock += dt;
     const ship = ctx.ship, c = this.cur;
     if (!c) {
+      if (!storyOn('ghosts')) return;   // resting (stories.js)
       this.scan -= dt; if (this.scan > 0) return; this.scan = 1;
       const hut = !!(state.hut && state.hut.rolls && state.hut.rolls.length), key = this.nightKey();
       for (const id of GHOST_ORDER) {

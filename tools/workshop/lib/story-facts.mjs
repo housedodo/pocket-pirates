@@ -9,7 +9,7 @@ const text = (v, c) => { try { const t = typeof v === 'function' ? v(c) : v; ret
 export async function storyFacts(root = REPO) {
   const real = console.warn, err = console.error; console.warn = () => {}; console.error = () => {};
   const g = await openGame(root);
-  const [O, C, T, S, M, H, Ch, Th, W, R, P, L, LMs, Gear] = await Promise.all(['objectives.js', 'clues.js', 'table.js', 'seats.js', 'marks.js', 'systems/hands.js', 'systems/charter.js', 'threads.js', 'systems/wrecks.js', 'systems/raiders.js', 'places.js', 'harbourlife.js', 'landmarks.js', 'systems/gearplay.js'].map((m) => g.load(m)));
+  const [O, C, T, S, M, H, Ch, Th, W, R, P, L, LMs, Gear, ST] = await Promise.all(['objectives.js', 'clues.js', 'table.js', 'seats.js', 'marks.js', 'systems/hands.js', 'systems/charter.js', 'threads.js', 'systems/wrecks.js', 'systems/raiders.js', 'places.js', 'harbourlife.js', 'landmarks.js', 'systems/gearplay.js', 'stories.js'].map((m) => g.load(m)));
   console.warn = real; console.error = err;
   const ctx = { state: { story: {}, goals: { i: 0 }, stats: {}, hut: { rolls: [] } } };
   const lm = LMs.LM, at = {};
@@ -21,7 +21,8 @@ export async function storyFacts(root = REPO) {
     sides: O.SIDE_GOALS.map((x) => ({ id: x.id, title: x.title, text: text(x.text, ctx) })),
     clues: C.CLUES.map((c) => ({ id: c.id, region: c.region, q: c.q, w: c.w, cap: c.cap, gear: !!c.gear, line: c.line, at: at[c.id] || null })),
     banned: C.BANNED.source,
-    endings: Object.entries(T.ENDINGS).map(([id, e]) => ({ id, title: e.title, line: e.lines.join(' '), dark: !!e.dark })),
+    stories: ST.STORIES,
+    endings: Object.entries(T.ENDINGS).filter(([, e]) => !e.off).map(([id, e]) => ({ id, title: e.title, line: e.lines.join(' '), dark: !!e.dark })),
     memory: (T.MARA_MEMORY || []).map((m) => (typeof m === 'string' ? m : m.text || m.line || '')),
     people: S.PEOPLE.map((p) => ({ id: p.id, name: p.name, at: p.at, to: p.to, job: p.job, meet: p.meet, thing: p.thing.name, left: p.left, steps: p.steps.map((s) => ({ type: s.type, ask: s.ask })) })),
     threads: M.THREAD_DEFS.map((t) => ({ id: t.id, name: t.name, note: t.note, region: Th.THREAD_REGION[t.id] })),

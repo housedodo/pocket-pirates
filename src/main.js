@@ -50,7 +50,7 @@ import { Fishing } from './fishing.js';
 import { Combat } from './combat.js';
 import './sectors.js';
 import { markSeen, isKnown, levels as clueLevels, tableOpen } from './clues.js';
-import { tableOptions, ENDINGS, EPILOGUE, ARRIVAL, EDGE_ASK } from './table.js';
+import { tableOptions, ENDINGS, EPILOGUE, ARRIVAL, ARRIVAL_BARE, SAILED, thrownToday, EDGE_ASK } from './table.js';
 import { cardFor, dreamsSetup, unpixelate } from './endcards.js';
 import { RIB_POOL, inRibPool } from './ribcage.js';
 import { NAMED_SEED } from './namedisles.js';
@@ -60,6 +60,7 @@ import { paintStill } from './cavescene.js';
 import { Objectives, MUSINGS, MAIN_GOALS, THROWS, homesReached, unlocked, gateRadius, goalText, goalReached } from './objectives.js';
 import { hutTick, initHuts, spent, throwOver, tone } from './systems/hutmove.js';
 import { told } from './systems/hutword.js';
+import { storyOn } from './stories.js';
 import { slipTick, lineFor, level, warnBetween } from './ui/between.js';
 import { homeTick as homeChange, maraSilent } from './systems/homecoming.js';
 import './customize.js';
@@ -1119,16 +1120,17 @@ function openTable(arrive = false) {
   const opts = tableOptions(state), memory = (state.story.maraMem || 0) >= 4, again = tableAgain();
   const ask = tableGctx().edge === 'out' && !state.story.edgeAsk ? EDGE_ASK : ''; if (ask) state.story.edgeAsk = 1;   // the questions are said, once (table.js)
   rt.cardBusy = false; openModal('card'); audio.play('card'); rt.tableCard = true;   // closeModal clears it
-  rt.cardNext = () => { closeModal(); showEnding('leave'); };   // Sail on without choosing is going back to the boat: the Unseen Throw (owner, 2026-11-19)
+  rt.cardNext = () => { closeModal(); if (!ENDINGS.leave.off) showEnding('leave'); };   // Sail on: back to the boat, and nothing is over (owner, 2026-12-25)
   const done = $('cardDone'), out = (t, next) => { $('cardOut').textContent = t; cardEl.classList.add('out'); done.style.display = ''; done.textContent = 'Go on'; cardEl.querySelectorAll('#cardChoices button').forEach((b) => { b.disabled = true; }); rt.cardBusy = 'done'; rt.cardNext = next; };
-  renderCard({ icon: 'pip', art: paintStill('table', `table|${tableGctx().edge}`), title: 'THE TABLE BY THE WATER', dark: true, text: `${ARRIVAL}${again.line ? ` ${again.line}` : ask ? ` ${ask}` : memory ? ' Mara, quietly: "I do not think we are here to throw."' : ''}`,
+  renderCard({ icon: 'pip', art: paintStill('table', `table|${tableGctx().edge}`), title: 'THE TABLE BY THE WATER', dark: true, text: `${tableGctx().edge === 'none' ? ARRIVAL_BARE : ARRIVAL}${thrownToday(state) ? ` ${SAILED.wait}` : again.line ? ` ${again.line}` : ask ? ` ${ask}` : memory ? ' Mara, quietly: "I do not think we are here to throw."' : ''}`,
     choices: opts.map((o) => ({ label: o.label, id: o.id })) }, (ch) => {
     if (rt.cardBusy) return; rt.cardBusy = true;
     if (ch.id === 'throw') {
       const r = tableThrow(); audio.play('roll_d20', { rate: 0.8 });   // after She Rises and a return: the same face again
-      state.hut = state.hut || { rolls: [], wins: 0, fails: 0, lastDay: -1, visits: 0 }; state.hut.rolls.push({ n: r.n, day: state.dayN, last: true });
+      state.hut = state.hut || { rolls: [], wins: 0, fails: 0, lastDay: -1, visits: 0 }; state.hut.rolls.push({ n: r.n, day: state.dayN, last: true }); state.story.tableDay = state.dayN;
+      if (!r.end) state.notes.push({ text: SAILED.book(r.n), dark: true });
       const words = ['', 'one', 'two', 'three'];
-      out(`The die clatters across the table. ${r.n}.${r.w ? ` She turns the book round. It ${r.w > 0 ? 'gives' : 'takes'} ${words[Math.abs(r.w)]}.` : ''}`, () => { closeModal(); showEnding(r.end, r); });
+      out(`The die clatters across the table. ${r.n}.${r.w ? ` She turns the book round. It ${r.w > 0 ? 'gives' : 'takes'} ${words[Math.abs(r.w)]}.` : ''}${r.end ? '' : ` ${SAILED.said}`}`, () => { closeModal(); if (r.end) showEnding(r.end, r); else { autosave(); after(3, () => objectives.mate.say(SAILED.mara)); } });
     } else if (ch.id === 'ask') {   // she does not tell sailors apart: to her they are all one, the sailor (CANON 2026-11-12). Never explained.
       state.story.asked = 1;
       out('She writes your question on a clean line: WHO COUNTS? Under it, one word. YOU. Every line above it, as far back as the book goes, ends with the same word.', () => { closeModal(true); openTable(); });
@@ -1355,6 +1357,7 @@ function frame() {
     if (rt.edge) want = rt.edge.windTo;   // at the Edge the air goes over the lip too (systems/edge.js)
     wind.dir += angleDiff(wind.dir, want) * Math.min(1, dt * 0.45);   // the felt wind swings round over a few seconds
   }
+  if (!storyOn('diver') && state.hut && state.hut.rolls.length && !state.story.glimpse) state.story.glimpse = 1;   // he does not come (stories.js); the hush that waits for him must not wait either
   { // the glimpse: once, a little while after you sail away from your first throw at the hut
     const hd = world.hutDesc;
     if (hd && world.hutShown && Math.hypot(ship.pos.x - hd.x, ship.pos.z - hd.z) < 400) rt.quietUntil = Math.max(rt.quietUntil, rt.tNow + 30);   // the hut is within about 30 s of sailing

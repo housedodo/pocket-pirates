@@ -1,7 +1,5 @@
-import { hash2 } from './util.js';
-
-// MULTIPLE PATHS (Story Bible): the seven threads, the Tide that wakes some of them, and the Marks they leave on the captain.
-// Pure data and two tiny functions, so the log, the title screen and the game can all use it.
+// MULTIPLE PATHS (Story Bible): the seven threads (which are awake: stories.js) and the Marks they leave on the captain.
+// Pure data and one tiny function, so the log, the title screen and the game can all use it.
 export const THREAD_DEFS = [
   { id: 'bell', name: 'The Bell Below', built: true, note: 'listening for a bell under a wreck' },
   { id: 'coin', name: "The Ferryman's Coin", built: true, note: 'a passenger who pays with a worn coin' },
@@ -12,11 +10,6 @@ export const THREAD_DEFS = [
   { id: 'captain', name: 'The Other Captain', built: true, note: 'a ship like yours with the wrong colours' },
 ];
 export const THREAD_IDS = THREAD_DEFS.map((t) => t.id);
-
-/** The Tide of Threads: the voyage's seed wakes 3 of the 7. The same seed always wakes the same three. */
-export function pickAwake(seed, n = 3) {
-  return THREAD_IDS.map((id, i) => ({ id, k: hash2(seed, i + 3, 77) })).sort((a, b) => a.k - b.k || (a.id < b.id ? -1 : 1)).slice(0, n).map((o) => o.id);
-}
 
 /** Marks: hidden tags the world reads. Shown only as a line on the Standing page, in the world's own words. */
 export const MARK_DEFS = {

@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import { shoreR } from './world.js';
 import { waveHeight } from './ocean.js';
 import { hash2 } from './util.js';
-import { THREAD_IDS, pickAwake } from './marks.js';
+import { THREAD_IDS } from './marks.js';
+import { STORIES, storyOn } from './stories.js';
+import { chapterOf } from './objectives.js';
 import { sectorAt } from './sectors.js';
 // each thread belongs to a region (owner's mapping, CANON 2026-11-12); its site is looked for there first, then anywhere as before
 export const THREAD_REGION = { raven: 'reef', music: 'free', bell: 'lantern', coin: 'crown', house: 'crown', captain: 'reef', colour: 'drowned', hollow: 'drowned' };
@@ -30,18 +32,8 @@ function ditherTexture() {   // a radial dither: solid in the middle, thinning o
   return t;
 }
 
-// which three wake (owner, 2026-11-28, from the story review: "with the fixed seed every new game woke the same 3 of 7, and four never showed"):
-// chosen once per save, not by the world's seed, and leaning to the threads this player's earlier voyages did not have (kept in the
-// browser, hoist.threadsSeen). The map stays the same; the stories in it change.
-function pickForSave(seed) {
-  let seen = {};
-  try { seen = JSON.parse(localStorage.getItem('hoist.threadsSeen') || '{}') || {}; } catch (e) { seen = {}; }
-  const salt = Math.floor(Math.random() * 1e9);
-  const order = pickAwake((seed ^ salt) >>> 0, THREAD_IDS.length);   // a fresh shuffle for this save
-  const pick = order.map((id, i) => ({ id, k: (seen[id] || 0) * 10 + i })).sort((a, b) => a.k - b.k).slice(0, 3).map((o) => o.id);
-  try { for (const id of pick) seen[id] = (seen[id] || 0) + 1; localStorage.setItem('hoist.threadsSeen', JSON.stringify(seen)); } catch (e) { /* no storage: still a fresh three */ }
-  return pick;
-}
+// which wake (owner, 2026-12-25, replacing "three of seven, by chance"): the four that belong to the main stories (stories.js), in every
+// game, each from its chapter on. One an older save has already begun goes on at once.
 export class Threads {
   constructor(scene, world, state) {
     this.scene = scene; this.world = world; this.state = state; this.meshes = new Map(); this.tex = null;
@@ -107,14 +99,17 @@ export class Threads {
   /** one rumour line per awake thread, for the tavern and the quay */
   clueLines() { const o = []; this.each((m) => { if (m.clue) o.push(m.clue()); }); return o; }
   get c() { return this.awake('colour') ? this.state.story.colour : null; }
-  /** which threads this voyage has awake (the Tide of Threads). `choice` is a dev override: an array of ids, or null for "by the seed". */
+  /** which threads this voyage has awake (the Tide of Threads). `choice` is a dev override: an array of ids, or null for the main stories' four. */
   setup(choice) {
     const st = this.state.story;
-    if (Array.isArray(choice)) st.threads = choice.filter((id) => THREAD_IDS.includes(id));
-    else if (!Array.isArray(st.threads)) st.threads = st.colour ? ['colour'] : pickForSave(this.state.seed);   // a voyage from before the Tide had only the Colour
+    this.chosen = Array.isArray(choice);   // a tester's own choice waits for no chapter
+    st.threads = this.chosen ? choice.filter((id) => THREAD_IDS.includes(id)) : THREAD_IDS.filter(storyOn);
     return st.threads;
   }
-  awake(id) { return (this.state.story.threads || []).includes(id); }
+  awake(id) {
+    const st = this.state.story; if (!(st.threads || []).includes(id)) return false;
+    return this.chosen || !!(st.tp && st.tp[id]) || (id === 'colour' && !!st.colour) || chapterOf(this.state) >= ((STORIES[id] || {}).from || 0);
+  }
   /** every island once, by scanning the cells around Tama (cached) */
   scan() {
     if (this.cells) return this.cells;

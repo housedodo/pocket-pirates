@@ -18,18 +18,20 @@ export function bookWeight(state) {
 /** the last throw: the face that came up, what the book makes of it, and which ending that is */
 export function finalThrow(state, n) {
   const w = n === 20 || n === 1 ? 0 : bookWeight(state), total = Math.max(1, Math.min(20, n + w));
-  return { n, w, total, end: total >= 20 ? 'sleep' : total >= 10 ? 'dreams' : 'rises' };
+  const end = total >= 20 ? 'sleep' : total >= 10 ? 'dreams' : 'rises';
+  return { n, w, total, end: ENDINGS[end].off ? null : end };   // null: she writes it down, and you sail on
 }
+export const thrownToday = (state) => (state.story || {}).tableDay === state.dayN;
 /** what can be done at the table, in the order it is offered */
 export function tableOptions(state) {
   const st = state.story || {}, rolls = (state.hut && state.hut.rolls) || [], out = [];
-  out.push({ id: 'throw', label: 'Throw the die' });
+  if (!thrownToday(state)) out.push({ id: 'throw', label: 'Throw the die' });   // one throw a day, as at the hut
   if (allSeated(state)) out.push({ id: 'errand', label: 'Pass the die round' });   // the six are seated (seats.js; systems/lasterrand.js)
   if (isKnown(state, 'hum')) out.push({ id: 'tune', label: 'Hum the tune the two of them play' });
   if (!st.maraTried) out.push({ id: 'mara', label: 'Let Mara throw' });   // once: she cannot pick it up (CANON 2026-11-12); then the choices come back
   if (!st.asked && level(state, 1) >= 2) out.push({ id: 'ask', label: 'Ask her who counts' });   // once, when 'who counts' is understood: she writes YOU
   if (level(state, 3) >= 3) out.push({ id: 'sit', label: 'Walk round and sit in the other chair' });
-  if (st.kept || rolls.length <= 1) out.push({ id: 'leave', label: 'Push your chair in and go back to the boat' });
+  if (!ENDINGS.leave.off && (st.kept || rolls.length <= 1)) out.push({ id: 'leave', label: 'Push your chair in and go back to the boat' });
   return out;
 }
 /** what goes into the Ship's book when the voyage ends, in another hand (drafts, 2026-11-13: the owner's to rewrite) */
@@ -44,19 +46,25 @@ export const EPILOGUE = {
 };
 // each ending is its card (endcards.js: the game's own scene at the Table, as pixel art) and one short line (owner 2026-11-18: "the end cards
 // and then just a short ending description"; drafts for the writer)
+// Four endings (owner, 2026-12-25): She Rises, Your Seat, The Tune Is Kept, The Last Errand. `off`: no longer an ending. A throw of ten or
+// more, and going back to the boat, only mean that you sail on (SAILED); the Table stays. Take the `off` away and it is an ending again.
 export const ENDINGS = {
-  sleep: { title: 'THE LONG SLEEP', lines: ['Twenty. She closes the book, and the sea breathes out. It will be a hundred years.'] },
-  dreams: { title: 'GOOD DREAMS', lines: ['She writes the number and blots it. The sea stays blue.'] },
+  sleep: { title: 'THE LONG SLEEP', off: true, lines: ['Twenty. She closes the book, and the sea breathes out. It will be a hundred years.'] },
+  dreams: { title: 'GOOD DREAMS', off: true, lines: ['She writes the number and blots it. The sea stays blue.'] },
   rises: { title: 'SHE RISES', dark: true, lines: ['She puts the pen down. The sea goes very flat, all the way out.'] },
   tune: { title: 'THE TUNE IS KEPT', lines: ['You hum the eight bars. Far off, a violin answers. Nobody throws tonight.'], mara: 'I suppose one of us ought to learn the guitar.' },
-  leave: { title: 'THE UNSEEN THROW', lines: ['You push the chair in. There is a blank in the book where your number would be.'] },
+  leave: { title: 'THE UNSEEN THROW', off: true, lines: ['You push the chair in. There is a blank in the book where your number would be.'] },
   sit: { title: 'YOUR SEAT', dark: true, lines: ['You sit in the other chair. It is warm. The pen is in your hand.'] },
   errand: { title: 'THE LAST ERRAND', lines: ['Seven lines, and the page is full. You push your chair in with the rest.'], mara: 'Quiet, isn\'t it.' },   // all six chairs filled (owner, 2026-12-23; systems/lasterrand.js)
 };
 
+/** a throw that ends nothing (drafts, 2026-12-25) */
+export const SAILED = { said: 'She writes the number, blots it, and closes the book. Your chair stays pulled out.', mara: 'Not today, then.', book: (n) => `Logged: ${n}, at the table by the water. The line under it is ruled already.`, wait: 'The die lies on her side of the table. It will not be yours again before tomorrow.' };
 // ---- what the endings leave behind (owner, 2026-11-18; systems/endgame.js runs them). Every line here is a draft for the writer.
 /** arriving at the table: the ritual's card (the old draft: "A table at the water's edge. One chair on this side, one on the other. A die, waiting.") */
 export const ARRIVAL = 'Every candle on the table is lit. In the far chair someone sits very still, and waits. Your chair has been pulled out for you. The book lies open at a clean line, and the die waits on the wood beside a drawing in red. Whatever you do here will be written down.';
+/** the same, while there is no Edge in the game (stories.js) and so no drawing of it */
+export const ARRIVAL_BARE = ARRIVAL.replace(' beside a drawing in red', '');
 /** the drawing of the Edge on the wood (if the Edge was not gone over): its three questions are said, once, never written on it (owner 2026-11-18) */
 export const EDGE_ASK = 'Mara looks at the drawing a long while, then says it under her breath, as if reading: "What is down there? Who is there? Why is it there?"';
 /** back at the table after She Rises, once: Mara knows how it comes out (the throw then gives the same face as before) */

@@ -11,6 +11,7 @@ import { chip, voice } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { G } from '../core/runtime.js';
+import { storyOn } from '../stories.js';
 import { pxi } from '../pixelui.js';
 import { scene } from '../core/engine.js';
 import { Builder } from '../builder.js';
@@ -35,7 +36,7 @@ const deliveriesIn = (region) => Object.entries(state.rep || {}).reduce((a, [id,
 
 /** the harbourmaster's board (systems/harbours.js): this water's charter */
 export function charterRows(d) {
-  if (!d || !CHARTERS[d.region] || d.fogHaven) return '';
+  if (!d || !CHARTERS[d.region] || d.fogHaven || (!storyOn('charter') && !chartered(d.region))) return '';   // resting (stories.js): one already signed is still held
   const ch = CHARTERS[d.region];
   if (chartered(d.region)) return `<div class="sec">CHARTER</div><div class="qrow"><div><b>${pxi('letter')} ${ch.name}</b><br><small>held · ${ch.from}</small></div></div>`;
   const known = deliveriesIn(d.region) >= KNOWN_AT, ok = known && state.gold >= ch.cost;

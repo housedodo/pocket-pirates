@@ -65,8 +65,10 @@ export const state = {
 // two endings were cut (owner, 2026-12-24): a save that ended with one of them stands before the Table again, with the voyage open
 if (state.story.over === 'heavy') delete state.story.over;
 if (state.story.ending && (state.story.ending.id === 'clean' || state.story.ending.id === 'heavy')) delete state.story.ending;
+// three more are no endings any more (owner, 2026-12-25, stories.js): the Table is open again, and nothing they left behind goes on
+if (state.story.ending && ['sleep', 'dreams', 'leave'].includes(state.story.ending.id)) { delete state.story.ending; delete state.story.over; delete state.story.unseen; }
 // state.story is a free bag of flags (RULES 31). Its containers get their empty shape here, in one place; a plain flag that is
-// absent means "not yet" and stays absent until it happens. (`threads` is left out: absent means "pick the voyage's threads".)
+// absent means "not yet" and stays absent until it happens. (`threads` is left out: threads.js sets it.)
 const STORY_SHAPE = { lampsOut: {}, seen: {}, lm: {}, secrets: {}, marks: {}, keeps: [], lost: {}, relit: {}, lanes: {}, lh: {}, caves: {}, pets: {}, placeSet: {}, tp: {}, uiSeen: {}, pins: [], notyet: {}, chest: [], tales: {}, drownedKept: [], rhythm: {}, supper: {}, gearAt: {}, named: {}, ghosts: {}, unc: {}, bearings: [], wonders: {} };
 for (const [k, v] of Object.entries(STORY_SHAPE)) if (state.story[k] == null) state.story[k] = Array.isArray(v) ? [] : {};
 for (const n of state.notes) if (n.w === undefined) n.w = '';   // notes from before the book kept their water (item 3): "Earlier"

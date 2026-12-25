@@ -1,3 +1,4 @@
+import { isMain } from './stories.js';
 // The clue ledger (docs/WORLD_REDESIGN.md part 6): every clue is a thing in the world. Seeing it sets one flag, `state.story.seen[id] = dayN`,
 // and what it grants is a capability (a button that works, a route that is safe), never a popup. Question levels are DERIVED here, never
 // stored or shown. The one table below is the source of truth for code; docs are written from it.
@@ -70,10 +71,12 @@ export function markSeen(state, id) {
   return c;
 }
 
+/** a thread's sign counts only while the thread is part of the main story (stories.js) */
+const counts = (id) => !id.startsWith('CL-T-') || isMain(id.slice(5));
 /** question level 0..3, derived: per region the heaviest seen clue counts, summed across regions. One heavy clue (the Kestrel) is enough for 2. */
 export function level(state, q) {
   const best = {};
-  for (const c of CLUES) if (hasSeen(state, c.id) && c.q.includes(q)) best[c.region] = Math.max(best[c.region] || 0, c.w);
+  for (const c of CLUES) if (hasSeen(state, c.id) && c.q.includes(q) && counts(c.id)) best[c.region] = Math.max(best[c.region] || 0, c.w);
   return Math.min(3, Object.values(best).reduce((a, b) => a + b, 0));
 }
 export const levels = (state) => [1, 2, 3, 4, 5, 6, 7].map((q) => level(state, q));

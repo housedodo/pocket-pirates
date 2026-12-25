@@ -1976,6 +1976,21 @@ export function setTamaGate(v) { TAMA_GATE = !!v; }
 
 /** where the hut stands after its first throw: rings round Tama inside the water of chapters IV, V and VI (objectives.js GATES) */
 const HUT_RINGS = [[880, 1180], [1300, 1580], [1690, 1880]];
+/** what of a harbour's quay the ship cannot sail through, round the island's centre (the Workshop reads it too): each place and the front
+ *  edge of its deck, the harbourmaster's stand by the pier, the stone stair at the back */
+export function quaySolids(d) {
+  const out = [], P = d.id === '0,-1' ? null : d.places;
+  if (P) for (const [id, what] of [['tavern', "the tavern's quay"], ['market', "the market's quay"], ['wright', "the shipwright's quay"], ['board', "the harbourmaster's stand"], ['kitchen', 'the kitchen']]) {
+    const p = P[id]; if (!p) continue;
+    if (id === 'board' || id === 'kitchen') { out.push({ what, x: p.x, z: p.z, r: 1.9 }); continue; }
+    out.push({ what, x: p.x, z: p.z, r: p.w / 2 + 0.6 });
+    const f = (id === 'tavern' ? 1.9 : 1) + p.d / 2 - 1.2, s = Math.sin(p.ry), c = Math.cos(p.ry);   // (the deck: harbourplaceart.js quay)
+    out.push({ what, x: p.x + s * f, z: p.z + c * f, ax: c, az: -s, hl: p.w / 2 - 0.9, r: 1.2 });
+  }
+  const b = d.backStair; if (b) { const ax = Math.cos(b.th), az = Math.sin(b.th); out.push({ what: 'the back stair', x: ax * (b.r - 3.6), z: az * (b.r - 3.6), ax, az, hl: 1, r: 1.2 }); }
+  return out;
+}
+
 export class World {
   constructor(scene, seed, dugSet) {
     CUR_WORLD = this;
@@ -2092,7 +2107,7 @@ export class World {
         const sol = [{ x: d.x + ax * mid, z: d.z + az * mid, ax, az, hl: (z1 - z0) / 2, r: 1.6 }];
         const j = d.jetty; if (j) { const jx = Math.cos(j.th), jz = Math.sin(j.th), jm = (j.z0 + j.z1) / 2, row = j.z1 - 3, px = -jz * -2.4 * j.side, pz = jx * -2.4 * j.side;
           sol.push({ x: d.x + jx * jm, z: d.z + jz * jm, ax: jx, az: jz, hl: (j.z1 - j.z0) / 2, r: 1.1 }, { x: d.x + jx * row + px, z: d.z + jz * row + pz, r: 1.5 }); }
-        if (d.places && d.id !== '0,-1') for (const id of ['tavern', 'market', 'wright']) { const p = d.places[id]; if (p) sol.push({ x: d.x + p.x, z: d.z + p.z, r: p.w / 2 + 0.6 }); }   // and the quay its places stand on
+        for (const s of quaySolids(d)) sol.push({ ...s, x: d.x + s.x, z: d.z + s.z });   // and the quay its places stand on, the harbourmaster's stand, the back stair
         if (pushOut(pos, radius, sol)) hit = true;
       }
       const lim = shoreR(d, Math.atan2(dz, dx)) * 1.03 + radius + (this.tide < -0.45 ? 1.8 : 0);   // at low tide the shallows reach further

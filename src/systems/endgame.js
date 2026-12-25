@@ -30,6 +30,7 @@ import { TILE } from '../textures.js';
 import { mats } from '../psx.js';
 import { seated } from '../seats.js';
 import { takeBackThings } from './seats.js';
+import { storyOn } from '../stories.js';
 
 export const TABLE_KEY = 'pocket-pirates-table-v1';   // the voyage as it was on arriving at the Table (not the save: a copy beside it)
 export const UNSEEN_AFTER = 240;   // game seconds of ordinary sailing after the Unseen Throw before the world starts to turn (?unseen=N in tests)
@@ -58,7 +59,7 @@ export function ritualLook(stage) {
   stage.fogFar += (Math.max(stage.fogFar, 460) - stage.fogFar) * k;
 }
 /** what the Table's 3D props read (world.gctx.end): candles by k, the drawing by the way the Edge was left, the chair by the ending */
-export const tableGctx = () => ({ k: rt.tableK, edge: state.story.edgeWay === 'over' ? 'over' : 'out', sat: state.story.ending ? state.story.ending.id : null, seats: seatsNow(), gone: rt.errandGone != null ? rt.errandGone : (state.story.ending && state.story.ending.id === 'errand' ? 6 : 0) });
+export const tableGctx = () => ({ k: rt.tableK, edge: state.story.edgeWay === 'over' ? 'over' : state.story.edgeWay || storyOn('edge') ? 'out' : 'none', sat: state.story.ending ? state.story.ending.id : null, seats: seatsNow(), gone: rt.errandGone != null ? rt.errandGone : (state.story.ending && state.story.ending.id === 'errand' ? 6 : 0) });
 /** who is seated: nobody before the first is done, and nobody after any other ending */
 function seatsNow() { const e = state.story.ending; if (e && e.id !== 'errand') return null; const s = seated(state); return s.some(Boolean) ? s : null; }
 

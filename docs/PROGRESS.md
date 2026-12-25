@@ -3688,3 +3688,16 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   dread. From level 2 a button's words slip for under a second. PAUSED becomes HELD, then NOT PAUSED.
 - The paper lies folded at the front of the harbour (`harbourplaces.js layPaper`, key R) until read, also a Friday one with its price; it opens over
   the whole height. On a phone it is first in the market until read.
+
+## 2026-12-25: four main stories, side stories apart (docs/proposals/FOUR_AND_SIDE.md)
+- `src/stories.js`: every story is main, side or off. Read by threads, clues, raiders, charter, harbourlife, ghostships, edge, endgame, main, the log and the Workshop.
+- `table.js`: four endings; the other three carry `off`. A throw of ten or more writes a line in the book and you sail on; one throw a day (`story.tableDay`).
+  Without the Edge there is no drawing of it on the Table (`tableGctx().edge` 'none', `ARRIVAL_BARE`).
+- `threads.js`: no more three of seven by chance; the main four, each from its chapter (one already begun in a save goes on).
+- `conduct.js`: Haven Hesk, the Patience and the residents are off Mara's page and off the scale.
+- `systems/sidelog.js`: "Other people's business" in Orders (under way) and in the Ship's book (all met).
+- The Workshop's story map marks side stories and fails when one touches the main story; two beats that shared an id since the chapters are one again (`--try` passes).
+- `scripts/story_checks.cjs`: the four endings without any side story, a high throw, side stories done well and badly.
+- Old saves: She Rises, Your Seat, the Tune and the Last Errand stay finished; a save that ended with one of the three that are gone finds the Table open again.
+  A signed charter and what was found stay. A story that is off stops.
+- The quay's edges (`world.js quaySolids`, read by the Workshop too): the front of each deck, the harbourmaster's stand and the stone back stair are solid; the Gull sailed through them at most harbours.

@@ -77,6 +77,9 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
     `src/seathings.js` is true, and only the owner turns one on. New sea dressing gets a line there first. Animals, ships, wrecks and rocks are free.
 29e. **The lines between the lines** (owner, 2026-12-25, over RULES 9b and 16a where they clash). `src/ui/between.js`: a warning says what not to do,
     never why and never about whom. It never takes the focus or a click; a button never does something else than it says; the ones that erase or leave never slip.
+29f. **The main story never needs, counts or mentions a side story** (owner, 2026-12-25). Every story is a line in `src/stories.js`: `main`, `side`
+    or `off`. A side story gives no sign, no weight at the Table, no ending and opens no fog; it only needs its place to be reachable. Nothing lists
+    one before it is met. `npm run workshop:story` fails when the two touch. Keep it simple: a new strange thing belongs to one of the four or it waits.
 30. **Goals are asked for by id, never by number.** Outside `objectives.js`, "how far along" is `goalReached(state, 'tavern')` (or `goalIdx(id)`); `GATE` in `gates.js` and `OIL_FROM` hold goal ids. The saved `state.goals.i` is still an index: adding, removing or moving a goal needs a save migration (`state.goals.v`, in `src/core/state.js`) so an old save lands on the matching goal; `chapterOf` and the `ch` of each goal decide `GATES` and `UNLOCK`.
 31. **Old saves must load.** New state goes in `state.story` with a safe default when absent (a container's empty shape goes in `STORY_SHAPE`, `core/state.js`). Never rename a saved key without a migration.
 32. **Clues are the only story ledger.** A clue is a row in `src/clues.js`; seeing it sets `state.story.seen[id]`; what it grants is a capability, never a popup. Question levels are derived, never stored.

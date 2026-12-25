@@ -85,7 +85,7 @@ const SCENES = {
   // (sleep: first light; dreams: blue night; tune: blue night, two lights far off; rises: the sea lit from below; leave: the table far
   // behind you; sit: the chair across is empty, seen from the other side)
   table(ctx, nodeArg) {
-    const [node, way] = String(nodeArg).split('|');
+    const [node, drawn] = String(nodeArg).split('|'), way = drawn === 'none' ? '' : drawn;   // none: no Edge in the game, no drawing of it
     if (node === 'seat') return SCENES.seat(ctx);
     const sky = { sleep: ['#05040a', '#1a1430', '#4a3a5a', '#a0708a', '#e8b890', '#ffe0b0'], rises: ['#05040a', '#100618', '#2a0a2a', '#4a0a3a', '#7a1a4a', '#c04a6a'] }[node === 'gone' ? 'rises' : node]
       || ['#05040a', '#0b1020', '#14263a', '#1f3a56', '#3a5a88', '#9fb8e0'];

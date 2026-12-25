@@ -29,6 +29,7 @@ import { partSeaLife } from './systems/sealog.js';
 import { partPierBook } from './systems/pierbook.js';
 import { mark } from './systems/standing.js';
 import { partCrew } from './systems/voyage.js';
+import { sideOpen, partSide } from './systems/sidelog.js';
 import { partGhosts } from './ghostships.js';
 const TABS = [['map', 'Chart', ''], ['orders', 'Orders', ''], ['book', "Ship's book", ''], ['chest', 'Sea chest', '']];
 const ALIAS = { goals: 'orders', quests: 'orders', riddles: 'orders', journal: 'book', ship: 'book', standing: 'book' };
@@ -264,7 +265,7 @@ export class Logbook {
   /** Orders: what to do. The slip first (what, where, which way and how long), then what else is in hand, the riddles, and what is done */
   renderOrders() {
     const { state, ship } = this.d, g = state.goals, cur = MAIN_GOALS[g.i], s = this.d.slip ? this.d.slip() : null, dread = this.d.dread();
-    let html = `<div class="purse">${pxi('coin')} <b>${state.gold}</b></div>` + h3('Now');
+    let html = `<div class="purse">${pxi('coin')} <b>${state.gold}</b></div>` + h3('The voyage');
     if (s) html += `<div class="slip"><b>${s.what}</b>${s.where ? `<small>${s.where}</small>` : ''}${s.way ? `<small>${s.way}</small>` : ''}${s.note ? `<small class="note">${s.note}</small>` : ''}${s.place ? '<button class="mini" id="slipChart">Show on chart</button>' : ''}</div>`;
     if (cur && s && s.goal) html += `<div class="ent"><small>${goalText(cur, { state, ship })}</small></div><button id="skipGoal" class="mini">Skip this goal</button>`;
     const notes = (this.d.mate && this.d.mate.history.slice(-2)) || [];
@@ -284,9 +285,9 @@ export class Logbook {
       }
       if (!j && !pg && !state.quests.length) html += ent('Nothing else', 'Harbour boards post deliveries, passages and errands.', '', 'dim');
     }
-    { // promises: the residents' stories under way (harbourlife.js), one line each
-      const P = life.promises(state), wayTo = (id) => { if (!id) return ''; const [cx, cz] = id.split(',').map(Number), d = this.d.world.desc(cx, cz); return d ? ` · ${bearingName(d.x - ship.pos.x, d.z - ship.pos.z)}` : ''; };
-      if (P.length) html += h3('Promises') + P.map((p) => ent(`${pxi('ribbon')} ${p.who}`, `to ${p.to}${p.need ? ' ' + p.need : ''}${wayTo(p.toId)}${p.soon ? ' · not before tomorrow' : ''}${p.carry ? `<br>${p.carry}` : ''}`, '', '', trackBtn(state, 'p:' + p.key))).join('');
+    { // the side stories you have met (systems/sidelog.js) and the residents' stories under way (harbourlife.js), one line each: apart from the voyage
+      const P = life.promises(state), O = sideOpen(), wayTo = (id) => { if (!id) return ''; const [cx, cz] = id.split(',').map(Number), d = this.d.world.desc(cx, cz); return d ? ` · ${bearingName(d.x - ship.pos.x, d.z - ship.pos.z)}` : ''; };
+      if (P.length || O.length) html += h3("Other people's business") + O.map((s) => ent(s.name, s.text)).join('') + P.map((p) => ent(`${pxi('ribbon')} ${p.who}`, `to ${p.to}${p.need ? ' ' + p.need : ''}${wayTo(p.toId)}${p.soon ? ' · not before tomorrow' : ''}${p.carry ? `<br>${p.carry}` : ''}`, '', '', trackBtn(state, 'p:' + p.key))).join('');
     }
     html += partYard(h3, ent);   // the part you noted at a shipwright (ui/yardcards.js)
     const riddles = this.sec('riddles') ? ['', () => {}] : this.partRiddles();
@@ -315,6 +316,7 @@ export class Logbook {
     if (!this.sec('standing')) { const p = this.partStanding(); parts.push([p[0].replace('<h3>', '<h3 class="brk">'), p[1]]); }
     { const cr = partCrew(h3, ent); if (cr) parts.push([cr[0].replace('<h3>', '<h3 class="brk">'), cr[1]]); }   // crew and stores (systems/voyage.js)
     { const sl = partSeaLife(h3); if (sl) parts.push([sl[0].replace('<h3>', '<h3 class="brk">'), sl[1]]); }   // seen at sea (systems/sealog.js)
+    { const sd = partSide(h3, ent); if (sd) parts.push([sd[0].replace('<h3>', '<h3 class="brk">'), sd[1]]); }   // the side stories met (systems/sidelog.js)
     { const pb = partPierBook(h3); if (pb) parts.push([pb[0].replace('<h3>', '<h3 class="brk">'), pb[1]]); }   // the quays: each market's shelf, sketched (systems/pierbook.js)
     { const gh = partGhosts(h3); if (gh) parts.push([gh[0].replace('<h3>', '<h3 class="brk">'), gh[1]]); }   // the ghost ships, once one has been seen (ghostships.js)
     { const st = this.d.state.stats; parts.push([h3('Voyage') + ent(`${Math.round(st.dist)} sailed`, `${st.fish} fish · ${st.treasures} treasures · ${st.wrecks} wrecks · ${st.sunk} raiders · ${st.deliveries} deliveries`), () => {}]); }

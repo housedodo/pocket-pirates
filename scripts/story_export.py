@@ -41,6 +41,7 @@ CODES = {  # source file -> (ID code, what it holds)
     'world.js': ('WRL', 'world text'),
     'harbourlife.js': ('HLF', 'residents, dishes, events, fragments, gossip'),
     'localgames.js': ('LGM', 'tavern games'),
+    'systems/sidelog.js': ('SIDE', 'the side stories in the captain\'s log (drafts)'),
     'ui/between.js': ('WARN', 'the warnings between the menu lines, by homecoming (drafts)'),
     'systems/lostsailors.js': ('LOST', 'the sailors who went mad: three meetings in deep dread'),
     'systems/gearplay.js': ('GEAR', 'the diving bell and the ship\'s boat: what is seen and found at their sites'),
@@ -591,7 +592,7 @@ PART_G = r'''
 # G  THREADS
 ################################################################################################
 
-G1 THE SEVEN DARK THREADS [BUILT in the full game; three of seven are awake per voyage, picked from the seed]
+G1 THE DARK THREADS [BUILT; four belong to the main stories and are awake in every voyage, three rest: src/stories.js]
 {threads}
   Each is a module with its own site (open water picked from the seed), clues, scenes and ends. Details and how they
   interact are in the Story Bible. Their lines are in section J under THR, TSC, TMOD.
@@ -634,12 +635,12 @@ PART_H = r'''
 
 [DECIDED 2026-11-11, BUILT in src/table.js] The voyage ends at the Table by the Water. Four things can be done there; what a captain
 may do depends on what the voyage showed them. "Turn the table to the sea" is CUT.
-H-1  THE LONG SLEEP   Throw, 20            she sleeps a hundred more years.                 [BUILT, text DRAFT]
-H-2  GOOD DREAMS      Throw, 10-19         the world stays bright, Mara stays Mara.          [BUILT, text DRAFT]
+H-1  THE LONG SLEEP   Throw, 20            she sleeps a hundred more years.   [CUT 2026-12-25: you sail on]
+H-2  GOOD DREAMS      Throw, 10-19         the world stays bright, Mara stays Mara.   [CUT 2026-12-25: you sail on]
 H-3  SHE RISES        Throw, 1-9           the Eye opens (the built Eye sequence follows).   [BUILT, text DRAFT]
      The book weighs the last throw: every earlier throw counts a little, never more than 3 either way; the Kestrel's lamp halves a bad weight.
 H-4  YOUR SEAT        Sit                  needs "who sat before you" at level 3 (no offerings any more).   [BUILT, text DRAFT]
-H-5  THE UNSEEN THROW Leave                for a captain who set the die down once, or never threw after the first.   [BUILT, text DRAFT]
+H-5  THE UNSEEN THROW Leave                for a captain who set the die down once, or never threw after the first.   [CUT 2026-12-25: you sail on]
 H-7  THE TUNE IS KEPT Hum the tune         needs the Two Players heard. The ONLY gentle, happy ending, and the only one without a throw.   [BUILT, text DRAFT]
 H-6  THE EYE AWAKENS  [BUILT] after about 170 s at full dread a huge eye opens, the screen whites out, you wake near Tama.
 

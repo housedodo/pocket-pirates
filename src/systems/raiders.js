@@ -27,6 +27,7 @@ import { angleDiff, clamp } from '../util.js';
 import { tod } from '../daynight.js';
 import { CHEST } from '../chest.js';
 import { unlocked } from '../objectives.js';
+import { storyOn } from '../stories.js';
 import { mark } from './standing.js';
 import { revealWreck } from './wrecks.js';
 
@@ -41,6 +42,7 @@ export const CREWS = {
     hull: '#e8e6e0', sail: [0.6, 0.62, 0.64], line: 'Someone at the rail in a white collar, very polite, writing as they speak. "We collect, Captain. You have something of ours."' },
 };
 
+const CREW_STORY = { wolves: 'widow', beggars: 'patience', tollmen: 'toll', collectors: 'quiet' };   // stories.js: only the crews whose story is in the game come
 export const CREW_GAP = 1.5, CREW_TRY = 25, CREW_P = 0.14;   // days before the same crew comes again; s between tries; the chance a try finds one
 // (owner, 2026-12-02) the Red Widow is always faster than the Gull: 12% and 3 knots over whatever way the Gull has on, so no sails, wind or gust
 // lets you outrun her (the Gull tops out near 14 in play, about 24 with every bonus). Her turn rate is unchanged: a captain can still dodge a broadside.
@@ -179,7 +181,7 @@ export function crewTick(dt) {
     if (Math.random() > CREW_P) return;
     const r = sectorAt(S.pos.x, S.pos.z, state.seed), reg = r.sx === 0 && r.sz === 0 ? 'home' : r.faction.id, k = rt.dread || 0;
     const after = !!(state.hut && state.hut.rolls && state.hut.rolls.length);
-    const ids = Object.keys(CREWS).filter((id) => CREWS[id].where(reg, k, C(id)) && canSpawn(id) && (!CREWS[id].deep || after));
+    const ids = Object.keys(CREWS).filter((id) => storyOn(CREW_STORY[id]) && CREWS[id].where(reg, k, C(id)) && canSpawn(id) && (!CREWS[id].deep || after));
     if (ids.length) spawnCrew(ids[Math.floor(Math.random() * ids.length)]);
     return;
   }

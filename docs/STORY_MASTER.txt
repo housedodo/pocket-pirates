@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 0704131 on 2026-12-25. 2140 in-game lines carry an ID.
+into the game. Built from commit 464949c on 2026-12-25. 2153 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -488,7 +488,7 @@ F6 NEW PLACES TO EXPLORE: OPEN SLOTS (fill these in; one per slot, any number of
 # G  THREADS
 ################################################################################################
 
-G1 THE SEVEN DARK THREADS [BUILT in the full game; three of seven are awake per voyage, picked from the seed]
+G1 THE DARK THREADS [BUILT; four belong to the main stories and are awake in every voyage, three rest: src/stories.js]
   T-bell     The Bell Below               [BUILT] listening for a bell under a wreck
                region it belongs to: (empty)     your notes: (empty)
   T-coin     The Ferryman's Coin          [BUILT] a passenger who pays with a worn coin
@@ -543,12 +543,12 @@ G4 THE OLD STORY IN FRAGMENTS [BUILT]
 
 [DECIDED 2026-11-11, BUILT in src/table.js] The voyage ends at the Table by the Water. Four things can be done there; what a captain
 may do depends on what the voyage showed them. "Turn the table to the sea" is CUT.
-H-1  THE LONG SLEEP   Throw, 20            she sleeps a hundred more years.                 [BUILT, text DRAFT]
-H-2  GOOD DREAMS      Throw, 10-19         the world stays bright, Mara stays Mara.          [BUILT, text DRAFT]
+H-1  THE LONG SLEEP   Throw, 20            she sleeps a hundred more years.   [CUT 2026-12-25: you sail on]
+H-2  GOOD DREAMS      Throw, 10-19         the world stays bright, Mara stays Mara.   [CUT 2026-12-25: you sail on]
 H-3  SHE RISES        Throw, 1-9           the Eye opens (the built Eye sequence follows).   [BUILT, text DRAFT]
      The book weighs the last throw: every earlier throw counts a little, never more than 3 either way; the Kestrel's lamp halves a bad weight.
 H-4  YOUR SEAT        Sit                  needs "who sat before you" at level 3 (no offerings any more).   [BUILT, text DRAFT]
-H-5  THE UNSEEN THROW Leave                for a captain who set the die down once, or never threw after the first.   [BUILT, text DRAFT]
+H-5  THE UNSEEN THROW Leave                for a captain who set the die down once, or never threw after the first.   [CUT 2026-12-25: you sail on]
 H-7  THE TUNE IS KEPT Hum the tune         needs the Two Players heard. The ONLY gentle, happy ending, and the only one without a throw.   [BUILT, text DRAFT]
 H-6  THE EYE AWAKENS  [BUILT] after about 170 s at full dread a huge eye opens, the screen whites out, you wake near Tama.
 
@@ -589,7 +589,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2140 lines.
+line says which file it goes back into. 2153 lines.
 
 
 
@@ -2644,10 +2644,6 @@ line says which file it goes back into. 2140 lines.
   MAIN-0527 | "Ships that struck to us: ${say(r.spared + r.hunted)}. ${cap(say(r.hunted))} run down." Beside each of those, a small line, all the same length.
   MAIN-0528 | "Ships that struck to us: ${say(r.spared)}. Every one let go." There is nothing drawn beside them.
   MAIN-0529 | "Ships that came at us and went down: ${say(r.fought)}."
-  MAIN-0530 | "The family on the patched sloop: robbed." Mara stops, reads it again, and goes on.
-  MAIN-0531 | "The family on the patched sloop: helped."
-  MAIN-0532 | "Haven Hesk: the lights back on."
-  MAIN-0533 | "Haven Hesk: a note under a lamp."
   MAIN-0534 | "Stories seen to the end, in other people's harbours: ${say(r.stories)}."
   MAIN-0535 | "Hands who walked down the gangplank: ${say(r.left)}."
   MAIN-0536 | "The rest of the page is clean," Mara says. "She has not written anything else."
@@ -3201,6 +3197,10 @@ line says which file it goes back into. 2140 lines.
     was MAIN-0518 | Past the last wall the compass will not settle, they say. The ones who got through had looked under three waters first. A bell or a boat will do it.
     was MAIN-0521 | She strikes her colours and runs for it. Let her go, or run her down.
     was MAIN-0523 | She is hull down and gone. You let her go.
+    was MAIN-0530 | "The family on the patched sloop: robbed." Mara stops, reads it again, and goes on.
+    was MAIN-0531 | "The family on the patched sloop: helped."
+    was MAIN-0532 | "Haven Hesk: the lights back on."
+    was MAIN-0533 | "Haven Hesk: a note under a lamp."
     was MAIN-0543 | Half a riddle on the arch: "${state.riddles[d.id]}" The rest is on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.
     was MAIN-0544 | The water is down and the wreck is bare. ${loot.name} (+${loot.value} gold).
     was MAIN-0545 | A fisher at the quay: "Out by ${cl.src.name} the water has gone a shade I have no word for. Nobody eats the fish there twice."
@@ -3545,6 +3545,12 @@ line says which file it goes back into. 2140 lines.
 ### TBL / ADDED 2026-12-23
   TBL-0057 | Logged: seven throws, at the table by the water. All hands gone home but one.
   TBL-0058 | Seven lines, and the page is full. You push your chair in with the rest.
+
+### TBL / ADDED 2026-12-25
+  TBL-0059 | She writes the number, blots it, and closes the book. Your chair stays pulled out.
+  TBL-0060 | Not today, then.
+  TBL-0061 | Logged: ${n}, at the table by the water. The line under it is ruled already.
+  TBL-0062 | The die lies on her side of the table. It will not be yours again before tomorrow.
 
 ### TBL / RETIRED (the text is no longer in the game; these IDs are never used again)
     was TBL-0001 | She closes the book. For the first time she looks up, and it is only an old woman, very tired.
@@ -4395,6 +4401,26 @@ line says which file it goes back into. 2140 lines.
   WARN-0070 | Do not thank her.
   WARN-0071 | The door is where it was.
   WARN-0072 | There was no door.
+
+
+####################################################################################################
+## SOURCE SIDE   (systems/sidelog.js): the side stories in the captain's log (drafts)
+####################################################################################################
+
+### SIDE / ADDED 2026-12-25
+  SIDE-0001 | An empty harbour in the fog. Hesper asks for food, and for people who would stay.
+  SIDE-0002 | A few lamps lit. More food, more people.
+  SIDE-0003 | Children on the quay again. More people, and a roof for each.
+  SIDE-0004 | The harbour lives. Hesper has works in mind.
+  SIDE-0005 | Captain Vosk hunts a ship like the Gull, only lower in the water.
+  SIDE-0006 | She came again. "Not you. Never you."
+  SIDE-0007 | Her ship was adrift. "She was ours all along," says the last line of her log.
+  SIDE-0008 | The family on the patched sloop asked for help.
+  SIDE-0009 | They wrote our name down.
+  SIDE-0010 | They marked the husband's boat on the chart.
+  SIDE-0011 | There is a light in the stilt hut on the Sandbar Cays.
+  SIDE-0012 | Dark. A note under a lamp.
+  SIDE-0013 | A home port in the fog.
 
 
 

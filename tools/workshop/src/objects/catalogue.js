@@ -145,7 +145,7 @@ export function islandSolids(d, K) {
     out.push({ kind: 'pier', what: 'the pier', x: ax * mid, z: az * mid, ax, az, hl: (z1 - z0) / 2, r: 1.6 });
     const j = d.jetty; if (j) { const jx = Math.cos(j.th), jz = Math.sin(j.th), jm = (j.z0 + j.z1) / 2, row = j.z1 - 3, px = -jz * -2.4 * j.side, pz = jx * -2.4 * j.side;
       out.push({ kind: 'jetty', what: 'the side jetty', x: jx * jm, z: jz * jm, ax: jx, az: jz, hl: (j.z1 - j.z0) / 2, r: 1.1 }, { kind: 'jetty', what: 'the moored rowing boat', x: jx * row + px, z: jz * row + pz, r: 1.5 }); }
-    if (d.places && d.id !== '0,-1') for (const id of ['tavern', 'market', 'wright']) { const p = d.places[id]; if (p) out.push({ kind: 'quay', what: `the ${id === 'wright' ? 'shipwright' : id}'s quay`, x: p.x, z: p.z, r: p.w / 2 + 0.6 }); }
+    for (const s of K.world.quaySolids ? K.world.quaySolids(d) : []) out.push({ kind: 'quay', ...s });
   }
   if (d.nm && NAMED_SOLIDS) try { const own = []; NAMED_SOLIDS(own, d.x, d.z); for (const s of own) if (Math.hypot(s.x - d.x, s.z - d.z) < 140) out.push({ kind: 'named', what: 'something solid at a named place', x: s.x - d.x, z: s.z - d.z, r: s.r, ...(s.hl ? { ax: s.ax, az: s.az, hl: s.hl } : {}) }); } catch (e) { /* its place needs the running game */ }
   return out;

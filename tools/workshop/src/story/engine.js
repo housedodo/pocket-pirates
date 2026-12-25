@@ -157,6 +157,12 @@ export function check(S, banned) {
     if (banned && new RegExp(banned, 'i').test(`${b.line}`)) add('words', b.id, `"${b.title}" uses a word the game never says.`);
     if (b.look) add('words', b.id, `"${b.title}": ${b.look}`);
   }
+  // the main story never needs a side story, and a side story never touches the main one (owner, 2026-12-25; src/stories.js)
+  const kind = (id) => { const b = by.get(id), l = b && S.lanes.find((x) => x.id === b.lane); return (l && l.kind) || 'main'; };
+  for (const b of S.beats) {
+    if (kind(b.id) !== 'side') { for (const c of b.need) for (const id of names(c)) if (kind(id) === 'side') add('tie', b.id, `"${b.title}" needs the side story "${by.get(id).title}".`); }
+    else for (const [to] of b.feeds) if (by.has(to) && kind(to) === 'main') add('tie', b.id, `The side story "${b.title}" changes "${by.get(to).title}" in the main story.`);
+  }
   for (const c of cycles(S)) add('break', c[0], `These wait for each other in a ring: ${c.map((id) => by.get(id).title).join(' > ')}.`);
   for (const b of S.beats) if (b.kind === 'question') { const c = b.need.find((x) => x.signs); if (c) { const w = new Set(c.of.filter((id) => can.has(id) && (by.get(id).lane !== 'threads')).map((id) => by.get(id).region)); if (w.size < 2) add('thin', b.id, `"${b.title}" can only be understood with luck: ${w.size === 1 ? 'one water' : 'no water'} speaks of it outside the threads, and only three threads wake.`); } }
   for (const l of lanesOf(S)) if (l.state === 'loose' || l.state === 'partly') add('loose', l.ends[0].id, l.state === 'loose' ? `"${l.name}" leads nowhere: nothing in the story asks for it or changes because of it.` : `"${l.name}" has a loose end: ${l.ends.map((b) => b.title).join(', ')}.`, { lane: l.id });
