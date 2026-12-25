@@ -15,6 +15,7 @@
 //                 the follower sooner (danger.js).
 //   one more crate two crates past the hold, lashed on deck (trade.js DECK): she sits lower and sails slower, and a heavy sea can take one
 //                 over the side, where it floats a while.
+import { waterDread } from './dread.js';
 import { SEA_THINGS } from '../seathings.js';
 import { chip, coins, mara } from '../ui/tell.js';
 import * as THREE from 'three';
@@ -142,7 +143,7 @@ function wrack() {
   for (let i = 0; i < n; i++) {
     const along = 60 + Math.random() * 90, side = (Math.random() - 0.5) * 70, x = ship.pos.x + Math.sin(wd) * along + Math.cos(wd) * side, z = ship.pos.z - Math.cos(wd) * along + Math.sin(wd) * side;
     if (G.world.nearest(x, z, 20)) continue;
-    G.sea.addFloat(x, z, `${key}:${i}`, rt.dread || 0, { ttl: 180 + Math.random() * 60, crate: Math.random() < 0.3 });
+    G.sea.addFloat(x, z, `${key}:${i}`, waterDread(), { ttl: 180 + Math.random() * 60, crate: Math.random() < 0.3 });
   }
 }
 
@@ -173,7 +174,7 @@ export function startSalvage(s) {
   rt.dig = { key: 'der' + s.id, t: 0, label: s.searched ? 'Searching deeper...' : 'Searching her...', need: SALVAGE_ROUND, done: () => salvageRound(s) };   // the prompt's bar (main.js)
 }
 function salvageRound(s) {
-  const S = G.ship, round = s.searched = (s.searched || 0) + 1, d = rt.dread || 0;
+  const S = G.ship, round = s.searched = (s.searched || 0) + 1, d = waterDread();
   s.salvList = (s.salvList || 0) + 0.06 * (s.circle || 1);   // she lists further each time: the risk shown, not told
   if (Math.random() < SETTLE_P * round) {
     s.sinking = true; s.sinkT = 0;
@@ -203,7 +204,7 @@ function tickDeck(dt) {
   const c = cargo(), goods = Object.keys(c).filter((g) => c[g] > 0); if (!goods.length) return;
   const g = goods[Math.floor(Math.random() * goods.length)]; c[g]--; if (c[g] <= 0) delete c[g];
   const x = S.pos.x - Math.sin(S.heading) * 12 + Math.cos(S.heading) * 4, z = S.pos.z + Math.cos(S.heading) * 12 + Math.sin(S.heading) * 4;
-  G.sea.addFloat(x, z, `deck:${rt.tNow.toFixed(2)}`, rt.dread || 0, { ttl: 40, crate: true, onPick: () => { const cc = cargo(); cc[g] = (cc[g] || 0) + 1; chip('crate', '+1'); } });
+  G.sea.addFloat(x, z, `deck:${rt.tNow.toFixed(2)}`, waterDread(), { ttl: 40, crate: true, onPick: () => { const cc = cargo(); cc[g] = (cc[g] || 0) + 1; chip('crate', '+1'); } });
   mara('crateOver');
 }
 

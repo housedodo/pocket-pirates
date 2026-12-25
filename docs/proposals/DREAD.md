@@ -1,7 +1,9 @@
 # The dread level: a suggestion (2026-12-25)
 
-Owner: "The dread itself will be further out and slowly come in when needed, it will still be reachabable when exploring but less predictable." **Nothing
-here is built.**
+Owner: "The dread itself will be further out and slowly come in when needed, it will still be reachabable when exploring but less predictable." **Sources 1 and 2,
+the ceilings and the letting go are built (2026-12-25, `src/systems/dread.js`); source 3, dark water, is not.** Owner: "It is ok if a player never sees it if he doesnt explore. It
+should be a reward of curiousity and not a given". The story's calls as built: the hut (within 650; 0.3 the first time, then 0.45, 0.6, 0.75), the Sunken Street
+(within 700; 0.7), the Table (within 1000; 0.95), each only while it is the mission. In over 2.5 minutes, out over 2.
 
 ## How it is now
 Dread is distance from Tama, and nothing else to speak of. It begins just outside Home Sound and is full at 2400. Two things make it feel like a ruler:
@@ -53,6 +55,5 @@ you turn away. Never over a harbour, never within 700 of Tama.
 3. Dark water (medium; try it with one patch first).
 
 ## For the owner to decide
-- The distances and ceilings above, or other numbers.
-- Whether far islands stay dark under a bright sky.
-- Whether dark water comes at all, or only after 1 and 2 have been played.
+- Whether dark water comes, after 1 and 2 have been played.
+- Far islands stay dark under a bright sky (built as suggested; say so if not).

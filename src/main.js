@@ -11,7 +11,7 @@ import { regionAt, caysQuiet, jobPay, onTime, crownLine, inLane, lampDead, RELIG
 import { reefTick } from './systems/reef.js';
 import { lanternTick } from './systems/lantern.js';
 import { drownedTick } from './systems/drowned.js';
-import { sampleStage, stageOf, DARK_THRESHOLD, dreadAtDistance, dreadWithPeak, strataIndex } from './palette.js';
+import { sampleStage, stageOf, DARK_THRESHOLD, dreadAtDistance } from './palette.js';
 import { U, mats } from './psx.js';
 import { WATER, NISL, waveHeight } from './ocean.js';
 import { setLampRule } from './world.js';
@@ -178,6 +178,7 @@ const VIEW_FAR = 1.25, VIEW_NEAR = 1.2;   // the whole sea's view distance over 
 function moonSeen(w) { const L = NIGHT_VIEWS[NIGHT_SET.view].light, m = clamp((L - 0.08) / (0.36 - 0.08), 0, 1); return m * (1 - 0.7 * clamp(Math.max(w.rain || 0, w.fog || 0, w.storm || 0), 0, 1)); }
 import { raceTick, holdRegatta, raceNow } from './systems/race.js';
 import { uncannyLook, uncannyTick, oarStroke, darkOf } from './systems/uncanny.js';
+import { dreadHere, waterDread, resetCall, callInfo } from './systems/dread.js';   // the far water and the story's call
 import { sightTick, sightUp, sightTarget, sightDread, sightReal, sightWave, sightFair, sightHour, sightRender, sightDebug, stopSight } from './systems/sights.js';   // the sights, once each (dev: __game.sight('night'|'fog'|'glitch'|'mirror'|'eye'))
 import { omenTick } from './systems/omens.js';   // wildlife-events: six text-free omens (dev: __game.omen('school'|'horizon'|'glitter'|'hung'|'gull'|'still'))
 import { seacraftTick, glassE } from './systems/seacraft.js';   // the glass, working water, the wrack, running dark, salvage, deck cargo   // the slow-burn drift and the pursuit (owner, 2026-12-10)
@@ -488,7 +489,7 @@ function fishEnv() {
 const fishing = new Fishing(scene, ship, {
   lost: () => chip('fish', '', { bad: true }),
   none: () => { chip('fish', '0', { bad: true }); const n = state.hints.noBite || 0; if (n < 2) { state.hints.noBite = n + 1; mara('noBite'); } },   // nothing bit (fishgrounds.js); Mara says so twice, then never again
-  getCtx: () => ({ sure: !state.stats.fish || !!rt.shoalNear, bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0) + (rt.workBonus || 0), dread: rt.dread, waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) * (rt.workWait || 1) }),   // a silver shoal: bites at once (seaevents.js)
+  getCtx: () => ({ sure: !state.stats.fish || !!rt.shoalNear, bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0) + (rt.workBonus || 0), dread: waterDread(), waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) * (rt.workWait || 1) }),   // a silver shoal: bites at once (seaevents.js)
   onStrike: (k) => audio.chime(k === 'miss' ? 'strike_miss' : k === 'gold' ? 'strike_gold' : 'strike'),   // the bite ring: a soft note per strike
   onStart: () => audio.play('cast'),
   onSplash: () => { audio.play('splash', { vol: 0.4 }); (rt.stillWater && stillLine() ? mara('stillLine') : 0); },
@@ -881,15 +882,11 @@ initDive();   // the diving bell's screen (systems/gearplay.js)
 initHud();   // (ui/hud.js)
 
 // ---------------------------------------------------------------- game state
-/** the dread the captain feels: by distance, but never reset by turning back (peak hysteresis), and a little more at night from the Trade Belt on */
-function felt() {
-  const dist = dreadAtDistance(Math.hypot(ship.pos.x, ship.pos.z));
-  const st = state.story; if (dist > (st.peakDread || 0)) st.peakDread = dist;
-  const nightK = strataIndex(Math.hypot(ship.pos.x, ship.pos.z)) >= 2 ? 0.05 * clamp(tod.night, 0, 1) : 0;
-  const r = Math.hypot(ship.pos.x, ship.pos.z), atSea = smoothstep(HOME_R, HOME_OUT, r);   // the floor holds at sea and lets go in Home Sound: back at Tama it is home again (owner, 2026-11-23: stage 1 never came back)
-  return dist + (dreadWithPeak(dist, st.peakDread) - dist) * atSea + nightK + namedDread(ship.pos.x, ship.pos.z);   // (a little more near the Corpse Light)
+/** the dread the captain feels: the far water or the story's call, whichever is more (systems/dread.js); a little more at night, and near the Corpse Light */
+function felt(dt = 0) {
+  return dreadHere(dt, 0.05 * clamp(tod.night, 0, 1) + namedDread(ship.pos.x, ship.pos.z));
 }
-rt.dread = rt.forced !== null ? rt.forced : dreadAtDistance(Math.hypot(ship.pos.x, ship.pos.z));
+rt.dread = rt.forced !== null ? rt.forced : felt();
 rt.dark = rt.dread > DARK_THRESHOLD;
 rt.dig = null;     // { isl, t }
 rt.digFix = 0, rt.digFixWhy = '';   // after a failed probe: the sand is draining, or the crew fetches the spare shovel, until this time
@@ -1070,7 +1067,7 @@ function secretFound(sc) {
     state.notes.push({ text: 'Where the two white rocks sat on the Tooth and the Bell: the Kestrel, on the bottom. Her bell still rings.', dark: false });
   } else if (sc.kind === 'tidewreck') {
     state.collected.add(sc.key);
-    const loot = abyss.wrongLoot(lootFor(mulberry32(hash2(Math.round(sc.m.x), Math.round(sc.m.z), 41)), rt.dread), state); loot.value = Math.round(loot.value * 1.4 * ship.mods.lootMul * threads.salvageMul()); loot.name = `From the low water: ${loot.name}`;
+    const loot = abyss.wrongLoot(lootFor(mulberry32(hash2(Math.round(sc.m.x), Math.round(sc.m.z), 41)), waterDread()), state); loot.value = Math.round(loot.value * 1.4 * ship.mods.lootMul * threads.salvageMul()); loot.name = `From the low water: ${loot.name}`;
     state.gold += loot.value; state.loot.push(loot); state.stats.wrecks++; audio.play('treasure'); after(2.4, () => findLook(0.3));
     { const x = threads.onSalvage(); if (x) after(1.5, () => chip('divebell', x)); }
     chip('crate', `${loot.name}  +${loot.value}`, { dark: loot.dark, ms: 4500 });
@@ -1418,7 +1415,7 @@ function frame() {
 
   // ---- dread + stage palette + time of day
   const dreamsKept = !!(state.story.ending && state.story.ending.id === 'dreams');   // after Good Dreams there is no dread at all, anywhere (owner, 2026-11-19)
-  const target = rt.forced !== null ? rt.forced : dreamsKept ? 0 : unseenDread(guitarDread(lullDread(clamp(felt() + homeShift(dreamShift(), Math.hypot(ship.pos.x, ship.pos.z)), 0, 1))));   // the Cays' night quiet holds it down (systems/lullaby.js); the guitar's night, the Unseen Throw's turn (systems/endgame.js)
+  const target = rt.forced !== null ? rt.forced : dreamsKept ? 0 : unseenDread(guitarDread(lullDread(clamp(felt(live ? rawDt : 0) + homeShift(dreamShift(), Math.hypot(ship.pos.x, ship.pos.z)), 0, 1))));   // the Cays' night quiet holds it down (systems/lullaby.js); the guitar's night, the Unseen Throw's turn (systems/endgame.js)
   rt.dread += (sightTarget(target) - rt.dread) * Math.min(1, rawDt * (rt.forced !== null ? 1.2 : 0.4));
   if (params.get('shot')) rt.dread = target;
   if (rt.glitchT > 0) { rt.glitchT -= rawDt; rt.dread = settings.comfort.flash ? 1 : rt.preGlitch; if (rt.glitchT <= 0) { rt.dread = rt.preGlitch; hutEl.classList.remove('glitching'); } } // the hut's bad throw
@@ -1522,7 +1519,7 @@ function frame() {
   if (live) { state.stats.dist += ship.speed * dt; if (ship.rowing) state.stats.rowed = (state.stats.rowed || 0) + ship.speed * dt; }
   { const cg = objectives.current; if (cg && cg.id === 'calm' && state.goals.started) weather.calmHold = Math.max(weather.calmHold, 8); }   // the calm lasts until you have rowed and fished
   windfx.update(vdt, rt.animT, windNow.dir, windNow.strength, ship.pos, tod.night, Math.min(1, weather.rain * 1.5), stage.fogNear, stage.fogFar);
-  fishing.update(dt, waveT, { wave: stage.wave, dread: rt.dread, night: tod.night, env: fishing.active ? fishEnv() : null });   // the water is read only while a line is out
+  fishing.update(dt, waveT, { wave: stage.wave, dread: waterDread(), night: tod.night, env: fishing.active ? fishEnv() : null });   // the water is read only while a line is out
   setDieWear(clamp(state.dayN / 12 + rt.dread * 0.6, 0, 1));
   combat.update(dt, waveT, { ship, traffic, wave: stage.wave, onHitEnemy, onHitPlayer: playerHit, fire: fireCannons });
   dangerTick(dt); followerTick(dt);   // fire on deck, boarders; the follower in the deep (systems/danger.js)
@@ -1727,6 +1724,7 @@ window.__game = { crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickC
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,
   objectives, perrinNote, gateRadius: () => gateRadius(state, true), trackTarget: () => trackTarget(), digGame,
+  dreadHere, waterDread, resetCall, callInfo,
   sight: sightDebug, stopSight, hutTheme: () => hutMusicTarget(),
   openCard, openTable, edge: () => startEdge(ship, $('fade')), sighting, spawnSight: (id) => { if (LOST_CARDS[id]) return sighting.spawn(LOST_CARDS[id], ship, world, 38, 0.35); return EVENTS[id] ? sighting.spawn(eventCard(id), ship, world) : false; },   // the sea's events (seaevents.js)
   weather,

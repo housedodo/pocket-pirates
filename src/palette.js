@@ -84,6 +84,11 @@ export function strataDread(d) {
   return clamp(S.d0 + (S.d1 - S.d0) * clamp((d - S.r0) / (S.r1 - S.r0), 0, 1), 0, 1);
 }
 export const dreadAtDistance = (d) => strataDread(d);
-/** turning back is not a reset: at sea dread never falls below 85% of the worst you have sailed into (peak is 0..1); main.js felt()
- *  lets the floor go inside Home Sound (owner, 2026-11-23) */
-export const dreadWithPeak = (dist, peak) => Math.max(dist, 0.85 * (peak || 0));
+/** the dread the far water has for the captain (owner, 2026-12-25: "The dread itself will be further out"): the sea is cosy to about 1000. The strata
+ *  above stay what the islands, the fish and the finds go by (systems/dread.js) */
+const FAR = [[1000, 0], [1150, 0.05], [1550, 0.2], [1950, 0.5], [2400, 1]];
+export function seaDread(d) {
+  if (d <= FAR[0][0]) return 0;
+  for (let i = 1; i < FAR.length; i++) { const [a, ka] = FAR[i - 1], [b, kb] = FAR[i]; if (d <= b) return ka + (kb - ka) * (d - a) / (b - a); }
+  return 1;
+}

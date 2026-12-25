@@ -14,7 +14,7 @@ import { FISH } from '../fishing.js';
 import { FRUIT_ORDER } from '../fruit.js';
 import { lootFor } from '../lore.js';
 import { WEEK, weekday, lowWater, fullMoon } from '../systems/calendar.js';
-import { stageOf, dreadAtDistance } from '../palette.js';
+import { stageOf, seaDread } from '../palette.js';
 import { regionAt } from '../regions.js';
 import { LANDMARKS, LM } from '../landmarks.js';
 import { NAMED } from '../namedisles.js';
@@ -106,7 +106,7 @@ function undo() {
 function go(x, z, h, peak = true) {
   if (rt.modal) gm.closeModal(true);
   gm.teleport(x, z, h); gm.ship.speed = 0; rt.yawT = 0;
-  if (peak) state.story.peakDread = dreadAtDistance(Math.hypot(x, z));   // the dread of where she is now, not of where she was
+  if (peak) state.story.peakDread = seaDread(Math.hypot(x, z));   // the dread of where she is now, not of where she was
 }
 /** arrive just off a shore: off the pier for a harbour, else on the side facing Tama, bow to the land */
 function arrive(d, label) {
@@ -397,7 +397,7 @@ function act(a) {
     sinkcap: () => sinkCapture(),   // the sinking report (systems/sinkcapture.js): the picture is the 3D view only, the panel is not in it
     follow: () => { if (p === '0') { rt.follow = 0; rt.followT = 0; } else { rt.follow = 1; if (p === 'strike') rt.followT = STRIKE_EVERY; } },
     averted: () => { if (rt.dread < 0.5) rt.forced = 0.6; toast(avertedSpawn(true) ? 'Dev: the Averted rises (slowly) off the bow quarter' : 'Dev: no room for it here', false, 3000); },
-    deep: () => { if (gm.goDeep(p)) { freeIfPast(ship.pos.x, ship.pos.z); state.story.peakDread = dreadAtDistance(Math.hypot(ship.pos.x, ship.pos.z)); ship.speed = 0; toast(`Dev: ${p}`, false, 2000); } },
+    deep: () => { if (gm.goDeep(p)) { freeIfPast(ship.pos.x, ship.pos.z); state.story.peakDread = seaDread(Math.hypot(ship.pos.x, ship.pos.z)); ship.speed = 0; toast(`Dev: ${p}`, false, 2000); } },
     fogp: () => { if (p === 'broken') arrive(lmDesc(LM.broken), 'the Halved Isle'); else arrive(descAt(p === 'haven' ? HAVEN_ID : LIGHT_ID), p === 'haven' ? 'Haven Hesk' : 'Hesk Light'); },
     haven: () => { if (p === 'works') gm.fogHaven.works(); else gm.fogHaven.set(p); toast(`Dev: Haven Hesk ${p} (seen as you come in)`, false, 2500); },
     wreck: () => { const w = fixedWrecks(gm.world).find((o) => o.id === p); if (w) goAt(w.x + 30, w.z, -Math.PI / 2, w.name); else toast('Dev: not placed on this seed', false, 2000); },

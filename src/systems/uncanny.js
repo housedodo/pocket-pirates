@@ -198,7 +198,7 @@ function tickFollowerWatch(dt) {
  *  sight and stays so. Nobody remarks on it. */
 function tickTama() {
   const st = state.story;
-  if (story().gate || (st.peakDread || 0) < 0.45) return;
+  if (story().gate || Math.hypot(G.ship.pos.x, G.ship.pos.z) < 1150) return;
   const t0 = G.world && G.world.desc(0, -1); if (!t0) return;
   if (Math.hypot(G.ship.pos.x - t0.x, G.ship.pos.z - t0.z) < 420) return;
   story().gate = day() + 1; setTamaGate(true); G.world.refresh((d) => d.id === '0,-1');
@@ -248,5 +248,6 @@ export function uncannyCue(kind) {
 export const DARK_JITTER = 0.07;
 export function darkOf(d, dark, threshold = 0.5) {
   const j = ((hash2(Math.round(d.x), Math.round(d.z), 913) % 1000) / 1000 - 0.5) * 2 * DARK_JITTER;
-  return (rt.dread || 0) > threshold + j;
+  const own = rt.forced == null && !(state.story.ending && state.story.ending.id === 'dreams') ? d.dread || 0 : 0;   // a far island is a ruin under a bright sky too (systems/dread.js)
+  return Math.max(rt.dread || 0, own) > threshold + j;
 }

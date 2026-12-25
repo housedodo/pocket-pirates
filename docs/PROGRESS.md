@@ -3719,3 +3719,9 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - `scripts/world_checks.cjs`: the "lets her past" cases wait for the ship to get there (up to 40 s) instead of a fixed 16 s; a slow machine had failed one.
 - A suggestion for the dread level: `docs/proposals/DREAD.md` (not built).
 
+## 2026-12-25: the dread lies further out
+- `systems/dread.js`: the far water (`palette.js seaDread`: 0 to 1000, 0.05 at 1150, 0.2 at 1550, 0.5 at 1950, 1 at 2400) or the story's call, whichever is more. Ceilings by chapter (0, 0.15, 0.3, 0.5, 0.65, 0.85, 1). The old floor of 85% is gone: it lets go over four minutes (`story.peakDread` now falls).
+- The story calls the dread to the hut (while a throw is the goal), the Sunken Street and the Table, slowly in, slowly out.
+- Distance as before for: fish, salvage and finds (`waterDread`), raiders' waters, how islands are built. A far island is a ruin under a bright sky too (`uncanny.js darkOf`). The gate at Tama's stair opens after sailing past 1150, not by dread.
+- It follows by itself: the bright band plays out to about 1760 (it was 975); storms, the rough sea, the omens, the followers and everything else that waits on the dread are now rare before chapter VI, or for those who sail far.
+- Check: `scripts/dread_checks.cjs` (under a minute).

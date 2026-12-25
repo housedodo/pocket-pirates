@@ -8,7 +8,7 @@ import { smoothstep } from './util.js';
 import { stageOf } from './palette.js';
 /** where each music stage fades (dread): stage 1 full to [0], gone at [1]; stage 2 gone between [2] and [3]; stage 3 between [4] and [5];
  *  then silence, and stage 5 (s5_*) in from [6], full at [7] (only at the very top, owner 2026-12-04).
- *  Dread 0.36 is about 975 units from Tama, 0.45 the Trade Belt's edge (1150), 0.52 about 1315, 0.64 about 1570 (palette.js STRATA). */
+ *  By the far water alone (palette.js seaDread, 2026-12-25) dread 0.36 is about 1760 units from Tama, 0.45 about 1880, 0.52 about 1970, 0.64 about 2080. */
 export const MUSIC_BANDS = [0.36, 0.45, 0.52, 0.64, 0.78, 0.9, 0.94, 0.99];
 
 // Master switch for all sound (files in public/audio/, else the synthesised fallback).
