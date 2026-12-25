@@ -3701,3 +3701,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Old saves: She Rises, Your Seat, the Tune and the Last Errand stay finished; a save that ended with one of the three that are gone finds the Table open again.
   A signed charter and what was found stay. A story that is off stops.
 - The quay's edges (`world.js quaySolids`, read by the Workshop too): the front of each deck, the harbourmaster's stand and the stone back stair are solid; the Gull sailed through them at most harbours.
+- Checked: build, smoke, chapter, save, world and story checks pass, workshop:story --try holds. The report still finds about ten harbours where village props at the edge are not solid (docs/workshop/impact.md): not fixed.
