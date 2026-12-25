@@ -3664,3 +3664,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Widest open water is now radius 478 at (530, -1350), where the north clearing meets water that was already open; `spacing_checks.cjs` allows 500 (and a hop of 270) on seed 1337. Its failures at Caravan Reef and the 600 to 900 hop are older.
 - **Gathering** (`gather.js`): regrow days tripled (wool and timber 9, hardwood 18, iron 12, pitch 6); beyond `BARE_R` 1200 about half the isles give nothing. Two a stop, as before.
 - Not judged: how long a clearing feels in weak wind, and the pace of building the parts.
+
+## 2026-12-25: fishing grounds
+- `src/fishgrounds.js` (new), `fishing.js` (`groundFish`, `waterFit`, `feeding`, `bites`): the species comes from the patch of sea, not from a fresh roll; casts can come up empty (red fish with a 0; Mara's `noBite` twice). The Catch book gives the last spot of each fish. Numbers in DESIGN, "Grounds".
+- Measured on seed 1337: the usual fish is the same 30 units on 72% of the time, 60 on 51%. Every species an errand can ask for has a ground; the common ones are mostly within 200 of a harbour, the golden grouper about 400.
+- Which spots are tired is not saved: loading a game rests them. Not judged: how often an empty line feels right.

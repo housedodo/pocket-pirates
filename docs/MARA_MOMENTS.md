@@ -66,6 +66,7 @@ The rule: if somebody is there, only they speak. If nobody is there and it matte
 |---|---|---|
 | You dig on the wrong beach | Only sand and crabs. Read me the riddle again, Captain? | `wrongShore` |
 | You dig with half a riddle | Half a riddle is half a beach, Captain. The rest is on another arch. | `halfRiddle` |
+| Nothing bites, the first two times | Not a nibble, Captain. We could try a little further along. | `noBite` |
 | Once: a fish somebody hooked before you | There is a hook in it already. Bronze. The line was cut clean. | `oldHook` |
 | A fish from the strange colour | It does not smell of anything, Captain. Fish smell of something. | `brightFish` |
 | You cast in Still Water | The line is still going down, Captain. | `stillLine` |

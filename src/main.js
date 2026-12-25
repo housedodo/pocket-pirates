@@ -480,7 +480,8 @@ function fishEnv() {
 }
 const fishing = new Fishing(scene, ship, {
   lost: () => chip('fish', '', { bad: true }),
-  getCtx: () => ({ bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0) + (rt.workBonus || 0), dread: rt.dread, waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) * (rt.workWait || 1) }),   // a silver shoal: bites at once (seaevents.js)
+  none: () => { chip('fish', '0', { bad: true }); const n = state.hints.noBite || 0; if (n < 2) { state.hints.noBite = n + 1; mara('noBite'); } },   // nothing bit (fishgrounds.js); Mara says so twice, then never again
+  getCtx: () => ({ sure: !state.stats.fish || !!rt.shoalNear, bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0) + (rt.workBonus || 0), dread: rt.dread, waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) * (rt.workWait || 1) }),   // a silver shoal: bites at once (seaevents.js)
   onStrike: (k) => audio.chime(k === 'miss' ? 'strike_miss' : k === 'gold' ? 'strike_gold' : 'strike'),   // the bite ring: a soft note per strike
   onStart: () => audio.play('cast'),
   onSplash: () => { audio.play('splash', { vol: 0.4 }); (rt.stillWater && stillLine() ? mara('stillLine') : 0); },
@@ -492,6 +493,7 @@ const fishing = new Fishing(scene, ship, {
     state.catch.push(f); state.stats.fish++; audio.play('catch');
     const l = state.fishLog[f.id] || (state.fishLog[f.id] = { count: 0, best: 0 });
     l.count++; l.best = Math.max(l.best, f.kg);
+    if (!f.still) l.at = { x: Math.round(ship.pos.x), z: Math.round(ship.pos.z) };   // where to look for another (logbook.js)
     if (f.zone && !f.dark) { l.where = l.where || {}; l.where[f.zone] = (l.where[f.zone] || 0) + 1; const h = f.hour; l.when = l.when || {}; const per = h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'afternoon' : h >= 17 && h < 22 ? 'evening' : 'night'; l.when[per] = (l.when[per] || 0) + 1; }
     if (f.bright) {   // the Colour: huge, bright, tasteless, and the crew go a little quiet
       const c = threads.c; if (c) c.fish++;

@@ -9,11 +9,13 @@ import { clamp, smoothstep } from './util.js';
 import { state } from './core/state.js';
 import { rt } from './core/runtime.js';
 import { MARK_FISH } from './regions.js';
+import { residents, tiredAt, noteCatch, SMALL, SMALL_K, OWN_K, USUAL, BITE, OFF_HOUR } from './fishgrounds.js';
 // how the line forgives (SYSTEMS_FEEL G-05, G-06, G-21; numbers to tune by hand)
 export const FISH_START_SPEED = 2.5;   // the power meter starts once she is this slow; C under way drops the anchor first
 export const FISH_PENDING_MAX = 8;     // s: C under way gives up if she has not slowed by then
 export const STRIKE_TOL = 0.06;        // s: a strike counts if the needle was on a mark this long ago, or will be this soon (never a red snag)
 export const EARLY_HOOK = 0.25;        // s: C in the wait holds this long; a bite inside it is hooked, otherwise the line comes in
+export const EMPTY_WAIT = 3;           // s: when nothing bites, this much longer and the line comes in
 export const RING_TIP_TIMES = 2;       // a water's tip is shown the first times it is met; after that only its name
 const _base = new THREE.Vector3(), _tip = new THREE.Vector3();   // scratch for the rod, every frame a line is out (task R6)
 
@@ -63,7 +65,7 @@ export const FISH = [
   { id: 'angel', name: 'Queen angelfish', w: 1.5, diff: 0.45, price: 13, kg: [0.4, 1.6], min: 0, max: 0.6 },
   { id: 'tarpon', name: 'Tarpon', w: 1.5, diff: 0.82, price: 3, kg: [15, 70], min: 0, max: 0.65 },
 ];
-/** a species with an `at` bites only there; everything else may bite anywhere (habitatFit says how gladly) */
+/** a species with an `at` bites only there; everything else may bite anywhere (waterFit says how gladly) */
 export const livesHere = (f, env) => !f.at || !!env && (!f.at.regions || f.at.regions.includes(env.region)) && f.at.zones.some((z) => env.zones.includes(z));
 /** where and when each bright species bites. Nothing in the game points at these: the player learns them by fishing and by asking the fishers. */
 export const HABITAT = {
@@ -92,14 +94,21 @@ export const HABITAT = {
 };
 const CAYS_DUSK = ['sword', 'cuttle', 'moonfish'];   // regions.js: the Free Cays' fishing grounds
 const inHours = (h, [a, b]) => (a <= b ? h >= a && h < b : h >= a || h < b);
-/** how well a species fits the water the line is in (1 = ideal); a poor fit is never zero, so luck still counts */
-export function habitatFit(id, env) {
+/** how well a species fits the kind of water (1 = its own); a poor fit is never zero, so a stray may have a ground of its own */
+export function waterFit(id, env) {
   const hb = HABITAT[id]; if (!hb || !env) return 1;
-  if (env.mark && MARK_FISH.includes(id)) env = { ...env, zones: hb.zones, hour: hb.hours ? hb.hours[0] : env.hour, low: true };   // a fishers' mark (systems/homemarks.js): their water, at their hour
-  const cays = env.region === 'free' && CAYS_DUSK.includes(id);   // the Cays' calm water: the dusk and night fish come into open water, and bite better
-  let k = hb.zones.some((z) => env.zones.includes(z)) || (cays && env.zones.includes('open')) ? 1 : 0.1;
-  if (hb.hours) k *= inHours(env.hour, hb.hours) ? 1.5 * (cays ? 2 : 1) : 0.45;
-  return k;
+  const own = hb.zones.filter((z) => env.zones.includes(z));
+  if (own.length) return own.some((z) => SMALL.includes(z)) ? SMALL_K : 1;
+  return env.region === 'free' && CAYS_DUSK.includes(id) && env.zones.includes('open') ? 1 : 0.1;   // the Cays' calm water: the dusk and night fish come into open water
+}
+/** is it feeding now? (on a fishers' mark always: systems/homemarks.js) */
+export const feeding = (id, env) => { const hb = HABITAT[id]; return !hb || !hb.hours || !env || env.mark || inHours(env.hour, hb.hours); };
+/** the species of the ground under (x, z), usual first (fishgrounds.js): the same water has the same fish, whatever the hour */
+export function groundFish(x, z, seed, { dread, night, env }) {
+  if (env && env.mark) return residents(x, z, seed, FISH.filter((f) => MARK_FISH.includes(f.id)).map((f) => ({ f, w: 1 })));
+  const dk = Math.round(dread * 5) / 5;   // in steps, so a ground does not waver with the dread
+  return residents(x, z, seed, FISH.filter((f) => !f.eclipse && dread >= f.min && dread <= f.max && (!f.night || night > 0.5) && (!f.only || !!(env && env.zones.includes(f.only))) && livesHere(f, env))
+    .map((f) => ({ f, w: f.w * (f.at && f.at.regions ? OWN_K : 1) * (f.dark ? 0.4 + dk : (1.25 - dk * 0.9) * waterFit(f.id, env)) })));
 }
 
 // the Colour thread's catch (threads.js): not in the species list, so nobody can ask the fishers about it
@@ -200,7 +209,7 @@ export class Fishing {
     const rx = Math.cos(s.heading), rz = Math.sin(s.heading), fx = Math.sin(s.heading), fz = -Math.cos(s.heading), dist = 3.2 + 7.5 * pw;
     this.pos = { x: s.pos.x + rx * dist + fx * 1.5, z: s.pos.z + rz * dist + fz * 1.5 };
     // swing back, flick forward, the bobber flies out on an arc; then the wait begins (far out the fish take longer to find it)
-    this.mode = 'cast'; this.castT = 0; this.timer = 0; this.wait = (rnd(2.5, 7) * (1 - 0.25 * this.cb.getCtx().bonus) + pw * 2.5) * (this.cb.getCtx().waitMul || 1);   // waitMul: a fishers' mark (systems/homemarks.js)
+    this.mode = 'cast'; this.empty = false; this.castT = 0; this.timer = 0; this.wait = (rnd(2.5, 7) * (1 - 0.25 * this.cb.getCtx().bonus) + pw * 2.5) * (this.cb.getCtx().waitMul || 1);   // waitMul: a fishers' mark (systems/homemarks.js)
     this.cb.onStart();
   }
   cancel(text) {
@@ -213,13 +222,19 @@ export class Fishing {
       let q = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < L.length; i++) { q -= w[i]; if (q <= 0) return L[i]; } return L[0];
     }
     const ecl = rt.eclipse && rt.eclipse.k > 0.25 ? rt.eclipse.kind : null;   // while an eclipse is on, its fish bite (systems/moon.js)
-    const list = FISH.filter((f) => ctx.dread >= f.min && ctx.dread <= f.max && (!f.night || ctx.night > 0.5) && (!f.eclipse || f.eclipse === ecl) && (!f.only || !!(ctx.env && ctx.env.zones.includes(f.only))) && livesHere(f, ctx.env));
     this.env = ctx.env || null;
+    if (ecl && Math.random() < 0.4) { const e = FISH.find((f) => f.eclipse === ecl); if (e) return e; }
+    const list = groundFish(this.ship.pos.x, this.ship.pos.z, state.seed, ctx);   // the ground's own two (fishgrounds.js)
     const far = (this.power || 0.5) - 0.5;   // a long cast favours the big, hard fish; a short one the small, easy ones
-    const ws = list.map((f) => f.w * Math.exp(far * 3.2 * (f.diff - 0.45)) * (f.dark ? 0.4 + ctx.dread : (1.25 - ctx.dread * 0.9) * habitatFit(f.id, ctx.env)));
+    const ws = list.map((f, i) => (i ? 1 - USUAL : USUAL) * Math.exp(far * 1.6 * (f.diff - 0.45)));
     let r = Math.random() * ws.reduce((a, b) => a + b, 0);
     for (let i = 0; i < list.length; i++) { r -= ws[i]; if (r <= 0) return list[i]; }
-    return list[0];
+    return list[0] || FISH[0];
+  }
+  /** does it bite at all? Rested water at the right hour nearly always; the captain's first fish, a silver shoal, Still Water, the Colour and an eclipse always */
+  bites(f, ctx) {
+    if (ctx.sure || f.bright || f.eclipse || (ctx.env && ctx.env.still)) return true;
+    return Math.random() < BITE * (feeding(f.id, ctx.env) ? 1 : OFF_HOUR) * tiredAt(this.ship.pos.x, this.ship.pos.z, state.dayN + state.time);
   }
   /** a menu opened: the line waits under it (G-01); the clock is stopped, so only the panel is hidden */
   suspend() { if (this.active || this.pending) { this.suspended = true; this.ui.style.display = 'none'; } }
@@ -283,6 +298,7 @@ export class Fishing {
     const f = this.fish;
     this.cancel();
     if (won) {
+      noteCatch(this.ship.pos.x, this.ship.pos.z, state.dayN + state.time);
       const kg = +(f.kg[0] + Math.pow(Math.random(), 1.6 - 0.9 * (this.power || 0)) * (f.kg[1] - f.kg[0])).toFixed(1);   // far out, the big ones
       this.cb.onCatch({ id: f.id, name: f.name, kg, value: Math.max(1, Math.round(kg * f.price)), dark: !!f.dark, still: !!(this.env && this.env.still), zone: this.env ? this.env.label : '', hour: this.env ? this.env.hour : 12 });
     } else this.cb.lost(why);   // the fish and nothing more: what you did wrong is in your hands
@@ -333,7 +349,12 @@ export class Fishing {
       return;
     }
     if (this.mode === 'wait') {
-      if (this.timer >= this.wait) { this.mode = 'bite'; this.timer = 0; this.fish = this.pick(ctx); this.cb.onBite(this.fish); if (this.early != null) this.hook(); }   // pressed just before: hooked
+      if (this.timer >= this.wait) {
+        if (this.empty) { this.cancel(); this.cb.none(); return; }   // nothing down there: the line comes in by itself
+        this.fish = this.pick(ctx);
+        if (this.bites(this.fish, { ...ctx, sure: this.cb.getCtx().sure })) { this.mode = 'bite'; this.timer = 0; this.cb.onBite(this.fish); if (this.early != null) this.hook(); }   // pressed just before: hooked
+        else { this.empty = true; this.wait += EMPTY_WAIT; }
+      }
       else if (this.early != null && (this.early -= dt) <= 0) { this.cancel('You reel in the empty line.'); return; }
     } else if (this.mode === 'bite') {
       dip = -0.45 + Math.sin(t * 40) * 0.1;

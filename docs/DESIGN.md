@@ -48,7 +48,7 @@ If the game outgrows the browser, the design, generators and shaders port over; 
 | `tabletop.js` | Dice (one die, d20 checks with advantage/disadvantage, treasure quality throw) and the encounter card deck |
 | `sighting.js` | Rare signs at sea that open an encounter card (optional, never part of a story) |
 | `solids.js` | Round colliders for ships, boats, whales, wrecks, piers; `pushOut` keeps the hull out of them |
-| `fishing.js` | Fishing mini-game, 10 species with habitats (luck + place + time, no visible markers); the Free Cays' dusk fish |
+| `fishing.js` | Fishing mini-game, species by place (`fishgrounds.js`: each patch of sea has its own two, no visible markers); the Free Cays' dusk fish |
 | `fishart.js` | The Catch book's pixel portraits of every fish (the Ship's book) |
 | `seaart.js` | Portraits of the catches with no fish's body (crabs, octopus, seahorse), used by `fishart.js` |
 | `jobs.js` / `passengers.js` | Delivery jobs, board, passengers; `nearby` respects the fog radius |
@@ -193,6 +193,7 @@ Chosen from six playable studies (after Dredge and Undertale): the bite ring for
   Forgiveness (G-06): a strike counts if the needle was on a green or gold mark up to 60 ms ago or will be within 60 ms at its
   speed (`STRIKE_TOL`; never on a red snag); C in the wait holds 0.25 s (`EARLY_HOOK`) and hooks a bite inside it, otherwise the
   line comes in. A water's tip is shown the first two times (`state.hints['tip:ring:<kind>']`), then only its name (G-21).
+- **Grounds** (2026-12-25, `fishgrounds.js`): the sea is laid out in uneven patches about 125 across, each with a usual species (78% of bites at a middling cast) and a second, drawn from the seed, the patch and the kind of water, never from the hour (after dark the night species join the draw). A cast bites 85% of the time, times 0.6 at the wrong hour for that fish, times 0.6 for each fish caught within 16 units in the last half day; otherwise the line comes in empty. Always a bite: the first fish, a silver shoal, Still Water, the Colour, an eclipse's fish. Wrecks, lagoons and mangroves favour their own fish. The Catch book says where each fish was last caught.
 - **The water changes the fight** (`RING_KINDS`): wreck water (red snags), night water (fading marks), heavy swell
   (surging needle), deep water (hold, do not tap; line strain), reef water (darting marks), calm. See PROGRESS.md.
 - **Dig clues (2026-12-04):** each beach has a `clue`: sand `damp` (the old wet/dry sand), shingle `gulls` (flock circling the chest, shadows on the sand), dune and mud `bearing` (a drag mark in each hole, eight bearings). The strike plays a ~3.3 s reveal (`chestart.js`: three chest makes, worn) and then the payout; `finds.js` rolls one extra find in about two chests of five.

@@ -24,6 +24,7 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
   code from the seed; Tama, the starter cells, the hand-made places (`landmarks.js`), Haven Hesk and its islet, the six named wrecks
   (`systems/wrecks.js`) and the three shallow groups (`systems/shallows.js`) are fixed or placed by the seed in their area.
 - **Eight clearings** (`src/clearings.js`, 2026-12-25): 38 rolled islands of seed 1337 are gone so the outer sea has open water; put nothing in them. Gathering ashore is scarce (`gather.js` regrow days, `BARE_R`).
+- **Fish live in places** (`src/fishgrounds.js`, 2026-12-25): each patch of sea has its own two species, casts can come up empty, caught-out spots rest.
 - **No tides, no tide clock.** `systems/calendar.js lowWater()`: the sea draws back only on the nights round a new or a full moon (Bell
   Below, Tide Rocks, Throwers' Wreck, Sunken Street, Drowned planks); everything else that used to wait on the tide is always open.
   `waterAt()` is the level for the places that show it. Test with `?lowwater=1` or the dev panel's "Next low water night".

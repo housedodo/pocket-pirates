@@ -373,6 +373,13 @@ export class Logbook {
     }];
   }
 
+  /** a spot at sea in words: which side of the nearest island on the chart, then the way there from the ship */
+  spotOf(p) {
+    const { state, ship, world } = this.d; let best = null, bd = Infinity;
+    for (const id of Object.keys(state.discovered)) { const [cx, cz] = id.split(',').map(Number), d = world.desc(cx, cz); if (!d) continue; const q = Math.hypot(p.x - d.x, p.z - d.z); if (q < bd) { bd = q; best = d; } }
+    const dx = p.x - ship.pos.x, dz = p.z - ship.pos.z, R = Math.hypot(dx, dz);
+    return `${best ? `${bearingName(p.x - best.x, p.z - best.z)} of ${best.name} · ` : ''}${R < 25 ? 'here' : `${bearingName(dx, dz)}, ${this.d.eta ? this.d.eta(R) : Math.round(R)}`}`;
+  }
   /** the catch book (2026-11-13): a card per species with its portrait (fishart.js). Caught: the picture, the price, how many, the best,
    *  where and when. Only heard of at the quay: its shadow and what you were told. Never met: a faint shadow and "? ? ?". The dark ones
    *  get a card only once caught, and the Colour's catch has no name. */
@@ -387,6 +394,7 @@ export class Logbook {
       if (f.dark && !l) continue;
       const lines = [];
       if (l) lines.push(`Caught ${l.count}x, best ${l.best}kg`), (l.where || l.when) && lines.push(`${l.where ? top(l.where) : ''}${l.where && l.when ? ', ' : ''}${l.when ? top(l.when) : ''}`);
+      if (l && l.at) lines.push(`Last one: ${this.spotOf(l.at)}`);   // the same water has the same fish (fishgrounds.js)
       if (told && HABITAT[f.id]) lines.push(`Told: ${HABITAT[f.id].text}`);
       if (l) html += card(f.id, f.name, lines, `${f.price}g/kg`, f.dark ? 'dk' : '', fishArt(f.id));
       else if (seen(f)) html += card(f.id, f.name, lines, `${f.price}g/kg`, 'heard', fishShadow(f.id));

@@ -51,6 +51,7 @@ export const MARA_TELLS = {
   // ---- digging and fishing
   wrongShore: 'Only sand and crabs. Read me the riddle again, Captain?',
   halfRiddle: 'Half a riddle is half a beach, Captain. The rest is on another arch.',
+  noBite: 'Not a nibble, Captain. We could try a little further along.',
   oldHook: 'There is a hook in it already. Bronze. The line was cut clean.',
   brightFish: 'It does not smell of anything, Captain. Fish smell of something.',
   stillLine: 'The line is still going down, Captain.',
