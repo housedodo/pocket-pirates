@@ -34,7 +34,7 @@ import { PEOPLE } from './seats.js';
 import { seatSpot } from './seatart.js';
 import { harbourPlaces } from './harbourplaceart.js';
 import { brokenAt } from './brokenplaces.js';
-import { HANDLAID, shapeHandLaid, millMound, HAND_SKIP } from './handlaid.js';
+import { HANDLAID, shapeHandLaid, millMound, HAND_SKIP, cragShore, cragHeight } from './handlaid.js';
 import { handFinish } from './handkit.js';
 const seatSide = (d) => ((hash2(d.seed, 31, 7) & 1) ? -1 : 1);   // which side of the pier one of the six has their place
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
@@ -238,6 +238,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
 /** where a harbour's pier ends, in world space (for the compass, the chart flag and the slip): the island's middle if it has no pier */
 export function pierOf(d) { if (!d || d.dockTh === undefined) return d ? { x: d.x, z: d.z } : null; const r = shoreR(d, d.dockTh) + 10; return { x: d.x + Math.cos(d.dockTh) * r, z: d.z + Math.sin(d.dockTh) * r }; }
 export function shoreR(d, th) {
+  if (d.crag) return cragShore(d, th);   // a rock straight out of the sea (the old city)
   const L = d.lobes;
   const R = d.r * (1 + L[0] * Math.sin(2 * th + L[3]) + L[1] * Math.sin(3 * th + L[4]) + L[2] * Math.sin(5 * th + L[5])) * (d.elong ? shoreK(d, th) : 1);
   if (d.nm === 'bentpalm') return bentShore(d, th, R);   // the Bent Palm Cay's cove is open water (bentpalm.js)
@@ -245,6 +246,7 @@ export function shoreR(d, th) {
 }
 
 export function terrainHeight(d, lx, lz) {
+  if (d.crag) return cragHeight(d, lx, lz);
   const rho = Math.hypot(lx, lz), th = Math.atan2(lz, lx), t = rho / shoreR(d, th);
   if (t > 1) return -(t - 1) * 9;
   const n = fbm((lx + d.x) * 0.1, (lz + d.z) * 0.1, d.seed);
@@ -1776,7 +1778,7 @@ export class Island {
     const terrain = buildTerrain(d, rng);
     decorate(d, rng, A, B, D, extra);
     abyssForms(d, D, extra);
-    regionDecor(d, A, extra, { shoreR, terrainHeight, desc: (cx, cz) => (CUR_WORLD ? CUR_WORLD.desc(cx, cz) : null), seed: CUR_WORLD ? CUR_WORLD.seed : 0 });
+    if (!d.crag) regionDecor(d, A, extra, { shoreR, terrainHeight, desc: (cx, cz) => (CUR_WORLD ? CUR_WORLD.desc(cx, cz) : null), seed: CUR_WORLD ? CUR_WORLD.seed : 0 });
     if (extra.lamp) d.lampAt = { x: d.x + extra.lamp.x, z: d.z + extra.lamp.z, y: extra.lamp.y };   // where its light is (the Guild's lights, oil burn)   // the region's own things on the water (buoys, stilt houses, coral, lamps, roofs)
 
     const painted = isPainted(d);   // the painted look (painted.js)

@@ -3664,3 +3664,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - On these four the island is drawn by hand: no growth or decline layers, no plants, ruins, laundry or quay clutter from `world.js`. Their dark version is their own.
 - Port Monia has a lighthouse now (lamp and beam).
 - Checked: build, day and dread screenshots of all four, spacing checks (the same failures as before the change, The Black Mere slightly clearer). Not checked: walking and collisions in play, the lighthouse beam at night, an old save moored at one of these piers.
+
+## 2026-12-25: Isle of Velo as the picture has it
+- Owner: "only what i sent you without the sandbank". The old city now rises straight from the sea: no beach, taller steps, one long stair from a stone causeway, the quay against the rock's foot. `d.crag` (an ellipse in the pier's frame) is the coast (`oldcity.js cragShore`, `cragHeight`; `world.js shoreR`, `terrainHeight`), and the region's buoys and wrecked walls are left off it.
+- Checked: build, day, dread, top and menu screenshots, mooring at the pier and the visit prompt. Not checked: the side rowboat and back stair up close, an old save moored there.

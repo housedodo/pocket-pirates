@@ -13,6 +13,7 @@ export const HANDLAID = {
   '9,17': { style: 'oldcity', shape: shapeOldCity, places: oldCityPlaces },   // Isle of Velo (Drowned)
 };
 export { millMound };
+export { cragShore, cragHeight } from './oldcity.js';
 /** describeCell calls this last: the island's own size, outline and ground */
 export function shapeHandLaid(d, key) {
   Object.assign(d, { style: HANDLAID[key].style, sh: null, handLaid: key, darkStyle: 'abandoned', hue: 0, satK: 0, lumK: 0, form: null });

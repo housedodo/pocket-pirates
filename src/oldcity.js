@@ -1,6 +1,7 @@
-// The old city of the Drowned (owner, 2026-12-25, from their picture: "an Ancient city"): a crag of grey-violet rock in two steps, a round
-// stepped floor at the top inside broken colonnades and two tall arch stumps, four slate-roofed stone houses that later people built against
-// it, a timber tavern whose roof has already given way, and a stone pier. It takes over one harbour of the world of seed 1337 (handlaid.js).
+// The old city of the Drowned (owner, 2026-12-25, from their picture: "an Ancient city"): a crag of grey-violet rock rising straight out of
+// the sea, no beach (owner: "only what i sent you without the sandbank"), a round stepped floor at the top inside broken colonnades and two
+// tall arch stumps, four slate-roofed stone houses that later people built against it, a timber tavern on the quay whose roof has already
+// given way, and one long stair from a stone pier to the top. It takes over one harbour of the world of seed 1337 (handlaid.js).
 // Positions are in the pier's frame (handkit.js). Nothing is explained: who raised the columns is not told.
 import * as THREE from 'three';
 import { TILE } from './textures.js';
@@ -9,12 +10,24 @@ import { barrel, crateBox } from './worldprops.js';
 import { turnOf, toIsland, toPier, at, roof, windowAt, rail, tier, steps } from './handkit.js';
 
 const lite = (h, k = 1.4) => new THREE.Color(h).multiplyScalar(k);   // the stone tile is mid-grey: pale stone is painted over-bright
-const ROCK = lite('#8c8896', 1.15), ROCK2 = lite('#9c98a6', 1.15), PAVE = lite('#bab6a8', 1.45), MARBLE = lite('#e8e4d4', 1.9), WALL = lite('#d6d2c6', 1.7), SLATE = ['#565c84', '#626892', '#4a5074'], WOOD = '#7a5030';
-const LOW = 1.15, MID = 3.4, TOP = 5.9, C = -8;
+const ROCK = lite('#948ea4', 1.5), ROCK2 = lite('#a8a2b6', 1.55), PAVE = lite('#bab6a8', 1.45), MARBLE = lite('#e8e4d4', 1.65), WALL = lite('#d6d2c6', 1.5), SLATE = ['#565c84', '#626892', '#4a5074'], WOOD = '#7a5030';
+const LOW = 1.15, MID = 4.6, TOP = 8, C = -5;
+const CRAG = { cz: -3, rx: 18.5, rz: 15.5 };   // the rock's foot, which is the coast: an ellipse in the pier's frame
+/** the coast of a crag island: how far out the rock's foot is at angle th (world.js shoreR) */
+export function cragShore(d, th) {
+  const { cz, rx, rz } = d.crag, [u, v] = toPier(d, Math.cos(th), Math.sin(th));
+  const a = u * u / (rx * rx) + v * v / (rz * rz), b = -2 * v * cz / (rz * rz), c = cz * cz / (rz * rz) - 1;
+  return (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
+}
+/** level up to the rock's foot, then straight down under the sea: no beach (world.js terrainHeight) */
+export function cragHeight(d, lx, lz) {
+  const { cz, rx, rz } = d.crag, [px, pz] = toPier(d, lx, lz), q = Math.hypot(px / rx, (pz - cz) / rz);
+  return q < 0.93 ? d.H : d.H - (q - 0.93) * 18;
+}
 export function shapeOldCity(d) {
-  Object.assign(d, { H: LOW, r: 28, lobes: [0.05, 0.05, 0.03, 2.1, 0.7, 3.9], stonePier: true, ring: [0.74, 0.84], spread: 1.9 });
-  d.paving = { sand: '#98968e', wet: '#66646a', grass: ['#809c58', '#667e48'] };
-  d.turf = (x, z, n) => { const [px, pz] = toPier(d, x, z); return pz < 6 && Math.hypot(px, pz - 1) > 19 + (n - 0.5) * 7 && Math.hypot(px, pz) < 26; };
+  Object.assign(d, { H: LOW, r: 18.5, lobes: [0, 0, 0, 0, 0, 0], crag: CRAG, stonePier: true, ring: [0.82, 0.9], spread: 0.5 });
+  d.paving = { sand: '#76727e', wet: '#4a4854', grass: ['#6e9048', '#587838'] };
+  d.turf = (x, z, n) => { const [px, pz] = toPier(d, x, z); return pz < 2 && Math.hypot(px, pz) > 13 + (n - 0.5) * 8; };
 }
 /** a column: foot, shaft, head */
 function column(A, x, y, z, h, r = 0.42) {
@@ -43,9 +56,9 @@ function greatArch(S, x, z, h, side, reach) {
   for (let k = 0; k < 9; k++) B.blob(x + Math.sin(k * 1.3) * 0.6, TOP + h * 0.85 - k * 0.55, z + 0.55, 0.22, 0.34, 0.16, k % 2 ? '#5a8a44' : '#6e9c50', TILE.leaf, 0.35, k);
 }
 /** a later house of the old stones: slate gable to the front, a timber balcony, sometimes a turret */
-function house(S, x, z, ry, turret, hole) {
+function house(S, x, y, z, ry, turret, hole) {
   const { A, D } = S, w = 3.6, dp = 3.4, h = 3.2;
-  for (const b of [A, D]) b.push(x, MID, z, ry, 1.2, 1.2, 1.2);
+  for (const b of [A, D]) b.push(x, y, z, ry, 1.25, 1.25, 1.25);
   at([A, D], 0, 0, 0, 0, () => {
     A.box(0, -0.2, 0, w, h + 0.2, dp, WALL, TILE.stone); A.box(0, -0.2, 0, w + 0.14, 0.55, dp + 0.14, ROCK2, TILE.stone);
     roof(A, D, w - 0.2, dp - 0.25, h, 1.9, SLATE, { ridge: 'z', over: 0.2, hole: hole ? [hole, 0.1, 1.2] : null, end: WALL });
@@ -72,38 +85,50 @@ function pine(S, x, y, z, s, lean) {
   B.blob(hx, y + 2.6 * s, hz, 1.35 * s, 0.45 * s, 1.15 * s, '#4f7a40', TILE.leaf, 0.3, Math.round(x)); B.blob(hx + 0.6 * s, y + 2.05 * s, hz + 0.3 * s, 0.8 * s, 0.3 * s, 0.7 * s, '#5e8a4a', TILE.leaf, 0.3, Math.round(z));
   for (let i = 0; i < 5; i++) { D.push(x, y + (1.5 + i * 0.2) * s, z, i * 2.2, 1, 1, 1, 0, 0.9 - i * 0.08); D.box(0, 0, 0, 0.09 * s, (1.4 - i * 0.14) * s, 0.09 * s, '#2a2224', TILE.bark); D.pop(); }
 }
+/** a flat patch of grass on a ledge */
+const grass = (A, x, y, z, rx, rz, i) => A.blob(x, y + 0.02, z, rx, 0.12, rz, i % 2 ? '#6e9048' : '#5c803c', TILE.leaf, 0.35, i);
 export function buildOldCity(V) {
   const { d, A, B, D, extra } = V, S = { A, B, D }, all = [A, B, D], turn = turnOf(d), r = mulberry32(9117);
   for (const b of all) b.push(0, 0, 0, turn);
-  tier(A, 0, -4, 20, 16, 0.3, MID, ROCK, PAVE);
-  tier(A, 0, C, 11.2, 10.4, MID - 0.2, TOP, ROCK2, PAVE);
-  for (const [cx, cz, rx, rz, y0, y1, n] of [[0, -4, 20, 16, LOW, MID, 34], [0, C, 11.2, 10.4, MID, TOP, 18]]) {   // broken rock against each step, so that it is a crag and no wall
+  tier(A, 0, CRAG.cz, 17.4, 14.6, -0.6, MID, ROCK, PAVE);
+  tier(A, 0, C, 11.4, 10.2, MID - 0.2, TOP, ROCK2, PAVE);
+  // broken rock against each step, so that it is a crag and no wall; the lowest ring stands in the water
+  for (const [cz, rx, rz, y0, y1, n, size] of [[CRAG.cz, 17.6, 14.8, -0.3, 2.3, 40, 1.5], [CRAG.cz, 16.6, 13.8, 1.6, MID, 30, 1.1], [C, 11.4, 10.2, MID, TOP, 22, 1.1]]) {
     for (let i = 0; i < n; i++) {
-      const a = (i + r() * 0.5) / n * Math.PI * 2, x = Math.sin(a) * rx * 0.97, z = cz + Math.cos(a) * rz * 0.97;
-      if (Math.cos(a) > 0.6 && Math.abs(x) < 3.6) continue;   // the stair
+      const a = (i + r() * 0.5) / n * Math.PI * 2, x = Math.sin(a) * rx * 0.96, z = cz + Math.cos(a) * rz * 0.96;
+      if (Math.cos(a) > 0.6 && Math.abs(x) < 3.8) continue;   // the stair
       const hh = y1 - y0;
-      A.blob(x, y0 + hh * (0.2 + r() * 0.25), z, 1.3 + r() * 1.1, hh * (0.55 + r() * 0.2), 1.3 + r(), r() < 0.5 ? ROCK : ROCK2, TILE.stone, 0.35, i + n);
+      A.blob(x, y0 + hh * (0.25 + r() * 0.3), z, size + r() * size * 0.6, hh * (0.5 + r() * 0.2), size + r() * size * 0.6, r() < 0.5 ? ROCK : ROCK2, TILE.stone, 0.35, i + n);
+      if (y1 === TOP && i % 3 === 0) grass(A, x * 1.08, MID, cz + (z - cz) * 1.08, 1.5, 1.2, i);
     }
-    A.box(cx, y0 - 0.3, cz, 0.1, 0.1, 0.1, ROCK, TILE.stone);
   }
-  steps(A, 0, 10.6, 15.4, LOW, MID, 3.6, PAVE, WALL);
-  steps(A, 0, 0.6, 4.8, MID, TOP, 3, PAVE, WALL);
-  for (let i = 0; i < 3; i++) A.cyl(0, TOP + i * 0.3, C, 5.6 - i * 1.0, 5.45 - i * 1.0, 0.3, 14, i % 2 ? WALL : MARBLE, TILE.stone);   // the round floor
-  A.cyl(0, TOP + 0.9, C, 1.4, 1.4, 0.05, 14, ROCK2, TILE.stone);
-  for (const s of [-1, 1]) colonnade(S, 8.6, TOP, 2.7, s * 0.42, s * 1.55, 4, s > 0 ? 2 : -1);   // the front pair, either side of the stair
-  colonnade(S, 8.2, TOP, 4.2, Math.PI - 1.3, Math.PI - 0.5, 3); colonnade(S, 8.2, TOP, 4.2, Math.PI + 0.5, Math.PI + 1.3, 3, 1);   // the taller pair behind
-  greatArch(S, -2.3, C - 7.2, 7.6, -1, 5); greatArch(S, 2.3, C - 7.2, 8.6, 1, 3);
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) column(A, s * (4.2 + i * 2.1), MID, 8.2 - i * 0.9, 2.2 - (i === 2 && s > 0 ? 1.2 : 0), 0.3);   // stumps of a lower row
-  A.push(-6, MID + 0.3, 6.6, 0.7, 1, 1, 1, 0, Math.PI / 2); A.cyl(0, -1.4, 0, 0.32, 0.3, 2.8, 8, MARBLE, TILE.stone); A.pop();   // one that fell
-  house(S, -14.5, -9.5, 0.3, -1, 0); house(S, -14.8, 0.2, 0.45, 0, -1); house(S, 14.5, -9.5, -0.3, -1, 1); house(S, 14.8, 0.2, -0.45, 1, 0);
-  for (const [x, y, z, s, lean] of [[-18, MID, -4, 1.3, 0.25], [18, MID, -3.5, 1.2, -0.25], [8.6, MID, 3.5, 1.15, -0.3], [-10, MID, 5.5, 0.9, 0.2], [-8, MID, -16, 1.0, 0.2], [9, MID, -16.5, 1.0, -0.2]]) pine(S, x, y, z, s, lean);
-  for (const [x, z] of [[-3, 17], [5.5, 17], [-20, 8]]) { if (r() < 0.5) barrel(A, x, LOW, z, 0.8); else crateBox(A, x, LOW, z, r() * 3, 0.8); }
+  for (let i = 0; i < 14; i++) {   // grass along the outer ledge, behind and beside
+    const a = Math.PI * 0.45 + i / 13 * Math.PI * 1.1;
+    grass(A, Math.sin(a) * 14.6, MID, CRAG.cz + Math.cos(a) * 12.2, 1.8 + r(), 1.3 + r(), i);
+  }
+  steps(A, 0, 9.4, 17, LOW, MID, 3.4, PAVE, WALL);   // one long stair from the pier to the round floor
+  steps(A, 0, 3.6, 9.4, MID, TOP, 3, PAVE, WALL);
+  A.box(0, -1, 16.4, 4.4, LOW + 0.9, 3, WALL, TILE.stone); A.box(0, -1, 13.6, 4.2, LOW + 0.9, 3, ROCK2, TILE.stone);   // the landing at its foot
+  for (let z = 17.8; z < 26.4; z += 1.25) A.box(0, 0.83, z, 2.5, 0.06, 1.15, z % 2.5 < 1.25 ? PAVE : WALL, TILE.stone);   // the causeway's flags, on the pier (world.js)
+  for (const s of [-1, 1]) { A.cyl(s * 1.9, LOW - 0.1, 17.5, 0.09, 0.09, 2.3, 6, '#2e2a30'); A.box(s * 1.9, LOW + 2.2, 17.5, 0.34, 0.4, 0.34, '#d8c890'); }   // two lamp posts, unlit
+  for (let i = 0; i < 3; i++) A.cyl(0, TOP + i * 0.32, C, 5.4 - i * 1.0, 5.25 - i * 1.0, 0.32, 14, i % 2 ? WALL : MARBLE, TILE.stone);   // the round floor
+  A.cyl(0, TOP + 0.96, C, 1.4, 1.4, 0.05, 14, ROCK2, TILE.stone);
+  for (const s of [-1, 1]) colonnade(S, 8.4, TOP, 3, s * 0.38, s * 1.6, 4, s > 0 ? 2 : -1);   // the front pair, either side of the stair
+  colonnade(S, 7.8, TOP, 5, Math.PI - 1.35, Math.PI - 0.5, 3); colonnade(S, 7.8, TOP, 5, Math.PI + 0.5, Math.PI + 1.35, 3, 1);   // the taller pair behind
+  greatArch(S, -2.3, C - 7, 8.8, -1, 6); greatArch(S, 2.3, C - 7, 10.2, 1, 3);
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) column(A, s * (3.6 + i * 2.2), MID, 9.4 - i * 1.0, 2.8 - (i === 2 && s > 0 ? 1.4 : 0), 0.34);   // a lower row on the ledge
+  // the houses: the two behind stand higher, on footings of their own
+  for (const [x, y, z, ry, turret, hole] of [[-13, MID + 1.9, -9, 0.3, -1, 0], [-13.4, MID, 1, 0.45, 0, -1], [13, MID + 1.9, -9, -0.3, -1, 1], [13.4, MID, 1, -0.45, 1, 0]]) {
+    if (y > MID) A.cyl(x, MID - 0.2, z, 3.7, 3.2, y - MID + 0.2, 8, ROCK2, TILE.stone);
+    house(S, x, y, z, ry, turret, hole);
+  }
+  for (const [x, y, z, s, lean] of [[-17, MID, -5, 1.4, 0.25], [17, MID, -4, 1.3, -0.25], [8.6, MID, 4.5, 1.25, -0.3], [-9.4, MID, 5, 0.9, 0.2], [-7, TOP, -12.5, 0.8, 0.2], [8, MID, -15, 1.1, -0.2]]) pine(S, x, y, z, s, lean);
   for (const b of all) b.pop();
-  for (let i = 0; i < 26; i++) {   // rocks at the water, open at the front for the quay
-    const a = turn + i / 26 * Math.PI * 2, f = Math.cos(a - turn); if (f > 0.45) continue;
-    A.blob(Math.sin(a) * (25.5 + r() * 2), 0.3, Math.cos(a) * (25.5 + r() * 2), 1.7 + r(), 1.2 + r() * 1.3, 1.6 + r(), r() < 0.5 ? ROCK : ROCK2, TILE.stone, 0.38, i);
+  for (let i = 0; i < 9; i++) {   // a few rocks standing off in the water, behind and beside
+    const [x, z] = toIsland(d, Math.sin(Math.PI * (0.42 + i * 0.145)) * (21 + r() * 2.5), CRAG.cz + Math.cos(Math.PI * (0.42 + i * 0.145)) * (18 + r() * 2.5));
+    A.blob(x, 0.1, z, 0.6 + r() * 0.8, 0.5 + r() * 0.7, 0.6 + r() * 0.8, r() < 0.5 ? ROCK : ROCK2, TILE.stone, 0.38, i);
   }
-  { const [x, z] = toIsland(d, -9, 17); extra.tavern = { x, z, ry: turn }; }
+  { const [x, z] = toIsland(d, -9, 12); extra.tavern = { x, z, ry: turn }; }
   return S;
 }
 /** the tavern on the quay: timber framing under slate, two gables, and a hole in the roof that nobody has mended */
@@ -125,5 +150,5 @@ function tavern(S, A, x, y, z, ry) {
 }
 export function oldCityPlaces(V) {
   const { A, D } = V, S = { A, D };
-  return { S, look: { boardX: 3.8, flatShed: true }, tavern: (a, b, x, y, z, ry) => tavern(S, a || A, x, y, z, ry) };
+  return { S, look: { boardX: 4.4, flatShed: true }, tavern: (a, b, x, y, z, ry) => tavern(S, a || A, x, y, z, ry) };
 }
