@@ -13,19 +13,8 @@ const lite = (h, k = 1.4) => new THREE.Color(h).multiplyScalar(k);   // the ston
 const ROCK = lite('#948ea4', 1.5), ROCK2 = lite('#a8a2b6', 1.55), PAVE = lite('#bab6a8', 1.45), MARBLE = lite('#e8e4d4', 1.65), WALL = lite('#d6d2c6', 1.5), SLATE = ['#565c84', '#626892', '#4a5074'], WOOD = '#7a5030';
 const LOW = 1.15, MID = 4.6, TOP = 8, C = -5;
 const CRAG = { cz: -3, rx: 18.5, rz: 15.5 };   // the rock's foot, which is the coast: an ellipse in the pier's frame
-/** the coast of a crag island: how far out the rock's foot is at angle th (world.js shoreR) */
-export function cragShore(d, th) {
-  const { cz, rx, rz } = d.crag, [u, v] = toPier(d, Math.cos(th), Math.sin(th));
-  const a = u * u / (rx * rx) + v * v / (rz * rz), b = -2 * v * cz / (rz * rz), c = cz * cz / (rz * rz) - 1;
-  return (-b + Math.sqrt(b * b - 4 * a * c)) / (2 * a);
-}
-/** level up to the rock's foot, then straight down under the sea: no beach (world.js terrainHeight) */
-export function cragHeight(d, lx, lz) {
-  const { cz, rx, rz } = d.crag, [px, pz] = toPier(d, lx, lz), q = Math.hypot(px / rx, (pz - cz) / rz);
-  return q < 0.93 ? d.H : d.H - (q - 0.93) * 18;
-}
 export function shapeOldCity(d) {
-  Object.assign(d, { H: LOW, r: 18.5, lobes: [0, 0, 0, 0, 0, 0], crag: CRAG, stonePier: true, ring: [0.82, 0.9], spread: 0.5 });
+  Object.assign(d, { H: LOW, r: 18.5, lobes: [0, 0, 0, 0, 0, 0], land: [{ ...CRAG, h: LOW, edge: 0.93, sink: 0 }], stonePier: true, ring: [0.82, 0.9], spread: 0.5 });
   d.paving = { sand: '#76727e', wet: '#4a4854', grass: ['#6e9048', '#587838'] };
   d.turf = (x, z, n) => { const [px, pz] = toPier(d, x, z); return pz < 2 && Math.hypot(px, pz) > 13 + (n - 0.5) * 8; };
 }

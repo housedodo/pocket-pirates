@@ -3,6 +3,10 @@ import { buildMillCay } from './millcay.js';
 import { buildCrownHill } from './crownhill.js';
 import { buildLanternTown } from './lanterntown.js';
 import { buildOldCity } from './oldcity.js';
+import { buildRockCay } from './rockcay.js';
+import { buildThreeCays } from './threecays.js';
+import { buildBellIsle } from './bellisle.js';
+import { buildTentCay } from './tentcay.js';
 
 // VILLAGE STYLES: every harbour (except Tama, which stays the classic) gets one of nine looks, so villages can be told apart at a glance:
 // its own island outline, ground, palette, house shapes, street plan, landmark and plants. Picked from the seed (`styleOf`).
@@ -224,6 +228,10 @@ export const STYLE_DEF = {
   crownhill: { name: 'Walled hill', shapes: ['flat'], ground: ['#c4bfb2', '#b4afa2'], rMul: 1, lobeMul: 1, build: buildCrownHill },
   lanterntown: { name: 'Light town', shapes: ['flat'], ground: ['#a8a296', '#969084'], rMul: 1, lobeMul: 1, build: buildLanternTown },
   oldcity: { name: 'Old city', shapes: ['flat'], ground: ['#98968e', '#86847e'], rMul: 1, lobeMul: 1, build: buildOldCity },
+  rockcay: { name: 'Rock village', shapes: ['flat'], ground: ['#8c867c', '#7c766e'], rMul: 1, lobeMul: 1, build: buildRockCay },
+  threecays: { name: 'Three cays', shapes: ['flat'], ground: ['#d8c28a', '#c8b27a'], rMul: 1, lobeMul: 1, build: buildThreeCays },
+  bellisle: { name: 'Bell village', shapes: ['flat'], ground: ['#d8c28a', '#c8b27a'], rMul: 1, lobeMul: 1, build: buildBellIsle },
+  tentcay: { name: 'Tent camp', shapes: ['flat'], ground: ['#e6cc90', '#d8be82'], rMul: 1, lobeMul: 1, build: buildTentCay },
   classic: { name: 'Painted town', shapes: ['flat'], ground: null, rMul: 1, lobeMul: 1 },
 
   fishing: {

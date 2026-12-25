@@ -3673,3 +3673,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-25: Isle of Velo as the picture has it
 - Owner: "only what i sent you without the sandbank". The old city now rises straight from the sea: no beach, taller steps, one long stair from a stone causeway, the quay against the rock's foot. `d.crag` (an ellipse in the pier's frame) is the coast (`oldcity.js cragShore`, `cragHeight`; `world.js shoreR`, `terrainHeight`), and the region's buoys and wrecked walls are left off it.
 - Checked: build, day, dread, top and menu screenshots, mooring at the pier and the visit prompt. Not checked: the side rowboat and back stair up close, an old save moored there.
+
+## 2026-12-25: four more hand-laid harbours, from the owner's pictures
+- Isle of Tamia (crag, round thatched houses, lighthouse on its own stack, rope bridge), Port Velay (three cays and bridges), Little Belll (green village, bell tower), The Sai (sand, tents, windmill). `handland.js`: coasts made of ellipses (`d.land`, which also replaces the old city's `d.crag`) and the shared pieces.
+- Checked: build, day and dread screenshots, mooring and harbour menu at all four, spacing checks (unchanged). Not checked: feel under sail between the three cays, the lighthouse beam at night, mending the broken markets at Port Velay and The Sai, old saves moored at these piers.

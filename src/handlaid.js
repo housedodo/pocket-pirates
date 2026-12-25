@@ -1,19 +1,27 @@
 // The harbours laid by hand (owner, 2026-12-25): each takes over one rolled harbour of the world of seed 1337 and keeps its name and its
-// part in the game (broken places, trade, customs). world.js asks here; the islands themselves are in millcay.js, crownhill.js,
-// lanterntown.js and oldcity.js. Their villagestyles.js entries are the style ids below, and no seed ever rolls them.
+// part in the game (broken places, trade, customs). world.js asks here; the islands themselves are in their own
+// files (millcay.js and on). Their villagestyles.js entries are the style ids below, and no seed ever rolls them.
 import { shapeMillCay, millMound, millPlaces } from './millcay.js';
 import { shapeCrownHill, crownPlaces } from './crownhill.js';
 import { shapeLanternTown, lanternPlaces } from './lanterntown.js';
 import { shapeOldCity, oldCityPlaces } from './oldcity.js';
+import { shapeRockCay, rockPlaces } from './rockcay.js';
+import { shapeThreeCays, threeCaysPlaces } from './threecays.js';
+import { shapeBellIsle, bellPlaces } from './bellisle.js';
+import { shapeTentCay, tentPlaces } from './tentcay.js';
 
 export const HANDLAID = {
   '10,8': { style: 'millcay', shape: shapeMillCay, places: millPlaces },   // Haven Calell (Free Cays)
   '1,-10': { style: 'crownhill', shape: shapeCrownHill, places: crownPlaces },   // Port Monay (Crown)
   '-5,-2': { style: 'lanterntown', shape: shapeLanternTown, places: lanternPlaces },   // Port Monia (Lantern)
   '9,17': { style: 'oldcity', shape: shapeOldCity, places: oldCityPlaces },   // Isle of Velo (Drowned)
+  '13,-6': { style: 'rockcay', shape: shapeRockCay, places: rockPlaces },   // Isle of Tamia (Free Cays)
+  '-3,5': { style: 'threecays', shape: shapeThreeCays, places: threeCaysPlaces },   // Port Velay (Reef)
+  '16,-1': { style: 'bellisle', shape: shapeBellIsle, places: bellPlaces },   // Little Belll (Free Cays)
+  '-7,12': { style: 'tentcay', shape: shapeTentCay, places: tentPlaces },   // The Sai (Reef)
 };
 export { millMound };
-export { cragShore, cragHeight } from './oldcity.js';
+export { landShore, landHeight } from './handland.js';
 /** describeCell calls this last: the island's own size, outline and ground */
 export function shapeHandLaid(d, key) {
   Object.assign(d, { style: HANDLAID[key].style, sh: null, handLaid: key, darkStyle: 'abandoned', hue: 0, satK: 0, lumK: 0, form: null });
