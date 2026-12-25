@@ -172,6 +172,8 @@ The rule: if somebody is there, only they speak. If nobody is there and it matte
 
 | When | Mara says | Name |
 |---|---|---|
+| After two seconds of night at noon (chapter II) | I have never stayed awake longer than a day. | `sightNight` |
+| After the fog and the backwards music (chapter III) | Isn't the sea beautiful today. | `sightFog` |
 | The same moment happens twice (deep dread) | We have done this before, Captain. Just now. | `again` |
 | The guitar lies on the quay | There is something on the quay for you, Captain. Nobody saw who left it. | `bundle` |
 | The Unseen Throw, the line in the book | Captain. The blank line in the book. It is not blank. | `blankLine` |

@@ -178,7 +178,7 @@ const VIEW_FAR = 1.25, VIEW_NEAR = 1.2;   // the whole sea's view distance over 
 function moonSeen(w) { const L = NIGHT_VIEWS[NIGHT_SET.view].light, m = clamp((L - 0.08) / (0.36 - 0.08), 0, 1); return m * (1 - 0.7 * clamp(Math.max(w.rain || 0, w.fog || 0, w.storm || 0), 0, 1)); }
 import { raceTick, holdRegatta, raceNow } from './systems/race.js';
 import { uncannyLook, uncannyTick, oarStroke, darkOf } from './systems/uncanny.js';
-import { sightTick, sightUp, sightTarget, sightDread, sightReal, sightWave, sightFair, sightRender, sightDebug, stopSight } from './systems/sights.js';   // the three sights, once each (dev: __game.sight('glitch'|'mirror'|'eye'))
+import { sightTick, sightUp, sightTarget, sightDread, sightReal, sightWave, sightFair, sightHour, sightRender, sightDebug, stopSight } from './systems/sights.js';   // the sights, once each (dev: __game.sight('night'|'fog'|'glitch'|'mirror'|'eye'))
 import { omenTick } from './systems/omens.js';   // wildlife-events: six text-free omens (dev: __game.omen('school'|'horizon'|'glitter'|'hung'|'gull'|'still'))
 import { seacraftTick, glassE } from './systems/seacraft.js';   // the glass, working water, the wrack, running dark, salvage, deck cargo   // the slow-burn drift and the pursuit (owner, 2026-12-10)
 import { LANDING, landThrow, landedAt } from './systems/landing.js';
@@ -1429,7 +1429,7 @@ function frame() {
   regionLook(stage, ship.pos, rawDt, rt.dread, state.seed, sightFair(rawDt));   // each region's own light, blended slowly across borders (systems/regionlook.js)
   stage.fogFar *= VIEW_FAR; stage.fogNear *= VIEW_NEAR;   // see a little further: islands show before you are on top of them (owner, 2026-12-02)
   nightViewNow();
-  applyTimeOfDay(stage, megaHour(state.time), rt.dread);
+  applyTimeOfDay(stage, sightHour(megaHour(state.time)), rt.dread);
   rt.sunScale = stage.sunElev / 0.62;   // how high the sun climbs today (the dig's noon shadow uses it)
   stage.wave *= 0.7 + 0.5 * wind.strength;
   weather.update(dt, wind.t, rt.dread, wind.dir, wind.strength, camera, tod);
@@ -1680,7 +1680,7 @@ function frame() {
   }
   { const ch = state.story.shot === 'chain'; setText($('ammonum'), ch ? (state.story.chain || 0) : state.ammo); const ic = $('ammotxt').querySelector('.pxi'); if (ic) ic.className = 'pxi ' + (ch ? 'chain' : 'shot'); }   // the loaded shot: round or chain (combat.js)   // the number only: the ball is a pixel glyph, and the name tag nameMeter hangs on #ammotxt survives
   document.body.classList.toggle('nooil', !oilOn());
-  if (oilOn() && rt.started && !rt.modal) nameOnce('oil', $('oilrow'), 'Lamp oil');
+  if (oilOn() && rt.started && !rt.modal && !sightUp()) nameOnce('oil', $('oilrow'), 'Lamp oil');
   { const f = state.oil / oilCap(state.upgrades); setWidth($('oilfill'), f * 100); $('oilrow').classList.toggle('low', f < 0.25); }
   { const can = unlocked(state, 'cannons'); traffic.noRaiders = !can; document.body.classList.toggle('nocannons', !can); if (can && rt.started && !rt.modal) nameOnce('ammo', $('ammotxt'), 'Cannonballs'); }
   setWidth($('reloadfill'), 100 - Math.min(100, (combat.reload / ship.mods.reload) * 100));
@@ -1727,7 +1727,7 @@ window.__game = { crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickC
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,
   objectives, perrinNote, gateRadius: () => gateRadius(state, true), trackTarget: () => trackTarget(), digGame,
-  sight: sightDebug, stopSight,
+  sight: sightDebug, stopSight, hutTheme: () => hutMusicTarget(),
   openCard, openTable, edge: () => startEdge(ship, $('fade')), sighting, spawnSight: (id) => { if (LOST_CARDS[id]) return sighting.spawn(LOST_CARDS[id], ship, world, 38, 0.35); return EVENTS[id] ? sighting.spawn(eventCard(id), ship, world) : false; },   // the sea's events (seaevents.js)
   weather,
   setDread(v) { rt.forced = v; rt.dread = v; },

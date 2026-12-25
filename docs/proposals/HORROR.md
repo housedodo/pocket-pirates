@@ -1,6 +1,6 @@
 # The horror: what there is, and what to add (2026-12-25)
 
-A proposal for the owner. **The three sights of part 2 are built (2026-12-25); nothing in part 4 or 5 is.** Owner: "not have it be too complicated and intervowen"; "I want it to be a visual
+A proposal for the owner. **The five sights of part 2 are built (2026-12-25).** Owner: "not have it be too complicated and intervowen"; "I want it to be a visual
 experience so it is not just another sailing game". Read from the code, not played through.
 
 ## 1. What is in the game
@@ -33,34 +33,25 @@ Chapters and how far they reach: I 430, II and III 820, IV 1250, V 1650, VI 1950
 
 **The endings**: the sky that opens (She Rises), the chair (Your Seat), the die passed round (The Last Errand), the tune.
 
-## 2. The three great sights (the owner's, built 2026-12-25, `src/systems/sights.js`)
+## 2. The five sights (the owner's, built 2026-12-25, `src/systems/sights.js`)
 | Chapter | Where | The sight |
 |---|---|---|
+| I | | Nothing: everything stays normal. |
+| II | past where the first fog wall stood, 450 or more from Tama | **Night at noon.** For two seconds it is night. Mara, after: "I have never stayed awake longer than a day." |
+| III | anywhere at sea, 450 or more | **The backwards fog.** Haven Hesk's fog closes in and the band plays backwards, for thirty seconds. Mara, after: "Isn't the sea beautiful today." |
 | IV | Crown or Free Cays water, 600 or more from Tama | **Ten seconds.** The picture tears; the deepest dread, the band chopped up at full DREAD; then the cosy sea again. |
 | V | Lantern or Reef water, 700 or more | **The second sea.** The same sea hangs overhead, with the Gull on it, for sixteen seconds. |
 | VI | on the way out to the Drowned water, 1250 or more | **The Eye, not yet.** It draws itself down a blue sky for 25 seconds and is gone just before it opens. |
 
-Once each, by day; the weather clears first. Nobody says a word about them.
+Once each, by day; the weather clears first. Only Mara's two lines are said about them.
 
 ## 3. What is wrong with the rest
-1. **It is in the wrong place.** Every other giant sight stands past 1500 (chapters V to VII). In chapters I to III the horror is small, or text.
+1. **It is in the wrong place.** Every other giant sight stands past 1500 (chapters V to VII). In chapters I to III the horror is small, or text (since then: the sights of II and III).
 2. **Much of it is easy to miss.** Omens and wonders are rare and silent, most are optional.
 3. **The deepest water does eleven things.** Several are interface tricks. They take the eye off the sea.
 
-## 4. What could be added: one sight for each chapter that has none, and then stop
-| Chapter | The sight | Work |
-|---|---|---|
-| I | **The shadow.** On a bright noon the turquoise water under the Gull goes dark. The edge of the dark is a long curve. It passes underneath for a whole minute, larger than Tama. Then the sea is turquoise. | small |
-| II | **The breath.** The whole sea sinks a little, everywhere at once: round every island a wet ring of sand and rock comes bare. It waits. Then it rises again. | medium |
-| III | **The hut walks.** After the first throw the hut on its black posts stands far off in open water where no island is. Look away and it is one step further. | small |
+## 4. Proposed and turned down
+The shadow under the ship, the sea's breath, the walking hut (owner, 2026-12-25: "None of these"). Not to be brought back unasked.
 
-With the three that are built the line is: something is under here, it is alive, it moves, it breaks through, it is above us too, it is about to look. The
-endings do the rest. Chapter VII needs nothing: it has the tower, the gate and the Table.
-
-## 5. What could be taken away for it
-- The deepest water from eleven effects to five: the glass sea, the staring lighthouses, the watchers, the two black suns, the Eye. The others rest behind a switch.
-- No more monsters, notes or threads. When a sight is added after these, one goes.
-
-## 6. For the owner to decide
-- Which of the three in part 4, and whether the deepest water goes down to five.
-- The breath comes close to saying what the sea is. It shows it and says nothing, but it is the owner's line to draw.
+## 5. Still open
+The deepest water does eleven things; five would do. How the dread itself should lie: `DREAD.md`.

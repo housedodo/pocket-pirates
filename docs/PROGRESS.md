@@ -3711,3 +3711,11 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   - The Eye: `abyss.peek` plays the ending's own opening up to just before it opens.
   - Test: `__game.sight('glitch' | 'mirror' | 'eye' | 'reset')`, F10 "Sights", `scripts/sight_checks.cjs` (about 40 s).
 - **The horror, listed**, and three small proposals: `docs/proposals/HORROR.md`.
+
+## 2026-12-25: two more sights, chapters II and III
+- **Night at noon** (II, `systems/sights.js`): two seconds of night, stars, lamps and clock included (`sightHour`); then Mara's line. With flashes off the sky wheels over instead of jumping.
+- **The backwards fog** (III): Haven Hesk's fog round the ship (`places.extraFog`) and the band backwards for thirty seconds. The parts that are playing are turned round where they stand and come back in time (`layers.js reverse`); the music is kept from resting beforehand. Never within 700 of the hut, so its own theme is not touched; the first visit still plays it (checked).
+- Chapter I has none. A missed one may still come in the next chapter, not later.
+- `scripts/world_checks.cjs`: the "lets her past" cases wait for the ship to get there (up to 40 s) instead of a fixed 16 s; a slow machine had failed one.
+- A suggestion for the dread level: `docs/proposals/DREAD.md` (not built).
+

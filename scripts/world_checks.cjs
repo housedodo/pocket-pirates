@@ -14,11 +14,11 @@ const res = []; const rec = (n, ok, note) => { res.push(ok); console.log(`${ok ?
     if (setup.time !== undefined) g.setTime(setup.time); if (setup.day !== undefined) st.dayN = setup.day; g.setDread(0.3);
     const a = ang * Math.PI / 180; g.ship.pos.x = Math.cos(a) * r0; g.ship.pos.z = Math.sin(a) * r0; g.ship.heading = Math.atan2(Math.cos(a), -Math.sin(a));
     let max = 0; const t0 = performance.now();
-    while (performance.now() - t0 < secs * 1000) { g.ship.speed = 9; g.ship.heading = Math.atan2(Math.cos(a), -Math.sin(a)); await new Promise((r) => setTimeout(r, 80)); max = Math.max(max, Math.hypot(g.ship.pos.x, g.ship.pos.z)); }
+    while (performance.now() - t0 < secs * 1000 && max < (setup.stop || 1e9)) { g.ship.speed = 9; g.ship.heading = Math.atan2(Math.cos(a), -Math.sin(a)); await new Promise((r) => setTimeout(r, 80)); max = Math.max(max, Math.hypot(g.ship.pos.x, g.ship.pos.z)); }
     return { max: Math.round(max), gate: Math.round(g.gateRadius()) };
   }, [r0, ang, secs, setup]);
   const wall = async (name, r0, wallR, setup, holds) => {
-    const r = await drive(r0, 200, holds ? 9 : 16, setup);   // the ship makes about 8 units/s: long enough to pass the wall by 30 if it lets you; a held ship drifts 5 to 16 past it
+    const r = await drive(r0, 200, holds ? 9 : 40, holds ? setup : { ...setup, stop: wallR + 34 });   // the ship makes about 8 units/s: long enough to pass the wall by 30 if it lets you; a held ship drifts 5 to 16 past it
     rec(name, holds ? r.max < wallR + 30 : r.max > wallR + 30, `gate ${r.gate}, furthest ${r.max}`);
   };
   // the chapter alone moves the wall (CANON 2026-12-25), however the ship is fitted; a way found through the 1650 wall, and what an old save had open, only widen it

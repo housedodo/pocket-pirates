@@ -243,7 +243,7 @@ function html() {
     <div class="dsrow">Stare ${B('stare:arm', 'Arm', 'the next three-second look through the glass (K) at an island is answered')}${B('stare:now', 'Now', 'answer now: the island in the glass, or the nearest one ahead')}${B('stare:reset', 'Forget', 'clear the once-a-game flag')}<b class="dsv dsl" data-v="stare"></b></div>
     <div class="dsrow">The Averted ${B('averted', 'Summon', 'rises slowly off the bow quarter (sets dread 0.6 if lower)')}<b class="dsv dsl" data-v="averted"></b></div>
     <div class="dsrow">Scenes ${B('edge', 'The Edge (hole)')}${B('wakeup', 'The waking')}${B('diver', 'The diver')}</div>
-    <div class="dsrow">Sights ${B('sight:glitch', 'Ten seconds')}${B('sight:mirror', 'The second sea')}${B('sight:eye', 'The Eye, not yet')}</div>`)}
+    <div class="dsrow">Sights ${B('sight:night', 'Night at noon')}${B('sight:fog', 'Backwards fog')}${B('sight:glitch', 'Ten seconds')}${B('sight:mirror', 'The second sea')}${B('sight:eye', 'The Eye, not yet')}</div>`)}
   ${sec('places', 'Places', `<label class="dschk"><input type="checkbox" id="dsFree" checked> lift the fog wall when going past it</label>
     <div class="dsrow">Go to x <input id="dsGx" type="number" step="10"> z <input id="dsGz" type="number" step="10">${B('goxz', 'Go')}</div>
     ${sub('The deep places')}<div class="dsgrid">${DEEP_GO.map(([k, n]) => B(`deep:${k}`, n)).join('')}</div>

@@ -114,7 +114,7 @@ export class SeaLayers {
   /** the band drops a beat (wonders/beat.js): at the next beat every stem jumps on by `beats` beats at the same instant, still locked
    *  together, and the phrase grid moves with them so the scenes keep changing on a phrase. A 6 ms dip on the bus hides the cut. */
   skipBeats(beats = 1) {
-    if (!this.srcs.size || !this.gains) return false;
+    if (!this.srcs.size || !this.gains || this.reversed) return false;
     const ctx = this.ctx, B = 60 / 99, T = ctx.currentTime, when = this.t0 + Math.ceil((T + 0.05 - this.t0) / B) * B, jump = beats * B;
     for (const [key, old] of this.srcs) {
       const len = old.buffer.duration, pos = (((when - this.t0) % len) + len) % len, ns = ctx.createBufferSource();
@@ -123,6 +123,33 @@ export class SeaLayers {
       old.stop(when); this.srcs.set(key, ns);
     }
     this.t0 -= jump;
+    const g = this.bus.gain, v = g.value;
+    g.cancelScheduledValues(when - 0.01); g.setValueAtTime(v, when - 0.008); g.linearRampToValueAtTime(0.0001, when - 0.002); g.linearRampToValueAtTime(v, when + 0.004);
+    return true;
+  }
+  /** the band backwards (systems/sights.js, the fog): every part that is heard now is turned round where it stands, at the levels it has; the
+   *  parts that were silent stay silent (audio.js). readyReverse, once a frame beforehand, keeps the music from resting and turns one part a call */
+  heard() { return Object.keys(this.levels || {}).filter((k) => this.levels[k] > 0.004 && this.srcs.has(k)); }
+  turned(key) {
+    if (!this.rev) this.rev = new Map();
+    if (!this.rev.has(key)) {
+      const b = this.srcs.get(key).buffer, r = this.ctx.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
+      for (let c = 0; c < b.numberOfChannels; c++) { const d = Float32Array.from(b.getChannelData(c)); d.reverse(); r.copyToChannel(d, c); }
+      this.rev.set(key, r);
+    }
+    return this.rev.get(key);
+  }
+  readyReverse() { this.awake = 2; const k = this.heard().find((x) => !(this.rev && this.rev.has(x))); if (k) this.turned(k); }
+  reverse(on) {
+    if (!this.srcs.size || !this.gains || on === !!this.reversed) return false;
+    const ctx = this.ctx, keys = on ? this.heard() : [...this.reversed], bufs = new Map(keys.map((k) => [k, on ? this.turned(k) : this.fwd.get(k)])), when = ctx.currentTime + 0.05;
+    if (on) this.fwd = new Map(keys.map((k) => [k, this.srcs.get(k).buffer]));
+    for (const key of keys) {
+      const old = this.srcs.get(key), len = old.buffer.duration, pos = (((when - this.t0) % len) + len) % len, ns = ctx.createBufferSource();
+      ns.buffer = bufs.get(key); ns.loop = true; ns.playbackRate.value = old.playbackRate.value; ns.connect(this.gains.get(key));
+      ns.start(when, on ? (len - pos) % len : pos); old.stop(when); this.srcs.set(key, ns);   // forwards again: where the band would be by now
+    }
+    if (on) this.reversed = new Set(keys); else { this.reversed = null; this.rev = null; this.fwd = null; }
     const g = this.bus.gain, v = g.value;
     g.cancelScheduledValues(when - 0.01); g.setValueAtTime(v, when - 0.008); g.linearRampToValueAtTime(0.0001, when - 0.002); g.linearRampToValueAtTime(v, when + 0.004);
     return true;
@@ -408,7 +435,7 @@ export class SeaLayers {
     // in the bright sea about 2.5-4.5 minutes of music to 30-60 s of rest; at the top of the dread 50-110 s of music to 1.5-3 minutes of
     // rest. Never in a fight (the battle layer and the band come back), never while the tune steers you out of the fog (L9), never over
     // the Free Cays' players (they keep their own silences) or the kept tune
-    { const R = this.rest, dk = smooth(Math.max(0, Math.min(1, ((s.dread || 0) - 0.2) / 0.75))), hold = this.battle > 0.3 || s.steer != null || this.kept > 0;
+    { const R = this.rest, dk = smooth(Math.max(0, Math.min(1, ((s.dread || 0) - 0.2) / 0.75))), hold = (this.awake = Math.max(0, (this.awake || 0) - d)) > 0 || !!this.reversed || this.battle > 0.3 || s.steer != null || this.kept > 0;
       R.t -= d;
       if (on.length !== R.lastN) { R.lastN = on.length; if (!R.on) { R.on = true; } R.t = Math.max(R.t, FADE_IN + 3 * PHRASE); }   // a newcomer is heard arrive
       if (hold) { if (!R.on) R.on = true; R.t = Math.max(R.t, 40); }

@@ -124,6 +124,9 @@ export const MARA_TELLS = {
   humming: 'You are humming, Captain.',
   double: 'That is us, over there. The wrong colours. ... No. Gone.',
   smiling: 'Everyone slept so well. They are still smiling. Do they have to smile?',
+  // ---- after a sight (systems/sights.js); the owner's own words, 2026-12-25
+  sightNight: 'I have never stayed awake longer than a day.',
+  sightFog: 'Isn\'t the sea beautiful today.',
   // ---- late
   again: 'We have done this before, Captain. Just now.',
   bundle: 'There is something on the quay for you, Captain. Nobody saw who left it.',
