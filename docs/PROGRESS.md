@@ -3645,3 +3645,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 
 ## 2026-12-25: the Raven redrawn
 - `src/ravenship.js` rebuilt to the owner's drawing (`docs/concept/raven_owner.jpg`): pale hull and sails, rigging, bowsprit with a hanging lantern, railed stern, the door standing open. The boarding sequence and camera shots are unchanged. The old `raven1`-`raven5` concept pictures show the earlier model.
+- Later the same day, to a second drawing (owner): a wreck in raven black, holed and torn, pale green lanterns (CANON 2026-12-25). Replaces the pale model above.
