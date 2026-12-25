@@ -94,6 +94,7 @@ The rule: if somebody is there, only they speak. If nobody is there and it matte
 | The table for two, first visit | That cup has our name on it. I did not paint it. | `cup` |
 | The Name Wall, first visit | The paint at the top was wet, Captain. | `namewall` |
 | The Dark Tower, first visit | A window at the bottom of a stair, looking up. I would like to go now. | `tower` |
+| The hut heard over the water at night, before it is seen | Somebody is playing, Captain. Out there. There is nothing out there. | `hutMusic` |
 | The stilt hut on the Sandbar Cays | Two cups, and the kettle is warm. We should not have been in there. | `kettle` |
 | The marks in the mangroves | They stopped in the middle of a mark, Captain. | `marks` |
 | The tide rocks | Somebody ties up here. At the bottom of the sea. | `knot` |

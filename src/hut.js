@@ -4,7 +4,7 @@ import { mulberry32 } from './util.js';
 import { sfx } from './sfx.js';
 
 // The dark hut: an old woman who says nothing, a table, and one twenty-sided die.
-// One throw per in-game day. 11+ wins a small prize, 10 is nothing, 9 or lower she writes something
+// One throw each time the hut stands (systems/hutmove.js; owner, 2026-12-25), and from the second time on the die can be set down instead. 11+ wins a small prize, 10 is nothing, 9 or lower she writes something
 // down and the world flickers into the dread. Every throw is remembered (state.hut) for the story.
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -73,7 +73,8 @@ export class Hut {
     this.txt = document.getElementById('hutTxt');
     this.btn = document.getElementById('hutRoll');
     this.btn.addEventListener('click', () => this.roll());
-    // "Set the die down": once the Throwers' Wreck has been read, one throw can be declined (it costs the day, and the book gets no line)
+    // "Set the die down": from the second hut on a throw can be refused. It is written down as a low one is, unless the Throwers' Wreck has
+    // been read: then, once, nothing is written
     this.setBtn = document.createElement('button'); this.setBtn.id = 'hutSet'; this.setBtn.textContent = 'Set the die down'; this.setBtn.style.display = 'none';
     this.btn.after(this.setBtn);
     this.setBtn.addEventListener('click', () => this.setDown());
@@ -81,6 +82,8 @@ export class Hut {
     this.renderer = null;
     this.t = 0; this.anim = null;
   }
+  /** the throw at this hut is made or refused (systems/hutmove.js); a harbour's kindness gives one more (thread_mods.js) */
+  get used() { return this.d.spent() && !this.d.state.story.hutTwice; }
   get state() { const s = this.d.state; return s.hut || (s.hut = { rolls: [], wins: 0, fails: 0, lastDay: -1, visits: 0 }); }
 
   init() {
@@ -107,21 +110,27 @@ export class Hut {
   open() {
     this.init();
     const h = this.state; h.visits++;
-    const used = h.lastDay === this.d.state.dayN;
+    const used = this.used;
     this.txt.textContent = h.visits === 1
       ? 'A table too big for the hut, one candle, and a chair on the far side, deep in the dark. Something there breathes, slow and patient. A yellowed twenty-sided die waits on the wood.'
-      : used ? 'The die is gone from the table. She is writing. Come back tomorrow.' : `The die is already on the table, waiting for you.${this.candles()}`;
+      : used ? 'The die is gone from the table. She is writing.' : `The same table. The same candle, no shorter. The die is already there, waiting for you.${this.candles()}`;
     this.btn.disabled = used;
     const st = this.d.state.story;
-    this.setBtn.style.display = isKnown(this.d.state, 'setdown') && h.rolls.length > 0 && !st.setdownUsed && !used ? '' : 'none';
+    this.setBtn.style.display = h.rolls.length > 0 && !used ? '' : 'none';
     this.result = null;
   }
   setDown() {
     const h = this.state, st = this.d.state.story;
-    if (this.anim || h.lastDay === this.d.state.dayN || st.setdownUsed) return;
-    h.lastDay = this.d.state.dayN; st.setdownUsed = true; st.kept = true;   // a day goes by; nothing is written
+    if (this.anim || this.used || !h.rolls.length) return;
+    h.lastDay = this.d.state.dayN; st.hutTwice = 0;
     this.btn.disabled = true; this.setBtn.style.display = 'none';
-    this.txt.textContent = 'You set the die down, and leave your hand on it a while. The chair does not move. Nothing is written.';
+    if (isKnown(this.d.state, 'setdown') && !st.setdownUsed) {   // the others who set it down showed how (the Throwers' Wreck): once
+      st.setdownUsed = true; st.kept = true; this.d.onOver(10);
+      this.txt.textContent = 'You set the die down, and leave your hand on it a while. The chair does not move. Nothing is written.';
+    } else {   // refused: she writes anyway, and it weighs what a low throw weighs (table.js bookWeight)
+      h.refused = (h.refused || 0) + 1; this.d.onOver(null);
+      this.txt.textContent = 'You set the die down. Nobody stops you. She turns to a clean line and writes for a long time.';
+    }
   }
 
   /** one more candle for every entry in her book; never more than that is said */
@@ -131,8 +140,9 @@ export class Hut {
   }
   roll() {
     const h = this.state;
-    if (this.anim || h.lastDay === this.d.state.dayN) return;
-    h.lastDay = this.d.state.dayN;
+    if (this.anim || this.used) return;
+    if (this.d.spent()) this.d.state.story.hutTwice = 0;
+    h.lastDay = this.d.state.dayN; this.setBtn.style.display = 'none';
     const fate = this.d.state.story && this.d.state.story.fate;   // a bottle may already have said what the first throw will be
     const n = !h.rolls.length && fate ? fate : 1 + Math.floor(Math.random() * 20);
     this.anim = { t: 0, n, spin: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), speed: 18, from: null };
@@ -166,7 +176,7 @@ export class Hut {
 
   settle(n) {
     const h = this.state, rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
-    h.rolls.push({ n, day: this.d.state.dayN });
+    h.rolls.push({ n, day: this.d.state.dayN }); this.d.onOver(n);
     if (n > 10) {
       h.wins++;
       const gold = 10 + n * 2 + (n === 20 ? 40 : 0), trinket = n >= 17 ? rnd(TRINKETS) : null;
@@ -181,5 +191,6 @@ export class Hut {
       this.txt.textContent = `${n}. ${rnd(LOSE_LINES)}`;
       this.d.onFail(n);
     }
+    if (!this.used) this.btn.disabled = false;   // one more was given
   }
 }

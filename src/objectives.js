@@ -1,9 +1,8 @@
 import { smoothstep } from './util.js';
 import { asideOK } from './ui/dom.js';
-import { STRATA } from './palette.js';
-import { regionsSeen, regionSeen } from './clues.js';
+import { regionSeen } from './clues.js';
 
-/** a letter is done: the rumour a harbour gave for it (systems/perrin.js) comes off the chart */
+/** a chapter's waters are read: the rumours a harbour gave for them (systems/asking.js) come off the chart */
 const letterDone = (state, id) => { for (const r of Object.values(state.rumoured || {})) if (r.letter === id) r.found = true; };
 
 // The first mate (Mara) and the starter goals. A short main chain teaches the game one verb at a time;
@@ -12,18 +11,46 @@ const HOME_ISLE = '1,-1'; // Hollow Cay Galen, the starter treasure isle
 
 // The story runs in chapters. Each chapter is a few steps; a chapter opens new systems (UNLOCK) and pushes the
 // fog wall back (GATES). Goals are nudges from Mara, never markers: no handholding.
-export const CHAPTERS = [
-  { n: 'I', title: 'Sea legs', act: 'Fair winds' },
-  { n: 'II', title: "Perrin's riddle", act: 'Fair winds' },
-  { n: 'III', title: 'Working waters', act: 'Fair winds' },
-  { n: 'IV', title: 'Check my chart', act: 'Loose talk' },
-  { n: 'V', title: 'Strange notes', act: 'Loose talk' },
-  { n: 'VI', title: 'The table', act: 'Loose talk' },
+export const CHAPTERS = [   // seven, by place (owner, 2026-12-25: "the Logbook: chapters by place", with a homecoming between them)
+  { n: 'I', title: 'Fair Winds', act: 'Home Sound' },
+  { n: 'II', title: 'Working Waters', act: 'The Shoals' },
+  { n: 'III', title: 'Loose Talk', act: 'The Shoals' },
+  { n: 'IV', title: 'What They Write Down', act: 'Crown waters and the Free Cays' },
+  { n: 'V', title: 'What They Left', act: 'Lantern waters and the Reef' },
+  { n: 'VI', title: 'The Quiet', act: 'The Drowned waters' },
+  { n: 'VII', title: 'The Table', act: 'Past the last chart' },
 ];
-/** how far from Tama the fog lets you sail, per chapter */
-export const GATES = [430, 430, 820, 1250, 1650, 1650];
-/** the chapter a system opens in */
-export const UNLOCK = { fish: 1, oars: 2, passengers: 2, crew: 3, dice: 3, haggle: 3, cards: 3, cannons: 3 };
+/** how far from Tama the fog lets you sail, per chapter (OPEN_SEA: no wall). The chapter alone moves the fog (CANON 2026-12-25) */
+export const OPEN_SEA = 9999;
+export const GATES = [430, 820, 820, 1250, 1650, 1950, 9999];
+/** the main goal a system opens with */
+export const UNLOCK = { fish: 'dig', oars: 'calm', passengers: 'calm', crew: 'tavern', dice: 'tavern', haggle: 'tavern', cards: 'tavern', cannons: 'tavern' };
+
+// ---- a chapter from the second to the sixth ends with a night at Tama. The goal is done the morning after the Gull ties up there, and the
+// next chapter's fog wall stands from that morning. What is different at Tama is systems/homecoming.js. Nobody mentions it.
+export const HOMES = ['home2', 'home3', 'home4', 'home5', 'home6'];
+/** the throws at the hut, one a chapter from the third to the sixth (systems/hutmove.js) */
+export const THROWS = ['hut', 'hut4', 'hut5', 'hut6'];
+const DAWN = 0.25;
+/** the first morning after world time T (days) */
+export const morningAfter = (T) => Math.floor(T - DAWN) + 1 + DAWN;
+export const worldDay = (state) => (state.dayN || 0) + (state.time || 0);
+/** has the captain come home for this goal and slept on it? */
+const homeSlept = (state, id) => { const h = state.story.homeAt; return !!h && h.id === id && worldDay(state) >= h.due; };
+const homeIn = (state, id) => { const h = state.story.homeAt; return !!h && h.id === id; };
+const home = (id, ch, intro) => ({
+  id, ch, title: 'Home', reward: 0, text: (c) => (homeIn(c.state, id) ? 'Stay the night. The paper is in.' : 'Bring the Gull home to Tama, and stay the night.'),
+  intro, outro: [], hints: ['Tama, Captain. A bed at the tavern, or a night on deck off the pier. Then we see what the morning is like.'],
+  check: (c) => homeSlept(c.state, id), tab: 'market', mark: ['readPaper'],
+});
+const hutDone = (state, n) => ((state.story.huts || 0) >= n);
+const throwAgain = (id, ch, n, intro) => ({
+  id, ch, title: 'Listen', reward: 0, where: (state) => (state.story.hutKnown ? 'Look at the chart' : 'Taverns, bottles, the dark'),
+  text: (c) => (c.state.story.hutKnown ? 'It is on the chart. Go and see.' : 'Keep an ear open.'),
+  intro, outro: [], hints: ['Somebody always says something, in the taverns. Or a bottle does.', 'Look at the chart, Captain. Look again tomorrow.'],
+  check: (c) => hutDone(c.state, n), onStart: (c) => { c.state.story.listenDay = c.state.dayN || 0; }, onDone: (c) => { c.state.story.huts = Math.max(c.state.story.huts || 0, n); },
+});
+const both = (state, rs) => rs.filter((r) => regionSeen(state, r)).length;
 
 export const MAIN_GOALS = [
   {
@@ -48,7 +75,7 @@ export const MAIN_GOALS = [
     onDone: (c) => { c.state.story.letterP1 = c.state.story.letterP1 || 'wait'; },   // Perrin's riddle waits at the Tama board as a letter; the player takes it
   },
   {
-    id: 'dig', ch: 1, title: 'Follow the riddle', reward: 36,
+    id: 'dig', ch: 0, title: 'Follow the riddle', reward: 36,
     text: 'Perrin\'s riddle is in your orders (M). Find the right shore of Hollow Cay Galen and dig.',
     // if the letter is already taken and read, she does not tell the player to fetch it
     intro: (c) => (c.state.story.letterP1 === 'taken' ? ['Now to find the shore that riddle means. Press E there: we drop anchor and dig.']
@@ -59,7 +86,7 @@ export const MAIN_GOALS = [
     tab: 'board', mark: ['takeLetter'],
   },
   {
-    id: 'upgrade', ch: 1, title: 'Make her better', reward: 18,
+    id: 'upgrade', ch: 0, title: 'Make her better', reward: 18,
     where: 'Any harbour, at the Shipwright sign',   // the slip's second line when the goal has no single place
     text: 'Build a part with a shipwright.',
     intro: ['That is a good haul. A shipwright could build us better sails with it, if we bring what they are made of.'],
@@ -69,7 +96,7 @@ export const MAIN_GOALS = [
     tab: 'wright', mark: ['buy'],   // tutorial: the harbour sign and the button to press are marked (later goals never are)
   },
   {
-    id: 'calm', ch: 2, title: 'Dead calm', reward: 24,
+    id: 'calm', ch: 1, title: 'Dead calm', reward: 24,
     where: 'Right here: the oars, then a line',   // the slip's second line when the goal has no single place
     text: 'The wind has died. Put the oars out (G) and row, then catch a fish (stop, then C).',
     intro: ['Not a breath of wind. Press G for the oars, then W to row us a little way.',
@@ -81,7 +108,7 @@ export const MAIN_GOALS = [
     onDone: (c) => { if (c.forceCalm) c.forceCalm(0); },   // the wind picks up again
   },
   {
-    id: 'tack', ch: 2, title: 'Beat to windward', reward: 24,
+    id: 'tack', ch: 1, title: 'Beat to windward', reward: 24,
     where: 'Wherever the wind is against you',   // the slip's second line when the goal has no single place
     text: 'Make headway into the wind by zig-zagging: keep the little triangle on the gold part of the wind ring, and turn across the wind every so often.',
     intro: ['The wind is back, straight in our teeth. A ship can still go upwind if she zig-zags.',
@@ -93,7 +120,7 @@ export const MAIN_GOALS = [
     onStart: (c) => { c.state.story.up0 = c.state.stats.upwind || 0; },
   },
   {
-    id: 'job', ch: 2, title: 'Earn your keep', reward: 30,
+    id: 'job', ch: 1, title: 'Earn your keep', reward: 30,
     where: 'Take a delivery from a harbour Board and deliver it',   // the slip's second line when the goal has no single place
     text: 'Take a delivery from a harbour board and bring it where it belongs.',
     intro: ['Harbours pay well for deliveries. Take one from a Board and bring it where it belongs.'],
@@ -103,7 +130,7 @@ export const MAIN_GOALS = [
     tab: 'board', mark: ['jobAccept', 'doDeliver'],
   },
   {
-    id: 'passenger', ch: 2, title: 'Passage', reward: 24,
+    id: 'passenger', ch: 1, title: 'Passage', reward: 24,
     where: 'A harbour Board: someone wants passage',   // the slip's second line when the goal has no single place
     text: 'Take a passenger from a harbour board and bring them to where they are bound.',
     intro: ['Some folk pay for passage, and they talk. Take one from a Board and see them to their stop.'],
@@ -112,7 +139,7 @@ export const MAIN_GOALS = [
     check: (c) => (c.state.stats.passengers || 0) >= 1,
   },
   {
-    id: 'chart', ch: 2, title: 'Chart the sea', reward: 24,
+    id: 'chart', ch: 1, title: 'Chart the sea', reward: 24,
     where: 'Islands you have not sailed up to',   // the slip's second line when the goal has no single place
     text: 'Chart 8 islands by sailing close to them.',
     intro: ['Let us fill in the chart. Sail close to islands and they go on the map (M).'],
@@ -122,7 +149,7 @@ export const MAIN_GOALS = [
     count: (c) => [Object.keys(c.state.discovered).length, 8],
   },
   {
-    id: 'tavern', ch: 3, title: 'Meet the locals', reward: 18,
+    id: 'tavern', ch: 1, title: 'Meet the locals', reward: 18,
     where: 'Any harbour, at the Tavern sign',   // the slip's second line when the goal has no single place
     text: 'In a harbour, open the Tavern sign and sit down for a game of dice.',
     intro: ['Somebody in a tavern always wants to play dice, Captain. It would do us good.'],
@@ -132,7 +159,7 @@ export const MAIN_GOALS = [
     tab: 'tavern', mark: ['playPig'],
   },
   {
-    id: 'perrin', ch: 3, title: 'A note from Perrin', reward: 12,
+    id: 'perrin', ch: 1, title: 'A note from Perrin', reward: 12,
     text: 'Perrin has sent word to Harbour Tama. A letter waits at the Board.',
     intro: ['Word from Tama: the harbourmaster is keeping another letter for us. Perrin again, I bet.'],
     outro: [],
@@ -140,7 +167,7 @@ export const MAIN_GOALS = [
     check: (c) => !!c.state.story.perrinNote,
   },
   {
-    id: 'checkchart', ch: 3, title: 'Carry his letter', reward: 36,   // (the id is kept from "Check his chart": old saves and the goal order, RULES 30)
+    id: 'checkchart', ch: 1, title: 'Carry his letter', reward: 36,   // (the id is kept from "Check his chart": old saves and the goal order, RULES 30)
     where: "The harbour in Perrin's note (Ship's book)",   // the slip's second line when the goal has no single place
     text: (c) => { const k = c.state.story.check; return !k ? 'Read Perrin\'s note in your log.' : k.letter ? `Carry Perrin's sealed letter to the harbourmaster at ${k.name}, ${k.dir} of Tama.` : `Perrin wants to know if ${k.name}, ${k.dir} of Tama, has ${k.detail}. Go and look.`; },
     intro: (c) => (c.state.story.noteLine === 'done' ? ['A sealed letter, Captain. Dock at the harbour he names and it goes ashore.'] : ['He wants a letter carried. His note is in the Ship\'s book.']),
@@ -148,8 +175,9 @@ export const MAIN_GOALS = [
     hints: ['Perrin\'s note in the Ship\'s book says where, and roughly which way from Tama. Dock there and the letter goes ashore.'],
     check: (c) => { const k = c.state.story.check; if (!k) return false; if (k.letter) return !!k.handed; return Math.hypot(c.ship.pos.x - k.x, c.ship.pos.z - k.z) < k.r + 40 && c.ship.speed < 3; },   // (an old save may still be checking the island)
   },
+  home('home2', 1, ['That will do for one stretch, Captain. Home. One night in a bed that does not move.']),
   {
-    id: 'riddle2', ch: 3, title: 'Riddle me this', reward: 30,
+    id: 'riddle2', ch: 2, title: 'Riddle me this', reward: 30,
     where: 'Any isle with a stone arch',   // the slip's second line when the goal has no single place
     text: 'Find another treasure isle. Study the arch (E), then dig the shore its riddle describes.',
     intro: ['Every treasure isle has an arch. Study it with E and it tells you where the chest sleeps.'],
@@ -158,7 +186,7 @@ export const MAIN_GOALS = [
     check: (c) => (c.state.stats.solved || 0) >= 2,
   },
   {
-    id: 'bottles', ch: 4, title: 'What the sea says', reward: 18,
+    id: 'bottles', ch: 2, title: 'What the sea says', reward: 18,
     where: 'Open sea: sail into the bottles',   // the slip's second line when the goal has no single place
     text: 'Bottles drift out here. Read what they say.',
     intro: ['There are more bottles in the water out here than there used to be. Somebody has a lot to say.'],
@@ -169,7 +197,7 @@ export const MAIN_GOALS = [
     onStart: (c) => { c.state.story.b0 = c.state.stats.bottles; },
   },
   {
-    id: 'gossip', ch: 4, title: 'Ask around', reward: 18,
+    id: 'gossip', ch: 2, title: 'Ask around', reward: 18,
     where: 'Any harbour but Tama',   // the slip's second line when the goal has no single place
     text: 'Somebody in a tavern must know about the hut.',
     intro: ['Harbours hear everything. Somebody at a tavern will know.'],
@@ -179,68 +207,77 @@ export const MAIN_GOALS = [
     tab: 'tavern', mark: [],
   },
   {
-    id: 'hut', ch: 5, title: 'Find the hut', reward: 0,
+    id: 'hut', ch: 2, title: 'Find the hut', reward: 0,
     where: 'Look at the chart',   // the slip's second line when the goal has no single place
     text: 'Find the dark hut.',
     intro: ['I would rather not go there. But you are the captain.'],
     outro: [],
     hints: ['Look at the chart. Was it always there?'],
-    check: (c) => !!(c.state.hut && c.state.hut.rolls.length),
+    check: (c) => hutDone(c.state, 1),
+    onDone: (c) => { c.state.story.huts = Math.max(c.state.story.huts || 0, 1); },
   },
-  // ---- after the hut: Perrin's letters, one per region (2026-11-13). Each sends the captain into a region and never says what to find;
-  // it is done when any clue of that region has been seen (clues.js regionSeen). Full game only (`full`). Appended: no index moves (RULES 30).
-  // The letters are drafts (CANON 2026-11-18 "Perrin goes strange"): dry and a little smug at first, more lost each time; by the Reef
-  // and the Drowned he is half writing to himself. Never what to find. Stuck, Mara says to dock in those waters and ask around
-  // (systems/perrin.js: a harbour there gives a rumour of the nearest place with that region's clue, once a letter).
+  home('home3', 2, ['Take us home, Captain. Please.']),
+  // ---- chapters IV to VII (owner, 2026-12-25). Perrin's five letters are gone: the regions are asked for by the chapter. Two waters
+  // are read in either order; one read early counts (clues.js regionSeen). Nothing says what is there.
   {
-    id: 'perrin_crown', ch: 5, title: 'Perrin: the Crown waters', reward: 25, region: 'crown', full: true,
-    where: "The Crown Traders' waters",
-    text: 'The Crown keeps a book of every ship that comes in. Ask to see it. Tell me whose name is at the top. I have a small wager on it.',
-    intro: ['A letter from Perrin came in with the post, Captain.', 'Perrin writes: "The Crown keeps a book of every ship that comes in. Ask to see it. Tell me whose name is at the top. I have a small wager on it."'],
+    id: 'writes', ch: 3, title: 'What they write down', reward: 50, regions: ['crown', 'free'],
+    where: 'Crown waters and the Free Cays, whichever you like first',
+    text: 'The Crown writes everything down. The Free Cays write nothing down, and remember it all. Ask in both.',
+    intro: ['The Crown writes everything down. The Cays only sing it. One of them ought to know something, Captain.', 'You choose which way we go first.'],
     outro: [],
-    hints: ['Crown waters, then. Their clerks write everything down. Somebody will have written this.', 'The chart shows whose waters we are in.', 'Some of it is where only a small boat goes. The shipwrights sell boats.'],
-    check: (c) => regionSeen(c.state, 'crown'),
-    onDone: (c) => letterDone(c.state, 'perrin_crown'),
+    hints: ['Tie up in those waters and ask around. Somebody will name a place.', 'The chart shows whose waters we are in. The Cays wake after dark.', 'Some of it is where only a small boat goes. The shipwrights sell boats.'],
+    check: (c) => both(c.state, ['crown', 'free']) >= 2, count: (c) => [both(c.state, ['crown', 'free']), 2],
+    onDone: (c) => letterDone(c.state, 'writes'),
   },
+  throwAgain('hut4', 3, 2, ['It has gone quiet, Captain. I do not mean the wind.']),
+  home('home4', 3, ['I could do with Tama. The same pier, the same bread.']),
   {
-    id: 'perrin_free', ch: 5, title: 'Perrin: the Free Cays', reward: 25, region: 'free', full: true,
-    where: "The Free Cays",
-    text: 'In the Free Cays they sleep by day and play by night. Go after dark. Take nothing but your ears. I wrote the tune down once. The page is blank, and I can still hum it.',
-    intro: ['Perrin again. He has underlined things.', 'Perrin writes: "In the Free Cays they sleep by day and play by night. Go after dark. Take nothing but your ears. I wrote the tune down once. The page is blank, and I can still hum it."'],
+    id: 'left', ch: 4, title: 'What they left', reward: 50, regions: ['lantern', 'reef'],
+    where: 'Lantern waters and the Reef, whichever you like first',
+    text: 'The Guild leaves its lamps burning. The Reef leaves its wrecks lying. Go and see what for.',
+    intro: ['Lamps to one side, wrecks to the other. Everybody out here leaves something behind.', 'You choose, Captain.'],
     outro: [],
-    hints: ['The Cays. If he wants ears, we go at night, and we keep quiet.', 'The chart shows whose waters we are in.', 'Some of it is where only a small boat goes. The shipwrights sell boats.'],
-    check: (c) => regionSeen(c.state, 'free'),
-    onDone: (c) => letterDone(c.state, 'perrin_free'),
-  },
-  {
-    id: 'perrin_lantern', ch: 5, title: 'Perrin: the Lantern waters', reward: 25, region: 'lantern', full: true,
-    where: "The Lantern Guild's waters",
-    text: "The Guild's lamps burn a colour I have no name for. I had one last week. Go and look. I would rather you did not write it down.",
-    intro: ['From Perrin. He has dated it tomorrow.', 'Perrin writes: "The Guild\'s lamps burn a colour I have no name for. I had one last week. Go and look. I would rather you did not write it down."'],
-    outro: [],
-    hints: ['The Guild harbours. We will know them by the lamps, he says. I would rather know them by the chart.', 'The chart shows whose waters we are in.', 'Some of it is where only a small boat goes. The shipwrights sell boats.'],
-    check: (c) => regionSeen(c.state, 'lantern'),
-    onDone: (c) => letterDone(c.state, 'perrin_lantern'),
+    hints: ['Tie up in those waters and ask around. Somebody will name a place.', 'The Reef yards sell a bell that goes deeper. The Guild fits a boat with a lamp of its own.', 'The chart shows whose waters we are in.'],
+    check: (c) => both(c.state, ['lantern', 'reef']) >= 2, count: (c) => [both(c.state, ['lantern', 'reef']), 2],
+    onDone: (c) => letterDone(c.state, 'left'),
   },
   {
-    id: 'perrin_reef', ch: 5, title: 'Perrin: the Reef', reward: 25, region: 'reef', full: true,
-    where: "The Reef Brotherhood's waters",
-    text: 'The Reef counts its wrecks. Count them for me. I counted them from my chair and got one more than there are. I have not left the chair. Note: stay in the chair.',
-    intro: ['Another from Perrin. The ink has run.', 'Perrin writes: "The Reef counts its wrecks. Count them for me. I counted them from my chair and got one more than there are. I have not left the chair. Note: stay in the chair."'],
+    id: 'lens', ch: 4, title: 'A better light', reward: 30, where: 'Any harbour, at the Shipwright sign',
+    text: 'Have the lens lantern built.',
+    intro: ['It is getting dark early out here. I would like more lantern than we have.'],
+    outro: ['That is better. I can see the bow. I can see all of us.'],
+    hints: ['Glass comes from the Guild harbours, brass from the Crown, pitch from the mangroves or the Reef.'],
+    check: (c) => (c.state.upgrades.lantern || 0) >= 2,
+  },
+  throwAgain('hut5', 4, 3, ['Nobody has said a word about it for days. Have you noticed?']),
+  home('home5', 4, ['Home for a night. They will be glad to see us.']),
+  {
+    id: 'street', ch: 5, title: 'The quiet', reward: 50, regions: ['drowned'],
+    where: 'The Drowned waters',
+    text: (c) => (regionSeen(c.state, 'drowned') ? 'Mara has gone quiet. Sail on a while.' : 'The Drowned waters. Streets, and doors. Look when the sea is low.'),
+    intro: ['The Drowned waters, then. I do not want to go. I am telling you so that somebody knows.'],
     outro: [],
-    hints: ['The Reef. They count wrecks there the way other people count sheep. Somebody will know the number.', 'The chart shows whose waters we are in.', 'Whatever it is, it is under the water. The shipwrights sell diving bells.'],
-    check: (c) => regionSeen(c.state, 'reef'),
-    onDone: (c) => letterDone(c.state, 'perrin_reef'),
+    hints: ['When the sea draws back, round a new moon or a full one.', 'Tie up there and ask around. The dark wants a bell with a lamp in it: the Reef yards.', 'It is all right, Captain. Just sail.'],
+    check: (c) => regionSeen(c.state, 'drowned') && (c.state.story.maraMem || 0) >= 3,
+    onDone: (c) => letterDone(c.state, 'street'),
   },
   {
-    id: 'perrin_drowned', ch: 5, title: 'Perrin: the Drowned waters', reward: 25, region: 'drowned', full: true,
-    where: "The Drowned waters",
-    text: 'Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it.',
-    intro: ['Perrin. No greeting this time, and no name.', 'Perrin writes: "Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it."'],
+    id: 'strong', ch: 5, title: 'Fit for the far side', reward: 40, where: 'Any harbour, at the Shipwright sign',
+    text: 'Have the best hull or the best sails built.',
+    intro: ['She will want more ship than this, for what is left of the chart.'],
+    outro: ['She is as good as she is going to be. So are we.'],
+    hints: ['The best hull wants hardwood from the far jungle isles. The best sails want silk, from a Crown harbour that is thriving.'],
+    check: (c) => (c.state.upgrades.hull || 0) >= 3 || (c.state.upgrades.sails || 0) >= 3,
+  },
+  throwAgain('hut6', 5, 4, ['Do you hear it? No. That is what I mean.']),
+  { ...home('home6', 5, ['Home, Captain.']), onDone: (c) => { c.state.story.last = 1; } },
+  {
+    id: 'table', ch: 6, title: 'The table', reward: 0, where: 'Past the last chart',
+    text: 'There is a table by the water. A chair has been pulled out.',
+    intro: ['I know where we are going. You do not have to say it.'],
     outro: [],
-    hints: ['The Drowned waters. I do not want to go. I am telling you so that it is written down somewhere.', 'The chart shows whose waters we are in.', 'Whatever it is, it is under the water. The shipwrights sell diving bells.'],
-    check: (c) => regionSeen(c.state, 'drowned'),
-    onDone: (c) => letterDone(c.state, 'perrin_drowned'),
+    hints: ['North, and east of north. As far as there is.'],
+    check: (c) => !!(c.state.story.ending || c.state.story.over),
   },
 ];
 /** a goal that is a count shows how far along it is, next to its name: " (3/8)" */
@@ -255,34 +292,18 @@ export function goalIdx(id) {
 }
 /** has the chain reached this goal (it is the current goal, or already done)? The one way to ask "how far along" outside this file */
 export const goalReached = (state, id) => ((state.goals && state.goals.i) || 0) >= goalIdx(id);
-export const chapterOf = (state) => { const g = MAIN_GOALS[state.goals.i]; return g ? g.ch : CHAPTERS.length; };
-export const unlocked = (state, key) => chapterOf(state) >= UNLOCK[key];
-/** The strata gates (docs/WORLD_REDESIGN.md 5.3): after the first throw at the hut, what stops you is the ship and the sea. Each
- *  stratum edge is a fog wall until the ship is fitted for what lies beyond it. Before the first throw the wall is the chapter's
- *  (CANON 2026-11-13, `gateRadius`); the strata only widen it afterwards. `tideFalling` lets the Dim be entered; once past it stays open. */
-export function strataGate(state, tideFalling) {
-  const up = state.upgrades || {}, reach = (state.story && state.story.reach) || 0;
-  const S = STRATA;
-  const gates = [
-    () => true,                                                                                    // S0 Home Sound: open
-    () => (up.sails || 0) >= 1 || Object.keys(state.charts || {}).length > 0 || reach >= S[1].r1,   // S1: better sails or a bought local chart
-    () => (up.lantern || 0) >= 1 && (up.hull || 0) >= 2 || reach >= S[2].r1,                       // S2: lamp holds 130+, iron-banded hull
-    () => (up.lantern || 0) >= 2 || !!(state.story && state.story.crossed),                        // S3: the lens lantern cuts the fog belt, or a way through has been found (passes.js, T4)
-    () => ((up.hull || 0) >= 3 || (up.sails || 0) >= 3) && (tideFalling || reach > S[4].r0 + 2) || !!(state.story && state.story.crossed), // S4: outrun the swell, enter on a falling tide; or a way through found (passes.js, T4: both gates stand at the same 1650 wall)
-    () => regionsSeen(state) >= 3,                                                                 // S5: three regions read, or the compass will not hold
-  ];
-  // gates[i] opens stratum i+1's far edge...: the wall for stratum i sits at its outer edge unless gates[i+1] is met
-  for (let i = 1; i < S.length; i++) if (!gates[i]()) return S[i - 1].r1;
-  return Infinity;
-}
-export const gateRadius = (state, tideFalling) => {
-  if (state.story.free) return Infinity;
-  const ch = chapterOf(state);
-  // until the first throw the wall is the chapter's, however well the ship is fitted (CANON 2026-11-13; owner 2026-11-16, G-28).
-  // A save whose ship already lies outside is lost in the fog and drifts back toward Tama like any ship past the wall (seaGate).
-  if (!(state.hut && state.hut.rolls && state.hut.rolls.length)) return GATES[Math.min(GATES.length - 1, ch)];
-  return Math.max(strataGate(state, tideFalling), GATES[GATES.length - 1]);   // after it the sea never shrinks: the furthest chapter reach stays, and only the ship and the clues take you past it
+export const chapterOf = (state) => { const g = MAIN_GOALS[state.goals.i]; return g ? g.ch : CHAPTERS.length - 1; };
+export const unlocked = (state, key) => goalReached(state, UNLOCK[key]);
+/** How far the sea is open. The chapter alone moves the fog (CANON 2026-12-25; before, the ship's parts and three read regions held the
+ *  outer walls: those are goals inside the chapters now). Two things only ever widen it: what an older save had already opened
+ *  (`story.wall`, core/state.js), and a way found through the 1650 wall (`story.crossed`, systems/passes.js). It never closes again. */
+export const gateRadius = (state) => {
+  const st = state.story; if (st.free) return Infinity;
+  const R = Math.max(GATES[Math.min(GATES.length - 1, chapterOf(state))], st.wall || 0, st.crossed ? 1950 : 0);
+  return R >= OPEN_SEA ? Infinity : R;
 };
+/** how many homecomings the story has come to: the changes at Tama (systems/homecoming.js) and the paper (newspaper.js) */
+export const homesReached = (state) => HOMES.filter((id) => goalReached(state, id)).length;
 
 export const SIDE_GOALS = [
   { id: 'fish', title: 'Dinner at sea', reward: 15, text: 'Press C to cast a line. Under way, the anchor goes down first.', check: (c) => c.state.stats.fish >= 1 },
@@ -324,7 +345,6 @@ export const REMARKS = {
   gate: ['That fog is like a wall, Captain. Whatever is out there can wait for us.'],
   belt: ['The water is running white over the shoals, Captain. Not now. We wait for the sea to draw back.'],
   coral: ['Coral! Where the water breaks white there is rock under it. It was not there yesterday.'],
-  gate2: ['The shipwrights say a stronger hull or better sails go further than this. Past that, nobody sells charts.'],
   crew: ['A new hand! They do not talk much. Neither do you. You will get along.'],
   oars: ['Oars out! W to pull, S to back water, G to put them away again.'],
   redsky: ['Red sky tonight... my gran said that means a blow is coming.'],

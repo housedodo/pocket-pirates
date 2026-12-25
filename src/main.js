@@ -57,7 +57,10 @@ import { NAMED_SEED } from './namedisles.js';
 import { humGame, playShot, walkBack, endScenesTick, releaseLive, hold } from './systems/endscenes.js';   // the three endings that are played, not shown (owner 2026-12-20)
 import { ritualTick, ritualLook, tableGctx, snapshotTable, tableAgain, tableThrow, onEnding, gameOver, initEndgame, guitarTick, guitarDread, unseenTick, unseenDread, bellsStopped, endQuiet, seatPanTick, startSeat } from './systems/endgame.js';
 import { paintStill } from './cavescene.js';
-import { Objectives, MUSINGS, MAIN_GOALS, unlocked, gateRadius, chapterOf, goalText, goalReached } from './objectives.js';
+import { Objectives, MUSINGS, MAIN_GOALS, THROWS, homesReached, unlocked, gateRadius, goalText, goalReached } from './objectives.js';
+import { hutTick, initHuts, spent, throwOver, tone } from './systems/hutmove.js';
+import { told } from './systems/hutword.js';
+import { homeTick as homeChange, maraSilent } from './systems/homecoming.js';
 import './customize.js';
 import { Wind } from './wind.js';
 import { WindFX } from './windfx.js';
@@ -210,7 +213,6 @@ Object.defineProperties(G, {
   laterOK: { get: () => laterOK },
   lifeOn: { get: () => lifeOn },
   localGames: { get: () => localGames },
-  noteSkip: { get: () => noteSkip },
   objectives: { get: () => objectives },
   oilOn: { get: () => oilOn },
   onbQuiet: { get: () => onbQuiet },
@@ -263,7 +265,6 @@ world.darkOf = (d, dark) => darkOf(d, dark, DARK_THRESHOLD);   // each island tu
 world.lampDone = (id) => !!state.story.lampsOut?.[id]; world.lampDoneSet = (id) => { (state.story.lampsOut ||= {})[id] = 1; };   // the lonely lamps go out once (world.js lonelyLamp)
 setLampRule((d) => lampDead(state, d, nightKey()));   // the Lantern Guild's dead lights (regions.js)
 const ship = new Ship(scene); crewLifeInit(ship);   // the crew's own life on deck (systems/crewlife.js)
-{ const hd = world.hutDesc; if (hd) U.uMurk.value.set(hd.x, hd.z, hd.r); }   // the dark water round the hut's island (ocean.js)
 const audio = new AudioBus();
 audio.layerSeed = state.seed; if (DEV && params.get('musicpace')) audio.layerPace = Math.max(0.1, +params.get('musicpace') || 1);   // the stage-1 instruments arrive in a per-voyage order
 sfx.play = (k, o) => audio.play(k, o);
@@ -442,8 +443,9 @@ function setCalm(s) { if (s > 0) weather.calmHold = s; else { weather.calmHold =
 const objectives = new Objectives({ state, world, ship, done: (g) => { chip('check', g.title); coins(g.reward); }, giveMap, forceCalm: setCalm, quiet: () => onbQuiet(), later: () => laterOK(),
   chapterCard: (ch) => { $('qbanner').classList.remove('show'); const el = $('landho'); el.querySelector('b').textContent = `CHAPTER ${ch.n}`; el.querySelector('span').textContent = ch.title; el.querySelector('small').textContent = ch.act; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); audio.play('chapter'); },
   questCue: (done, next) => questCue(done, next), questNew: (next, withCard) => questNew(next, withCard),
-  onStep: (done, next) => { if (done.id === 'gossip') revealHut(); } });
-objectives.mate.hush = () => eventQuiet();
+  });
+objectives.mate.hush = () => eventQuiet() || maraSilent();
+initHuts();   // where the hut has stood (systems/hutmove.js)
 objectives.mate.onBlip = (dark, guest) => audio.blip(dark, guest);   // very soft voice blips while she talks
 const abyss = new Abyss({ scene, ship, world, sky, settings, state, mate: objectives.mate, toast, fade: $('fade'),
   onEnding: (from) => {   // from: 'edge' after going over the lip (systems/edge.js), else the waking at full dread
@@ -512,6 +514,7 @@ rt.glitchT = 0, rt.preGlitch = 0;
 const hut = new Hut({ state,
   onWin: () => {},   // a natural twenty says nothing more (E5, owner 2026-11-18: the line was cut)
   onFail: () => { landThrow(state, ship.pos); rt.preGlitch = rt.dread; rt.glitchT = 0.75; hutEl.classList.add('glitching'); rt.shake = 0.4; },
+  onOver: (n) => throwOver(n), spent: () => spent(),
   onClose: () => closeModal() });
 // ---- the week: market day everywhere on Wednesdays, lantern night on Saturdays, and each harbour its own festival day
 const lifeOn = () => isOpen(state, 'tab', 'tavern');   // harbour life opens with the tavern (chapter III)
@@ -556,14 +559,12 @@ function dreamShift() { const n = lastThrow(); if (LANDING && n && n < 10) retur
 function dreamCost(id) { const n = lastThrow(); if (LANDING) return landedAt(state, id) ? 1.15 : n >= 17 ? 0.9 : 1; return n && n < 10 ? 1.15 : n >= 17 ? 0.9 : 1; }   // harbours feel it in their prices
 function costMul() {   // today's prices here: the dream, plus a harbour you insulted with a natural 1
   const id = rt.harbourIsl && rt.harbourIsl.desc.id, hg = state.haggle;
-  return dreamCost(id) * (hg && hg.id === id && hg.day === state.dayN && hg.n === 1 ? 1.1 : 1) * (rt.harbourIsl ? feelOf(rt.harbourIsl.desc).buy : 1);   // a dying harbour charges more, a thriving one less (systems/harbours.js)
+  return tone().price * dreamCost(id) * (hg && hg.id === id && hg.day === state.dayN && hg.n === 1 ? 1.1 : 1) * (rt.harbourIsl ? feelOf(rt.harbourIsl.desc).buy : 1);   // a dying harbour charges more, a thriving one less (systems/harbours.js)
 }
 const MARA_THROW = {
   low: 'Captain... is the water thicker? It looks thicker.', ten: 'Nothing happened. Why does that feel like something happened?',
   high: 'Is it me, or is the sea in a good mood all of a sudden?', twenty: 'Did you hear that? Like the whole sea sighed. In a nice way. I think.',
 };
-// a day without a throw, once she knows you, is written down too. Nobody tells the player.
-function noteSkip() { const h = state.hut; if (h && h.rolls.length && h.lastDay !== state.dayN) (h.skips || (h.skips = [])).push(state.dayN); }
 function hutLeft() {
   const h = state.hut;
   if (!h) return;
@@ -643,7 +644,7 @@ function openModal(name) {
   if (name === 'chart') { abyss.onMapOpen(ship);
     // the first look at the chart after the hut has appeared on it: the chart opens on the hut, so Mara's question has something to point at
     const hd = world.hutDesc;
-    if (hd && state.story.hutNod && !state.story.hutFramed && !(state.hut && state.hut.rolls.length)) { state.story.hutFramed = true; rt.logTab = 'map'; logbook.frame(hd.x, hd.z); }
+    if (hd && state.story.hutKnown && state.story.hutNod && !state.story.hutFramed && !spent()) { state.story.hutFramed = true; rt.logTab = 'map'; logbook.frame(hd.x, hd.z); }
     logbook.open(rt.logTab);
     hutNod(1800); }
   if (name === 'harbour') renderHarbour();
@@ -806,7 +807,8 @@ function devQuest(target) {
   if (target > state.goals.i) { while (state.goals.i < target && objectives.current) logbook.d.skipGoal(); }   // forward: each quest's own effects
   else if (target < state.goals.i) {   // back: rewind the story flags that later quests set
     state.goals.i = target;
-    if (target <= idx('gossip')) { st.hutKnown = false; st.hutMusicDone = false; st.hutEntered = false; st.hutNod = null; st.hutFramed = false; }
+    st.huts = THROWS.filter((k) => idx(k) < target).length; st.hutAt = Math.min(3, st.huts); st.homeAt = null; st.tama = homesReached(state); st.paperHome = null; if (target <= idx('table')) delete st.last;
+    if (target <= idx('gossip') || THROWS.some((k) => idx(k) >= target)) { st.hutKnown = false; st.hutMusicDone = false; st.hutEntered = false; st.hutNod = null; st.hutFramed = false; }
     if (target <= idx('perrin')) { st.perrinNote = false; st.letterP2 = undefined; st.noteLine = undefined; st.check = undefined; }
     if (target <= idx('dig')) { state.dug.delete('1,-1'); const t = world.islands.get('1,-1'); if (t) t.setDug(false); }
     if (target <= idx('harbour')) { st.letterP1 = undefined; st.riddleLine = undefined; }
@@ -928,19 +930,17 @@ function forestLevel(ashore) {
 function inBattle() {
   return unlocked(state, 'cannons') && traffic.ships.some((s) => s.hostile && !s.sinking && s.hp > 0 && (s.engaged || Math.hypot(s.x - ship.pos.x, s.z - ship.pos.z) < 110));
 }
-// the hut exists once the story has reached it: the goal that asks about it ("Ask around") or later, or it is already known
-const GOSSIP_AT = MAIN_GOALS.findIndex((g) => g.id === 'gossip');
-// the hut's theme: the first time only. It rises over the last ~280 units as you sail up to the hut, plays inside, and once
+// the hut's theme, once each time it stands (it may be heard before it is seen: systems/hutmove.js). It rises over the last ~280 units as you sail up to the hut, plays inside, and once
 // you have been inside and sailed ~260 units off, it is done for good and the normal music returns
 function hutMusicTarget() {
   const st = state.story, hd = world.hutDesc;
+  if (rt.hutHum > 0) return Math.min(0.35, rt.hutHum * 0.07);
   if (st.hutMusicDone || !world.hutShown || !hd) return 0;
   if (rt.modal === 'hut') { st.hutEntered = true; return 1; }
   const d = Math.hypot(ship.pos.x - hd.x, ship.pos.z - hd.z) - hd.r;
   if (st.hutEntered && d > 260) { st.hutMusicDone = true; return 0; }
-  return 1 - smoothstep(90, 280, d);
+  return 1 - (st.hutHeard === 'music' ? smoothstep(90, 480, d) : smoothstep(90, 280, d));
 }
-function hutReached() { return !!state.story.hutKnown || (GOSSIP_AT >= 0 && state.goals.i >= GOSSIP_AT); }
 // out on open sea (1) or close to an island (0): the stage-1 music layers fall back near land
 function openSea() {
   const near = world.nearest(ship.pos.x, ship.pos.z, 140);
@@ -1289,7 +1289,7 @@ const logbook = new Logbook({ slip: () => slipInfo(), eta: (d) => etaText(d), ab
   gate: () => gateRadius(state, true), track: () => trackTarget(),
   rebuildLog,
   skipGoal: () => { const g = objectives.current; if (!g) return; if (g.onDone) g.onDone({ state, world, ship, giveMap, forceCalm: setCalm });
-    if (g.id === 'perrin') perrinNote(); if (g.id === 'gossip') { state.story.hutKnown = true; revealHut(); }
+    if (g.id === 'perrin') perrinNote(); if (g.id === 'gossip') told('chart');
     state.goals.i++; const n = objectives.current; if (n && n.onStart) n.onStart({ state }); } });
 
 // ---------------------------------------------------------------- main loop
@@ -1323,7 +1323,7 @@ function frame() {
   const stepT = Math.floor(rt.animT * 12) / 12;
 
   // ---- time of day & wind
-  if (live) { const pt = state.time; state.time = wonders.clock(pt, advanceTime(state.time, dt), ship); if (state.time < pt) { noteSkip(); state.dayN++; }
+  if (live) { const pt = state.time; state.time = wonders.clock(pt, advanceTime(state.time, dt), ship); if (state.time < pt) state.dayN++;
     if (pt < 0.5 && state.time >= 0.5) noonBells();
     if (lowWater() && !state.hints['low:moon'] && laterOK() && !objectives.pending && !objectives.mate.busy && !eventQuiet()) { state.hints['low:moon'] = true; objectives.mate.say('The sea has gone out a long way tonight, Captain. It does that round a new moon, and a full one.'); }   // no tides: the sea draws back on those nights (systems/calendar.js)
     if (pt < 0.27 && state.time >= 0.27) weekMorning(); }
@@ -1339,7 +1339,7 @@ function frame() {
     // no toast at the line: the place line names the sector and the crossing is slow (G-32, owner 2026-11-16)
   }
   { // early chapters: a gentler wedge into the wind, and around Tama the wind leans across the first routes
-    const early = chapterOf(state) < 2;
+    const early = !goalReached(state, 'calm');
     let want = wind.raw;
     ship.floorMin = early ? 0.45 : 0; ship.wedge = (early ? 0.68 : 0.6) * Math.PI; ship.wedgeEnd = (early ? 0.97 : 0.95) * Math.PI;
     if (early && !rt.titleScene) {
@@ -1352,7 +1352,7 @@ function frame() {
   }
   { // the glimpse: once, a little while after you sail away from your first throw at the hut
     const hd = world.hutDesc;
-    if (hd && Math.hypot(ship.pos.x - hd.x, ship.pos.z - hd.z) < 400) rt.quietUntil = Math.max(rt.quietUntil, rt.tNow + 30);   // the hut is within about 30 s of sailing
+    if (hd && world.hutShown && Math.hypot(ship.pos.x - hd.x, ship.pos.z - hd.z) < 400) rt.quietUntil = Math.max(rt.quietUntil, rt.tNow + 30);   // the hut is within about 30 s of sailing
     // after the first throw, whatever harbour comes first: the diver always comes, and only in open water (owner, 2026-12-02)
     if (live && state.hut && state.hut.rolls.length && !state.story.glimpse && hd && Math.hypot(ship.pos.x - hd.x, ship.pos.z - hd.z) > 150 && openWater(ship.pos)) {
       rt.glimpseWait += dt;
@@ -1465,7 +1465,7 @@ function frame() {
     weather.frontAhead = fa && h >= 15 ? 1 : 0;
     const fac = sectorAt(ship.pos.x, ship.pos.z, state.seed).faction.id;
     const R = { reef: [1.3, 1.5, 0.9], lantern: [0.9, 0.8, 1.5], drowned: [1, 1.1, 1.4], free: [1.1, 0.8, 0.8] }[fac] || [1, 1, 1];
-    weather.region.rain = R[0]; weather.region.storm = R[1]; weather.region.fog = R[2];
+    const tn = tone(); weather.region.rain = R[0] * tn.rain; weather.region.storm = R[1] * tn.storm; weather.region.fog = R[2] * tn.fog;   // the last throw's colour, a chapter long (systems/hutmove.js)
     if (fa && h >= 17 && laterOK() && !eventQuiet() && !state.hints['front:' + state.dayN]) { state.hints['front:' + state.dayN] = true; if (!state.hints.frontSeen) { state.hints.frontSeen = true; objectives.mate.say('That red in the west... a front is coming in tomorrow afternoon, Captain. I would be in a harbour by then.'); } }
   }
   { // the sea: it grows unruly with distance (dread) and storms, but only slowly, as real water does; and lighter and shallower near islands
@@ -1480,7 +1480,7 @@ function frame() {
     U.uPit.value.set(RIB_POOL.x, RIB_POOL.z, RIB_POOL.r, WATER.pit ? 1 : 0);
     for (let i = 0; i < NISL; i++) { const n = near[i]; U.uIsl.value[i].set(n ? n[0] : 1e6, n ? n[1] : 1e6, n ? n[2] : 0); }
   }
-  world.hutShown = hutReached();   // no hut on its island before the story gets there
+  hutTick(dt, told); homeChange();   // the hut comes and goes (systems/hutmove.js); what is different at home (systems/homecoming.js)
   world.gctx = { dread: rt.dread, calm: weather.calm > 0.5, still: weather.storm < 0.3, up: state.upgrades, seen: state.story.seen || {}, lvl: clueLevels(state), d3: tableOpen(state), end: tableGctx(), seat: seatStep, place: placeOpen, wants: placeWants, mend: mendStage, ship: { x: ship.pos.x, z: ship.pos.z } };   // what the places' state props read (ART_SPEC 8)
   { // in the bank, what lies past the fog is not drawn at all: lamps and beams ignore fog, and a lit window would show the way out
     const hide = (places.bankFog || 0) > 0.45, reach = stage.fogFar + 25;

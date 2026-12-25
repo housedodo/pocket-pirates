@@ -2,8 +2,7 @@
 // harder so no one can just speedrun through"). Each is a rule of the sea the player can learn and use, with an ordinary reading. None
 // is told outright; a pilot's saying at a harbour near it gives the hint, once (pilotSaying). The upgrade route still works.
 //
-// After the first throw the fog wall stands at 1650 until the lens lantern and a hull or sails of 3 (objectives.js strataGate: the
-// Shoals and Belt checks already open by distance sailed, and both the Slack's and the Dim's upgrades stand at this one wall). Four ways through it, and once the ship has come through one, that sea is the captain's
+// In chapter V the fog wall stands at 1650 (objectives.js GATES). Four ways through it before the chapter that opens it, and once the ship has come through one, that sea is the captain's
 // (state.story.crossed): the way is known.
 //   light  At night a Guild light near the wall does not turn: its beam lies still, pointing out through the fog. With its rhythm on the
 //          chart, the light lit, and the ship on its line (LINE_HALF), the helm answers in the fog. (The Halved Isle's own leading light
@@ -29,7 +28,7 @@ import { mats } from '../psx.js';
 import { TILE } from '../textures.js';
 import { LM } from '../landmarks.js';
 import { lampDead } from '../regions.js';
-import { isKnown, regionsSeen } from '../clues.js';
+import { isKnown } from '../clues.js';
 import { hash2, angleDiff, smoothstep } from '../util.js';
 import { tod } from '../daynight.js';
 import { nightKey } from './calendar.js';
@@ -38,7 +37,7 @@ import { hurtPlayer } from './storybeats.js';
 import { chestHas } from '../chest.js';
 import { boatPass } from './gearplay.js';
 
-export const WALL_R = 1650;           // the wall these ways go through (objectives.js GATES' last, held by the lens lantern)
+export const WALL_R = 1650;           // the wall these ways go through (objectives.js GATES, chapter V)
 export const LINE_HALF = 0.05;        // rad either side of a still beam's line
 export const LIGHT_IN = [260, 40];    // a Guild light this far inside the wall (at most, at least) can lie still for it
 export const TUNE_GAPS = 5, GAP_HALF = 24;     // the tune's gaps in the wall, and their half width in units
@@ -241,7 +240,6 @@ export const SAYINGS = {
   slick: { speaker: 'fisher', text: 'The wall leaves a road or two of glass water through it. On the glass the helm answers.' },
   lamp: { speaker: 'watchman', text: 'Put your lamp out by the wall at night and you see harbours on the other side. Steer for one. Do not look down.' },
   lagoon: { speaker: 'fisher', text: 'Into Glass Lagoon under sail? Oars out, slow, and do not argue with the reef.' },
-  lid: { speaker: 'oldsalt', text: 'Past the last wall the compass will not settle, they say. The ones who got through had looked under three waters first. A bell or a boat will do it.' },   // the 1950 wall (objectives.js strataGate: three waters read by their gear clue; the cohesion review, 2026-11-28)
   transit: { speaker: 'oldsalt', text: 'There is a white cap on the reef at Glass Lagoon, and another on a hill out beyond. Put the one behind the other and sail in.' },
   ribs: { speaker: 'oldsalt', text: 'Breakers come in sets. Count them. In the quiet between, row in.' },
   pilot: { speaker: 'fisher', text: 'The Reef boats go into the Ribs every day. Stay in their wake and you will not touch.' },
@@ -252,7 +250,7 @@ export function pilotSaying(d) {
   if (!on() || Math.random() >= SAYING_P) return null;
   const heard = state.story.sayings || (state.story.sayings = {}), r = Math.hypot(d.x, d.z);
   const near = (lm) => LM[lm] && Math.hypot(LM[lm].x - d.x, LM[lm].z - d.z) < 900;
-  const can = { lid: r > 1100 && !!(state.hut && state.hut.rolls && state.hut.rolls.length) && regionsSeen(state) < 3, light: r > 1200 && d.region === 'lantern', tune: r > 1200, slick: r > 1200, lamp: r > 1200, lagoon: near('lagoon'), transit: near('lagoon'), ribs: near('ribs'), pilot: near('ribs') };
+  const can = { light: r > 1200 && d.region === 'lantern', tune: r > 1200, slick: r > 1200, lamp: r > 1200, lagoon: near('lagoon'), transit: near('lagoon'), ribs: near('ribs'), pilot: near('ribs') };
   const k = Object.keys(SAYINGS).find((key) => can[key] && !heard[key]);
   if (!k) return null;
   heard[k] = state.dayN;

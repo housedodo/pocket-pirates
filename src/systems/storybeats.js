@@ -17,6 +17,7 @@ import { nightKey } from './calendar.js';
 import { maraRemembers } from '../table.js';
 import { seatMara } from './seats.js';
 import { gateRadius, goalReached } from '../objectives.js';
+import { spent } from './hutmove.js';
 import { tod } from '../daynight.js';
 import { LM, BARRIERS } from '../landmarks.js';
 import { OIL_FROM, oilCap, oilRate, lanternLit, OIL_PRICE, flameShape } from '../oil.js';
@@ -65,12 +66,13 @@ export function perrinLetterDock(d) {
 export function hutNod(delay) {
   if (state.story.hutNod !== 'pending') return;
   state.story.hutNod = 'done';
-  if (state.hut && state.hut.rolls.length) return;
-  const line = state.story.hutFramed ? 'Captain... was that hut always on our chart? I did not draw it. Did you draw it?'
+  if (spent()) return;
+  const line = (state.story.huts || 0) > 0 ? AGAIN_NOD[(state.story.huts - 1) % AGAIN_NOD.length] : state.story.hutFramed ? 'Captain... was that hut always on our chart? I did not draw it. Did you draw it?'
     : 'Captain... look at our chart. There is a hut on it now. I did not draw it. Did you?';   // not looked yet: she points you to it
   if (delay) setTimeout(() => G.objectives.mate.say(line, true), delay);   // said in the log as it opens: a line of that screen (wall clock)
   else G.objectives.mate.say(line, true);
 }
+const AGAIN_NOD = ['Captain. It is on the chart again. Not where it was.', 'There it is. I had the chart under my arm all night, Captain.', 'It has been drawn in ink this time.'];   // the hut has moved (systems/hutmove.js)
 export function revealHut() {
   const h = G.world.hutDesc; if (!h) return;
   state.discovered[h.id] = state.discovered[h.id] || 1;
@@ -155,7 +157,7 @@ export function seaGate(dt) {
   rt.gateLost = null;
   if (d > R && !how) {   // past the fog wall: lost (fogLost takes the helm and the ship drifts back toward Tama)
     rt.gateLost = { x: -G.ship.pos.x / d, z: -G.ship.pos.z / d };
-    G.objectives.remark('gate', rt.dread); if (state.hut && state.hut.rolls.length) G.objectives.remark('gate2', rt.dread);   // after the hut: where the way through is
+    G.objectives.remark('gate', rt.dread);
     if ((rt.gateToastT -= dt) <= 0) { rt.gateToastT = 25; }
   }
 }
@@ -278,8 +280,7 @@ export function sinkPlayer() {
 /** boot code that ran at this point in main.js; main.js calls it in the same place */
 export function initStoryBeats() {
   $('demoGo').addEventListener('click', () => {
-    $('demoend').classList.remove('show');
-    state.story.free = true;
+    $('demoend').classList.remove('show');   // (it used to open the whole sea: the chapters do that now, 2026-12-25)
   });
   rt.gateFog = 0, rt.gateToastT = 0, rt.musingT = 120, rt.gateLost = null, rt.lostK = 0, rt.lostWob = 0;
   /** clues that are noticed by being somewhere, stopped, at the right time (docs/WORLD_REDESIGN.md 6.2): Tama's noon bells, the Two Players across the water */

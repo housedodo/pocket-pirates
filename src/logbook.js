@@ -296,7 +296,7 @@ export class Logbook {
     { const rb = this.d.rebuildLog ? this.d.rebuildLog() : []; if (rb.length) html += h3('Still broken') + rb.map((x) => ent(`${pxi('crate')} ${x.name}, ${x.place}`, x.needs)).join(''); }   // the harbours you have seen (systems/rebuild.js)
     html += h3('Done');
     const doneMain = MAIN_GOALS.slice(0, g.i), doneSide = SIDE_GOALS.filter((x) => g.side[x.id]), hist = state.jobHistory || [];
-    html += [...doneMain].reverse().map((m) => ent(`${pxi('check')} ${m.title}`, m.where || '', m.reward ? `${m.reward}g` : '', 'done')).join('');   // all of them (the friend could not look back at finished ones)
+    html += [...doneMain].reverse().map((m) => ent(`${pxi('check')} ${m.title}`, typeof m.where === 'string' ? m.where : '', m.reward ? `${m.reward}g` : '', 'done')).join('');   // all of them (the friend could not look back at finished ones)
     html += doneSide.map((x) => ent(`${pxi('check')} ${x.title}`, '', `${x.reward}g`, 'done')).join('');
     html += hist.slice().reverse().map((h) => ent(`${pxi('check')} ${h.item}`, `to ${h.to}`, `+${h.reward}g`, 'done')).join('');
     if (!doneMain.length && !doneSide.length && !hist.length) html += ent('Nothing yet', '', '', 'dim');
@@ -758,7 +758,7 @@ export class Logbook {
       }
     }
     // the hut last, on top of the trees
-    if (d.hut && state.story && state.story.hutKnown) { // the dark hut: a black crooked shape with one purple window, big enough to see at any zoom
+    if (d.hut && state.story && state.story.hutKnown && this.d.world.hutId === d.id) { // the dark hut: a black crooked shape with one purple window, big enough to see at any zoom
       const hs = Math.max(2, s * 1.4), hx = px + 4 * s, hz = pz - 3 * s, body = [[hx - 5 * hs, hz + 4 * hs], [hx - 4 * hs, hz - 3 * hs], [hx + 4 * hs, hz - 2 * hs], [hx + 5 * hs, hz + 4 * hs]];
       const hat = [[hx - 7 * hs, hz - 1.5 * hs], [hx - 2.5 * hs, hz - 5 * hs], [hx - 0.5 * hs, hz - 9 * hs], [hx + 3.5 * hs, hz - 11.5 * hs], [hx + 1.5 * hs, hz - 7.5 * hs], [hx + 2.5 * hs, hz - 5 * hs], [hx + 7 * hs, hz - 1.5 * hs]];   // the bent witch's-hat thatch
       sk.wash(body, '#1e1619', 1, 0.6); sk.wash(hat, '#120c0e', 1, 0.6);

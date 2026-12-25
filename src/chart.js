@@ -106,7 +106,7 @@ function hover(lb, e, [wx, wz]) {
   }
   if (d.type === 'treasure') row('treasure', state.dug.has(d.id) ? 'Dug up' : 'A chest is buried here', P.red);
   if (state.rumoured[d.id] && !state.rumoured[d.id].found) row('rumour', `Rumour from ${state.rumoured[d.id].source}`, P.red);
-  if (d.hut && state.story && state.story.hutKnown) row('note', 'Someone lives here', '#3a1838');
+  if (d.hut && state.story && state.story.hutKnown && lb.d.world.hutId === d.id) row('note', 'Someone lives here', '#3a1838');
   el.innerHTML = `<b>${d.name}</b><small>${sub}</small>${rows.length ? `<hr>${rows.join('')}` : ''}`;
   const r = lb.cv.getBoundingClientRect(), wr = el.parentElement.getBoundingClientRect();
   let x = e.clientX - wr.left + 18, y = e.clientY - wr.top - 20;

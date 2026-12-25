@@ -6,6 +6,7 @@ import { installPixelUI } from '../pixelui.js';
 import { bindSeats } from '../seats.js';
 import { LANDMARKS, LM_BEFORE, forcedCells } from '../landmarks.js';
 import { REFUND } from '../upgrades.js';
+import { regionsSeen } from '../clues.js';
 
 installPixelUI();   // the pixel-UI textures and icons (CSS); kept here so it runs before the state, as it always has
 export const state = {
@@ -49,7 +50,7 @@ export const state = {
   fishLog: (saved && saved.fishLog) || {},
   fishHeard: (saved && saved.fishHeard) || {},   // species whose habitat a fisher has described
   fishAsk: (saved && saved.fishAsk) || {},       // harbour id -> the day you last asked there
-  goals: Object.assign({ i: 0, side: {}, started: false }, (saved && saved.goals) || { v: 2 }),   // v: 2 = goal list without "A bed for the night"
+  goals: Object.assign({ i: 0, side: {}, started: false }, (saved && saved.goals) || { v: 4 }),   // v: which goal list `i` counts in (the migrations below)
   story: (saved && saved.story) || {},              // chapter flags: perrinNote, check, b0, hutKnown, hutNod, demoEnd, free
   hints: (saved && saved.hints) || {},
   hut: (saved && saved.hut) || null,
@@ -95,6 +96,21 @@ if (!state.story.lmMoved) {
 }
 if (!state.goals.v) { if (state.goals.i > 15) state.goals.i--; state.goals.v = 2; }
 if (state.goals.v < 3) { const i = state.goals.i; state.goals.i = i - (i > 12 ? 1 : 0) - (i > 13 ? 1 : 0) - (i > 15 ? 1 : 0); state.goals.v = 3; }   // saves from before Odd jobs (12), Salvage rights (13) and the raider (15) became optional side goals   // saves from before "A bed for the night" (goal 15) was dropped: it made you wait for 17:00
+// v4 (2026-12-25): seven chapters, homecomings, no letters after the hut. The old places in the chain, by number, to the same goals in the
+// new one (objectives.js MAIN_GOALS); a save past the first throw comes home to Tama first, and what it had read already counts at once.
+// The sea it had open stays open (story.wall).
+if (state.goals.v < 4) {
+  const i = state.goals.i, st = state.story, up = state.upgrades, thrown = !!(state.hut && state.hut.rolls && state.hut.rolls.length);
+  if (saved && i > 0) {
+    const G3 = [430, 430, 430, 430, 820, 820, 820, 820, 820, 1250, 1250, 1250, 1250, 1650, 1650, 1650];   // how far each goal's chapter reached
+    st.wall = thrown || i > 15 ? 1650 : G3[i];
+    if (thrown && (st.crossed || ((up.lantern || 0) >= 2 && ((up.hull || 0) >= 3 || (up.sails || 0) >= 3)))) st.wall = regionsSeen(state) >= 3 ? 9999 : 1950;
+  }
+  state.goals.i = st.ending ? 30 : thrown || i > 15 ? 17 : i > 11 ? i + 1 : i;
+  if (thrown || i > 15) { st.huts = 1; st.hutKnown = false; st.hutAt = 1; for (const k of ['hutNod', 'hutFramed', 'hutMusicDone', 'hutEntered']) delete st[k]; if (st.ending) st.last = 1; }
+  for (const r of Object.values(state.rumoured)) if (r && /^perrin_/.test(r.letter || '')) r.found = true;
+  state.goals.v = 4;
+}
 // sails, lantern and hull are all that is built now (owner, 2026-12-24): what was paid for the rest comes back to the purse, once
 for (const [id, cost] of Object.entries(REFUND)) { for (let i = 0; i < (state.upgrades[id] || 0); i++) state.gold += cost[i] || 0; delete state.upgrades[id]; }
 bindSeats(state);   // the six (seats.js)

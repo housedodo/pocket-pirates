@@ -71,7 +71,7 @@ export function houseMod(hub) {
         api.addMark('owed');
         if (arg === 'wind') { hub.state.notes.pop(); tp.pacts.push({ k: 'wind', due: api.state.dayN + 2 }); api.refreshMods(); return 'A page of your log is gone.'; }
         if (arg === 'hour') { api.state.time = Math.max(0, api.state.time - 0.125); tp.pacts.push({ k: 'hour', due: api.state.dayN + 1 }); return 'It is three hours earlier than it was.'; }
-        if (arg === 'throw') { if (hub.state.hut) hub.state.hut.lastDay = -1; api.cool(); tp.pacts.push({ k: 'throw', due: api.state.dayN + 99, paid: true }); return 'You may throw again at the hut today.'; }
+        if (arg === 'throw') { api.state.story.hutTwice = 1; api.cool(); tp.pacts.push({ k: 'throw', due: api.state.dayN + 99, paid: true }); return 'The next time the die is yours, it is yours twice.'; }
       }
       if (n === 'ledger') {
         tp.page = true; api.keep('page', 'A page from the guest book', 'Ships, in a neat hand. Some of the dates have not happened yet.');

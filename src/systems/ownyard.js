@@ -4,6 +4,7 @@
 // jetty). Finished, it builds your parts with no fee, keeps one large store, paints the Gull, and has a keeper: what you leave with them
 // sells over the following days at that water's prices, and they will slowly gather one material for you, up to a few.
 // One yard a voyage. State: state.story.ownyard = { id, cx, cz, x, z, region, stage 0..3, post: { goods, take, day, pick, got, gday } }.
+import { goalReached } from '../objectives.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -35,7 +36,7 @@ export const own = () => state.story.ownyard || null;
 const levels = () => UPGRADES.reduce((a, u) => a + levelOf(u.id), 0);
 
 // ---- the deed, at a harbour that counts you a friend
-export const offered = (d) => !own() && !d.fogHaven && d.id !== '0,-1' && levels() >= NEED_LEVELS && friendLevel(repOf(state, d.id)) >= NEED_FRIEND && !!pickIsle(d);
+export const offered = (d) => !own() && !d.fogHaven && d.id !== '0,-1' && goalReached(state, 'writes') && levels() >= NEED_LEVELS && friendLevel(repOf(state, d.id)) >= NEED_FRIEND && !!pickIsle(d);
 function pickIsle(d) {
   const cx0 = Math.floor(d.x / CELL), cz0 = Math.floor(d.z / CELL);
   let best = null, bd = 1e9;

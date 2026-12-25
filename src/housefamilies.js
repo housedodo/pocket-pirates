@@ -129,7 +129,7 @@ function chattel(A, K, wall, v, s) {
   for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) A.box(cx * (w / 2 - 0.15), 0, cz * (d / 2 - 0.15), 0.32, base, 0.32, '#8a857c', TILE.stone);   // the stone blocks
   unit(0, w, d);
   if (two) unit(-d * 0.95, w * 0.92, d * 0.9);   // a second unit behind, as the family grew
-  A.box(0, base, d / 2 + 0.02, 0.62, 1.4, 0.06, T, TILE.planks); A.box(0, base, d / 2 + 0.05, 0.5, 1.32, 0.05, K.doors ? pick(K.doors, v(6)) : '#5a3e2c', TILE.planks);   // the door, framed
+  A.box(0, base, d / 2 + 0.02, 0.62, 1.4, 0.06, T, TILE.planks); A.box(0, base, d / 2 + 0.05, 0.5, 1.32, 0.05, K.door || (K.doors ? pick(K.doorsHere || K.doors, v(6)) : '#5a3e2c'), K.door ? TILE.white : TILE.planks);   // the door, framed
   const open = v(3) < 0.5;
   for (const sx of [-1, 1]) {   // jalousie shutters either side
     A.box(sx * w * 0.3, base + 0.55, d / 2 + 0.04, 0.46, 0.62, 0.05, open ? '#2a2a34' : T, TILE.planks);

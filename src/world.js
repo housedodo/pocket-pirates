@@ -1,3 +1,4 @@
+import { TAMA_NOW, GONE_HOUSE, BLUE_HOUSE, BLUE, TAMA_DOORS, pierChair, namePost, grassPlot } from './tamathings.js';
 import { chestModel, chestLook } from './chestmodel.js';
 import { sectorAt, lookFactionAt, WEDGES } from './sectors.js';
 import { styleOf, shapeOf, STYLE_DEF, SHAPES, stairs, slopeHouses, flagCloth, ruins, landingFlag, laundry } from './villagestyles.js';
@@ -1569,11 +1570,16 @@ function decorate(d, rng, A, B, D, extra) {
         const rho = shoreR(d, th) * (0.28 + rng() * 0.38);
         const x = Math.cos(th) * rho, z = Math.sin(th) * rho;
         const kind = placed === 0 ? 'tavern' : placed === 1 && (rng() < 0.45 || d.custom === 'bells') ? (d.id === '0,-1' ? 'belltower' : 'church') : pickCol(rng, ['cottage', 'colonial', 'colonial', 'planter', 'thatch', 'thatch', 'townhouse', 'round', 'stilt', 'warehouse']);
-        hk(A, B, x, d.H - 0.1, z, Math.atan2(-x, -z), rng, kind);
+        { const T = tamaLook ? TAMA_NOW.n : 0, gone = T >= 3 && placed === GONE_HOUSE, blue = T >= 5 && placed === BLUE_HOUSE;   // what is different at home (tamathings.js)
+          if (CUR_KIT && tamaLook) { CUR_KIT.doorsHere = TAMA_DOORS; CUR_KIT.door = blue ? BLUE : null; }   // no other door at Tama is blue, ever
+          hk(gone ? SPARE : A, gone ? SPARE : B, x, d.H - 0.1, z, Math.atan2(-x, -z), rng, kind);
+          if (CUR_KIT) CUR_KIT.door = null;
+          if (gone) grassPlot(A, x, d.H - 0.02, z); }
         tamaHouses.push({ x, z, ry: Math.atan2(-x, -z), kind });
         if (kind === 'tavern') extra.tavern = { x, z, ry: Math.atan2(-x, -z) };
         placed++;
       }
+      if (tamaLook) d.homes = tamaHouses;   // where Tama's houses stand (scripts/chapter_checks.cjs)
       // the flag at the landing, a few broken walls on the shore (Tama and about half the ports), and washing lines between the houses
       landingFlag(VS);
       if (d.id !== '0,-1' && !d.fogHaven) regionProps(d, A, B, dockTh, housesLog);   // each water's own things on the quay (2026-11-28)
@@ -1602,6 +1608,8 @@ function decorate(d, rng, A, B, D, extra) {
       }
       A.box(1.35, 0.84, z1 - 0.4, 0.14, 1.8, 0.14, '#6b4a2e', TILE.bark);
       if (!d.noLamps) A.box(1.35, 2.6, z1 - 0.4, 0.24, 0.24, 0.24, '#ffd890', TILE.glow);   // (the pier-head lamp: not at Caravan Reef)
+      if (d.id === '0,-1' && TAMA_NOW.n >= 1) pierChair(A, z1);
+      if (d.id === '0,-1' && TAMA_NOW.n >= 2) { const N = new Builder(); N.push(0, 0, 0, ry); const mat = namePost(A, N, z1); N.pop(); (extra.states = extra.states || []).push({ b: N, mat, when: () => true }); }
       A.pop();
       // a small side jetty for the harbour's own boats (owner, 2026-11-14): the rowboat and the fishing boat moor here, never at the
       // main pier, so nothing can pin the captain's ship against it. About 40 degrees round the shore from the pier, same side each time.
@@ -1795,7 +1803,7 @@ export class Island {
       this.geos.push(ground.geometry, ground.material, ground.map, ground.shadow);   // this island's own: disposed with it
     } else add(terrain, mats.terrain);
     add(A, mats.props);
-    if (extra.hutB) { const hm = add(extra.hutB, mats.props); if (hm) { hm.visible = HUT_SHOWN; this.anim.push(() => { hm.visible = HUT_SHOWN; }); } }
+    if (extra.hutB) { const hm = add(extra.hutB, mats.props); if (hm) { const here = () => HUT_SHOWN && !!CUR_WORLD && CUR_WORLD.hutId === d.id; hm.visible = here(); this.anim.push(() => { hm.visible = here(); }); } }
     this.alwaysLit = !!extra.alwaysLit;
     this.bright = add(B, mats.props);
     this.darkMesh = add(D, mats.props);
@@ -1964,6 +1972,8 @@ let TAMA_GATE = false;
 /** Tama's water stair gate stands open (systems/uncanny.js); the island is rebuilt by the caller */
 export function setTamaGate(v) { TAMA_GATE = !!v; }
 
+/** where the hut stands after its first throw: rings round Tama inside the water of chapters IV, V and VI (objectives.js GATES) */
+const HUT_RINGS = [[880, 1180], [1300, 1580], [1690, 1880]];
 export class World {
   constructor(scene, seed, dugSet) {
     CUR_WORLD = this;
@@ -1991,13 +2001,37 @@ export class World {
       if (score > bs) { bs = score; best = d; }
     }
     if (best) best = this.desc(...best.id.split(',').map(Number));   // the island itself (the same roll; a moved place's water never covers rings 5 to 7)
-    if (best) {
-      best.hut = true; this.hutId = best.id;
-      // a land of its own: bigger, a ragged outline, dark ground (faceColor) and dead growth (blightDecor) instead of the bright jungle
-      const r2 = mulberry32(hash2(best.seed, 66, 6));
-      best.blight = true; best.r = 20 + r2() * 3; best.H = 4.5 + r2() * 1.2;   // a little smaller
-      best.lobes = [0.15 + r2() * 0.05, 0.1 + r2() * 0.05, 0.07 + r2() * 0.04, best.lobes[3], best.lobes[4], best.lobes[5]];
+    // the hut stands somewhere else each time (owner, 2026-12-25): this island for its first throw, then one in each later chapter's water,
+    // the loneliest bare one there, away from where it stood before. `d.hut` keeps the four islands empty (no cave, no camp, no sign);
+    // each is an ordinary island until the hut is heard of there (openHut), and a dead one ever after.
+    this.hutIds = [];
+    const keep = (d) => { d.hut = true; this.hutIds.push(d.id); };
+    if (best) keep(best);
+    for (const [r0, r1] of HUT_RINGS) {
+      let pick = null, ps = -Infinity; const n = Math.ceil(r1 / CELL) + 1;
+      for (let cz = -n; cz <= n; cz++) for (let cx = -n; cx <= n; cx++) {
+        const d = this.desc(cx, cz); if (!d || d.hut || d.lm || d.nm || d.named || d.forced || d.fogHaven || d.heskLight || (d.type !== 'jungle' && d.type !== 'rocky')) continue;
+        const R = Math.hypot(d.x, d.z); if (R < r0 || R > r1) continue;
+        if (this.hutIds.some((id) => { const o = this.desc(...id.split(',').map(Number)); return Math.hypot(o.x - d.x, o.z - d.z) < 700; })) continue;
+        let near = Infinity;
+        for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) { if (!dx && !dz) continue; const o = this.desc(cx + dx, cz + dz); if (o) near = Math.min(near, Math.hypot(o.x - d.x, o.z - d.z) - o.r); }
+        const score = Math.min(near, 300) + (hash2(cx, cz, seed + 78) % 1000) / 1000;
+        if (score > ps) { ps = score; pick = d; }
+      }
+      if (pick) keep(pick);
     }
+    this.hutId = this.hutIds[0] || null;
+  }
+  /** the hut stands on its k-th island now. The island turns: bigger, a ragged outline, dark ground (faceColor) and dead growth (blightDecor)
+   *  instead of the bright jungle; it stays so once the hut has gone */
+  openHut(k) {
+    const id = this.hutIds[Math.min(k, this.hutIds.length - 1)]; if (!id) return null;
+    this.hutId = id; const d = this.hutDesc; if (d.blight) return d;
+    const r2 = mulberry32(hash2(d.seed, 66, 6));
+    d.blight = true; d.r = 20 + r2() * 3; d.H = 4.5 + r2() * 1.2;   // a little smaller
+    d.lobes = [0.15 + r2() * 0.05, 0.1 + r2() * 0.05, 0.07 + r2() * 0.04, d.lobes[3], d.lobes[4], d.lobes[5]];
+    this.refresh((o) => o.id === id);
+    return d;
   }
   set hutShown(v) { HUT_SHOWN = !!v; }
   get hutShown() { return HUT_SHOWN; }

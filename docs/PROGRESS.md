@@ -3669,3 +3669,10 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - `src/fishgrounds.js` (new), `fishing.js` (`groundFish`, `waterFit`, `feeding`, `bites`): the species comes from the patch of sea, not from a fresh roll; casts can come up empty (red fish with a 0; Mara's `noBite` twice). The Catch book gives the last spot of each fish. Numbers in DESIGN, "Grounds".
 - Measured on seed 1337: the usual fish is the same 30 units on 72% of the time, 60 on 51%. Every species an errand can ask for has a ground; the common ones are mostly within 200 of a harbour, the golden grouper about 400.
 - Which spots are tired is not saved: loading a game rests them. Not judged: how often an empty line feels right.
+
+## 2026-12-25: seven chapters, homecomings, the hut that moves, the paper
+- `objectives.js`: seven chapters, 30 goals; the chapter alone moves the fog. Perrin's five letters are gone; `systems/perrin.js` is `systems/asking.js`. Saves move to goal list v 4 (`core/state.js`): a captain past the first throw comes home first, keeps the sea that was open, and what was read counts.
+- `systems/hutmove.js`: the hut stands only while it is known, on 1,-7, 10,0, 9,-10 and -12,-10 (765, 1119, 1470, 1711 out on seed 1337). Four throws there, refusable from the second. `systems/homecoming.js`, `tamathings.js`: the five changes at Tama. `gibberish.js`: the paper.
+- The older chapter tables in this file (section 1) are how it was before.
+- Checked headless: `scripts/chapter_checks.cjs` from the first hut to the Table; six old saves (`scripts/save_checks.cjs`); the walls (`scripts/world_checks.cjs`); smoke; `workshop:story`. Pictures of the chair, the post, the grass, the blue door and all four huts.
+- Not judged: how long a chapter feels, whether three days' wait for the hut is right, how the tones feel at sea. The lines are drafts.

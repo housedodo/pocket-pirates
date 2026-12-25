@@ -170,7 +170,7 @@ export function lintelPass(slot, was, lz) {
   const through = Math.sign(lz) !== side; side = 0;
   if (!through) return;   // backed out the way she came: it was only the sky
   rt.megaHour = (rt.megaHour || 0) - 0.5; state.time += 0.5;   // the sky is already there: nothing jumps
-  if (state.time >= 1) { state.time -= 1; if (G.noteSkip) G.noteSkip(); state.dayN++; }
+  if (state.time >= 1) { state.time -= 1; state.dayN++; }
   const st = state.story.stores; if (st) { st.food = Math.max(0, st.food - 0.5); st.water = Math.max(0, st.water - 0.5); }
 }
 

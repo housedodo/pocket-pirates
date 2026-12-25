@@ -16,7 +16,7 @@ import { smoothstep } from '../util.js';
 import { litAt } from './moon.js';
 import { aboard } from './gearplay.js';
 import { chestAdd, findLook } from '../chest.js';
-import { placeRumour } from './perrin.js';
+import { placeRumour } from './asking.js';
 import { tradeRumour } from './trade.js';
 import { bentPierHead } from '../bentpalm.js';
 import { NAMED, NAMED_SEED, ringStone, guardianSpots, saltSolids } from '../namedisles.js';

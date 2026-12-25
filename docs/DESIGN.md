@@ -87,7 +87,7 @@ Other systems: **jobs** (delivery contracts from harbour boards, tracked on the 
 **Sound** is synthesised in `synth.js` (every cue, music included); real files override it per cue.
 
 ## Starter adventure (first mate, fishing, riddles, looks, combat)
-- **First mate and goals** (`objectives.js`): Mara talks you through the main chain of 16 goals in six chapters, then Perrin's five letters after the hut (21 in `MAIN_GOALS`) (sea legs, landfall; the riddle, the first upgrade; dead calm, tacking, a delivery, a passenger, charting; the tavern, Perrin's note, his chart, the second riddle; bottles, gossip; the hut) and reacts to events (dusk, storms, raiders, rising dread; she gets more unsettled as it goes on). Seven optional side goals complete themselves. Y (pad: hold View) or the pause menu asks for a hint; goals can be skipped in the Goals tab.
+- **First mate and goals** (`objectives.js`): Mara talks you through the main chain, 30 goals in seven chapters (see "Chapters, homecomings, the hut" below) (sea legs, landfall; the riddle, the first upgrade; dead calm, tacking, a delivery, a passenger, charting; the tavern, Perrin's note, his chart, the second riddle; bottles, gossip; the hut) and reacts to events (dusk, storms, raiders, rising dread; she gets more unsettled as it goes on). Seven optional side goals complete themselves. Y (pad: hold View) or the pause menu asks for a hint; goals can be skipped in the Goals tab.
 - **Fishing** (`fishing.js`): C casts (under way the anchor goes down first and the meter starts at speed 2.5, `FISH_START_SPEED`), wait for a bite, hook it, then hold Space to keep the marker in the green zone. 11 species, harder ones later; dark species appear with dread and at night. Sell at harbours (reputation adds a bonus); fish log in the Journal.
 - **Treasure riddles** (`lore.makePuzzle`, `world.js`): the chest is no longer marked. Each treasure isle's arch carries a riddle (sunrise/sunset/pole star/lone palm) naming the shore where the chest is buried. Study the arch (E), sail to the right shore, dig. Wrong shores cost a few seconds. Riddles also come from Perrin (the starter map) and are kept in the Journal.
 - **Ship looks** (`customize.js`): hull paint, sail colour, pennant and figurehead (parrot, dolphin, mermaid, lion, skull) at harbour shipyards. Some figureheads are earned (catch fish, salvage a wreck, earn 3 stars, sink a raider).
@@ -152,14 +152,12 @@ same number. Where a rule cuts somewhere else, the doc gives the dread number, n
 - **Mara's pacing:** `Mate` holds a line 3.2 s + 0.065 s per character, 1.4 s between lines. Goals have `intro` (array or `function(c)`), `outro`, `waitMate`, `count` ("(x/y)"). Next goal waits a `gap` (8 s early, 5 s later).
 - **Quest cue:** `questCue` shows QUEST COMPLETE at once; `questNew` (called by Objectives when the pending goal is released, i.e. when Mara announces it) shows the NEW QUEST card, tracker entry and compass ping.
 - **Letters:** Perrin's letters are picked up from the Board sign icon (`story.letterP1/P2`), Mara asks about them and marks the log tab (`story.tabMark`).
-- **Perrin's letters after the hut** (`objectives.js` `perrin_*`, `systems/perrin.js`; CANON 2026-11-18 "Perrin goes strange"): Mara
-  reads each aloud (its lead-in changes as he does); done when any clue of the region is seen (`regionSeen`). Stuck (240 s), her
-  first hint says to tie up at a harbour in those waters and ask around. **Asking around:** the first dock in the letter's region
-  while the letter is open (not while it is still being announced; the Cays are awake for it) gives a pier line (`letterRumour`,
-  in the docking chain in `systems/interact.js`, after the throw's greeting) naming the nearest `CLUE_PLACES` place whose clue
-  counts for that region, with a bearing from the pier; it goes in `state.rumoured['letter:<goal id>']` (`letter` field), so the
-  chart draws the red ring and the log lists it; `letterDone` marks it found when the letter is done. Once a letter
-  (`state.story.letterAsk[goal id]` = the day). Full game only. The slip's pointer (`goalTarget`) aims at the same kind of place.
+- **Asking around** (`systems/asking.js`): while chapter IV, V or VI asks for a water to be read, the first tavern voice in that water names the nearest place that carries its clue; it goes on the chart as a rumour, once a water.
+- **Chapters, homecomings, the hut** (2026-12-25; CANON 5): `objectives.js` CHAPTERS, GATES, HOMES, THROWS. A `home*` goal is done the morning (06:00) after the Gull ties up at Tama (`story.homeAt`), and that opens the next wall.
+  `systems/homecoming.js` + `tamathings.js`: `story.tama` (0 to 5) things stand changed; built with the island, changed only past 330 units or during a night's sleep.
+  `systems/hutmove.js`: `story.hutAt` (which of `world.hutIds`), `huts` (throws done), `hutKnown` (it stands). Gone 300 units off after the throw. Late: after `LATE_DAYS` (3) it is on the chart by itself. `TONE`: a low or refused throw rain x1.25, storm x1.3, fog x1.6, prices x1.06 for a chapter; a high one x0.7, 0.6, 0.5, 0.95.
+  A refused throw counts as a low one in the book (`hut.refused`, `table.js bookWeight`). The own yard is offered from chapter IV.
+- **The paper's gibberish** (`gibberish.js garblePaper`): by homecomings, 0 clean, 1 a word set twice and a slip, 2 letters out of order, 3 words out of order too, 4 half the words are nobody's, 5 all of them; headlines run a step behind the stories, the name and date two. A copy is left for the Gull at each homecoming.
 - **Demo build:** removed 2026-12-15 (owner; RULES 29 retired). `window.__BUILD` is `dev`, `full` or undefined. The "TO BE CONTINUED" card (`#demoend`) is still shown by the full game 15 s after the diver (2026-12-02; a harbour voice still speaks the number once, `state.story.endVoice`).
 - **Docs for the rest:** `docs/PROGRESS.md` has a dated entry per feature; `docs/concept/` holds the design concepts.
 
@@ -211,7 +209,7 @@ Chosen from six playable studies (after Dredge and Undertale): the bite ring for
 Mara's chatter (weather, the first low-water night, market days, musings, sightings), dolphins, pets (the cat at Tama) and the optional goals wait until
 the tavern chapter (main goal 9, `laterOK`); before that she only speaks about the quest in hand. A goal that is already done when
 its turn comes is skipped without its intro (no "good haul" line after you have bought the sails). The hut only stands on its island
-once the story reaches it ("Ask around", `hutReached`); Perrin's isle sits a little further out from Tama.
+while it is known (`systems/hutmove.js`); Perrin's isle sits a little further out from Tama.
 
 ## Dev build tools
 `pocket-pirates-dev.html` (or `?dev=1`): a dev bar at the top with the quest (dropdown, `<` `>`, keys `,` `.`: forward runs each

@@ -270,7 +270,7 @@ export function drawVariant(lb, key) {
       let rx = ix + Math.max(5, shoreR(d, 0) * k2) + 3; const ry = Math.round(iz + 3); c.fillStyle = INK;
       for (const f of lightRhythm(d).flashes) { const w = f >= RHYTHM_LONG ? 3 : 1; c.fillRect(Math.round(rx), ry, w, 1); rx += w + 1; }
     }
-    if (d.hut && state.story && state.story.hutKnown) { const hx = Math.round(ix + 3), hz = Math.round(iz - 3); c.fillStyle = '#120c0e'; c.fillRect(hx - 4, hz - 2, 8, 6); for (let k = 0; k < 7; k++) c.fillRect(hx - 6 + k, hz - 3 - k, 13 - Math.round(k * 1.9), 1); c.fillRect(hx + 2, hz - 10, 3, 1); c.fillStyle = '#c030a0'; c.fillRect(hx + 1, hz, 2, 2); }
+    if (d.hut && state.story && state.story.hutKnown && world.hutId === d.id) { const hx = Math.round(ix + 3), hz = Math.round(iz - 3); c.fillStyle = '#120c0e'; c.fillRect(hx - 4, hz - 2, 8, 6); for (let k = 0; k < 7; k++) c.fillRect(hx - 6 + k, hz - 3 - k, 13 - Math.round(k * 1.9), 1); c.fillRect(hx + 2, hz - 10, 3, 1); c.fillStyle = '#c030a0'; c.fillRect(hx + 1, hz, 2, 2); }
     const big = d.type === 'harbour';
     if (big || (show.names && sc >= 0.5)) labels.push({ t: o.name, x: ix * 2, y: (iz + rpx) * 2 + (big ? 20 : 14), big, gx: ix, gy: iz + rpx + 8 });
   }

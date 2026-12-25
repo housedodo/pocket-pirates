@@ -103,7 +103,7 @@ export function restAtTavern(cost) {
   G.closeModal();
   $('fade').classList.add('on');
   setTimeout(() => {
-    if (state.time * 24 >= 6) { G.noteSkip(); state.dayN++; }    // slept past midnight
+    if (state.time * 24 >= 6) { state.dayN++; }    // slept past midnight
     state.time = 6 / 24; state.story.restDay = state.dayN;   // Mara is rested
     state.hp = G.ship.mods.maxHp;
     $('fade').classList.remove('on');
@@ -313,7 +313,7 @@ function renderHarbourPane() {
     if (!FL.back && SV('paper')) { // the paper comes in on the Friday boat: one copy a week (newspaper.js)
       const cp = paper.thisWeeks(state);
       html += `<div class="sec">THE PAPER</div>`;
-      if (cp) html += `<div class="qrow"><div><b>${pxi('letter')} ${cp.stage >= 4 ? 'The Tidings' : 'The Harbour Tidings'}</b><br><small>this week's, bought in ${cp.at}</small></div><button id="readPaper">Read</button></div>`;
+      if (cp) html += `<div class="qrow"><div><b>${pxi('letter')} ${cp.stage >= 4 ? 'The Tidings' : 'The Harbour Tidings'}</b><br><small>${cp.left ? 'kept for the Gull' : `this week's, bought in ${cp.at}`}</small></div><button id="readPaper">Read</button></div>`;
       else if (paper.onSale(state)) html += `<div class="qrow"><div><b>${pxi('letter')} The Harbour Tidings</b><br><small>the weather, a face from the harbour, the news</small></div><button id="buyPaper" ${state.gold >= paper.PAPER_COST ? '' : 'disabled'}>${paper.PAPER_COST}g</button></div>`;
       else html += `<small>The paper comes in on ${paper.nextLine(state)}.</small>`;
     }
@@ -339,7 +339,7 @@ function renderHarbourPane() {
       if (state.gold < paper.PAPER_COST || paper.thisWeeks(state) || !paper.onSale(state)) return;
       const fac = sectorAt(d.x, d.z, state.seed).faction;
       state.gold -= paper.PAPER_COST;
-      const p = life.lifeOf(state).paper = paper.printPaper(state, d, { dread: rt.dread, faction: fac.id, factionName: fac.name, frontOn: unlocked(state, 'passengers'), world: G.world });
+      const p = life.lifeOf(state).paper = paper.printPaper(state, d, { dread: rt.dread, faction: fac.id, factionName: fac.name, frontOn: unlocked(state, 'passengers'), world: G.world, returns: state.story.tama || 0 });
       rt.hbPaper = true; G.audio.play('buy'); renderHarbour(); }); }
     { const rp = $('readPaper'); if (rp) rp.addEventListener('click', () => { rt.hbPaper = true; G.audio.play('ui', { vol: 0.3 }); renderHarbour(); }); }
     const hgb = $('haggle'); if (hgb) hgb.addEventListener('click', () => {

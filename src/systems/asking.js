@@ -1,9 +1,8 @@
-// Asking around for Perrin's letters (owner, 2026-11-18, "Perrin goes strange"): when a letter is stuck Mara suggests tying up at a
-// harbour in that region and asking around (objectives.js, hints). Here it helps: the first time the captain docks at a harbour in
-// the letter's region while that letter is open, somebody on the pier names the nearest place carrying that region's clue, and it
-// goes on the chart as a rumour (the red ring and "?", the log's Rumours). Once a letter (`state.story.letterAsk`). Full game only.
-// It says where, never what. The rumour comes off the chart when the letter is done (objectives.js letterDone).
-import { CLUES } from '../clues.js';
+// Asking around (owner, 2026-11-18; for the chapters since 2026-12-25, when Perrin's five letters went): while a chapter asks for a water
+// to be read (objectives.js `regions`), somebody at a harbour there names the nearest place carrying that water's clue, once a water, and
+// it goes on the chart as a rumour (the red ring and "?", the log's Rumours). It says where, never what. The rumour comes off the chart
+// when the goal is done (objectives.js letterDone).
+import { CLUES, regionSeen } from '../clues.js';
 import { CLUE_PLACES } from '../places.js';
 import { LM } from '../landmarks.js';
 import { bearingName } from '../jobs.js';
@@ -24,7 +23,7 @@ const WHO = { dawn: ['fisher', 'netmender'], day: ['fisher', 'netmender', 'docke
 const phase = (h) => (h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 18 ? 'day' : h >= 18 && h < 22 ? 'evening' : 'night');
 
 /** the nearest place to (x, z) whose clue counts for region r: { name, x, z } or null */
-export function letterPlace(r, x, z) {
+export function askPlace(r, x, z) {
   const gs = siteFor(r); if (gs && LM[gs.lm]) return { lm: gs.lm, name: LM[gs.lm].name, x: LM[gs.lm].x, z: LM[gs.lm].z, gear: gs.gear };   // the place that reads the region (bell or boat, 2026-11-23)
   const reg = Object.fromEntries(CLUES.map((c) => [c.id, c.region]));
   let best = null;
@@ -33,23 +32,24 @@ export function letterPlace(r, x, z) {
 }
 
 /** docking at harbour d with goal g open (not still being announced): a greeting that names the place, or null. Marks the chart. */
-export function letterRumour(state, g, d, hour) {
-  if (!g || !g.region || !LINES[g.region] || d.region !== g.region) return null;
-  const asked = state.story.letterAsk || (state.story.letterAsk = {});
-  if (asked[g.id] !== undefined || caysAsleep(d.region, hour, g.id)) return null;
-  const pier = pierOf(d), p = letterPlace(g.region, pier.x, pier.z);
+export function askRumour(state, g, d, hour) {
+  const r = d.region;
+  if (!g || !g.regions || !g.regions.includes(r) || !LINES[r] || regionSeen(state, r)) return null;
+  const asked = state.story.asked || (state.story.asked = {});
+  if (asked[r] !== undefined || caysAsleep(r, hour, g.id)) return null;
+  const pier = pierOf(d), p = askPlace(r, pier.x, pier.z);
   if (!p) return null;
-  asked[g.id] = state.dayN;
-  state.rumoured['letter:' + g.id] = { name: p.name, x: Math.round(p.x), z: Math.round(p.z), source: d.name, found: false, letter: g.id };
+  asked[r] = state.dayN;
+  state.rumoured['ask:' + r] = { name: p.name, x: Math.round(p.x), z: Math.round(p.z), source: d.name, found: false, letter: g.id };
   const who = WHO[phase(hour)], name = p.name.replace(/^The /, 'the ');   // mid-line: "Try the Governor's Fort"
-  return { speaker: who[Math.floor(Math.random() * who.length)], text: LINES[g.region](name, bearingName(p.x - pier.x, p.z - pier.z)) + (GEAR_TAIL[p.gear] || ''), story: true, rumour: true };
+  return { speaker: who[Math.floor(Math.random() * who.length)], text: LINES[r](name, bearingName(p.x - pier.x, p.z - pier.z)) + (GEAR_TAIL[p.gear] || ''), story: true, rumour: true };
 }
 // how the place is reached, said plainly once (the bell and the boat, 2026-11-23): never what is there
 const GEAR_TAIL = { bell: ' The best of it is under the water. You would want a bell.', boat: ' The Gull will not get in. You would want a small boat.' };
 
 // T6 c (owner, 2026-11-19): asking around never runs out. After the first throw, docking at a harbour may get a voice on the pier naming
-// a place in that harbour's own water that the captain has not been ashore on yet, in the same voice as the letters' rumours (LINES).
-// Once per place; one in PLACE_P docks; never while a letter's own rumour is due. It goes on the chart as a rumour the captain can pin.
+// a place in that harbour's own water that the captain has not been ashore on yet, in the same voice (LINES).
+// Once per place; one in PLACE_P docks; never while a chapter's own rumour is due. It goes on the chart as a rumour the captain can pin.
 export const PLACE_P = 0.4;
 export function placeRumour(state, d, hour, force = false) {   // force: the go-between asks for you (systems/hands.js), whoever is on the pier
   if (!LINES[d.region] || !(state.hut && state.hut.rolls && state.hut.rolls.length) || (!force && (caysAsleep(d.region, hour, null) || Math.random() >= PLACE_P))) return null;

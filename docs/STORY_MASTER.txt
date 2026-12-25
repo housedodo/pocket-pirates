@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 2b7c569 on 2026-12-25. 2041 in-game lines carry an ID.
+into the game. Built from commit 59dc2ab on 2026-12-25. 2068 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -162,24 +162,24 @@ NEW PEOPLE (copy this block)
 # D  STRUCTURE
 ################################################################################################
 
-D1 THE SIX CHAPTERS OF THE DEMO [BUILT] (about one hour)
-  I    Sea legs             act "Fair winds"   fog radius   430   goals: sail, harbour
-  II   Perrin's riddle      act "Fair winds"   fog radius   430   goals: dig, upgrade
-  III  Working waters       act "Fair winds"   fog radius   820   goals: calm, tack, job, passenger, chart
-  IV   Check my chart       act "Loose talk"   fog radius  1250   goals: tavern, perrin, checkchart, riddle2
-  V    Strange notes        act "Loose talk"   fog radius  1650   goals: bottles, gossip
-  VI   The table            act "Loose talk"   fog radius  1650   goals: hut, perrin_crown, perrin_free, perrin_lantern, perrin_reef, perrin_drowned
-  The fog wall: each chapter allows a radius from Tama; near it the fog closes in, past it the ship is turned back.
-  The demo ends on the first throw at the hut and the diver on the water: at the next harbour someone speaks of your number,
-  then the end card. [DECIDED 2026-11-11] Odd jobs, Salvage rights and the raider are optional side goals, not part of the chain.
+D1 THE SEVEN CHAPTERS [BUILT] (owner, 2026-12-25)
+  I    Fair Winds           act "Home Sound"   fog radius   430   goals: sail, harbour, dig, upgrade
+  II   Working Waters       act "The Shoals"   fog radius   820   goals: calm, tack, job, passenger, chart, tavern, perrin, checkchart, home2
+  III  Loose Talk           act "The Shoals"   fog radius   820   goals: riddle2, bottles, gossip, hut, home3
+  IV   What They Write Down act "Crown waters and the Free Cays"   fog radius  1250   goals: writes, hut4, home4
+  V    What They Left       act "Lantern waters and the Reef"   fog radius  1650   goals: left, lens, hut5, home5
+  VI   The Quiet            act "The Drowned waters"   fog radius  1950   goals: street, strong, hut6, home6
+  VII  The Table            act "Past the last chart"   fog radius  9999   goals: table
+  The fog wall: each chapter allows a radius from Tama; near it the fog closes in, past it the ship is turned back. The chapter alone
+  moves it, and it never comes closer again. Chapters II to VI end with a night at Tama; the next one opens in the morning.
+  Odd jobs, Salvage rights and the raider are optional side goals, not part of the chain.
 
-D2 THE FULL GAME [the shape is BUILT; the texts are open]
-  Act 1  Fair winds     (bright, the demo)                    chapters I-III      [BUILT]
-  Act 2  Loose talk     (rumours of a hut)                    chapters IV-VI      [BUILT]   The demo ends here, on the first throw.
-  After the demo there are no more chapters. The sea is open and the story is told by going places (STORY_EXPLORATION.txt):
-  Gather   the Shoals and the Trade Belt: harbours write things down (bells, ledgers).                    [BUILT as places and clues]
-  Compare  the Slack and the Dim: other people's traces, sources that do not agree.                        [BUILT as places and clues]
-  Decide   the Lid: the Sunken Street, the Table by the Water, one of six endings (part H).                [BUILT, ending texts DRAFT]
+D2 THE SHAPE OF IT [BUILT]
+  Five throws: the hut in III, IV, V and VI (it stands on another island each time), and the Table in VII. From the second on the die
+  can be refused; that is written down as a low throw. The last throw colours the chapter after it: weather, prices, a detail at Tama.
+  What is different at Tama, each time: a chair on the pier; the Gull's name on an old post; a house gone; they greet you as a stranger;
+  one blue door. Nobody mentions it. The paper reads a little worse with every homecoming (src/gibberish.js).
+  Chapters IV and V each ask for two waters, in the order the player likes; one read early counts.
   Act 3 "The Lady's errands" is CUT.
   D2-note   (empty)
 
@@ -205,19 +205,17 @@ Goal texts, Mara's intros, outros and hints are in section J under OBJ (same goa
 to change what a goal asks, pays or leads to. Rewards are gold.
 
 
-  CHAPTER I: Sea legs
+  CHAPTER I: Fair Winds
     Q-sail        "Find your sea legs"   reward 12    [BUILT]
                   your edit: (empty)
     Q-harbour     "Make landfall"   reward 12    [BUILT]
                   your edit: (empty)
-
-  CHAPTER II: Perrin's riddle
     Q-dig         "Follow the riddle"   reward 36    [BUILT]
                   your edit: (empty)
     Q-upgrade     "Make her better"   reward 18    [BUILT]
                   your edit: (empty)
 
-  CHAPTER III: Working waters
+  CHAPTER II: Working Waters
     Q-calm        "Dead calm"   reward 24    [BUILT]
                   your edit: (empty)
     Q-tack        "Beat to windward"   reward 24    [BUILT]
@@ -228,35 +226,57 @@ to change what a goal asks, pays or leads to. Rewards are gold.
                   your edit: (empty)
     Q-chart       "Chart the sea"   reward 24    [BUILT]
                   your edit: (empty)
-
-  CHAPTER IV: Check my chart
     Q-tavern      "Meet the locals"   reward 18    [BUILT]
                   your edit: (empty)
     Q-perrin      "A note from Perrin"   reward 12    [BUILT]
                   your edit: (empty)
     Q-checkchart  "Carry his letter"   reward 36    [BUILT]
                   your edit: (empty)
-    Q-riddle2     "Riddle me this"   reward 30    [BUILT]
+    Q-home2       "Home"   reward 0    [BUILT]
                   your edit: (empty)
 
-  CHAPTER V: Strange notes
+  CHAPTER III: Loose Talk
+    Q-riddle2     "Riddle me this"   reward 30    [BUILT]
+                  your edit: (empty)
     Q-bottles     "What the sea says"   reward 18    [BUILT]
                   your edit: (empty)
     Q-gossip      "Ask around"   reward 18    [BUILT]
                   your edit: (empty)
-
-  CHAPTER VI: The table
     Q-hut         "Find the hut"   reward 0    [BUILT]
                   your edit: (empty)
-    Q-perrin_crown "Perrin: the Crown waters"   reward 25    [BUILT]
+    Q-home3       "Home"   reward 0    [BUILT]
                   your edit: (empty)
-    Q-perrin_free "Perrin: the Free Cays"   reward 25    [BUILT]
+
+  CHAPTER IV: What They Write Down
+    Q-writes      "What they write down"   reward 50    [BUILT]
                   your edit: (empty)
-    Q-perrin_lantern "Perrin: the Lantern waters"   reward 25    [BUILT]
+    Q-hut4        "Listen"   reward 0    [BUILT]
                   your edit: (empty)
-    Q-perrin_reef "Perrin: the Reef"   reward 25    [BUILT]
+    Q-home4       "Home"   reward 0    [BUILT]
                   your edit: (empty)
-    Q-perrin_drowned "Perrin: the Drowned waters"   reward 25    [BUILT]
+
+  CHAPTER V: What They Left
+    Q-left        "What they left"   reward 50    [BUILT]
+                  your edit: (empty)
+    Q-lens        "A better light"   reward 30    [BUILT]
+                  your edit: (empty)
+    Q-hut5        "Listen"   reward 0    [BUILT]
+                  your edit: (empty)
+    Q-home5       "Home"   reward 0    [BUILT]
+                  your edit: (empty)
+
+  CHAPTER VI: The Quiet
+    Q-street      "The quiet"   reward 50    [BUILT]
+                  your edit: (empty)
+    Q-strong      "Fit for the far side"   reward 40    [BUILT]
+                  your edit: (empty)
+    Q-hut6        "Listen"   reward 0    [BUILT]
+                  your edit: (empty)
+    Q-home6       "Home"   reward 0    [BUILT]
+                  your edit: (empty)
+
+  CHAPTER VII: The Table
+    Q-table       "The table"   reward 0    [BUILT]
                   your edit: (empty)
 
 E-optional  SIDE GOALS [BUILT]: fish (Dinner at sea), hail (Say hello), bottle (Message received), paint (A touch of style),
@@ -569,7 +589,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2041 lines.
+line says which file it goes back into. 2068 lines.
 
 
 
@@ -697,49 +717,23 @@ line says which file it goes back into. 2041 lines.
   OBJ-0151 | Raiders, off the bow! Reef Brotherhood. Outrun them, pay them, or fight.
 
 ### OBJ / ADDED 2026-11-13
-  OBJ-0153 | A letter from Perrin came in with the post, Captain.
-
-### OBJ / ADDED 2026-11-13
   OBJ-0170 | Coral! Where the water breaks white there is rock under it. It was not there yesterday.
 
 ### OBJ / ADDED 2026-11-18
   OBJ-0171 | Press C to cast a line. Under way, the anchor goes down first.
 
 ### OBJ / ADDED 2026-11-18
-  OBJ-0172 | The Crown keeps a book of every ship that comes in. Ask to see it. Tell me whose name is at the top. I have a small wager on it.
-  OBJ-0173 | Perrin writes: "The Crown keeps a book of every ship that comes in. Ask to see it. Tell me whose name is at the top. I have a small wager on it."
   OBJ-0175 | The chart shows whose waters we are in.
-  OBJ-0176 | In the Free Cays they sleep by day and play by night. Go after dark. Take nothing but your ears. I wrote the tune down once. The page is blank, and I can still hum it.
-  OBJ-0177 | Perrin again. He has underlined things.
-  OBJ-0178 | Perrin writes: "In the Free Cays they sleep by day and play by night. Go after dark. Take nothing but your ears. I wrote the tune down once. The page is blank, and I can still hum it."
-  OBJ-0180 | The Guild's lamps burn a colour I have no name for. I had one last week. Go and look. I would rather you did not write it down.
-  OBJ-0181 | From Perrin. He has dated it tomorrow.
-  OBJ-0182 | Perrin writes: "The Guild's lamps burn a colour I have no name for. I had one last week. Go and look. I would rather you did not write it down."
-  OBJ-0184 | The Reef counts its wrecks. Count them for me. I counted them from my chair and got one more than there are. I have not left the chair. Note: stay in the chair.
-  OBJ-0185 | Another from Perrin. The ink has run.
-  OBJ-0186 | Perrin writes: "The Reef counts its wrecks. Count them for me. I counted them from my chair and got one more than there are. I have not left the chair. Note: stay in the chair."
-  OBJ-0188 | Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it.
-  OBJ-0189 | Perrin. No greeting this time, and no name.
-  OBJ-0190 | Perrin writes: "Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it."
 
 ### OBJ / ADDED 2026-11-19
   OBJ-0192 | That is everything we set out to do, Captain. The harbours still talk, if we ask. Deliveries, errands and treasure are all still there.
 
 ### OBJ / ADDED 2026-11-23
   OBJ-0193 | Some of it is where only a small boat goes. The shipwrights sell boats.
-  OBJ-0194 | Whatever it is, it is under the water. The shipwrights sell diving bells.
 
 ### OBJ / ADDED 2026-11-26
   OBJ-0195 | On the right shore, dig squares (click, or arrows and E): darker, wetter sand means the chest is close. The sand slides back with every dig, and two stones break the shovel.
   OBJ-0196 | The water is running white over the shoals, Captain. Not now. We wait for the sea to draw back.
-  OBJ-0197 | The shipwrights say a stronger hull or better sails go further than this. Past that, nobody sells charts.
-
-### OBJ / ADDED 2026-11-28
-  OBJ-0198 | Crown waters, then. Their clerks write everything down. Somebody will have written this.
-  OBJ-0199 | The Cays. If he wants ears, we go at night, and we keep quiet.
-  OBJ-0200 | The Guild harbours. We will know them by the lamps, he says. I would rather know them by the chart.
-  OBJ-0201 | The Reef. They count wrecks there the way other people count sheep. Somebody will know the number.
-  OBJ-0202 | The Drowned waters. I do not want to go. I am telling you so that it is written down somewhere.
 
 ### OBJ / ADDED 2026-11-28
   OBJ-0203 | Fit something you found at a shipyard: paint, sails, a pennant, a figurehead. Finds turn up in chests and wrecks.
@@ -770,6 +764,45 @@ line says which file it goes back into. 2041 lines.
 
 ### OBJ / ADDED 2026-12-24
   OBJ-0221 | Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope at the Tama market.
+
+### OBJ / ADDED 2026-12-25
+  OBJ-0222 | Stay the night. The paper is in.
+  OBJ-0223 | Bring the Gull home to Tama, and stay the night.
+  OBJ-0224 | Tama, Captain. A bed at the tavern, or a night on deck off the pier. Then we see what the morning is like.
+  OBJ-0225 | It is on the chart. Go and see.
+  OBJ-0226 | Keep an ear open.
+  OBJ-0227 | Somebody always says something, in the taverns. Or a bottle does.
+  OBJ-0228 | Look at the chart, Captain. Look again tomorrow.
+  OBJ-0229 | That will do for one stretch, Captain. Home. One night in a bed that does not move.
+  OBJ-0230 | The Crown writes everything down. The Free Cays write nothing down, and remember it all. Ask in both.
+  OBJ-0231 | The Crown writes everything down. The Cays only sing it. One of them ought to know something, Captain.
+  OBJ-0232 | You choose which way we go first.
+  OBJ-0233 | Tie up in those waters and ask around. Somebody will name a place.
+  OBJ-0234 | It has gone quiet, Captain. I do not mean the wind.
+  OBJ-0235 | I could do with Tama. The same pier, the same bread.
+  OBJ-0236 | The Guild leaves its lamps burning. The Reef leaves its wrecks lying. Go and see what for.
+  OBJ-0237 | Lamps to one side, wrecks to the other. Everybody out here leaves something behind.
+  OBJ-0238 | The Reef yards sell a bell that goes deeper. The Guild fits a boat with a lamp of its own.
+  OBJ-0239 | Have the lens lantern built.
+  OBJ-0240 | It is getting dark early out here. I would like more lantern than we have.
+  OBJ-0241 | That is better. I can see the bow. I can see all of us.
+  OBJ-0242 | Glass comes from the Guild harbours, brass from the Crown, pitch from the mangroves or the Reef.
+  OBJ-0243 | Nobody has said a word about it for days. Have you noticed?
+  OBJ-0244 | Home for a night. They will be glad to see us.
+  OBJ-0245 | Mara has gone quiet. Sail on a while.
+  OBJ-0246 | The Drowned waters. Streets, and doors. Look when the sea is low.
+  OBJ-0247 | The Drowned waters, then. I do not want to go. I am telling you so that somebody knows.
+  OBJ-0248 | When the sea draws back, round a new moon or a full one.
+  OBJ-0249 | Tie up there and ask around. The dark wants a bell with a lamp in it: the Reef yards.
+  OBJ-0250 | It is all right, Captain. Just sail.
+  OBJ-0251 | Have the best hull or the best sails built.
+  OBJ-0252 | She will want more ship than this, for what is left of the chart.
+  OBJ-0253 | She is as good as she is going to be. So are we.
+  OBJ-0254 | The best hull wants hardwood from the far jungle isles. The best sails want silk, from a Crown harbour that is thriving.
+  OBJ-0255 | Do you hear it? No. That is what I mean.
+  OBJ-0256 | There is a table by the water. A chair has been pulled out.
+  OBJ-0257 | I know where we are going. You do not have to say it.
+  OBJ-0258 | North, and east of north. As far as there is.
 
 ### OBJ / RETIRED (the text is no longer in the game; these IDs are never used again)
     was OBJ-0012 | [text] Perrin's riddle is in your log (Journal). Find the right shore of Hollow Cay Galen and dig.
@@ -817,6 +850,7 @@ line says which file it goes back into. 2041 lines.
     was OBJ-0143 | That is everything we set out to do, Captain. Sail where you like inside the fog: deliveries, errands, treasure and the side goals in your orders are all still there.
     was OBJ-0144 | Goal complete: ${goal.title} (+${goal.reward} gold)
     was OBJ-0152 | The Crown writes down every ship that comes in. Ask to see the book. Tell me whose name is at the top.
+    was OBJ-0153 | A letter from Perrin came in with the post, Captain.
     was OBJ-0154 | Perrin writes: "The Crown writes down every ship that comes in. Ask to see the book. Tell me whose name is at the top."
     was OBJ-0155 | Perrin wants us in the Crown Traders' waters. The chart shows whose waters we are in.
     was OBJ-0156 | In the Free Cays they sleep by day and play by night. Go at night. Take nothing but your ears.
@@ -833,11 +867,32 @@ line says which file it goes back into. 2041 lines.
     was OBJ-0167 | Perrin wants us in the Drowned waters. The chart shows whose waters we are in.
     was OBJ-0168 | The shipwrights say a stronger hull or better sails go further than this, and on a falling tide. Past that, nobody sells charts.
     was OBJ-0169 | The water is running white over the shoals, Captain. Not now. We wait for the tide to go out.
+    was OBJ-0172 | The Crown keeps a book of every ship that comes in. Ask to see it. Tell me whose name is at the top. I have a small wager on it.
+    was OBJ-0173 | Perrin writes: "The Crown keeps a book of every ship that comes in. Ask to see it. Tell me whose name is at the top. I have a small wager on it."
     was OBJ-0174 | Perrin wants us in the Crown Traders' waters. Let us tie up at a harbour there and ask around.
+    was OBJ-0176 | In the Free Cays they sleep by day and play by night. Go after dark. Take nothing but your ears. I wrote the tune down once. The page is blank, and I can still hum it.
+    was OBJ-0177 | Perrin again. He has underlined things.
+    was OBJ-0178 | Perrin writes: "In the Free Cays they sleep by day and play by night. Go after dark. Take nothing but your ears. I wrote the tune down once. The page is blank, and I can still hum it."
     was OBJ-0179 | Perrin wants us in the Free Cays. Let us tie up at a harbour there and ask around.
+    was OBJ-0180 | The Guild's lamps burn a colour I have no name for. I had one last week. Go and look. I would rather you did not write it down.
+    was OBJ-0181 | From Perrin. He has dated it tomorrow.
+    was OBJ-0182 | Perrin writes: "The Guild's lamps burn a colour I have no name for. I had one last week. Go and look. I would rather you did not write it down."
     was OBJ-0183 | Perrin wants us in the Lantern Guild's waters. Let us tie up at a harbour there and ask around.
+    was OBJ-0184 | The Reef counts its wrecks. Count them for me. I counted them from my chair and got one more than there are. I have not left the chair. Note: stay in the chair.
+    was OBJ-0185 | Another from Perrin. The ink has run.
+    was OBJ-0186 | Perrin writes: "The Reef counts its wrecks. Count them for me. I counted them from my chair and got one more than there are. I have not left the chair. Note: stay in the chair."
     was OBJ-0187 | Perrin wants us in the Reef Brotherhood's waters. Let us tie up at a harbour there and ask around.
+    was OBJ-0188 | Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it.
+    was OBJ-0189 | Perrin. No greeting this time, and no name.
+    was OBJ-0190 | Perrin writes: "Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it."
     was OBJ-0191 | Perrin wants us in the Drowned waters. Let us tie up at a harbour there and ask around.
+    was OBJ-0194 | Whatever it is, it is under the water. The shipwrights sell diving bells.
+    was OBJ-0197 | The shipwrights say a stronger hull or better sails go further than this. Past that, nobody sells charts.
+    was OBJ-0198 | Crown waters, then. Their clerks write everything down. Somebody will have written this.
+    was OBJ-0199 | The Cays. If he wants ears, we go at night, and we keep quiet.
+    was OBJ-0200 | The Guild harbours. We will know them by the lamps, he says. I would rather know them by the chart.
+    was OBJ-0201 | The Reef. They count wrecks there the way other people count sheep. Somebody will know the number.
+    was OBJ-0202 | The Drowned waters. I do not want to go. I am telling you so that it is written down somewhere.
     was OBJ-0216 | Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope in the Cays.
 
 
@@ -1547,7 +1602,6 @@ line says which file it goes back into. 2041 lines.
 ### TMOD / api
   TMOD-0007 | A page of your log is gone.
   TMOD-0008 | It is three hours earlier than it was.
-  TMOD-0009 | You may throw again at the hut today.
   TMOD-0010 | A page from the guest book
   TMOD-0011 | Ships, in a neat hand. Some of the dates have not happened yet.
 
@@ -1612,9 +1666,13 @@ line says which file it goes back into. 2041 lines.
 ### TMOD / ADDED 2026-12-24
   TMOD-0053 | (Superstitious comes aboard, and stays.)
 
+### TMOD / ADDED 2026-12-25
+  TMOD-0054 | The next time the die is yours, it is yours twice.
+
 ### TMOD / RETIRED (the text is no longer in the game; these IDs are never used again)
     was TMOD-0001 | The borrowed wind has gone home. The sea is very still.
     was TMOD-0002 | You sleep through the morning. It was owed.
+    was TMOD-0009 | You may throw again at the hut today.
     was TMOD-0023 | The passenger sits in the bow and does not speak. They point to the 
     was TMOD-0024 | You wake and the passenger is gone. The coin on your pillow is cold now.
     was TMOD-0026 | (Superstitious joins the crew, and stays.)
@@ -2101,7 +2159,6 @@ line says which file it goes back into. 2041 lines.
 
 ### HUT / used
   HUT-0012 | A table too big for the hut, one candle, and a chair on the far side, deep in the dark. Something there breathes, slow and patient. A yellowed twenty-sided die waits on the wood.
-  HUT-0013 | The die is gone from the table. She is writing. Come back tomorrow.
 
 ### HUT / c
   HUT-0014 |  There are more candles than you can count. The book is open near the end.
@@ -2116,7 +2173,6 @@ line says which file it goes back into. 2041 lines.
   HUT-0019 | ${n}. ${rnd(LOSE_LINES)}
 
 ### HUT / ADDED 2026-11-11
-  HUT-0020 | The die is already on the table, waiting for you.${this.candles()}
   HUT-0021 | You set the die down, and leave your hand on it a while. The chair does not move. Nothing is written.
   HUT-0022 | There are ${['', '', 'two', 'three', 'four', 'five', 'six'][c]} candles now.
 
@@ -2124,9 +2180,16 @@ line says which file it goes back into. 2041 lines.
   HUT-0023 | She writes something down. She does not say anything.
   HUT-0024 | She does not look up. The candle leans toward you.
 
+### HUT / ADDED 2026-12-25
+  HUT-0025 | The die is gone from the table. She is writing.
+  HUT-0026 | The same table. The same candle, no shorter. The die is already there, waiting for you.${this.candles()}
+  HUT-0027 | You set the die down. Nobody stops you. She turns to a clean line and writes for a long time.
+
 ### HUT / RETIRED (the text is no longer in the game; these IDs are never used again)
     was HUT-0004 | The lady in the hut does not say anything. She writes something down.
     was HUT-0006 | The lady does not look up. The candle leans toward you.
+    was HUT-0013 | The die is gone from the table. She is writing. Come back tomorrow.
+    was HUT-0020 | The die is already on the table, waiting for you.${this.candles()}
 
 
 ####################################################################################################
@@ -2448,8 +2511,6 @@ line says which file it goes back into. 2041 lines.
   MAIN-0345 | Everybody asks about the black hut, sooner or later. It is ${w} of here.
   MAIN-0346 | There is a hut out ${w}. Black boards. Somebody always home. We row round it.
   MAIN-0347 | Out ${w} there is a hut with a light in it. Nobody built it, that I know of.
-  MAIN-0348 | The hut is ${wayFrom(0, 0)} of Tama, past where the water goes dark. Black boards, one window lit. Do not knock twice. - R.
-  MAIN-0349 | I will not go near the black hut, before you ask. It is ${wayFrom(x, z)} of here. I am only saying so you do not go by accident.
 
 ### MAIN / ADDED 2026-11-19
   MAIN-0350 | A light that does not turn is pointing at something. The old pilots kept one at their backs.
@@ -2564,7 +2625,6 @@ line says which file it goes back into. 2041 lines.
   MAIN-0503 | They say the dolphins sing back. Find them, and listen for me.
 
 ### MAIN / ADDED 2026-11-28
-  MAIN-0518 | Past the last wall the compass will not settle, they say. The ones who got through had looked under three waters first. A bell or a boat will do it.
   MAIN-0519 | "${hand} has three roofs back on. Sabe in ${sabeAt()} taught me the wick, when he could still see. Tell him the light is going."
   MAIN-0520 | "Sabe in ${sabeAt()} taught me the wick, when we were young and he could still see. Tell him the light is going, if you pass."
 
@@ -2837,6 +2897,21 @@ line says which file it goes back into. 2041 lines.
 ### MAIN / ADDED 2026-12-24
   MAIN-0794 | That is enough of those for now, Captain.
 
+### MAIN / ADDED 2026-12-25
+  MAIN-0795 | Captain. It is on the chart again. Not where it was.
+  MAIN-0796 | There it is. I had the chart under my arm all night, Captain.
+  MAIN-0797 | It has been drawn in ink this time.
+  MAIN-0798 | First time in Tama, Captain? You will like it here.
+  MAIN-0799 | The black hut is ${w} of here now. It was somewhere else, I think. I have stopped thinking about it.
+  MAIN-0800 | We had a bare rock out ${w}. Yesterday there was a light on it.
+  MAIN-0801 | Out ${w}. Black boards. My father rowed round it there, he says. He never said so before.
+  MAIN-0802 | Somebody was asking for you. No, I did not see who. They pointed ${w}.
+  MAIN-0803 | It has moved. It is ${w} of Tama now. It was always ${w} of Tama. - R.
+  MAIN-0804 | Do not look for it. ${w.charAt(0).toUpperCase() + w.slice(1)} of Tama. You see, I could not help it either. - R.
+  MAIN-0805 | The hut is ${w} of Tama, past where the water goes dark. Black boards, one window lit. Do not knock twice. - R.
+  MAIN-0806 | Not that way, if you please. ${w.charAt(0).toUpperCase() + w.slice(1)}. There is a hut there today.
+  MAIN-0807 | I will not go near the black hut, before you ask. It is ${w} of here. I am only saying so you do not go by accident.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -3025,6 +3100,8 @@ line says which file it goes back into. 2041 lines.
     was MAIN-0321 | The Guild takes the oil: +${v} gold.
     was MAIN-0327 | Sold ${sale.fish.length} fish for ${fishVal} gold.
     was MAIN-0338 | The keeper looks at his dark lamp. Nothing comes down.
+    was MAIN-0348 | The hut is ${wayFrom(0, 0)} of Tama, past where the water goes dark. Black boards, one window lit. Do not knock twice. - R.
+    was MAIN-0349 | I will not go near the black hut, before you ask. It is ${wayFrom(x, z)} of here. I am only saying so you do not go by accident.
     was MAIN-0352 | At the bottom of the tide the wall leaves a road of glass water. Miss the hour and it takes your planks.
     was MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.
     was MAIN-0359 | A lead and a marked line, out of the wreckage at the Ribs. The crew sounds ahead in shoal water and the ship is held off.
@@ -3111,6 +3188,7 @@ line says which file it goes back into. 2041 lines.
     was MAIN-0515 | She stacks them in the back of the shop and puts a cloth over them.
     was MAIN-0516 | There is a crate of good tea with your name chalked on it every time you come in.
     was MAIN-0517 | Into Glass Lagoon with a narrow rudder? Oars out, slow, and do not argue with the reef.
+    was MAIN-0518 | Past the last wall the compass will not settle, they say. The ones who got through had looked under three waters first. A bell or a boat will do it.
     was MAIN-0521 | She strikes her colours and runs for it. Let her go, or run her down.
     was MAIN-0523 | She is hull down and gone. You let her go.
     was MAIN-0543 | Half a riddle on the arch: "${state.riddles[d.id]}" The rest is on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.
@@ -4214,6 +4292,9 @@ line says which file it goes back into. 2041 lines.
 
 ### MARA / ADDED 2026-12-25
   MARA-0110 | Not a nibble, Captain. We could try a little further along.
+
+### MARA / ADDED 2026-12-25
+  MARA-0111 | Somebody is playing, Captain. Out there. There is nothing out there.
 
 ### MARA / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.

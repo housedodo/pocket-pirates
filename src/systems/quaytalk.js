@@ -9,7 +9,9 @@ import { isOpen } from '../gates.js';
 import * as life from '../harbourlife.js';
 import { pierWord } from './hutword.js';
 import { pickGreeting, rollGreeting, renamedGreeting, portrait, speakerName } from '../greetings.js';
-import { letterRumour, placeRumour } from './perrin.js';
+import { askRumour, placeRumour } from './asking.js';
+import { strangerAt } from './homecoming.js';
+import { throwOpen } from './hutmove.js';
 import { friendLevel, repOf } from '../jobs.js';
 import { customLine, maraAt } from '../customs.js';
 import { regionAt } from '../regions.js';
@@ -62,8 +64,9 @@ export function quayTick() {
 const cxOf = (d, rep) => { const hr = state.time * 24; return { region: regionAt(d.x, d.z, state.seed), hour: hr, night: hr >= 19 || hr < 5, dusk: hr >= 17 && hr < 20, evening: hr >= 17 || hr < 2, storm: G.weather.storm > 0.5, still: G.weather.storm < 0.3, fog: G.weather.fog > 0.4, lane: !!(rt.lane && rt.tNow - rt.lane.t < 90), job: !!state.job, dread: rt.dread, visits: rep.visits }; };
 function voice(d) {
   const rep = repOf(state, d.id); let say = null;
+  { const st = strangerAt(d); if (st) { state.greet.lastDay = state.dayN; return st; } }   // home, and they do not know you (systems/homecoming.js)
   { const cur = G.objectives.current;
-    say = pierWord(d, !!(cur && cur.id === 'gossip')); }   // the hut's way: certain while "Ask around" is open, now and then once the bottles talk (systems/hutword.js, T2)
+    say = pierWord(d, !!throwOpen() || !!(cur && cur.id === 'gossip')); }   // the hut's way: certain while "Ask around" is open, now and then once the bottles talk (systems/hutword.js, T2)
   const g = state.greet, h = state.hut, told = state.story.rollSeen || 0, ending = state.story.demoEnd === 'pending', free = g.lastDay !== state.dayN || ending;   // one voice a day, wherever you dock
   if (!say && free && h && h.rolls.length > told) {   // someone already knows: always after the first throw, then now and then (E6: a chance, and not two within ROLL_GREET_GAP days)
     state.story.rollSeen = h.rolls.length;
@@ -71,13 +74,13 @@ function voice(d) {
     if (told === 0 || ending || (Math.random() < ROLL_GREET_P && !(last != null && state.dayN - last < ROLL_GREET_GAP))) { state.story.rollGreetDay = state.dayN; say = rollGreeting(h.rolls[h.rolls.length - 1].n, state.time * 24, Math.random); if (ending) say.endsDemo = true; }
   }
   if (!say && ending && h && h.rolls.length) { say = rollGreeting(h.rolls[h.rolls.length - 1].n, state.time * 24, Math.random); say.endsDemo = true; state.story.rollSeen = h.rolls.length; }
-  if (!say) say = letterRumour(state, G.objectives.pending ? null : G.objectives.current, d, state.time * 24);   // asking around for Perrin's letter (systems/perrin.js)
+  if (!say) say = askRumour(state, G.objectives.pending ? null : G.objectives.current, d, state.time * 24);   // asking around for the chapter's waters (systems/asking.js)
   if (!say && free) say = namedPier(d);   // Caravan Reef: the pier always has one rumour
   const cold = state.hut && state.hut.rolls && state.hut.rolls.length && friendLevel(rep) < 1 && refuseAt(d) != null;   // (a dying harbour talks to anyone)   // after the first throw, low standing: nobody tells you anything
   if (!say && free && !cold) say = placeRumour(state, d, state.time * 24);
   if (!say && free && G.laterOK()) say = seatTell(d);   // work nobody is seen doing (systems/seats.js)
   if (!say && free) say = pilotSaying(d);
-  if (!say && free) say = rGreeting(d);   // lore connection C: when R. came through (rletters.js)   // how a way through is heard of (systems/passes.js, T4)   // asking around never runs out (T6 c, systems/perrin.js)
+  if (!say && free) say = rGreeting(d);   // lore connection C: when R. came through (rletters.js)   // how a way through is heard of (systems/passes.js, T4)   // asking around never runs out (T6 c, systems/asking.js)
   if (!say && free && G.laterOK()) say = renamedGreeting(state, d, Math.random);   // a place that was not always called that (D3)
   if (!say && free && G.laterOK() && !state.story.lullRumour && sectorAt(d.x, d.z, state.seed).faction.id === 'free') { state.story.lullRumour = 1; say = { speaker: 'oldsalt', text: 'In the Cays they say the dark keeps quiet while somebody plays.', story: true }; }   // points at the Two Players (the gentle ending)
   if (!say && free && !state.story.tellGreet && G.lateTell() && Math.random() < 0.5) { state.story.tellGreet = 1; say = { speaker: 'harbourmaster', text: 'Captain. Just yourself again? I will put you down as one.', story: true }; }   // a tell: they greet only you

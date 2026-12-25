@@ -68,7 +68,7 @@ HTML_CARDS = ('id="ending"', 'id="credits"', 'id="demoend"')
 # main.js's text also lives in the ui/ modules split out of it (2026-11-12): read together, so the MAIN-xxxx IDs stay the same
 MAIN_PARTS = ['main.js', 'systems/interact.js', 'ui/title.js', 'ui/pause.js', 'ui/harbour.js', 'ui/harbourplaces.js', 'ui/shipyard.js', 'ui/shiptrade.js', 'ui/camera.js', 'ui/dom.js',
               'ui/hud.js', 'ui/encounters.js', 'systems/storybeats.js', 'regions.js', 'systems/reef.js', 'systems/drowned.js',
-              'systems/crown.js', 'systems/farlights.js', 'systems/race.js', 'systems/lantern.js', 'systems/perrin.js', 'systems/edge.js', 'systems/hutword.js', 'systems/leadlight.js', 'systems/passes.js', 'systems/rletters.js', 'chest.js', 'systems/seaevents.js',
+              'systems/crown.js', 'systems/farlights.js', 'systems/race.js', 'systems/lantern.js', 'systems/asking.js', 'systems/hutmove.js', 'systems/homecoming.js', 'systems/edge.js', 'systems/hutword.js', 'systems/leadlight.js', 'systems/passes.js', 'systems/rletters.js', 'chest.js', 'systems/seaevents.js',
               'systems/foghaven.js', 'systems/endgame.js', 'systems/shallows.js', 'systems/danger.js', 'systems/charter.js', 'seats.js', 'systems/seats.js', 'systems/lasterrand.js', 'systems/conduct.js', 'namedisles.js', 'systems/namedplaces.js', 'systems/deepuse.js', 'systems/calls.js', 'systems/rebuild.js', 'systems/quaytalk.js']   # (2026-11-28: the story review found the first three missing)
 
 
@@ -97,8 +97,12 @@ def goals():
     s = read('objectives.js')
     out = []
     for m in re.finditer(r"id: '(\w+)', ch: (\d), title: '([^']+)', reward: (\d+)", s.split('MAIN_GOALS')[1].split('SIDE')[0] if 'SIDE' in s else s):
-        out.append((m.group(1), int(m.group(2)), m.group(3), int(m.group(4))))
-    return out
+        out.append((m.start(), m.group(1), int(m.group(2)), m.group(3), int(m.group(4))))
+    chain = s.split('MAIN_GOALS = [')[1]
+    base = s.index(chain) - s.index(s.split('MAIN_GOALS')[1])
+    for m in re.finditer(r"\b(home|throwAgain)\('(\w+)', (\d)", chain):   # the homecomings and the later throws (objectives.js home, throwAgain)
+        out.append((base + m.start(), m.group(2), int(m.group(3)), 'Home' if m.group(1) == 'home' else 'Listen', 0))
+    return [t[1:] for t in sorted(out)]
 
 
 def chapters():
@@ -424,19 +428,18 @@ PART_D = r'''
 # D  STRUCTURE
 ################################################################################################
 
-D1 THE SIX CHAPTERS OF THE DEMO [BUILT] (about one hour)
+D1 THE SEVEN CHAPTERS [BUILT] (owner, 2026-12-25)
 {chapters}
-  The fog wall: each chapter allows a radius from Tama; near it the fog closes in, past it the ship is turned back.
-  The demo ends on the first throw at the hut and the diver on the water: at the next harbour someone speaks of your number,
-  then the end card. [DECIDED 2026-11-11] Odd jobs, Salvage rights and the raider are optional side goals, not part of the chain.
+  The fog wall: each chapter allows a radius from Tama; near it the fog closes in, past it the ship is turned back. The chapter alone
+  moves it, and it never comes closer again. Chapters II to VI end with a night at Tama; the next one opens in the morning.
+  Odd jobs, Salvage rights and the raider are optional side goals, not part of the chain.
 
-D2 THE FULL GAME [the shape is BUILT; the texts are open]
-  Act 1  Fair winds     (bright, the demo)                    chapters I-III      [BUILT]
-  Act 2  Loose talk     (rumours of a hut)                    chapters IV-VI      [BUILT]   The demo ends here, on the first throw.
-  After the demo there are no more chapters. The sea is open and the story is told by going places (STORY_EXPLORATION.txt):
-  Gather   the Shoals and the Trade Belt: harbours write things down (bells, ledgers).                    [BUILT as places and clues]
-  Compare  the Slack and the Dim: other people's traces, sources that do not agree.                        [BUILT as places and clues]
-  Decide   the Lid: the Sunken Street, the Table by the Water, one of six endings (part H).                [BUILT, ending texts DRAFT]
+D2 THE SHAPE OF IT [BUILT]
+  Five throws: the hut in III, IV, V and VI (it stands on another island each time), and the Table in VII. From the second on the die
+  can be refused; that is written down as a low throw. The last throw colours the chapter after it: weather, prices, a detail at Tama.
+  What is different at Tama, each time: a chair on the pier; the Gull's name on an old post; a house gone; they greet you as a stranger;
+  one blue door. Nobody mentions it. The paper reads a little worse with every homecoming (src/gibberish.js).
+  Chapters IV and V each ask for two waters, in the order the player likes; one read early counts.
   Act 3 "The Lady's errands" is CUT.
   D2-note   (empty)
 

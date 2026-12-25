@@ -19,6 +19,7 @@ import { params, store, session, SAVE_KEY } from '../core/config.js';
 import { LM } from '../landmarks.js';
 import { hutSpot } from '../world.js';
 import { tableOpen } from '../clues.js';
+import { lastHut } from './hutmove.js';
 import { smoothstep } from '../util.js';
 import { paintStill } from '../cavescene.js';
 import { runSeatRoom } from '../seatroom.js';
@@ -265,6 +266,7 @@ const SKIES = [   // what the weather turns through (weather.force), one after a
 const SEAT_KINDS = ['fisher', 'canoe', 'merchant', 'schooner', 'fisher', 'galleon'];
 /** where the keeper sits: the hut's place and which way its door looks (world.js darkHut); the Table if the hut is not there */
 function keeperSpot() {
+  if (G.world && G.world.hutIds) G.world.openHut(lastHut());   // where the last throw was (systems/hutmove.js)
   const d = G.world && G.world.hutDesc, hp = d && (d.hutPos || hutSpot(d));
   if (hp) { const o = [Math.cos(hp.th), Math.sin(hp.th)]; return { x: d.x + hp.x, z: d.z + hp.z, y: hp.y, o }; }
   const L = LM.table || { x: 0, z: 0 }; return { x: L.x, z: L.z, y: 1, o: [0, 1] };

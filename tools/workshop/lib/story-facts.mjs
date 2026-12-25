@@ -17,7 +17,7 @@ export async function storyFacts(root = REPO) {
   for (const s of Gear.SITES || []) if (lm[s.lm]) at[s.clue] = { name: lm[s.lm].name, x: Math.round(lm[s.lm].x + s.dx), z: Math.round(lm[s.lm].z + s.dz), gear: s.gear, lv: s.lv };
   const facts = {
     chapters: O.CHAPTERS.map((c) => ({ n: c.n, title: c.title, act: c.act })), gates: O.GATES,
-    goals: O.MAIN_GOALS.map((x) => ({ id: x.id, ch: x.ch, title: x.title, text: text(x.text, ctx), line: text(x.intro, ctx), where: x.where || '', region: x.region || null, full: !!x.full })),
+    goals: O.MAIN_GOALS.map((x) => ({ id: x.id, ch: x.ch, title: x.title, text: text(x.text, ctx), line: text(x.intro, ctx), where: x.where || '', region: x.region || null, regions: x.regions || null, full: !!x.full })),
     sides: O.SIDE_GOALS.map((x) => ({ id: x.id, title: x.title, text: text(x.text, ctx) })),
     clues: C.CLUES.map((c) => ({ id: c.id, region: c.region, q: c.q, w: c.w, cap: c.cap, gear: !!c.gear, line: c.line, at: at[c.id] || null })),
     banned: C.BANNED.source,

@@ -54,7 +54,7 @@ export function marketNote(d, quiet) {
 // no residents, no commissions, no gossip, and the board posts only deliveries out of the Cays. By the hour in both builds. While the
 // main goal in hand needs a harbour's people (CAYS_WAKE_FOR) the Cays stay awake, so the story never waits on the clock.
 export const CAYS_SLEEP = [7, 17];
-export const CAYS_WAKE_FOR = ['job', 'passenger', 'tavern', 'gossip', 'perrin_free'];
+export const CAYS_WAKE_FOR = ['job', 'passenger', 'tavern', 'gossip', 'writes'];
 export const caysAsleep = (region, hour, goalId) => region === 'free' && hour >= CAYS_SLEEP[0] && hour < CAYS_SLEEP[1] && !CAYS_WAKE_FOR.includes(goalId);
 
 // ---- P-FREE-3 lamp out to see the shore (systems/farlights.js, psx.js uFarLight): far lights, by night, everywhere; the Cays are where it pays

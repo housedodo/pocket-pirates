@@ -4,7 +4,7 @@ import { chip } from './tell.js';
 import * as life from '../harbourlife.js';
 import { angleDiff } from '../util.js';
 import { bearingName, questProgress, questNeed, questTitle, questIcon } from '../jobs.js';
-import { goalCount } from '../objectives.js';
+import { goalCount, HOMES } from '../objectives.js';
 import { drawWind } from '../windmeters.js';
 import { pxi, eerieNow } from '../pixelui.js';
 import { settings } from '../core/config.js';
@@ -45,12 +45,12 @@ export function trackTarget() {
 }
 /** the name of where the main goal is, when it has one single place (the early story); a name only, never a direction (T5) */
 export function goalWhere(g) {
-  const toTama = g && (g.id === 'perrin' || (g.id === 'dig' && state.story.letterP1 !== 'taken'));
+  const toTama = g && (g.id === 'perrin' || HOMES.includes(g.id) || (g.id === 'dig' && state.story.letterP1 !== 'taken'));
   const cell = g && (toTama ? [0, -1] : ({ harbour: [0, -1], dig: [1, -1] })[g.id]);
   if (cell) { const d = G.world.desc(cell[0], cell[1]); if (d) return d.name; }
   if (g && g.id === 'job' && state.job) return state.job.toName;
   if (g && g.id === 'passenger' && state.passenger) return state.passenger.toName;
-  return (g && g.where) || '';
+  return (g && (typeof g.where === 'function' ? g.where(state) : g.where)) || '';
 }
 /** a distance as the plain number the harbour board uses (owner, 2026-11-13: minutes made it a fetch game; units feel like sailing) */
 export function etaText(dist) {

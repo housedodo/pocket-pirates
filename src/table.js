@@ -10,7 +10,7 @@ import { allSeated } from './seats.js';
  *  the Kestrel's lamp keeps half of the weight off */
 export function bookWeight(state) {
   const rolls = (state.hut && state.hut.rolls) || [];
-  let w = 0; for (const r of rolls) w += r.n >= 11 ? 1 : r.n <= 9 ? -1 : 0;
+  let w = -((state.hut && state.hut.refused) || 0); for (const r of rolls) w += r.n >= 11 ? 1 : r.n <= 9 ? -1 : 0;   // a refused throw is written down as a low one
   w = Math.max(-3, Math.min(3, Math.sign(w) * Math.round(Math.abs(w) / 2)));   // the same both ways: one high throw lifts one, one low throw weighs one (owner, 2026-11-19; Math.round(-0.5) was 0)
   w = (w < 0 && isKnown(state, 'lamp') ? Math.ceil(w / 2) : w) || 0;   // the lamp still halves a bad weight (one becomes none)
   return Math.max(-3, Math.min(3, w + conductWeight(state))) || 0;   // and what the captain did adds its own (systems/conduct.js; owner 2026-11-28: added, not replaced)
@@ -88,9 +88,10 @@ export const SEAT = [
 
 // ---- Mara's village: it comes back to her in four pieces, each some time after the thing that stirred it (never at once)
 export const MARA_MEMORY = [
-  { when: (s) => hasSeen(s, 'CL-C3-a') || hasSeen(s, 'CL-BELL-a'), line: 'We had a bell at home, Captain. Two strokes, every hour. I had forgotten the bell.' },
-  { when: (s) => regionsSeen(s) >= 2, line: 'Our street ran down to the water. Down, not along. Odd thing to remember.' },
-  { when: (s) => hasSeen(s, 'CL-D1-a'), line: 'The third house. The door was blue.' },
+  { when: (s) => hasSeen(s, 'CL-C3-a') || hasSeen(s, 'CL-BELL-a') || hasSeen(s, 'CL-G-drowned'),   // (the last of these: chapter VI waits for the first three, so nothing may hold them back)
+    line: 'We had a bell at home, Captain. Two strokes, every hour. I had forgotten the bell.' },
+  { when: (s) => regionsSeen(s) >= 2 || hasSeen(s, 'CL-G-drowned'), line: 'Our street ran down to the water. Down, not along. Odd thing to remember.' },
+  { when: (s) => hasSeen(s, 'CL-D1-a') || hasSeen(s, 'CL-G-drowned'), line: 'The third house. The door was blue.' },
   { when: (s) => d3Open(s), line: 'I have the name of it now. I am not going to say it out loud. Not out here.' },
 ];
 /** the next piece, if its time has come: returns the line (and moves her on), else null. `quiet`: she is free to speak; wait: seconds since the last piece */

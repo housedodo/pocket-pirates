@@ -69,7 +69,7 @@ It happens **once**, sets one flag in `state.story`, has an ordinary reading, an
 - Never repeat a wrong thing, and never make dread depend on time. Dread follows where you are.
 
 ### Never fill these in (open, owner or writer only)
-The six ending texts and six epilogue lines (`src/table.js`); Perrin's five letters after the hut (`perrin_*` in `src/objectives.js`);
+The six ending texts and six epilogue lines (`src/table.js`); the short lines of chapters IV to VII (`src/objectives.js`);
 the seven thread clue lines (`CL-T-*` in `src/clues.js`); the credits; what her book says at the very end; whether the hut changes
 on later visits; whether any ending touches what Mara is; every `[IDEA]` slot in `docs/STORY_MASTER.txt`.
 
@@ -147,7 +147,7 @@ Variable timestep, `rawDt = min(0.05, delta)`: below 20 fps the game runs in slo
 ### Hard contracts
 1. **Never import `main.js`. Never import one `ui/` module from another.** Go through `G`.
 2. **`main.js` does not grow** (RULES 34). A new system is a new file plus a row in `docs/AREAS.md` and `docs/DESIGN.md`.
-3. **Goals by id** (21 goals: 0 sail ... 15 hut, 16 to 20 `perrin_*`). Outside `src/objectives.js` ask `goalReached(state, id)` or `goalIdx(id)`, never a bare number (R4, 2026-11-14; `goalIdx` throws on an unknown id). The save still stores the index `state.goals.i`: moving a goal needs a save migration (`state.goals.v`, currently 3, in `src/core/state.js`). `GATES` and `UNLOCK` go by chapter (`ch`), not by goal.
+3. **Goals by id** (30 goals in seven chapters, `objectives.js`). Outside `src/objectives.js` ask `goalReached(state, id)` or `goalIdx(id)`, never a bare number (R4, 2026-11-14; `goalIdx` throws on an unknown id). The save still stores the index `state.goals.i`: moving a goal needs a save migration (`state.goals.v`, currently 3, in `src/core/state.js`). `GATES` and `UNLOCK` go by chapter (`ch`), not by goal.
 4. **There is no demo build** (removed 2026-12-15, owner: "remove that"; RULES 29 retired). `window.__BUILD` is `dev`, `full` (also the mobile file) or undefined under the dev server and a plain `vite build`, which means the full game without dev tools.
 5. **`world.nearest()` has a side effect** (it sets `world.lastEdge`); callers depend on call order. Do not reorder calls round it.
 6. **Old saves load.** Test a change that touches state against a save made before it.

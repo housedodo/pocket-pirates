@@ -7,6 +7,7 @@
 // She never explains, and where she is silent on purpose there is no line (the Sunken Street, a throw of one, her village in an old story).
 export const MARA_TELLS = {
   ravenCrew: 'Hard to sail a boat without crew, Captain.',   // aboard the empty Raven (CANON 2026-11-18)
+  hutMusic: 'Somebody is playing, Captain. Out there. There is nothing out there.',   // the hut heard over the water before it is seen (systems/hutmove.js)
   // ---- the ship
   strain: 'She is straining, Captain. Reef the sails (S).',
   gale: 'It is too much wind! Reef them (S), or put the oars out (G)!',

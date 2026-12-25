@@ -8,6 +8,7 @@ import { stageOf } from './palette.js';
 import { lifeOf, WEEKDAYS } from './harbourlife.js';
 import { bestRun, waterName, GOODS, tradeOn } from './systems/trade.js';
 import { paperQuay } from './systems/pierbook.js';
+import { garblePaper } from './gibberish.js';
 
 export const PAPER_DAY = 4;   // Friday
 export const PAPER_COST = 3;
@@ -147,7 +148,7 @@ function quayLines(d, ctx, stage) {
   return out;
 }
 
-/** print this week's paper for harbour d. ctx: { dread, faction, factionName, frontOn, world } */
+/** print this week's paper for harbour d. ctx: { dread, faction, factionName, frontOn, world, returns (homecomings, 0..5) } */
 export function printPaper(state, d, ctx) {
   const stage = stageOf(ctx.dread), week = weekOf(state);
   const rng = mulberry32(hash2((d.seed | 0) + 101, week, state.seed | 0));
@@ -171,7 +172,7 @@ export function printPaper(state, d, ctx) {
   if (faceBand(stage) === 0 && fi === BLUE) { if (L.blueSaid) fi = (fi + 1) % FACES[0].length; else L.blueSaid = 1; }   // L-40 C
   const face = FACES[faceBand(stage)][fi], nm = NOTICE_MORE[ctx.faction] || [];
   const notice = stage < 2 && rng() < 0.4 ? (nm.length && rng() < 0.6 ? pick(rng, nm).t : PRESS) : pick(rng, NOTICE[stage]);
-  return {
+  return garblePaper({
     week, stage, at: H,
     mast: MAST[stage], tag: TAG[stage], date: stage >= 4 ? `${date}. ${date}.` : `${date} · ${ctx.factionName} waters`,
     region: ctx.factionName,
@@ -179,7 +180,7 @@ export function printPaper(state, d, ctx) {
     faceHead: stage >= 4 ? 'A FACE' : 'HARBOUR FACES',
     face: fill(face),
     news, notice: fill(notice), market: quayLines(d, ctx, stage),
-  };
+  }, ctx.returns || 0, mulberry32(hash2((d.seed | 0) + 707, week, (state.seed | 0) + (ctx.returns || 0))));   // each time the Gull has come home it reads a little worse (gibberish.js)
 }
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -189,7 +190,8 @@ const headline = (s) => String(s).toLowerCase().split(' ').map((w, i) => (i && S
 /** the open paper, as HTML for the market pane. Layout: masthead, motto, folio line, the lead story (drop cap), then the
  *  other news and the face in one column and the weather and the notices (boxed) in the other. The look is in index.html (.paper). */
 export function paperHTML(p) {
-  const w = p.weather.map((r) => `<div class="pwx"><span class="pday">${esc(r.day)}</span>${r.wind === 'none' ? ' <span class="pwind">no wind</span>' : r.wind ? ` <span class="pwind">wind ${esc(r.wind)}</span>` : ''}<div>${esc(r.sky)}.</div></div>`).join('');
+  const lab = p.labels || ['The weather', 'On the quays', 'Notices', 'wind', 'no wind'];
+  const w = p.weather.map((r) => `<div class="pwx"><span class="pday">${esc(r.day)}</span>${r.wind === 'none' ? ` <span class="pwind">${esc(lab[4])}</span>` : r.wind ? ` <span class="pwind">${esc(lab[3])} ${esc(r.wind)}</span>` : ''}<div>${esc(r.sky)}.</div></div>`).join('');
   const [lead, ...rest] = p.news;
   const leadHTML = lead ? `<div class="plead"><div class="pH1">${esc(headline(lead.h))}</div><p class="pdrop">${esc(lead.t)}</p></div>` : '';
   const n = rest.map((x) => `<div class="pnews"><div class="pH2">${esc(headline(x.h))}</div><p>${esc(x.t)}</p></div>`).join('');
@@ -203,9 +205,9 @@ export function paperHTML(p) {
         <div class="pbox"><div class="plabel">${esc(p.faceHead)}</div><p class="pface">${esc(p.face)}</p></div>
       </div>
       <div class="pcol">
-        <div class="pbox"><div class="plabel">The weather</div>${w}</div>
-        ${p.market && p.market.length ? `<div class="pbox"><div class="plabel">On the quays</div>${p.market.map((l) => `<p class="pface" style="margin:0 0 5px">${esc(l)}</p>`).join('')}</div>` : ''}
-        ${p.notice ? `<div class="pnote"><div class="plabel">Notices</div>${esc(p.notice)}</div>` : ''}
+        <div class="pbox"><div class="plabel">${esc(lab[0])}</div>${w}</div>
+        ${p.market && p.market.length ? `<div class="pbox"><div class="plabel">${esc(lab[1])}</div>${p.market.map((l) => `<p class="pface" style="margin:0 0 5px">${esc(l)}</p>`).join('')}</div>` : ''}
+        ${p.notice ? `<div class="pnote"><div class="plabel">${esc(lab[2])}</div>${esc(p.notice)}</div>` : ''}
       </div>
     </div></div>`;
 }

@@ -95,7 +95,7 @@ export const d3Open = (state) => levels(state).filter((n) => n >= 2).length >= 3
 export const regionSeen = (state, r) => regionRead(state, r);
 /** the Table by the Water stands for every captain who has thrown at the hut once (CANON 6: a captain who saw nothing still gets a real
  *  ending), or who has understood three questions; what can be done there still depends on what was understood (table.js) */
-export const tableOpen = (state) => d3Open(state) || !!(state.hut && state.hut.rolls && state.hut.rolls.length);
+export const tableOpen = (state) => d3Open(state) || !!(state.story && state.story.last) || !!(state.hut && state.hut.rolls && state.hut.rolls.length);
 
 // ---- tone lint ------------------------------------------------------------------------------------------------
 export const BANNED = /\b(lid|eye|sleeper|lady|kept soft)\b|mara is from/i;

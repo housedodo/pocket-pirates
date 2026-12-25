@@ -25,7 +25,7 @@ Nothing here is ever said to the player in these words.
 | 2026-11-11 | **Mara remembers her village**, but slowly: it comes back to her during the story in four pieces (the bell, the street that ran down to the water, the blue door, the name). She never says the name aloud and the game never shows it. |
 | 2026-11-11 | **Humming the Two Players' tune is the only gentle, happy ending**, and the only one without a throw. No other ending may read as happy. |
 | 2026-11-11 | **The demo ends on the first throw at the hut and the diver on the water.** At the next harbour someone speaks your number, then the end card. *(superseded 2026-12-02: the end card comes 15 s after the diver; the voice still speaks once)* |
-| 2026-11-11 | **Odd jobs, Salvage rights and the raider are optional side goals.** The main chain is 16 goals [21 in `objectives.js` today, with Perrin's five letters after the hut: 2026-11-16, owner: do the changes proposed]. |
+| 2026-11-11 | **Odd jobs, Salvage rights and the raider are optional side goals.** The main chain is 16 goals [superseded 2026-12-25: 30 goals in seven chapters]. |
 | 2026-11-11 | **At the Table: Throw, Hum the tune, Sit, Leave.** "Turn the table to the sea" is cut. |
 | 2026-11-11 | **The Lady's errands (old Act 3) are cut.** The story after the demo is told by going places. |
 | 2026-11-11 | **Four small wrong things happen before the hut** (the third oar, two berths, the hook already in it, the hole that was already there). Each happens once, has an ordinary reading, and is never explained. |
@@ -192,6 +192,13 @@ Nothing here is ever said to the player in these words.
 | 2026-12-25 | **The Lattice is gone** (owner: "the object that moves away from you always ... remove it from the game", with a picture of it). The Lattice half of the 2026-12-10 row is withdrawn; the Cistern stays, and so does the Far Isle. |
 | 2026-12-25 | **Eight clearings, and scarcer gathering** (owner: "there are too many and items, resources etc can be get too easily and there is barely any free empty sea", then "clear the eight areas and make gathering scarcer"): 38 plain rolled islands of the outer sea are gone, so there is open water between the archipelagos; nothing is put in it. What is gathered ashore takes three times as long to come back, and beyond 1200 about half the isles give nothing; still two a stop. |
 | 2026-12-25 | **Fish live in places** (owner: "fishes to be at specific spots or areas so when you for example want 2 of the same species, you fish at the same place or close to it if nothing bites, which should also be an option"): every patch of sea has its own two species, always the same; a cast can come up empty, more often at the wrong hour or where you have just caught some. Nothing marks a ground. |
+| 2026-12-25 | **Seven chapters, by place** (owner: concept A "with D's homecoming", then "yes, build all of it"): Fair Winds, Working Waters, Loose Talk, What They Write Down (Crown and Free Cays), What They Left (Lantern and Reef), The Quiet (Drowned), The Table. Each ends on a scene, never on a count. The player chooses which of the two waters comes first in IV and V; one read early counts. Replaces the six chapters and "after the demo there are no more chapters". |
+| 2026-12-25 | **The chapter alone moves the fog** (owner approved): 430, 820, 820, 1250, 1650, 1950, none. Ship parts and read waters no longer hold the outer walls; they are goals inside the chapters (the lens lantern in V, the best hull or sails in VI). The new water is open the morning after the night at Tama, and nothing says so. The sea never closes again. The ways through the 1650 wall still work. |
+| 2026-12-25 | **Perrin's five letters after the hut are removed** (owner: "Remove perrins 5 letters"). His riddle and the sealed letter stay. Supersedes "Perrin goes strange" (2026-11-18). |
+| 2026-12-25 | **Five throws** (owner: "include the throws again"): the hut in III, IV, V and VI, and the Table. She never asks. From the second on the die can be set down instead; it is written down as a low throw is (once, for a captain who has read the Throwers' Wreck, nothing is written). The last throw colours the chapter after it: weather, prices, a detail at Tama. Replaces one throw a day. |
+| 2026-12-25 | **The hut is only there when it is spoken of, and it moves** (owner: "make the black hut appear only when needed or hinted at"; "Move it"). A pier voice, a bottle, a passenger, music over the water at night, or, if nobody has said anything for three days, simply the chart. After the throw it is gone from the island and the chart; the next time it stands on another empty island, in that chapter's water. Where it stood the ground stays dead. |
+| 2026-12-25 | **Every homecoming, one thing at Tama is different** (owner approved the list): a chair at the end of the pier; the Gull's name on an old mooring post; a house gone, grass; they greet you as a stranger; one blue door, and Mara says nothing. Nobody mentions any of it, and it is never explained. |
+| 2026-12-25 | **The paper turns to gibberish** (owner: "at the start seems normal and with every return seems more like gibberish"). A copy lies ready at Tama every time. The layout, the price and the seller stay ordinary; nobody remarks on it. |
 
 | 2026-11-18 | **The Raven's page** (owner): the Pained Raven can be boarded; nobody is aboard; the only thing found is one page of dates, each with a number from 1 to 20, the last date with none. The page is the Raven's captain's: he sailed away before throwing the die, and that is why he met a bad end. He had worked out that the numbers touch the weather and events. The ship stays where it is as a grim reminder and a warning of what could happen. **Never said in the game**: no name, no note, no explanation; the player reads it from the dates, the numbers and the blank. The last date is a day in the past (not the day you board). **There are several captains, and two ways to be lost** (owner, same day): the one who goes mad never goes to the hut for the last roll and is lost in the dread (the other berth, the hook, the one who dug first); the Raven's captain went to the hut on purpose, saw his fate sealed there, and refused to throw. **Both the empty Raven and the Other Captain thread (`captainMod`, the ship swap with a stranger at the tiller) stand**: they are different captains. **Mara** may make one offhand joke aboard, such as "Hard to sail a boat without crew." (draft line, owner's wording; once, never repeated). |
 | earlier | The title is HOIST. The Lady never speaks. Dread follows where you are, never time. The demo has no dread. |
@@ -216,13 +223,15 @@ A question is understood when sources from two or three different regions agree.
 (`src/clues.js`), never stored as a number and never shown.
 
 ## 5. The shape of a voyage
-| Part | Where | What happens |
+| Chapter | Sail to | What happens |
 |---|---|---|
-| Chapters I to III, "Fair winds" | Home Sound | Learn the ship; Perrin's riddle; work the waters. Two berths, the hook. |
-| Chapters IV to VI, "Loose talk" | out to 1650 | Perrin's sealed letter, the second riddle (the hole), bottles, gossip, the hut, the first throw, the diver. **The demo ends.** |
-| Gather | the Shoals, the Trade Belt | Harbours write things down: bells, ledgers, names. |
-| Compare | the Slack, the Dim | Other people's traces. Sources disagree on purpose. |
-| Decide | the Lid | The Sunken Street, the Table by the Water, an ending. |
+| I Fair Winds | 430 | The ship, Mara, Perrin's riddle, the first part built. |
+| II Working Waters | 820 | Jobs, the chart, the tavern, Perrin's sealed letter. Home: **a chair on the pier**. |
+| III Loose Talk | 820 | The second riddle, bottles, gossip, the hut, **the first throw**, the diver. Home: **the name on the post**. |
+| IV What They Write Down | 1250 | Crown and Free Cays, either first. **The second throw.** Home: **a house is gone**. |
+| V What They Left | 1650 | Lantern and Reef, either first; the lens lantern; Haven Hesk can be rebuilt. **The third throw.** Home: **"First time in Tama, Captain?"** |
+| VI The Quiet | 1950 | The Drowned waters, Mara's village, the best hull or sails. **The fourth throw.** Home: **a blue door**. |
+| VII The Table | no wall | The Table by the Water, the last throw, an ending. |
 
 ## 6. The endings (all at the Table by the Water)
 | Ending | How | Needs | Tone |
@@ -253,7 +262,7 @@ halves a bad weight; what the captain did adds its own weight, at most 2 either 
 
 ## 8. Open (nobody may decide these but the owner)
 - The six ending texts in `src/table.js` are drafts awaiting the writer (what each ending *does* is decided, 2026-11-18; The Long Sleep's is still open). The credits come last.
-- Drafts awaiting the writer too: Perrin's five letters after the hut (`src/objectives.js`, `perrin_*`), the six epilogue lines (`EPILOGUE` in `src/table.js`), the seven thread clue lines (`CL-T-*` in `src/clues.js`) and the credits (`#credits` in `index.html`: names to add).
+- Drafts awaiting the writer too: the short lines of chapters IV to VII (`src/objectives.js`) and the words about the moved hut (`src/systems/hutword.js`), the six epilogue lines (`EPILOGUE` in `src/table.js`), the seven thread clue lines (`CL-T-*` in `src/clues.js`) and the credits (`#credits` in `index.html`: names to add).
 
 ## 9. Where the detail lives
 | For | Read |

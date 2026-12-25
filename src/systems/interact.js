@@ -34,7 +34,8 @@ import { shipwrightLine } from '../upgrades.js';
 import { angleDiff, hash2, mulberry32 } from '../util.js';
 import { isFestival, isLanternNight, isMarketDay, nightKey, waterAt } from './calendar.js';
 import { mendSails, oilOn } from './storybeats.js';
-import { letterRumour, placeRumour } from './perrin.js';
+import { placeRumour } from './asking.js';
+import { homeDock } from './homecoming.js';
 import { supperTarget, startSupper } from './lantern.js';
 import { raceHere, joinRace } from './race.js';
 import { pilotSaying } from './passes.js';
@@ -91,7 +92,7 @@ export function getInteract() {
   }
   { const oy = ownYardInteract(); if (oy) return oy; }   // your own isle (systems/ownyard.js)
   const hi = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 18);
-  if (hi && hi.desc.hut && G.world.hutShown) return { kind: 'hut', key: 'hut', isl: hi };
+  if (hi && hi.desc.id === G.world.hutId && G.world.hutShown) return { kind: 'hut', key: 'hut', isl: hi };
   const sg = G.sighting.near(G.ship.pos.x, G.ship.pos.z); if (sg) return { kind: 'sighting', key: 'sight', s: sg };
   const cvs = G.caves.near(G.ship.pos.x, G.ship.pos.z); if (cvs) return { kind: 'cave', key: cvs.id, site: cvs };
   const spr = G.threads.springNear(G.ship.pos.x, G.ship.pos.z); if (spr) return { kind: 'spring', key: 'spring', src: spr };
@@ -262,6 +263,7 @@ function doInteract(tg) {
     const idx = stageOf(rt.dread), lvl = friendLevel(rep);
     rt.hbShipLine = shipwrightLine(rng, idx);
     G.threads.onDock(d);
+    homeDock(d);   // a night at home ends a chapter (systems/homecoming.js)
     guitarDock(d);   // after the tune is kept, something waits on Tama's quay (systems/endgame.js)
     { const vl = voyageDock(d); if (vl) heard(vl, null); }   // the crew's spirits (voyage.js)
     { const gl = gearDock(d); if (gl) heard(gl); }   // where the boat came ashore after a storm parted its line (gearplay.js)
