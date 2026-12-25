@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 496fc16 on 2026-12-25. 2315 in-game lines carry an ID.
+into the game. Built from commit 0d69cfe on 2026-12-25. 2315 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -141,7 +141,7 @@ C-005 THE EIGHT RESIDENTS [BUILT] (one per harbour, a four-visit story that chan
   C-005-statue   Mistress Oake              prop: arch      voice/notes: (empty)
   C-005-duel     Two gentlemen              prop: none      voice/notes: (empty)
   C-005-lodger   Mrs Aldous, rooms to let   prop: none      voice/notes: (empty)
-  C-005-portrait Lady Brannock              prop: none      voice/notes: (empty)
+  C-005-portrait Dame Brannock              prop: none      voice/notes: (empty)
   C-005-clock    Ferris at the clock        prop: none      voice/notes: (empty)
   C-005-parade   Sergeant Pell              prop: bunting      voice/notes: (empty)
   C-005-goat     Josefa and the goat        prop: bunting      voice/notes: (empty)
@@ -4622,14 +4622,10 @@ line says which file it goes back into. 2315 lines.
   HTL-0164 | If a hat lands on your deck, it is from {W}. They want it back.
 
 ### HTL / ADDED 2026-12-25
-  HTL-0165 | Lady Brannock is having her portrait painted, and will not sit still for it. "You have the shoulders, Captain. Put this on and look at the sea." It is a very large dress.
   HTL-0166 | The painter says you are a natural. The whole quay agrees.
-  HTL-0167 | The portrait hangs in the customs hall: Lady Brannock's face, your shoulders, and somebody else's dog. "It is the best I have ever looked," she says.
   HTL-0168 | Nobody knows whose dog it is. It was very good at sitting.
-  HTL-0169 | The portrait hangs in the customs hall. Lady Brannock is looking at the window the painter has put behind her. "There was no window," she says. "And there was no ship in it."
   HTL-0170 | It is a small ship, a long way out. You know her by her sails.
   HTL-0171 | People stop in the customs hall to look at your shoulders.
-  HTL-0172 | The ship in Lady Brannock's portrait has not got any nearer.
   HTL-0173 | There is a painting in {W} everybody goes to see. They say you are in it, from the neck down.
   HTL-0174 | Ferris looks after the town clock, and it is four minutes slow. "Everybody here is four minutes late, and nobody has noticed. If I put it right they will all be early, and they will blame me."
   HTL-0175 | He takes out his own watch, winces, and puts it away.
@@ -4658,6 +4654,18 @@ line says which file it goes back into. 2315 lines.
   HTL-0198 | The salt house has two holes in it now, and a door.
   HTL-0199 | Widow Tarn sets out two bowls. She does not say for whom.
   HTL-0200 | If you want salt, go to {W}. If you are a child, go to {W} thirsty.
+
+### HTL / ADDED 2026-12-25
+  HTL-0201 | Dame Brannock is having her portrait painted, and will not sit still for it. "You have the shoulders, Captain. Put this on and look at the sea." It is a very large dress.
+  HTL-0202 | The portrait hangs in the customs hall: Dame Brannock's face, your shoulders, and somebody else's dog. "It is the best I have ever looked," she says.
+  HTL-0203 | The portrait hangs in the customs hall. Dame Brannock is looking at the window the painter has put behind her. "There was no window," she says. "And there was no ship in it."
+  HTL-0204 | The ship in Dame Brannock's portrait has not got any nearer.
+
+### HTL / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was HTL-0165 | Lady Brannock is having her portrait painted, and will not sit still for it. "You have the shoulders, Captain. Put this on and look at the sea." It is a very large dress.
+    was HTL-0167 | The portrait hangs in the customs hall: Lady Brannock's face, your shoulders, and somebody else's dog. "It is the best I have ever looked," she says.
+    was HTL-0169 | The portrait hangs in the customs hall. Lady Brannock is looking at the window the painter has put behind her. "There was no window," she says. "And there was no ship in it."
+    was HTL-0172 | The ship in Lady Brannock's portrait has not got any nearer.
 
 
 
