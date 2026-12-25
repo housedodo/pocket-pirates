@@ -16,6 +16,7 @@ import { U, mats } from './psx.js';
 import { WATER, NISL, waveHeight } from './ocean.js';
 import { setLampRule } from './world.js';
 import { keepIsles } from './clearings.js';
+import { settleHarbours } from './harbourlooks.js';
 import { World, mistMat, villager, VILLAGERS, houseKind, HOUSES, shoreR, lighthouseKind, palm } from './world.js';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -263,6 +264,7 @@ Object.defineProperties(G, {
 
 // ---------------------------------------------------------------- renderer & scene (core/engine.js)
 setDecorDay(state.dayN); rt.decorDay = state.dayN;   // the Reef's shoals as they lie today (regiondecor.js)
+settleHarbours(state);   // harbours that are gone now (harbourlooks.js)
 keepIsles([state.story.ownyard?.id, state.story.colour?.src?.id]);   // an older save's own yard or spring on a cleared isle stays
 const world = new World(scene, state.seed, state.dug);
 world.darkOf = (d, dark) => darkOf(d, dark, DARK_THRESHOLD);   // each island turns dark at its own dread (systems/uncanny.js)

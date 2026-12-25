@@ -1,8 +1,8 @@
 # What the change does to play
 
-9b50a96 against 07a9d28. 511 objects and places measured.
+07a9d28 against d97d37a. 511 objects and places measured.
 
-Changed files: src/audio.js, src/layers.js, src/main.js, src/maralines.js, src/places.js, src/systems/sights.js, src/ui/devstudio.js
+Changed files: src/audio.js, src/main.js, src/palette.js, src/systems/dread.js, src/systems/seacraft.js, src/systems/uncanny.js, src/ui/devstudio.js
 
 ## Try it by hand
 

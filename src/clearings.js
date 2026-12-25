@@ -12,9 +12,13 @@ const AREAS = [
   '2,-15 3,-13 3,-11 5,-11',                      // 300, -1400
   '-18,6 -16,7 -15,8',                            // -1700, 600
 ];
-export const CLEARED = new Set(AREAS.flatMap((a) => a.split(' ')));
+// Eleven harbours of the outer sea (owner, 2026-12-25: "Remove them"): seven of the Drowned, four of the far Free Cays. None had a story, a seat or a hand
+// in it. Where they lay is open water too; the harbours that are left: harbourlooks.js.
+export const CLEARED_HARBOURS = new Set('19,4 -10,-17 -19,5 -20,-11 10,-20 -16,-17 13,-3 13,-6 14,4 13,7 -5,-21'.split(' '));
+export const CLEARED = new Set([...AREAS.flatMap((a) => a.split(' ')), ...CLEARED_HARBOURS]);
 const CLEAR_SEED = 1337;
 const kept = new Set();
 /** an older save can have its own yard, or the Colour's spring, on one of them: that island stays for that save (main.js, before the World) */
 export const keepIsles = (ids) => { for (const id of ids) if (id) kept.add(id); };
+export const isKept = (id) => kept.has(id);
 export const isCleared = (id, seed) => seed === CLEAR_SEED && CLEARED.has(id) && !kept.has(id);

@@ -3725,3 +3725,10 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Distance as before for: fish, salvage and finds (`waterDread`), raiders' waters, how islands are built. A far island is a ruin under a bright sky too (`uncanny.js darkOf`). The gate at Tama's stair opens after sailing past 1150, not by dread.
 - It follows by itself: the bright band plays out to about 1760 (it was 975); storms, the rough sea, the omens, the followers and everything else that waits on the dread are now rare before chapter VI, or for those who sail far.
 - Check: `scripts/dread_checks.cjs` (under a minute).
+
+## 2026-12-25: 26 harbours, each its own
+- Eleven harbours of the outer sea are open water (`clearings.js CLEARED_HARBOURS`): seven of the Drowned, four of the far Free Cays. Beyond 2600 no island has a harbour (about 50 rolled ones there are wild isles now). Left: 26.
+- `harbourlooks.js`: per harbour a name, its paints and one landmark nobody else has (a giant anchor, a whale's jaw, a net as high as a mast, a ship on her stern ...); four changed their village style, so no two share a region and a style. The landmark finds the clearest ground by itself (`placeMark`).
+- New names: Kingsferry, Regent's Quay, Marigold Landing, Longnet, Conch Haven, Tamarind Bay, Tallow Harbour, Lampwright, Barnacle Row, Port Garrick, Ambergris Point, The Capstn, Isle of Esplnade, The Viadct (were Pelina, Pelia, Monar, Lorow, Halell, Calell, Monia, Galia, Velay, Galra, Perto, Little Hal, Isle of Velo, Rest of Cal). Older docs use the old names.
+- Old saves (`settleHarbours`): a harbour that is gone stays while something open leads to it; otherwise it leaves the chart. Names on the chart and in open errands follow.
+- Check: `scripts/harbour_checks.cjs` (about a minute; a folder as second argument takes a picture of each).

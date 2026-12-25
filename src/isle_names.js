@@ -3,7 +3,6 @@
 // has. Far out: one of those words with letters rubbed away. Harbours and hand-made places keep their names (but the second Monia).
 export const ISLE_NAMES = {
   '-21,3': 'Little Rvel',
-  '-20,9': 'Isle of Abaco',
   '-19,-13': 'Rest of Tddy',
   '-19,-9': 'The Quarr',
   '-19,8': 'Little Ospy',
@@ -192,7 +191,6 @@ export const ISLE_NAMES = {
   '13,-7': 'Little Brel',
   '13,-1': 'Cay Garnet',
   '13,1': 'Little Moay',
-  '13,7': 'Harbour Anvil',
   '13,12': 'Rest of Gore',
   '13,16': 'The Pimno',
   '14,-8': 'The Codr',

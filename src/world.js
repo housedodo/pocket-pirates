@@ -18,6 +18,7 @@ import { MARK } from './systems/mark.js';   // the empty patch of sea the picked
 import { makeName, makePuzzle } from './lore.js';
 import { ISLE_NAMES } from './isle_names.js';
 import { isCleared } from './clearings.js';
+import { lookOf, tooFar, placeMark } from './harbourlooks.js';
 import { FRUITS, fruitOf } from './fruit.js';
 import { arcIdOf, ARCS } from './harbourlife.js';
 import { BG_RULES, buildTimeLooks } from './systems/harbourtime.js';
@@ -174,6 +175,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   if (!forced && type === 'harbour' && !harbourWins(cx, cz, seed)) type = 'jungle';
   const x = forced ? forced.x : cx * CELL + (rng() - 0.5) * 50;
   const z = forced ? forced.z : cz * CELL + (rng() - 0.5) * 50;
+  if (!forced && type === 'harbour' && tooFar(x, z, seed, key)) type = 'jungle';   // no village beyond the last harbour (harbourlooks.js)
   const dread = forced && forced.dread != null ? forced.dread : dreadAtDistance(Math.hypot(x, z));   // a place can be given its stratum on purpose (a distance lie)
   let r = { sandbar: 6 + rng() * 5, jungle: 15 + rng() * 8, rocky: 11 + rng() * 6, treasure: 15 + rng() * 5, harbour: 22 + rng() * 5 }[type];
   if (forced && forced.r) r = forced.r;
@@ -202,6 +204,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
     desc.festival = key === '0,-1' ? 6 : hash2(cx, cz, seed + 910) % 7;
     desc.flag = sectorAt(x, z, seed).faction.color;   // the colours it flies
     desc.style = styleOf(hash2(cx, cz, seed + 777), key, lookFactionAt(x, z, seed, hash2(cx, cz, seed + 778)));   // the region's look (soft borders)
+    { const L = lookOf(key, seed); if (L && L.style) desc.style = L.style; if (L && L.mark) desc.mark = L.mark; }   // no two harbours alike (harbourlooks.js)
     { const vt = typeof window !== 'undefined' && window.__villageTest; if (vt && key === '-2,-1') desc.style = vt.style; }   // dev: force the look of the second harbour (see docs/PROGRESS.md)   // its own island outline, ground, palette, street plan and landmark (villagestyles.js)
     desc.dockTh = key === '0,-1' ? Math.PI / 2 : (Math.abs(hash2(cx, cz, seed + 123)) % 628) / 100;
     { const sh = shapeOf(desc.style, hash2(cx, cz, seed + 888), (Math.abs(hash2(cx, cz, seed + 889)) % 1000) / 1000), vt = typeof window !== 'undefined' && window.__villageTest;
@@ -214,6 +217,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   if (forced && forced.heskLight) { desc.heskLight = true; desc.name = forced.name; desc.H = 2.6; }   // Hesper's rock (systems/foghaven.js)
   if (forced && forced.fogHaven) { desc.fogHaven = true; desc.name = forced.name; desc.dockTh = forced.dockTh; desc.custom = 'silent'; desc.sleepy = true; }   // its own name, its pier facing out of the bank
   if (seed === NAMED_SEED && has(ISLE_NAMES, key)) name = desc.name = ISLE_NAMES[key];   // every island its own name (isle_names.js)
+  if (type === 'harbour' && lookOf(key, seed)) name = desc.name = lookOf(key, seed).name;
   { // character, rolled on its own so the rest of the world stays put: a colour shift per island, a cliff on some jungle isles,
     // sea stacks off most rocky ones
     const vr = mulberry32(hash2(cx, cz, seed + 5151));
@@ -1540,7 +1544,7 @@ function decorate(d, rng, A, B, D, extra) {
       const dockRoll = rng(), dockTh = d.dockTh;   // Tama's pier faces the start
       const SD = STYLE_DEF[d.style || 'classic'] || STYLE_DEF.classic;
       PAINT = SD.paint ? { walls: SD.paint.walls, roofs: SD.paint.roofs } : null;
-      CUR_KIT = kitFor(d); if (CUR_KIT && isPainted(d) && !d.fogHaven) CUR_KIT.fin = true; if (CUR_KIT && ['free', 'reef', 'drowned'].includes(d.region)) CUR_KIT.plainEnds = true; if (CUR_KIT && (d.region === 'free' || d.region === 'lantern') && !d.noLamps && !d.fogHaven) CUR_KIT.lit = litWindows(A, extra, d.region === 'lantern');   // one family and one palette for the whole harbour (its region's)
+      CUR_KIT = kitFor(d); { const L = d.mark && HOUSE_FAMILY === 'region' && lookOf(d.id, 1337); if (CUR_KIT && L && L.kit) Object.assign(CUR_KIT, L.kit); } if (CUR_KIT && isPainted(d) && !d.fogHaven) CUR_KIT.fin = true; if (CUR_KIT && ['free', 'reef', 'drowned'].includes(d.region)) CUR_KIT.plainEnds = true; if (CUR_KIT && (d.region === 'free' || d.region === 'lantern') && !d.noLamps && !d.fogHaven) CUR_KIT.lit = litWindows(A, extra, d.region === 'lantern');   // one family and one palette for the whole harbour (its region's)
       if (d.custom === 'whitewash') PAINT = SD.paint ? { ...PAINT, wall: '#f4f0e8' } : { wall: '#f4f0e8', roof: '#3c78c8' };   // whitewash keeps each style's own roofs
       NO_CHILD = d.custom === 'nochildren';
       const n = Math.round((6 + Math.floor(rng() * 3)) * Math.max(1, d.r / 25));
@@ -1695,7 +1699,8 @@ function decorate(d, rng, A, B, D, extra) {
       }
       PAINT = null; NO_CHILD = false; CUR_FLAG = null; setFin(null); CUR_EXTRA = null; CUR_KIT = null;
       if (tamaLook) tamaPolish({ ...VS, calm, R, z0, z1, terrainHeight, palm, shoreR }, tamaLook, tamaHouses);   // its own rng: nothing after it moves
-      else if (calm) finishHarbour({ d, dockTh, A, B, D, R, z0, z1, terrainHeight, shoreR, palm }, feet);
+      if (d.mark) d.markAt = placeMark({ d, dockTh, A, B, D, terrainHeight, shoreR, angleDiff }, d.mark, feet);   // the one thing only this harbour has (harbourlooks.js)
+      if (!tamaLook && calm) finishHarbour({ d, dockTh, A, B, D, R, z0, z1, terrainHeight, shoreR, palm }, feet);
       const nW = 11;
       for (let i = 0; i < nW; i++) {
         const th = (i / nW) * Math.PI * 2 + rng() * 0.2, rho = shoreR(d, th) * 0.8;
