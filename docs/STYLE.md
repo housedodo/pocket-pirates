@@ -407,8 +407,10 @@ purple and magenta cosmic horror as dread rises.
 - **No windows under the roof in the Free Cays, the Reef and the Drowned** (owner, 2026-12-23): `kit.plainEnds`, houses and other buildings, the wells and the sunken roofs too; thatch closes its own ends with thatch. `Builder.gable` puts `TILE.wall`, with two lit windows, on its ends unless it is given another `endTile`.
 - **Free Cays windows after dark** (owner, 2026-12-23): the lamps show in the lower windows from 18:00, whole panes or slits between closed slats. Most go out at 22:00; some houses and the tavern burn on. None by day, in the dark mood, or in a harbour whose people are gone (`world.js litWindows`, `housefamilies.js lampPane`).
 
-## The Pained Raven (2026-11-18)
-`src/ravenship.js`: the Gull's own hull table scaled 2.3x, three masts of full sail, built with `Builder` and the atlas like every ship. Palette: pale
-violet-grey hull and sails with a bone trim, the one place the game uses that hull colour (it is the Gull's opposite; owner: clean, empty, untouched by time).
-It stands a hand above the water, never bobs and has no wake. Lights: the stern and bow lanterns and one transom light over the cabin door, glow tile; no
-two windows beside a door (that reads as a face). Inside the cabin the walls and floor are self-lit amber so a lit room reads at night.
+## The Pained Raven (2026-11-18; redrawn by the owner 2026-12-25)
+`src/ravenship.js`, built to the owner's drawing `docs/concept/raven_owner.jpg`: the Gull's own hull table scaled 2.3x, plank strakes with bone cap
+rail and rubbing strake, a pale stem and rudder, three masts of square sails, a jib, a spanker, shrouds and stays, a railed stern. Palette: pale
+violet-grey hull and near-white sails with bone trim, the one place the game uses that hull colour (owner: clean, empty, untouched by time).
+It is painted **without the atlas** (two materials of its own: a texture multiplies the paint and turned it brown) and keeps some of its pale at night.
+It stands a hand above the water, never bobs and has no wake. Lights: two lanterns with amber halos (stern post, hung under the bowsprit), a transom
+light over the open cabin door and one window aft; no two windows beside a door (that reads as a face). The cabin inside is self-lit amber.

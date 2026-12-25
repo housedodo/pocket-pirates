@@ -3642,3 +3642,6 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 
 ## 2026-12-24: the harbour lots stay on land
 - The scaffolding lot (six harbours) and the warehouse lot (one) of `systems/harbourtime.js` lay past the shore; the report caught it at Port Velay. Both are now drawn in toward the middle where the island is narrow. The impact report against main before today no longer lists any collision.
+
+## 2026-12-25: the Raven redrawn
+- `src/ravenship.js` rebuilt to the owner's drawing (`docs/concept/raven_owner.jpg`): pale hull and sails, rigging, bowsprit with a hanging lantern, railed stern, the door standing open. The boarding sequence and camera shots are unchanged. The old `raven1`-`raven5` concept pictures show the earlier model.
