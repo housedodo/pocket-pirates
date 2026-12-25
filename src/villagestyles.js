@@ -1,4 +1,8 @@
 import { TILE } from './textures.js';
+import { buildMillCay } from './millcay.js';
+import { buildCrownHill } from './crownhill.js';
+import { buildLanternTown } from './lanterntown.js';
+import { buildOldCity } from './oldcity.js';
 
 // VILLAGE STYLES: every harbour (except Tama, which stays the classic) gets one of nine looks, so villages can be told apart at a glance:
 // its own island outline, ground, palette, house shapes, street plan, landmark and plants. Picked from the seed (`styleOf`).
@@ -216,6 +220,10 @@ function ring(S, kinds, n, t0, t1, gap = 5.2, out = false) {
 }
 
 export const STYLE_DEF = {
+  millcay: { name: 'Windmill cay', shapes: ['flat'], ground: ['#ecd48f', '#e6cc86'], rMul: 1, lobeMul: 1, build: buildMillCay },   // one harbour only, laid by hand (millcay.js); never rolled
+  crownhill: { name: 'Walled hill', shapes: ['flat'], ground: ['#c4bfb2', '#b4afa2'], rMul: 1, lobeMul: 1, build: buildCrownHill },
+  lanterntown: { name: 'Light town', shapes: ['flat'], ground: ['#a8a296', '#969084'], rMul: 1, lobeMul: 1, build: buildLanternTown },
+  oldcity: { name: 'Old city', shapes: ['flat'], ground: ['#98968e', '#86847e'], rMul: 1, lobeMul: 1, build: buildOldCity },
   classic: { name: 'Painted town', shapes: ['flat'], ground: null, rMul: 1, lobeMul: 1 },
 
   fishing: {

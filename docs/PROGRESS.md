@@ -3658,3 +3658,9 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - **The Lattice removed** (owner, from play): the dark prisms in the Dim that kept their distance. The Far Isle and the second Tama stay.
 - **Every island its own name** (`src/isle_names.js`, by cell, seed 1337 only): 236 of 303 renamed. Harbours, hand-made places and Hollow Cay Galen keep theirs (except the second Monia, now Harbour Anvil). Islands added to the world later need a name there.
 - **Wind dial:** the arrow is back; the compass needle, its calm rings and the curls round the dial are gone (`windmeters.js`).
+
+## 2026-12-25: four hand-laid harbours, from the owner's pictures
+- `src/handlaid.js` (the registry, by cell) and `src/handkit.js` (shared pieces); one file each: `millcay.js`, `crownhill.js`, `lanterntown.js`, `oldcity.js`. Seed 1337 only; names, market, errands and people are the harbour's own.
+- On these four the island is drawn by hand: no growth or decline layers, no plants, ruins, laundry or quay clutter from `world.js`. Their dark version is their own.
+- Port Monia has a lighthouse now (lamp and beam).
+- Checked: build, day and dread screenshots of all four, spacing checks (the same failures as before the change, The Black Mere slightly clearer). Not checked: walking and collisions in play, the lighthouse beam at night, an old save moored at one of these piers.

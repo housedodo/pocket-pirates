@@ -340,7 +340,7 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
     if (h < 0.05) col = pal.deep;
     else if (h < 0.42 + (n2 - 0.5) * 0.2) col = pal.wet;
     else if (slope > (own ? 1.7 : 0.75) && h > 1.2) col = pick(pal.rock, own ? (Math.floor(h * 1.5 + n2 * 2.4) % 3) / 3 + 0.1 + dith * 0.12 : n2 * 1.4 - 0.2 + dith * 0.25 + (Math.floor(h * 2.2) % 2) * 0.12);
-    else if ((t > beach + dith * 0.03 && (!own || h < 2.2)) || h < (own ? 0.6 : 0.75)) col = pick(pal.sand, (n1 - 0.3) * 2.2 + dith * 0.3);
+    else if (d.turf ? h < 0.6 || !d.turf(x, z, n2) : (t > beach + dith * 0.03 && (!own || h < 2.2)) || h < (own ? 0.6 : 0.75)) col = pick(pal.sand, (n1 - 0.3) * 2.2 + dith * 0.3);
     else col = pick(pal.grass, (n1 - 0.28) * 2.1 + (n2 - 0.5) * 0.5 + dith * 0.22);
     let [r, gg, b] = col;
     if (col === pal.wet || col === pal.deep) { /* calm */ } else if (pal.sand.includes(col)) {

@@ -34,6 +34,8 @@ import { PEOPLE } from './seats.js';
 import { seatSpot } from './seatart.js';
 import { harbourPlaces } from './harbourplaceart.js';
 import { brokenAt } from './brokenplaces.js';
+import { HANDLAID, shapeHandLaid, millMound, HAND_SKIP } from './handlaid.js';
+import { handFinish } from './handkit.js';
 const seatSide = (d) => ((hash2(d.seed, 31, 7) & 1) ? -1 : 1);   // which side of the pier one of the six has their place
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
 import { pickCol, SHIRTS, barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
@@ -228,6 +230,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
     // some beaches face so that the arch's noon shadow falls across them: there the chest lies under its tip (digging.js)
     if (key !== '1,-1' && Math.sin(desc.puzzle.angle) > 0.2) { desc.puzzle.shadow = true; desc.puzzle.text += ' At noon, the arch points.'; }
   }
+  if (seed === NAMED_SEED && Object.hasOwn(HANDLAID, key) && F === FORCED) shapeHandLaid(desc, key);   // a harbour laid by hand (handlaid.js)
   if (desc.festival == null) desc.festival = hash2(cx, cz, seed + 910) % 7;   // every place keeps a festival day, also harbours made from another kind of cell (the named places): none prints "on undefined" (2026-12-02)
   return desc;
 }
@@ -268,7 +271,7 @@ export function terrainHeight(d, lx, lz) {
     }
     case 'mangrove': return d.H * Math.pow(p, 0.6) * (0.6 + n * 0.6);
     default: { // harbour plateau (flat), or a shaped island: village level, ramp to the pier, dune, hill, cliff, terraces, bowl (villagestyles.js SHAPES)
-      const sh = d.sh; if (!sh) return Math.min(d.H, p * d.H * 3.2);
+      const sh = d.sh; if (!sh) return Math.min(d.H, p * d.H * 3.2) + (d.mound ? millMound(d, lx, lz) : 0);
       const dd = Math.abs(angleDiff(th, d.dockTh)), ramp = 1 - smoothstep(0.35, 1.0, dd), te = sh.te + (0.55 - sh.te) * ramp, w = sh.w + (0.45 - sh.w) * ramp;
       let sS = 1 - smoothstep(te, Math.min(1, te + w), t);
       if (sh.steps) { const lv = sS * sh.steps, f = Math.floor(lv); sS = clamp((f + smoothstep(0.72, 1, lv - f)) / sh.steps, 0, 1); }   // flat treads, short risers
@@ -747,6 +750,7 @@ function crow(D, x, y, z, ry) {
 let DSTYLE = 'wrong';
 const hsh = (x, z, k) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
 export function darkStyle(d) {
+  if (d.darkStyle) return d.darkStyle;
   const k = d.dread || 0, u = hsh(d.x, d.z, 5);
   const base = k < 0.62 ? 0 : k < 0.82 ? 1 : 2, nb = u < 0.15 ? base - 1 : u > 0.75 ? base + 1 : base;
   return ['abandoned', 'picked', 'wrong'][Math.max(0, Math.min(2, nb))];
@@ -1321,7 +1325,7 @@ function weekAndCustoms(d, rng, cr, g) {
   const { yy, R, dockTh, z1, at, dockAt } = g, ry = Math.PI / 2 - dockTh;
   const L = (k) => (cr[k] = cr[k] || new Builder());
   // market day (every harbour, once a week): more stalls, more people
-  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.4, r = 7 + rng() * 2, x = Math.cos(a) * r, z = Math.sin(a) * r; marketStall(L('market'), x, yy, z, Math.atan2(-x, -z) + Math.PI, rng); villager(L('market'), x * 1.2, yy, z * 1.2, Math.atan2(-x, -z), rng, 'market'); }
+  for (let i = 0; i < (d.handLaid ? 0 : 5); i++) { const a = (i / 5) * Math.PI * 2 + 0.4, r = 7 + rng() * 2, x = Math.cos(a) * r, z = Math.sin(a) * r; marketStall(L('market'), x, yy, z, Math.atan2(-x, -z) + Math.PI, rng); villager(L('market'), x * 1.2, yy, z * 1.2, Math.atan2(-x, -z), rng, 'market'); }
   for (let i = 0; i < 8; i++) { const [x, z] = at(0.15, 0.5); villager(L('market'), x, yy, z, rng() * 6.28, rng, pickCol(rng, ['fisher', 'oldsalt', 'child', 'docker'])); }
   // its own festival day: bunting round the square, lanterns on the poles
   { const poles = 6, pts = [];
@@ -1574,23 +1578,23 @@ function decorate(d, rng, A, B, D, extra) {
       }
       // the flag at the landing, a few broken walls on the shore (Tama and about half the ports), and washing lines between the houses
       landingFlag(VS);
-      if (d.id !== '0,-1' && !d.fogHaven) regionProps(d, A, B, dockTh, housesLog);   // each water's own things on the quay (2026-11-28)
-      if ((d.id === '0,-1' || rng() < 0.5) && !d.nm) ruins(VS, dockTh + (rng() < 0.5 ? -1 : 1) * (1.2 + rng() * 0.45));
-      for (let i = 0, nl = 2 + Math.floor(rng() * 3); i < nl && housesLog.length; i++) {
+      if (d.id !== '0,-1' && !d.fogHaven && !d.handLaid) regionProps(d, A, B, dockTh, housesLog);   // each water's own things on the quay (2026-11-28)
+      if ((d.id === '0,-1' || rng() < 0.5) && !d.nm && !d.handLaid) ruins(VS, dockTh + (rng() < 0.5 ? -1 : 1) * (1.2 + rng() * 0.45));
+      for (let i = 0, nl = d.handLaid ? 0 : 2 + Math.floor(rng() * 3); i < nl && housesLog.length; i++) {
         const [hx, hz] = housesLog[Math.floor(rng() * housesLog.length)], a = rng() * 6.28, lx = hx + Math.cos(a) * 4.4, lz = hz + Math.sin(a) * 4.4;
         if (Math.hypot(lx, lz) > shoreR(d, Math.atan2(lz, lx)) * 0.75 || Math.abs(angleDiff(Math.atan2(lz, lx), dockTh)) < 0.4) continue;
         laundry(calm ? { ...VS, A: SPARE, B: SPARE, D: SPARE } : VS, lx, lz, a + Math.PI / 2);
       }
       // lighthouse opposite the dock (not every harbour has one)
       const lth = dockTh + Math.PI + (rng() - 0.5) * 0.6, lr = shoreR(d, lth) * 0.74;
-      if (hasLighthouse(d)) { lighthouse(A, extra, Math.cos(lth) * lr, Math.min(d.H, terrainHeight(d, Math.cos(lth) * lr, Math.sin(lth) * lr)) - 0.2, Math.sin(lth) * lr, 1, d); d.lhPos = { x: Math.cos(lth) * lr, z: Math.sin(lth) * lr }; }
+      if (hasLighthouse(d) && !d.handLaid) { lighthouse(A, extra, Math.cos(lth) * lr, Math.min(d.H, terrainHeight(d, Math.cos(lth) * lr, Math.sin(lth) * lr)) - 0.2, Math.sin(lth) * lr, 1, d); d.lhPos = { x: Math.cos(lth) * lr, z: Math.sin(lth) * lr }; }
       // dock
       const R = shoreR(d, dockTh), z0 = R * 0.55, z1 = R + 14, zc = (z0 + z1) / 2;
       d.dock = { x: Math.cos(dockTh) * (R + 10), z: Math.sin(dockTh) * (R + 10), th: dockTh };   // where you moor (local)
       d.dockGeom = { R, z0, z1 };
       const ry = Math.PI / 2 - dockTh;
       A.push(0, 0, 0, ry);
-      A.box(0, 0.62, zc, 2.8, 0.22, z1 - z0, '#ffffff', TILE.planks);
+      A.box(0, 0.62, zc, 2.8, 0.22, z1 - z0, d.stonePier ? '#d4d0c4' : '#ffffff', d.stonePier ? TILE.stone : TILE.planks);
       for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -1.8, z, 0.17, 0.15, 2.9, 5, '#ffffff', TILE.bark);
       for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -0.15, z, 0.2, 0.2, 0.7, 5, '#2f3a2c', TILE.bark);   // the wet, weeded band where the piles meet the sea (no rng: the layout is unchanged; style and realism audit 2026-12-15)
       for (let z = z0 + 6; z < z1 - 2; z += 7) {
@@ -1603,7 +1607,7 @@ function decorate(d, rng, A, B, D, extra) {
       A.pop();
       // a small side jetty for the harbour's own boats (owner, 2026-11-14): the rowboat and the fishing boat moor here, never at the
       // main pier, so nothing can pin the captain's ship against it. About 40 degrees round the shore from the pier, same side each time.
-      { const jTh = dockTh + (hash2(d.seed, 31, 7) & 1 ? 0.7 : -0.7), jR = shoreR(d, jTh), j0 = jR * 0.8, j1 = jR + 7, side = Math.sign(angleDiff(jTh, dockTh)) || 1;
+      { const jTh = dockTh + (d.handLaid ? 0.78 : hash2(d.seed, 31, 7) & 1 ? 0.7 : -0.7), jR = shoreR(d, jTh), j0 = jR * 0.8, j1 = jR + 7, side = Math.sign(angleDiff(jTh, dockTh)) || 1;
         d.jetty = { th: jTh, R: jR, z0: j0, z1: j1, side };   // (local) the fishing boat's berth and the solids read it
         A.push(0, 0, 0, Math.PI / 2 - jTh);
         A.box(0, 0.55, (j0 + j1) / 2, 1.8, 0.2, j1 - j0, '#ffffff', TILE.planks);
@@ -1616,7 +1620,7 @@ function decorate(d, rng, A, B, D, extra) {
         A.pop();
         A.pop(); }
       // the back stair (systems/harbours.js, the back door): stone steps down into the water on the far side from the jetty, a gate at the top
-      { const sTh = dockTh - (hash2(d.seed, 31, 7) & 1 ? 1 : -1) * 1.05, sR = shoreR(d, sTh), r0 = sR * 0.86, r1 = sR + 2.6, n = 8;
+      { const sTh = dockTh - (d.handLaid || hash2(d.seed, 31, 7) & 1 ? 1 : -1) * 1.05, sR = shoreR(d, sTh), r0 = sR * 0.86, r1 = sR + 2.6, n = 8;
         const h0 = Math.max(0.7, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(sTh) * r0, Math.sin(sTh) * r0)));
         d.backStair = { th: sTh, r: sR + 4 };
         A.push(0, 0, 0, Math.PI / 2 - sTh);
@@ -1637,29 +1641,30 @@ function decorate(d, rng, A, B, D, extra) {
         if (tamaLook) { const lat = rho * Math.sin(th - dockTh); if (Math.abs(lat) < 5) th = dockTh + (lat < 0 ? -1 : 1) * Math.asin(Math.min(1, 5 / rho)); }   // off the street
         const x = Math.cos(th) * rho, z = Math.sin(th) * rho, k = i % 3;
         const gy = Math.min(d.H - 0.1, terrainHeight(d, x, z) - 0.05);
-        const A2 = calm && i > 1 ? SPARE : A;
+        const A2 = d.handLaid || (calm && i > 1) ? SPARE : A;
         if (k === 0) { barrel(A2, x, gy, z, 0.9 + rng() * 0.3); barrel(A2, x + 0.8, gy, z + 0.2, 0.8); }
         else if (k === 1) { crateBox(A2, x, gy, z, rng() * 3); crateBox(A2, x + 0.1, gy + 0.8, z, rng() * 3, 0.8); }
         else ropeCoil(A2, x, gy, z, 1.1);
       }
-      for (let i = 0; i < 2; i++) { const th = dockTh + Math.PI * 0.5 + i * Math.PI * 0.9 + rng() * 0.4, rho = shoreR(d, th) * 0.62; fishRack(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, rng() * 3); }
-      { const th = dockTh - 1.4 - rng() * 0.6, rho = shoreR(d, th) * 0.86; fence(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, th + 1.57, 5); }
-      { const th = dockTh + 0.7 + rng() * 0.5, rho = shoreR(d, th) * 0.97, h = terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho); if (h > 0.1) beachedBoat(A, Math.cos(th) * rho, h, Math.sin(th) * rho, th + 1.57); }
+      for (let i = 0; i < 2; i++) { const th = dockTh + Math.PI * 0.5 + i * Math.PI * 0.9 + rng() * 0.4, rho = shoreR(d, th) * 0.62; fishRack(calm || d.handLaid ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, rng() * 3); }
+      { const th = dockTh - 1.4 - rng() * 0.6, rho = shoreR(d, th) * 0.86; fence(calm || d.handLaid ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, th + 1.57, 5); }
+      { const th = dockTh + 0.7 + rng() * 0.5, rho = shoreR(d, th) * 0.97, h = terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho); if (h > 0.1 && !d.handLaid) beachedBoat(A, Math.cos(th) * rho, h, Math.sin(th) * rho, th + 1.57); }
+      const own = d.handLaid ? HANDLAID[d.handLaid].places(VS) : null;
       { const sv = d.services, who = PEOPLE.find((p) => p.at === d.id);   // the island is the menu (2026-12-24): its places stand by the landing
         harbourPlaces({ d, extra, R, g: (x, z) => Math.min(d.H - 0.1, terrainHeight(d, x, z)), who: who ? seatSide(d) : 0, broken: brokenAt(d, CUR_WORLD ? CUR_WORLD.seed : 1337),
         only: sv ? (id) => id === 'board' || id === 'kitchen' || sv.includes(id) : null,
-        tavern: (a, b, x, y, z, ry, r) => { if (d.id === '0,-1') { hk(a || A, b || B, x, y, z, ry, r, 'tavern'); tamaHouses.push({ x, z, ry, kind: 'tavern' }); } else houseKind(a || A, b || B, x, y, z, ry, r, 'tavern'); }, person: (b, kind, x, y, z, ry, r) => villager(b, x, y, z, ry, r, kind) }); }
+        look: own && own.look, tavern: (a, b, x, y, z, ry, r) => { if (own) own.tavern(a, b, x, y, z, ry); else if (d.id === '0,-1') { hk(a || A, b || B, x, y, z, ry, r, 'tavern'); tamaHouses.push({ x, z, ry, kind: 'tavern' }); } else houseKind(a || A, b || B, x, y, z, ry, r, 'tavern'); }, person: (b, kind, x, y, z, ry, r) => villager(b, x, y, z, ry, r, kind) }); }
       // people, by the hour (see villagePhase): who is out depends on the time of day and on the village's mood
       {
         const lively = d.lively, n = (k) => Math.max(1, Math.round(k * (0.4 + lively)));
         const cr = extra.crowd = { dawn: new Builder(), day: new Builder(), evening: new Builder(), night: new Builder(), siesta: new Builder() };
-        const Rp = R * (d.sh ? 1.3 : 1), yy = d.H - 0.1, at = (t0, t1) => { const th = rng() * Math.PI * 2, rho = shoreR(d, th) * (t0 + rng() * (t1 - t0)); return [Math.cos(th) * rho, Math.sin(th) * rho]; };
+        const Rp = R * (d.sh ? 1.3 : 1), yy = d.H - 0.1, at = (t0, t1) => { if (d.ring) [t0, t1] = d.ring; const th = d.ring ? dockTh + (rng() - 0.5) * d.spread : rng() * Math.PI * 2, rho = shoreR(d, th) * (t0 + rng() * (t1 - t0)); return [Math.cos(th) * rho, Math.sin(th) * rho]; };
         const dockAt = (r, side) => [Math.cos(dockTh) * r - Math.sin(dockTh) * side, Math.sin(dockTh) * r + Math.cos(dockTh) * side];
         // dawn: fishers on the dock, smoke from the tavern, one early riser
         for (let i = 0; i < n(3); i++) { const [x, z] = dockAt(Rp * 0.7 + i * 3.2, i % 2 ? 1.0 : -1.0); villager(cr.dawn, x, 0.84, z, -dockTh + (i % 2 ? 0 : Math.PI), rng, 'fisher'); }
         { const [x, z] = at(0.15, 0.4); villager(cr.dawn, x, yy, z, rng() * 6.28, rng, 'market'); }
         // day: market stalls around the square, the full crowd, dockers by the water, laundry out
-        for (let i = 0; i < n(3); i++) { const a = rng() * 6.28, r = 3.5 + rng() * 2.5, x = Math.cos(a) * r, z = Math.sin(a) * r; marketStall(cr.day, x, yy, z, Math.atan2(-x, -z) + Math.PI, rng); villager(cr.day, x * 1.25, yy, z * 1.25, Math.atan2(-x, -z), rng, 'market'); }
+        for (let i = 0; i < (d.handLaid ? 0 : n(3)); i++) { const a = rng() * 6.28, r = 3.5 + rng() * 2.5, x = Math.cos(a) * r, z = Math.sin(a) * r; marketStall(cr.day, x, yy, z, Math.atan2(-x, -z) + Math.PI, rng); villager(cr.day, x * 1.25, yy, z * 1.25, Math.atan2(-x, -z), rng, 'market'); }
         for (let i = 0; i < n(11); i++) { const [x, z] = at(0.12, 0.6); villager(cr.day, x, yy, z, rng() * 6.28, rng, pickCol(rng, ['fisher', 'market', 'oldsalt', 'child', 'child', 'docker', 'harbourmaster'])); }
         for (let i = 0; i < n(2); i++) { const [x, z] = dockAt(Rp * 0.6 + i * 2.5, i % 2 ? 0.9 : -0.9); villager(cr.day, x, 0.84, z, -dockTh, rng, 'docker'); }
         { const th = dockTh + 1.6 + rng() * 0.8, rho = shoreR(d, th) * 0.5; washing(cr.day, Math.cos(th) * rho, yy, Math.sin(th) * rho, rng() * 3, rng); }
@@ -1680,7 +1685,9 @@ function decorate(d, rng, A, B, D, extra) {
         if (d.sleepy) for (let i = 0; i < 2; i++) { const [x, z] = at(0.2, 0.5); hammockSleeper(cr.siesta, x, yy, z, rng() * 6.28, rng); }
         weekAndCustoms(d, rng, cr, { yy, R: Rp, dockTh, z1, n, at, dockAt });
         harbourState(d, cr, { yy, R: Rp, dockTh, z1, n, at, dockAt });   // plenty and events (systems/harbours.js)
+        if (d.handLaid) for (const k of HAND_SKIP) delete cr[k];
       }
+      if (own) handFinish(d, extra, D, own.S);
       PAINT = null; NO_CHILD = false; CUR_FLAG = null; setFin(null); CUR_EXTRA = null; CUR_KIT = null;
       if (tamaLook) tamaPolish({ ...VS, calm, R, z0, z1, terrainHeight, palm, shoreR }, tamaLook, tamaHouses);   // its own rng: nothing after it moves
       else if (calm) finishHarbour({ d, dockTh, A, B, D, R, z0, z1, terrainHeight, shoreR, palm }, feet);
@@ -1701,7 +1708,7 @@ function decorate(d, rng, A, B, D, extra) {
         D.box(0, d.H - 0.2, 0, 1.4, 1.6, 1.4, '#ffffff', TILE.void);
         D.box(0, d.H + 1.4, 0, 1.1, 1.6, 1.1, '#ffffff', TILE.void);
         D.blob(0, d.H + 3.4, 0, 0.9, 0.9, 0.9, '#ffffff', TILE.spore, 0.1, 5);
-      } else {   // the square: a burnt-out bonfire, a pole with a rag; a crow on it further out
+      } else if (!d.ring) {   // the square: a burnt-out bonfire, a pole with a rag; a crow on it further out
         D.blob(0, d.H - 0.1, 0, 1.3, 0.35, 1.3, '#1c1612', TILE.bark, 0.3, 5); for (let k = 0; k < 4; k++) { D.push(0, d.H, 0, k * 1.6, 1, 1, 1, 0.9, 0); D.box(0, 0, 0, 0.14, 1.4, 0.14, '#2a2018', TILE.bark); D.pop(); }
         D.box(1.8, d.H - 0.2, 0.6, 0.14, 3.2, 0.14, '#4a3a2a', TILE.bark); D.box(2.05, d.H + 2.4, 0.6, 0.5, 0.7, 0.03, '#6a5a4a', TILE.white);
         if (DSTYLE === 'picked') crow(D, 1.8, d.H + 3.05, 0.6, 1);
@@ -1715,9 +1722,9 @@ function decorate(d, rng, A, B, D, extra) {
       break;
     }
   }
-  plantIsland(d, { A, B, D, spot, terrainHeight, shoreR, angleDiff, rng: mulberry32((d.seed * 7 + 911) >>> 0) });   // the region's plants (flora.js), on their own rng
+  if (!d.handLaid) plantIsland(d, { A, B, D, spot, terrainHeight, shoreR, angleDiff, rng: mulberry32((d.seed * 7 + 911) >>> 0) });   // the region's plants (flora.js), on their own rng
   if (isPainted(d) && d.type !== 'harbour') finishWild(d, { A, B, D, terrainHeight, shoreR, palm });
-  darkRuins(d, D);   // the run-down things of its dark mood (DSTYLE)
+  if (!d.handLaid) darkRuins(d, D);   // the run-down things of its dark mood (DSTYLE)
   lonelyLamp(d, A, extra);   // a lamp on a lonely shore that is out by the time you get there
 }
 
@@ -1777,7 +1784,8 @@ export class Island {
     let ground = null;
     if (painted && paintsGround(d)) {
       const tone = (h, slope, n) => { const c = new THREE.Color().copy(faceColor(d, h, slope, n)); if (d.hue || d.satK || d.lumK) c.offsetHSL(d.hue, d.satK, d.lumK); return c; };
-      const own = d.id === '0,-1' ? null : { sand: tone(0.4, 0, 0.5), wet: tone(0.05, 0, 0.5), grass: [tone(Math.max(1, d.H), 0, 0.8), tone(Math.max(1, d.H), 0, 0.2)] };
+      const pv = d.paving || (d.turf ? { grass: ['#82c05a', '#5ca444'] } : {});
+      const own = d.id === '0,-1' ? null : { sand: pv.sand ? C(pv.sand) : tone(0.4, 0, 0.5), wet: pv.wet ? C(pv.wet) : tone(0.05, 0, 0.5), grass: pv.grass ? pv.grass.map((h) => C(h)) : [tone(Math.max(1, d.H), 0, 0.8), tone(Math.max(1, d.H), 0, 0.2)] };
       ground = paintGround(d, terrain, [A, B], shoreR, terrainHeight, own);   // before the gradient: it only reads the shapes
     }
     if (painted) for (const b of [A, B, D]) paintShade(b, groundAt);
@@ -1865,7 +1873,7 @@ export class Island {
     if (this.walkers.length) {
       // villagers stroll: pick a spot in the village, amble there, stand around a while, pick another
       const spot = (w) => {
-        const th = w.r() * Math.PI * 2, rho = shoreR(d, th) * (0.12 + w.r() * 0.5), x = Math.cos(th) * rho, z = Math.sin(th) * rho;
+        const th = d.ring ? d.dockTh + (w.r() - 0.5) * d.spread : w.r() * Math.PI * 2, rho = shoreR(d, th) * (d.ring ? d.ring[0] + w.r() * (d.ring[1] - d.ring[0]) : 0.12 + w.r() * 0.5), x = Math.cos(th) * rho, z = Math.sin(th) * rho;
         return { x, z };
       };
       for (const wk of this.walkers) {
@@ -1900,6 +1908,13 @@ export class Island {
       this.lampOff = add(off, mats.props);
     }
 
+    for (const v of extra.vanes || []) {   // a windmill's sails on their hub (millcay.js): they turn in the bright mood and hang still in the dark
+      if (painted) paintShade(v.b, groundAt);
+      const m = add(v.b, mats.props); if (!m) continue;
+      const hub = new THREE.Group(); hub.applyMatrix4(v.m); this.group.remove(m); hub.add(m); this.group.add(hub);
+      let last = null;
+      this.anim.push((t, isl) => { m.visible = v.when(isl); if (v.turn && last !== null) m.rotation.z -= Math.min(0.1, Math.max(0, t - last)) * 0.45; last = t; });
+    }
     if (extra.bell) {   // the belfry's bell on a pivot at its crown: isl.bell.rotation.x swings it (systems/noonbell.js)
       const m = add(extra.bell.b, mats.props);
       if (m) { const piv = new THREE.Group(); piv.applyMatrix4(extra.bell.m); this.group.remove(m); piv.add(m); this.group.add(piv); this.bell = m; }

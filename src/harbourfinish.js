@@ -50,7 +50,8 @@ function tree(A, B, D, st, x, y, z, s, k) {
 
 /** S: { d, dockTh, A, B, D, R, z0, z1, terrainHeight, shoreR, palm }; houses: [{ x, z, ry, hw, front, r }] measured as they were built */
 export function finishHarbour(S, houses) {
-  const { d, dockTh, A, B, D, R, z0, z1, terrainHeight, shoreR, palm } = S, st = HARBOUR_STYLE[d.region] || HARBOUR_STYLE.home, r = mulberry32((d.seed * 13 + 4243) >>> 0);
+  const { d, dockTh, A, B, D, R, z0, z1, terrainHeight, shoreR, palm } = S;
+  const st = HARBOUR_STYLE[d.region] || HARBOUR_STYLE.home, r = mulberry32((d.seed * 13 + 4243) >>> 0);
   if (d.fogHaven) return;   // Haven Hesk is rebuilt by the captain: it stays bare
   const ax = Math.cos(dockTh), az = Math.sin(dockTh), at = (s, o) => [ax * s - az * o, az * s + ax * o];
   // the pier: dark stringers, bollards, posts and a rail
@@ -59,7 +60,7 @@ export function finishHarbour(S, houses) {
   for (let z = R * 0.95 + 2, i = 0; z < z1 - 1; z += 4.4, i++) { const sx = i % 2 ? 1.2 : -1.2; A.cyl(sx, 0.84, z, 0.17, 0.14, 0.42, 6, '#2e2e34', TILE.stone, true); A.cyl(sx, 1.26, z, 0.23, 0.23, 0.09, 6, '#2e2e34', TILE.stone, true); }
   for (const sx of [-1.38, 1.38]) for (let z = R * 1.02; z < z1 - 1; z += 2.6) { A.box(sx, 0.84, z, 0.14, 1.0, 0.14, st.post, TILE.bark); if (z + 2.6 < z1 - 1) A.box(sx, 1.66, z + 1.3, 0.09, 0.09, 2.6, st.rail, st.rt); }
   A.pop();
-  if (d.nm) return;   // a named place is hand-made (namedisles.js): only its pier is finished
+  if (d.nm || d.handLaid) return;   // a named place or a hand-laid harbour is hand-made (namedisles.js): only its pier is finished
 
   const H = d.H, g = (x, z) => Math.min(H, terrainHeight(d, x || 0.001, z));
   const slopeAt = (x, z) => Math.max(Math.abs(g(x + 0.8, z) - g(x, z)), Math.abs(g(x, z + 0.8) - g(x, z)));

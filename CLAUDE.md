@@ -38,6 +38,7 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
 - **Houses by region** (`housefamilies.js`, `world.js REGION_FAMILY`): every harbour is built in one family (home and Free Cays chattel,
   Crown Willemstad gables, Lantern Bermuda, Reef stilt, Drowned classical marble of a lost civilisation), tavern, church, tower and
   warehouse included.
+- **Hand-laid harbours** (`handlaid.js`, `handkit.js`, 2026-12-25): Haven Calell `10,8`, Port Monay `1,-10`, Port Monia `-5,-2`, Isle of Velo `9,17` are drawn by hand (`millcay.js`, `crownhill.js`, `lanterntown.js`, `oldcity.js`); the generator's houses, plants and growth layers are off on them.
 - **Flora by region** (`flora.js plantIsland`, `docs/proposals/world/FLORA.md`): eleven plants beside the palms, grown by region, island
   kind and zone; slopes, summits, harbour streets, landmarks and the fog bank stay bare.
 - **Danger** (`systems/danger.js`): raiders grow with their water and the days (`REGION_THREAT`), a hit can set the deck alight, a raider

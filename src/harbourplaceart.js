@@ -48,10 +48,10 @@ function market(on, lit) {
   on('shut', (b) => { for (const x of [-1.45, 1.45]) b.box(x, 0.75, 0.9, 2.3, 1.2, 0.08, '#b8a888', TILE.sail); });
   lit(0, 1.6, 0.75);
 }
-function slip(on, lit) {
+function slip(on, lit, flat) {
   on('all', (b) => {
     for (const x of [-2.6, 2.6]) for (const z of [-2.2, 1.6]) b.box(x, -0.5, z, 0.22, 3.7, 0.22, POST, TILE.bark);
-    b.gable(0, 3.1, -0.3, 6.2, 1.3, 4.8, '#5a6a78', TILE.roof, '#8a6a4a'); b.box(0, 3.0, 1.75, 5.4, 0.2, 0.2, DARK, TILE.bark);
+    if (flat) { b.push(0, 3.3, -0.3, 0, 1, 1, 1, 0.2); for (let i = 0; i < 9; i++) b.box(-2.75 + i * 0.69, (i % 2) * 0.04, 0, 0.67, 0.12, 4.9, i % 3 ? '#8a5a30' : '#a06c38', TILE.planks); b.pop(); } else b.gable(0, 3.1, -0.3, 6.2, 1.3, 4.8, '#5a6a78', TILE.roof, '#8a6a4a'); b.box(0, 3.0, 1.75, 5.4, 0.2, 0.2, DARK, TILE.bark);
     for (const z of [-1.2, 0.2, 1.5]) b.box(0, -0.1, z, 2.2, 0.35, 0.26, DARK, TILE.bark);                 // the stocks
     b.box(0, 0.3, 0.2, 0.2, 0.24, 4.4, WOOD, TILE.planks); b.push(0, 0.35, 2.4, 0, 1, 1, 1, -0.35); b.box(0, 0, 0, 0.2, 1.6, 0.24, WOOD, TILE.planks); b.pop();   // keel and stem
     for (let i = 0; i < 6; i++) { const z = -1.7 + i * 0.72, w = [0.75, 0.95, 1.05, 1.0, 0.8, 0.45][i]; for (const s of [-1, 1]) { b.push(s * 0.1, 0.45, z, 0, 1, 1, 1, 0, -s * 0.75); b.box(0, 0, 0, 0.13, w, 0.14, '#b8885a', TILE.planks); b.pop(); b.box(s * (0.1 + w * 0.68), 0.45 + w * 0.7, z, 0.13, 0.75, 0.14, '#b8885a', TILE.planks); } }
@@ -132,11 +132,12 @@ function quay(b, P, R) {
 }
 
 /** build them. ctx: { d, extra, g (ground at x, z), tavern(A, B, x, y, z, ry, rng), person(b, kind, x, y, z, ry, rng), who (a side for the one of the six who lives here, or 0), broken (brokenplaces.js), only (places a small port has, or null) } */
-export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, only }) {
+export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, only, look }) {
   const th = d.dockTh, turn = Math.PI / 2 - th, c = Math.cos(turn), s = Math.sin(turn), rng = mulberry32((d.seed || 1) ^ 0x51ace), home = d.id === '0,-1';
   const states = (extra.states = extra.states || []), world = (px, pz) => [px * c + pz * s, -px * s + pz * c];
   const jx = d.jetty ? Math.sin(th - d.jetty.th) : 1, m = jx > 0 ? -1 : 1;   // the jetty's side as you look ashore
   const P = home ? TAMA_PLACES : quaySpots(R, m, (px, pz) => g(...world(px, pz)), who, only);
+  if (look && look.boardX && P.board) P.board.x = look.boardX;
   d.places = {}; d.placeSide = home ? 1 : m; d.placeR = home ? 44.9 : R;
   if (!home) { const b = new Builder(); b.push(0, 0, 0, turn); quay(b, P, R); b.pop(); states.push({ b, when: () => true }); }
   for (const [id, p] of Object.entries(P)) {
@@ -152,7 +153,7 @@ export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, onl
     if (id === 'tavern') { const a = hurt ? new Builder() : null, b2 = hurt ? new Builder() : null; tavern(a, b2, x, y, z, ry, rng); if (hurt) for (const b of [a, b2]) states.push({ b, when: (i) => stage(i) === 2 }); if (home) extra.tavern = { x, z, ry }; tavernFront(on, lit); }   // (elsewhere the evening crowd keeps to the village's own)
     if (id === 'board') desk(on, lit);
     if (id === 'market') market(on, lit);
-    if (id === 'wright') slip(on, lit);
+    if (id === 'wright') slip(on, lit, look && look.flatShed);
     const work = { board: ['harbourmaster', -0.4, -0.6], market: ['market', 1.4, -0.35], wright: ['docker', 1.2, 2.6] }[id];   // whoever works there, by day
     const day = (i) => !i.isDark && !i.landed && !!i.tod && i.tod.night < 0.5;
     if (work) add((b) => person(b, work[0], work[1], 0, work[2], id === 'wright' ? 0.6 : 0, rng), (i) => day(i) && open(i));
