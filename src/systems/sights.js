@@ -3,7 +3,7 @@
 //   night    chapter II, past where the first fog wall stood: for two seconds it is night at noon, stars and all, and then it is not.
 //            Mara, after: "I have never stayed awake longer than a day."
 //   fog      chapter III, anywhere at sea: the band plays backwards for thirty seconds (the very parts that were playing) and Haven Hesk's fog
-//            closes round the ship; both go again. Mara, after: "Isn't the sea beautiful today."
+//            closes round the ship; both go again. Only while the band can be heard: with the music off it waits (owner, 2026-12-25). Mara, after: "Isn't the sea beautiful today."
 //   glitch   chapter IV, in Crown or Free Cays water: the picture tears, and for ten seconds it is the deepest dread; the band goes on from the
 //            same bar, chopped up and through HOIST at full DREAD (bk_band.ogg, tools/hoist/broken.sh). Then the cosy sea again.
 //   mirror   chapter V, in Lantern or Reef water: a second sea hangs overhead, with the Gull on it, the right way round for herself.
@@ -48,10 +48,10 @@ const seen = () => state.story.sights || (state.story.sights = {});
 export const sightUp = () => !!cur;
 export const sightInfo = () => (cur ? { id: cur.id, phase: cur.phase, t: cur.t } : null);
 
-/** which one is due here, or null: the first that has not been, whose chapter has come */
-export function sightDue(st, x, z) {
+/** which one is due here, or null: the first that has not been, whose chapter has come. `heard`: the fog is nothing without the band, so it lets the next one go first */
+export function sightDue(st, x, z, heard = true) {
   const ch = chapterOf(st), done = st.story.sights || {}, r = Math.hypot(x, z), goal = (MAIN_GOALS[st.goals.i] || {}).id;
-  const id = Object.keys(SIGHTS).find((k) => !done[k] && ch <= (SIGHTS[k].last ?? 9)); if (!id) return null;
+  const id = Object.keys(SIGHTS).find((k) => !done[k] && ch <= (SIGHTS[k].last ?? 9) && (k !== 'fog' || heard)); if (!id) return null;
   const S = SIGHTS[id];
   if (ch < S.ch || r < S.r) return null;
   if (ch === S.ch && goal === S.goal && S.waters && !S.waters.includes(regionAt(x, z, st.seed))) return null;
@@ -92,7 +92,7 @@ export function sightTick(c) {
     const w = G.weather;
     if (c.quiet || c.fight || c.fog > 0.02 || s.anchored || s.speed < 3 || tod.night > 0.05 || state.time < 0.3 || state.time > 0.62) return;
     if (w.force || w.storm > 0.2 || w.front > 0.2 || G.objectives.mate.busy) return;
-    const id = sightDue(state, s.pos.x, s.pos.z);
+    const id = sightDue(state, s.pos.x, s.pos.z, G.audio.musicHeard);
     const hut = G.world.hutShown && G.world.hutDesc;
     if (id === 'fog' && hut && Math.hypot(hut.x - s.pos.x, hut.z - s.pos.z) < 700) return;   // never over the hut's own theme
     if (id && !G.world.nearest(s.pos.x, s.pos.z, SIGHTS[id].free || 170)) begin(id);
@@ -100,9 +100,9 @@ export function sightTick(c) {
   }
   cur.t += c.dt;
   if (cur.phase === 'lure') {
-    if (cur.id === 'fog') G.audio.readyReverse();   // the band is kept playing, and turned round one part a frame
+    const band = cur.id !== 'fog' || G.audio.readyReverse();   // the whole band is brought in, and turned round one part a frame
     if (c.fight || c.quiet || G.world.nearest(s.pos.x, s.pos.z, 70)) { stopSight(); wait = 40; return; }   // not here after all: later
-    if (cur.t >= LURE) strike();
+    if (cur.t >= LURE) { if (band) strike(); else if (cur.t > LURE + 40) { stopSight(); wait = 40; } }   // the fog waits until the band is heard
     return;
   }
   if (cur.t >= SIGHTS[cur.id].len) { const m = SIGHTS[cur.id].mara; stopSight(); if (m) after = { id: m, t: 2.5 }; return; }

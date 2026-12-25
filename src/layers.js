@@ -128,7 +128,8 @@ export class SeaLayers {
     return true;
   }
   /** the band backwards (systems/sights.js, the fog): every part that is heard now is turned round where it stands, at the levels it has; the
-   *  parts that were silent stay silent (audio.js). readyReverse, once a frame beforehand, keeps the music from resting and turns one part a call */
+   *  parts that were silent stay silent (audio.js). readyReverse, once a frame beforehand, keeps the music from resting, brings in the whole band (a scene may
+   *  have been one player, or nobody) and turns one part a call; true once they are all turned and well heard */
   heard() { return Object.keys(this.levels || {}).filter((k) => this.levels[k] > 0.004 && this.srcs.has(k)); }
   turned(key) {
     if (!this.rev) this.rev = new Map();
@@ -139,8 +140,12 @@ export class SeaLayers {
     }
     return this.rev.get(key);
   }
-  readyReverse() { this.awake = 2; const k = this.heard().find((x) => !(this.rev && this.rev.has(x))); if (k) this.turned(k); }
+  readyReverse() {
+    this.awake = this.turning = 2; const k = this.heard().find((x) => !(this.rev && this.rev.has(x))); if (k) { this.turned(k); return false; }
+    return this.loudness > 1.8;   // the whole band is about 3
+  }
   reverse(on) {
+    if (!on && !this.reversed) this.rev = null;   // made ready, and then not needed
     if (!this.srcs.size || !this.gains || on === !!this.reversed) return false;
     const ctx = this.ctx, keys = on ? this.heard() : [...this.reversed], bufs = new Map(keys.map((k) => [k, on ? this.turned(k) : this.fwd.get(k)])), when = ctx.currentTime + 0.05;
     if (on) this.fwd = new Map(keys.map((k) => [k, this.srcs.get(k).buffer]));
@@ -233,6 +238,8 @@ export class SeaLayers {
     this.sceneLeft -= d;
     const phrase = Math.floor((T - this.t0) / PHRASE), onPhrase = phrase !== this.phrase;
     this.phrase = phrase;
+    const kept = this.reversed || this.turning > 0; if (this.turning > 0) this.turning -= d;   // about to be turned round, or turned: the whole band, and nobody changes places
+    if (kept) { if (!this.sceneFull && on.length) { this.scene = new Set(on); this.sceneFull = true; this.smalls = 0; } this.sceneLeft = Math.max(this.sceneLeft, 1); this.arp.hold = Math.max(this.arp.hold, 1); this.pl.hold = Math.max(this.pl.hold, 1); }
     if (this.battle > 0.5 && on.length && !this.sceneFull) { this.scene = new Set(on); this.sceneFull = true; this.sceneLeft = 2 * PHRASE; this.smalls = 0; }   // in a fight the whole band plays
     else if (on.length !== this.lastN) {
       this.lastN = on.length;

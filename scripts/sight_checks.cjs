@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const URL = process.argv[2] || 'http://127.0.0.1:5173', OUT = process.argv[3];
 let bad = 0; const rec = (ok, n, note = '') => { if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${n} ${note}`); };
 (async () => {
-  const b = await chromium.launch({ args: ['--no-sandbox', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const b = await chromium.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required', '--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: OUT ? { width: 960, height: 540 } : { width: 480, height: 270 }, deviceScaleFactor: OUT ? 2 : 1 }); const errs = [];
   p.on('pageerror', (e) => { errs.push(e.message); if (errs.length < 3) console.log('error', e.stack); }); p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(`${URL}/?autostart=1&fresh=1&nomate=1&time=0.4`); await p.waitForFunction(() => window.__game && window.__game.world.islands.size > 0, null, { timeout: 240000 });
@@ -79,6 +79,22 @@ let bad = 0; const rec = (ok, n, note = '') => { if (!ok) bad++; console.log(`${
   await quiet(); await p.evaluate(() => S.sightDebug('at', 29.7)); await until(() => !S.sightInfo(), 'the fog ends'); await p.waitForTimeout(250); const f2 = await tod(); await shot('fog_2');
   rec(f1.fog > 0.95 && f2.fog < 0.05, 'III: the fog comes, and goes');
   if (await words('/sea beautiful today/')) rec(true, 'III: Mara says her line, after it');
+  // by itself: with the music off it waits; with the band silent (a rest, and an empty scene) the band comes in first, and is heard backwards all through
+  if (await until(() => { G.audio.start(); return G.audio.musicHeard; }, 'the band is loaded', 60000)) {
+    const was = await p.evaluate(() => ({ ...st.story.sights }));
+    await go('fog', 'bottles'); await quiet(); await p.evaluate(() => { window.keep = setInterval(() => { const o = G.objectives; o.mate.queue.length = 0; if (o.mate.cur) { o.mate.cur = null; o.mate.el.style.display = 'none'; } st.time = 0.45; }, 50);
+      G.audio.setMusic(false); S.sightDebug('reset'); st.story.sights = { night: 1 }; rt.dread = 0; });
+    await p.waitForTimeout(4000); rec(await p.evaluate(() => !S.sightInfo() && !st.story.sights.fog), 'III: no fog while the music is off');
+    await go('fog', 'bottles'); await p.evaluate(() => { const L = G.audio.layers; G.audio.setMusic(true); L.scene = new Set(); L.sceneFull = false; L.sceneLeft = 60; L.lastN = L.order.length; for (const v of L.st.values()) v.inScene = 0; L.rest.on = false; L.rest.k = 0; L.rest.t = 60; });
+    await until(() => S.sightInfo(), 'the fog starts by itself'); const L0 = await p.evaluate(() => G.audio.layers.loudness); await p.evaluate(() => S.sightDebug('at', 19.9)); await p.waitForTimeout(300);
+    rec(await p.evaluate(() => S.sightInfo().phase === 'lure'), 'III: it waits for a silent band', `loudness ${L0.toFixed(2)}`);
+    // the headless game runs slowly: the band's own clock is helped along, the way it is with ?musicpace
+    await p.evaluate(() => { G.audio.layers.pace = 6; }); await until(() => S.sightInfo() && S.sightInfo().phase === 'run', 'the band is there', 90000); await p.evaluate(() => { G.audio.layers.pace = 1; });
+    const heard = () => p.evaluate(() => { const L = G.audio.layers; return L.reversed ? [...L.reversed].reduce((n, k) => n + (L.levels[k] || 0), 0) : 0; });
+    const h1 = await heard(); await p.evaluate(() => { G.audio.layers.sceneLeft = 0; G.audio.layers.pace = 6; S.sightDebug('at', 9); }); await p.waitForTimeout(4000); const h2 = await heard(), f3 = (await tod()).fog; await p.evaluate(() => { G.audio.layers.pace = 1; });
+    rec(h1 > 1.7 && h2 > 1.7 && f3 > 0.9, 'III: the band is heard backwards in the fog, all through', `at the start ${h1.toFixed(2)}, later ${h2.toFixed(2)}, fog ${f3.toFixed(2)}`);
+    await p.evaluate(() => S.sightDebug('at', 29.8)); await until(() => !S.sightInfo(), 'it ends'); await p.waitForTimeout(200); rec(await p.evaluate(() => !G.audio.layers.reversed && !G.places.extraFog), 'III: and forwards again'); await p.evaluate((w) => { clearInterval(window.keep); Object.assign(st.story.sights, w); }, was);
+  }
   // the hut keeps its theme the first time (owner, 2026-12-25)
   rec(await p.evaluate(() => { set('hut'); for (const k of ['hutMusicDone', 'hutEntered']) delete st.story[k]; st.story.hutKnown = true; const h = { x: G.ship.pos.x, z: G.ship.pos.z + 40, r: 20 }, w = G.world, a = [w.hutShown, w.hutDesc];
     Object.defineProperty(w, 'hutShown', { value: true, configurable: true, writable: true }); Object.defineProperty(w, 'hutDesc', { value: h, configurable: true, writable: true }); const k = G.hutTheme(); delete w.hutShown; delete w.hutDesc; if (a[0] !== undefined && w.hutShown === undefined) { w.hutShown = a[0]; w.hutDesc = a[1]; } return k; }) === 1, 'the hut, the first time: its own theme');

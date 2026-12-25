@@ -364,7 +364,9 @@ export class AudioBus {
     if (!this.ctx || !this.layers || !this.layers.ready || !this.layers.reverse(on)) return;
     if (this.srcs) for (const [k, src] of this.layers.srcs) this.srcs.set(k, src);
   }
-  readyReverse() { if (this.ctx && this.layers && this.layers.ready) this.layers.readyReverse(); }
+  readyReverse() { return this.musicHeard && this.layers.readyReverse(); }
+  /** can the player hear the sea's music at all: loaded, running, and not switched off or turned down to nothing */
+  get musicHeard() { return !!(this.ctx && this.ctx.state === 'running' && !this.muted && this.musicOn && this.userVol.music > 0.05 && this.layers && this.layers.ready); }
   /** the music and the sea's own sounds go quiet, k 0 (as always) .. 1 (nothing): the second sea, the Eye (systems/sights.js) */
   still(k) {
     if (!this.ctx || !this.bandCut || k === (this.stillK || 0)) return;
