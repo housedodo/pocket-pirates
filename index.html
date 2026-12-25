@@ -983,6 +983,11 @@
     body.intro #hud { opacity: 0 !important; }
     #introskip { position: fixed; right: 20px; bottom: calc(13vh + 12px); z-index: var(--z-toast); color: var(--paper); font-size: 16px; opacity: 0; pointer-events: none; text-shadow: 2px 2px 0 #000; }
     body.intro #introskip { opacity: .8; transition: opacity 1s 2.5s; }
+    /* a speaker's name is bold (owner, 2026-12-25; RULES 22): the pixel font has no bold cut and the browser's own is blurred, so every letter is
+       drawn a second time one pixel to the right */
+    #mate #mateName, .toast.saidcard b, .hbtalk b, #hailbub b, #shipmodal.bub h2, .sec.who { letter-spacing: 1px !important; text-shadow: 1px 0 0 currentColor !important; }
+    #mate #mateName { text-shadow: 1px 0 0 currentColor, 3px 2px 0 var(--shadow), 2px 2px 0 var(--shadow) !important; }
+    #harbour #hbWide #hbPane .hbtalk b { text-shadow: 1px 0 0 currentColor; }
     /* CHART-LOOK START */
     /* The chart's look and the type pairing (src/chartstyles.js sets data-chartstyle="a" and data-uifont="b" on <html>).
        Fonts: SIL Open Font License 1.1, bundled in public/fonts (from the @fontsource packages). */

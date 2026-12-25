@@ -162,9 +162,9 @@ function renderHarbourPane() {
     html += harbourRows(d);   // the harbour's trouble, the customs house, a morning's work (systems/harbours.js)
     if (G.lifeOn() && havenOpen(d, 'life')) {   // the harbour's own person and their story (harbourlife.js), and this harbour's day in the week
       for (const r of asleep ? [] : life.residentRows(state, G.world, d, { night: state.time * 24 >= 19 || state.time * 24 < 5 })) {
-        if (r.after) html += `<div class="sec">${r.who.toUpperCase()}</div><small class="${r.dark ? 'darkline' : ''}">${r.after}</small>`;
-        else if (r.wait) html += `<div class="sec">${r.who.toUpperCase()}</div><small>${r.text}</small>`;
-        else html += `<div class="sec">${r.who.toUpperCase()}</div><div class="qrow letter"><div><b>${pxi('talk')} ${r.text}</b>${r.block ? `<br><small>${r.block}</small>` : ''}</div><button class="lifeStep" data-k="${r.key}" ${r.block ? 'disabled' : ''}>${r.btn}</button></div>`;
+        if (r.after) html += `<div class="sec who">${r.who.toUpperCase()}</div><small class="${r.dark ? 'darkline' : ''}">${r.after}</small>`;
+        else if (r.wait) html += `<div class="sec who">${r.who.toUpperCase()}</div><small>${r.text}</small>`;
+        else html += `<div class="sec who">${r.who.toUpperCase()}</div><div class="qrow letter"><div><b>${pxi('talk')} ${r.text}</b>${r.block ? `<br><small>${r.block}</small>` : ''}</div><button class="lifeStep" data-k="${r.key}" ${r.block ? 'disabled' : ''}>${r.btn}</button></div>`;
       }
       html += `<div class="sec">THIS WEEK</div><small class="hbweek" data-ev="${life.gameOf(d).event}" data-n="${(d.festival - (state.dayN % 7) + 7) % 7}" data-game="${life.gameOf(d).name}">${life.eventLine(d, state)}: ${life.gameOf(d).name} in the tavern pays double.</small>`;
       { const sg = sightsAt(state, d, { region: regionAt(d.x, d.z, state.seed), market: isMarketDay() }); if (sg.length) html += `<div class="sec">ON THE QUAY</div>${sg.map((x) => `<small class="${x.dark ? 'darkline' : ''}">${x.text}</small>`).join('<br>')}`; }   // what the region keeps (customs.js)
