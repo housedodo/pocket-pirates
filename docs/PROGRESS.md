@@ -3732,3 +3732,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - New names: Kingsferry, Regent's Quay, Marigold Landing, Longnet, Conch Haven, Tamarind Bay, Tallow Harbour, Lampwright, Barnacle Row, Port Garrick, Ambergris Point, The Capstn, Isle of Esplnade, The Viadct (were Pelina, Pelia, Monar, Lorow, Halell, Calell, Monia, Galia, Velay, Galra, Perto, Little Hal, Isle of Velo, Rest of Cal). Older docs use the old names.
 - Old saves (`settleHarbours`): a harbour that is gone stays while something open leads to it; otherwise it leaves the chart. Names on the chart and in open errands follow.
 - Check: `scripts/harbour_checks.cjs` (about a minute; a folder as second argument takes a picture of each).
+
+## 2026-12-25: pictures of the generated islands, for redrawing
+- `docs/islands/harbours/`: the 20 generated harbours as cut-outs (day, dark, from above), a style sheet and the Gemini prompts (`GEMINI.md`); redesigned pictures come back and are rebuilt with the kit. The harbours come first (owner).
+- `docs/islands/wild/`: the same for the 13 kinds of wild island, kept for later. `node scripts/island_sprites.cjs [harbours | kind ...]` takes the pictures again. No game code changed.
