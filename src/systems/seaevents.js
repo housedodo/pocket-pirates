@@ -38,7 +38,7 @@ export const eventCard = (id) => ({ id, ev: true, e: !!EVENTS[id].e, prompt: EVE
 export function actEvent(c) {
   const id = c.card.id, ship = G.ship;
   if (id === 'chest') {
-    if (ship.speed > HAUL_SLOW) { G.hurtPlayer(6); nope('crate'); }
+    if (ship.speed > HAUL_SLOW) nope('crate');
     else { const g = 12 + Math.floor(Math.random() * 22); state.gold += g; G.audio.play('treasure'); coins(g); }
     G.sighting.dismiss(); return;
   }

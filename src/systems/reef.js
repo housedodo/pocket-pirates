@@ -8,7 +8,6 @@ import { setDecorDay } from '../regiondecor.js';
 import { regionAt } from '../regions.js';
 import { REEFS_ON } from '../core/config.js';
 
-import { hurtPlayer } from './storybeats.js';
 import { dreadAtDistance } from '../palette.js';
 import * as THREE from 'three';
 import { scene } from '../core/engine.js';
@@ -34,7 +33,7 @@ export function reefTick(dt) {
     if (cor) for (const c of cor) {
       const dx = ship.pos.x - c.x, dz = ship.pos.z - c.z, d = Math.hypot(dx, dz);
       if (d < c.r + 2.6) {
-        hurtPlayer(6 + ship.speed * 1.2); hitT = 1.5;
+        hitT = 1.5;
         ship.speed *= 0.25; ship.pos.x = c.x + (dx / (d || 1)) * (c.r + 2.8); ship.pos.z = c.z + (dz / (d || 1)) * (c.r + 2.8);   // off the rock
         G.objectives.remark('coral', rt.dread);
         break;

@@ -77,7 +77,7 @@ export const CARDS = [
   { id: 'chest', icon: 'crate', title: 'A Floating Chest', text: 'A sea chest bobs past, iron-bound, still locked.', choices: [
     { label: 'Haul it aboard', check: { label: 'Seamanship', kind: 'sea', dc: 10 },
       ok: (c) => { const g = 12 + Math.floor(Math.random() * 22); c.state.gold += g; return `Heavy, wet, and full of coins. +${g} gold.`; },
-      fail: (c) => { c.hurt(8); return 'It swings into the hull on the way up. The chest sinks. The dent stays.'; } },
+      fail: (c) => { return 'It swings against the hull on the way up, and slips the hook. The chest sinks.'; } },
     { label: 'Let it drift', go: () => 'It turns slowly and drifts off. Someone else\'s luck.' }] },
   { id: 'stowaway', icon: 'talk', title: 'A Stowaway', text: 'A small face peeks out from between the fruit crates.', choices: [
     { label: 'Put them to work', check: { label: 'Luck', kind: 'luck', dc: 11 },
@@ -92,7 +92,7 @@ export const CARDS = [
   { id: 'squall', icon: 'flag', title: 'A Squall Line', text: 'A wall of grey rain stands across your course, and the wind behind it is fast.', choices: [
     { label: 'Ride it through', check: { label: 'Seamanship', kind: 'sea', dc: 13 },
       ok: (c) => { c.state.buffs.speed = Math.max(c.state.buffs.speed, 90); return 'You come out the other side flying. (Fair wind for a while.)'; },
-      fail: (c) => { c.hurt(12); return 'The squall slaps the ship flat for a long second. Planks complain.'; } },
+      fail: (c) => { return 'The squall slaps the ship flat for a long second. Planks complain.'; } },
     { label: 'Go round it', go: (c) => { c.state.time = (c.state.time + 0.02) % 1; return 'A long way round. Dry, at least.'; } }] },
   { id: 'castaway', icon: 'talk', title: 'A Castaway', text: 'Someone on a raft, waving a shirt on a stick.', choices: [
     { label: 'Pull them aboard', go: (c) => c.castaway() },
@@ -110,7 +110,7 @@ export const CARDS = [
   { id: 'buoy', icon: 'pip', title: 'A Singing Buoy', text: 'A buoy rings with no wind and no waves. It is ringing a tune.', choices: [
     { label: 'Sail closer', check: { label: 'Luck', kind: 'luck', dc: 12 },
       ok: (c) => { const g = 8 + Math.floor(Math.random() * 12); c.state.gold += g; return `Coins are tied to its chain, like offerings. You take a few. (+${g} gold) The tune stops.`; },
-      fail: (c) => { c.hurt(5); return 'The buoy swings round and knocks the hull, once, politely. The tune goes on.'; } },
+      fail: (c) => { return 'The buoy swings round and knocks the hull, once, politely. The tune goes on.'; } },
     { label: 'Ring your own bell back', go: () => 'You ring the ship\'s bell. The buoy waits, then rings the same tune back, one note wrong.' }] },
   { id: 'gull', icon: 'letter', title: 'The Same Gull', text: 'A gull lands on the rail. It has a tiny brass ring on its leg, engraved with your ship\'s name.', choices: [
     { label: 'Feed it', go: (c) => { c.repNear(); return 'It eats a biscuit, looks at you for a long time, and leaves. Somewhere, someone hears you are generous.'; } },

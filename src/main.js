@@ -1238,6 +1238,7 @@ rt.lastHit = -99, rt.shake = 0;
 // Weather that pushes back: storms shove the ship sideways and waves hitting the side wear the hull;
 // a dead calm leaves only the oars. Thick fog (later in the voyage) fogs the instruments too.
 rt.stormWear = 0, rt.galeWear = 0, rt.bellT = 0;
+const STRONG_STORM = 0.65;   // only above this does the weather hurt the ship (owner, 2026-12-25: damage only from strong storms and raiders)
 const ROW_HOLD = 0.2;   // the share of a storm's shove that still reaches a ship under oars (was 0.6)
 function stormAndCalm(dt) {
   const st = weather.storm, sail = ship.trim;
@@ -1247,13 +1248,13 @@ function stormAndCalm(dt) {
     ship.pos.x += Math.sin(wind.dir) * push; ship.pos.z -= Math.cos(wind.dir) * push;
     const side = Math.abs(Math.sin(angleDiff(ship.heading, wind.dir)));   // waves run with the wind
     const salt = (hasTrait(state, 'salt') ? 0.5 : 1) * ((state.upgrades.hull || 0) >= 2 ? 0.5 : 1);   // an iron-banded hull rides storms better
-    if (st > 0.4 && side > 0.6) {   // waves hitting the side
+    if (st > STRONG_STORM && side > 0.6) {   // waves hitting the side, in a strong storm only
       rt.stormWear += dt * st * (side - 0.5) * (0.15 + 1.9 * Math.max(0, sail - 0.2)) * (ship.rowing ? 0.5 : 1) * 1.4 * salt;   // (owner, 2026-11-26: "always damage, even at half mast or with oars"): sails in or oars out, a quarter of it
       if (rt.stormWear > 1 && !state.hints.headSea) { state.hints.headSea = true; if (!objectives.mate.busy) objectives.mate.say('Put her bow to the waves, Captain, or run before them. Never side-on.'); }
       if (rt.stormWear >= 4) { rt.stormWear = 0; hurtPlayer((7 + 8 * rt.dread) * (1 - 0.5 * onRoad(ship.pos.x, ship.pos.z)) * (1 - 0.12 * (state.upgrades.hull || 0)));   /* a stronger hull takes a storm better */ objectives.remark('broadside', rt.dread); }   // deep water hurts more (systems/danger.js)
     }
     // a gale with the sails out tears at the rigging, whatever the heading: reef them (S) or take the oars
-    if (st > 0.45 && sail > 0.6 && !ship.rowing) {   // half sail is safe in a gale; only the full press of canvas tears
+    if (st > STRONG_STORM && sail > 0.6 && !ship.rowing) {   // half sail is safe in a gale; only the full press of canvas tears
       rt.galeWear += dt * (st - 0.4) * (sail - 0.55) * 1.0 * salt;   // full storm, full sail: a hit every 4-5 s
       if (rt.galeWear >= 1) { rt.galeWear = 0; hurtPlayer(6); if (!state.hints.gale) { state.hints.gale = true; mara('gale'); } }
     } else rt.galeWear = Math.max(0, rt.galeWear - dt * 0.2);

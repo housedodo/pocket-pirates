@@ -3654,3 +3654,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - **Oil Press E did nothing:** all six boat and bell sites asked for Mara's line by region id (`look_lantern`) instead of place (`look_press`); every one was silent (look, short and find).
 - **No wind:** Mara says once when the wind dies with sail set (dead calm, the Colonnade, the still water). The slow night sail in the owner's picture is not reproduced; a dead calm is the likely cause.
 - The Colonnade's end stays shut with the lamp lit, on purpose (deepuse.js). Not changed.
+- **Damage only from strong storms and raiders** (owner): storm strength above 0.65 (`STRONG_STORM`); raiders' shot, fire and boarding. Removed: the follower's strike (it still thumps the keel), the Sails-less choice and cave failures, barrier bumps, hauling a chest too fast, the Drowned belt and coral (both off anyway). Home water's storms are weaker than 0.65, so they never hurt there.

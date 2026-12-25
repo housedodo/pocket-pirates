@@ -170,7 +170,7 @@ export function seaTick(dt, windNow) {
     }
   }
   const pm = G.places.tick(dt, G.ship, state.upgrades, scene.fog.color, false, barrierPass);   // other ways in through a barrier (systems/passes.js, T4)
-  if (pm) { mara(pm.mara); if (pm.hurt) hurtPlayer(pm.hurt); }
+  if (pm) mara(pm.mara);
 }
 /** 1 while the ship is in Free Cays waters (their sector), else 0: the night music there is a lone guitar with silences */
 export function freeCaysNow() { return sectorAt(G.ship.pos.x, G.ship.pos.z, state.seed).faction.id === 'free' ? 1 : 0; }

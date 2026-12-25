@@ -164,7 +164,7 @@ export class Places {
         ship.pos.x += dx / Math.max(d, 0.01) * push; ship.pos.z += dz / Math.max(d, 0.01) * push;
         ship.speed *= B.kind === 'fog' ? 1 - Math.min(0.9, dt * 1.6) : 0.4;
         if (B.kind === 'fog') ship.heading += dt * 0.6;   // the bow swings round in the fog
-        if ((this.toastT[k] || 0) <= 0) { this.toastT[k] = 20; msg = { mara: B.no, hurt: B.kind === 'breakers' ? 4 : B.kind === 'reef' ? 2 : 0 }; }
+        if ((this.toastT[k] || 0) <= 0) { this.toastT[k] = 20; msg = { mara: B.no }; }
       }
     }
     for (const k of Object.keys(this.toastT)) if (!k.endsWith('ok')) this.toastT[k] -= dt;

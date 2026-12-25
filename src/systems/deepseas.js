@@ -35,7 +35,7 @@ export function deepTick(dt) {
     mara('swamped');
   }
   // the deepest water in a storm: the sea works at the hull
-  if ((rt.dread || 0) >= FOUNDER_DREAD && G.weather.storm > 0.5 && S.speed > 1) {
+  if ((rt.dread || 0) >= FOUNDER_DREAD && G.weather.storm > 0.65 && S.speed > 1) {
     workT += dt;
     if (workT > STORM_WORK) { workT = 0; state.hp -= 1; if (state.hp <= 0) founder(); }
   }

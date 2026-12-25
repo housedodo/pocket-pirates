@@ -127,7 +127,7 @@ function boarded(s) {
 }
 
 // ---- the follower (see the header). Numbers by hand.
-export const FOLLOW_DREAD = 0.68, FOLLOW_LAND = 70, FOLLOW_SLOW = 3.2, STRIKE_EVERY = 22, STRIKE = [9, 16];
+export const FOLLOW_DREAD = 0.68, FOLLOW_LAND = 70, FOLLOW_SLOW = 3.2, STRIKE_EVERY = 22;
 let shadow = null;
 function shadowMesh() {
   if (shadow) return shadow;
@@ -155,7 +155,6 @@ export function followerTick(dt) {
   rt.followT = exposed ? (rt.followT || 0) + dt * rt.follow : Math.max(0, (rt.followT || 0) - dt * 0.5);
   if (rt.followT >= STRIKE_EVERY) {
     rt.followT = 0;
-    hurtPlayer((STRIKE[0] + Math.random() * (STRIKE[1] - STRIKE[0])) * (1 - 0.1 * ((state.upgrades && state.upgrades.hull) || 0)));
     rt.shake = Math.max(rt.shake || 0, 0.8);
     if (state.story.mood != null) state.story.mood = Math.max(0, state.story.mood - 0.08);
     if (!rt.followSaid) { rt.followSaid = true; if (G.objectives && G.objectives.mate) G.objectives.mate.say('Something struck the keel. From underneath. Keep her moving, Captain, and keep the lamp lit.'); }

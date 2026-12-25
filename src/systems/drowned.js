@@ -10,7 +10,6 @@ import { mats } from '../psx.js';
 import { BELT } from '../regions.js';
 import { REEFS_ON } from '../core/config.js';
 import { lowWater } from './calendar.js';
-import { hurtPlayer } from './storybeats.js';
 import { waveHeight } from '../ocean.js';
 import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
@@ -64,7 +63,7 @@ export function drownedTick(dt, t, wave) {
   if (inBelt && !open && !rt.edge && !rt.modal) {
     const out = lastR != null ? Math.sign(lastR - (BELT[0] + BELT[1]) / 2) || 1 : 1;   // which side she came from
     if (push <= 0) { push = PUSH; pushOut = out; G.ship.speed *= 0.2; }   // each throw takes her way off her
-    if (hitT <= 0 && G.ship.speed > 1) { hurtPlayer(5); hitT = 2; G.objectives.remark('belt', rt.dread); }   // it scrapes a ship that drives into it; one lying still is only carried out
+    if (hitT <= 0 && G.ship.speed > 1) { hitT = 2; G.objectives.remark('belt', rt.dread); }   // it scrapes a ship that drives into it; one lying still is only carried out
   } else if (!inBelt) lastR = r;
   if (push > 0 && !rt.edge && !rt.modal && r > 0) {
     const k = push * pushOut * dt / r; p.x += p.x * k; p.z += p.z * k;
