@@ -199,14 +199,15 @@ Chosen from six playable studies (after Dredge and Undertale): the bite ring for
   | Sea | Fight | How it goes wrong |
   |---|---|---|
   | Home Sound | the bite ring (above); also the still water and the bright fish | as above |
-  | Crown | the sounding: hold to let the line down, let go level with the fish | three misses, or the fish drags the catch out |
-  | Free Cays | easy water: hold to raise a loop, let go to let it sink; the catch fills while the fish is in it | the catch runs out (no misses) |
-  | Reef | the run: hold to haul; it thrashes, then runs, and holding through the run strains the line | three strains, or the catch runs out |
-  | Lantern | the answer: it flashes short and long; give them back, a tap or a hold (`LONG_PRESS` 0.3 s) | three wrong answers or 5 s waits |
-  | Drowned | the breathing: tap to haul while the water falls, be still while it rises (`BREATH_GRACE`, `WARN`) | three taps into a rising sea, or the catch runs out |
+  | Crown | the tumblers: three small wheels, press to stop each pin at the notch, left to right | three slips, or 7 s without a press counts as one |
+  | Free Cays | the glass: hold to push your needle up, let go to let it fall; the catch fills while it is on the fish's needle | the catch runs out (no misses) |
+  | Reef | the wheel: hold to brake (always `BRAKE`, so it can be learned), bring the gold spoke to rest at the pointer | three bad stops |
+  | Lantern | the beam: the fish shows only where the light passes; press while the light is on it | three presses on dark water, or three passes let by counts as one |
+  | Drowned | the compass: press when the needle rests on the fish, not while it twitches or rests elsewhere | three early presses, or three rests let by counts as one |
 
-  Harder fish are quicker and less forgiving; dark fish and dread turn the panel purple and unsteady; rain and storm hurry it. The
-  ring's wreck, night, deep and reef waters belong to the ring, so they are met in Home Sound only. `node scripts/fishgame_checks.mjs`
+  Every fight sits in the ring's brass with the catch round the edge of the dial. Harder fish are quicker and less forgiving; dark
+  fish and dread turn the face purple and unsteady; rain and storm hurry it. The ring's wreck, night, deep and reef waters belong to
+  the ring, so they are met in Home Sound only. `node scripts/fishgame_checks.mjs`
   plays all five with a good, a mashing and a holding hand.
 - **The water changes the fight** (`RING_KINDS`): wreck water (red snags), night water (fading marks), heavy swell
   (surging needle), deep water (hold, do not tap; line strain), reef water (darting marks), calm. See PROGRESS.md.

@@ -3660,6 +3660,6 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - **Wind dial:** the arrow is back; the compass needle, its calm rings and the curls round the dial are gone (`windmeters.js`).
 
 ## Every sea has its own fishing (2026-12-25)
-- Five new one-button fights in `src/fishgames.js` for the Crown, the Free Cays, the Reef, the Lantern Guild and the Drowned; Home Sound keeps the bite ring.
+- Five one-button fights in `src/fishgames.js`, each a brass instrument in the ring's frame: tumblers (Crown), glass (Free Cays), ship's wheel (Reef), beam (Lantern), compass (Drowned); Home Sound keeps the bite ring. They replace a first, plainer set made the same day.
 - `scripts/fishgame_checks.mjs` plays them in Node. Not judged by hand yet: the feel and the difficulty need a play.
 - Open: the ring's wreck, night, deep and reef variants are now met only in Home Sound; the other seas do not carry them.

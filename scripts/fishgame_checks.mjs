@@ -1,24 +1,40 @@
 // The five seas' fishing fights (src/fishgames.js), played in Node by simple hands: a good player (sees what is on screen, a little
 // late) must nearly always land the fish, and one who only mashes or holds the button must nearly always lose it.
 //   node scripts/fishgame_checks.mjs
-import { GAMES, newFight, stepFight, LONG_PRESS, WARN } from '../src/fishgames.js';
+import { GAMES, newFight, stepFight, angDiff, BRAKE } from '../src/fishgames.js';
 
-const DT = 1 / 60, LAG = 0.18, N = 300;
-/** what a good player wants the button to be, from what is drawn */
+const DT = 1 / 60, LAG = 0.18, N = 300, UP = -Math.PI / 2;
+/** what a good player wants the button to be, from what is drawn. Presses that must be timed are aimed ahead (a player leads a
+ *  turning needle) with some scatter; those that answer a sign (the compass) come LAG late. */
 const WANT = {
-  crown: (S) => (S.down_ ? S.lead + (34 + S.df * 30) * S.pace * LAG < S.fy - (S.err || 0) : !S.up_ && S.wait <= 0 && !S.held),
-  free: (S) => S.y + S.v * 0.22 > S.fy,
-  reef: (S) => S.phase === 'calm' && S.ten < 0.8,
-  lantern: (S, g, m) => {
-    if (S.phase !== 'give') return false;
-    if (S.press >= 0) return S.press < (S.seq[S.at] ? LONG_PRESS + 0.1 : 0.08);
-    m.gap = (m.gap || 0) + DT; if (m.gap < 0.3) return false; m.gap = 0; return true;
+  crown: (S, G, m) => {
+    const w = S.tum[S.at]; m.cool = (m.cool || 0) - DT;
+    if (m.cool > 0) return false;
+    if (Math.abs(angDiff(w.a + w.v * (m.err || 0), UP)) < Math.abs(w.v) * DT) { m.cool = 0.35; m.err = (Math.random() - 0.5) * 0.14; return true; }
+    return false;
   },
-  drowned: (S, g, m) => { m.gap = (m.gap || 0) + DT; if (!S.falls || S.dur - S.t0 < WARN * 0.6 || S.t0 < 0.1) return false; if (m.gap < 0.2) return false; m.gap = 0; return true; },
+  free: (S) => S.y + S.v * 0.3 < S.fy,
+  reef: (S, G, m) => {
+    if (S.rest) return false;
+    if (S.held) return true;
+    const dist = (S.top * S.top) / (2 * BRAKE) * S.pace, to = (((UP - S.a) * S.dir) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    const d = (dist + (m.err ?? 0)) % (Math.PI * 2);
+    if (S.v >= S.top && Math.abs(angDiff(to, d)) < S.v * DT) { m.err = (Math.random() - 0.5) * 0.3; return true; }
+    return false;
+  },
+  lantern: (S, G, m) => {
+    m.cool = (m.cool || 0) - DT;
+    const d = angDiff(S.a, S.fa);
+    if (m.cool <= 0 && d >= (m.err || 0) && d < 0.3) { m.cool = 0.5; m.err = (Math.random() - 0.5) * 0.16; return true; }
+    return false;
+  },
+  drowned: (S, G, m) => {
+    m.seen = S.phase === 'rest' && Math.abs(angDiff(S.a, S.fa)) < 0.2 ? (m.seen || 0) + DT : 0;
+    return m.seen > LAG + 0.1 && m.seen < LAG + 0.16;
+  },
 };
 const HANDS = {
-  good: (id) => { const q = [], m = {}; return (S, g) => { q.push(WANT[id](S, g, m)); return q.length > LAG / DT ? q.shift() : false; }; },
-  // the lantern's and the drowned's presses are measured, so their lag is in the gap already
+  good: (id) => { const m = {}; return (S, G) => WANT[id](S, G, m); },
   mash: () => { let t = 0; return () => (t += DT) % 0.24 < 0.12; },
   hold: () => () => true,
 };
@@ -26,9 +42,9 @@ function play(id, df, hand, wrong) {
   const G = GAMES[id], S = newFight({ df, wrong }); G.init(S);
   const h = HANDS[hand](id); let was = false;
   for (let t = 0; t < 120; t += DT) {
-    const now = id === 'lantern' && hand === 'good' ? WANT.lantern(S, G, S.bot || (S.bot = {})) : h(S, G);
-    if (now && !was) { S.held = true; G.down(S); if (id === 'crown') S.err = (Math.random() - 0.5) * 5; }
-    if (!now && was && S.held) { S.held = false; G.up(S); }
+    const now = h(S, G);
+    if (now && !was) { S.held = true; G.down(S); }
+    if (!now && was) { S.held = false; G.up(S); }
     was = now;
     const end = stepFight(G, S, DT);
     if (end) return { won: end === 'won', t };

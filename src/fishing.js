@@ -244,7 +244,7 @@ export class Fishing {
   }
   /** another sea, another fight (fishgames.js): its tip the first times, after that only its name */
   startGame(df) {
-    const G = this.game, tk = `tip:fight:${this.env.region}`, tell = (state.hints[tk] || 0) < RING_TIP_TIMES;
+    const G = this.game, tk = `tip:dial:${this.env.region}`, tell = (state.hints[tk] || 0) < RING_TIP_TIMES;
     if (tell) state.hints[tk] = (state.hints[tk] || 0) + 1;
     this.fight = newFight({ df, wrong: this.wrong, rough: !!this.env.rough, note: (k) => { if (this.cb.onStrike) this.cb.onStrike(k); } });
     G.init(this.fight);
@@ -381,29 +381,47 @@ export class Fishing {
     this.msg.className = this.mode === 'bite' ? 'blink' : '';
     this.msg.textContent = this.mode === 'wait' ? 'Line in the water... (C pulls it in)' : this.mode === 'bite' ? (this.fish.dark ? 'SOMETHING PULLS BACK! Press C / Space!' : 'BITE! Press C / Space!')
       : this.say ?? RING_KINDS[this.kind || 'calm'].tip;
-    if (this.mode === 'reel') { if (this.game) drawFight(this.game, this.fight, this.rg); else this.drawRing(); }
+    if (this.mode === 'reel') { if (this.game) drawFight(this.game, this.fight, this.rg, this.brassFrame()); else this.drawRing(); }
+  }
+
+  /** once: the still parts of the ring, and where each pixel lies on the dial */
+  ringParts() {
+    if (this.ringArt) return this.ringArt;
+    const S = 128, C = 63.5, g = this.rg;
+    const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d', { willReadFrequently: true }); paint(c, RING, 12, 12);
+    const px = c.getImageData(0, 0, S, S), n = S * S, R = new Float32Array(n), A = new Float32Array(n), curl = [], track = [], brass = [];
+    for (let i = 0; i < n; i++) {
+      const x = i % S - C, y = Math.floor(i / S) - C, r = R[i] = Math.hypot(x, y), a = A[i] = Math.atan2(y, x), [pr, pg, pb] = px.data.subarray(i * 4, i * 4 + 3);
+      const pink = pr > pg * 1.35 && pb > pg * 1.12 && pr > 34, inside = r < 30.4 && r > 9 && pr > 34;   // the curls, and the pink on the brass
+      if (pink || inside) curl.push([i, 1 + Math.floor(((a + 6.5) * 2.6) % 4)]);
+      else if (r > 34 && r < 44 && pr < 34) track.push(i);
+      else if (r > 31 && r < 34.4 && pr > 90) brass.push(i);
+    }
+    // under each curl pixel: the brass beside it, or the dark of the dial
+    const odd = new Set(curl.map((q) => q[0])), under = curl.map(([i, at]) => {
+      let j = -1; if (R[i] > 44.5 || R[i] < 9) for (const o of [1, -1, S, -S, 2, -2, 2 * S, -2 * S, S + 1, -S - 1, 3, -3, 3 * S, -3 * S]) if (!odd.has(i + o) && px.data[(i + o) * 4 + 3] && px.data[(i + o) * 4] > 70) { j = i + o; break; }
+      return j < 0 ? 0x120c1c : px.data[j * 4] << 16 | px.data[j * 4 + 1] << 8 | px.data[j * 4 + 2];
+    });
+    return (this.ringArt = { under, px, R, A, curl, track, brass, out: g.createImageData(S, S) });
+  }
+
+  /** the ring's brass alone, the dial cut out of it, for the other seas' instruments (fishgames.js). Its curls gather as on the ring */
+  brassFrame() {
+    const dark = this.wrong, step = dark ? 4 : eerieNow(), key = `${step}${dark ? 'd' : ''}`;
+    if (this.brass && this.brass.key === key) return this.brass.cv;
+    const { px, R, curl, under } = this.ringParts(), d = new Uint8ClampedArray(px.data);
+    const put = (i, h, v = 1) => { i *= 4; d[i] += ((h >> 16) - d[i]) * v; d[i + 1] += ((h >> 8 & 255) - d[i + 1]) * v; d[i + 2] += ((h & 255) - d[i + 2]) * v; };
+    curl.forEach(([i, at], n) => { if (at > step) put(i, under[n]); else if (dark) put(i, 0xff30c8, 0.7); });
+    for (let i = 0; i < R.length; i++) if (R[i] < 43.5) d[i * 4 + 3] = 0;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; cv.getContext('2d').putImageData(new ImageData(d, 128, 128), 0, 0);
+    this.brass = { key, cv };
+    return cv;
   }
 
   /** the bite ring (the owner's art, 2026-12-23): the brass and the curls from iconart.js, the marks, the meter and the needle drawn live, pixel by pixel */
   drawRing() {
     const S = 128, C = 63.5, g = this.rg, dark = this.wrong, K = this.kind || 'calm';
-    if (!this.ringArt) {   // once: the still parts, and where each pixel lies on the dial
-      const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d', { willReadFrequently: true }); paint(c, RING, 12, 12);
-      const px = c.getImageData(0, 0, S, S), n = S * S, R = new Float32Array(n), A = new Float32Array(n), curl = [], track = [], brass = [];
-      for (let i = 0; i < n; i++) {
-        const x = i % S - C, y = Math.floor(i / S) - C, r = R[i] = Math.hypot(x, y), a = A[i] = Math.atan2(y, x), [pr, pg, pb] = px.data.subarray(i * 4, i * 4 + 3);
-        const pink = pr > pg * 1.35 && pb > pg * 1.12 && pr > 34, inside = r < 30.4 && r > 9 && pr > 34;   // the curls, and the pink on the brass
-        if (pink || inside) curl.push([i, 1 + Math.floor(((a + 6.5) * 2.6) % 4)]);
-        else if (r > 34 && r < 44 && pr < 34) track.push(i);
-        else if (r > 31 && r < 34.4 && pr > 90) brass.push(i);
-      }
-      // under each curl pixel: the brass beside it, or the dark of the dial
-      const odd = new Set(curl.map((q) => q[0])), under = curl.map(([i, at]) => {
-        let j = -1; if (R[i] > 44.5 || R[i] < 9) for (const o of [1, -1, S, -S, 2, -2, 2 * S, -2 * S, S + 1, -S - 1, 3, -3, 3 * S, -3 * S]) if (!odd.has(i + o) && px.data[(i + o) * 4 + 3] && px.data[(i + o) * 4] > 70) { j = i + o; break; }
-        return j < 0 ? 0x120c1c : px.data[j * 4] << 16 | px.data[j * 4 + 1] << 8 | px.data[j * 4 + 2];
-      });
-      this.ringArt = { under, px, R, A, curl, track, brass, out: g.createImageData(S, S) };
-    }
+    this.ringParts();
     const { under, px, R, A, curl, track, brass, out } = this.ringArt, d = out.data; d.set(px.data);
     const put = (i, h, v = 1) => { i *= 4; d[i] += ((h >> 16) - d[i]) * v; d[i + 1] += ((h >> 8 & 255) - d[i + 1]) * v; d[i + 2] += ((h & 255) - d[i + 2]) * v; d[i + 3] = 255; };
     if (K !== 'calm') { const h = parseInt(RING_KINDS[K].ring.slice(1), 16); for (const i of track) put(i, h, 0.75); }   // the water this fish is in
