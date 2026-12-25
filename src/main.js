@@ -840,7 +840,8 @@ if (DEV) {
   rt.devBar.querySelector('select').addEventListener('change', (e) => { devQuest(+e.target.value); e.target.blur(); });
   setInterval(devBarRender, 500);
 }
-window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space' || e.code === 'KeyC') fishing.hold = false; });
+window.addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Space' || e.code === 'KeyC') fishing.release(); });
+for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, () => fishing.release());   // a click or a finger on the fishing panel lets go too
 window.addEventListener('blur', () => { if (rt.started && !rt.modal && !params.get('shot') && !(studio && studio.popped)) openModal('pause'); });   // the studio window may take focus: keep playing
 titleEl.addEventListener('pointerdown', () => { if (!rt.titleScene) begin(); });   // with the live title, only Set sail starts
 initCamera1();   // (ui/camera.js)
@@ -853,7 +854,7 @@ for (const [id, k] of [['tL', 'L'], ['tR', 'R'], ['tU', 'U'], ['tD', 'D']]) {
 }
 $('tE').addEventListener('pointerdown', (e) => { begin(); if (rt.modal === 'harbour') closeModal(); else if (digGame.active) digGame.press(); else tryInteract(); e.preventDefault(); });
 $('tC').addEventListener('pointerdown', (e) => { begin(); if (fishing.active) { fishing.hold = true; fishing.press(true); } else fishing.press(); e.preventDefault(); });
-$('tC').addEventListener('pointerup', () => { fishing.hold = false; });
+$('tC').addEventListener('pointerup', () => { fishing.release(); });
 $('tX').addEventListener('pointerdown', (e) => { begin(); fireCannons(); e.preventDefault(); });
 // the phone's extra buttons: the log and chart (M), the oars (G), the shot (B): the same as the keys
 for (const [id, code] of [['tM', 'KeyM'], ['tG', 'KeyG'], ['tB', 'KeyB']]) $(id).addEventListener('pointerdown', (e) => { begin(); window.dispatchEvent(new KeyboardEvent('keydown', { code, key: code.slice(3).toLowerCase() })); window.dispatchEvent(new KeyboardEvent('keyup', { code })); e.preventDefault(); });

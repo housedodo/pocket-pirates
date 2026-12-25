@@ -338,6 +338,9 @@ purple and magenta cosmic horror as dread rises.
   with notched 4 px frames, striped hard meters, square pips and sparks, arcs and needles stepped in 4 px squares; pop-up words
   rise in whole pixels and are never scaled or faded. Their title has a hard pixel outline, the line and Leave button are a
   `.panel` and a `.btn`.
+- **The other seas' fishing fights** (2026-12-25, `fishgames.js`): brass instruments in the bite ring's own frame (its dial cut out,
+  `fishing.js brassFrame`), hard pixels, the catch a blue arc round the dial's edge, three square misses as on the ring. Each face takes
+  its sea's water: Crown cobalt, Free Cays emerald, Reef deep jade, Lantern smoke, Drowned lead-grey. Purple and pink only when the fish is wrong.
 
 - Dice: the Lady's d20 is yellowed bone with a dark red 1. The check die starts pale bone and darkens in four steps to
   stained bone with a blood-dark 1; same carved numbers, same pixel texture. Never a new colour, only age.

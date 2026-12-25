@@ -16,6 +16,7 @@ area only when the task says so or when the change crosses over (then say which 
 - **Rule:** never resolve a storyline casually; add to PROGRESS.md when a feature or beat lands; horror is implied, never explained; keep HUD text minimal. After changing player-facing text run `python3 scripts/story_export.py`. A change to `MAIN_GOALS` needs the checks in RULES.md rule 30.
 
 - `src/systems/yard.js`, `gather.js`, `ownyard.js`, `src/ui/yardcards.js` (gameplay: recipes, gathering ashore, your own yard), `src/ui/bench.js` (gameplay: the building minigame), `src/systems/hands.js` (gameplay: who goes to Haven Hesk).
+- `src/fishgames.js` (gameplay: the fishing fight of each sea but home; no imports, checked by `scripts/fishgame_checks.mjs`).
 
 ## Audio (sound and music)
 - **Docs:** `docs/AUDIO.md`, `docs/SOUNDTRACK_BRIEF.md`, `public/audio/README.md`.

@@ -9,6 +9,7 @@ import { clamp, smoothstep } from './util.js';
 import { state } from './core/state.js';
 import { rt } from './core/runtime.js';
 import { MARK_FISH } from './regions.js';
+import { GAMES, newFight, stepFight, drawFight } from './fishgames.js';
 // how the line forgives (SYSTEMS_FEEL G-05, G-06, G-21; numbers to tune by hand)
 export const FISH_START_SPEED = 2.5;   // the power meter starts once she is this slow; C under way drops the anchor first
 export const FISH_PENDING_MAX = 8;     // s: C under way gives up if she has not slowed by then
@@ -23,6 +24,7 @@ const _base = new THREE.Vector3(), _tip = new THREE.Vector3();   // scratch for 
 // heart. Each hit pulls the catch meter up and flips the needle; dawdle and the fish drags the meter back down. Bigger fish
 // turn the needle faster and give smaller, fewer marks; dark fish (and dread) make the marks drift and the needle stall.
 // It can go wrong three ways: too slow on the bite, three strikes on empty water, or the meter runs dry.
+// That ring is Home Sound's (and the still water's, and the bright fish's). Every other sea has its own fight: fishgames.js.
 // Fish are sold at harbours.
 // Species drift from cheerful to wrong with dread.
 export const FISH = [
@@ -204,7 +206,7 @@ export class Fishing {
     this.cb.onStart();
   }
   cancel(text) {
-    this.mode = 'idle'; this.pending = null; this.early = null; this.suspended = false; this.bobber.visible = false; this.line.visible = false; this.rod.visible = false; this.ui.style.display = 'none';
+    this.mode = 'idle'; this.game = this.fight = null; this.pending = null; this.early = null; this.suspended = false; this.bobber.visible = false; this.line.visible = false; this.rod.visible = false; this.ui.style.display = 'none';
   }
   pick(ctx) {
     if (ctx.env && ctx.env.colour && Math.random() < 0.7) { this.env = ctx.env; return BRIGHT_FISH; }   // in the wrong water most bites are the wrong fish
@@ -222,13 +224,15 @@ export class Fishing {
     return list[0];
   }
   /** a menu opened: the line waits under it (G-01); the clock is stopped, so only the panel is hidden */
-  suspend() { if (this.active || this.pending) { this.suspended = true; this.ui.style.display = 'none'; } }
+  suspend() { if (this.fight) this.release(); if (this.active || this.pending) { this.suspended = true; this.ui.style.display = 'none'; } }
   resume() { this.suspended = false; }
   hook() {
     this.mode = 'reel'; this.early = null;
     const f = this.fish, df = this.diff = Math.min(0.97, f.diff + (this.power || 0) * 0.12);
     this.a = -Math.PI / 2; this.dir = 1; this.speed = 2.0 + df * 2.3; this.meter = 0.35; this.miss = 0; this.flash = 0; this.stall = 0;
     this.drain = 0.02 + df * 0.02; this.wrong = !!f.dark || (this.cb.getCtx().dread || 0) > 0.5;
+    this.hold = false; this.game = (!f.bright && this.env && !this.env.still && GAMES[this.env.region]) || null;
+    if (this.game) { this.startGame(df); return; }
     this.kind = this.fish.bright ? 'calm' : ringKind(this.env, this.lastCtx || {});
     this.zones = []; this.snags = []; this.strain = 0; this.pulse = 0; this.hold = false;
     if (this.kind === 'deep') { this.speed *= 0.6; this.drain *= 0.8; }
@@ -237,6 +241,24 @@ export class Fishing {
     const R = RING_KINDS[this.kind], tk = `tip:ring:${this.kind}`, tell = (state.hints[tk] || 0) < RING_TIP_TIMES;
     if (tell) state.hints[tk] = (state.hints[tk] || 0) + 1;
     this.say = tell ? (R.name ? `${R.name}. ${R.tip}` : R.tip) : R.name;
+  }
+  /** another sea, another fight (fishgames.js): its tip the first times, after that only its name */
+  startGame(df) {
+    const G = this.game, tk = `tip:dial:${this.env.region}`, tell = (state.hints[tk] || 0) < RING_TIP_TIMES;
+    if (tell) state.hints[tk] = (state.hints[tk] || 0) + 1;
+    this.fight = newFight({ df, wrong: this.wrong, rough: !!this.env.rough, note: (k) => { if (this.cb.onStrike) this.cb.onStrike(k); } });
+    G.init(this.fight);
+    this.say = this.fight.say = tell ? `${G.name}. ${G.tip}` : G.name;
+  }
+  /** C / Space / the finger came up */
+  release() {
+    this.hold = false;
+    const S = this.fight;
+    if (!S) return;
+    if (this.mode !== 'reel' || !this.game || !S.held) { S.held = false; return; }
+    S.held = false;
+    if (this.suspended) return;   // let go behind a menu: nothing happens
+    this.game.up(S); this.say = S.say;
   }
   /** a free place on the ring for an arc of this length, away from the other marks (and the needle) */
   freeSpot(len) {
@@ -252,6 +274,7 @@ export class Fishing {
   addSnag() { const len = rnd(0.45, 0.7); this.snags.push({ a0: this.freeSpot(len), len }); }
   /** C / Space while the ring turns */
   strike() {
+    if (this.game) { const S = this.fight; S.held = this.hold = true; this.game.down(S); this.say = S.say; return; }
     if (this.kind === 'deep') { this.hold = true; return; }   // deep water: the fight is a hold, not a tap (reel handles it)
     const snag = (this.snags || []).find((z) => Math.abs(angDiff(this.a, z.a0 + z.len / 2)) < z.len / 2);   // red is never forgiven
     const tol = (this.stall > 0 ? 0 : this.speed * (this.surge || 1)) * STRIKE_TOL;   // the needle's travel in STRIKE_TOL, either way
@@ -358,29 +381,47 @@ export class Fishing {
     this.msg.className = this.mode === 'bite' ? 'blink' : '';
     this.msg.textContent = this.mode === 'wait' ? 'Line in the water... (C pulls it in)' : this.mode === 'bite' ? (this.fish.dark ? 'SOMETHING PULLS BACK! Press C / Space!' : 'BITE! Press C / Space!')
       : this.say ?? RING_KINDS[this.kind || 'calm'].tip;
-    if (this.mode === 'reel') this.drawRing();
+    if (this.mode === 'reel') { if (this.game) drawFight(this.game, this.fight, this.rg, this.brassFrame()); else this.drawRing(); }
+  }
+
+  /** once: the still parts of the ring, and where each pixel lies on the dial */
+  ringParts() {
+    if (this.ringArt) return this.ringArt;
+    const S = 128, C = 63.5, g = this.rg;
+    const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d', { willReadFrequently: true }); paint(c, RING, 12, 12);
+    const px = c.getImageData(0, 0, S, S), n = S * S, R = new Float32Array(n), A = new Float32Array(n), curl = [], track = [], brass = [];
+    for (let i = 0; i < n; i++) {
+      const x = i % S - C, y = Math.floor(i / S) - C, r = R[i] = Math.hypot(x, y), a = A[i] = Math.atan2(y, x), [pr, pg, pb] = px.data.subarray(i * 4, i * 4 + 3);
+      const pink = pr > pg * 1.35 && pb > pg * 1.12 && pr > 34, inside = r < 30.4 && r > 9 && pr > 34;   // the curls, and the pink on the brass
+      if (pink || inside) curl.push([i, 1 + Math.floor(((a + 6.5) * 2.6) % 4)]);
+      else if (r > 34 && r < 44 && pr < 34) track.push(i);
+      else if (r > 31 && r < 34.4 && pr > 90) brass.push(i);
+    }
+    // under each curl pixel: the brass beside it, or the dark of the dial
+    const odd = new Set(curl.map((q) => q[0])), under = curl.map(([i, at]) => {
+      let j = -1; if (R[i] > 44.5 || R[i] < 9) for (const o of [1, -1, S, -S, 2, -2, 2 * S, -2 * S, S + 1, -S - 1, 3, -3, 3 * S, -3 * S]) if (!odd.has(i + o) && px.data[(i + o) * 4 + 3] && px.data[(i + o) * 4] > 70) { j = i + o; break; }
+      return j < 0 ? 0x120c1c : px.data[j * 4] << 16 | px.data[j * 4 + 1] << 8 | px.data[j * 4 + 2];
+    });
+    return (this.ringArt = { under, px, R, A, curl, track, brass, out: g.createImageData(S, S) });
+  }
+
+  /** the ring's brass alone, the dial cut out of it, for the other seas' instruments (fishgames.js). Its curls gather as on the ring */
+  brassFrame() {
+    const dark = this.wrong, step = dark ? 4 : eerieNow(), key = `${step}${dark ? 'd' : ''}`;
+    if (this.brass && this.brass.key === key) return this.brass.cv;
+    const { px, R, curl, under } = this.ringParts(), d = new Uint8ClampedArray(px.data);
+    const put = (i, h, v = 1) => { i *= 4; d[i] += ((h >> 16) - d[i]) * v; d[i + 1] += ((h >> 8 & 255) - d[i + 1]) * v; d[i + 2] += ((h & 255) - d[i + 2]) * v; };
+    curl.forEach(([i, at], n) => { if (at > step) put(i, under[n]); else if (dark) put(i, 0xff30c8, 0.7); });
+    for (let i = 0; i < R.length; i++) if (R[i] < 43.5) d[i * 4 + 3] = 0;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; cv.getContext('2d').putImageData(new ImageData(d, 128, 128), 0, 0);
+    this.brass = { key, cv };
+    return cv;
   }
 
   /** the bite ring (the owner's art, 2026-12-23): the brass and the curls from iconart.js, the marks, the meter and the needle drawn live, pixel by pixel */
   drawRing() {
     const S = 128, C = 63.5, g = this.rg, dark = this.wrong, K = this.kind || 'calm';
-    if (!this.ringArt) {   // once: the still parts, and where each pixel lies on the dial
-      const cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d', { willReadFrequently: true }); paint(c, RING, 12, 12);
-      const px = c.getImageData(0, 0, S, S), n = S * S, R = new Float32Array(n), A = new Float32Array(n), curl = [], track = [], brass = [];
-      for (let i = 0; i < n; i++) {
-        const x = i % S - C, y = Math.floor(i / S) - C, r = R[i] = Math.hypot(x, y), a = A[i] = Math.atan2(y, x), [pr, pg, pb] = px.data.subarray(i * 4, i * 4 + 3);
-        const pink = pr > pg * 1.35 && pb > pg * 1.12 && pr > 34, inside = r < 30.4 && r > 9 && pr > 34;   // the curls, and the pink on the brass
-        if (pink || inside) curl.push([i, 1 + Math.floor(((a + 6.5) * 2.6) % 4)]);
-        else if (r > 34 && r < 44 && pr < 34) track.push(i);
-        else if (r > 31 && r < 34.4 && pr > 90) brass.push(i);
-      }
-      // under each curl pixel: the brass beside it, or the dark of the dial
-      const odd = new Set(curl.map((q) => q[0])), under = curl.map(([i, at]) => {
-        let j = -1; if (R[i] > 44.5 || R[i] < 9) for (const o of [1, -1, S, -S, 2, -2, 2 * S, -2 * S, S + 1, -S - 1, 3, -3, 3 * S, -3 * S]) if (!odd.has(i + o) && px.data[(i + o) * 4 + 3] && px.data[(i + o) * 4] > 70) { j = i + o; break; }
-        return j < 0 ? 0x120c1c : px.data[j * 4] << 16 | px.data[j * 4 + 1] << 8 | px.data[j * 4 + 2];
-      });
-      this.ringArt = { under, px, R, A, curl, track, brass, out: g.createImageData(S, S) };
-    }
+    this.ringParts();
     const { under, px, R, A, curl, track, brass, out } = this.ringArt, d = out.data; d.set(px.data);
     const put = (i, h, v = 1) => { i *= 4; d[i] += ((h >> 16) - d[i]) * v; d[i + 1] += ((h >> 8 & 255) - d[i + 1]) * v; d[i + 2] += ((h & 255) - d[i + 2]) * v; d[i + 3] = 255; };
     if (K !== 'calm') { const h = parseInt(RING_KINDS[K].ring.slice(1), 16); for (const i of track) put(i, h, 0.75); }   // the water this fish is in
@@ -415,6 +456,11 @@ export class Fishing {
   }
 
   reel(dt) {
+    if (this.game) {
+      const end = stepFight(this.game, this.fight, dt); this.say = this.fight.say;
+      if (end) this.finish(end === 'won', end);
+      return;
+    }
     this.flash = Math.max(0, this.flash - dt);
     const K = this.kind || 'calm';
     if (this.wrong && this.stall <= 0 && Math.random() < dt * 0.25) this.stall = 0.6;   // the needle stops, and looks back
