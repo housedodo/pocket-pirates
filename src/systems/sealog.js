@@ -3,6 +3,7 @@
 // Two frames stay blank until deep water shows what goes in them (the long shadow under the keel, the cold lights below); they are
 // never labelled until then. Fed by fauna.js onSpot (dolphins, turtles, whales, migration, flying fish) and sealife.js (rt.seaSpot:
 // weed, a log with its bird, jellyfish).
+import { SEA_THINGS } from '../seathings.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { regionAt } from '../regions.js';
@@ -15,8 +16,8 @@ export const SEALOG = [
   { id: 'whales', name: 'A whale', note: 'the spout first, then the back', rows: ['...#.#....', '....#.....', '..#####...', '.#++++###.', '##++++++##', '.#######.#', '..........'] },
   { id: 'migration', name: 'Whales, going east', note: 'every one the same way', rows: ['..#...#...', '.###.###..', '##+####+#.', '.#####.###', '...#####..', '..#++++##.', '...####...'] },
   { id: 'jelly', name: 'Jellyfish', note: 'a bloom, just under the water', rows: ['..........', '..####....', '.#++++#...', '.######...', '..#.#.#...', '..#.#..#..', '.#..#.#...'] },
-  { id: 'logbird', name: 'A bird on a log', note: 'resting a long way from land', rows: ['....##....', '...####...', '....##+...', '....#.....', '##########', '#++++++++#', '##########'] },
-  { id: 'weed', name: 'Drift weed', note: 'going down the wind', rows: ['..........', '.#..#..#..', '..##.##...', '.#.##.#.#.', '..#..##...', '.#.##..#..', '..........'] },
+  { id: 'logbird', name: 'A bird on the water', note: 'resting a long way from land', rows: ['..........', '......##..', '.....####.', '.#######..', '.#+++++#..', '..#####...', '+..++..++.'] },
+  { id: 'weed', gone: !SEA_THINGS.weedAndLogs, name: 'Drift weed', note: 'going down the wind', rows: ['..........', '.#..#..#..', '..##.##...', '.#.##.#.#.', '..#..##...', '.#.##..#..', '..........'] },
   // the deep two: blank frames until met in deep water
   { id: 'shadow', name: 'The long shadow', note: 'under the keel, longer than the ship', deep: true, rows: ['..........', '..........', '++++++++++', '##########', '##########', '++++++++++', '..........'] },
   { id: 'lights', name: 'Lights below', note: 'cold, and keeping pace', deep: true, rows: ['..........', '.+......+.', '..........', '....+.....', '.+.......+', '......+...', '..+.......'] },
@@ -44,7 +45,7 @@ const WATER = { home: 'Tama Sound', crown: 'Crown waters', free: 'the Cays', ree
 export function partSeaLife(h3) {
   const L = log();
   if (!Object.keys(L).length) return null;
-  const tiles = SEALOG.map((e) => {
+  const tiles = SEALOG.filter((e) => !e.gone || L[e.id]).map((e) => {
     const s = L[e.id];
     if (!s) return `<div class="sketch blank"><i></i><b>${e.deep ? '' : '...'}</b></div>`;
     return `<div class="sketch"><img src="${sketchUrl(e)}" alt=""><b>${e.name}</b><small>${e.note}<br>day ${s.day + 1}${WATER[s.w] ? ', ' + WATER[s.w] : ''}</small></div>`;

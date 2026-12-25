@@ -7,6 +7,7 @@ import { params, store, saved, DEV, session, SAVE_KEY, THREADS_KEY } from '../co
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { $ } from './dom.js';
+import { warnBetween } from './between.js';
 
 export let titleEl, introWanted;   // set by the init function(s) below, at the point in boot where main.js had them
 
@@ -29,7 +30,7 @@ export function startTitle() {
   $('tNew').style.display = saved ? '' : 'none';
   const over = overTitle();   // a closed voyage: Begin again / Go back to the table (systems/endgame.js)
   document.fonts.load("86px 'Pirata One'").then(() => drawTitleLogo($('titleLogo')));
-  if (!over) setTimeout(() => $('tSail').focus(), 50);
+  if (!over) { warnBetween('title', titleItems()); setTimeout(() => $('tSail').focus(), 50); }
 }
 export function titleCam(dt) {
   const ts = rt.titleScene, [ang, dist, hgt, lookY] = ts.sc.cam; ts.t += dt;

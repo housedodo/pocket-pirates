@@ -1,3 +1,4 @@
+import { SEA_THINGS } from './seathings.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -139,6 +140,7 @@ export class SeaFeatures {
     const dread = dreadAtDistance(Math.hypot(bx, bz));
     const add = (o) => { items.push(o); if (o.mesh) this.scene.add(o.mesh); };
 
+    if (roll < 0.1 && !SEA_THINGS.flotsam) return items;
     if (roll < 0.1) {   // floating salvage is a small treat, not litter
       const n = 1 + Math.floor(rng() * 2);
       for (let i = 0; i < n; i++) {
@@ -152,7 +154,7 @@ export class SeaFeatures {
       if (!this.collected.has(id)) {
         const m = new THREE.Mesh(bottleGeo, mats.wreck); m.scale.setScalar(1.8);
         const glint = new THREE.Mesh(glintGeo, mats.props); this.scene.add(glint);
-        add({ type: 'bottle', id, x: bx, z: bz, mesh: m, glint, phase: rng() * 6, dread });
+        add({ type: 'bottle', id, x: bx, z: bz, mesh: m, glint, phase: rng() * 6, dread, few: hash2(cx, cz, 41) % 3 === 0 });
       }
     } else if (roll < 0.46) {   // nothing: open water (the random wrecks are gone: systems/wrecks.js puts six named ones in fixed places)
     } else if (roll < 0.54 && dread > 0.08) {   // open water too: the whirlpools that sat here are gone (2026-12-14); the roll is kept so every other cell stays as it was
@@ -195,6 +197,9 @@ export class SeaFeatures {
         const o = items[i], d = Math.hypot(o.x - ship.pos.x, o.z - ship.pos.z);
         switch (o.type) {
           case 'barrel': case 'bottle': {
+            if (o.type === 'bottle' && !SEA_THINGS.looseBottles) {   // it is there only while it has something to say (main.js)
+              const on = !!(this.bottleSpeaks && this.bottleSpeaks(o)); o.mesh.visible = on; if (!on) { if (o.glint) o.glint.visible = false; break; }
+            }
             if (o.ttl != null && (o.ttl -= dt) <= 0) { this.scene.remove(o.mesh); items.splice(i, 1); break; }   // gone under
             o.mesh.position.set(o.x, waveHeight(o.x, o.z, t, wave) + 0.1, o.z);
             o.mesh.rotation.set(Math.sin(t * 1.3 + o.phase) * 0.25, t * 0.2 + o.phase, Math.cos(t * 1.1 + o.phase) * 0.3 + (o.type === 'bottle' ? 1.1 : 0));

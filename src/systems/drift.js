@@ -16,6 +16,7 @@ import { psxMaterial } from '../psx.js';
 import { waveHeight } from '../ocean.js';
 import { hash2, mulberry32 } from '../util.js';
 import { state } from '../core/state.js';
+import { SEA_THINGS } from '../seathings.js';
 import { rt, G } from '../core/runtime.js';
 import { chip, coins, written } from '../ui/tell.js';
 import { shoreR, terrainHeight } from '../world.js';
@@ -137,7 +138,7 @@ function findOf(P, x, z) {
 }
 /** the things lying on island d's beach now, as finds for a dug chest (finds.js), or null. Taking one marks it taken. */
 export function driftFind(world, d) {
-  world = world || W; if (!FULL() || !d || !world) return null;
+  world = world || W; if (!FULL() || !SEA_THINGS.flotsam || !d || !world) return null;
   const list = driftNear(world, d.x, d.z, d.r * 1.3 + 20, (state.dayN || 0) + (state.time || 0), 60).filter((o) => o.ashore && o.P.beach && o.P.beach.id === d.id);
   if (!list.length) return null;
   const o = list[0], f = findOf(o.P, o.x, o.z);
@@ -181,7 +182,7 @@ export class Drift {
     G.drift = { throwBottle, thrownFate: (id) => thrownFate(world, id), near: (x, z, r) => driftNear(world, x, z, r, (state.dayN || 0) + (state.time || 0), 400, []).map((o) => ({ id: o.P.id, kind: o.P.kind, x: o.x, z: o.z, ashore: o.ashore })), live: () => this.live.length };
   }
   update(dt, t, ctx) {
-    if (!FULL()) return;
+    if (!FULL() || !SEA_THINGS.flotsam) return;   // nothing adrift, nothing on the beaches
     this.t += dt; this.scanT -= dt;
     const { ship, wave } = ctx, D = (state.dayN || 0) + (state.time || 0), hide = !!rt.edge;
     if (this.scanT <= 0) { this.scanT = 1; this.live = driftNear(this.world, ship.pos.x, ship.pos.z, DRAW, D, this.first ? 24 : 80, []); this.first = true; }   // what is near, now

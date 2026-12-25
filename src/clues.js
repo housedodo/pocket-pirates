@@ -8,7 +8,7 @@
 export const CLUES = [
   { id: 'CL-C3-a', region: 'home',    q: [4, 5], w: 1, cap: 'tally',   line: 'Tama rang fourteen at noon.' },
   { id: 'CL-C1-a', region: 'crown',   q: [1],    w: 1, cap: 'arrivals', line: 'The ledger at the pier has our name before we came.' },
-  { id: 'CL-K-a',  region: 'home',    q: [3],    w: 2, cap: 'lamp',    line: 'Two white posts. A ship under them.' },
+  { id: 'CL-K-a',  region: 'home',    q: [3],    w: 2, cap: 'lamp',    line: 'Two white rocks. A ship under them.' },
   { id: 'CL-R2-a', region: 'reef',    q: [3, 4], w: 1, cap: 'setdown', line: 'A schooner with a die that has no seven.' },
   { id: 'CL-R1-a', region: 'reef',    q: [3],    w: 1, cap: 'wreckticks', line: 'A cliff of ship names. The top paint is wet.' },
   { id: 'CL-C2-a', region: 'crown',   q: [4, 1], w: 1, cap: 'forecast', line: 'Small numbers beside the black days.' },

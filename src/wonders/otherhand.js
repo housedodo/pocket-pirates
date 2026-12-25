@@ -2,6 +2,7 @@
 // past the Shoals, a route is on the chart that the captain never drew: a dashed line in a faded rust ink, not the chart's own, from
 // Tama's southern water out over bare sheet to a small cross. At the cross a buoy rides in open water, a little red rag on it. When
 // the ship comes to it the route is no longer on the chart, as if it never was (wonderDone). The buoy stays.
+import { SEA_THINGS } from '../seathings.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { Builder } from '../builder.js';
@@ -57,7 +58,7 @@ export class OtherHand {
     const st = state.story;
     if (!st.otherHand && wonderLeft('otherhand') && (st.reach || 0) >= HAND.REACH && gateRadius(state, false) >= HAND.GATE) st.otherHand = 1;
     const d = Math.hypot(ship.pos.x - END[0], ship.pos.z - END[1]);
-    if (d < 700 && !this.buoy) this.buoy = this.buildBuoy();
+    if (SEA_THINGS.buoys && d < 700 && !this.buoy) this.buoy = this.buildBuoy();
     if (this.buoy) {
       this.buoy.visible = d < 700;
       const t = waveT;

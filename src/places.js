@@ -13,7 +13,7 @@ import { tableOpen } from './clues.js';
 // once: the first visit; again: later visits (null = nothing more to take); every: days between repeat gifts
 const VISITS = {
   crag: {
-    once: { note: 'The Grey Tooth: a tin box, a list of ships; KESTREL crossed out. Inside the box a drawing: a white post exactly in front of the Tooth.', chart: ['ribs', 'bell'] },
+    once: { note: 'The Grey Tooth: a tin box, a list of ships; KESTREL crossed out. Inside the box a drawing: a white rock exactly in front of the Tooth.', chart: ['ribs', 'bell'] },
     again: '',
   },
   bell: {

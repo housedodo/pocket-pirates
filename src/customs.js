@@ -4,6 +4,7 @@
 //  - SIGHT: one thing seen on the quay, on the harbourmaster's board (a place laid nearest the sea, the old hitch, a chalk tally...).
 //  - MARA: one remark per region, each once; she stops making it as the dread rises (L-34: her silences say more than a line).
 // Never explains, never resolves a storyline, never names her village. Gates (RULES 6): 'any' and 'full' (always open), 'hut' (full game, after the first throw: only then a candle, a twenty). Nothing here raises a question's level (RULES 32).
+import { SEA_THINGS } from './seathings.js';
 import { hash2 } from './util.js';
 
 export const afterHut = (state) => !!(state.hut && state.hut.rolls && state.hut.rolls.length);
@@ -24,7 +25,7 @@ export const SAY = [
   { id: 'gulls', r: 'any', who: 'oldsalt', g: 'any', text: 'Gulls carry the news. That is why they shout.' },
   { id: 'post', r: 'any', who: 'market', g: 'any', c: (x) => x.job, text: 'The post! Anything for this quay?' },
   // the Crown: lines and books (L-08), the buoys (L-09), the loud bells (L-10), "off the book" (L-06), the old charts (L-03), fog (L-29)
-  { id: 'lane', r: 'crown', who: 'harbourmaster', g: 'any', c: (x) => x.lane, text: 'Between the buoys you are in the book, Captain. Outside them you are weather.' },
+  { id: 'lane', r: 'crown', who: 'harbourmaster', g: 'any', c: (x) => x.lane && SEA_THINGS.buoys, text: 'Between the buoys you are in the book, Captain. Outside them you are weather.' },
   { id: 'clean', r: 'crown', who: 'harbourmaster', g: 'any', text: 'Clean lines, calm water. My father said it, and his.' },
   // lore connections (2026-11-19, docs/proposals/LORE_CONNECTIONS.md; drafts): A, every ledger is a copy, told two ways that disagree
   { id: 'archold', r: 'crown', who: 'harbourmaster', g: 'full', text: 'The archive was here before the Fort. We built the Fort round it.' },
@@ -82,7 +83,7 @@ export const SIGHT = {
     { g: 'any', text: 'Nets drying, gulls, a pie cart. Nothing else, and nobody minds.' },   // Velto and Tama: the plain harbours (L-05)
   ],
   crown: [
-    { g: 'any', text: 'The buoys have been painted again, red and green. The outermost is still wet.' },   // L-09
+    { g: 'any', c: () => SEA_THINGS.buoys, text: 'The buoys have been painted again, red and green. The outermost is still wet.' },   // L-09
     { g: 'any', text: 'On the clerk\'s desk at the end of the pier, two cups. He only ever drinks from one.' },   // L-26
     { g: 'hut', text: 'A clerk has stamped a small twenty in the margin of your papers. For luck, he says.' },   // L-31
   ],
@@ -118,7 +119,7 @@ const WASH_SIGHT = 'Market day. They are washing the chalk off the harbour wall.
 
 /** the lines seen on this harbour's quay today: [{ text, dark }]. x: { region, market } */
 export function sightsAt(state, d, x) {
-  const out = [], pool = (SIGHT[x.region] || []).filter((s) => open(state, s.g));
+  const out = [], pool = (SIGHT[x.region] || []).filter((s) => open(state, s.g) && (!s.c || s.c(x)));
   if (x.region === 'drowned') {   // L-24: the chalk tally of what they kept (regions.js drownedTake keeps it)
     const k = (state.story.drownedKept || []).slice(-3).map((it) => (it.fish ? 'a fish' : it.fruit ? 'some fruit' : it.loot ? it.loot.name.replace(/^From the [a-z ]+: /, '').toLowerCase() : 'something'));
     if (k.length) out.push({ text: `A chalk board on the quay: ${k.map((w) => `KEPT: ${w}.`).join(' ')}`, dark: true });

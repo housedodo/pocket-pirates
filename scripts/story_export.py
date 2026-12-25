@@ -41,6 +41,7 @@ CODES = {  # source file -> (ID code, what it holds)
     'world.js': ('WRL', 'world text'),
     'harbourlife.js': ('HLF', 'residents, dishes, events, fragments, gossip'),
     'localgames.js': ('LGM', 'tavern games'),
+    'ui/between.js': ('WARN', 'the warnings between the menu lines, by homecoming (drafts)'),
     'systems/lostsailors.js': ('LOST', 'the sailors who went mad: three meetings in deep dread'),
     'systems/gearplay.js': ('GEAR', 'the diving bell and the ship\'s boat: what is seen and found at their sites'),
     'systems/harbours.js': ('HBR', 'how a harbour is doing: its feel ashore, events, the law, the back door, the customs house'),

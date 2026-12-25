@@ -10,6 +10,7 @@ import { tod, LAMPS, NIGHT_SET, NIGHT_MODES } from '../daynight.js';
 import { EFFECTS } from '../abyss.js';
 import { params, store, DEV, settings, SETTINGS_KEY } from '../core/config.js';
 import { rt, G } from '../core/runtime.js';
+import { warnPause } from './between.js';
 import { $, pauseEl, shipEl, toast } from './dom.js';
 import { fullMoon } from '../systems/calendar.js';
 import { KEY_ACTIONS, actionLabel, captureKey, resetKeys, rumble, RUMBLE } from '../input.js';
@@ -52,6 +53,7 @@ export function showPause(name, focus) {
   if (name === 'abyss') renderAbyssMenu();
   if (name === 'keys') renderKeys();
   if (name === 'controls') controlKeys();
+  warnPause(name, $(PAUSE_PANELS[name]));   // the lines between the lines (ui/between.js)
   const f = focus && $(focus); (f && f.offsetParent ? f : $(PAUSE_PANELS[name]).querySelector('button')).focus();
 }
 export function pauseBack() { const from = rt.pausePanel; showPause(PAUSE_PARENT[from] || 'main', PAUSE_OPENER[from]); }

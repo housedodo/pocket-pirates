@@ -10,6 +10,7 @@
 // for you (one row on the board): 30 for beating one, 10 more for each other. Last in: nothing. Weekly.
 // Contained risk (the catalogue's "Risky-to-build"): no new boats (it takes the regatta's five hulls, and the passing regatta stays
 // away that day), nothing at the main pier. Race boats sail by a simple polar: slower close to the wind, and they keep off the isle.
+import { SEA_THINGS } from '../seathings.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { G, rt } from '../core/runtime.js';
@@ -68,7 +69,7 @@ function buildLine(scene, C) {
   const g = new THREE.Group(), m = (c) => new THREE.MeshBasicMaterial({ color: c }), floats = [];   // flat colours: they must read from far off, as buoys do
   const red = m('#c8402c'), white = m('#e8e2d4'), dark = m('#1a1a22'), orange = m('#e8782a');
   const n = Math.round(RACE_LINE / 3);
-  for (let i = 1; i < n; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.6, 1.0), i % 2 ? red : white); f.userData.a = i * RACE_LINE / n; g.add(f); floats.push(f); }
+  if (SEA_THINGS.regattaLine) for (let i = 1; i < n; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.6, 1.0), i % 2 ? red : white); f.userData.a = i * RACE_LINE / n; g.add(f); floats.push(f); }
   const pin = new THREE.Group(); pin.userData.a = RACE_LINE;
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 2.2, 6), orange); body.position.y = 0.6; pin.add(body);
   const pole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 5, 0.15), dark); pole.position.y = 3.6; pin.add(pole);

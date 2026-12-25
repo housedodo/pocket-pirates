@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 59dc2ab on 2026-12-25. 2068 in-game lines carry an ID.
+into the game. Built from commit 0704131 on 2026-12-25. 2140 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -589,7 +589,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2068 lines.
+line says which file it goes back into. 2140 lines.
 
 
 
@@ -1412,9 +1412,6 @@ line says which file it goes back into. 2068 lines.
   PLC-0058 | The Dark Tower: a window at the bottom of the stair, looking up through the water.
   PLC-0062 | The Sunken Street: a blue door. Mara did not say why.
 
-### PLC / ADDED 2026-11-13
-  PLC-0068 | The Grey Tooth: a tin box, a list of ships; KESTREL crossed out. Inside the box a drawing: a white post exactly in front of the Tooth.
-
 ### PLC / ADDED 2026-12-24
   PLC-0073 | "Always blank. It has always been blank."
   PLC-0074 | "She answers. We have never met. Forty years. It is manners."
@@ -1427,6 +1424,9 @@ line says which file it goes back into. 2068 lines.
   PLC-0081 | "From the deep. We do not go down for it. It comes up."
   PLC-0082 | "Day 31. A 1 at the hut. Nothing happened. I was relieved and ashamed."
   PLC-0083 | "Come up, if you want to see your own."
+
+### PLC / ADDED 2026-12-25
+  PLC-0084 | The Grey Tooth: a tin box, a list of ships; KESTREL crossed out. Inside the box a drawing: a white rock exactly in front of the Tooth.
 
 ### PLC / RETIRED (the text is no longer in the game; these IDs are never used again)
     was PLC-0001 | [again] The gannets do not look up. The list in the tin box has not changed.
@@ -1478,6 +1478,7 @@ line says which file it goes back into. 2068 lines.
     was PLC-0065 | The chair on the other side has not moved.
     was PLC-0066 | A bare sandbar at the end of the chart. The sea here is very still. Nothing is laid.
     was PLC-0067 | Teo plays eight bars and stops. "Never sat at her table. Never will. We play instead." The violin waits.
+    was PLC-0068 | The Grey Tooth: a tin box, a list of ships; KESTREL crossed out. Inside the box a drawing: a white post exactly in front of the Tooth.
     was PLC-0069 | Gannets on every ledge, and nothing grows. On the top, a cairn; in it, a tin box with a list of ships in many hands, the last one crossed out: KESTREL. You add the Merry Gull. Inside, someone has scratched a little drawing: a white post, standing exactly in front of this rock. And two places.
     was PLC-0070 | Teo tunes up. "Who began it? The violin did, long before me. I only answer."
     was PLC-0071 | Ilse rosins her bow. "Who began it? The guitar did. I only answer it."
@@ -1488,17 +1489,24 @@ line says which file it goes back into. 2068 lines.
 ## SOURCE SEC   (secrets.js): world hints: the Kestrel, camps, watchers, birds
 ####################################################################################################
 
-### SEC / TALES
-  SEC-0001 | [calm] The Kestrel? Went down on a still, bright noon. My grandmother watched from the cliff. The white post stood right on the Grey Tooth, she said, and the sea just opened.
-  SEC-0002 | [calm] A tale at Tama: the Kestrel sank on a calm noon. "The white post stood right on the Grey Tooth."
-  SEC-0003 | [squall] Kestrel went down in a black squall, middle of the night. Nobody saw. Only old Juno, and she swears the white post was dead on the Drowned Bell's tower when the lantern went under.
-  SEC-0004 | [squall] A tale at Velto: the Kestrel sank in a night squall. "The white post was dead on the Drowned Bell's tower."
-  SEC-0005 | [never] The Kestrel? There was never any Kestrel. Ships don't sink in sight of two white posts.
-
 ### SEC / K
   SEC-0006 | Send someone down to the dark shape below
   SEC-0007 | Salvage what the tide uncovered
   SEC-0008 | Go ashore by the smoke
+
+### SEC / ADDED 2026-12-25
+  SEC-0009 | The Kestrel? Went down on a still, bright noon. My grandmother watched from the cliff. The white rock stood right on the Grey Tooth, she said, and the sea just opened.
+  SEC-0010 | A tale at Tama: the Kestrel sank on a calm noon. "The white rock stood right on the Grey Tooth."
+  SEC-0011 | Kestrel went down in a black squall, middle of the night. Nobody saw. Only old Juno, and she swears the white rock was dead on the Drowned Bell's tower when the lantern went under.
+  SEC-0012 | A tale at Velto: the Kestrel sank in a night squall. "The white rock was dead on the Drowned Bell's tower."
+  SEC-0013 | The Kestrel? There was never any Kestrel. Ships don't sink in sight of two white rocks.
+
+### SEC / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was SEC-0001 | [calm] The Kestrel? Went down on a still, bright noon. My grandmother watched from the cliff. The white post stood right on the Grey Tooth, she said, and the sea just opened.
+    was SEC-0002 | [calm] A tale at Tama: the Kestrel sank on a calm noon. "The white post stood right on the Grey Tooth."
+    was SEC-0003 | [squall] Kestrel went down in a black squall, middle of the night. Nobody saw. Only old Juno, and she swears the white post was dead on the Drowned Bell's tower when the lantern went under.
+    was SEC-0004 | [squall] A tale at Velto: the Kestrel sank in a night squall. "The white post was dead on the Drowned Bell's tower."
+    was SEC-0005 | [never] The Kestrel? There was never any Kestrel. Ships don't sink in sight of two white posts.
 
 
 ####################################################################################################
@@ -2357,9 +2365,6 @@ line says which file it goes back into. 2068 lines.
 ### MAIN / o
   MAIN-0116 | Salvaging the wreck...
 
-### MAIN / S
-  MAIN-0122 | Where the two white posts sat on the Tooth and the Bell: the Kestrel, on the bottom. Her bell still rings.
-
 ### MAIN / loot
   MAIN-0123 | Some wrecks only show at low water. The tide hides more than it shows.
 
@@ -2521,7 +2526,6 @@ line says which file it goes back into. 2068 lines.
 ### MAIN / ADDED 2026-11-19
   MAIN-0356 | There is a white cap on the reef at Glass Lagoon, and another on a hill out beyond. Put the one behind the other and sail in.
   MAIN-0357 | The Reef boats go into the Ribs every day. Stay in their wake and you will not touch.
-  MAIN-0358 | Brought up from the green dark under the two white posts. It burns small and does not go out.
   MAIN-0360 | It came down in the basket with the oil. With the lamp out, the eyes are quicker in the dark.
   MAIN-0361 | Dug out of the sand at the Ribs, where she stood up to her waist. Any shipyard can fit her.
   MAIN-0362 | A bolt of patched cloth, left on the deck after the music on the sandbar. Any shipyard can cut sails from it.
@@ -2676,7 +2680,6 @@ line says which file it goes back into. 2068 lines.
   MAIN-0569 | The man at the cave mouth looks at the sky before he names a price.
   MAIN-0570 | Nobody on the ledges calls down. They watch the water in the basin.
   MAIN-0571 | The cave is deeper than the cliff. Nobody here says by how much.
-  MAIN-0572 | A ring of leaning stones round a dark spit, and buoys. At night the water inside shines a little. Not a harbour.
   MAIN-0576 | A crooked crag under a ruined keep, grey mist, bare trees and wet black rocks at the foot. Nothing to land for.
   MAIN-0578 | Two carved fish-heads at the harbour mouth and a quiet quay of stone. Nothing is bought here. The water is not for the casks.
   MAIN-0579 | Every window faces the water.
@@ -2912,6 +2915,11 @@ line says which file it goes back into. 2068 lines.
   MAIN-0806 | Not that way, if you please. ${w.charAt(0).toUpperCase() + w.slice(1)}. There is a hut there today.
   MAIN-0807 | I will not go near the black hut, before you ask. It is ${w} of here. I am only saying so you do not go by accident.
 
+### MAIN / ADDED 2026-12-25
+  MAIN-0808 | Where the two white rocks sat on the Tooth and the Bell: the Kestrel, on the bottom. Her bell still rings.
+  MAIN-0809 | Brought up from the green dark under the two white rocks. It burns small and does not go out.
+  MAIN-0810 | A ring of leaning stones round a dark spit. At night the water inside shines a little. Not a harbour.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2969,6 +2977,7 @@ line says which file it goes back into. 2068 lines.
     was MAIN-0119 | He is mending a net that will never go in the water. He says the gulls told him you were coming.
     was MAIN-0120 | Nobody. Footprints go down to the water and come back.
     was MAIN-0121 | Down in the green dark: a ship on her side, KESTREL on the stern. Her strongbox comes up, and her bell, still ringing. (+180 gold)
+    was MAIN-0122 | Where the two white posts sat on the Tooth and the Bell: the Kestrel, on the bottom. Her bell still rings.
     was MAIN-0124 |  Before you go he scratches an island into your chart with a fish bone.
     was MAIN-0125 | ${n} new ${n === 1 ? 'place' : 'places'} on your chart
     was MAIN-0126 | The crew glances at you and looks away.
@@ -3104,6 +3113,7 @@ line says which file it goes back into. 2068 lines.
     was MAIN-0349 | I will not go near the black hut, before you ask. It is ${wayFrom(x, z)} of here. I am only saying so you do not go by accident.
     was MAIN-0352 | At the bottom of the tide the wall leaves a road of glass water. Miss the hour and it takes your planks.
     was MAIN-0354 | Into Glass Lagoon with a narrow rudder? High water, oars out, slow.
+    was MAIN-0358 | Brought up from the green dark under the two white posts. It burns small and does not go out.
     was MAIN-0359 | A lead and a marked line, out of the wreckage at the Ribs. The crew sounds ahead in shoal water and the ship is held off.
     was MAIN-0367 | Into the sea chest: ${CHEST[id].name}.
     was MAIN-0374 | It swings into the hull on the way up. The chest sinks. The dent stays.
@@ -3201,6 +3211,7 @@ line says which file it goes back into. 2068 lines.
     was MAIN-0550 | The bread locker is stocked.
     was MAIN-0551 | Out of the silt inside the ring of stones. Palm-sized, and warm on one side only.
     was MAIN-0553 | Black links, none of them rusted. Each link is cut from the one before.
+    was MAIN-0572 | A ring of leaning stones round a dark spit, and buoys. At night the water inside shines a little. Not a harbour.
     was MAIN-0573 | The stones stand in a ring. The water inside is darker than the water outside.
     was MAIN-0574 | The crew will not go down with the light going.
     was MAIN-0575 | There is nothing here to go down in.
@@ -3657,7 +3668,6 @@ line says which file it goes back into. 2068 lines.
 ### CLUE / ADDED 2026-11-14
   CLUE-0001 | Tama rang fourteen at noon.
   CLUE-0002 | The ledger at the pier has our name before we came.
-  CLUE-0003 | Two white posts. A ship under them.
   CLUE-0004 | A schooner with a die that has no seven.
   CLUE-0005 | A cliff of ship names. The top paint is wet.
   CLUE-0006 | Small numbers beside the black days.
@@ -3702,6 +3712,12 @@ line says which file it goes back into. 2068 lines.
 
 ### CLUE / ADDED 2026-12-24
   CLUE-0041 | A page of dates, a figure by each. The last has none.
+
+### CLUE / ADDED 2026-12-25
+  CLUE-0042 | Two white rocks. A ship under them.
+
+### CLUE / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was CLUE-0003 | Two white posts. A ship under them.
 
 
 ####################################################################################################
@@ -4300,6 +4316,85 @@ line says which file it goes back into. 2068 lines.
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.
     was MARA-0028 | One of ours is too sick to stand. I put them on a boat for Tama, in your second-best coat.
     was MARA-0029 | Somebody is counting the crew again. They keep getting one too many.
+
+
+####################################################################################################
+## SOURCE WARN   (ui/between.js): the warnings between the menu lines, by homecoming (drafts)
+####################################################################################################
+
+### WARN / ADDED 2026-12-25
+  WARN-0001 | Keep one hand on the rail.
+  WARN-0002 | Count the crew before you sail.
+  WARN-0003 | Sail before it asks where to.
+  WARN-0004 | You did not leave her like this.
+  WARN-0005 | She has been out since you left.
+  WARN-0006 | Do not come home.
+  WARN-0007 | Keep the lamp lit.
+  WARN-0008 | Mind the boom.
+  WARN-0009 | Do not whistle after dark.
+  WARN-0010 | Count the crew. Count again.
+  WARN-0011 | If it calls you by name, sail on.
+  WARN-0012 | Do not wave back.
+  WARN-0013 | Nobody rings that bell.
+  WARN-0014 | The sea has not stopped.
+  WARN-0015 | Do not look aft while this is open.
+  WARN-0016 | It waits very well.
+  WARN-0017 | It can hear you choosing.
+  WARN-0018 | This was tried.
+  WARN-0019 | Nobody else has stopped.
+  WARN-0020 | There is one line too many here.
+  WARN-0021 | Do not read them in order.
+  WARN-0022 | You are still steering.
+  WARN-0023 | Leave things as you found them.
+  WARN-0024 | Somebody has been at these.
+  WARN-0025 | These were not yours.
+  WARN-0026 | None of this reaches it.
+  WARN-0027 | Turn nothing down. You will want to hear it.
+  WARN-0028 | Listen for the bell.
+  WARN-0029 | One of these is not the sea.
+  WARN-0030 | It is louder with the sound off.
+  WARN-0031 | It has stopped singing. Do not start.
+  WARN-0032 | Rest your eyes.
+  WARN-0033 | Not everything out there is drawn.
+  WARN-0034 | Do not make the night brighter.
+  WARN-0035 | You would rather not.
+  WARN-0036 | One hand for the ship.
+  WARN-0037 | Let go when it pulls.
+  WARN-0038 | Something else is steering, a little.
+  WARN-0039 | Take your hands away. See?
+  WARN-0040 | Read before you sign.
+  WARN-0041 | Do not sign for anybody else.
+  WARN-0042 | Do not ask who wrote this one.
+  WARN-0043 | Your name was on it already.
+  WARN-0044 | Take it down. It will be back.
+  WARN-0045 | Count your change.
+  WARN-0046 | Do not count it twice.
+  WARN-0047 | Nothing here was caught today.
+  WARN-0048 | Do not ask what it eats.
+  WARN-0049 | They are not hungry.
+  WARN-0050 | No singing after the bell.
+  WARN-0051 | Do not drink what you did not order.
+  WARN-0052 | Leave when the talking stops.
+  WARN-0053 | Do not finish the song.
+  WARN-0054 | They were not talking before you came in.
+  WARN-0055 | No fires near the pitch.
+  WARN-0056 | Do not knock on the hull.
+  WARN-0057 | If something knocks, do not knock back.
+  WARN-0058 | She is longer than she was.
+  WARN-0059 | Do not count the ribs.
+  WARN-0060 | Wipe your feet. All of them.
+  WARN-0061 | Do not take the other cup.
+  WARN-0062 | It is kinder not to ask.
+  WARN-0063 | Ink dries slowly at sea.
+  WARN-0064 | Do not turn back a page.
+  WARN-0065 | This is not your hand.
+  WARN-0066 | It was longer yesterday.
+  WARN-0067 | Close it before the end.
+  WARN-0068 | You may still leave.
+  WARN-0069 | You said that last time.
+  WARN-0070 | Do not thank her.
+  WARN-0071 | The door is where it was.
+  WARN-0072 | There was no door.
 
 
 

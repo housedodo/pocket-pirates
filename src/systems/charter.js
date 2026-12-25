@@ -6,6 +6,7 @@
 //   all four Ambrose Teague, charter master, comes aboard (not a hired hand, he keeps the papers): two more crates in the hold
 //            (systems/trade.js room). And the Charter Road: a line of lit buoys the guilds keep from Tama out to the Sunken Street,
 //            the old deep-water route. Along it storms do half the harm, and the Gull is not lost to the deep (systems/deepseas.js).
+import { SEA_THINGS } from '../seathings.js';
 import { chip, voice } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
@@ -62,7 +63,8 @@ export const onRoad = (x, z) => (masterAboard() && segDist(x, z) < ROAD_R ? 1 : 
 export function charterTick() {
   if (!masterPending && chartersAll() && !C().master) C().master = true;   // all four signed but the master never came aboard (saved inside the gap): he is aboard now, quietly
   if (roadBuilt || !masterAboard()) return;
-  roadBuilt = true; if (roadMesh) { scene.remove(roadMesh); roadMesh.geometry.dispose(); }
+  roadBuilt = true; if (!SEA_THINGS.buoys) return;   // the road is kinder water all the same; nothing marks it
+  if (roadMesh) { scene.remove(roadMesh); roadMesh.geometry.dispose(); }
   const [a, b] = ROAD, L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.floor(L / ROAD_STEP), B = new Builder();
   for (let i = 1; i < n; i++) {
     const t = i / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t;

@@ -49,7 +49,7 @@ import { isMarketDay, isFestival, waterAt } from '../systems/calendar.js';
 import { addMark } from '../systems/storyflags.js';
 import { sightsAt, afterHut, firstTime, CANDLE } from '../customs.js';
 import { layoutHarbour } from './harbourlayout.js';   // the calm panel: Hand in, Work, Word and Info, one-line cards, a detail strip (owner, 2026-12-02)
-import { placesOn, placesOff, renderPlaces } from './harbourplaces.js';
+import { placesOn, placesOff, placeBack, renderPlaces } from './harbourplaces.js';
 
 export let tutorialGoal, priceNote;   // set by the init function(s) below, at the point in boot where main.js had them
 
@@ -252,8 +252,9 @@ function renderHarbourPane() {
       G.audio.play('buy'); renderHarbour();
     });
   } else if (rt.hbTab === 'market' && rt.hbPaper && paper.thisWeeks(state)) {   // the paper, open
+    paper.thisWeeks(state).read = true;
     pane.innerHTML = paper.paperHTML(paper.thisWeeks(state)) + '<div class="qrow"><div></div><button id="foldPaper">Fold it away</button></div>';
-    $('foldPaper').addEventListener('click', () => { rt.hbPaper = false; G.audio.play('ui', { vol: 0.3 }); renderHarbour(); });
+    $('foldPaper').addEventListener('click', () => { if (!placeBack()) { rt.hbPaper = false; G.audio.play('ui', { vol: 0.3 }); renderHarbour(); } });
     pane.scrollTop = 0;
   } else if (rt.hbTab === 'market' && d.region === 'drowned') {   // the Drowned take no coin: they give what you lack, and keep one thing (regions.js)
     const done = state.story.placeSet && state.story.placeSet[d.id] === state.dayN, take = drownedTake(state);
@@ -317,6 +318,7 @@ function renderHarbourPane() {
       else if (paper.onSale(state)) html += `<div class="qrow"><div><b>${pxi('letter')} The Harbour Tidings</b><br><small>the weather, a face from the harbour, the news</small></div><button id="buyPaper" ${state.gold >= paper.PAPER_COST ? '' : 'disabled'}>${paper.PAPER_COST}g</button></div>`;
       else html += `<small>The paper comes in on ${paper.nextLine(state)}.</small>`;
     }
+    if (!placesOn() && paper.thisWeeks(state) && !paper.thisWeeks(state).read) { const i = html.indexOf('<div class="sec">THE PAPER</div>'); if (i > 0) html = html.slice(i) + html.slice(0, i); }   // a phone's panel has no paper lying by the pier: it comes first in the list until it is read
     if (!FL.back && SV('yard')) html += `<div class="sec">SHIPYARD</div><div class="qrow"><div><b>${pxi('paint')} Fit what you have found: paint, sails, pennants, figureheads</b></div><button id="openYard">Open</button></div>`;
     pane.innerHTML = html;
     { const bc = $('buyChain'); if (bc) bc.addEventListener('click', () => { if (state.gold < chainCost) return; state.gold -= chainCost; state.story.chain = (state.story.chain || 0) + 10; G.audio.play('buy'); renderHarbour(); }); }

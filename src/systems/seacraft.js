@@ -15,6 +15,7 @@
 //                 the follower sooner (danger.js).
 //   one more crate two crates past the hold, lashed on deck (trade.js DECK): she sits lower and sails slower, and a heavy sea can take one
 //                 over the side, where it floats a while.
+import { SEA_THINGS } from '../seathings.js';
 import { chip, coins, mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { rt, G } from '../core/runtime.js';
@@ -136,6 +137,7 @@ function tickWrack(dt) {
   if (blow && (w.storm || 0) < 0.2) { blow = 0; wrack(); }
 }
 function wrack() {
+  if (!SEA_THINGS.flotsam) return;
   const ship = G.ship, wd = G.wind ? G.wind.dir : 0, n = 4 + Math.floor(Math.random() * 3), key = `wr:${Math.floor(state.dayN)}:${Math.floor(state.time * 100)}`;
   for (let i = 0; i < n; i++) {
     const along = 60 + Math.random() * 90, side = (Math.random() - 0.5) * 70, x = ship.pos.x + Math.sin(wd) * along + Math.cos(wd) * side, z = ship.pos.z - Math.cos(wd) * along + Math.sin(wd) * side;

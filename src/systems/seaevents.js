@@ -11,12 +11,14 @@
 //   calm      (1, dread 0.4 and up) the sea goes still in a circle and the ship slows; lie still in it and a shell comes up (the sea chest)
 // The squall and the raiders' sails are left to the weather and the traffic, which already do them. Lines are the cards' own, cut down.
 import { state } from '../core/state.js';
+import { SEA_THINGS } from '../seathings.js';
 import { rt, G } from '../core/runtime.js';
 import { chip, coins, nope, voice, mara } from '../ui/tell.js';
 import { chestAdd } from '../chest.js';
 import { cardCtx } from '../ui/encounters.js';
 
 export const MAP_PRICE = 12, HAUL_SLOW = 2.5, STILL = 0.8;
+const SIGNS = ['chest', 'buoy', 'stowaway'];   // small things on the water: off with the rest (seathings.js)
 export const EVENTS = {
   chest: { e: true, prompt: 'Haul the chest aboard' },
   dinghy: { e: true, prompt: `Buy a map from the peddler (${MAP_PRICE} gold)` },
@@ -26,8 +28,9 @@ export const EVENTS = {
 };
 /** which event comes next */
 export function drawEvent(dread, seen) {
-  const pool = Object.entries(EVENTS).filter(([id, e]) => dread >= (e.minDread || 0) && !seen.includes(id)).map(([id]) => id);
-  const all = Object.entries(EVENTS).filter(([, e]) => dread >= (e.minDread || 0)).map(([id]) => id);
+  const on = Object.entries(EVENTS).filter(([id]) => SEA_THINGS.signs || !SIGNS.includes(id));
+  const pool = on.filter(([id, e]) => dread >= (e.minDread || 0) && !seen.includes(id)).map(([id]) => id);
+  const all = on.filter(([, e]) => dread >= (e.minDread || 0)).map(([id]) => id);
   const list = pool.length ? pool : all;
   return list[Math.floor(Math.random() * list.length)];
 }

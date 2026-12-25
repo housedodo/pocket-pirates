@@ -1,6 +1,6 @@
 // Things the world hints at without anyone saying so. All rare, all irregular, all tied together so they feel like one sea:
-//  - THE KESTREL: two white daymarks (a pole on a rock, as pilots used) stand out at sea. From one spot only, each one sits exactly
-//    in front of a landmark: the near post on the Grey Tooth, the far post on the Drowned Bell's tower. Where both line up the
+//  - THE KESTREL: two white marks stand out at sea (rocks with white tops; posts until 2026-12-25). From one spot only, each one sits exactly
+//    in front of a landmark: the near one on the Grey Tooth, the far one on the Drowned Bell's tower. Where both line up the
 //    Kestrel lies on the bottom. The lines come from the world: a scratch on the Tooth's cairn lid, and two harbour tales that
 //    disagree on everything (calm noon or black squall) except the one line each of them saw.
 //  - LOW-TIDE WRECKS: off a few islands a wreck's ribs and mast come up out of the water at low tide, and only then.
@@ -14,6 +14,7 @@ import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats } from './psx.js';
 import { waveHeight } from './ocean.js';
+import { SEA_THINGS } from './seathings.js';
 import { villager, terrainHeight, shoreR, CELL } from './world.js';
 import { hash2, mulberry32, clamp, smoothstep } from './util.js';
 import { LM } from './landmarks.js';
@@ -23,11 +24,17 @@ const h01 = (a, b, s) => (Math.abs(hash2(a, b, s)) % 10000) / 10000;
 
 // ---- the tales: told now and then on the pier, once each (state.story.tales). They disagree, except for the line each saw.
 export const TALES = {
-  calm: { harbour: '0,-1', speaker: 'oldsalt', text: 'The Kestrel? Went down on a still, bright noon. My grandmother watched from the cliff. The white post stood right on the Grey Tooth, she said, and the sea just opened.', note: 'A tale at Tama: the Kestrel sank on a calm noon. "The white post stood right on the Grey Tooth."' },
-  squall: { harbour: '-2,-1', speaker: 'fisher', text: 'Kestrel went down in a black squall, middle of the night. Nobody saw. Only old Juno, and she swears the white post was dead on the Drowned Bell\'s tower when the lantern went under.', note: 'A tale at Velto: the Kestrel sank in a night squall. "The white post was dead on the Drowned Bell\'s tower."' },
-  never: { harbour: null, speaker: 'docker', text: 'The Kestrel? There was never any Kestrel. Ships don\'t sink in sight of two white posts.', note: null },
+  calm: { harbour: '0,-1', speaker: 'oldsalt', text: 'The Kestrel? Went down on a still, bright noon. My grandmother watched from the cliff. The white rock stood right on the Grey Tooth, she said, and the sea just opened.', note: 'A tale at Tama: the Kestrel sank on a calm noon. "The white rock stood right on the Grey Tooth."' },
+  squall: { harbour: '-2,-1', speaker: 'fisher', text: 'Kestrel went down in a black squall, middle of the night. Nobody saw. Only old Juno, and she swears the white rock was dead on the Drowned Bell\'s tower when the lantern went under.', note: 'A tale at Velto: the Kestrel sank in a night squall. "The white rock was dead on the Drowned Bell\'s tower."' },
+  never: { harbour: null, speaker: 'docker', text: 'The Kestrel? There was never any Kestrel. Ships don\'t sink in sight of two white rocks.', note: null },
 };
 
+function whiteRock(b, h) {   // no post any more (seathings.js): a black stack out of the water, white on top from the birds
+  b.blob(0, -0.4, 0, 3.0, 1.4, 2.5, '#3a3a40', TILE.stone, 0.3, h);
+  b.blob(0, 0.2, 0, 1.6, 0.25, 1.5, '#f2f6f6', TILE.white, 0.3, h + 3);   // surf at its foot
+  b.push(0, -0.4, 0, 0.5, 1, 1, 1, 0.05, -0.04); b.cyl(0, 0, 0, 1.7, 1.05, 4.6, 6, '#46464c', TILE.stone); b.cyl(0.2, 4.3, 0, 1.15, 0.7, 2.6, 5, '#3e3e44', TILE.stone); b.pop();
+  b.blob(0.35, 6.4, 0, 1.0, 0.95, 0.95, '#f6f3ea', TILE.white, 0.22, h + 5); b.blob(0.2, 5.3, 0.5, 0.75, 0.9, 0.55, '#ece8dc', TILE.white, 0.25, h + 6);
+}
 function daymark(b, h) {   // a pilot's mark: a black rock, a tarred pole, a white-painted top with a black band
   b.blob(0, -0.4, 0, 2.6, 1.3, 2.2, '#3a3a40', TILE.stone, 0.3, h);
   b.blob(0, 0.2, 0, 1.3, 0.25, 1.3, '#f2f6f6', TILE.white, 0.3, h + 3);   // surf at its foot
@@ -43,7 +50,7 @@ export class Secrets {
     this.kestrel = this.placeKestrel();
     // the daymarks and the sunken shape
     const K = this.kestrel;
-    for (const m of [K.m1, K.m2]) { const b = new Builder(); daymark(b, m.x | 0); const mesh = new THREE.Mesh(b.geometry(), mats.props); mesh.position.set(m.x, 0, m.z); scene.add(mesh); m.mesh = mesh; }
+    for (const m of [K.m1, K.m2]) { const b = new Builder(); (SEA_THINGS.daymarks ? daymark : whiteRock)(b, m.x | 0); const mesh = new THREE.Mesh(b.geometry(), mats.props); mesh.position.set(m.x, 0, m.z); scene.add(mesh); m.mesh = mesh; }
     const wb = new Builder();   // a hull outline lying on the bottom: seen as a dark shape through the water when you are right over it
     wb.blob(0, 0, 0, 2.2, 0.05, 6, '#000000', TILE.white, 0.25, 7); wb.blob(0, 0, -4.5, 1.2, 0.05, 2, '#000000', TILE.white, 0.25, 8);
     this.shadowMat = new THREE.MeshBasicMaterial({ color: 0x041018, transparent: true, opacity: 0, depthWrite: false });

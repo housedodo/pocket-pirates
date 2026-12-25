@@ -10,6 +10,7 @@
 // The cells are forced one by one (NOT through landmarks.js place(), which would turn the eight cells round into open water) and are
 // never put into world.js BEFORE, so the rolls that decide which neighbouring harbours stand (harbourWins) read the rolled world.
 // Lines are drafts (RULES 4), short, never explaining (RULES 1).
+import { SEA_THINGS } from './seathings.js';
 import * as THREE from 'three';
 import { TILE } from './textures.js';
 import { smoothstep as sm, hash2, angleDiff } from './util.js';
@@ -41,7 +42,7 @@ export const NAMED = {
     lines: { dock: ['The man at the cave mouth looks at the sky before he names a price.', 'Nobody on the ledges calls down. They watch the water in the basin.', 'The cave is deeper than the cliff. Nobody here says by how much.'] } },
   depths: { id: 'depths', ship: 'bathyal', key: '-11,3', name: 'The Shimmering Depths', kind: 'ring', type: 'sandbar', x: -1225.345, z: 336.904, r: 8, H: 0.9,
     lobes: [0.12, 0.06, 0.04, 5.4, 4.3, 5.8], region: 'reef', bare: true, ringR: 34, stones: 9,
-    blurb: 'A ring of leaning stones round a dark spit, and buoys. At night the water inside shines a little. Not a harbour.',
+    blurb: 'A ring of leaning stones round a dark spit. At night the water inside shines a little. Not a harbour.',
     lines: { down: 'Going down...' } },
   corpse: { id: 'corpse', ship: 'gallows', key: '-16,-2', name: 'The Corpse Light', kind: 'crag', type: 'rocky', x: -1743.723, z: -202.552, r: 16, H: 17,
     lobes: [0.12, 0.08, 0.05, 5.7, 3.1, 5.9], region: 'lantern', bare: true,
@@ -503,7 +504,7 @@ export function nmDecor(d, rng, A, B, D, extra, h) {
       standing(A, k === 5 ? null : G, q.x, q.z, q.ry, q.ht, q.w, -(0.05 + ((hash2(k, 5, 91) % 1000) / 1000) * 0.07), rng);
     }
     { const q = ringStone(5); A.blob(q.x * 0.82, 0.1, q.z * 0.82, 2.2, 0.6, 1.6, '#3e484c', TILE.stone, 0.3, 4); }   // the broken one's top, lying in the water
-    for (const [a, Rr, c] of [[0.9, 22, '#b8503a'], [2.6, 27, '#e8dcc0'], [4.1, 24, '#b8503a'], [5.5, 44, '#e8dcc0'], [1.9, 46, '#b8503a'], [3.3, 45, '#e8dcc0']]) buoy(A, Math.cos(a) * Rr, Math.sin(a) * Rr, c);
+    if (SEA_THINGS.buoys) for (const [a, Rr, c] of [[0.9, 22, '#b8503a'], [2.6, 27, '#e8dcc0'], [4.1, 24, '#b8503a'], [5.5, 44, '#e8dcc0'], [1.9, 46, '#b8503a'], [3.3, 45, '#e8dcc0']]) buoy(A, Math.cos(a) * Rr, Math.sin(a) * Rr, c);
     const disc = new h.Builder(); disc.cyl(0, 0.36, 0, N.ringR - 3, N.ringR - 3, 0.02, 14, '#0e4a50', TILE.white, false);   // the glow on the water: dim, night only
     st(disc, night, h.glow); st(G, night, h.glow);
     return;

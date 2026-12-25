@@ -4,9 +4,10 @@
 // The letter is the note and the clue at once: one line in the Ship's book, under the water it was found in, nothing else.
 //   Reef: Q5 (why is Tama home)  Crown: Q7 (can it end)  Free Cays: Q1 (who counts)  Drowned: Q2 (what is under the sea)
 import { state } from '../core/state.js';
+import { SEA_THINGS } from '../seathings.js';
 import { CLUE, markSeen, hasSeen } from '../clues.js';
 
-export const LETTER_P = 0.35;
+export const LETTER_P = SEA_THINGS.looseBottles ? 0.35 : 1;   // while a bottle only floats for its letter, it is the letter
 const BY_WATER = { reef: 'CL-RL-reef', crown: 'CL-RL-crown', free: 'CL-RL-free', drowned: 'CL-RL-drowned' };
 
 // Lore connection C (2026-11-19, docs/proposals/LORE_CONNECTIONS.md): R. may be the sailor before you, or you. Shown two ways, never said:
@@ -22,6 +23,8 @@ export function rLetter(region) {
   if (!markSeen(state, id)) return null;
   return CLUE[id].line.replace(/ - R\.$/, SIGN[Math.min(n, SIGN.length - 1)]);
 }
+/** is a letter of R.'s still to be found in this water? (then a bottle floats there: main.js bottleSpeaks) */
+export const letterDue = (region) => !!(BY_WATER[region] && state.hut && state.hut.rolls && state.hut.rolls.length && !hasSeen(state, BY_WATER[region]));
 export const R_SAID = [
   { speaker: 'harbourmaster', text: 'R.? Came through last week. Asked after you, I think.' },
   { speaker: 'harbourmaster', text: 'R.? That was before my grandmother. Before the lamps, even.' },

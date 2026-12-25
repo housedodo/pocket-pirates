@@ -5,19 +5,20 @@
 //   Drowned (L-23): a tide pole by the pier, ringed white by every keeper, the oldest at the bottom; the weed line stands above them all.
 import { TILE } from './textures.js';
 import { mats } from './psx.js';
+import { SEA_THINGS } from './seathings.js';
 
 /** h: { P, clearOf, st, mk, harbour } from regionDecor */
 export function customProps(d, A, h) {
   if (!h.harbour) return;
   const spot = (out, side) => { let [x, z] = h.P(out, side); if (!h.clearOf(x, z)) [x, z] = h.P(out, -side); return h.clearOf(x, z) ? [x, z] : null; };
-  if (d.region === 'free') {
+  if (d.region === 'free' && SEA_THINGS.stilts) {
     const p = spot(56, -34); if (!p) return;
     const [x, z] = p;
     A.cyl(x, -0.9, z, 5.5, 4, 1.2, 9, '#e6d6a6', TILE.white, false);   // the spit, barely above the water
     A.box(x - 0.6, 0.45, z, 2.2, 0.35, 0.4, '#4a3020', TILE.bark); A.box(x + 0.4, 0.45, z + 0.3, 0.4, 0.35, 2.0, '#4a3020', TILE.bark);   // the laid sticks
     const F = h.mk(); F.box(x, 0.9, z, 0.9, 0.9, 0.9, '#ff9030'); F.box(x + 0.2, 1.6, z - 0.1, 0.5, 0.6, 0.5, '#ffd060');
     h.st(F, (i) => i.tod && i.tod.night > 0.45 && !!(i.gctx && i.gctx.still), mats.glow);
-  } else if (d.region === 'drowned') {
+  } else if (d.region === 'drowned' && SEA_THINGS.poles) {
     const p = spot(5, -9); if (!p) return;
     const [x, z] = p;
     A.cyl(x, -4, z, 0.35, 0.3, 10, 6, '#2e2826', TILE.bark);

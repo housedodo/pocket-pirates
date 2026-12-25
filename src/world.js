@@ -38,6 +38,7 @@ import { harbourPlaces } from './harbourplaceart.js';
 import { brokenAt } from './brokenplaces.js';
 const seatSide = (d) => ((hash2(d.seed, 31, 7) & 1) ? -1 : 1);   // which side of the pier one of the six has their place
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
+import { SEA_THINGS } from './seathings.js';
 import { pickCol, SHIRTS, barrel, crateBox, ropeCoil, fishRack, washing, fence, beachedBoat, driftwood, shell, fern, flowers, stump, fallenLog, mossRock, BUNT, flagLine, floatLantern, boatAt, bigSmoke, shipSil } from './worldprops.js';
 export const CELL = 110;
 let LAMP_DEAD = () => false;
@@ -1072,7 +1073,8 @@ function blightDecor(d, rng, A) {
   for (let i = 0; i < 6; i++) { const p = spotB(0.3, 1.0, 0.3); if (p) A.blob(p[0], p[1] + 0.2, p[2], 0.9 + rng() * 0.9, 0.6 + rng() * 0.5, 0.9 + rng() * 0.9, rng() > 0.5 ? '#4c4549' : '#3e383c', TILE.stone, 0.3, i + d.seed); }
   for (let i = 0; i < 16; i++) {   // black stakes and dead roots poking out of the shallows all round
     const th = rng() * 6.28, R = shoreR(d, th) * (0.96 + rng() * 0.16), x = Math.cos(th) * R, z = Math.sin(th) * R;
-    A.push(x, -0.6, z, rng() * 6, 1, 1, 1, (rng() - 0.5) * 0.6, (rng() - 0.5) * 0.6); A.cyl(0, 0, 0, 0.14, 0.04, 1.4 + rng() * 1.4, 4, '#1e181b', TILE.bark, false); A.pop();
+    const ry = rng() * 6, rx = (rng() - 0.5) * 0.6, rz = (rng() - 0.5) * 0.6, h = 1.4 + rng() * 1.4; if (!SEA_THINGS.poles) continue;   // (rolled all the same: the rest of the island stays as it was)
+    A.push(x, -0.6, z, ry, 1, 1, 1, rx, rz); A.cyl(0, 0, 0, 0.14, 0.04, h, 4, '#1e181b', TILE.bark, false); A.pop();
   }
   for (let i = 0; i < 5; i++) {   // leaning stones, taller than a man
     const p = spotB(0.35, 0.85, 0.6); if (!p) continue;
@@ -1332,7 +1334,7 @@ function weekAndCustoms(d, rng, cr, g) {
     L('festival').box(0, yy, 0, 0.26, 6.5, 0.26, '#6b4a2e', TILE.bark);
     for (let i = 0; i < poles; i++) { flagLine(L('festival'), pts[i], pts[(i + 1) % poles], i); flagLine(L('festival'), pts[i], [0, yy + 6.3, 0], i + 2); } }
   // lantern night (every harbour, once a week): little lanterns set afloat round the island
-  for (let i = 0; i < 22; i++) { const th = rng() * Math.PI * 2, rho = shoreR(d, th) * (1.12 + rng() * 0.35); if (!d.noLamps) floatLantern(L('lantern'), Math.cos(th) * rho, Math.sin(th) * rho); }
+  for (let i = 0; i < 22; i++) { const th = rng() * Math.PI * 2, rho = shoreR(d, th) * (1.12 + rng() * 0.35); if (!d.noLamps && SEA_THINGS.lampFloats) floatLantern(L('lantern'), Math.cos(th) * rho, Math.sin(th) * rho); }
   // the village's own custom
   if (d.custom === 'kites') for (let i = 0; i < 4; i++) {
     const [x, z] = at(0.1, 0.6), h = yy + 9 + rng() * 5, c = BUNT[i % BUNT.length], s = 0.9 + rng() * 0.4, k = L('kites');

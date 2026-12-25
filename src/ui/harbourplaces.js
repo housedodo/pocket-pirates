@@ -19,6 +19,9 @@ import { havenOpen } from '../systems/foghaven.js';
 import { mendStage } from '../systems/rebuild.js';
 import { lettersAt } from './harbour.js';
 import { pxi } from '../pixelui.js';
+import { thisWeeks, PAPER_COST } from '../newspaper.js';
+import { warnBetween } from './between.js';
+import { hash2 } from '../util.js';
 
 const MAX_OFFERS = 3;
 const TAB = { board: 'board', kitchen: 'board', market: 'market', tavern: 'tavern', wright: 'wright' };
@@ -164,10 +167,11 @@ export function renderPlaces(draw, layout, goal) {
   const d = rt.harbourIsl.desc;
   harbourEl.classList.add('pl', 'hbs'); harbourEl.classList.toggle('in', !!rt.hbAt || !!rt.hbAll); harbourEl.classList.toggle('all', !!rt.hbAll);
   const back = $('hbBack');
+  harbourEl.classList.toggle('reading', !!rt.hbPaper && rt.hbAt === 'market' && !rt.hbAll);
   if (rt.hbAll) { back.style.display = 'block'; draw(); layout(); foot(null); return; }
   const sup = rt.hbAt ? null : supplies(draw), id = rt.hbAt;
   foot(sup);
-  if (!id) { spots(d, goal); rt.hbTab = 'board'; $('hbPane').textContent = ''; back.style.display = 'none'; return; }
+  if (!id) { const sale = sup && $('buyPaper'); spots(d, goal); layPaper(sup && $('readPaper') ? thisWeeks(state) : null, sale && !sale.disabled); rt.hbTab = 'board'; $('hbPane').textContent = ''; back.style.display = 'none'; return; }
   if (rt.hbPaper && id === 'market') { rt.hbTab = 'market'; draw(); $('hbPane').className = 'hbL hbpaper'; $('hbPlace').textContent = nameOf(d, id); back.style.display = 'block'; return; }   // the Friday paper lies open: one page
   const { rows: all, quote, talk } = offersOf(d, id, draw), pane = $('hbPane'), hurt = id !== 'kitchen' && mendStage(id, d) < 2, rows = hurt ? all.filter((r) => r.node.querySelector('[data-rb]')) : all;
   rt.hbTab = TAB[id];   // (the tavern's fiddler plays by it)
@@ -178,6 +182,7 @@ export function renderPlaces(draw, layout, goal) {
   else if (quote) pane.append(el('div', 'hbq', '')), (pane.lastChild.textContent = quote);
   for (const { r } of show) { const w = el('div', 'hbi'); w.dataset.label = r.label; w.append(r.node); pane.append(w); }
   if (!show.length && !talk) pane.append(el('div', 'hbq', 'Nothing today.'));
+  warnBetween(id, [...pane.children, back], hash2(d.x | 0, d.z | 0, state.dayN));
   if (rest > 0 && id !== 'kitchen') { const more = el('button', 'hbmore', `Everything else (${rest})`); more.type = 'button'; more.onclick = () => { rt.hbAll = true; rt.hbTab = TAB[id]; G.audio.play('ui', { vol: 0.3 }); redraw(); }; pane.append(more); }
 }
 /** the foot of the screen: what the ship needs, the purse, the way out */
@@ -213,17 +218,35 @@ function spots(d, goal) {
   if (d.places) lay(d);
   if (had) { const b = box.querySelector(`[data-p="${had}"]`); if (b) b.focus({ preventScroll: true }); }
 }
+// ---- the paper (owner, 2026-12-25: "make it more obvious to grab the newspaper"): it lies folded at the front of the harbour, large, with its
+// name and the day's headline on it, and one press picks it up and opens it over the whole screen. Read once, it is gone from there (the
+// market keeps it). A Friday paper not yet bought lies there too, with its price.
+let laid = '';
+function layPaper(p, sale) {
+  const b = $('hbPaper'), on = (p && !p.read) || (!p && sale), key = on ? `${state.dayN}:${p ? 1 : 0}` : '';
+  b.classList.toggle('on', !!on); if (!on) { laid = ''; return; }
+  b.innerHTML = '<span class="npm"></span><span class="nph"></span><span class="npc"></span><span class="npt"></span><i>R</i>';
+  const set = (c, t) => { b.querySelector(c).textContent = t; };
+  set('.npm', p ? p.mast : 'The Harbour Tidings'); set('.nph', p ? p.news[0].h : 'Friday'); set('.npt', p ? (p.left ? 'For the Gull' : '') : `${PAPER_COST} gold`);
+  b.setAttribute('aria-label', 'Read the paper');
+  if (laid !== key) { laid = key; b.classList.remove('drop'); void b.offsetWidth; b.classList.add('drop'); }   // it is thrown down as you tie up
+  b.onclick = () => {
+    rt.hbAll = false; rt.hbGrab = true; rt.hbAt = 'market';
+    if (p) { rt.hbPaper = true; G.audio.play('ui', { vol: 0.5 }); redraw(); return; }
+    rt.hbTab = 'market'; rt.hbFillDraw(); const buy = $('buyPaper'); if (buy && !buy.disabled) buy.click(); else { rt.hbAt = null; redraw(); }   // the market's own button checks the purse, prints it and opens it
+  };
+}
 export function openPlace(id) {
   if (!placesOn() || !placesHere(rt.harbourIsl.desc).includes(id)) return false;
   if (id !== 'kitchen') seen()[TAB[id]] = true;
-  rt.hbAll = false; rt.hbPaper = false; rt.hbAt = id; G.audio.play('ui', { vol: 0.4 }); redraw();
+  rt.hbAll = false; rt.hbPaper = false; rt.hbGrab = false; rt.hbAt = id; G.audio.play('ui', { vol: 0.4 }); redraw();
   if (id === 'kitchen') { const t = $('hbPane').querySelector('[data-seat]:not(.locked):not([disabled])'), done = $('hbPane').querySelector('[data-hand]'); if (t && !done) { rt.hbAt = null; t.click(); if (rt.modal === 'harbour') redraw(); } }   // straight to what Hollis has to say
   return true;
 }
 /** one step back: the whole list, then the place, then false (the harbour itself: the caller sets sail) */
 export function placeBack() {
   if (!placesOn() || !(rt.hbAt || rt.hbAll)) return false;
-  if (rt.hbPaper) rt.hbPaper = false; else if (rt.hbAll && rt.hbAt) rt.hbAll = false; else { rt.hbAt = null; rt.hbAll = false; }
+  if (rt.hbPaper) { rt.hbPaper = false; if (rt.hbGrab) rt.hbAt = null; } else if (rt.hbAll && rt.hbAt) rt.hbAll = false; else { rt.hbAt = null; rt.hbAll = false; }
   const was = document.activeElement; if (was && was.blur) was.blur();
   G.audio.play('ui', { vol: 0.3 }); redraw(); return true;
 }
@@ -232,13 +255,14 @@ export function placesKey(e) {
   if (!placesOn()) return false;
   const ids = placesHere(rt.harbourIsl.desc), n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
   if (n) { const id = ids[+n[1] - 1]; if (id && id !== rt.hbAt) openPlace(id); return true; }
+  if (e.code === 'KeyR' && !rt.hbAt && !rt.hbAll && $('hbPaper').offsetParent) { $('hbPaper').click(); return true; }
   if (e.code === 'KeyE') { if (!placeBack()) G.closeModal(); return true; }
   if (e.code === 'KeyF') { if (!rt.hbAt && !rt.hbAll && !$('hbFill').disabled) $('hbFill').click(); return true; }
   if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
     const by = e.code === 'ArrowRight' ? 1 : -1; e.preventDefault();
     if (rt.hbAt && !rt.hbAll) { openPlace(ids[(ids.indexOf(rt.hbAt) + by + ids.length) % ids.length]); return true; }
     if (rt.hbAll) return true;
-    const bs = [...$('hbSpots').children], at = bs.indexOf(document.activeElement); (bs[at < 0 ? (by > 0 ? 0 : bs.length - 1) : (at + by + bs.length) % bs.length] || document.body).focus({ preventScroll: true });
+    const bs = [...$('hbSpots').children, $('hbPaper')].filter((b) => b.offsetParent), at = bs.indexOf(document.activeElement); (bs[at < 0 ? (by > 0 ? 0 : bs.length - 1) : (at + by + bs.length) % bs.length] || document.body).focus({ preventScroll: true });
     return true;
   }
   return false;

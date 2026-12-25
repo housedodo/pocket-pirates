@@ -3676,3 +3676,15 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - The older chapter tables in this file (section 1) are how it was before.
 - Checked headless: `scripts/chapter_checks.cjs` from the first hut to the Table; six old saves (`scripts/save_checks.cjs`); the walls (`scripts/world_checks.cjs`); smoke; `workshop:story`. Pictures of the chair, the post, the grass, the blue door and all four huts.
 - Not judged: how long a chapter feels, whether three days' wait for the hut is right, how the tones feel at sea. The lines are drafts.
+
+## 2026-12-25: less is more (the empty sea, the lines between the lines, the paper on the pier)
+- `src/seathings.js`: one switch for each kind of thing in the water, all off. Read by regiondecor, customprops, world, namedisles, seafeatures,
+  drift, seacraft, charter, reef, race, otherhand, seaevents, sealife, sealog, secrets, customs. The booby that sat on the log rides the water.
+- Bottles float only for the bottles goal, the hut's way, or a letter of R.'s still to be found in that water (`main.js bottleSpeaks`; `LETTER_P` 1).
+- The Kestrel is found by two white-topped rocks in the posts' places; her tales, clue, note and lamp say rock.
+- Quiet losses while things are off: the Crown mast's pennants (the hours left on a timed run), the Reef stake and its wreck, the players' fire,
+  the marks of the Crown lane and of the Charter Road (both still count, unseen), the finds that washed up on beaches.
+- `src/ui/between.js`: warnings between the buttons of the title, pause and its pages, harbour places, log, hut; level 0 to 5 by homecomings and
+  dread. From level 2 a button's words slip for under a second. PAUSED becomes HELD, then NOT PAUSED.
+- The paper lies folded at the front of the harbour (`harbourplaces.js layPaper`, key R) until read, also a Friday one with its price; it opens over
+  the whole height. On a phone it is first in the market until read.

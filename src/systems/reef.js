@@ -2,6 +2,7 @@
 //   - coral heads (regiondecor.js) are rock: run onto one and the hull takes it, and the ship stops
 //   - the shoals move: each dawn the coral of the Reef islands is laid out again (world.refresh rebuilds them)
 //   - a storm in Reef waters brings a wreck up near you; it is gone again at the next low water
+import { SEA_THINGS } from '../seathings.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { setDecorDay } from '../regiondecor.js';
@@ -54,7 +55,7 @@ export function reefTick(dt) {
   if (!rt.stormWreck && stormT <= 0 && (G.weather.storm || 0) > 0.5 && regionAt(ship.pos.x, ship.pos.z, state.seed) === 'reef') {
     stormT = 2;   // try again shortly if the spot is no good
     const k = state.story.reefStake;
-    if (k && !k.done && !k.w) {   // P-REEF-4: this blow brings its wreck up beside the stake, wherever the ship is
+    if (SEA_THINGS.poles && k && !k.done && !k.w) {   // P-REEF-4: this blow brings its wreck up beside the stake, wherever the ship is
       k.w = 1; k.risen = 0; rt.stormWreck = stakeWreck(k); stormT = 240; return;
     }
     for (let k = 0; k < 8 && !rt.stormWreck; k++) {   // somewhere round the ship, ahead first, clear of islands
@@ -106,6 +107,7 @@ function stakeMesh() {
   g.userData.rag = rag; return g;
 }
 function stakeTick(dt) {
+  if (!SEA_THINGS.poles) return;
   const ship = G.ship;
   let k = state.story.reefStake;
   if (!k) {   // placed once, the first time the ship is out in Reef water after the first throw

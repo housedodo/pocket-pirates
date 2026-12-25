@@ -60,6 +60,7 @@ import { paintStill } from './cavescene.js';
 import { Objectives, MUSINGS, MAIN_GOALS, THROWS, homesReached, unlocked, gateRadius, goalText, goalReached } from './objectives.js';
 import { hutTick, initHuts, spent, throwOver, tone } from './systems/hutmove.js';
 import { told } from './systems/hutword.js';
+import { slipTick, lineFor, level, warnBetween } from './ui/between.js';
 import { homeTick as homeChange, maraSilent } from './systems/homecoming.js';
 import './customize.js';
 import { Wind } from './wind.js';
@@ -124,8 +125,8 @@ import { mark as standingMarkFn } from './systems/standing.js';
 import { charterTick, onRoad, charterDebug } from './systems/charter.js';
 import { HUT_NOTES, perrinNote, hutNod, revealHut, showDemoEnd, fogLost, WHITE_MIST, seamTick, clueTick, seaGate, seaTick, oilOn, freeCaysNow, oilTick, SAIL_LIMIT, sailTick, toggleLamp, buyOil, tackTick, hurtPlayer, onHitEnemy, initStoryBeats } from './systems/storybeats.js';
 import { getInteract, tryInteract, anchorTick, digLeaveTick } from './systems/interact.js';
-import { bottleWord, passengerWord } from './systems/hutword.js';
-import { rLetter } from './systems/rletters.js';
+import { bottleWord, bottleDue, passengerWord } from './systems/hutword.js';
+import { rLetter, letterDue } from './systems/rletters.js';
 import { chestAdd, findLook } from './chest.js';
 import { callTick, pickCall, startCall } from './systems/calls.js';
 import { signalTick } from './systems/hailsignal.js';
@@ -367,6 +368,8 @@ ship.setTorn(state.sailsTorn);
 document.body.appendChild(toastsEl);   // messages sit above every menu, so a quest or rumour line is never hidden behind the shop
 
 weather.onThunder = (delay) => setTimeout(() => audio.thunder(0.9), delay * 1000);   // the long distant roll: audio.thunder keeps them from piling up
+/** a bottle floats only while it has something to say (seathings.js looseBottles): the goal that asks for them, the hut's way, or a letter of R.'s */
+sea.bottleSpeaks = (o) => { const c = objectives.current; return !!(c && c.id === 'bottles') || bottleDue() || (!!o.few && letterDue(regionAt(o.x, o.z, state.seed))); };
 sea.onEvent = (e) => {
   const idx = stageOf(rt.dread);
   if (e.type === 'qcrate') {
@@ -654,6 +657,8 @@ function openModal(name) {
   if (name === 'yard') { rt.yardTry = { ...state.custom }; rt.yardTab = 'hull'; rt.yardIdle = 0; renderYard(); }
   if (name === 'hut') hut.open();
   audio.play(name === 'pause' ? 'pause' : 'ui');
+  if (name === 'chart') { const w = document.getElementById('logWarn'); w.textContent = lineFor('log'); w.className = `warn w${level()}`; }
+  if (name === 'hut') warnBetween('hut', [...hutEl.querySelectorAll('button')].filter((b) => b.style.display !== 'none'), state.dayN);
   audio.setPaused(name === 'pause');
 }
 function closeModal(silent = false) {
@@ -1060,7 +1065,7 @@ function secretFound(sc) {
   if (sc.kind === 'kestrel') {
     state.collected.add('kestrel'); chestAdd('kestrellamp', regionAt(ship.pos.x, ship.pos.z, state.seed)); state.loot.push({ name: "The Kestrel's bell", value: 40 }); audio.play('treasure'); seeClue('CL-K-a');
     mara('kestrel');   // a lamp, not gold: it cuts the dark (dreamShift)
-    state.notes.push({ text: 'Where the two white posts sat on the Tooth and the Bell: the Kestrel, on the bottom. Her bell still rings.', dark: false });
+    state.notes.push({ text: 'Where the two white rocks sat on the Tooth and the Bell: the Kestrel, on the bottom. Her bell still rings.', dark: false });
   } else if (sc.kind === 'tidewreck') {
     state.collected.add(sc.key);
     const loot = abyss.wrongLoot(lootFor(mulberry32(hash2(Math.round(sc.m.x), Math.round(sc.m.z), 41)), rt.dread), state); loot.value = Math.round(loot.value * 1.4 * ship.mods.lootMul * threads.salvageMul()); loot.name = `From the low water: ${loot.name}`;
@@ -1643,7 +1648,7 @@ function frame() {
   $('abyssTag').style.display = abyss.solo ? 'block' : 'none';
   if (abyss.solo) $('abyssTag').textContent = `Testing: ${EFFECTS.find((f) => f.id === abyss.solo).name}  \u00b7  0 = stop`;
   updateTracker();
-  mixer.update();
+  mixer.update(); slipTick(performance.now() / 1000);   // a menu's words come out wrong for a moment (ui/between.js)
   if (studio) studio.update(rawDt, soundSituation());
   $('clockicon').className = `ico ${skySign()}`;   // a weather sign: sun, moon, dawn, dusk, cloud, rain, storm, fog (owner 2026-11-18)
   U.uTide.value = waterAt();   // the wet band on shores and pilings (psx.js): as it always is, lower on a low-water night

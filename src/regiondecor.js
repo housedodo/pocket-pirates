@@ -6,6 +6,7 @@
 //   Reef:     black coral heads in white breakers across the way in, a mast leaning out of the water
 //   Lantern:  two rows of lamps on floats lining the way in, lit day and night; a tall dark tower with a light on top
 //   Drowned:  roofs to the ridge and chimneys along the way in, a leaning belfry: a street under the water
+// Since 2026-12-25 most of it is switched off (seathings.js): what still stands is the Guild's towers and the Drowned's roofs.
 // "The way in" is the harbour's approach (its pier direction) or, for other islands, one side picked from the island's seed.
 // Built once with the island (world.js Island), in the island's own frame. Home Sound and the hand-made places are left alone.
 // Lamps are drawn with the game's glow material (additive, never fogged), so they read at night.
@@ -17,6 +18,7 @@ import { customProps } from './customprops.js';
 import { REEFS_ON } from './core/config.js';
 import { REEF_SLICK_TIDE, REEF_RING_TIDE, drownedOpen } from './regions.js';
 import { saltHuts } from './namedisles.js';
+import { SEA_THINGS } from './seathings.js';
 
 const NIGHT = (i) => i.tod && i.tod.night > 0.45;
 let DAY = 0;   // the Reef's shoals are laid out again each dawn (main.js sets the day; world.refresh rebuilds the Reef islands)
@@ -45,7 +47,7 @@ export function regionDecor(d, A, extra, h) {
   if (reg === 'crown') {
     if (harbour) {   // the buoyed lane: five pairs out from the pier head, red to one side, green to the other
       const L = mk();
-      const pairs = d.noLamps ? 0 : d.nm === 'gloomhaven' ? 1 : 5;   // Gloomhaven keeps only the pair by its mouth, Caravan Reef none at all: no lantern there (owner, 2026-12-02)
+      const pairs = d.noLamps || !SEA_THINGS.buoys ? 0 : d.nm === 'gloomhaven' ? 1 : 5;   // Gloomhaven keeps only the pair by its mouth, Caravan Reef none at all: no lantern there (owner, 2026-12-02)
       for (let i = 0; i < pairs; i++) {
         const out = 12 + i * 11, [rx, rz] = P(out, 9), [gx, gz] = P(out, -9); if (!clearOf(rx, rz) || !clearOf(gx, gz)) continue;
         A.cyl(rx, -1, rz, 0.6, 0.6, 2.4, 6, '#c8302a'); A.cyl(rx, 0.7, rz, 0.62, 0.62, 0.35, 6, '#f2f2ee', TILE.white, false);   // red can, white band (smaller: owner 2026-11-18)
@@ -53,6 +55,7 @@ export function regionDecor(d, A, extra, h) {
         L.box(rx, 1.65, rz, 0.55, 0.55, 0.55, '#ff3a30'); L.box(gx, 1.9, gz, 0.55, 0.55, 0.55, '#30ff70');   // small lamps on the buoys
       }
       if (pairs) st(L, NIGHT, mats.glow);
+      if (SEA_THINGS.poles) {
       // the signal mast at the water's edge beside the lane: tall, white, a yard with a string of pennants
       let [mx, mz] = P(-2, 20); if (!clearOf(mx, mz)) [mx, mz] = P(-2, -20);
       // (2026-12-23, the world review: at 27 it was over three of the Gull's masts and hid the town; the yard now lies across the way in, and the
@@ -60,7 +63,8 @@ export function regionDecor(d, A, extra, h) {
       A.cyl(mx, -1, mz, 0.34, 0.24, 14.5, 6, '#f2f2ee', TILE.white); A.push(mx, 11.4, mz, Math.atan2(-sz, sx)); A.box(0, 0, 0, 5.8, 0.26, 0.26, '#f2f2ee', TILE.white); A.pop();
       const cols = ['#c8302a', '#f2d020', '#2050c8', '#f2f2ee', '#c8302a', '#2050c8'];
       cols.forEach((c, i) => { const o = -2.35 + i * 0.94, px = mx + sx * o, pz = mz + sz * o, Pn = new A.constructor(); Pn.cyl(px, 9.85, pz, 0.0, 0.5, 1.55, 3, c, TILE.white); st(Pn, (isl) => pennantsOf(isl.desc.id) > i); });   // each its own, struck one by one (M-CROWN-1)
-    } else if (rng() < 0.5) {   // a lone daymark off other Crown isles
+      }
+    } else if (SEA_THINGS.buoys && rng() < 0.5) {   // a lone daymark off other Crown isles
       const [x, z] = P(14, 0); A.cyl(x, -1, z, 0.9, 0.9, 5, 6, '#c8302a'); A.cyl(x, 1.6, z, 0.92, 0.92, 0.9, 6, '#f2f2ee', TILE.white, false);
     }
   } else if (reg === 'free') {   // houses on stilts either side of the way in, canoes, lantern strings at night
@@ -68,7 +72,7 @@ export function regionDecor(d, A, extra, h) {
     // (2026-12-23, the world review: four of them, each bigger than the Gull, stood in the same places at every harbour) one to three small
     // ones, together on one side, a different group at each harbour; a lone one off few of the wild isles
     const spots = [];
-    if (!salt && (harbour || rng() < 0.15)) {
+    if (SEA_THINGS.stilts && !salt && (harbour || rng() < 0.15)) {
       const n = harbour ? 1 + Math.floor(rng() * 3) : 1, sd = rng() < 0.5 ? -1 : 1, o0 = 7 + rng() * 9, s0 = 15 + rng() * 9;
       for (let i = 0; i < n; i++) spots.push([o0 + (i === 1 ? 6.5 : i === 2 ? -1.5 : 0) + rng() * 2, sd * (s0 + (i ? 5.5 + (i - 1) * 4 : 0) + rng() * 2), 0.46 + rng() * 0.1, (rng() - 0.5) * 0.9]);
     }
@@ -86,7 +90,7 @@ export function regionDecor(d, A, extra, h) {
       A.pop(); L.pop();
     }
     if (spots.length) st(L, NIGHT, mats.glow);
-    if (harbour) for (const side of [-12, 14]) { const [x, z] = P(40, side); A.push(x, -0.1, z, way + 0.3);   // canoes: pointed at both ends, a light gunwale, dark inside (they read as floating beams)
+    if (harbour && SEA_THINGS.stilts) for (const side of [-12, 14]) { const [x, z] = P(40, side); A.push(x, -0.1, z, way + 0.3);   // canoes: pointed at both ends, a light gunwale, dark inside (they read as floating beams)
       for (const e of [-1, 1]) for (const m of [-1, 1]) { A.push(m * 0.2, 0, e * 0.95, -e * m * 0.2); A.box(0, 0, 0, 0.34, 0.42, 1.95, '#8a4a20', TILE.planks); A.box(m * 0.1, 0.4, 0, 0.1, 0.09, 1.95, '#d8b888', TILE.white); A.pop(); }
       A.box(0, 0.38, 0, 0.5, 0.05, 2.6, '#3a2210', TILE.white); A.pop(); }
   } else if (reg === 'reef') {   // coral heads in white water across the way in, a mast leaning out of the water
@@ -114,9 +118,9 @@ export function regionDecor(d, A, extra, h) {
     st(T, (i) => tide(i) <= REEF_SLICK_TIDE); st(F, (i) => tide(i) <= REEF_SLICK_TIDE);
     st(U, (i) => tide(i) > REEF_SLICK_TIDE && tide(i) <= REEF_RING_TIDE); st(S, (i) => tide(i) > REEF_SLICK_TIDE && tide(i) <= REEF_RING_TIDE);
     st(R, (i) => tide(i) > REEF_RING_TIDE);
-    if (rng() < 0.8) { const [x, z] = P(48 * lane, 20); A.push(x, -3, z, way, 1, 1, 1, 0, 0.45); A.cyl(0, 0, 0, 0.45, 0.35, 14, 5, '#4a3020', TILE.bark); A.box(0, 11.5, 0, 7, 0.3, 0.3, '#4a3020', TILE.bark); A.pop(); }
+    if (SEA_THINGS.poles && rng() < 0.8) { const [x, z] = P(48 * lane, 20); A.push(x, -3, z, way, 1, 1, 1, 0, 0.45); A.cyl(0, 0, 0, 0.45, 0.35, 14, 5, '#4a3020', TILE.bark); A.box(0, 11.5, 0, 7, 0.3, 0.3, '#4a3020', TILE.bark); A.pop(); }
   } else if (reg === 'lantern') {   // two rows of lamps on floats lining the way in, lit day and night; a tall dark tower
-    const G = mk(), pairs = d.nm === 'corpse' ? 0 : harbour ? 5 : 3;   // the Corpse Light has no lane: two lanterns on the island itself (namedisles.js)
+    const G = mk(), pairs = d.nm === 'corpse' || !SEA_THINGS.lampFloats ? 0 : harbour ? 5 : 3;   // the Corpse Light has no lane: two lanterns on the island itself (namedisles.js)
     for (let i = 0; i < pairs; i++) for (const side of [-11, 11]) {
       const [x, z] = P(8 + i * 16, side); if (!clearOf(x, z)) continue;
       A.cyl(x, -0.2, z, 0.9, 1.0, 0.6, 6, '#2a2018', TILE.planks); A.cyl(x, 0.2, z, 0.14, 0.14, 3.4, 4, '#1a1410', TILE.white, false);   // smaller floats (owner 2026-11-18)

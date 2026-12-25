@@ -15,6 +15,7 @@ import { TILE } from './textures.js';
 import { mats, psxMaterial } from './psx.js';
 import { sunModel } from './painted.js';
 import { waveHeight } from './ocean.js';
+import { SEA_THINGS } from './seathings.js';
 import { hash2, mulberry32, smoothstep } from './util.js';
 import { SEA_ON } from './seawater.js';
 import { rt } from './core/runtime.js';
@@ -24,7 +25,7 @@ const CELL = 110, RANGE = 280, CHANCE = 0.25;
 const MIX = {   // what floats where (the region round the ship); the rest of the sea: home
   home: [0.4, 0.35, 0.25], crown: [0.3, 0.5, 0.2], free: [0.55, 0.15, 0.3], reef: [0.5, 0.3, 0.2], lantern: [0.2, 0.3, 0.5], drowned: [0.2, 0.6, 0.2],
 };
-const KINDS = ['weed', 'log', 'jelly'];
+const KINDS = ['weed', 'log', 'jelly'], LOGS = SEA_THINGS.weedAndLogs, PERCH = LOGS ? 0.3 : -0.25;   // with no log the booby rides the water itself
 
 function weedGeo() {
   const b = new Builder(); b.doubleSided = true;
@@ -75,7 +76,7 @@ export class SeaLife {
   build(kind) {
     const g = new THREE.Group(), o = { g, kind };
     if (kind === 'weed') g.add(new THREE.Mesh(this.geo.weed, mats.props));
-    else if (kind === 'log') { o.log = new THREE.Mesh(this.geo.log, mats.props); o.bird = new THREE.Mesh(this.geo.bird, this.birdMat); o.bird.position.set(-0.4, 0.3, 0); o.bird.rotation.order = 'YXZ'; g.add(o.log, o.bird); }
+    else if (kind === 'log') { o.log = new THREE.Mesh(this.geo.log, mats.props); o.log.visible = LOGS; o.bird = new THREE.Mesh(this.geo.bird, this.birdMat); o.bird.position.set(-0.4, PERCH, 0); o.bird.rotation.order = 'YXZ'; g.add(o.log, o.bird); }
     else {
       o.jel = JELLY.map(([x, z]) => {
         const m = new THREE.Mesh(this.geo.jelly, mats.props); m.scale.setScalar(1.4); const w = new THREE.Mesh(this.geo.warm, this.glowMat), c = new THREE.Mesh(this.geo.cold, this.glowMat);
@@ -110,6 +111,7 @@ export class SeaLife {
       if (!this.items.has(key)) {
         if (!this.clear(x, z)) continue;
         const r = rng(), kind = r < mix[0] ? KINDS[0] : r < mix[0] + mix[1] ? KINDS[1] : KINDS[2];
+        if (kind === 'weed' && !LOGS) continue;
         const o = this.build(kind); Object.assign(o, { x0: x, z0: z, x, z, t0: this.t, yaw: rng() * 6.28, gone: false, fly: 0, mark: rng() });
         this.items.set(key, o);
       }
@@ -140,7 +142,7 @@ export class SeaLife {
         o.bird.visible = !eerie && !o.gone && stays(o.mark, dread);
         if (o.bird.visible) {
           if (!watch && dShip < 24 && !o.fly) o.fly = 0.001;   // up and away
-          if (o.fly) { o.fly += dt; o.bird.position.set(-0.4 - o.fly * 3, 0.3 + o.fly * 2.2, o.fly * 1.5); if (o.fly > 3) o.gone = true; }
+          if (o.fly) { o.fly += dt; o.bird.position.set(-0.4 - o.fly * 3, PERCH + o.fly * 2.2, o.fly * 1.5); if (o.fly > 3) o.gone = true; }
           o.bird.rotation.y = watch ? toShip - o.yaw : 0.6;   // turns its head (and body) to follow the ship
         }
       } else {

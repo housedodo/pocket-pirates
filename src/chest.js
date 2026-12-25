@@ -10,7 +10,7 @@ import { state } from './core/state.js';
 import { PEOPLE, LAST_DRAWING, KEEP } from './seats.js';
 
 export const CHEST = {
-  kestrellamp: { kind: 'keep', name: "The Kestrel's lamp", text: 'Brought up from the green dark under the two white posts. It burns small and does not go out.' },
+  kestrellamp: { kind: 'keep', name: "The Kestrel's lamp", text: 'Brought up from the green dark under the two white rocks. It burns small and does not go out.' },
   leadline: { kind: 'keep', name: 'A lead line', text: 'A lead and a marked line, out of the wreckage at the Ribs. You sound ahead in shoal water and the ship is held off.' },
   shutter: { kind: 'keep', name: "A lamplighter's shutter", text: 'It came down in the basket with the oil. With the lamp out, the eyes are quicker in the dark.' },
   ribsfigure: { kind: 'look', name: 'The figurehead from the Ribs', text: 'Dug out of the sand at the Ribs, where she stood up to her waist. Any shipyard can fit her.' },

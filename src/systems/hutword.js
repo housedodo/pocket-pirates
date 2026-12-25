@@ -56,9 +56,11 @@ export function pierWord(d, sure) {
   told('pier');
   return { speaker: p.speaker, text: p.text(w), dark: true, story: true };
 }
+/** would a bottle carry the way now? */
+export const bottleDue = () => hutHearable() && goalReached(state, 'gossip');
 /** a bottle picked up at sea: its note when it carries the way, or null (the bottles goal itself keeps its own three notes) */
 export function bottleWord() {
-  if (!hutHearable() || !goalReached(state, 'gossip')) return null;
+  if (!bottleDue()) return null;
   const n = state.story.huts || 0, w = wayFrom(0, 0); told('bottle');
   return n ? BOTTLE_AGAIN[(n - 1) % BOTTLE_AGAIN.length](w) : `The hut is ${w} of Tama, past where the water goes dark. Black boards, one window lit. Do not knock twice. - R.`;
 }

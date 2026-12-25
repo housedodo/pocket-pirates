@@ -88,7 +88,7 @@ export function buildStory(F) {
   // ---- the signs (the clue ledger), each in its water
   const gearNeed = { 'bell1': 'bell1', 'bell2': 'bell2', 'bell3': 'bell3', 'boat1': 'boat1', 'boat2': 'boat2' };
   const named = {
-    'CL-C3-a': ['Tama rings your number', 6, ['hut'], 'storybeats'], 'CL-K-a': ['The Kestrel under two white posts', 1, ['harbour'], 'main'],
+    'CL-C3-a': ['Tama rings your number', 6, ['hut'], 'storybeats'], 'CL-K-a': ['The Kestrel under two white rocks', 1, ['harbour'], 'main'],
     'CL-H1-berth': ['Two berths, one empty', 2, ['job'], 'ui/harbour'], 'CL-H2-hook': ['A hook already in the catch', 2, ['calm'], 'main'], 'CL-H3-hole': ['The hole dug first', 3, ['checkchart'], 'systems/interact'],
     'CL-X1-berth': ['A man waiting for his stop', 6, ['hut', 'CL-H1-berth'], 'systems/lostsailors'], 'CL-X2-hook': ['A rowboat with a cut line', 6, ['hut', 'CL-H2-hook'], 'systems/lostsailors'], 'CL-X3-hole': ['Somebody still digging', 6, ['hut', 'CL-H3-hole'], 'systems/lostsailors'],
   };
