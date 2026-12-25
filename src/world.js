@@ -15,6 +15,7 @@ import { hash2, mulberry32, fbm, clamp, angleDiff, smoothstep } from './util.js'
 import { dreadAtDistance } from './palette.js';
 import { MARK } from './systems/mark.js';   // the empty patch of sea the picked islands' cairns are laid towards (darkRuins)
 import { makeName, makePuzzle } from './lore.js';
+import { ISLE_NAMES } from './isle_names.js';
 import { FRUITS, fruitOf } from './fruit.js';
 import { arcIdOf, ARCS } from './harbourlife.js';
 import { BG_RULES, buildTimeLooks } from './systems/harbourtime.js';
@@ -208,6 +209,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   if (forced && forced.named) shapeNamed(desc, forced.named);   // one of the six named places (namedisles.js)
   if (forced && forced.heskLight) { desc.heskLight = true; desc.name = forced.name; desc.H = 2.6; }   // Hesper's rock (systems/foghaven.js)
   if (forced && forced.fogHaven) { desc.fogHaven = true; desc.name = forced.name; desc.dockTh = forced.dockTh; desc.custom = 'silent'; desc.sleepy = true; }   // its own name, its pier facing out of the bank
+  if (seed === NAMED_SEED && has(ISLE_NAMES, key)) name = desc.name = ISLE_NAMES[key];   // every island its own name (isle_names.js)
   { // character, rolled on its own so the rest of the world stays put: a colour shift per island, a cliff on some jungle isles,
     // sea stacks off most rocky ones
     const vr = mulberry32(hash2(cx, cz, seed + 5151));

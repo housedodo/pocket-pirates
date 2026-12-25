@@ -3655,3 +3655,5 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - **No wind:** Mara says once when the wind dies with sail set (dead calm, the Colonnade, the still water). The slow night sail in the owner's picture is not reproduced; a dead calm is the likely cause.
 - The Colonnade's end stays shut with the lamp lit, on purpose (deepuse.js). Not changed.
 - **Damage only from strong storms and raiders** (owner): storm strength above 0.65 (`STRONG_STORM`); raiders' shot, fire and boarding. Removed: the follower's strike (it still thumps the keel), the Sails-less choice and cave failures, barrier bumps, hauling a chest too fast, the Drowned belt and coral (both off anyway). Home water's storms are weaker than 0.65, so they never hurt there.
+- **The Lattice removed** (owner, from play): the dark prisms in the Dim that kept their distance. The Far Isle and the second Tama stay.
+- **Every island its own name** (`src/isle_names.js`, by cell, seed 1337 only): 236 of 303 renamed. Harbours, hand-made places and Hollow Cay Galen keep theirs (except the second Monia, now Harbour Anvil). Islands added to the world later need a name there.

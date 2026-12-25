@@ -111,7 +111,6 @@ export async function buildCatalogue(K) {
   for (const [k, n] of Object.entries(FAR)) add('Strange places', k, n, 'src/systems/megaliths.js', farItem(mega.MEGA[k], k === 'treads' ? null : 0));
   add('Strange places', 'cistern', 'The tower in the water', 'src/systems/deepforms.js', farItem(deep.DEEP.cistern, 0));
   add('Strange places', 'cistern-in', 'Inside the tower', 'src/systems/deepforms.js', farItem(deep.DEEP.cistern, 1));
-  add('Strange places', 'lattice', 'The lattice', 'src/systems/deepforms.js', farItem(deep.DEEP.lattice));
 
   // ---- islands, harbours and hand-made places of the world
   const gctx = () => ({ dread: runtime.rt.dread || 0, calm: true, still: true, up: { rudder: 3, hull: 3, sails: 3, lantern: 3 }, seen: {}, lvl: [0, 0, 0, 0, 0, 0, 0, 0], d3: false, end: null, seat: null, place: null, wants: null, mend: (life.mended ? () => 2 : () => 0), ship: { x: 1e5, z: 1e5 } });

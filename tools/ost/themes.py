@@ -160,8 +160,8 @@ shaper:chop@cal ...xx.
 bass:bass@tres .xxxx.
 drums:drum@calypso ..oxo.''', key='Ab')
 
-T('monia2', 'Harbour Monia', 'harbour', '13,7', 'free',
-  'There are two harbours called Monia. This one plays Port Monia\'s tune, note for note, one beat late and over the wrong chords. Nobody here has heard of the other one.',
+T('monia2', 'Harbour Anvil', 'harbour', '13,7', 'free',
+  'This one plays Port Monia\'s tune, note for note, one beat late and over the wrong chords. Nobody here has heard of the other one.',
   {'A': 'Bbm Gdim Fm Gb', 'a': 'Bbm Gdim Gb Fm', 'B': 'Gb Fm Gb Fm', 'b': 'Gb Cm Db Eb'},
   {'A': 'r.4 f5.6 a5.6 | f5.4 g5.6 b5.6 | g5.4 a5.6 f5.6 | d5.4 e5.8 c5.4',
    'a': 'r.4 f5.6 a5.6 | f5.4 g5.6 e5.6 | b4.4 d5.6 f5.6 | b5.4 a5.8 r.4',

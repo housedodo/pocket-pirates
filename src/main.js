@@ -1789,10 +1789,10 @@ window.__game = { crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickC
 };
 window.__game.fronts = (W) => weather.fronts.debug(W);   // the storm fronts now, or at world clock W (days): systems/fronts.js
 if (DEV) window.__game.spawnCrew = spawnCrew;
-if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.averted(), __game.goDeep('cistern' | 'lattice' | 'treads' | 'lintel' | 'colonnade' | 'still')
+if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.averted(), __game.goDeep('cistern' | 'treads' | 'lintel' | 'colonnade' | 'still')
   window.__game.averted = () => avertedSpawn(true);
   window.__game.stare = stareDev;   // the once-a-game stare (systems/stare.js): 'arm' the next look, 'now', 'reset' the flag; no argument reports
-  window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], lattice: [-925, 2150, 0], treads: [375, 1650, Math.PI], lintel: [2100, 220, 0], colonnade: [-1350, 555, -Math.PI / 2], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
+  window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], treads: [375, 1650, Math.PI], lintel: [2100, 220, 0], colonnade: [-1350, 555, -Math.PI / 2], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
 }   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
 if (DEV) initSinkCapture({ ship, camera, renderer, weather, wind, world, ocean, toast });
 if (DEV) initDevStudio(window.__game,{ devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)

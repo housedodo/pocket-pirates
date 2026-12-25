@@ -198,7 +198,7 @@ function copyToReal() {
 // a search box that filters every button and row, Open all / Close all, a quick row always in view, smaller type, and the sections
 // regrouped (ship, money, danger, time and weather, dread and the strange, places, story flags, missions, clues, digging, scenes, snapshots).
 const B = (act, label, title = '') => `<button data-a="${act}"${title ? ` title="${title}"` : ''}>${label}</button>`;
-const DEEP_GO = [['cistern', 'The Cistern'], ['lattice', 'The Lattice'], ['treads', 'The Treads'], ['lintel', 'The Lintel'], ['colonnade', 'The Colonnade'], ['still', 'Still Water']];
+const DEEP_GO = [['cistern', 'The Cistern'], ['treads', 'The Treads'], ['lintel', 'The Lintel'], ['colonnade', 'The Colonnade'], ['still', 'Still Water']];
 let searching = false;
 const HAVEN_ST = ['abandoned', 'flicker', 'stirring', 'bustling', 'forsaken'];
 function html() {

@@ -9,7 +9,7 @@
 //   the Lintel     sail through it and it is really half a day later: the hour, the day and half a day's stores
 //   the Colonnade  with the ship's lamp out, the white at the far end is thin, and there is a small light behind it. Sail through and you
 //                  are off Tama. With the lamp lit it is a wall, as it was.
-// The other strange things (the lattice, the Edge, the gulls over the Mark, the Averted) do nothing, on purpose (owner, same day).
+// The other strange things (the Edge, the gulls over the Mark, the Averted) do nothing, on purpose (owner, same day).
 import { chip, mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { Builder } from '../builder.js';
