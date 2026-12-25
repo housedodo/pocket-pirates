@@ -279,7 +279,7 @@ function html() {
 }
 const CSS = `
 #devstudio { position: fixed; right: 8px; top: 8px; bottom: 8px; width: min(440px, 94vw); z-index: calc(var(--z-dev) + 1); display: none; flex-direction: column;
-  background: var(--pxmenu) 0 0 / 32px 32px; image-rendering: pixelated; color: #fff4d8; font: 13px "DotGothic16", monospace;
+  background: var(--pxmenu) 0 0 / 64px 64px; image-rendering: pixelated; color: #fff4d8; font: 13px "DotGothic16", monospace;
   box-shadow: 0 -3px 0 var(--gold-dim), 0 3px 0 var(--gold-dim), -3px 0 0 var(--gold-dim), 3px 0 0 var(--gold-dim), 6px 6px 0 rgba(0,0,0,.5); }
 #devstudio.open { display: flex; }
 #devstudio button, #devstudio select, #devstudio input[type=number], #devstudio input[type=search], #devstudio input:not([type]) { font: 13px "DotGothic16", monospace; color: #fff4d8; background: var(--pxbtn) 0 0 / 32px 32px; border: none; padding: 1px 5px; cursor: pointer;

@@ -14,7 +14,7 @@ const KEY = 'pocket-pirates-studio';
 const MIN_FADE = 0.004;   // every cut gets a few milliseconds of fade so it never clicks
 
 const css = `
-#studio { position: fixed; left: 12px; right: 12px; bottom: 12px; height: min(58vh, 560px); z-index: 12; display: none; flex-direction: column; background: var(--pxmenu) 0 0 / 32px 32px; image-rendering: pixelated; color: #fff4d8; box-shadow: 0 -4px 0 #c9a85c, 0 4px 0 #c9a85c, -4px 0 0 #c9a85c, 4px 0 0 #c9a85c, 8px 8px 0 rgba(0,0,0,.5); font-size: 15px; }
+#studio { position: fixed; left: 12px; right: 12px; bottom: 12px; height: min(58vh, 560px); z-index: 12; display: none; flex-direction: column; background: var(--pxmenu) 0 0 / 64px 64px; image-rendering: pixelated; color: #fff4d8; box-shadow: 0 -4px 0 #c9a85c, 0 4px 0 #c9a85c, -4px 0 0 #c9a85c, 4px 0 0 #c9a85c, 8px 8px 0 rgba(0,0,0,.5); font-size: 15px; }
 #studio.open { display: flex; }
 #studio.popped { position: fixed; inset: 0; height: auto; box-shadow: none; }
 #studio.popped .stbody { grid-template-columns: minmax(380px, 1fr) minmax(380px, 1fr); }

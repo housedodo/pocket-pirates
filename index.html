@@ -249,7 +249,7 @@
     .pigdie { display: inline-block; width: 64px; height: 64px; line-height: 64px; background: #efe0b8; color: var(--ink-dark); box-shadow: 0 -4px 0 var(--ink-dark), 0 4px 0 var(--ink-dark), -4px 0 0 var(--ink-dark), 4px 0 0 var(--ink-dark), inset -4px -4px 0 #b8a070; }
     body.fogged.eyes #tracker, body.fogged.eyes #compass { filter: none; opacity: 1; }
     /* the sound mixer (dev tool): a panel on the right; the game keeps running behind it */
-    #mixer { position: fixed; right: 12px; top: 12px; bottom: 12px; width: min(460px, 94vw); z-index: var(--z-tool); display: none; flex-direction: column; background: var(--pxmenu) 0 0 / 32px 32px; image-rendering: pixelated; color: #fff4d8; box-shadow: 0 -4px 0 var(--gold-dim), 0 4px 0 var(--gold-dim), -4px 0 0 var(--gold-dim), 4px 0 0 var(--gold-dim), 8px 8px 0 rgba(0,0,0,.5); font-size: 16px; }
+    #mixer { position: fixed; right: 12px; top: 12px; bottom: 12px; width: min(460px, 94vw); z-index: var(--z-tool); display: none; flex-direction: column; background: var(--pxmenu) 0 0 / 64px 64px; image-rendering: pixelated; color: #fff4d8; box-shadow: 0 -4px 0 var(--gold-dim), 0 4px 0 var(--gold-dim), -4px 0 0 var(--gold-dim), 4px 0 0 var(--gold-dim), 8px 8px 0 rgba(0,0,0,.5); font-size: 16px; }
     #mixer.open { display: flex; }
     .mxhead { padding: 10px 12px; border-bottom: 4px solid #3a2a60; } .mxhead b { color: #ffd84a; font-weight: 400; } .mxhead small { display: block; color: #c8b890; margin: 4px 0 8px; }
     .mxbtns { display: flex; gap: 8px; flex-wrap: wrap; } .mxbtns button { font-size: 16px; padding: 4px 8px; }
@@ -445,7 +445,7 @@
     #harbour.hbs #hbWide #hbPane .hbi[data-label^="CHARTER"] .qrow button { margin-right: 0; }
 
     /* D2 cork and twine: a cork board in a wood frame, notes with a stepped torn bottom edge held by a twine cross, headers tied tags */
-    #harbour.hbs #hbWide { background: var(--pxcork) 0 0 / 32px 32px; border: 6px solid #5a3818; outline: 2px solid var(--ink-brown); box-shadow: 6px 6px 0 2px rgba(0,0,0,.5), inset 0 0 0 2px #5a3818, inset 4px 4px 0 2px rgba(0,0,0,.22); }
+    #harbour.hbs #hbWide { background: var(--pxmenu) 0 0 / 64px 64px; border: 6px solid #5a3818; outline: 2px solid var(--ink-brown); box-shadow: 6px 6px 0 2px rgba(0,0,0,.5), inset 0 0 0 2px #5a3818, inset 4px 4px 0 2px rgba(0,0,0,.22); }
     #harbour.dark.hbs #hbWide { box-shadow: 6px 6px 0 2px rgba(0,0,0,.5), inset 0 0 0 2px var(--horror), inset 4px 4px 0 2px rgba(0,0,0,.22); }
     #harbour.hbs .goldline { border-bottom-color: #5a3818; box-shadow: 0 2px 0 rgba(255,214,150,.25); }
     #harbour.hbs.hbs #hbWide #hbPane .hbi { filter: drop-shadow(3px 3px 0 rgba(0,0,0,.42)); }
@@ -597,7 +597,7 @@
     #shipmodal .ch:disabled { opacity: .55; cursor: default; }
     #shipmodal #shLine { display: none; }   /* they have said it already, in the speech box */
     #shipmodal { align-items: flex-end; background: none; }
-    #shipmodal #shWide { width: 100vw; max-width: 100vw; margin: 0; background: var(--pxmenu) 0 0 / 32px 32px !important; padding: 14px 28px 18px; box-shadow: 0 -4px 0 var(--wood-lit), 0 -8px 0 var(--pxedge) !important; }   /* the panel edge along its top (audit) */
+    #shipmodal #shWide { width: 100vw; max-width: 100vw; margin: 0; background: var(--pxmenu) 0 0 / 64px 64px !important; padding: 14px 28px 18px; box-shadow: 0 -4px 0 var(--wood-lit), 0 -8px 0 var(--pxedge) !important; }   /* the panel edge along its top (audit) */
     #shipmodal.dark #shWide { --pxedge: var(--horror); box-shadow: 0 -4px 0 #6a2a5a, 0 -8px 0 var(--horror) !important; } #shipmodal.dark .ch .k { color: var(--horror); } #shipmodal.dark h2 { color: #ffd8f4; }
     @media (max-width: 640px) { #shipmodal #shList { flex-direction: column; gap: 4px; } #shipmodal #shWide { padding: 10px 14px 12px; } #shipmodal .goldline { position: static; margin: 0; } }   /* phones: the choices stack (audit) */
     #shipmodal h2 { text-align: left; font-size: 16px !important; margin-bottom: 2px; } #shipmodal .goldline { position: absolute; right: 30px; margin-top: -30px; }
@@ -737,15 +737,15 @@
     html, body, .txt, .menu, .menu button, .btn, #title, #harbour, #shipmodal, #yardmodal { font-family: var(--pxfont); }
     .txt { font-weight: 600; letter-spacing: .03em; text-shadow: 2px 2px 0 var(--shadow); }
     .panel::before { display: none; }
-    .panel { background: var(--pxpanel) 0 0 / 32px 32px; image-rendering: pixelated; border: none !important; margin: 4px;
-      box-shadow: 0 -4px 0 var(--pxedge), 0 4px 0 var(--pxedge), -4px 0 0 var(--pxedge), 4px 0 0 var(--pxedge), 4px 8px 0 rgba(0,0,0,.35), inset 0 4px 0 rgba(255,255,255,.1), inset 0 -4px 0 rgba(0,0,0,.3); }
+    .panel { background: var(--pxmenu) 0 0 / 64px 64px; image-rendering: pixelated; border: none !important; margin: 4px;
+      box-shadow: 0 -3px 0 var(--wood-lit), 0 3px 0 var(--wood-lit), -3px 0 0 var(--wood-lit), 3px 0 0 var(--wood-lit), 0 -6px 0 var(--pxedge), 0 6px 0 var(--pxedge), -6px 0 0 var(--pxedge), 6px 0 0 var(--pxedge), 6px 10px 0 rgba(0,0,0,.35); }
     .toast.dark, #mate.dark, #mate.glitch, #abyssTag, #harbour.dark .menu { --pxedge: var(--horror); }
     .menu h2, #title h1, #landho span { filter: url(#crisp); }   /* only big titles get the hard-edge filter; small text stays readable */
     .bar, #fishtrack, #fishprogwrap { border: none !important; background: #1a0e06 !important; box-shadow: 0 -3px 0 var(--pxedge), 0 3px 0 var(--pxedge), -3px 0 0 var(--pxedge), 3px 0 0 var(--pxedge); }
     #sailbar .bar, #prompt .bar, #combatbox .bar, #ebar .bar { height: 8px; } #combatbox .bar.thin { height: 4px; }
     #sailbar .fill, #prompt .bar i, #combatbox .fill, #ebar .fill, #fishprog { background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.25) 8px 12px) !important; }
     .ico { width: 21px; height: 21px; vertical-align: -5px; clip-path: none !important; background-color: transparent !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; image-rendering: pixelated; }
-    .menu { background: var(--pxmenu) 0 0 / 32px 32px; image-rendering: pixelated; border: none; margin: 12px;
+    .menu { background: var(--pxmenu) 0 0 / 64px 64px; image-rendering: pixelated; border: none; margin: 12px;
       box-shadow: 0 -4px 0 var(--wood-lit), 0 4px 0 var(--wood-lit), -4px 0 0 var(--wood-lit), 4px 0 0 var(--wood-lit), 0 -8px 0 var(--pxedge), 0 8px 0 var(--pxedge), -8px 0 0 var(--pxedge), 8px 0 0 var(--pxedge), 12px 14px 0 rgba(0,0,0,.4); }
     .menu button, .btn { border: none !important; background: var(--wood); font-weight: 600; letter-spacing: .04em;
       box-shadow: 0 -3px 0 var(--pxedge), 0 3px 0 var(--pxedge), -3px 0 0 var(--pxedge), 3px 0 0 var(--pxedge), inset 0 -4px 0 rgba(0,0,0,.35), inset 0 4px 0 rgba(255,255,255,.1); margin: 10px 3px; width: calc(100% - 6px); }
@@ -826,7 +826,7 @@
     /* quest cues (design A): a big QUEST COMPLETE banner, then the NEW QUEST card, a tracker flash and a pulse on the wind ring */
     #qbanner { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); width: min(720px, 92vw); text-align: center; pointer-events: none; display: none; }
     #qbanner.show, #qbanner.shownew { display: block; }
-    #qbanner .qbDone, #qbanner .qbNew { position: absolute; left: 0; right: 0; top: 0; padding: 14px 20px 18px; opacity: 0; background: var(--pxmenu) 0 0 / 32px 32px; image-rendering: pixelated; box-shadow: 0 -4px 0 var(--gold), 0 4px 0 var(--gold), -4px 0 0 var(--gold), 4px 0 0 var(--gold), 8px 8px 0 4px rgba(0,0,0,.45); }
+    #qbanner .qbDone, #qbanner .qbNew { position: absolute; left: 0; right: 0; top: 0; padding: 14px 20px 18px; opacity: 0; background: var(--pxmenu) 0 0 / 64px 64px; image-rendering: pixelated; box-shadow: 0 -4px 0 var(--gold), 0 4px 0 var(--gold), -4px 0 0 var(--gold), 4px 0 0 var(--gold), 8px 8px 0 4px rgba(0,0,0,.45); }
     #qbanner .qbNew { box-shadow: 0 -4px 0 var(--wood-lit), 0 4px 0 var(--wood-lit), -4px 0 0 var(--wood-lit), 4px 0 0 var(--wood-lit), 8px 8px 0 4px rgba(0,0,0,.45); }
     #qbanner.show .qbDone { animation: qbdone 3.2s steps(16) forwards; } #qbanner.shownew .qbNew { animation: qbnew 7.2s steps(24) 0s forwards; }
     .qbBig { font: 56px "Pirata One", serif !important; color: var(--gold); text-shadow: 4px 4px 0 #7a2a1a, 8px 8px 0 #1a0e06; line-height: 64px; }
@@ -988,6 +988,12 @@
     #mate #mateName, .toast.saidcard b, .hbtalk b, #hailbub b, #shipmodal.bub h2, .sec.who { letter-spacing: 1px !important; text-shadow: 1px 0 0 currentColor !important; }
     #mate #mateName { text-shadow: 1px 0 0 currentColor, 3px 2px 0 var(--shadow), 2px 2px 0 var(--shadow) !important; }
     #harbour #hbWide #hbPane .hbtalk b { text-shadow: 1px 0 0 currentColor; }
+    /* whoever speaks does so from the same planks as the menus (owner, 2026-12-25); a raider's bubble stays red and the horror's stays purple */
+    .toast.saidcard:not(.dark), #harbour #hbWide #hbPane .hbtalk:not(.dark), .hailbub:not(.red, .dark), #shipmodal.bub #shWide.hailbub:not(.red, .dark) { --bp: #3a2210; --bi: var(--wood-lit); background: var(--pxmenu) 0 0 / 64px 64px !important; image-rendering: pixelated; color: var(--paper-2); }
+    .toast.saidcard:not(.dark), #harbour #hbWide #hbPane .hbtalk:not(.dark) { box-shadow: 0 0 0 3px var(--wood-lit), 0 0 0 6px var(--edge-navy); }
+    .toast.saidcard:not(.dark) b, #harbour #hbWide #hbPane .hbtalk:not(.dark) b, #hailbub:not(.red, .dark) b, #shipmodal.bub .hailbub:not(.red, .dark) h2 { color: #fff8e4; }
+    #harbour #hbWide #hbPane .hbtalk:not(.dark) p { color: var(--paper-2); } #hailbub:not(.red, .dark) u { color: var(--gold); }
+    .hailbub:not(.red, .dark), #shipmodal.bub #shWide.hailbub:not(.red, .dark) { box-shadow: 0 0 0 4px var(--bi), 0 0 0 7px var(--edge-navy) !important; }
     /* CHART-LOOK START */
     /* The chart's look and the type pairing (src/chartstyles.js sets data-chartstyle="a" and data-uifont="b" on <html>).
        Fonts: SIL Open Font License 1.1, bundled in public/fonts (from the @fontsource packages). */

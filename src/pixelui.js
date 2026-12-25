@@ -16,6 +16,19 @@ function tile(a, b, dirt, seed) {
   }
   return cv.toDataURL();
 }
+/** ship planks (owner, 2026-12-25): four boards to a 32 pixel tile, with a butt joint and two nails each, and a little grain; shown at 2x */
+function planks(base, light, dark) {
+  const N = 32, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const c = cv.getContext('2d'); let s = 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), put = (x, y, k, w = 1, h = 1) => { c.fillStyle = k; for (let i = 0; i < w; i++) c.fillRect((x + i) % N, y, 1, h); };
+  put(0, 0, base, N, N);
+  for (let y = 0; y < N; y += 8) {
+    const x = (y * 5 + 3) % N;
+    put(0, y + 7, dark, N); put(0, y, light, N); put(x, y, dark, 1, 8); put(x + 2, y + 3, dark); put(x + 29, y + 3, dark);
+    for (let i = 0; i < 6; i++) put(Math.floor(rnd() * N), y + 2 + Math.floor(rnd() * 4), i % 2 ? light : dark, 3 + Math.floor(rnd() * 5));
+  }
+  return cv.toDataURL();
+}
 
 /** an 8x8-style speckle tile: each pixel picks a colour by weight (the rest transparent); `streak` > 0 lays short horizontal streaks (wood grain) instead of single pixels */
 function speckle(w, h, seed, mix, streak) {
@@ -135,13 +148,11 @@ function icon(rows) {
 
 export function installPixelUI() {
   const root = document.documentElement.style;
-  root.setProperty('--pxpanel', `url(${tile('rgba(38,22,10,0.9)', 'rgba(48,29,14,0.9)', 'rgba(22,12,5,0.92)', 7)})`);
-  root.setProperty('--pxmenu', `url(${tile('#2c1a0c', '#382211', '#1a0e06', 11)})`);
+  root.setProperty('--pxmenu', `url(${planks('#3a2210', '#4a2d16', '#1c0f06')})`);   // every box: the menus, the HUD, whoever speaks
   root.setProperty('--pxbtn', `url(${tile('#6a4424', '#74492a', '#5a3818', 13)})`);   // the phone's pad and the test tools
   const css = Object.entries(ICONS).map(([k, rows]) => `.ico.${k} { background-image: url(${icon(rows)}); }`).join('\n')
     + Object.entries(GLYPHS).map(([k, rows]) => `.pxi.${k} { background-image: url(${icon(rows)}); }`).join('\n')
     + '\n' + Object.entries(ICONS).filter(([k]) => !GLYPHS[k]).map(([k, rows]) => `.pxi.${k} { background-image: url(${icon(rows)}); }`).join('\n');   // the HUD icons (coin, sail, hull...) usable inline too
-  root.setProperty('--pxcork', `url(${speckle(16, 16, 31, [['#66452a', 58], ['#76563a', 20], ['#523622', 15], ['#3c2410', 5], ['#86643f', 2]])})`);   // cork for the board's trial B
   root.setProperty('--pxgrain', `url(${speckle(16, 16, 17, [['rgba(0,0,0,.22)', 2.2], ['rgba(255,214,150,.09)', 1.6]], 6)})`);   // wood grain: short dark and pale streaks over the planks
   for (const [k, rows] of Object.entries(SPRITES)) root.setProperty(`--px-${k}`, `url(${icon(rows)})`);
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
