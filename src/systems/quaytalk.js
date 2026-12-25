@@ -18,6 +18,7 @@ import { regionAt } from '../regions.js';
 import { sectorAt } from '../sectors.js';
 import { boatStatus } from '../traffic.js';
 import { isFestival, isLanternNight, isMarketDay } from './calendar.js';
+import { whiteCatSaying } from '../whitecat.js';
 import { talkative } from '../ui/dom.js';
 import { seatTell } from './seats.js';
 import { pilotSaying } from './passes.js';
@@ -76,6 +77,7 @@ function voice(d) {
   if (!say && ending && h && h.rolls.length) { say = rollGreeting(h.rolls[h.rolls.length - 1].n, state.time * 24, Math.random); say.endsDemo = true; state.story.rollSeen = h.rolls.length; }
   if (!say) say = askRumour(state, G.objectives.pending ? null : G.objectives.current, d, state.time * 24);   // asking around for the chapter's waters (systems/asking.js)
   if (!say && free) say = namedPier(d);   // Caravan Reef: the pier always has one rumour
+  if (!say && free) say = whiteCatSaying(d);   // Whisker Peak's cat (whitecat.js)
   const cold = state.hut && state.hut.rolls && state.hut.rolls.length && friendLevel(rep) < 1 && refuseAt(d) != null;   // (a dying harbour talks to anyone)   // after the first throw, low standing: nobody tells you anything
   if (!say && free && !cold) say = placeRumour(state, d, state.time * 24);
   if (!say && free && G.laterOK()) say = seatTell(d);   // work nobody is seen doing (systems/seats.js)

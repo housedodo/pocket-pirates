@@ -48,7 +48,7 @@ Each prompt already describes its region, so you do not have to add anything. Th
 | Region | Feeling | Houses | Ground and plants | Light and water | Harbours |
 |---|---|---|---|---|---|
 | **Home Sound** | the safe water round the player's own village. Warm, green, tidy, a little sleepy. | small wooden Caribbean chattel houses with steep roofs, shutters and a little porch | soft golden sand, fresh grass; coconut palms, sea grape bushes, banana plants, bright flowers | warm morning light, turquoise water | Harbour Velto |
-| **The Free Cays** | sunny islands of free people who live by fishing, music and trade among themselves. Easy-going, colourful, homemade. | small wooden Caribbean chattel houses with steep roofs, shutters and a little porch | golden sand, emerald grass; many coconut palms, sea grape, banana plants, orange heliconia flowers | warm golden light, glassy emerald water over pale sand | Marigold Landing, Longnet, Conch Haven, Tamarind Bay, Little Belll |
+| **The Free Cays** | sunny islands of free people who live by fishing, music and trade among themselves. Easy-going, colourful, homemade. | small wooden Caribbean chattel houses with steep roofs, shutters and a little porch | golden sand, emerald grass; many coconut palms, sea grape, banana plants, orange heliconia flowers | warm golden light, glassy emerald water over pale sand | Marigold Landing, Longnet, Whisker Peak, Tamarind Bay, Little Belll |
 | **The Crown** | the rich colonial empire. Orderly, proud, clean, a bit cold. Everything is counted and kept straight. | tall narrow Dutch colonial houses with stepped or curved gables, as in Willemstad | pale sand, trimmed dry grass, grey stone paving; tall straight royal palms, agaves, cactus, few flowers in red and white | clear white light, clean cobalt blue water | Port Monay, Kingsferry, Regent's Quay, Little Fen |
 | **The Lantern Guild** | a quiet guild of lamp keepers in smoky, dim water. Careful, devout, white walls against a dusky sky. | low Bermuda houses with white stepped stone roofs | pale sand, dark green grass, cream stone; fan palms, royal palms, sea grape, pink flowers | amber, smoky light, dark blue-green water | Tallow Harbour, Lampwright |
 | **The Reef** | a poor, tough coast that lives off wrecks. Everything is salvaged, patched and salt-worn. | wooden huts on posts with thatched roofs | grey-brown sand, dry grass, dark rock; few wind-bent palms, agaves, cactus, dry bushes | flat salt-grey light, jade green water | Barnacle Row, Port Garrick, Ambergris Point, The Sai |
@@ -269,7 +269,7 @@ Keep the kind of land, the landmark idea and the house colours. Everything else 
 
 ## The 12 far harbours (pictures 1 and 2 are both needed)
 
-Conch Haven is done: it is built from your pictures (`redesigns/`).
+Whisker Peak (once Conch Haven) is done: it is built from your pictures (`redesigns/`).
 
 ### Kingsferry
 

@@ -60,6 +60,7 @@ CODES = {  # source file -> (ID code, what it holds)
     'newspaper.js': ('NEWS', 'the Friday paper'),
     'clues.js': ('CLUE', 'the clue log lines, in another hand (CL-T-* are drafts)'),
     'maralines.js': ('MARA', 'what Mara says where nobody else is there (docs/MARA_MOMENTS.md)'),
+    'whitecat.js': ('CAT', 'what they say of the white cat of Whisker Peak'),
     'customs.js': ('CUST', 'regional customs: sayings, sights on the quay, Mara by region (the lore bible, drafts)'),
     '../index.html': ('CARD', 'the ending card, the credits and the demo end card (index.html)'),
 }

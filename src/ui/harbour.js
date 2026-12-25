@@ -461,7 +461,7 @@ export const companions = {};
 export function addCompanion(kind) { if (!companions[kind]) companions[kind] = new Companion(G.ship, kind, hash2(state.seed, kind === 'cat' ? 5 : 6, 1)); return companions[kind]; }
 /** which companion (if any) waits at this harbour: Tama has the cat, Velto the gull, other harbours roughly two in seven */
 export function petOffer(d) {
-  if (!G.laterOK()) return null;
+  if (!G.laterOK() || d.id === '3,12') return null;   // Whisker Peak has its own cat, and she stays (whitecat.js)
   const own = state.story.pets || {};
   const k = d.id === '0,-1' ? 'cat' : d.id === '-2,-1' ? 'gull' : [ 'cat', 'gull' ][hash2(d.seed, 31, 7) % 7];
   return k && PETS[k] && !own[k] ? k : null;

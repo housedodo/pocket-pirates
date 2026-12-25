@@ -7,17 +7,18 @@ import { mats } from './psx.js';
 // is never needed for anything and never changes with dread (the wrong things stay elsewhere). Prototype for the concept
 // sketch (dev hook `__game.companion('cat' | 'gull')`); not in the game yet.
 const mesh = (b) => new THREE.Mesh(b.geometry(), mats.props);
-const part = (build, x, y, z) => { const b = new Builder(); build(b); const m = mesh(b); m.position.set(x, y, z); return m; };
+const partOf = (build, x, y, z) => { const b = new Builder(); build(b); const m = mesh(b); m.position.set(x, y, z); return m; };
 
+const GINGER = { fur: '#d98a3c', stripe: '#8f4c22', cream: '#f3e5c6', eye: '#79d36a' };
 // ---- cat: ginger tabby, cream chest, green eyes. Faces +z, feet at y = 0, about 0.5 long.
-function buildCat() {
-  const g = new THREE.Group(), fur = '#d98a3c', stripe = '#8f4c22', cream = '#f3e5c6';
+export function buildCat({ fur, stripe, cream, eye, plain } = GINGER) {   // plain: no light in the eyes, and the coat keeps its colour in the dark mood
+  const g = new THREE.Group(), part = plain ? (build, x, y, z) => partOf((b) => { b.darkSame = true; b.grime = 0; b.ambient = 0.95; build(b); }, x, y, z) : partOf, EYE = plain ? TILE.white : TILE.glow;
   const body = new THREE.Group(); g.add(body);
   body.add(part((b) => { b.blob(0, 0, 0, 0.12, 0.1, 0.27, fur, TILE.white, 0.1, 3); b.blob(0, -0.04, 0.05, 0.09, 0.07, 0.17, cream, TILE.white, 0.1, 5); for (const z of [-0.08, 0.02, 0.12]) b.box(0, 0.08, z, 0.17, 0.035, 0.04, stripe, TILE.white); }, 0, 0.17, 0));
   const head = new THREE.Group(); head.position.set(0, 0.27, 0.27); g.add(head);
   head.add(part((b) => {
     b.blob(0, 0, 0, 0.115, 0.1, 0.1, fur, TILE.white, 0.08, 9);
-    for (const sx of [-1, 1]) { b.cyl(sx * 0.07, 0.06, -0.01, 0.045, 0.0, 0.085, 3, fur, TILE.white, false); b.box(sx * 0.04, 0.025, 0.09, 0.034, 0.034, 0.012, '#ffffff', TILE.glow); b.box(sx * 0.04, 0.025, 0.1, 0.02, 0.022, 0.01, '#79d36a', TILE.glow); }
+    for (const sx of [-1, 1]) { b.cyl(sx * 0.07, 0.06, -0.01, 0.045, 0.0, 0.085, 3, fur, TILE.white, false); b.box(sx * 0.04, 0.025, 0.09, 0.034, 0.034, 0.012, '#ffffff', EYE); b.box(sx * 0.04, 0.025, 0.1, 0.02, 0.022, 0.01, eye, EYE); }
     b.box(0, -0.015, 0.1, 0.03, 0.024, 0.02, '#e88a9a', TILE.white);
     b.box(0, 0.075, 0.07, 0.07, 0.03, 0.04, stripe, TILE.white);
   }, 0, 0, 0));
@@ -34,7 +35,7 @@ function buildCat() {
 
 // ---- gull: white, grey wings with black tips, orange beak and feet. Faces +z, feet at y = 0, about 0.5 long.
 function buildGull() {
-  const g = new THREE.Group(), white = '#f4f2ea', grey = '#a9b2bf', orange = '#f0a030';
+  const part = partOf, g = new THREE.Group(), white = '#f4f2ea', grey = '#a9b2bf', orange = '#f0a030';
   const body = new THREE.Group(); g.add(body);
   body.add(part((b) => {
     b.blob(0, 0, 0, 0.1, 0.09, 0.22, white, TILE.white, 0.08, 4);
@@ -131,20 +132,23 @@ export class Companion {
   apply(dt) {
     const m = this.m, g = m.g, p = this.pose, t = this.t;
     g.position.copy(this.pos); g.rotation.set(0, this.h, 0);
-    const walk = p === 'walk';
-    const sw = walk ? Math.sin(t * (m.kind === 'cat' ? 9 : 8)) : 0;
-    m.legs.forEach((l, k) => { l.rotation.x = walk ? sw * 0.6 * (k % 2 ? -1 : 1) * (m.kind === 'cat' && k > 1 ? -1 : 1) : 0; });
-    if (m.kind === 'cat') {
-      const sit = p === 'sit', loaf = p === 'loaf';
-      m.body.rotation.x = sit ? -0.95 : 0; m.body.position.y = sit ? 0.0 : loaf ? -0.08 : 0; m.body.position.z = sit ? -0.1 : 0;
-      m.legs.forEach((l, k) => { l.visible = loaf ? false : sit ? k < 2 : true; });
-      m.head.position.y = sit ? 0.46 : loaf ? 0.22 : 0.27; m.head.position.z = sit ? 0.12 : loaf ? 0.29 : 0.27;
-      m.head.rotation.x = loaf ? 0.15 : sit ? -0.15 + Math.sin(t * 0.6) * 0.1 : 0; m.head.rotation.y = sit ? Math.sin(t * 0.4) * 0.5 : 0;
-      m.tail.rotation.z = Math.sin(t * (sit ? 1.2 : 3)) * 0.35; m.tail.rotation.x = loaf ? 1.2 : sit ? 0.5 : 0; m.tail.position.y = sit ? 0.06 : 0.2; m.tail.position.z = sit ? -0.3 : -0.26;
-    } else {
+    if (m.kind === 'cat') poseCat(m, p, t);
+    else {
+      const walk = p === 'walk', sw = walk ? Math.sin(t * 8) : 0; m.legs.forEach((l, k) => { l.rotation.x = sw * 0.6 * (k % 2 ? -1 : 1); });
       const preen = p === 'preen';
       m.head.rotation.x = preen ? 0.9 + Math.sin(t * 5) * 0.2 : 0; m.head.rotation.y = preen ? 1.0 : walk ? 0 : Math.sin(t * 0.7) * 0.7;
       m.head.position.z = 0.14 + (walk ? Math.sin(t * 8) * 0.025 : 0);
     }
   }
+}
+
+/** the cat's poses: 'walk', 'sit', 'loaf', or standing */
+export function poseCat(m, p, t) {
+  const walk = p === 'walk', sit = p === 'sit', loaf = p === 'loaf', sw = walk ? Math.sin(t * 9) : 0;
+  m.legs.forEach((l, k) => { l.rotation.x = sw * 0.6 * (k % 2 ? -1 : 1) * (k > 1 ? -1 : 1); l.visible = loaf ? false : sit ? k < 2 : true; });
+  m.body.rotation.x = sit ? -0.95 : 0; m.body.position.y = loaf ? -0.08 : 0; m.body.position.z = sit ? 0.11 : 0;
+  m.legs.forEach((l, k) => { if (k < 2) l.position.z = sit ? 0.1 : 0.17; });
+  m.head.position.y = sit ? 0.41 : loaf ? 0.22 : 0.27; m.head.position.z = sit ? 0.12 : loaf ? 0.29 : 0.27;
+  m.head.rotation.x = loaf ? 0.15 : sit ? -0.15 + Math.sin(t * 0.6) * 0.1 : 0; m.head.rotation.y = sit ? Math.sin(t * 0.4) * 0.5 : 0;
+  m.tail.rotation.z = Math.sin(t * (sit ? 1.2 : 3)) * 0.35; m.tail.rotation.x = loaf ? 1.2 : sit ? 0.5 : 0; m.tail.position.y = sit ? 0.06 : 0.2; m.tail.position.z = sit ? -0.16 : -0.26;
 }

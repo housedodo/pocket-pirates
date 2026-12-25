@@ -14,7 +14,7 @@ const mix = (hex, k) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(pars
 // ---------------------------------------------------------------- the plans
 const SLATE = '#5a6e80', SHINGLE = '#7a5e48', CREAM = '#ddd2b8', TEAL = '#a4c0b0', TRIM = '#6a4a34', SHUT = '#3f8078';
 export const DRAWN = {
-  // Conch Haven: a rock with a village square on it, a higher rock behind, and on that a banded standing stone. Nobody says what the stone is
+  // Whisker Peak (once Conch Haven): a rock with a village square on it, a higher rock behind, and on that a banded standing stone. Nobody says what the stone is
   '3,12': {
     r: 21.4, lobes: [0.03, 0.022, 0.014], H: 5.6, up: 3.2, grass: ['#62a04c', '#46843f'], dead: ['#87825c', '#6c6a4c'], sand: '#e8cc92', wet: '#c8a878', dirt: '#a88c66', rock: ['#827c7c', '#98918a', '#aea69c'],
     low: [[-2.4, 12.6], [-6.5, 11.2], [-10.4, 8.8], [-14, 4.5], [-15, -2], [-14.2, -8.5], [-11.8, -14], [-7, -17.2], [0, -18], [7, -17], [12.2, -14], [15.2, -8], [16, -1], [14.6, 5], [10.8, 9.4], [6, 11.6], [2.4, 12.6]],
@@ -51,7 +51,7 @@ export function shapeDrawn(desc, key, seed) {
 // ---------------------------------------------------------------- the land
 const frame = (d) => { const a = Math.PI / 2 - d.dockTh; return [Math.cos(a), Math.sin(a)]; };
 const toPier = (d, x, z) => { const [c, s] = frame(d); return [x * c - z * s, x * s + z * c]; };
-const toIsle = (d, x, z) => { const [c, s] = frame(d); return [x * c + z * s, -x * s + z * c]; };
+export const toIsle = (d, x, z) => { const [c, s] = frame(d); return [x * c + z * s, -x * s + z * c]; };
 /** how far (x, z) is outside the outline; less than nothing is inside */
 function off(poly, x, z) {
   let best = 1e9, inside = false;

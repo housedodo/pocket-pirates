@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit d97d37a on 2026-12-25. 2155 in-game lines carry an ID.
+into the game. Built from commit c309e8c on 2026-12-25. 2161 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -589,7 +589,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2155 lines.
+line says which file it goes back into. 2161 lines.
 
 
 
@@ -4425,6 +4425,19 @@ line says which file it goes back into. 2155 lines.
   SIDE-0011 | There is a light in the stilt hut on the Sandbar Cays.
   SIDE-0012 | Dark. A note under a lamp.
   SIDE-0013 | A home port in the fog.
+
+
+####################################################################################################
+## SOURCE CAT   (whitecat.js): what they say of the white cat of Whisker Peak
+####################################################################################################
+
+### CAT / ADDED 2026-12-25
+  CAT-0001 | You have met her, then. The white one. The peak is named for her whiskers.
+  CAT-0002 | First fish of the day is hers. Always was.
+  CAT-0003 | My grandfather fed a white cat on this pier. Same cat, he would tell you.
+  CAT-0004 | She will not let you pick her up. She will let you sit next to her.
+  CAT-0005 | Every house here says she sleeps at theirs.
+  CAT-0006 | She walks down for every ship. She was down before we saw your sail.
 
 
 

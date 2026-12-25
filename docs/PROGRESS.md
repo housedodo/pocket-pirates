@@ -3741,3 +3741,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - `src/drawnharbours.js`: a harbour from a redesign (`docs/islands/harbours/redesigns/`): plan of the land (two rock tiers, flights of steps, a trodden square), houses, tavern, shipwright's roof and landmark set by hand from the pictures. By day whole roofs; dark: holed roofs, bare trees, loose planks, a laid table and a pot over a cold fire. The pier, the places, the people and the hours stay the harbour's own. The next drawn harbour is one more entry in `DRAWN` (its own kit where its region needs one).
 - The landmark is now a banded standing stone in place of the shell; the lighthouse there is gone. Whole houses that come and go with a harbour's fortunes (`trimLayers`) are left out on a drawn plan: they have no plot.
 - `docs/islands/harbours/GEMINI.md`: every prompt now describes its region (ground, plants, small things, light, mood), with a table of the six.
+
+## 2026-12-25: Whisker Peak and its white cat
+- Conch Haven is now Whisker Peak (old saves take the new name by themselves: `settleHarbours`).
+- `src/whitecat.js`: a white cat that walks the island, comes to the pier head when a ship is near, and sits on the high rock at night. She stays white in the dark mood. Six short sayings in the harbour (first visit always, then every other one). No ginger cat is offered there.

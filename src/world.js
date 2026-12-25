@@ -19,7 +19,8 @@ import { makeName, makePuzzle } from './lore.js';
 import { ISLE_NAMES } from './isle_names.js';
 import { isCleared } from './clearings.js';
 import { lookOf, tooFar, placeMark } from './harbourlooks.js';
-import { shapeDrawn, drawnOf, drawnHeight, drawnRings, drawnTones, drawnClear, drawnTavern, drawnSlip, buildDrawn, trimLayers } from './drawnharbours.js';
+import { whiteCat, CAT_ISLE } from './whitecat.js';
+import { shapeDrawn, drawnOf, drawnHeight, drawnRings, drawnTones, drawnClear, drawnTavern, drawnSlip, buildDrawn, trimLayers, toIsle } from './drawnharbours.js';
 import { FRUITS, fruitOf } from './fruit.js';
 import { arcIdOf, ARCS } from './harbourlife.js';
 import { BG_RULES, buildTimeLooks } from './systems/harbourtime.js';
@@ -1889,6 +1890,7 @@ export class Island {
       }
     }
     rhythmAttach(this, extra, d, { villager, lanternMan, marketStall, pickCol, terrainHeight, shoreR });   // lit windows, the lamplighter, the market throng by the hour (harbourrhythm.js)
+    if (d.drawn && d.id === CAT_ISLE) whiteCat(this, d, { toIsle: (x, z) => toIsle(d, x, z), ground: (x, z) => terrainHeight(d, x, z), end: shoreR(d, d.dockTh) + 14, turn: Math.PI / 2 - d.dockTh });
     this.walkers = [];
     for (const w of extra.walkers || []) {
       const pb = new Builder();
