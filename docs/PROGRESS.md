@@ -3751,3 +3751,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-25: No fronts on the horizon, and ships that take no for an answer
 - The far walls of the weather fronts (`fronts.js FrontWalls`) and the storm bank in the sky dome (`sky.js uBank`) are deleted. The fronts' weather itself is unchanged; the red evening sky still warns.
 - `calls.js`: a ship that calls follows a ship under way for 5 seconds in all (`FOLLOW_T`), then turns off your course (`turnAway`); after an answer too. The Patience and the Quiet Hand the same.
+- `gather.js gives`: until the first sails are built one flock gives 3 wool, all the recipe takes; 2 after that.

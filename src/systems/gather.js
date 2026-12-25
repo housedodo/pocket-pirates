@@ -40,6 +40,8 @@ export function sourcesAt(d) {
   else if (d.type === 'mangrove') out.push('pitch');
   return out;
 }
+/** how much an isle gives. Until the first sails are built one flock gives all the wool they take (owner, 2026-12-25: the start is a tutorial and should go fast) */
+export const gives = (k) => (k === 'wool' && !(state.upgrades.sails > 0) ? Math.max(KIND.wool.n, (recipe('sails') || {}).wool || 0) : KIND[k].n);
 const taken = () => state.story.gathered || (state.story.gathered = {});
 const ripe = (d, k) => { const t = taken()[d.id + ':' + k]; return t == null || state.dayN - t >= KIND[k].regrow; };
 /** is the captain short of this for something still to be built? */
@@ -59,7 +61,7 @@ export function gather(tg) {
   if (free <= 0) { nope('crate'); return; }
   let next = 0;
   rt.dig = { key: tg.key, t: 0, label: K.label, need: K.need * (state.buffs.dig > 0 ? 0.7 : 1), tick: (g) => { if (g.t >= next) { next += K.every; G.audio.play(K.sound, { vol: 0.7 }); } }, done: () => {
-    const n = Math.min(K.n, room() + DECK - carried()); if (n <= 0) { nope('crate'); return; }
+    const n = Math.min(gives(k), room() + DECK - carried()); if (n <= 0) { nope('crate'); return; }
     cargo()[k] = (cargo()[k] || 0) + n; taken()[d.id + ':' + k] = state.dayN; state.stats.gathered = (state.stats.gathered || 0) + n;
     chip('m_' + k, `+${n} ${GOODS[k].one}`);
     G.autosave();
