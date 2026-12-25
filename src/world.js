@@ -1804,7 +1804,7 @@ export class Island {
       this.group.add(new THREE.Mesh(ground.geometry, ground.material));
       this.geos.push(ground.geometry, ground.material, ground.map, ground.shadow);   // this island's own: disposed with it
     } else add(terrain, mats.terrain);
-    add(A, mats.props);
+    const body = add(A, mats.props), firm = body ? [body.geometry] : [];
     if (extra.hutB) { const hm = add(extra.hutB, mats.props); if (hm) { const here = () => HUT_SHOWN && !!CUR_WORLD && CUR_WORLD.hutId === d.id; hm.visible = here(); this.anim.push(() => { hm.visible = here(); }); } }
     this.alwaysLit = !!extra.alwaysLit;
     this.bright = add(B, mats.props);
@@ -1833,8 +1833,10 @@ export class Island {
     // extra.states = [{ b: Builder, mat?, when(isl) }]; isl.tide, isl.tod, isl.gctx are set by World.tick. Geometry is built once.
     for (const st of extra.states || []) {
       const m = add(st.b, st.mat || mats.props, st.order || 0);
+      if (m && st.firm) firm.push(m.geometry);
       if (m) { m.visible = false; this.anim.push((t, isl) => { m.visible = !!st.when(isl); }); }
     }
+    readEdges(d, firm);
     // sea mist round the foot of the deep places: two flat rings in the fog colour (S3+; about 24 triangles each)
     if (d.dread >= 0.45 && (d.lm || d.type === 'rocky' || d.type === 'sandbar' || d.type === 'jungle')) {
       const mist = new THREE.Mesh(buildRing(d, 0.85, 1.9, 0.5, 0.55, 0, 16, 1), mistMat);
@@ -1991,6 +1993,36 @@ export function quaySolids(d) {
   return out;
 }
 
+/** What stands in the water past an island's shore is solid, read from the drawn shape itself (owner, 2026-12-25: "fix the remaining harbour
+ *  edges the ship sails through"), so nothing has to be listed by hand: small circles round every piece at hull height (EDGE_Y) that is not
+ *  behind the shore or a quay already. Foam and planks awash are lower and do not count. The hand-made places without a harbour have their own
+ *  ways in and out and are left alone. The mooring and the stair stay free. Kept on the description: d.edges, d.edgeR (how far out). */
+const EDGE_Y = [0.5, 2.2], EDGE_OUT = 0.4, EDGE_R = 0.7;
+function readEdges(d, geos) {
+  d.edges = null; if ((d.nm || d.lm || d.named) && d.type !== 'harbour') return;
+  const N = 180, ring = Array.from({ length: N }, (_, i) => shoreR(d, (i / N) * Math.PI * 2) * 1.03), low = Math.min(...ring), out = [], keep = quaySolids(d), free = [];
+  if (d.dockGeom) { const { z0, z1 } = d.dockGeom, ax = Math.cos(d.dock.th), az = Math.sin(d.dock.th); keep.push({ x: ax * (z0 + z1) / 2, z: az * (z0 + z1) / 2, ax, az, hl: (z1 - z0) / 2, r: 1.6 }); free.push([d.dock.x, d.dock.z, 5.5]); }
+  const j = d.jetty; if (j) { const jx = Math.cos(j.th), jz = Math.sin(j.th), row = j.z1 - 3; keep.push({ x: jx * (j.z0 + j.z1) / 2, z: jz * (j.z0 + j.z1) / 2, ax: jx, az: jz, hl: (j.z1 - j.z0) / 2, r: 1.1 }, { x: jx * row + jz * 2.4 * j.side, z: jz * row - jx * 2.4 * j.side, r: 1.5 }); }
+  if (d.backStair) free.push([Math.cos(d.backStair.th) * (d.backStair.r + 1), Math.sin(d.backStair.th) * (d.backStair.r + 1), 3.2]);
+  const at = (x, y, z) => {
+    if (y < EDGE_Y[0] || y > EDGE_Y[1]) return; const r = Math.hypot(x, z); if (r < low) return;
+    if (r - ring[Math.round((Math.atan2(z, x) / (Math.PI * 2) + 1) * N) % N] < EDGE_OUT) return;
+    for (const f of free) if (Math.hypot(x - f[0], z - f[1]) < f[2]) return;
+    for (const s of keep) { let cx = s.x, cz = s.z; if (s.hl) { const t = Math.max(-s.hl, Math.min(s.hl, (x - s.x) * s.ax + (z - s.z) * s.az)); cx += s.ax * t; cz += s.az * t; } if (Math.hypot(x - cx, z - cz) - s.r < EDGE_OUT) return; }
+    for (const s of out) if (Math.hypot(x - s.x, z - s.z) - s.r < EDGE_OUT) return;
+    out.push({ x, z, r: EDGE_R });
+  };
+  for (const g of geos) {
+    const P = g.attributes.position, I = g.index, n = I ? I.count : P.count, v = (i) => (I ? I.getX(i) : i);
+    for (let i = 0; i < n; i += 3) {
+      const t = [v(i), v(i + 1), v(i + 2)], ys = t.map((k) => P.getY(k)); if (Math.max(...ys) < EDGE_Y[0] || Math.min(...ys) > EDGE_Y[1]) continue;
+      if (t.every((k) => Math.hypot(P.getX(k), P.getZ(k)) < low)) continue;
+      for (let e = 0; e < 3; e++) { const a = t[e], b = t[(e + 1) % 3], ax = P.getX(a), ay = P.getY(a), az = P.getZ(a), dx = P.getX(b) - ax, dy = P.getY(b) - ay, dz = P.getZ(b) - az, m = Math.max(1, Math.ceil(Math.hypot(dx, dy, dz) / 0.8)); for (let k = 0; k <= m; k++) at(ax + dx * k / m, ay + dy * k / m, az + dz * k / m); }
+    }
+  }
+  if (out.length) { d.edges = out; d.edgeR = Math.max(...out.map((s) => Math.hypot(s.x, s.z))) + EDGE_R; }
+}
+
 export class World {
   constructor(scene, seed, dugSet) {
     CUR_WORLD = this;
@@ -2101,6 +2133,7 @@ export class World {
       if (isl.gone) continue;   // swallowed by the Edge's hole while it runs (systems/edge.js)
       const d = isl.desc;
       const dx = pos.x - d.x, dz = pos.z - d.z, dist = Math.hypot(dx, dz);
+      if (d.edges && dist < d.edgeR + radius) { const near = []; for (const s of d.edges) if (Math.abs(d.x + s.x - pos.x) < 4 && Math.abs(d.z + s.z - pos.z) < 4) near.push({ x: d.x + s.x, z: d.z + s.z, r: s.r }); if (near.length && pushOut(pos, radius, near)) hit = true; }   // what stands in the water (readEdges)
       if (dist > d.r * 1.8 + radius) continue;
       if (d.dockGeom && dist < d.r * 1.8 + radius) {   // the pier, and the side jetty with the rowboat tied up at it, are solid
         const { z0, z1 } = d.dockGeom, th = d.dock.th, ax = Math.cos(th), az = Math.sin(th), mid = (z0 + z1) / 2;

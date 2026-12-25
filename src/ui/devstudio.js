@@ -87,7 +87,7 @@ function stopAll() {
   leaveEdge(gm.ship, gm.world); rt.edgeAfter = null; rt.edgeHush = 0;
   const a = gm.abyss;
   if (a.ending) { a.ending = null; a.overlay.className = ''; a.overlay.innerHTML = ''; document.body.classList.remove('awakening'); }
-  a.solo = null; a.fullTime = 0;
+  a.solo = null; a.fullTime = 0; gm.stopSight();
   const g = gm.glimpse; g.t = -1; g.k = 0; g.fig.visible = false;
   gm.sighting.clear();
   endgameReset();
@@ -242,7 +242,8 @@ function html() {
     <div class="dsrow">${[0, 0.25, 0.5, 0.68, 0.85, 1].map((d) => B(`dreadq:${d}`, `${d}`)).join('')}</div>
     <div class="dsrow">Stare ${B('stare:arm', 'Arm', 'the next three-second look through the glass (K) at an island is answered')}${B('stare:now', 'Now', 'answer now: the island in the glass, or the nearest one ahead')}${B('stare:reset', 'Forget', 'clear the once-a-game flag')}<b class="dsv dsl" data-v="stare"></b></div>
     <div class="dsrow">The Averted ${B('averted', 'Summon', 'rises slowly off the bow quarter (sets dread 0.6 if lower)')}<b class="dsv dsl" data-v="averted"></b></div>
-    <div class="dsrow">Scenes ${B('edge', 'The Edge (hole)')}${B('wakeup', 'The waking')}${B('diver', 'The diver')}</div>`)}
+    <div class="dsrow">Scenes ${B('edge', 'The Edge (hole)')}${B('wakeup', 'The waking')}${B('diver', 'The diver')}</div>
+    <div class="dsrow">Sights ${B('sight:glitch', 'Ten seconds')}${B('sight:mirror', 'The second sea')}${B('sight:eye', 'The Eye, not yet')}</div>`)}
   ${sec('places', 'Places', `<label class="dschk"><input type="checkbox" id="dsFree" checked> lift the fog wall when going past it</label>
     <div class="dsrow">Go to x <input id="dsGx" type="number" step="10"> z <input id="dsGz" type="number" step="10">${B('goxz', 'Go')}</div>
     ${sub('The deep places')}<div class="dsgrid">${DEEP_GO.map(([k, n]) => B(`deep:${k}`, n)).join('')}</div>
@@ -445,6 +446,7 @@ function act(a) {
     wake: () => { const id = el.querySelector('#dsThread').value; gm.threads.setup([...new Set([...(st.threads || gm.threads.setup()), id])]); },
     sleep: () => { const id = el.querySelector('#dsThread').value; gm.threads.setup((st.threads || []).filter((t) => t !== id)); },
     thgo: () => { const id = el.querySelector('#dsThread').value, s = st.tp && st.tp[id] && st.tp[id].site; if (s) go(s.x + 30, s.z, -Math.PI / 2); else toast('Dev: that thread has no place yet (wake it, then sail its region)', false, 3500); },
+    sight: scene(() => { gm.weather.force = null; gm.sight(p); }),
     edge: scene(() => { gm.edge(); }),
     wakeup: scene(() => gm.abyss.startEnding()),
     diver: scene(() => gm.glimpse.start(ship)),

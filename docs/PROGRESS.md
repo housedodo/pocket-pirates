@@ -3701,4 +3701,13 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Old saves: She Rises, Your Seat, the Tune and the Last Errand stay finished; a save that ended with one of the three that are gone finds the Table open again.
   A signed charter and what was found stay. A story that is off stops.
 - The quay's edges (`world.js quaySolids`, read by the Workshop too): the front of each deck, the harbourmaster's stand and the stone back stair are solid; the Gull sailed through them at most harbours.
-- Checked: build, smoke, chapter, save, world and story checks pass, workshop:story --try holds. The report still finds about ten harbours where village props at the edge are not solid (docs/workshop/impact.md): not fixed.
+- Checked: build, smoke, chapter, save, world and story checks pass, workshop:story --try holds. The report still finds about ten harbours where village props at the edge are not solid (docs/workshop/impact.md): fixed in the next entry.
+
+## 2026-12-25: harbour edges, and the three sights
+- **Harbour edges** (`world.js readEdges`): what an island has standing in the water beyond its shore and quays is read from its drawn geometry at the height of a hull and kept as small circles (`d.edges`); the Gull is pushed off them. Berths and the harbour stair stay free. About 2 ms an island. Check: `scripts/edge_checks.cjs` (41 harbours: the way in to every pier is unchanged, nothing in the water can be sailed onto). Hand-made places without a harbour keep their own solids; one plank at Dagon's Rest still stands a unit out.
+- **The three sights** (owner; `systems/sights.js`): the ten seconds (IV), the second sea (V), the Eye that does not open (VI). Once each, at their place in the chapter's mission, by day on open water; the weather, the region's murk and the dread clear for 20 s first. Night, a gale or a fight is waited out; one that was missed comes later in any water far enough out.
+  - The glitch: `psx.js uTear`, and `bk_band.ogg`, the real band (six s1 stems) through HOIST at DREAD 1.0 (`tools/hoist/broken.sh`, set `broken`). `brokenband.js` cuts it up from the bar the band is in; the same table tears the picture (RULES 28). With flashes off: no tearing, the dread fades in and out.
+  - The second sea: the world is drawn a second time by the camera's own reflection and laid on a level sheet between the two. It costs a second drawing of the scene for 16 s; not measured on a phone.
+  - The Eye: `abyss.peek` plays the ending's own opening up to just before it opens.
+  - Test: `__game.sight('glitch' | 'mirror' | 'eye' | 'reset')`, F10 "Sights", `scripts/sight_checks.cjs` (about 40 s).
+- **The horror, listed**, and three small proposals: `docs/proposals/HORROR.md`.

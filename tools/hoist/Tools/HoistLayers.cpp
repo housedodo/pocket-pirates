@@ -9,6 +9,7 @@
 //     night   game_audio/night/*.wav    -> n1_*   calm, more space (dusk to daybreak)
 //     night2  game_audio/night2/*.wav   -> n2_*   the second night band, the same settings
 //     nightdread public/audio/n1_*.ogg (decoded) -> nd_*  the first night band at high dread: past the bright sea, at night
+//     broken  public/audio/s1_*.ogg (decoded) -> bk_*  the main band at full DREAD, for the ten broken seconds (tools/hoist/broken.sh)
 //     freecays game_audio/freecays/*.wav -> fc_*  the Free Cays at night: Teo's guitar and Ilse's violin, calm, lots of space
 //     stage2  game_audio/stage2/*.wav   -> s2_*   GREY SKIES (more swell, tape wow)
 //     stage3  game_audio/stage3/*.wav   -> s3_*   between GREY SKIES and THE DEEP (replaces music_3)
@@ -74,6 +75,16 @@ namespace
         { "n1_strings.wav",   "nd_strings",   0.32f, 0.58f, 0.48f },
         { "n1_bell.wav",      "nd_bell",      0.34f, 0.60f, 0.50f },
         { "n1_pad.wav",       "nd_pad",       0.32f, 0.58f, 0.48f },
+    };
+    const Layer broken[] = {   // the main band with the DREAD knob all the way up (owner, 2026-12-25: "the main band suddenly switches to a broken chopped
+        // up sound with the hoist filter all the way to dread for those 10s"). Input: the s1_* game files decoded to WAV. The game mixes them to one
+        // cue and chops it (tools/hoist/broken.sh, src/systems/sights.js)
+        { "s1_bass.wav",      "bk_bass",      0.45f, 1.00f, 0.85f },
+        { "s1_shaperbox.wav", "bk_shaperbox", 0.55f, 1.00f, 0.90f },
+        { "s1_pluck.wav",     "bk_pluck",     0.55f, 1.00f, 0.90f },
+        { "s1_guitar.wav",    "bk_guitar",    0.55f, 1.00f, 0.90f },
+        { "s1_bell.wav",      "bk_bell",      0.60f, 1.00f, 0.95f },
+        { "s1_drums.wav",     "bk_drums",     0.40f, 1.00f, 0.80f },
     };
     const Layer stage2[] = {   // dread stage 2, GREY SKIES: more swell, a little tape wow
         { "Bass.wav",       "s2_bass",   0.20f, 0.25f, 0.35f },
@@ -142,11 +153,12 @@ namespace
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
-    if (argc < 3) { std::puts ("usage: HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|stage5|piano|tavern|night|night2|nightdread|freecays]"); return 2; }
+    if (argc < 3) { std::puts ("usage: HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|stage5|piano|tavern|night|night2|nightdread|freecays|broken]"); return 2; }
     const juce::String set = argc > 3 ? juce::String (argv[3]) : "stage1";
     const bool ndr = set == "nightdread", tav = set == "tavern", nig = set == "night", ng2 = set == "night2", fcs = set == "freecays", st3 = set == "stage3", st2 = set == "stage2", st4 = set == "stage4", st5 = set == "stage5", pno = set == "piano";
-    const Layer* first = ndr ? std::begin (nightdread) : tav ? std::begin (tavern) : nig ? std::begin (night) : ng2 ? std::begin (night2) : fcs ? std::begin (freecays) : st3 ? std::begin (stage3) : st2 ? std::begin (stage2) : st4 ? std::begin (stage4) : st5 ? std::begin (stage5) : pno ? std::begin (piano) : std::begin (stage1);
-    const Layer* last = ndr ? std::end (nightdread) : tav ? std::end (tavern) : nig ? std::end (night) : ng2 ? std::end (night2) : fcs ? std::end (freecays) : st3 ? std::end (stage3) : st2 ? std::end (stage2) : st4 ? std::end (stage4) : st5 ? std::end (stage5) : pno ? std::end (piano) : std::end (stage1);
+    const bool brk = set == "broken";
+    const Layer* first = brk ? std::begin (broken) : ndr ? std::begin (nightdread) : tav ? std::begin (tavern) : nig ? std::begin (night) : ng2 ? std::begin (night2) : fcs ? std::begin (freecays) : st3 ? std::begin (stage3) : st2 ? std::begin (stage2) : st4 ? std::begin (stage4) : st5 ? std::begin (stage5) : pno ? std::begin (piano) : std::begin (stage1);
+    const Layer* last = brk ? std::end (broken) : ndr ? std::end (nightdread) : tav ? std::end (tavern) : nig ? std::end (night) : ng2 ? std::end (night2) : fcs ? std::end (freecays) : st3 ? std::end (stage3) : st2 ? std::end (stage2) : st4 ? std::end (stage4) : st5 ? std::end (stage5) : pno ? std::end (piano) : std::end (stage1);
     const juce::File inDir (argv[1]), outDir (argv[2]);
     outDir.createDirectory();
     const int block = 512;

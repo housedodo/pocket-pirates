@@ -41,7 +41,7 @@ function target(x, z, seed) {
 }
 
 /** lay the region's look over `stage` (palette.js sampleStage) in place. Call once a frame, before the time of day is applied. */
-export function regionLook(stage, pos, dt, dread, seed) {
+export function regionLook(stage, pos, dt, dread, seed, plain = 0) {   // plain 1: the open sea's own colours, whatever the water (systems/sights.js)
   const t = target(pos.x, pos.z, seed);
   const jump = !cur.at || Math.hypot(pos.x - cur.at.x, pos.z - cur.at.z) > 300;   // a new voyage, a load, a teleport: start where you are
   const a = jump ? 1 : 1 - Math.exp(-Math.min(dt, 0.5) / TAU);
@@ -52,7 +52,7 @@ export function regionLook(stage, pos, dt, dread, seed) {
   const sw = {};   // the region's water (seawater.js), faded like the colours
   let k = 0, wm = 0; for (const c of COLS) mix.c[c].setRGB(0, 0, 0); for (const n of NUMS) mix.n[n] = 0;
   for (const id of IDS) {
-    const f = cur.w[id] * (id === 'drowned' ? 1 : fade); if (f < 1e-4) continue;
+    const f = cur.w[id] * (id === 'drowned' ? 1 : fade) * (1 - plain); if (f < 1e-4) continue;
     const L = LOOKS[id]; k += f; sw[id] = f;
     for (const c of COLS) mix.c[c].r += L[c].r * f, mix.c[c].g += L[c].g * f, mix.c[c].b += L[c].b * f;
     for (const n of NUMS) mix.n[n] += L[n] * f;

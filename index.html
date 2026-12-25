@@ -468,6 +468,8 @@
     #hutWide h2 { color: #d8b0e8; }
     #dieCv { display: block; width: 216px; height: 216px; margin: 0 auto 6px; image-rendering: pixelated; filter: drop-shadow(4px 8px 0 rgba(0,0,0,.6)); }
     #hutTxt { min-height: 3em; }
+    body.tearing #hud { animation: tearhud .14s steps(2) infinite; }   /* the glitch (systems/sights.js): the interface slips with the picture */
+    @keyframes tearhud { 0% { transform: translate(0, 0); } 50% { transform: translate(-14px, 3px); } 100% { transform: translate(9px, -4px); } }
     #hutmodal.glitching { background: transparent; }
     #hutmodal.glitching .menu { animation: mglitch .12s steps(2) infinite; filter: hue-rotate(80deg) contrast(1.4); }
     body.noflash #hutmodal.glitching .menu { animation: none; filter: none; }   /* comfort: no flashes (G4) */

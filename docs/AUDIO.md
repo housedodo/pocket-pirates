@@ -403,3 +403,8 @@ long silences in Free Cays waters at night; now, near Teo's Sandbar and Ilse's R
 600), each voice is panned to where its player sits, the silences are short (12 s at most), and an episode is "he starts it, she
 finishes it" (`G>V`, or both). Where the Two Players keep the Cays quiet (`rt.lullK`), their music keeps playing past dread stage 1.
 The synth placeholder of the eight bars is gone.
+
+## The ten broken seconds (`bk_band`; 2026-12-25)
+The glitch (`src/systems/sights.js`): the bright sea's band (bass, shaperbox, pluck, guitar, bell, drums, from the `s1_*` files) through HOIST at DREAD 1.0
+(set `broken`; `sh tools/hoist/broken.sh <HoistLayers>` renders and mixes it, -20 LUFS, exactly the band's length). `audio.breakBand` starts it at the bar the
+band is in and cuts it up by `src/brokenband.js`; the band plays on unheard and comes back in time. `audio.still(k)` quiets music and sea for the other two sights.

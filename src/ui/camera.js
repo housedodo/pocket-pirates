@@ -1,5 +1,6 @@
 // The camera: zoom (wheel), tilt and orbit (drag), and the per-frame follow: the swell, shake, the title shot, ashore views,
 // the opening cinematic, the shipyard turntable and dev overrides. Its values live in rt (zoom, pitch, camYaw, camHeading...).
+import { sightCam } from '../systems/sights.js';
 import { waveHeight } from '../ocean.js';
 import { U } from '../psx.js';
 import * as THREE from 'three';
@@ -105,6 +106,7 @@ export function updateCamera(rawDt, live, ashore) {
     const e = rt.glass * rt.glass * (3 - 2 * rt.glass), my = 7.4 + rt.camSwell, mx = G.ship.pos.x + fx * 1.5, mz = G.ship.pos.z + fz * 1.5;
     camPos.lerp(_gp.set(mx, my, mz), e); camLook.lerp(_gl.set(mx + fx * 400, my - 5 + Math.tan(rt.glassPitch || 0) * 400, mz + fz * 400), e);   // rt.glassPitch: the glass aimed up or down (seacraft.js glassAim)
   }
+  sightCam(camPos, camLook, fx, fz);   // the second sea and the Eye want sky (systems/sights.js)
   const fov = 62 - (62 - GLASS_FOV(1)) * (rt.glass || 0) * (rt.glass || 0) * (3 - 2 * (rt.glass || 0));
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
   if (rt.camOverride) { camPos.set(...rt.camOverride.pos); camLook.set(...rt.camOverride.look); }

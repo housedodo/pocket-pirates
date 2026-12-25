@@ -2,6 +2,7 @@
 // synthesised on the fly (src/synth.js), so the game always has sound.
 // See docs/AUDIO.md for the cue list and design notes.
 import { canSynth, synth } from './synth.js';
+import { PIECES } from './brokenband.js';
 import { SeaLayers, LAYERS, Tavern, TAVERN, HutMusic, HUT } from './layers.js';
 import { smoothstep } from './util.js';
 import { stageOf } from './palette.js';
@@ -97,7 +98,7 @@ export class AudioBus {
     this.musicBus = this.ctx.createGain();
     this.musicBus.gain.value = this.musicOn ? 0.6 : 0;
     this.musicBus.connect(this.master);
-    this.seaMusic = this.ctx.createGain(); this.seaMusic.connect(this.musicBus);   // the music of the sea (stage loops and layers): ducks while the tavern plays
+    this.seaMusic = this.ctx.createGain(); this.bandCut = this.ctx.createGain(); this.seaMusic.connect(this.bandCut).connect(this.musicBus);   // the music of the sea (stage loops and layers): ducks while the tavern plays
     this.tavern = new Tavern(this.ctx, this.musicBus);
     this.hut = new HutMusic(this.ctx, this.musicBus); this.tavPresence = 0; this.hutPresence = 0;
     this.layers = new SeaLayers(this.ctx, this.seaMusic); this.layers.setSeed(this.layerSeed); this.layers.pace = this.layerPace;
@@ -117,6 +118,7 @@ export class AudioBus {
     }
     this.layers.start();   // the stage-1 stems all start on the same sample (they waited silently until every one had loaded)
     this.tavern.start();
+    this.load('bk_band');   // the ten broken seconds (breakBand); last, nobody waits for it
     this.hut.start();
     this.ready = true;
   }
@@ -335,6 +337,33 @@ export class AudioBus {
       this.thunderT -= dt * strong;
       if (this.thunderT <= 0) { this.thunder(0.55 + 0.4 * strong); this.thunderT = 30 + Math.random() * 50; }
     }
+  }
+
+  /** the band breaks (systems/sights.js, the glitch): from the very bar it is in, the same music through HOIST at full DREAD, cut up as
+   *  brokenband.js says; the band itself plays on unheard, so it comes back in time. The sea and the gulls step far back meanwhile. */
+  breakBand(on) {
+    if (!this.ctx || !this.bandCut) return;
+    const T = this.ctx.currentTime + 0.01, L = this.layers, buf = this.buffers.get('bk_band');
+    if (this.broken) { for (const s of this.broken.src) try { s.stop(T); } catch (e) { /* already over */ } this.broken = null; }
+    this.stillK = 0; this.ambBus.gain.cancelScheduledValues(T); this.ambBus.gain.setValueAtTime(this.userVol.amb, T);
+    this.bandCut.gain.cancelScheduledValues(T); this.bandCut.gain.setValueAtTime(on && buf ? 0 : 1, T);
+    if (!on) return;
+    this.ambBus.gain.cancelScheduledValues(T); this.ambBus.gain.setValueAtTime(this.userVol.amb * 0.2, T);
+    if (!buf) return;
+    const out = this.ctx.createGain(), len = buf.duration, pos = L && L.ready ? (((T - L.t0) % len) + len) % len : 0;
+    out.gain.value = this.v('bk_band'); out.connect(this.musicBus); this.broken = { src: [] };
+    for (const p of PIECES) {
+      const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), at = T + p.at, e = at + p.len;
+      s.buffer = buf; s.loop = true; s.playbackRate.value = p.rate;
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(1, at + 0.002); g.gain.setValueAtTime(1, e - 0.003); g.gain.linearRampToValueAtTime(0, e);   // cut hard, without a click
+      s.connect(g).connect(out); s.start(at, (pos + p.from) % len); s.stop(e + 0.01); this.broken.src.push(s);
+    }
+  }
+  /** the music and the sea's own sounds go quiet, k 0 (as always) .. 1 (nothing): the second sea, the Eye (systems/sights.js) */
+  still(k) {
+    if (!this.ctx || !this.bandCut || k === (this.stillK || 0)) return;
+    this.stillK = k; const T = this.ctx.currentTime;
+    for (const [g, v] of [[this.bandCut.gain, 1 - k], [this.ambBus.gain, this.userVol.amb * (1 - 0.85 * k)]]) { g.cancelScheduledValues(T); g.setTargetAtTime(v, T, 0.03); }
   }
 
   /** a distant roll of thunder (lightning asks for one too); never two on top of each other */

@@ -244,11 +244,12 @@ export class PostFX {
         tDiffuse: { value: this.target.texture },
         uRes: { value: new THREE.Vector2(320, 180) },
         uDread: { value: 0 }, uTime: { value: 0 }, uSat: { value: 1 }, uVig: { value: 0.3 },
-        uDither: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, uWobble: { value: 1 }, uDrain: { value: 0 }, uGlass: { value: 0 }, uKeepRed: { value: 0 },   // uDrain: warm colours fade first with the dread; uGlass: the spyglass's round view (systems/uncanny.js, seacraft.js)   // uWobble 0: comfort, no wobble or colour split (G4)
+        uDither: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, uWobble: { value: 1 }, uDrain: { value: 0 }, uGlass: { value: 0 }, uKeepRed: { value: 0 }, uTear: { value: 0 }, uSlip: { value: 0 },   // uTear: how badly the picture tears, uSlip: which tear (systems/sights.js)
+          // uDrain: warm colours fade first with the dread; uGlass: the spyglass's round view (systems/uncanny.js, seacraft.js)   // uWobble 0: comfort, no wobble or colour split (G4)
       },
       vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
       fragmentShader: /* glsl */`
-        uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uDread, uTime, uSat, uVig, uDither, uWobble, uDrain, uGlass, uKeepRed; uniform vec3 uTint;
+        uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uDread, uTime, uSat, uVig, uDither, uWobble, uDrain, uGlass, uKeepRed, uTear, uSlip; uniform vec3 uTint;
         varying vec2 vUv;
         float bayer(vec2 p){
           int x = int(mod(p.x, 4.0)); int y = int(mod(p.y, 4.0));
@@ -256,13 +257,24 @@ export class PostFX {
           float m[16] = float[16](0.,8.,2.,10., 12.,4.,14.,6., 3.,11.,1.,9., 15.,7.,13.,5.);
           return m[i] / 16.0;
         }
+        float rnd(float n){ return fract(sin(n * 91.345 + 7.13) * 47453.5453); }
         void main(){
           vec2 uv = vUv;
+          float band = 0.0;
+          if (uTear > 0.0) {   // the picture loses its hold: it slips upward, bands of it jump sideways, a few hang on to one column
+            uv.y = fract(uv.y + (rnd(uSlip) > 1.0 - 0.35 * uTear ? rnd(uSlip + 3.0) * 0.5 : 0.0));
+            float row = floor(uv.y * uRes.y / 6.0), blk = floor(row / (2.0 + floor(rnd(uSlip + 1.0) * 5.0)));
+            band = rnd(blk + uSlip * 17.0) < 0.45 * uTear ? 1.0 : 0.0;
+            uv.x = fract(uv.x + band * (rnd(blk * 3.0 + uSlip) - 0.5) * 0.5 * uTear + (rnd(row + uSlip * 5.0) - 0.5) * 0.02 * uTear);
+            if (rnd(blk + uSlip * 29.0) < 0.10 * uTear) uv.x = floor(uv.x * 9.0) / 9.0;
+          }
           float w = smoothstep(0.7, 1.0, uDread) * uWobble;
           uv.x += sin(uv.y * 38.0 + uTime * 2.0) * 0.0025 * w;
           uv.y += sin(uv.x * 22.0 + uTime * 1.3) * 0.002 * w;
           vec3 c = texture2D(tDiffuse, uv).rgb;
           if (w > 0.0) { c.r = texture2D(tDiffuse, uv + vec2(0.0025 * w, 0.0)).r; c.b = texture2D(tDiffuse, uv - vec2(0.0025 * w, 0.0)).b; }
+          if (uTear > 0.0) { float o = 0.02 * uTear * (0.4 + band); c.r = texture2D(tDiffuse, vec2(fract(uv.x + o), uv.y)).r; c.b = texture2D(tDiffuse, vec2(fract(uv.x - o + 1.0), uv.y)).b;
+            if (band > 0.0 && rnd(uSlip + floor(uv.y * 40.0)) < 0.25) c = c.brg * 1.3; }
           float l = dot(c, vec3(0.299, 0.587, 0.114));
           c = mix(vec3(l), c, uSat) * uTint;
           float warm = clamp((c.r - c.b) * 2.2 + (c.g - c.b) * 0.6, 0.0, 1.0);   // reds and yellows lose their colour before blues and greens

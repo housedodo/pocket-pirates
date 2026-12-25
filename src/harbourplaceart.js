@@ -138,7 +138,7 @@ export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, onl
   const jx = d.jetty ? Math.sin(th - d.jetty.th) : 1, m = jx > 0 ? -1 : 1;   // the jetty's side as you look ashore
   const P = home ? TAMA_PLACES : quaySpots(R, m, (px, pz) => g(...world(px, pz)), who, only);
   d.places = {}; d.placeSide = home ? 1 : m; d.placeR = home ? 44.9 : R;
-  if (!home) { const b = new Builder(); b.push(0, 0, 0, turn); quay(b, P, R); b.pop(); states.push({ b, when: () => true }); }
+  if (!home) { const b = new Builder(); b.push(0, 0, 0, turn); quay(b, P, R); b.pop(); states.push({ b, when: () => true, firm: true }); }
   for (const [id, p] of Object.entries(P)) {
     const [x, z] = world(p.x, p.z), pier = id === 'board' || id === 'kitchen', y = pier ? 0.8 : home ? g(x, z) - 0.05 : DECK, ry = turn + p.yaw;
     d.places[id] = { x, y, z, ry, w: p.w, h: p.h, d: p.d, at: p.x };

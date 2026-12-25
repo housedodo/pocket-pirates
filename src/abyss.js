@@ -434,6 +434,14 @@ export class Abyss {
     this.overlay.innerHTML = '';
     document.body.classList.add('awakening');
   }
+  /** the Eye begins and does not open (systems/sights.js): t is the drawing's own opening clock (0 .. 2 would be open), null takes it away at once */
+  peek(t, at, dir) {
+    if (this.ending) return;
+    this.eye.visible = t !== null; if (t === null) { this.riftT = -1; return; }
+    this.riftMesh.scale.setScalar(1); this.riftMesh.position.y = (0.5 - 0.44) * 2100 * 9 / 16;
+    this.eye.position.set(at.x + dir[0] * 1350, 235, at.z + dir[1] * 1350); this.eye.lookAt(at.x, 6, at.z);
+    const f = Math.floor(t * 60) / 60; if (f !== this.riftT) { this.riftT = f; this.rift.setEndingPhase('opening', f); this.riftTex.needsUpdate = true; }
+  }
   /** the waking without what comes before it: from the white straight to waking off Tama (the Edge, gone over: CANON 2026-11-18) */
   wake(from) {
     if (this.ending) return;

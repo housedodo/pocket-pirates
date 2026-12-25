@@ -147,6 +147,7 @@ export function islandSolids(d, K) {
       out.push({ kind: 'jetty', what: 'the side jetty', x: jx * jm, z: jz * jm, ax: jx, az: jz, hl: (j.z1 - j.z0) / 2, r: 1.1 }, { kind: 'jetty', what: 'the moored rowing boat', x: jx * row + px, z: jz * row + pz, r: 1.5 }); }
     for (const s of K.world.quaySolids ? K.world.quaySolids(d) : []) out.push({ kind: 'quay', ...s });
   }
+  for (const s of d.edges || []) out.push({ kind: 'edge', what: 'what stands in the water', ...s });
   if (d.nm && NAMED_SOLIDS) try { const own = []; NAMED_SOLIDS(own, d.x, d.z); for (const s of own) if (Math.hypot(s.x - d.x, s.z - d.z) < 140) out.push({ kind: 'named', what: 'something solid at a named place', x: s.x - d.x, z: s.z - d.z, r: s.r, ...(s.hl ? { ax: s.ax, az: s.az, hl: s.hl } : {}) }); } catch (e) { /* its place needs the running game */ }
   return out;
 }
