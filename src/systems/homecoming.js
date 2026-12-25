@@ -28,6 +28,7 @@ function keepPaper(d) {
   st.paperHome = n;
   const fac = sectorAt(d.x, d.z, state.seed).faction;
   lifeOf(state).paper = Object.assign(printPaper(state, d, { dread: Math.min(rt.dread, 0.2), faction: fac.id, factionName: fac.name, frontOn: unlocked(state, 'passengers'), world: G.world, returns: n }), { left: true });
+  if (rt.modal === 'harbour') G.renderHarbour();   // printed while she lies here: it is put down at once
 }
 function arrived(d) {
   const g = homeGoal(), st = state.story; if (!g || (st.homeAt && st.homeAt.id === g.id)) return;

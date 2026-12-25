@@ -30,7 +30,7 @@ export async function storyFacts(root = REPO) {
     charters: Object.entries(Ch.CHARTERS).map(([id, x]) => ({ id, name: x.name, line: x.ask, cost: x.cost })),
     wrecks: W.WRECKS.map((w) => ({ id: w.id, name: w.name, region: w.region, r: w.r, line: w.text })),
     crews: Object.entries(R.CREWS).map(([id, x]) => ({ id, name: x.name, line: x.line })),
-    residents: Object.entries(L.ARCS).map(([id, a]) => ({ id, who: a.who, line: text(a.steps[0].say, ctx) })),
+    residents: Object.entries(L.ARCS).map(([id, a]) => ({ id, who: a.who, tale: !!a.in, line: text(a.steps[0].say, ctx) })),
     table: lm.table ? { x: Math.round(lm.table.x), z: Math.round(lm.table.z) } : null,
   };
   await g.close();

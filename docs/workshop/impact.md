@@ -1,11 +1,11 @@
 # What the change does to play
 
-c309e8c against f8eed41. 500 objects and places measured.
+f7c0a62 against f7c0a62+ with uncommitted changes. 500 objects and places measured.
 
-Changed files: src/companion.js, src/drawnharbours.js, src/harbourlooks.js, src/systems/quaytalk.js, src/ui/harbour.js, src/whitecat.js, src/world.js
+Changed files: src/main.js, src/systems/homecoming.js, src/ui/harbour.js, src/world.js
 
-## Only the look
+## Try it by hand
 
-- **Look.** Whisker Peak (Free Cays) looks different in colour, texture or detail.
+- **Rules.** The code changed for the main loop (main.js), with no number or shape to show for it. Run the smoke test and play it. `main.js`
 
 Not measured: sound, feel, story and anything that only happens over time in the running game.

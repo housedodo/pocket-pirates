@@ -2141,7 +2141,7 @@ export class World {
     // before they matter; one close by, or a whole new sea (the start, a jump), is built at once
     const missing = [];
     for (let dz = -LOAD_R; dz <= LOAD_R; dz++) for (let dx = -LOAD_R; dx <= LOAD_R; dx++) {
-      const cx = ccx + dx, cz = ccz + dz; if (this.islands.has(`${cx},${cz}`)) continue;
+      const cx = ccx + dx, cz = ccz + dz; const was = this.islands.get(`${cx},${cz}`); if (was && !was.stale) continue;
       const d = this.desc(cx, cz); if (d) missing.push([Math.max(Math.abs(dx), Math.abs(dz)), cx, cz, d]);
     }
     missing.sort((a, b) => a[0] - b[0]);
@@ -2164,7 +2164,7 @@ export class World {
   }
   /** a finished island goes into the sea */
   stand(isl, cx, cz) {
-    const d = isl.desc;
+    const d = isl.desc, was = this.islands.get(`${cx},${cz}`); if (was) { this.scene.remove(was.group); was.dispose(); }   // the one it takes over from (refresh)
     if (isl.dugMesh) isl.setDug(this.dug.has(d.id));
     isl.mood = this.darkOf ? this.darkOf(d, this.dark) : this.dark; isl.setMood(isl.mood);   // darkOf: each island turns at its own dread (main.js)
     isl.setLit(this.lit);
@@ -2172,8 +2172,11 @@ export class World {
     this.islands.set(`${cx},${cz}`, isl); isl.cell = [cx, cz];   // its cell, kept so the unload pass need not parse the key each frame
   }
   dropSlow() { if (this.slow) this.slow.dispose(); this.slow = null; }
-  /** rebuild the loaded islands that match (the Reef's shoals move each dawn): they are dropped here and built again by update() */
-  refresh(pred) { if (this.slow && pred(this.slow.desc)) this.dropSlow(); for (const [k, isl] of this.islands) if (pred(isl.desc)) { this.scene.remove(isl.group); isl.dispose(); this.islands.delete(k); } }
+  /** rebuild the loaded islands that match (the Reef's shoals move each dawn): each stays as it is until update() has the new one ready */
+  refresh(pred) {
+    if (this.slow && pred(this.slow.desc)) this.dropSlow();
+    for (const [k, isl] of this.islands) if (pred(isl.desc)) { if (this.desc(...isl.cell)) isl.stale = true; else { this.scene.remove(isl.group); isl.dispose(); this.islands.delete(k); } }
+  }
   tick(t, tod) { for (const isl of this.islands.values()) { isl.tod = tod; isl.stare = this.stare; isl.week = this.week; isl.growth = this.growthOf ? this.growthOf(isl.desc.id) : 0; isl.plenty = this.plentyOf ? this.plentyOf(isl.desc) : 0; isl.event = this.eventOf ? this.eventOf(isl.desc) : null; isl.trade = this.tradeOf ? this.tradeOf(isl.desc) : false; isl.fed = isl.trade && this.fedOf ? this.fedOf(isl.desc) : false; isl.landed = this.landedOf ? this.landedOf(isl.desc.id) : false; isl.lifeDone = this.lifeDoneOf ? this.lifeDoneOf(isl.desc.id) : false; isl.tide = this.tide; isl.gctx = this.gctx || {}; isl.group.position.y = -this.tide * 0.32; for (const f of isl.anim) f(t, isl); } }   // the sea rises over the beach and falls back
 
   collide(pos, radius) {

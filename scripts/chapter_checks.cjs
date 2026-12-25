@@ -28,12 +28,13 @@ let bad = 0; const rec = (ok, n, note = '') => { if (!ok) bad++; console.log(`${
     await at(goal); await p.evaluate(() => { G.teleport(0, -600, 0); }); await frames(4);
     const before = await gate();
     rec(await p.evaluate(() => st.story.tama) === n, `home ${n}: Tama has changed while nobody was there`);
-    await p.evaluate(async () => { G.teleport(40, -118, 0); st.time = 0.45; const isl = [...G.world.islands.values()].find((i) => i.desc.id === '0,-1'); HC.homeDock(isl.desc); }); await frames(6);
+    await p.evaluate(() => { G.teleport(40, -118, 0); st.time = 0.45; }); await until(() => { const i = G.world.islands.get('0,-1'); return i && !i.stale; }, null, 'Tama');
+    await p.evaluate(async () => { const isl = [...G.world.islands.values()].find((i) => i.desc.id === '0,-1'); HC.homeDock(isl.desc); }); await frames(6);
     rec(await p.evaluate(() => id()) === goal, `home ${n}: not before the paper is read`);
     { const pp = await p.evaluate(() => st.life.paper); rec(!!pp && !pp.read, `home ${n}: a new paper lies there`); papers.push(pp); }
     if (n === 4) rec(/First time in Tama/.test(await p.evaluate(() => (HC.strangerAt(G.world.desc(0, -1)) || {}).text || '')), 'home 4: they greet you as a stranger');
     await shotTama(n);
-    const day = await p.evaluate(() => { G.openHarbour('0,-1', 'market'); document.getElementById('hbPaper').offsetParent ? document.getElementById('hbPaper').click() : document.getElementById('readPaper').click(); return st.dayN; }); await at(next); rec(await p.evaluate(() => st.dayN) === day, `home ${n}: no night needed`); await p.evaluate(() => G.closeModal(true));
+    const day = await p.evaluate(() => { G.openHarbour('0,-1', 'market'); document.getElementById('hbPaper').offsetParent ? document.getElementById('hbPaper').click() : document.getElementById('readPaper').click(); return st.dayN; }); await frames(4); await p.evaluate(() => G.closeModal(true)); await at(next); rec(await p.evaluate(() => st.dayN) === day, `home ${n}: no night needed`);
     rec(true, `home ${n}: reading it opens ${next}`); const w = await gate(); rec(w === wall, `the wall at ${wall}`, `(was ${before}, is ${w})`);
   };
   const shotTama = async (n) => { if (!OUT) return;

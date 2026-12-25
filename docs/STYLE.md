@@ -260,8 +260,8 @@ purple and magenta cosmic horror as dread rises.
   the main pier: the main pier is kept clear for the captain.
 - **Each region's things on the water** (`src/regiondecor.js`), along the way in to its islands (a harbour's pier direction):
   Crown: a lane of red cans and green cones into every harbour, lit red and green at night, and a white signal mast (14 high) with a
-  pennant string; carrying a timed delivery to that harbour, the mast flies one pennant per game hour left and strikes one an hour
-  (M-CROWN-1, 2026-11-17). Free Cays: one to three small thatched houses on stilts on one side of the approach (never bigger than the Gull), canoes, coloured lantern strings at night. Reef: a mast
+  pennant string
+  (2026-11-17). Free Cays: one to three small thatched houses on stilts on one side of the approach (never bigger than the Gull), canoes, coloured lantern strings at night. Reef: a mast
   leaning out of the water (the coral heads and their breakers are off with the reefs, `REEFS_ON`, 2026-11-26). Lantern: two rows of lamps
   on floats lining the way in, amber day and night (nothing lies over the lamp: the captain looks down on it), windows and quay lanterns lit from dusk to dawn, a tall dark tower with a light on top. Drowned: slate roofs to the ridge with
   chimneys, a leaning belfry (full game only). Lamps use the glow material (additive, never fogged). Home Sound and the hand-made

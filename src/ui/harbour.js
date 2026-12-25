@@ -41,6 +41,7 @@ import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { markSeen } from '../clues.js';
 import { purseAt, takePurse } from '../systems/race.js';
+import { homeRead } from '../systems/homecoming.js';
 import { drownedTake, drownedOpen, caysAsleep, regionAt, OIL_SELL, sellMul, buyMul, marketNote, caysQuiet } from '../regions.js';
 import { $ } from './dom.js';
 import { isMarketDay, isFestival, waterAt } from '../systems/calendar.js';

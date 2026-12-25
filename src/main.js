@@ -220,6 +220,7 @@ Object.defineProperties(G, {
   objectives: { get: () => objectives },
   oilOn: { get: () => oilOn },
   onbQuiet: { get: () => onbQuiet },
+  renderHarbour: { get: () => renderHarbour },
   openModal: { get: () => openModal },
   pig: { get: () => pig },
   pigEl: { get: () => pigEl },
