@@ -133,7 +133,7 @@ function scanHarbours() {   // one harbour of each region (the nearest to Tama),
 }
 const lmDesc = (l) => descAt(l.key) || l;
 function placeList() {
-  const out = [['Tama', () => descAt('0,-1')], ['The hut', () => gm.world.hutDesc]];
+  const out = [['Tama', () => descAt('0,-1')], ['Whisker Peak', () => descAt('3,12')], ['The hut', () => gm.world.hutDesc]];
   for (const l of LANDMARKS) out.push([l.name, () => lmDesc(l)]);
   for (const n of Object.values(NAMED)) out.push([n.name, () => descAt(n.key)]);   // the six named places (namedisles.js; seed 1337)
   out.push(['The Reef stake', () => { const k = state.story.reefStake; return k ? { x: k.x, z: k.z, r: 2, id: 'stake' } : null; }]);

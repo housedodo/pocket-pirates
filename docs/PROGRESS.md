@@ -3746,3 +3746,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Conch Haven is now Whisker Peak (old saves take the new name by themselves: `settleHarbours`).
 - `src/whitecat.js`: a white cat that walks the island, comes to the pier head when a ship is near, and sits on the high rock at night. She stays white in the dark mood. Six short sayings in the harbour (first visit always, then every other one). No ginger cat is offered there.
 - Sprites of the cat: `docs/sprites/` (`python3 scripts/cat_sprites.py`, drawn from the model without a browser). Her model was cleaned up for it: no stripes, tail joined on, haunches and a neck when sitting, larger blue eyes. The ship's ginger cat gets the haunches and the joined tail too.
+- Dev Studio (F10), Places: a button for Whisker Peak.
