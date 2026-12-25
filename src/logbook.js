@@ -27,7 +27,6 @@ import { CHEST, KINDS as CHEST_KINDS, chestAny, chestSell } from './chest.js';
 // still open the bookmark their page moved to.)
 import { partSeaLife } from './systems/sealog.js';
 import { partPierBook } from './systems/pierbook.js';
-import { mark } from './systems/standing.js';
 import { partCrew } from './systems/voyage.js';
 import { sideOpen, partSide } from './systems/sidelog.js';
 import { partGhosts } from './ghostships.js';
@@ -169,7 +168,6 @@ export const WATER_NAMES = { home: 'Home Sound', crown: 'Crown water', free: 'Th
 export function stampNotes(notes, water) { for (let i = notes.length - 1; i >= 0 && notes[i].w === undefined; i--) notes[i].w = water; }
 const ent = (title, sub = '', right = '', cls = '', acts = '') => `<div class="ent ${cls}"><b>${title}</b>${right ? `<span class="r">${right}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;   // acts: its buttons, kept inside the row (2026-11-13)
 const h3 = (t) => `<h3>${t}</h3>`;
-const dueClock = (d) => { const h = ((d % 1) + 1) % 1 * 24; return `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`; };   // regions.js clockAt
 const more = (arr, n) => (arr.length > n ? `<div class="ent dim"><small>+ ${arr.length - n} more</small></div>` : '');
 
 export class Logbook {
@@ -271,11 +269,10 @@ export class Logbook {
     const notes = (this.d.mate && this.d.mate.history.slice(-2)) || [];
     if (notes.length) html += notes.map((n) => `<div class="ent dim"><small>Mara: “${n}”</small></div>`).join('');
     const quests = this.sec('quests') ? ['', () => {}] : this.partQuests();
-    if (!this.sec('quests')) {   // deliveries, passengers and commissions: one list
+    if (!this.sec('quests')) {   // passengers and commissions: one list
       html += h3('Errands');
       const way = (x, z) => bearingName(x - ship.pos.x, z - ship.pos.z);   // which way only, never how far (owner, 2026-11-20: the direction was said once and then lost)
-      const j = state.job, pg = state.passenger, far = (x, z) => { const dx = x - ship.pos.x, dz = z - ship.pos.z; return `${bearingName(dx, dz)} · ${this.d.eta ? this.d.eta(Math.hypot(dx, dz)) : Math.round(Math.hypot(dx, dz))}`; };
-      if (j) html += ent(`${pxi('letter')} ${j.item}`, `to ${j.toName} · ${way(j.x, j.z)}${j.due != null ? ` · by ${dueClock(j.due)}` : ''}`, `${j.reward}g`, '', trackBtn(state, 'job') + '<button class="mini" data-drop="job">Give it up</button>');
+      const pg = state.passenger, far = (x, z) => { const dx = x - ship.pos.x, dz = z - ship.pos.z; return `${bearingName(dx, dz)} · ${this.d.eta ? this.d.eta(Math.hypot(dx, dz)) : Math.round(Math.hypot(dx, dz))}`; };
       if (pg) html += ent(`${pxi('talk')} ${pg.name}`, `to ${pg.toName} · ${way(pg.x, pg.z)}`, `${pg.reward}g`, '', trackBtn(state, 'passenger') + '<button class="mini" data-drop="passenger">Give it up</button>');
       for (const q of state.quests) {
         const need = questNeed(q), have = questProgress(q, state), done = have >= need;
@@ -283,7 +280,7 @@ export class Logbook {
         if (q.type === 'crates' && !done) where = `search ${far(q.center.x, q.center.z)}`;
         html += `<div class="ent ${done ? 'cur' : ''}"><b>${questIcon(q)} ${questTitle(q, dread)}</b><span class="r">${q.reward}g</span><small>${where}${done ? ' · ready to hand in' : ''} · ${have}/${need}</small><div class="acts">${trackBtn(state, q.id)}</div></div>`;
       }
-      if (!j && !pg && !state.quests.length) html += ent('Nothing else', 'Harbour boards post deliveries, passages and errands.', '', 'dim');
+      if (!pg && !state.quests.length) html += ent('Nothing else', 'Harbour boards post passages and errands.', '', 'dim');
     }
     { // the side stories you have met (systems/sidelog.js) and the residents' stories under way (harbourlife.js), one line each: apart from the voyage
       const P = life.promises(state), O = sideOpen(), wayTo = (id) => { if (!id) return ''; const [cx, cz] = id.split(',').map(Number), d = this.d.world.desc(cx, cz); return d ? ` · ${bearingName(d.x - ship.pos.x, d.z - ship.pos.z)}` : ''; };
@@ -296,11 +293,10 @@ export class Logbook {
     if (open.length && !this.sec('quests')) html += h3('If you like') + open.map((x) => ent(`${pxi('open')} ${x.title}`, x.text, `${x.reward}g`)).join('');
     { const rb = this.d.rebuildLog ? this.d.rebuildLog() : []; if (rb.length) html += h3('Still broken') + rb.map((x) => ent(`${pxi('crate')} ${x.name}, ${x.place}`, x.needs)).join(''); }   // the harbours you have seen (systems/rebuild.js)
     html += h3('Done');
-    const doneMain = MAIN_GOALS.slice(0, g.i), doneSide = SIDE_GOALS.filter((x) => g.side[x.id]), hist = state.jobHistory || [];
+    const doneMain = MAIN_GOALS.slice(0, g.i), doneSide = SIDE_GOALS.filter((x) => g.side[x.id]);
     html += [...doneMain].reverse().map((m) => ent(`${pxi('check')} ${m.title}`, typeof m.where === 'string' ? m.where : '', m.reward ? `${m.reward}g` : '', 'done')).join('');   // all of them (the friend could not look back at finished ones)
     html += doneSide.map((x) => ent(`${pxi('check')} ${x.title}`, '', `${x.reward}g`, 'done')).join('');
-    html += hist.slice().reverse().map((h) => ent(`${pxi('check')} ${h.item}`, `to ${h.to}`, `+${h.reward}g`, 'done')).join('');
-    if (!doneMain.length && !doneSide.length && !hist.length) html += ent('Nothing yet', '', '', 'dim');
+    if (!doneMain.length && !doneSide.length) html += ent('Nothing yet', '', '', 'dim');
     this.compose([[html, () => {
       const b = document.getElementById('skipGoal'); if (b) b.addEventListener('click', () => { this.d.skipGoal(); this.render(); });
       const c = document.getElementById('slipChart'); if (c) c.addEventListener('click', () => this.open('map'));
@@ -325,12 +321,7 @@ export class Logbook {
 
   partQuests() {
     const { state, ship } = this.d, dread = this.d.dread();
-    let html = h3('Delivery');
-    const j = state.job;
-    if (j) {
-      const dx = j.x - ship.pos.x, dz = j.z - ship.pos.z;
-      html += ent(`${pxi('letter')} ${j.item}`, `to ${j.toName} · ${Math.round(Math.hypot(dx, dz))} ${bearingName(dx, dz)}`, `${j.reward}g`, '', trackBtn(state, 'job') + '<button class="mini" data-drop="job">Give it up</button>');
-    } else html += ent('No delivery', 'Take one at a harbour job board.', '', 'dim');
+    let html = '';
     const pg = state.passenger;
     if (pg) { const dx = pg.x - ship.pos.x, dz = pg.z - ship.pos.z; html += h3('Passenger') + ent(`${pxi('talk')} ${pg.name}`, `to ${pg.toName} · ${Math.round(Math.hypot(dx, dz))} ${bearingName(dx, dz)}`, `${pg.reward}g`, '', trackBtn(state, 'passenger') + '<button class="mini" data-drop="passenger">Give it up</button>'); }
     html += h3(`Commissions (${state.quests.length}/3)`);
@@ -341,10 +332,8 @@ export class Logbook {
       if (q.type === 'crates' && !done) { const dx = q.center.x - ship.pos.x, dz = q.center.z - ship.pos.z; where = `search ${bearingName(dx, dz)}, ~${Math.round(Math.hypot(dx, dz))}`; }
       html += `<div class="ent ${done ? 'cur' : ''}"><b>${questIcon(q)} ${questTitle(q, dread)}</b><span class="r">${q.reward}g</span><small>${where}${done ? ' · ready to hand in' : ''}</small><i class="pbar"><b style="width:${Math.round((have / need) * 100)}%"></b></i><small>${have}/${need}</small>${trackBtn(state, q.id)}</div>`;
     }
-    const hist = state.jobHistory || [];
-    html += '<h3 class="brk">Done</h3>' + (hist.length ? hist.slice(-4).reverse().map((h) => ent(h.item, `to ${h.to}`, `+${h.reward}g`)).join('') : ent('Nothing yet', '', '', 'dim'));
     return [html, () => {
-    this.body.querySelectorAll('[data-drop]').forEach((x) => x.addEventListener('click', () => { if (x.dataset.drop === 'job' && state.job) mark(state.job.fromRegion, -2); state[x.dataset.drop] = null;   // a delivery given up: its water remembers (systems/standing.js)
+    this.body.querySelectorAll('[data-drop]').forEach((x) => x.addEventListener('click', () => { state[x.dataset.drop] = null;
       if (state.tracked === x.dataset.drop) state.tracked = null; this.d.retrack(); this.render(); }));
     this.body.querySelectorAll('[data-track]').forEach((x) => x.addEventListener('click', () => { state.tracked = x.dataset.track; this.d.retrack(); this.render(); }));
     }];
@@ -468,7 +457,7 @@ export class Logbook {
     let html = h3('Sectors');
     const seen = (state.sectorsSeen || []).map((id) => { const [sx, sz] = id.split(',').map(Number); return sectorInfo(sx, sz, seed); });
     html += seen.length ? seen.map((s) => ent(`<span class="fac" style="background:${s.faction.color}"></span> ${s.name}`, s.faction.name, stars(Math.min(3, secs[s.id] || 0)))).join('') : ent('Unseen', '', '', 'dim');
-    html += h3('Harbours') + (harbours.length ? harbours.map((h) => ent(h.name, '', stars(h.lvl))).join('') : ent('Nobody knows you yet', 'Visit and deliver.', '', 'dim'));
+    html += h3('Harbours') + (harbours.length ? harbours.map((h) => ent(h.name, '', stars(h.lvl))).join('') : ent('Nobody knows you yet', 'Visit, and help out.', '', 'dim'));
     { const lines = markLines(state.story && state.story.marks); if (lines.length) html += h3('What is said of you') + lines.map((t) => ent(t, '', '', 'dk')).join(''); }
     { const ks = (state.story && state.story.keeps) || []; if (ks.length) html += h3('Keepsakes') + ks.map((k) => ent(k.name, k.text, '', 'dk')).join(''); }
     return [html, () => {
@@ -651,12 +640,6 @@ export class Logbook {
       sk.line([[px, pz], [px + 6, pz - 26]], { closed: false, w: 2, passes: 1 });
       sk.wash(circ(px + 6, pz - 31, 9, 10), q.on ? '#c02818' : '#7a5a8a', 0.95, 0.5); sk.line(circ(px + 6, pz - 31, 9, 10), { w: 1.4, amp: 0.6 });
     }
-    if (state.job) {
-      const px = X(state.job.x), pz = Z(state.job.z), sk = sketcher(c, 77);
-      sk.line([[px, pz], [px, pz - 24]], { closed: false, w: 1.6 });
-      sk.wash([[px, pz - 24], [px + 15, pz - 18], [px, pz - 12]], '#d07010', 0.85, 0.8); sk.line([[px, pz - 24], [px + 15, pz - 18], [px, pz - 12]], { w: 1.2, amp: 1.1 });
-    }
-
     c.save(); c.translate(X(ship.pos.x), Z(ship.pos.z));
     { const sk = sketcher(c, 13); sk.wash(circ(0, 0, 24, 12), '#ffe060', 0.45, 0.3); sk.line(circ(0, 0, 24, 12), { w: 2.4, amp: 1, col: '#b02818' }); } // you are here
     c.rotate(ship.heading); c.scale(1.7, 1.7);

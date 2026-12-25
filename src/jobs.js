@@ -1,15 +1,11 @@
-import { deadlineFor } from './regions.js';
 import { standingPoints } from './systems/standing.js';
-import { hash2, mulberry32, pick, smoothstep } from './util.js';
+import { hash2, mulberry32 } from './util.js';
 import { FISH } from './fishing.js';
 import { FRUIT_ORDER, FRUITS, fruitOf, fruitName, plural, grownIn } from './fruit.js';
-import { CELL, pierOf } from './world.js';
-import { dreadAtDistance } from './palette.js';
+import { CELL } from './world.js';
 import { pxi } from './pixelui.js';
 
-// Reasons to sail: delivery jobs, rumours of treasure, and harbour reputation.
-const ITEMS_BRIGHT = ['a crate of oranges', 'a letter for the harbourmaster', 'a sack of ship biscuits', 'a parcel of fine tea', 'a cage of canaries', 'a barrel of lamp oil'];
-const ITEMS_DARK = ['a sealed jar (do not open)', 'a letter in a language nobody speaks', 'a crate that is slightly too warm', 'a bell with no clapper', 'a box that has stopped ticking', 'a lantern, unlit, heavy'];
+// Reasons to sail: rumours of treasure, errands and harbour reputation. (No deliveries: owner, 2026-12-25, "so you dont have to go back and forth".)
 const DIRS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 
 export const bearingName = (dx, dz) => DIRS[Math.round(((Math.atan2(dx, -dz) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8];
@@ -27,21 +23,6 @@ export function nearby(world, x, z, minD, maxD, type) {
     if (dist >= minD && dist <= maxD) out.push({ d, dist });
   }
   return out;
-}
-
-export function makeJob(world, from, serial, maxDist = 750) {
-  const rng = mulberry32(hash2(from.seed, serial, 99));
-  let list = nearby(world, from.x, from.z, 120, maxDist, 'harbour').filter((o) => o.d.id !== from.id);
-  if (!list.length && maxDist < 750) list = nearby(world, from.x, from.z, 120, 750, 'harbour').filter((o) => o.d.id !== from.id);
-  if (!list.length) return null;
-  const { d: to, dist } = list[Math.floor(rng() * list.length) % list.length];
-  const dark = rng() < smoothstep(0.35, 0.8, dreadAtDistance(Math.hypot(from.x, from.z)));
-  const timed = from.region === 'crown' ? deadlineFor(Math.hypot(pierOf(to).x - pierOf(from).x, pierOf(to).z - pierOf(from).z)) : null;   // the Crown keeps time (regions.js)
-  return {
-    fromRegion: from.region, timed,
-    fromId: from.id, fromName: from.name, toId: to.id, toName: to.name, ...pierOf(to),   // x, z: the pier, where the errand is handed in
-    reward: Math.round(20 + dist * 0.12 + to.dread * 40), item: pick(rng, dark ? ITEMS_DARK : ITEMS_BRIGHT), dark, dist: (() => { const a = pierOf(from), b = pierOf(to); return Math.round(Math.hypot(b.x - a.x, b.z - a.z)); })(),   // shown: pier to pier
-  };
 }
 
 export function findRumour(world, from, state) {

@@ -1,12 +1,12 @@
 // The economy meter (G-25, docs/proposals/SYSTEMS_FEEL.md): behind ?econ=1 only. Never in the full playtest
 // build (its URL flags are ignored, core/config.js). It watches the voyage's gold and books every gain to a source, read off what
-// else changed in the same frame, so no system needs a call: a delivery (the job is gone), a passenger, a commission, salvage,
+// else changed in the same frame, so no system needs a call: a passenger, a commission, salvage,
 // a bounty, treasure, a place ashore, a relit light, fish, fruit, oil sold, a main or side goal's reward. Spending is booked as spent.
 // Read it on the debug line (`) and as window.__game.econ; per hour means per hour of game time played (the clock stops in menus).
 import { params } from '../core/config.js';
 
 export const ECON_ON = !!params.get('econ');
-const SOURCES = ['delivery', 'passenger', 'commission', 'salvage', 'bounty', 'treasure', 'places', 'relight', 'fish', 'fruit', 'oil', 'goal', 'other'];
+const SOURCES = ['passenger', 'commission', 'salvage', 'bounty', 'treasure', 'places', 'relight', 'fish', 'fruit', 'oil', 'goal', 'other'];
 export const econ = { on: ECON_ON, secs: 0, earned: Object.fromEntries(SOURCES.map((k) => [k, 0])), spent: 0, perHour: {}, total: 0 };
 let last = null;
 
@@ -14,14 +14,13 @@ const fruitN = (f) => Object.values(f || {}).reduce((a, b) => a + (+b || 0), 0);
 function snap(s) {
   const st = s.stats || {}, sy = s.story || {};
   return {
-    gold: s.gold || 0, job: s.job, pas: s.passenger, quests: (s.quests || []).length, comm: st.commissions || 0,
+    gold: s.gold || 0, pas: s.passenger, quests: (s.quests || []).length, comm: st.commissions || 0,
     wrecks: st.wrecks || 0, sunk: st.sunk || 0, bounty: sy.bounty || 0, loot: (s.loot || []).length,
     lm: JSON.stringify(sy.lm || {}), relit: JSON.stringify(sy.relit || {}), fish: (s.catch || []).length, fruit: fruitN(s.fruit),
     oil: s.oil || 0, goal: (s.goals && s.goals.i) || 0, side: Object.keys((s.goals && s.goals.side) || {}).length,
   };
 }
 function source(a, b) {   // what else changed with the gold, most telling first
-  if (a.job && a.job !== b.job) return 'delivery';
   if (a.pas && a.pas !== b.pas) return 'passenger';
   if (b.comm > a.comm || b.quests < a.quests) return 'commission';
   if (b.wrecks > a.wrecks) return 'salvage';

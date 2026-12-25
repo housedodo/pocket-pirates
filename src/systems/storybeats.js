@@ -6,8 +6,8 @@ import { raiderHunted } from './danger.js';
 import { onRoad } from './charter.js';
 import { havenHome, HAVEN } from './foghaven.js';
 import * as THREE from 'three';
-import { clamp, smoothstep, angleDiff, mulberry32, hash2 } from '../util.js';
-import { setReach, bearingName, nearby } from '../jobs.js';
+import { clamp, smoothstep, angleDiff } from '../util.js';
+import { setReach, nearby } from '../jobs.js';
 import { sectorAt, bumpSectors } from '../sectors.js';
 import { KINDS } from '../traffic.js';
 import { isKnown } from '../clues.js';
@@ -41,27 +41,6 @@ export const HUT_NOTES = [
   'She has a book. My name is in it now. Twice. She let me throw once. It came up {fate}. It will come up {fate} for you too. - R.',
   'Third bottle I have thrown. The hut is not where I left it. The hut is exactly where I left it.',
 ];
-export const CHECKS = [['a red rock on its north shore', 'red'], ['three palms in a row on its east side', 'palms'], ['a bell on a post by the water', 'bell'], ['a white stone shaped like a tooth', 'tooth']];
-export function perrinNote(quiet = false) {
-  // Perrin's second letter (owner, 2026-12-02: no far island to find; a sealed letter to carry): a harbour away from Tama and Velto,
-  // as far out as the fog lets you sail in chapter IV, so the run still crosses open water. The letter is never opened in front of you.
-  const rng = mulberry32(hash2(state.seed, 77, 9)), R = Math.min(1080, gateRadius(state, true) - 120), cands = [], near = [];
-  for (let cz = -12; cz <= 12; cz++) for (let cx = -12; cx <= 12; cx++) {
-    const d = G.world.desc(cx, cz); if (!d || d.type !== 'harbour' || d.id === '0,-1' || d.fogHaven) continue;
-    const r = Math.hypot(d.x, d.z); if (r < R) (r > 420 ? cands : near).push(d);
-  }
-  const list = cands.length ? cands : near, d = list[Math.floor(rng() * list.length) % Math.max(1, list.length)] || G.world.desc(-2, -1);
-  state.story.check = { id: d.id, name: d.name, x: Math.round(d.x), z: Math.round(d.z), r: d.r, dir: bearingName(d.x, d.z), letter: true };
-  state.story.perrinNote = true;
-  state.notes.push({ text: `Perrin: "Be a dear and carry the enclosed to the harbourmaster at ${d.name}, ${state.story.check.dir} of Tama. It is sealed, and it stays sealed. If anyone asks, it is about the weather. It is not about the weather."`, dark: false });
-  if (!quiet) voice('harbourmaster', 'From Old Perrin, Captain. And this one is sealed.');
-}
-/** docking with Perrin's sealed letter at the harbour it is for: it goes ashore, once, and nobody says what it said */
-export const LETTER_HANDED = 'The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.';
-export function perrinLetterDock(d) {
-  const k = state.story.check; if (!k || !k.letter || k.handed || d.id !== k.id) return false;
-  k.handed = true; return true;
-}
 // Mara notices the hut on the chart: when the chart is next opened, or within a minute of sailing, whichever comes first (and never after the first throw)
 export function hutNod(delay) {
   if (state.story.hutNod !== 'pending') return;
@@ -149,7 +128,7 @@ export function seaGate(dt) {
   rt.tuneGap = R !== Infinity && d > R - 260 ? tuneGapWay() : null;
   setReach(R);
   // an errand or passenger that points beyond the fog (taken before the fog was understood, or from an old save) is released
-  for (const key of ['job', 'passenger']) {
+  for (const key of ['passenger']) {
     const o = state[key];
     if (o && Math.hypot(o.x, o.z) > R - 30) { state[key] = null; if (state.tracked === key) state.tracked = null; mara('letGo'); }
   }

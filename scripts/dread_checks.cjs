@@ -16,7 +16,7 @@ let bad = 0; const rec = (ok, n, note = '') => { if (!ok) bad++; console.log(`${
     goal('table'); st.story.ending = { id: 'none' };
     o.far = [450, 800, 1000, 1150, 1550, 1950, 2400].map((r) => { clear(); at(-r); return +G.dreadHere(0).toFixed(2); });
     clear(); at(-2400); run(5); at(-1000); o.goes = [run(1), run(119), run(125)].map((x) => +x.toFixed(2)); delete st.story.ending;
-    o.ceil = ['sail', 'calm', 'riddle2', 'writes', 'left', 'strong'].map((g) => { goal(g); clear(); at(-2400); return +G.dreadHere(0).toFixed(2); });
+    o.ceil = ['sail', 'calm', 'bottles', 'writes', 'left', 'strong'].map((g) => { goal(g); clear(); at(-2400); return +G.dreadHere(0).toFixed(2); });
     // the calls: slow to come, there while she is, and gone
     const S = L.LM.street, call = (g, x, z) => { goal(g); clear(); at(x, z); return [run(5), run(70), run(80), (at(x > 0 ? -600 : 600, 0), run(125))].map((v) => +v.toFixed(2)); };
     o.street = call('street', S.x - 300, S.z); goal('left'); clear(); at(S.x - 300, S.z); run(200); o.streetNo = G.callInfo().k;

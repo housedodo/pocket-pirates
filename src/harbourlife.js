@@ -12,6 +12,10 @@ import { storyOn } from './stories.js';
 import { hash2 } from './util.js';
 import { G } from './core/runtime.js';
 import { nearby, sellable } from './jobs.js';
+import { TALES } from './harbourtales.js';
+import { state as game } from './core/state.js';
+import { params } from './core/config.js';
+import { regionAt } from './regions.js';
 
 export const lifeOf = (state) => (state.life = state.life || { arcs: {}, ate: {}, played: {}, frags: [], fragAt: {}, news: [], told: {}, keep: [], meal: null });
 
@@ -126,31 +130,43 @@ export const ARCS = {
     { at: 'home', say: 'Your ship\'s name is on the wall three times now. One of them is dated next week. Corvo will not look at you.', btn: 'Read the wall', done: 'Most of the ships on the wall you have never heard of. Two you have.', dark: true },
     { at: 'home', say: 'The wall has been washed clean. There is a new man on the pier with a stick of chalk. "Name?" he says.', btn: 'Tell him', done: 'He writes MERRY GULL, very neatly.', end: true, dark: true },
   ], after: 'A man on the pier writes every ship on the wall in chalk. The wall is washed on market day.' },   // L-33
+  ...TALES,   // the shorter ones, by water (harbourtales.js)
 };
-const ARC_IDS = Object.keys(ARCS);
 
-/** which story lives in this harbour (Tama and the second harbour are fixed, the rest from the seed) */
-// (owner, 2026-11-26: "I found the ribbon mission on multiple islands, limit those to specific islands"): each story lives in one
-// harbour only. Tama and its sister harbour keep theirs; the others go, in an order the seed shuffles, to the harbours nearest Tama, one
-// each. Harbours beyond have no resident story. A story already begun in a save keeps its harbour (residentRows reads a.arc first).
+// Which story lives in which harbour (owner, 2026-11-26: each story in one harbour only; 2026-12-25: every harbour has one, and it is another
+// each game). Tama and its sister harbour keep theirs. The others are dealt from the game's own number (`state.story.folk`): a story that has
+// waters of its own (`in`) stays in them. One already begun in a save keeps its harbour.
 let HOMES = null;
+const dealt = () => game.story.folk ?? (game.story.folk = params.get('shot') ? 7 : 1 + Math.floor(Math.random() * 1e6));
+const alike = (k, n) => hash2(dealt(), n, [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) >>> 0;
+/** does this game get the story's other ending? */
+const other = (k) => (alike(k, 5) >>> 3) % 2 === 1;
 function homes() {
   if (HOMES) return HOMES;
   const W = G.world; if (!W) return {};
-  const list = [];
-  for (let cx = -14; cx <= 14; cx++) for (let cz = -14; cz <= 14; cz++) { const d = W.desc(cx, cz); if (d && d.type === 'harbour' && d.id !== '0,-1' && d.id !== '-2,-1' && !d.fogHaven) list.push(d);   /* the fog harbour has its own story (systems/foghaven.js) */ }
-  list.sort((a, b) => Math.hypot(a.x, a.z + 118) - Math.hypot(b.x, b.z + 118));
-  const rest = ARC_IDS.filter((k) => k !== 'bakers' && k !== 'dog'), seed = (list[0] && list[0].seed) | 0;
-  for (let i = rest.length - 1; i > 0; i--) { const j = Math.abs(hash2(seed, i, 41)) % (i + 1); [rest[i], rest[j]] = [rest[j], rest[i]]; }
-  HOMES = { '0,-1': 'bakers', '-2,-1': 'dog' };
-  rest.forEach((k, i) => { if (list[i]) HOMES[list[i].id] = k; });
-  return HOMES;
+  const begun = Object.entries((game.life && game.life.arcs) || {}), out = { '0,-1': 'bakers', '-2,-1': 'dog' }, list = [];
+  for (const [id, a] of begun) out[id] = a.arc;
+  for (let cx = -24; cx <= 24; cx++) for (let cz = -24; cz <= 24; cz++) { const d = W.desc(cx, cz); if (d && d.type === 'harbour' && !out[d.id] && !d.fogHaven) list.push(d);   /* the fog harbour has its own story (systems/foghaven.js) */ }
+  const used = new Set(Object.values(out)), free = Object.keys(ARCS).filter((k) => !used.has(k)).sort((a, b) => alike(a, 1) - alike(b, 1));
+  const fits = (k, d) => !ARCS[k].in || ARCS[k].in.includes(regionAt(d.x, d.z, game.seed));
+  // the waters with the least choice are served first; a story bound to its water goes before one that can live anywhere
+  list.sort((a, b) => free.filter((k) => ARCS[k].in && fits(k, a)).length - free.filter((k) => ARCS[k].in && fits(k, b)).length || alike(a.id, 2) - alike(b.id, 2));
+  for (const d of list) {
+    const can = free.filter((k) => fits(k, d)); if (!can.length) continue;
+    const own = can.filter((k) => ARCS[k].in), k = own.length && (alike(d.id, 3) % 4 || own.length === can.length) ? own[0] : can.find((q) => !ARCS[q].in) || own[0];   // about one in four has somebody who could live anywhere
+    out[d.id] = k; free.splice(free.indexOf(k), 1);
+  }
+  return (HOMES = out);
 }
 /** the name of the harbour a resident story lives in (e.g. Old Sabe's), or null */
 export function arcHome(arcId) { const id = Object.keys(homes()).find((k) => homes()[k] === arcId); if (!id || !G.world) return null; const [cx, cz] = id.split(',').map(Number), d = G.world.desc(cx, cz); return d ? d.name : null; }
 export function arcIdOf(d) { return (d && homes()[d.id]) || null; }
 export const arcDone = (state, id) => !!(state.life && state.life.arcs[id] && state.life.arcs[id].done);
 
+/** a story's step in this game (the last one may be its other ending), and what is left when it is over */
+const stepOf = (a, i = a.step) => { const s = ARCS[a.arc].steps[i]; return s && s.or && a.alt ? { ...s, ...s.or } : s; };
+export const afterOf = (a) => (a.alt && ARCS[a.arc].alt) || ARCS[a.arc].after;
+const begin = (world, d) => { const arc = arcIdOf(d), p = ARCS[arc].steps.some((s) => s.at === 'partner') ? pickPartner(world, d) : null; return { arc, step: 0, day: -1, homeName: d.name, partner: p ? p.id : null, partnerName: p ? p.name : d.name, ...(ARCS[arc].alt && other(arc) ? { alt: 1 } : {}) }; };
 /** the harbour the story sends you to: the nearest other harbour the fog allows (Tama's sister harbour for Tama) */
 function pickPartner(world, d) {
   if (d.id === '0,-1') { const s = world.desc(-2, -1); if (s) return s; }
@@ -168,10 +184,10 @@ export function residentRows(state, world, d, ctx) {
   let a = L.arcs[id];
   if (!storyOn('residents')) return rows;
   if (!A) return otherRows(state, L, d, ctx, rows);   // no story of its own here
-  if (!a) { const p = pickPartner(world, d); a = { arc: arcId, step: 0, day: -1, homeName: d.name, partnerName: p ? p.name : d.name, partner: p ? p.id : null }; }
-  if (a.done) rows.push({ key: id, after: A.after, who: A.who, dark: ARCS[arcId].steps[3].dark });
+  if (!a) a = begin(world, d);
+  if (a.done) rows.push({ key: id, after: afterOf(a), who: A.who, dark: stepOf(a, A.steps.length - 1).dark });
   else {
-    const s = A.steps[a.step];
+    const s = stepOf(a);
     if (s.at === 'home') rows.push(stepRow(state, d, a, A, s, id, ctx));
     else rows.push({ key: id, wait: true, who: A.who, text: fill(`${A.who} is waiting to hear from {P}.`, a) });
   }
@@ -205,7 +221,7 @@ export function promises(state) {
   const L = lifeOf(state), out = [];
   for (const [key, a] of Object.entries(L.arcs)) {
     if (a.done || !(a.step > 0)) continue;
-    const A = ARCS[a.arc], s = A && A.steps[a.step]; if (!s) continue;
+    const A = ARCS[a.arc], s = A && stepOf(a); if (!s) continue;
     const toId = s.at === 'partner' ? a.partner : key, to = s.at === 'partner' ? a.partnerName : a.homeName, prev = A.steps[a.step - 1];
     out.push({ key, who: A.who, to, toId, need: NEED_WORD[s.need] || '', carry: prev && prev.done ? prev.done : '', soon: a.day === state.dayN && prev && prev.at === s.at });
   }
@@ -215,8 +231,8 @@ export function promises(state) {
 export function takeStep(state, world, d, key) {
   const L = lifeOf(state);
   let a = L.arcs[key];
-  if (!a) { if (!arcIdOf(d)) return null; const p = pickPartner(world, d); a = L.arcs[key] = { arc: arcIdOf(d), step: 0, day: -1, homeName: d.name, partner: p ? p.id : null, partnerName: p ? p.name : d.name }; }
-  const A = ARCS[a.arc], s = A.steps[a.step];
+  if (!a) { if (!arcIdOf(d)) return null; a = L.arcs[key] = begin(world, d); }
+  const A = ARCS[a.arc], s = stepOf(a);
   if (!s || a.done) return null;
   if (s.need === 'fish') { const f = sellable(state).fish[0]; if (!f) return null; state.catch.splice(state.catch.indexOf(f), 1); }   // a spare one, never an errand's
   if (s.need === 'fruit') { const f = Object.keys(sellable(state).fruit)[0]; if (!f) return null; state.fruit[f]--; }
@@ -224,7 +240,7 @@ export function takeStep(state, world, d, key) {
   if (s.gold) state.gold += s.gold;
   a.step++; a.day = state.dayN;
   const ended = !!s.end || a.step >= A.steps.length;
-  if (ended) { a.done = true; news(state, 'arc', { arc: a.arc, where: a.homeName, at: key }); }
+  if (ended) { a.done = true; news(state, 'arc', { arc: a.arc, where: a.homeName, at: key, ...(s.dark ? { dark: 1 } : {}) }); }
   L.touched = L.touched || {}; L.touched[d.id] = state.dayN;
   return { said: (s.done.match(/"[^"]+"/g) || []).map((q) => q.slice(1, -1)).join(' '), who: A.who, gold: s.gold || 0, ended, arc: a.arc, dark: !!s.dark };
 }
@@ -256,10 +272,10 @@ export function gossipAt(state, d) {
   if (!fresh.length) return null;
   const n = fresh[fresh.length - 1];
   (L.told[d.id] = L.told[d.id] || []).push(n.day + n.kind + (n.where || ''));
-  const pool = n.kind === 'arc' ? GOSSIP.arc[n.arc] : GOSSIP[n.kind];
+  const pool = n.kind === 'arc' ? GOSSIP.arc[n.arc] || (ARCS[n.arc] && ARCS[n.arc].news ? [ARCS[n.arc].news] : null) : GOSSIP[n.kind];
   if (!pool) return null;
   const text = pool[Math.abs(hash2(d.seed | 0, n.day, 3)) % pool.length].replace(/\{W\}/g, n.where || 'the next harbour').replace(/\{G\}/g, n.game || 'contest');
-  return { speaker: 'fisher', text, dark: n.kind === 'arc' && ['widow', 'counter', 'singer'].includes(n.arc) };
+  return { speaker: 'fisher', text, dark: n.kind === 'arc' && (!!n.dark || ['widow', 'counter', 'singer'].includes(n.arc)) };
 }
 
 // ---------------------------------------------------------------- fragments of an old story, one per harbour

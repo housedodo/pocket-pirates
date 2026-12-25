@@ -23,7 +23,6 @@ export const SAY = [
   { id: 'older', r: 'any', who: 'oldsalt', g: 'any', text: 'That wall is older than my grandmother. Older than the lamps, even.' },
   { id: 'charts', r: 'any', who: 'child', g: 'any', text: 'Master says every chart draws the sea the same. It is the coasts that will not sit still.' },
   { id: 'gulls', r: 'any', who: 'oldsalt', g: 'any', text: 'Gulls carry the news. That is why they shout.' },
-  { id: 'post', r: 'any', who: 'market', g: 'any', c: (x) => x.job, text: 'The post! Anything for this quay?' },
   // the Crown: lines and books (L-08), the buoys (L-09), the loud bells (L-10), "off the book" (L-06), the old charts (L-03), fog (L-29)
   { id: 'lane', r: 'crown', who: 'harbourmaster', g: 'any', c: (x) => x.lane && SEA_THINGS.buoys, text: 'Between the buoys you are in the book, Captain. Outside them you are weather.' },
   { id: 'clean', r: 'crown', who: 'harbourmaster', g: 'any', text: 'Clean lines, calm water. My father said it, and his.' },

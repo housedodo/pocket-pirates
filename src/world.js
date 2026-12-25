@@ -47,7 +47,7 @@ export const CELL = 110;
 let LAMP_DEAD = () => false;
 /** which lighthouses are dark although the night is (the Lantern Guild's dead lights, relit by the captain: main.js) */
 export const setLampRule = (fn) => { LAMP_DEAD = fn; };
-const LOAD_R = 4, UNLOAD_R = 6;
+const LOAD_R = 4, UNLOAD_R = 6, BUILD_MS = 3;
 
 const C = (h) => new THREE.Color(h);
 const GC = {};
@@ -1787,20 +1787,27 @@ const LAYER_RULES = {
 /** the sea mist's colour: main.js sets it to the fog colour each frame */
 export const mistMat = psxMaterial({ haze: false, vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, key: 'Lc', fragmentColor: { head: '', body: 'diffuseColor.rgb /= max(uLight, 0.05);' } });   // snaps (G2); its colour is the fog's, already dark at night, so the light is not applied twice
 export class Island {
-  constructor(d, dug) {
-    this.desc = d;
+  /** later: built a slice at a time by World.update (`making` is run to its end before the island is shown); else at once */
+  constructor(d, dug, later = false) {
+    this.desc = d; this.geos = []; this.anim = [];
+    this.making = this.make(d, dug);
+    if (!later) this.finish();
+  }
+  /** build on for `ms`; true when it stands */
+  finish(ms = Infinity) { const t0 = performance.now(); while (this.making) { if (this.making.next().done) this.making = null; else if (performance.now() - t0 >= ms) return false; } return true; }
+  * make(d, dug) {
     const rng = mulberry32(d.seed * 7919 + 13);
     this.group = new THREE.Group();
     this.group.position.set(d.x, 0, d.z);
-    this.geos = [];
-    this.anim = [];
 
     const A = new Builder(), B = new Builder(), D = new Builder();
     B.doubleSided = true;
     D.darkSame = true;
     const extra = {};
     const terrain = buildTerrain(d, rng);
+    yield;
     decorate(d, rng, A, B, D, extra);
+    yield;
     abyssForms(d, D, extra);
     regionDecor(d, A, extra, { shoreR, terrainHeight, desc: (cx, cz) => (CUR_WORLD ? CUR_WORLD.desc(cx, cz) : null), seed: CUR_WORLD ? CUR_WORLD.seed : 0 });
     if (extra.lamp) d.lampAt = { x: d.x + extra.lamp.x, z: d.z + extra.lamp.z, y: extra.lamp.y };   // where its light is (the Guild's lights, oil burn)   // the region's own things on the water (buoys, stilt houses, coral, lamps, roofs)
@@ -1812,9 +1819,9 @@ export class Island {
       const tone = (h, slope, n) => { const c = new THREE.Color().copy(faceColor(d, h, slope, n)); if (d.hue || d.satK || d.lumK) c.offsetHSL(d.hue, d.satK, d.lumK); return c; };
       const own = d.id === '0,-1' ? null : { sand: tone(0.4, 0, 0.5), wet: tone(0.05, 0, 0.5), grass: [tone(Math.max(1, d.H), 0, 0.8), tone(Math.max(1, d.H), 0, 0.2)] };
       if (d.drawn) { const T = drawnTones(d), c3 = (h) => new THREE.Color(h); Object.assign(own, { sand: c3(T.sand), wet: c3(T.wet), grass: T.grass.map(c3), rock: T.rock.map(c3), dirt: c3(T.dirt), trodden: T.trodden }); }
-      ground = paintGround(d, terrain, [A, B], shoreR, terrainHeight, own);   // before the gradient: it only reads the shapes
+      ground = yield* paintGround(d, terrain, [A, B], shoreR, terrainHeight, own);   // before the gradient: it only reads the shapes
     }
-    if (painted) for (const b of [A, B, D]) paintShade(b, groundAt);
+    if (painted) for (const b of [A, B, D]) { paintShade(b, groundAt); yield; }
     const add = (builder, mat, order = 0) => {
       if (painted && mat === mats.props) mat = paintMat();
       else if (painted && mat === mats.terrain) mat = paintTerrainMat(mat.map);
@@ -1826,10 +1833,13 @@ export class Island {
       this.group.add(new THREE.Mesh(ground.geometry, ground.material));
       this.geos.push(ground.geometry, ground.material, ground.map, ground.shadow);   // this island's own: disposed with it
     } else add(terrain, mats.terrain);
+    yield;
     const body = add(A, mats.props), firm = body ? [body.geometry] : [];
     if (extra.hutB) { const hm = add(extra.hutB, mats.props); if (hm) { const here = () => HUT_SHOWN && !!CUR_WORLD && CUR_WORLD.hutId === d.id; hm.visible = here(); this.anim.push(() => { hm.visible = here(); }); } }
     this.alwaysLit = !!extra.alwaysLit;
+    yield;
     this.bright = add(B, mats.props);
+    yield;
     this.darkMesh = add(D, mats.props);
 
     if (!SEA_ON) {   // (the hut's island used this too, for its murk; the swell cut the flat sheet into hard rings: owner 2026-11-20 "smooth out the rings")   // the flat pale sheet round the shore (the swell cut through it in jagged shapes); the new sea draws its shallows in the water itself (seawater.js)
@@ -1857,7 +1867,9 @@ export class Island {
       const m = add(st.b, st.mat || mats.props, st.order || 0);
       if (m && st.firm) firm.push(m.geometry);
       if (m) { m.visible = false; this.anim.push((t, isl) => { m.visible = !!st.when(isl); }); }
+      yield;
     }
+    yield;
     readEdges(d, firm);
     // sea mist round the foot of the deep places: two flat rings in the fog colour (S3+; about 24 triangles each)
     if (d.dread >= 0.45 && (d.lm || d.type === 'rocky' || d.type === 'sandbar' || d.type === 'jungle')) {
@@ -1865,6 +1877,7 @@ export class Island {
       mist.renderOrder = 2; this.group.add(mist); this.geos.push(mist.geometry);
     }
 
+    yield;
     this.crowd = {};
     for (const [k, cb] of Object.entries(extra.crowd || {})) { const m = add(cb, mats.props); if (m) { m.visible = false; this.crowd[k] = m; } }
     if (extra.crowd) this.anim.push((t, isl) => {
@@ -1891,6 +1904,7 @@ export class Island {
     }
     rhythmAttach(this, extra, d, { villager, lanternMan, marketStall, pickCol, terrainHeight, shoreR });   // lit windows, the lamplighter, the market throng by the hour (harbourrhythm.js)
     if (d.drawn && d.id === CAT_ISLE) whiteCat(this, d, { toIsle: (x, z) => toIsle(d, x, z), ground: (x, z) => terrainHeight(d, x, z), end: shoreR(d, d.dockTh) + 14, turn: Math.PI / 2 - d.dockTh });
+    yield;
     this.walkers = [];
     for (const w of extra.walkers || []) {
       const pb = new Builder();
@@ -1929,6 +1943,7 @@ export class Island {
       });
     }
 
+    yield;
     if (extra.lamp) {
       const L = extra.lamp, on = new Builder(), off = new Builder();
       on.cyl(L.x, L.y, L.z, 1.0, 1.0, 1.3, 6, '#ffffff', TILE.glow, false);
@@ -2121,21 +2136,22 @@ export class World {
   update(px, pz, dark, budget = 2) {
     const ccx = Math.round(px / CELL), ccz = Math.round(pz / CELL);
     SHIP_X = px; SHIP_Z = pz;   // lonelyLamp
-    let built = 0;
     this.dark = dark;
-    for (let dz = -LOAD_R; dz <= LOAD_R && built < budget; dz++) {
-      for (let dx = -LOAD_R; dx <= LOAD_R && built < budget; dx++) {
-        const cx = ccx + dx, cz = ccz + dz, k = `${cx},${cz}`;
-        if (this.islands.has(k)) continue;
-        const d = this.desc(cx, cz);
-        if (!d) continue;
-        const isl = new Island(d, this.dug.has(d.id));
-        isl.mood = this.darkOf ? this.darkOf(d, dark) : dark; isl.setMood(isl.mood);   // darkOf: each island turns at its own dread (main.js)
-        isl.setLit(this.lit);
-        this.scene.add(isl.group);
-        this.islands.set(k, isl); isl.cell = [cx, cz];   // its cell, kept so the unload pass need not parse the key each frame
-        built++;
-      }
+    // the nearest first. A whole island takes a tenth of a second, so far ones are built a few milliseconds a frame (BUILD_MS) and are up long
+    // before they matter; one close by, or a whole new sea (the start, a jump), is built at once
+    const missing = [];
+    for (let dz = -LOAD_R; dz <= LOAD_R; dz++) for (let dx = -LOAD_R; dx <= LOAD_R; dx++) {
+      const cx = ccx + dx, cz = ccz + dz; if (this.islands.has(`${cx},${cz}`)) continue;
+      const d = this.desc(cx, cz); if (d) missing.push([Math.max(Math.abs(dx), Math.abs(dz)), cx, cz, d]);
+    }
+    missing.sort((a, b) => a[0] - b[0]);
+    const whole = missing.length > 20 ? budget : Math.min(budget, missing.filter((m) => m[0] <= 2).length);
+    for (const [, cx, cz, d] of missing.slice(0, whole)) { const isl = this.slow && this.slow.desc === d ? this.slow : new Island(d, this.dug.has(d.id)); isl.finish(); if (isl === this.slow) this.slow = null; this.stand(isl, cx, cz); }
+    if (!whole && missing.length) {
+      if (this.slow && !missing.some((m) => m[3] === this.slow.desc)) this.dropSlow();   // sailed away from it
+      const m = this.slow ? missing.find((q) => q[3] === this.slow.desc) : missing[0];
+      if (!this.slow) this.slow = new Island(m[3], this.dug.has(m[3].id), true);
+      if (this.slow.finish(BUILD_MS)) { const isl = this.slow; this.slow = null; this.stand(isl, m[1], m[2]); }
     }
     for (const [k, isl] of this.islands) {
       const cx = isl.cell[0], cz = isl.cell[1];
@@ -2146,8 +2162,18 @@ export class World {
       } else { const m = this.darkOf ? this.darkOf(isl.desc, dark) : dark; if (isl.mood !== m) { isl.mood = m; isl.setMood(m); } }
     }
   }
+  /** a finished island goes into the sea */
+  stand(isl, cx, cz) {
+    const d = isl.desc;
+    if (isl.dugMesh) isl.setDug(this.dug.has(d.id));
+    isl.mood = this.darkOf ? this.darkOf(d, this.dark) : this.dark; isl.setMood(isl.mood);   // darkOf: each island turns at its own dread (main.js)
+    isl.setLit(this.lit);
+    this.scene.add(isl.group);
+    this.islands.set(`${cx},${cz}`, isl); isl.cell = [cx, cz];   // its cell, kept so the unload pass need not parse the key each frame
+  }
+  dropSlow() { if (this.slow) this.slow.dispose(); this.slow = null; }
   /** rebuild the loaded islands that match (the Reef's shoals move each dawn): they are dropped here and built again by update() */
-  refresh(pred) { for (const [k, isl] of this.islands) if (pred(isl.desc)) { this.scene.remove(isl.group); isl.dispose(); this.islands.delete(k); } }
+  refresh(pred) { if (this.slow && pred(this.slow.desc)) this.dropSlow(); for (const [k, isl] of this.islands) if (pred(isl.desc)) { this.scene.remove(isl.group); isl.dispose(); this.islands.delete(k); } }
   tick(t, tod) { for (const isl of this.islands.values()) { isl.tod = tod; isl.stare = this.stare; isl.week = this.week; isl.growth = this.growthOf ? this.growthOf(isl.desc.id) : 0; isl.plenty = this.plentyOf ? this.plentyOf(isl.desc) : 0; isl.event = this.eventOf ? this.eventOf(isl.desc) : null; isl.trade = this.tradeOf ? this.tradeOf(isl.desc) : false; isl.fed = isl.trade && this.fedOf ? this.fedOf(isl.desc) : false; isl.landed = this.landedOf ? this.landedOf(isl.desc.id) : false; isl.lifeDone = this.lifeDoneOf ? this.lifeDoneOf(isl.desc.id) : false; isl.tide = this.tide; isl.gctx = this.gctx || {}; isl.group.position.y = -this.tide * 0.32; for (const f of isl.anim) f(t, isl); } }   // the sea rises over the beach and falls back
 
   collide(pos, radius) {

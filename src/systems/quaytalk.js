@@ -62,7 +62,7 @@ export function quayTick() {
   if (d && G.laterOK()) { const mr = maraAt(state, d, cxOf(d, repOf(state, d.id))); if (mr) setTimeout(() => { if (!rt.modal) G.objectives.mate.aside(mr); }, 6000); }   // Mara on the place you have left, once per region, while the water is light (L-34)
   if (q.ends && state.story.demoEnd === 'pending') { state.story.demoEnd = 'done'; G.showDemoEnd(); }   // the throw is behind you and you have been ashore since: the die is back on the table
 }
-const cxOf = (d, rep) => { const hr = state.time * 24; return { region: regionAt(d.x, d.z, state.seed), hour: hr, night: hr >= 19 || hr < 5, dusk: hr >= 17 && hr < 20, evening: hr >= 17 || hr < 2, storm: G.weather.storm > 0.5, still: G.weather.storm < 0.3, fog: G.weather.fog > 0.4, lane: !!(rt.lane && rt.tNow - rt.lane.t < 90), job: !!state.job, dread: rt.dread, visits: rep.visits }; };
+const cxOf = (d, rep) => { const hr = state.time * 24; return { region: regionAt(d.x, d.z, state.seed), hour: hr, night: hr >= 19 || hr < 5, dusk: hr >= 17 && hr < 20, evening: hr >= 17 || hr < 2, storm: G.weather.storm > 0.5, still: G.weather.storm < 0.3, fog: G.weather.fog > 0.4, lane: !!(rt.lane && rt.tNow - rt.lane.t < 90), dread: rt.dread, visits: rep.visits }; };
 function voice(d) {
   const rep = repOf(state, d.id); let say = null;
   { const st = strangerAt(d); if (st) { state.greet.lastDay = state.dayN; return st; } }   // home, and they do not know you (systems/homecoming.js)

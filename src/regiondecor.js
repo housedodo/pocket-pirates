@@ -23,8 +23,6 @@ import { SEA_THINGS } from './seathings.js';
 const NIGHT = (i) => i.tod && i.tod.night > 0.45;
 let DAY = 0;   // the Reef's shoals are laid out again each dawn (main.js sets the day; world.refresh rebuilds the Reef islands)
 export const setDecorDay = (n) => { DAY = n; };
-let pennantsOf = () => 6;   // M-CROWN-1: how many pennants a Crown harbour's mast flies (systems/crown.js sets it)
-export const setPennants = (fn) => { pennantsOf = fn; };
 const ALWAYS = () => true;
 
 /** d: the island; A: its prop builder; extra: its state props; h: { shoreR, terrainHeight } from world.js */
@@ -62,7 +60,7 @@ export function regionDecor(d, A, extra, h) {
       // pennants are cut from plain cloth, since the red flag tile turned the blue and the white ones black and red)
       A.cyl(mx, -1, mz, 0.34, 0.24, 14.5, 6, '#f2f2ee', TILE.white); A.push(mx, 11.4, mz, Math.atan2(-sz, sx)); A.box(0, 0, 0, 5.8, 0.26, 0.26, '#f2f2ee', TILE.white); A.pop();
       const cols = ['#c8302a', '#f2d020', '#2050c8', '#f2f2ee', '#c8302a', '#2050c8'];
-      cols.forEach((c, i) => { const o = -2.35 + i * 0.94, px = mx + sx * o, pz = mz + sz * o, Pn = new A.constructor(); Pn.cyl(px, 9.85, pz, 0.0, 0.5, 1.55, 3, c, TILE.white); st(Pn, (isl) => pennantsOf(isl.desc.id) > i); });   // each its own, struck one by one (M-CROWN-1)
+      cols.forEach((c, i) => { const o = -2.35 + i * 0.94, px = mx + sx * o, pz = mz + sz * o, Pn = new A.constructor(); Pn.cyl(px, 9.85, pz, 0.0, 0.5, 1.55, 3, c, TILE.white); st(Pn, ALWAYS); });   // each its own, struck one by one (M-CROWN-1)
       }
     } else if (SEA_THINGS.buoys && rng() < 0.5) {   // a lone daymark off other Crown isles
       const [x, z] = P(14, 0); A.cyl(x, -1, z, 0.9, 0.9, 5, 6, '#c8302a'); A.cyl(x, 1.6, z, 0.92, 0.92, 0.9, 6, '#f2f2ee', TILE.white, false);

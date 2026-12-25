@@ -10,7 +10,7 @@ import { hash2 } from '../util.js';
 import { portrait, speakerName } from '../greetings.js';
 import { isOpen, lockPane } from '../gates.js';
 import { Companion } from '../companion.js';
-import { makeJob, findRumour, repOf, friendLevel, discount, bearingName, RUMOUR_COST, commissionsFor, questProgress, questNeed, questTitle, questIcon, FRUITS, fruitName, plural, sellable } from '../jobs.js';
+import { findRumour, repOf, friendLevel, discount, bearingName, RUMOUR_COST, commissionsFor, questProgress, questNeed, questTitle, questIcon, FRUITS, fruitName, plural, sellable } from '../jobs.js';
 import { grownIn } from '../fruit.js';
 import { makePassenger } from '../passengers.js';
 import { sectorAt } from '../sectors.js';
@@ -40,10 +40,8 @@ import * as paper from '../newspaper.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { markSeen } from '../clues.js';
-import { lineAhead, takeLine } from '../systems/crown.js';
 import { purseAt, takePurse } from '../systems/race.js';
-import { drownedTake, drownedOpen, caysAsleep, regionAt, OIL_SELL, sellMul, buyMul, marketNote, caysQuiet, takeJob, clockAt, nowD, jobPay, DAY_SECONDS, recordMarks } from '../regions.js';
-import { pierOf } from '../world.js';
+import { drownedTake, drownedOpen, caysAsleep, regionAt, OIL_SELL, sellMul, buyMul, marketNote, caysQuiet } from '../regions.js';
 import { $ } from './dom.js';
 import { isMarketDay, isFestival, waterAt } from '../systems/calendar.js';
 import { addMark } from '../systems/storyflags.js';
@@ -145,10 +143,9 @@ function renderHarbourPane() {
   if (hurt && rt.hbTab !== 'market') { pane.innerHTML = html + rebuildRows(d, rt.hbTab); bindRebuild(pane, d, rt.hbTab, renderHarbour); return; }
   if (rt.hbTab === 'board' && FL.back) { pane.innerHTML = html + feelLine(FL.board); lockPane(state, $('hbPane')); tutorialMarks(); return; }   // the back door: nobody at the board at night (systems/harbours.js)
   if (rt.hbTab === 'board') {
-    // finish what you came for first: deliveries, passengers and finished commissions for this harbour
+    // finish what you came for first: passengers and finished commissions for this harbour
     for (const q of state.quests) if (q.type === 'carry' && q.toId === d.id) q.arrived = true;   // a parcel has come where it was going (systems/seats.js)
     const due = [];
-    if (state.job && state.job.toId === d.id) due.push(`<div class="qrow"><div><b>${pxi('letter')} Deliver ${state.job.item}</b><br><small>+${state.job.reward}g</small></div><button id="doDeliver">Deliver</button></div>`);
     if (state.passenger && state.passenger.toId === d.id) due.push(`<div class="qrow"><div><b>${pxi('talk')} ${state.passenger.name} goes ashore</b><br><small>+${state.passenger.reward}g fare</small></div><button id="doDropoff">Drop off</button></div>`);
     if (purseAt(d)) due.push(`<div class="qrow"><div><b>${pxi('coin')} The regatta purse</b><br><small>+${purseAt(d)}g</small></div><button id="takePurse">Collect</button></div>`);   // the Sunday race (systems/race.js)
     for (const q of state.quests.filter((x) => x.giverId === d.id && questProgress(x, state) < questNeed(x))) {   // short: the crew ate some of it
@@ -172,17 +169,7 @@ function renderHarbourPane() {
       { const sg = sightsAt(state, d, { region: regionAt(d.x, d.z, state.seed), market: isMarketDay() }); if (sg.length) html += `<div class="sec">ON THE QUAY</div>${sg.map((x) => `<small class="${x.dark ? 'darkline' : ''}">${x.text}</small>`).join('<br>')}`; }   // what the region keeps (customs.js)
     }
     const HJ = havenOpen(d, 'jobs');   // Haven Hesk before it is back: no errands, no passage, no rumours (systems/foghaven.js)
-    html += feelLine(FL.board) + (HJ ? '<div class="sec">DELIVERY</div>' : '');
-    const jo = state.job || !FL.jobs || !HJ ? null : makeJob(G.world, d, state.serial[d.id] || 0, !goalReached(state, 'tavern') ? 420 : 750);   // the first jobs stay close
-    const j = state.job || (asleep && jo && regionAt(jo.x, jo.z, state.seed) === 'free' ? null : jo);   // by day a Cays board posts only deliveries out of the Cays
-    if (!HJ) { /* nothing posted */ }
-    else if (state.job && state.job.toId === d.id) html += '<small>Deliver the one above first.</small>';
-    else if (state.job) html += `<div class="qrow"><div><b>${pxi('letter')} ${state.job.item}</b><br><small>to ${state.job.toName} · ${bearingName(state.job.x - d.x, state.job.z - d.z)}</small></div><small>${state.job.reward}g</small></div>`;
-    else if (j && j.timed) {   // the Crown keeps time: a deadline, two prices, and the shared book of arrivals (regions.js)
-      const due = clockAt(nowD(state) + j.timed / DAY_SECONDS), on = jobPay(state, { ...j, due: Infinity }, 'crown'), late = jobPay(state, { ...j, due: -1 }, 'crown');
-      html += `<div class="qrow"><div><b>${pxi('letter')} ${j.item}</b><br><small>to ${j.toName} · ${bearingName(j.x - pierOf(d).x, j.z - pierOf(d).z)}, ${j.dist} · by ${due}: ${on}g, late ${late}g</small></div><button id="jobAccept">Accept</button></div><div class="ledgerrow">${recordMarks(state, pxi, isOpen(state, 'know', 'arrivals'), lineAhead(d, j, isOpen(state, 'know', 'arrivals')))}</div>`;
-    } else if (j) html += `<div class="qrow"><div><b>${pxi('letter')} ${j.item}</b><br><small>to ${j.toName} · ${bearingName(j.x - pierOf(d).x, j.z - pierOf(d).z)}, ${j.dist} · ${j.reward}g</small></div><button id="jobAccept">Accept</button></div>`;
-    else html += '<small>Nothing today.</small>';
+    html += feelLine(FL.board);
     if (HJ || (SV('patron') && d.services)) html += seatRows(d);   // one of the six, if this is their harbour (systems/seats.js); at any hour, also where the quay sleeps by day
     if (HJ) html += `<div class="sec">COMMISSIONS (${state.quests.length}/3)</div>`;
     const mine = state.quests.filter((q) => q.giverId === d.id && !q.seat);
@@ -212,8 +199,6 @@ function renderHarbourPane() {
       const note = G.CHART_NOTES[d.custom]; if (note) state.notes.push({ text: `${d.name}'s chart: ${note}`, dark: ['nochildren', 'statues', 'bells'].includes(d.custom) });
       chip('pin', k ? `+${k}` : '0');
       G.audio.play('buy'); renderHarbour(); });
-    const ja = $('jobAccept');
-    if (ja) ja.addEventListener('click', () => { takeLine(d, j); state.job = takeJob(state, j); chip('crate', j.toName, { dark: j.dark }); G.audio.play('buy'); renderHarbour(); });
     pane.querySelectorAll('.thrAct').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.act; G.threads.harbourAct(id, d); if (id === 'hollow') return; renderHarbour(); }));
     const tkp = $('takePet'); if (tkp) tkp.addEventListener('click', () => { takePet(tkp.dataset.pet); renderHarbour(); });
     pane.querySelectorAll('.lifeStep').forEach((b) => b.addEventListener('click', () => {
@@ -224,7 +209,6 @@ function renderHarbourPane() {
     bindHarbourRows(pane, d, renderHarbour);
     const tl = $('takeLetter'); if (tl) tl.addEventListener('click', () => { takeLetter(tl.dataset.letter); renderHarbour(); });
     const tpu = $('takePurse'); if (tpu) tpu.addEventListener('click', () => { const g = takePurse(); coins(g); G.audio.play('treasure'); renderHarbour(); });
-    const dv = $('doDeliver'); if (dv) dv.addEventListener('click', () => { G.completeJobIfHere(d); renderHarbour(); });
     const dp = $('doDropoff'); if (dp) dp.addEventListener('click', () => {
       const p = state.passenger, two = !state.story.berths && !(state.stats.passengers || 0);   // the first fare is paid for two berths; the harbourmaster looks for the other one (once, never explained)
       if (two) { state.story.berths = 1; p.reward *= 2; markSeen(state, 'CL-H1-berth'); }
@@ -252,7 +236,7 @@ function renderHarbourPane() {
       G.audio.play('buy'); renderHarbour();
     });
   } else if (rt.hbTab === 'market' && rt.hbPaper && paper.thisWeeks(state)) {   // the paper, open
-    paper.thisWeeks(state).read = true;
+    paper.thisWeeks(state).read = true; homeRead(d);   // at Tama it ends a homecoming
     pane.innerHTML = paper.paperHTML(paper.thisWeeks(state)) + '<div class="qrow"><div></div><button id="foldPaper">Fold it away</button></div>';
     $('foldPaper').addEventListener('click', () => { if (!placeBack()) { rt.hbPaper = false; G.audio.play('ui', { vol: 0.3 }); renderHarbour(); } });
     pane.scrollTop = 0;
@@ -355,7 +339,7 @@ function renderHarbourPane() {
       html += `<div class="sec">THE HOUSE DISH</div><div class="qrow"><div><b>${pxi('fish')} ${dish.name}</b><br><small>${dish.text}, until the dawn after next${cur ? ` · you have eaten: ${Object.values(life.DISHES).find((x) => x.id === cur).name}` : ''}</small></div><button id="eatDish" ${state.gold >= dc && cur !== dish.id ? '' : 'disabled'}>${cur === dish.id ? 'Full' : `${dc}g`}</button></div>`;
       const gm = life.gameOf(d), played = life.playedToday(state, d), ev = life.isEvent(d, state);
       if (FL.game) html += `<div class="sec">${ev ? gm.event.toUpperCase() + ' (TODAY)' : 'THE LOCAL GAME'}</div><div class="qrow"><div><b>${pxi('pip')} ${gm.name}</b><br><small>${played ? 'you have played here today' : `${gm.how} · stake 5g · ${ev ? 'double prizes today' : `double on ${life.WEEKDAYS[d.festival]}`}`}</small></div><button id="playLocal" ${!played && state.gold >= 5 ? '' : 'disabled'}>Play</button></div>`;
-      const fr = asleep ? null : life.fragmentAt(state, d, goalReached(state, 'riddle2') && !!state.story.hutKnown);   // RULES 6: nothing about her before the hut is known
+      const fr = asleep ? null : life.fragmentAt(state, d, goalReached(state, 'bottles') && !!state.story.hutKnown);   // RULES 6: nothing about her before the hut is known
       if (fr && !fr.locked) html += `<div class="sec">AN OLD STORY</div><div class="qrow letter"><div><b>${pxi('talk')} ${fr.src}</b><br><small>the locals know you now</small></div><button id="takeFrag">Listen</button></div>`;
     }
     if (!FL.back) { // rooms are let from 17:00, you wake at 06:00 with the hull mended (not up the back stair)
@@ -424,7 +408,6 @@ export function passengerAt(d) {
 }
 export function tutorialMarks() {
   let g = tutorialGoal();
-  if (g && g.id === 'job' && state.job && rt.harbourIsl && state.job.toId !== rt.harbourIsl.desc.id) g = null;   // accepted already: nothing to press here
   if (g && g.id === 'dig' && (state.story.letterP1 !== 'wait' || !rt.harbourIsl || rt.harbourIsl.desc.id !== '0,-1')) g = null;   // only while Perrin's letter waits, and only at Tama
   // always marked, tutorial or not: a letter waiting for you here (Perrin's), and a passenger asking for passage. Both sit on the board
   const always = rt.harbourIsl ? [...(lettersAt(rt.harbourIsl.desc).length ? ['takeLetter'] : []), ...(passengerAt(rt.harbourIsl.desc) && isOpen(state, 'btn', 'takePass') && !(state.stats.passengers || 0) && !state.passenger ? ['takePass'] : [])] : [];
@@ -448,7 +431,6 @@ export function lettersAt(d) {
   const out = [];
   if (d.id === '0,-1') {
     if (state.story.letterP1 === 'wait') out.push({ key: 'letterP1', title: 'A letter from Old Perrin', sub: 'sealed, left with the harbourmaster' });
-    if (state.story.letterP2 === 'wait') out.push({ key: 'letterP2', title: 'Another letter from Old Perrin', sub: 'the harbourmaster waves it at you' });
   }
   return out;
 }
@@ -478,11 +460,6 @@ export function takeLetter(key) {
     rt.openLetter = { from: 'Old Perrin', text: `“${state.riddles['1,-1'] || ''}”` };
     mate.say('A letter? What have you got there, Captain?'); mate.say('He has sent you a riddle. Press M and open your orders to read it.'); rt.logTab = 'riddles';
     state.story.tabMark = 'riddles'; state.story.riddleLine = 'wait';
-  } else if (key === 'letterP2') {
-    G.perrinNote(true);
-    { const n = state.notes[state.notes.length - 1]; if (n) rt.openLetter = { from: 'Old Perrin', text: n.text.replace(/^Perrin: /, '') }; }
-    mate.say('Another letter from Perrin? Open your log with M: it is at the top of the Ship\'s book.'); rt.logTab = 'journal';
-    state.story.tabMark = 'journal'; state.story.noteLine = 'wait';
   }
 }
 /** the log was opened on a tab: if Mara sent you there, she answers (once) and the mark goes */
@@ -490,10 +467,9 @@ export function tabOpened(tab) {
   const st = state.story;
   if (st.tabMark === tab) st.tabMark = null;
   if (tab === 'riddles' && st.riddleLine === 'wait') { st.riddleLine = 'done'; G.objectives.say('Perrin and his riddles! Find the shore it describes, then stop there and press E.'); }
-  if (tab === 'journal' && st.noteLine === 'wait') { st.noteLine = 'done'; G.objectives.say('He wants a letter carried. Read the note, then take it where he says.'); }
 }
 export function postBadges(d, rep) {
-  let due = (state.job && state.job.toId === d.id ? 1 : 0) + (state.passenger && state.passenger.toId === d.id ? 1 : 0);
+  let due = (state.passenger && state.passenger.toId === d.id ? 1 : 0);
   due += state.quests.filter((x) => x.giverId === d.id && questProgress(x, state) >= questNeed(x)).length;
   const goods = state.catch.length + Object.values(state.fruit).reduce((a, n) => a + n, 0);
   const canUp = worthCalling(d.id, rep);

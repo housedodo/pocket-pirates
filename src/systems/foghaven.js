@@ -4,7 +4,7 @@
 // delivery or sale there) brings people back, and as they come back the fog lifts and the light burns true again. Stay away too long
 // before it is well, and one day she is not there: a note under the lamp, the fog for good, a quay nobody comes down to.
 // Before it is back, only Hesper is there: nothing is bought, no passengers, no errands (havenOpen). Nothing here is shown as a number: the fog, the light, the houses and Mara say how it is going (RULES: the HUD stays wordless).
-import { nope, voice, written } from '../ui/tell.js';
+import { voice, written } from '../ui/tell.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { pxi } from '../pixelui.js';
@@ -163,7 +163,6 @@ export function havenDock(d) {
       f.note = true; state.notes.push({ text: NOTE, dark: true });
       setTimeout(() => written(NOTE, true), 7200);
     }
-    if (state.job && state.job.toId === d.id) { nope('crate'); state.job = null; }
     if (state.passenger && state.passenger.toId === d.id) { state.passenger = null; }
     return true;
   }

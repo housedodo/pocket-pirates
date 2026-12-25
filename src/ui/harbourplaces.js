@@ -116,8 +116,8 @@ function rowsOf(pane) {
 }
 // what is worth a place among the three, best first. A row that cannot be done now comes after every one that can.
 const WORTH = [
-  ['.letterOpen', 95], ['[data-hand], #doDeliver, #doDropoff, #takePurse, [data-short]', 90], ['#takeLetter', 88], ['[data-seat]', 87],
-  ['.lifeStep, .thrAct', 80], ['#takePet', 78], ['#jobAccept', 70], ['#takePass', 69], ['[data-accept]', 60], ['#buyChart', 40],
+  ['.letterOpen', 95], ['[data-hand], #doDropoff, #takePurse, [data-short]', 90], ['#takeLetter', 88], ['[data-seat]', 87],
+  ['.lifeStep, .thrAct', 80], ['#takePet', 78], ['#takePass', 69], ['[data-accept]', 60], ['#buyChart', 40],
   ['#sellBright', 86], ['#sellFish, #sellFruit', 84], ['[data-tsell]', 80], ['#readPaper', 30], ['#buyPaper', 45], ['#openYard', 42], ['#buyAmmo', 50], ['#buyKit', 48], ['#haggle', 34], ['#buyChain', 28], ['[data-tbuy]', 38], ['#buyStores, #buyOil', 5],
   ['[data-hb^="sp_"]', 86], ['[data-hb="vol"]', 85], ['#buyDeed', 88], ['#takeFrag', 90], ['#rumourBuy', 80], ['#restBed', 72], ['#playPig', 66], ['#playLocal', 64], ['#askFish', 60], ['#eatDish', 56],
   ['button[data-build]:not([disabled])', 75], ['button[data-leave]', 70], ['button[data-build]', 55], ['button[data-gbuy], button[data-gtake]', 50], ['button[data-gleave]', 4],

@@ -40,6 +40,7 @@ CODES = {  # source file -> (ID code, what it holds)
     'main.js': ('MAIN', 'Mara\'s remarks, HUD messages, everything else'),
     'world.js': ('WRL', 'world text'),
     'harbourlife.js': ('HLF', 'residents, dishes, events, fragments, gossip'),
+    'harbourtales.js': ('HTL', 'residents by water, two endings each'),
     'localgames.js': ('LGM', 'tavern games'),
     'systems/sidelog.js': ('SIDE', 'the side stories in the captain\'s log (drafts)'),
     'ui/between.js': ('WARN', 'the warnings between the menu lines, by homecoming (drafts)'),
@@ -127,7 +128,7 @@ def threads():
 
 def arcs():
     s = read('harbourlife.js')
-    return re.findall(r"^  (\w+): \{ who: '([^']+)', prop: '(\w+)'", s, re.M)
+    return re.findall(r"^  (\w+): \{ (?:in: \[[^\]]*\], )?who: '([^']+)', prop: '(\w+)'", s + read('harbourtales.js'), re.M)
 
 
 def js_strings(src):
@@ -666,7 +667,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
   Letters and bottles Perrin's letters (picked up at the Tama board); bottle notes drift by; the second hut bottle names your first throw.
   Passengers          pay for passage and talk on the way; text: PAS.
   Crew                hired hands with wishes; castaways join free; they leave after 3-5 days.
-  Residents           four-visit stories per harbour; text: HLF.
+  Residents           stories over two to four visits per harbour, dealt anew each game; text: HLF, HTL.
   Gossip              what you did in one harbour is told in the next; text: HLF.
   Greetings           villagers speak first (rare); depends on hour, weather, dread; text: GRT.
   Customs, week, tides  shown, never explained.

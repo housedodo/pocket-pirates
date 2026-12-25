@@ -10,7 +10,6 @@ import { guitarDock } from './endgame.js';
 import { markSeen, tableOpen } from '../clues.js';
 import { G, rt } from '../core/runtime.js';
 import { after } from './later.js';
-import { perrinLetterDock, LETTER_HANDED } from './storybeats.js';
 import { DAY_LENGTH } from '../daynight.js';
 const VISIT_GAP = 120 / DAY_LENGTH;   // a second visit counts after two minutes of sailing, as before (in game days)
 import { state } from '../core/state.js';
@@ -269,9 +268,7 @@ function doInteract(tg) {
     { const gl = gearDock(d); if (gl) heard(gl); }   // where the boat came ashore after a storm parted its line (gearplay.js)
     // nobody comes down the pier to talk (owner, 2026-12-24): the voices are in the tavern (systems/quaytalk.js)
     { const cur = G.objectives.current;
-      if (cur && cur.id === 'harbour' && d.id === '0,-1' && !state.story.letterP1) state.story.letterP1 = 'wait';   // landfall done: the letter is already waiting, before the goal catches up
-      if (cur && cur.id === 'perrin' && d.id === '0,-1' && !state.story.perrinNote && !state.story.letterP2) state.story.letterP2 = 'wait';   // the note waits as a letter; the player takes it
-      if (perrinLetterDock(d)) heard(LETTER_HANDED, null); }   // Perrin's sealed letter goes ashore (systems/storybeats.js)
+      if (cur && cur.id === 'harbour' && d.id === '0,-1' && !state.story.letterP1) state.story.letterP1 = 'wait'; }   // landfall done: the letter is already waiting, before the goal catches up
     if (d.fogHaven) {   // the ones who settled at Hesk (systems/hands.js)
       if (settled('gobetween')) { const h = placeRumour(state, d, state.time * 24, true); if (h) heard(h.text, h.speaker); }   // Nell has asked round already
       if (settled('diver')) state.story.bellRefit = 1;   // Teodor goes over the bell

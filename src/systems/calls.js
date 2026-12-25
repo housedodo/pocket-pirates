@@ -8,7 +8,7 @@
 import { shakeOff, PURSE } from './danger.js';
 import { mulberry32, clamp } from '../util.js';
 import { bottleNote } from '../lore.js';
-import { makeJob, findRumour, nearby } from '../jobs.js';
+import { findRumour, nearby } from '../jobs.js';
 import { KINDS } from '../traffic.js';
 import { tod } from '../daynight.js';
 import { state } from '../core/state.js';
@@ -61,8 +61,6 @@ export const CALLS = {
   rum: { when: (c) => (['schooner', 'merchant'].includes(c.k) && (c.r === 'reef' || c.r === 'free') ? 2 : 0), make: (c) => ({ say: 'It is somebody\'s birthday. We have not settled whose. A bottle for your lot?', do: 'Stand them a drink', cost: 8, act: () => { state.buffs.dig = 180; cheer(0.08); speak(c.s, 'To somebody! Whoever they are!'); } }) },
   // ---- any of them
   light: { when: (c) => (c.night > 0.6 && oilOn() && state.oil > 30 && c.k !== 'canoe' ? 7 : 0), dark: true, make: (c) => ({ say: 'Hold off, Captain, hold off! We are here! Our lamp is dry. Could you spare a little oil?', do: 'Give them oil for their lamp', act: () => { state.oil -= 10; c.s.dark = false; mark(c.r, 2); cheer(0.05); speak(c.s, 'There. There we all are. Thank you, Captain.'); } }) },
-  letter: { when: (c) => (!state.job && c.near.length ? 2 : 0), make: (c) => { const from = c.near[0].d, j = makeJob(G.world, from, (state.serial[from.id] || 0) + 100 + c.s.id); if (!j) return null; j.fromName = `the ${c.s.name}`; j.reward = Math.round(j.reward * 0.8);
-    return { say: `Are you calling at ${j.toName}? We are not, and we said we would.`, do: `Carry ${j.item} to ${j.toName} for ${j.reward} gold`, ok: () => !state.job, dark: j.dark, act: () => { state.job = j; chip('letter', j.toName); } }; } },
   news: { when: () => 2, make: (c) => { const n = hailNews(c.s, c.rng); return n ? { say: n, dark: n.includes('tomorrow') } : null; } },
   tale: { when: () => 1, make: (c) => { const i = stageOf(rt.dread), text = bottleNote(c.rng, i); state.notes.push({ text, dark: i >= 2 }); return { say: `I heard one for your journal, Captain. "${text}"`, dark: i >= 2 }; } },
   // ---- towards the dark, once in a game each: nothing is asked, and nothing is explained

@@ -262,7 +262,8 @@ const TEXEL = 0.22;   // world units to a ground pixel; the texture is sized to 
 
 /** the island's ground as one painted texture: sand, grass, rock by height and slope, then the shadows of the builders that stand on it */
 /** own: null for Tama's painted colours, or the island's own ground colours { sand, wet, grass } as THREE.Colors (world.js faceColor) */
-export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = null) {
+/** a generator: it rests every few rows, so world.js can spread an island over many frames (owner, 2026-12-25: "feels a bit laggy") */
+export function* paintGround(d, terrain, builders, shoreR, terrainHeight, own = null) {
   let pal = PAL;
   if (own) {   // the island keeps the colours it had: its two ground tones spread into four, its sand into three
     const of = (c, k) => [c.r, c.g, c.b].map((v) => Math.min(255, v * 255 * k));
@@ -276,7 +277,7 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
   let maxR = 0; for (let i = 0; i < 64; i++) maxR = Math.max(maxR, shoreR(d, (i / 64) * Math.PI * 2));
   const E = Math.max(d.r * 1.45, maxR * 1.32), SIZE = clamp(Math.round((2 * E) / TEXEL / 8) * 8, 128, 512), px = SIZE / (2 * E);
   const N = 160, H = new Float32Array((N + 1) * (N + 1));
-  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) H[j * (N + 1) + i] = terrainHeight(d, -E + (i / N) * 2 * E || 0.001, -E + (j / N) * 2 * E || 0.001);
+  for (let j = 0; j <= N; j++) { if (!(j & 7)) yield; for (let i = 0; i <= N; i++) H[j * (N + 1) + i] = terrainHeight(d, -E + (i / N) * 2 * E || 0.001, -E + (j / N) * 2 * E || 0.001); }
   const sample = (G, x, z) => {
     const fx = clamp((x + E) / (2 * E) * N, 0, N - 0.001), fz = clamp((z + E) / (2 * E) * N, 0, N - 0.001), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = j * (N + 1) + i;
     return (G[k] * (1 - u) + G[k + 1] * u) * (1 - v) + (G[k + N + 1] * (1 - u) + G[k + N + 2] * u) * v;
@@ -284,7 +285,8 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
   const hAt = (x, z) => sample(H, x, z);
   // the two noises too, on the same grid (worked out per pixel they were most of the cost)
   const G1 = new Float32Array(H.length), G2 = new Float32Array(H.length);
-  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
+  for (let k0 = 0; k0 < H.length; k0++) {
+    const i = k0 % (N + 1), j = (k0 / (N + 1)) | 0; if (!(k0 & 511)) yield;
     const x = -E + (i / N) * 2 * E + d.x, z = -E + (j / N) * 2 * E + d.z, k = j * (N + 1) + i;
     G1[k] = fbm(x * 0.09, z * 0.09, d.seed + 9); G2[k] = fbm(x * 0.33, z * 0.33, d.seed + 21);
   }
@@ -317,6 +319,7 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
     if (Math.min(v[0].a, v[1].a, v[2].a) < 1.4) tri(foot, v.map((m) => [m.x, m.z]));
   };
   for (const b of builders) for (let f = 0; f < b.p.length; f += 9) {
+    if (!(f % 576)) yield;
     const [p, q, r] = [0, 3, 6].map((i) => ({ x: b.p[f + i], y: b.p[f + i + 1], z: b.p[f + i + 2] }));
     cast(p, q, r, 0);
   }
@@ -333,6 +336,7 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
   for (let i = 0; i <= 1024; i++) shore[i] = shoreR(d, (i / 1024) * Math.PI * 2 - Math.PI);
   const pick = (list, v) => list[clamp(Math.floor(v * list.length), 0, list.length - 1)];
   for (let j = 0; j < SIZE; j++) for (let i = 0; i < SIZE; i++) {
+    if (!i && !(j & 7)) yield;
     const x = (i + 0.5) / px - E, z = (j + 0.5) / px - E, o = (j * SIZE + i) * 4;
     const h = hAt(x, z), th = Math.atan2(z, x), t = Math.sqrt(x * x + z * z) / shore[((th + Math.PI) * (1024 / (Math.PI * 2)) + 0.5) | 0], dith = BAYER[(i & 3) + (j & 3) * 4];
     const n1 = sample(G1, x, z), n2 = sample(G2, x, z);

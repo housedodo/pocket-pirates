@@ -107,7 +107,6 @@ function boardItems(groups) {
     const mine = [];
     for (const n of g.nodes) {
       if (n.tagName === 'BR') continue;
-      if (n.matches('.ledgerrow') && last) { last.append(n); continue; }   // the Crown's book of arrivals belongs to its delivery
       last = item(n, g.label, first); first = false; mine.push(last);
     }
     const slots = g.label.match(/\s*\((\d+\/\d+)\)\s*$/);   // COMMISSIONS (1/3): the slots, not the cards, are the count there

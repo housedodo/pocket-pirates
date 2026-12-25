@@ -11,7 +11,6 @@ import { settings } from '../core/config.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { $, compass } from './dom.js';
-import { clockAt } from '../regions.js';
 
 export let trackerEl;   // set by the init function(s) below, at the point in boot where main.js had them
 
@@ -19,17 +18,16 @@ export let trackerEl;   // set by the init function(s) below, at the point in bo
 export const windView = { dir: 0, strength: 1, gust: 0, floor: 0.27 };
 /** T: follow the next thing in hand (errands, then promises) */
 export function followNext() {
-  const ids = [...(state.job ? ['job'] : []), ...(state.passenger ? ['passenger'] : []), ...state.quests.map((q) => q.id), ...life.promises(state).map((p) => 'p:' + p.key)];
+  const ids = [...(state.passenger ? ['passenger'] : []), ...state.quests.map((q) => q.id), ...life.promises(state).map((p) => 'p:' + p.key)];
   if (!ids.length) return; const i = ids.indexOf(state.tracked); state.tracked = ids[(i + 1) % ids.length];
   G.sea.syncQuests(state.quests.filter((q) => q.id === state.tracked)); rt.trackerHtml = null;
 }
 export function trackedOne() {
   const t = state.tracked;
-  if (t === 'job' && state.job) return 'job';
   if (t === 'passenger' && state.passenger) return 'passenger';
   if (t && state.quests.some((q) => q.id === t)) return t;
   if (t && t.startsWith('p:') && life.promises(state).some((p) => 'p:' + p.key === t)) return t;   // a promise (harbourlife.js)
-  state.tracked = state.passenger ? 'passenger' : state.job ? 'job' : state.quests.length ? state.quests[0].id : null;
+  state.tracked = state.passenger ? 'passenger' : state.quests.length ? state.quests[0].id : null;
   G.sea.syncQuests(state.quests.filter((q) => q.id === state.tracked));   // only the followed errand's crates float
   return state.tracked;
 }
@@ -45,10 +43,9 @@ export function trackTarget() {
 }
 /** the name of where the main goal is, when it has one single place (the early story); a name only, never a direction (T5) */
 export function goalWhere(g) {
-  const toTama = g && (g.id === 'perrin' || HOMES.includes(g.id) || (g.id === 'dig' && state.story.letterP1 !== 'taken'));
+  const toTama = g && (HOMES.includes(g.id) || (g.id === 'dig' && state.story.letterP1 !== 'taken'));
   const cell = g && (toTama ? [0, -1] : ({ harbour: [0, -1], dig: [1, -1] })[g.id]);
   if (cell) { const d = G.world.desc(cell[0], cell[1]); if (d) return d.name; }
-  if (g && g.id === 'job' && state.job) return state.job.toName;
   if (g && g.id === 'passenger' && state.passenger) return state.passenger.toName;
   return (g && (typeof g.where === 'function' ? g.where(state) : g.where)) || '';
 }
@@ -92,9 +89,8 @@ export function updateTracker() {
   const fresh = performance.now() < rt.trackerNewUntil; trackerEl.classList.toggle('flash', fresh);
   if (g) { const s = slipInfo();   // the slip: what, where, which way and how long (always these three, in this order)
     rows.push(`<div class="trow main"><i class="ico flag"></i>${g.title}${goalCount(g, { state, ship: G.ship })}${fresh ? '<span class="tag">NEW</span>' : ''}</div>${s.where ? `<div class="trow where">${s.where}</div>` : ''}${s.way ? `<div class="trow way">${s.way}</div>` : ''}`); }
-  const tr = trackedOne(), P = life.promises(state), nErr = (state.job ? 1 : 0) + (state.passenger ? 1 : 0) + state.quests.length;
-  if (tr === 'job') rows.push(`<div class="trow">${pxi('letter')} ${state.job.toName}${state.job.due != null ? ` · ${clockAt(state.job.due)}` : ''}</div>`);
-  else if (tr === 'passenger') rows.push(`<div class="trow">${pxi('talk')} ${state.passenger.name} to ${state.passenger.toName}</div>`);
+  const tr = trackedOne(), P = life.promises(state), nErr = (state.passenger ? 1 : 0) + state.quests.length;
+  if (tr === 'passenger') rows.push(`<div class="trow">${pxi('talk')} ${state.passenger.name} to ${state.passenger.toName}</div>`);
   else if (tr && tr.startsWith('p:')) { const p = P.find((x) => 'p:' + x.key === tr); if (p) { const [cx, cz] = (p.toId || '0,-1').split(',').map(Number), d = G.world.desc(cx, cz); rows.push(`<div class="trow">${pxi('ribbon')} ${p.who} ${pxi('right')} ${p.to}</div>${d ? `<div class="trow way">${bearingName(d.x - G.ship.pos.x, d.z - G.ship.pos.z)}${p.need ? ' · ' + p.need : ''}</div>` : ''}`); } }
   else { const q = state.quests.find((x) => x.id === tr); if (q) rows.push(`<div class="trow">${questIcon(q)} ${questTitle(q, rt.dread)} <b>${questProgress(q, state)}/${questNeed(q)}</b></div>`); }
   // the regatta and the guitar errand are found by the player, never pointed at (owner, 2026-11-19)

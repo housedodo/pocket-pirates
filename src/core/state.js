@@ -25,10 +25,8 @@ export const state = {
   frags: (saved && saved.frags) || {},
   rumoured: (saved && saved.rumoured) || {},
   rep: (saved && saved.rep) || {},
-  job: (saved && saved.job) || null,
   serial: (saved && saved.serial) || {},
   sectorsSeen: (saved && saved.sectorsSeen) || [],
-  jobHistory: (saved && saved.jobHistory) || [],
   buffs: (saved && saved.buffs) || { speed: 0, dig: 0 },
   quests: (saved && saved.quests) || [],
   fruit: (saved && saved.fruit) || {},
@@ -50,15 +48,15 @@ export const state = {
   fishLog: (saved && saved.fishLog) || {},
   fishHeard: (saved && saved.fishHeard) || {},   // species whose habitat a fisher has described
   fishAsk: (saved && saved.fishAsk) || {},       // harbour id -> the day you last asked there
-  goals: Object.assign({ i: 0, side: {}, started: false }, (saved && saved.goals) || { v: 4 }),   // v: which goal list `i` counts in (the migrations below)
-  story: (saved && saved.story) || {},              // chapter flags: perrinNote, check, b0, hutKnown, hutNod, demoEnd, free
+  goals: Object.assign({ i: 0, side: {}, started: false }, (saved && saved.goals) || { v: 5 }),   // v: which goal list `i` counts in (the migrations below)
+  story: (saved && saved.story) || {},              // chapter flags: b0, hutKnown, hutNod, demoEnd, free
   hints: (saved && saved.hints) || {},
   hut: (saved && saved.hut) || null,
   passenger: (saved && saved.passenger) || null,
   crew: ((saved && saved.crew) || []).filter((c) => c.permanent),   // nobody is hired any more (owner, 2026-12-24); only the thread's grey passenger (thread_mods.js)
   cardsSeen: (saved && saved.cardsSeen) || [],
   haggle: (saved && saved.haggle) || null,   // someone paying for passage
-  tracked: (saved && saved.tracked) || null,       // the one errand shown on the tracker and wind meter: 'job' | 'passenger' | quest id          // the dark hut storyline: every throw is remembered
+  tracked: (saved && saved.tracked) || null,       // the one errand shown on the tracker and wind meter: 'passenger' | quest id          // the dark hut storyline: every throw is remembered
   life: (saved && saved.life) || null,   // harbour life: residents, dishes, local games, gossip, fragments (harbourlife.js)
   pos: (saved && saved.pos) || { x: 0, z: 0, h: 0 },
 };
@@ -75,7 +73,7 @@ for (const n of state.notes) if (n.w === undefined) n.w = '';   // notes from be
 
 // lists that grow with every day at sea are kept to their newest entries when the voyage is saved (task R8); each limit is far above
 // what the interface shows (the log shows the last few loot and jobs; letters echo into one entry with a count)
-const KEEP = { notes: 400, loot: 120, jobHistory: 60, catch: 200 };
+const KEEP = { notes: 400, loot: 120, catch: 200 };
 /** trim the growing lists in place before a save: the newest stay. Day-keyed hints ('front:<day>') older than yesterday go. */
 export function trimState() {
   for (const [k, n] of Object.entries(KEEP)) if (state[k].length > n) state[k].splice(0, state[k].length - n);
@@ -93,7 +91,7 @@ if (!state.story.lmMoved) {
   }
   for (const k of gone) { delete state.discovered[k]; delete state.rumoured[k]; }
   for (const [book, k, e] of moved) book[k] = e;
-  for (const f of ['job', 'passenger']) { const e = state[f]; if (e && (gone.has(e.toId) || gone.has(e.fromId))) state[f] = null; }
+  for (const f of ['passenger']) { const e = state[f]; if (e && (gone.has(e.toId) || gone.has(e.fromId))) state[f] = null; }
   state.story.lmMoved = 1;
 }
 if (!state.goals.v) { if (state.goals.i > 15) state.goals.i--; state.goals.v = 2; }
@@ -112,6 +110,14 @@ if (state.goals.v < 4) {
   if (thrown || i > 15) { st.huts = 1; st.hutKnown = false; st.hutAt = 1; for (const k of ['hutNod', 'hutFramed', 'hutMusicDone', 'hutEntered']) delete st[k]; if (st.ending) st.last = 1; }
   for (const r of Object.values(state.rumoured)) if (r && /^perrin_/.test(r.letter || '')) r.found = true;
   state.goals.v = 4;
+}
+// v5 (2026-12-25): no delivery (6), no letter from Perrin (10, 11), no second riddle (13)
+if (state.goals.v < 5) {
+  const i = state.goals.i; if (i === 13) state.story.b0 = state.stats.bottles;
+  state.goals.i = i - (i > 6 ? 1 : 0) - (i > 10 ? 1 : 0) - (i > 11 ? 1 : 0) - (i > 13 ? 1 : 0); state.goals.v = 5;
+  for (const k of ['perrinNote', 'letterP2', 'noteLine', 'check', 'lineAhead', 'lineStruck']) delete state.story[k];
+  if (state.tracked === 'job') state.tracked = null;
+  if (state.story.tabMark === 'journal') state.story.tabMark = null;
 }
 // sails, lantern and hull are all that is built now (owner, 2026-12-24): what was paid for the rest comes back to the purse, once
 for (const [id, cost] of Object.entries(REFUND)) { for (let i = 0; i < (state.upgrades[id] || 0); i++) state.gold += cost[i] || 0; delete state.upgrades[id]; }

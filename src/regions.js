@@ -51,10 +51,10 @@ export function marketNote(d, quiet) {
 }
 
 // ---- the Free Cays live by night (M-FREE-1, owner 2026-11-17; ui/harbour.js): from 07:00 to 17:00 a Cays harbour sleeps. No passengers,
-// no residents, no commissions, no gossip, and the board posts only deliveries out of the Cays. By the hour in both builds. While the
+// no residents, no commissions, and no gossip. By the hour in both builds. While the
 // main goal in hand needs a harbour's people (CAYS_WAKE_FOR) the Cays stay awake, so the story never waits on the clock.
 export const CAYS_SLEEP = [7, 17];
-export const CAYS_WAKE_FOR = ['job', 'passenger', 'tavern', 'gossip', 'writes'];
+export const CAYS_WAKE_FOR = ['passenger', 'tavern', 'gossip', 'writes'];
 export const caysAsleep = (region, hour, goalId) => region === 'free' && hour >= CAYS_SLEEP[0] && hour < CAYS_SLEEP[1] && !CAYS_WAKE_FOR.includes(goalId);
 
 // ---- P-FREE-3 lamp out to see the shore (systems/farlights.js, psx.js uFarLight): far lights, by night, everywhere; the Cays are where it pays
@@ -77,17 +77,6 @@ export const SALVAGE_MUL = { reef: 1.5 };
 export const BOUNTY = 40;
 // M-REEF-1 Teeth under the tide: above this tide the white water over the coral fades to a slick, above the next to a ripple ring (regiondecor.js)
 export const REEF_SLICK_TIDE = 0.4, REEF_RING_TIDE = 0.7;   // gold for a raider sunk in Reef waters (paid at the next Reef harbour)
-
-// ---- the Crown: a clean record (jobs.js, ui/harbour.js)
-/** the pay multiplier from the Crown's shared record: +5% a clean line up to +25%; each black line -15% (never below 0.55) */
-export function recordMul(rec) {
-  if (!rec) return 1;
-  return Math.max(0.55, Math.min(1.25, 1 + 0.05 * Math.min(5, rec.clean || 0) - 0.15 * (rec.black || 0)));
-}
-/** a Crown delivery's time allowed (game seconds, as on the clock of the voyage): distance / 6 + 60, a good line makes it */
-export const deadlineFor = (dist) => Math.round(dist / 6 + 60);
-export const PENNANTS = 6;      // M-CROWN-1: a signal mast's pennants; one is struck for each game hour gone on a timed run there (systems/crown.js)
-export const TIGHT_DIST = 350;  // P-CROWN-5: the one run whose line is already written is a long one (pier to pier; 118 s allowed)
 
 // ---- the Lantern Guild: the lights must be kept lit (oil.js, ui/harbour.js)
 export const OIL_SELL = 0.9;   // what a Lantern harbour pays a unit of oil (Tama sells at OIL_PRICE)
@@ -121,26 +110,6 @@ export function crownLine(state, kind) {
   r.clean++; r.run = (r.run || 0) + 1;
   if (r.run >= 3 && r.black > 0) { r.black--; r.run = 0; }
 }
-/** the day clock of the voyage (days, fractional): the deadlines are kept in it, so a save keeps them */
-export const nowD = (state) => state.dayN + state.time;
-export const DAY_SECONDS = 690;   // daynight.js DAY_LENGTH
-/** a day-clock moment as the hour on the harbour clock, '14:30' */
-export const clockAt = (d) => { const h = ((d % 1) + 1) % 1 * 24; return `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`; };
-/** take a delivery: a timed one gets its deadline now */
-export function takeJob(state, j) { if (j.timed) j.due = nowD(state) + j.timed / DAY_SECONDS; return j; }
-/** a delivery's pay when it is handed in: a Crown deadline (on time 1.45x, late 0.55x) and the Crown's record for anything to or from it */
-/** a Crown delivery is on time up to 15 game seconds past its deadline (G-33: the formula stays, the grace forgives a last tack) */
-export const DUE_GRACE = 15;
-export const onTime = (state, j) => j.due == null || nowD(state) <= j.due + DUE_GRACE / DAY_SECONDS;
-export function jobPay(state, j, toRegion) {
-  let pay = j.reward;
-  if (j.due != null) pay *= onTime(state, j) ? 1.45 : 0.55;
-  if (j.fromRegion === 'crown' || toRegion === 'crown') pay *= recordMul(crownRec(state));
-  return Math.round(pay);
-}
-/** the record as a row of marks, no words: a tick per clean line (up to 8), a dark mark per black one. ahead (the `arrivals`
- *  capability, clue CL-C1-a: the ledger had the name before the ship came): the next line is already there, faint, before it is earned */
-export const recordMarks = (state, pxi, ahead = false, aheadBlack = false) => { const r = crownRec(state); return pxi('check').repeat(Math.min(8, r.clean)) + (state.story.lineStruck ? '<i class="blackline struck"></i>' : '') + '<i class="blackline"></i>'.repeat(r.black) + (ahead ? `<span class="ahead">${aheadBlack ? '<i class="blackline"></i>' : pxi('check')}</span>` : ''); };   // aheadBlack: P-CROWN-5, the line already written (systems/crown.js); struck: it was beaten
 /** a Crown harbour you sail into between its buoys: one clean line a day per harbour (main.js, on docking) */
 export function laneArrival(state, d, came) {
   if (d.region !== 'crown' || !came || came.id !== d.id) return false;

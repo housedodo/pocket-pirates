@@ -2,7 +2,7 @@
 // standing (jobs.js friendLevel, -2..3) is its own visits and deliveries, plus the name the captain has in that harbour's whole water
 // (state.story.standing[region], in points: three points are one level), minus a slow fade while the captain stays away.
 //   earned  deliveries and visits (as before); the Patience helped (Cays); a Guild light relit (Lantern)
-//   lost    staying away (from 12 days, a point every 5); giving up a delivery (its water); a bluff the Toll sees through, or fighting
+//   lost    staying away (from 12 days, a point every 5); a bluff the Toll sees through, or fighting
 //           the Toll (Crown); robbing the Patience (Cays)
 //   shown   in prices (below zero they charge more), in voices (low standing after the first throw: nobody tells you anything, unless the
 //           go-between is aboard: systems/hands.js), and at the very bottom an empty quay: nobody takes your line until what is owed is

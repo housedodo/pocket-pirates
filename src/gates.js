@@ -10,19 +10,18 @@ const GATE = {
   tab: { board: 'sail', wright: 'upgrade', market: 'upgrade', tavern: 'tavern', sail: 'sail' },
   // harbour buttons, by id
   btn: {
-    jobAccept: 'job', doDeliver: 'job', doDropoff: 'job',      // deliveries: "Earn your keep"
-    takePass: 'passenger',                                     // passengers
+    takePass: 'passenger', doDropoff: 'passenger',                                    // passengers
     sellFish: 'calm', sellFruit: 'calm', askFish: 'chart',     // the market: fish from "Dead calm" on; the fishers talk once you chart
     buyChart: 'chart',                                         // charts with "Chart the sea"
     playPig: 'tavern', haggle: 'tavern',   // the tavern and haggling (chapter III)
-    rumourBuy: 'perrin', buyAmmo: 'tavern',                    // rumours with Perrin's note; cannonballs once cannons are yours
+    rumourBuy: 'chart', buyAmmo: 'tavern',                     // rumours with "Chart the sea"; cannonballs once cannons are yours
     restBed: 'tavern',                                         // a bed for the night, with the tavern
     openYard: 'passenger',                                     // paint and figureheads a little after the first upgrade
   },
   // harbour buttons, by data attribute (commissions)
   data: { accept: 'tavern', seat: 'tavern', hand: 'tavern', sfruit: 'calm' },   // commissions open with the tavern chapter (Odd jobs is an optional goal now)
   // captain's log tabs
-  log: { map: 'sail', goals: 'sail', journal: 'dig', riddles: 'dig', ship: 'upgrade', quests: 'job', standing: 'job' },
+  log: { map: 'sail', goals: 'sail', journal: 'dig', riddles: 'dig', ship: 'upgrade', quests: 'passenger', standing: 'passenger' },
 };
 
 /** is this part of the interface open yet? kind: 'tab' | 'btn' | 'data' | 'log', or 'know': a capability the captain has SEEN the

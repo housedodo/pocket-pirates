@@ -1,5 +1,5 @@
 // The seven chapters, start to Table, headless: `node scripts/chapter_checks.cjs [url] [folder for pictures]`. From chapter III's hut on each goal is met the way a
-// player meets it (a flag the game itself sets, a place sailed to, a night at Tama), never skipped, so a goal nobody can finish, a wall that
+// player meets it (a flag the game itself sets, a place sailed to, the paper read at Tama), never skipped, so a goal nobody can finish, a wall that
 // does not open, a hut that does not come or go, or a change at Tama that is missing shows up here. Needs a dev server; one browser.
 const { chromium } = require('playwright');
 const URL = process.argv[2] || 'http://127.0.0.1:5173', OUT = process.argv[3];
@@ -28,13 +28,13 @@ let bad = 0; const rec = (ok, n, note = '') => { if (!ok) bad++; console.log(`${
     await at(goal); await p.evaluate(() => { G.teleport(0, -600, 0); }); await frames(4);
     const before = await gate();
     rec(await p.evaluate(() => st.story.tama) === n, `home ${n}: Tama has changed while nobody was there`);
-    await p.evaluate(async () => { G.teleport(40, -118, 0); st.time = 0.8; const isl = [...G.world.islands.values()].find((i) => i.desc.id === '0,-1'); HC.homeDock(isl.desc); }); await frames(6);
-    rec(await p.evaluate(() => id()) === goal, `home ${n}: not before the morning`);
-    papers.push(await p.evaluate(() => st.life.paper));
+    await p.evaluate(async () => { G.teleport(40, -118, 0); st.time = 0.45; const isl = [...G.world.islands.values()].find((i) => i.desc.id === '0,-1'); HC.homeDock(isl.desc); }); await frames(6);
+    rec(await p.evaluate(() => id()) === goal, `home ${n}: not before the paper is read`);
+    { const pp = await p.evaluate(() => st.life.paper); rec(!!pp && !pp.read, `home ${n}: a new paper lies there`); papers.push(pp); }
     if (n === 4) rec(/First time in Tama/.test(await p.evaluate(() => (HC.strangerAt(G.world.desc(0, -1)) || {}).text || '')), 'home 4: they greet you as a stranger');
     await shotTama(n);
-    await p.evaluate(() => { st.dayN++; st.time = 0.26; }); await at(next);
-    rec(true, `home ${n}: the morning after opens ${next}`); const w = await gate(); rec(w === wall, `the wall at ${wall}`, `(was ${before}, is ${w})`);
+    const day = await p.evaluate(() => { G.openHarbour('0,-1', 'market'); document.getElementById('hbPaper').offsetParent ? document.getElementById('hbPaper').click() : document.getElementById('readPaper').click(); return st.dayN; }); await at(next); rec(await p.evaluate(() => st.dayN) === day, `home ${n}: no night needed`); await p.evaluate(() => G.closeModal(true));
+    rec(true, `home ${n}: reading it opens ${next}`); const w = await gate(); rec(w === wall, `the wall at ${wall}`, `(was ${before}, is ${w})`);
   };
   const shotTama = async (n) => { if (!OUT) return;
     const g = await p.evaluate(() => { const d = G.world.desc(0, -1), k = d.dockGeom, th = d.dock.th; return { x: d.x, z: d.z, c: Math.cos(th), s: Math.sin(th), z1: k.z1, H: d.H }; });
@@ -44,7 +44,7 @@ let bad = 0; const rec = (ok, n, note = '') => { if (!ok) bad++; console.log(`${
     if (n === 2) await shot('tama2_post', { pos: P(g.z1 - 6.2, 1.2, 2.6), look: P(g.z1 - 5.2, -1.6, 1.4) });
     if (n >= 2) await shot(`tama${n}_village`, { pos: P(4, 0, 46), look: P(-1, 0, 3) });
     if (n === 5) await shot('tama5_side', { pos: P(-30, 24, 20), look: P(0, 0, 4) }); };
-  await homeNight(1, 'home2', 'riddle2', 820);
+  await homeNight(1, 'home2', 'bottles', 820);
   await p.evaluate(() => { while (id() !== 'bottles') G.logbook.d.skipGoal(); });
   rec(await p.evaluate(() => !G.world.hutShown && !st.story.hutKnown), 'III: no hut before anybody speaks of it');
   await p.evaluate(() => { while (id() !== 'hut') G.logbook.d.skipGoal(); }); await at('hut');

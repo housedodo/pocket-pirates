@@ -277,7 +277,6 @@ export function drawVariant(lb, key) {
   for (const r of Object.values(state.rumoured)) if (!r.found && show.rumour) spr('query', X(r.x) - 9, Z(r.z) - 9, RED, groundAt(X(r.x) - 9, Z(r.z) - 9));
   const flag = (x, y) => { const g = groundAt(x, y); spr('flag', x, y, INK, g); c.fillStyle = GOLD; c.fillRect(Math.round(x - 3) + 1, Math.round(y - 4) + 1, 4, 3); };
   const foundAt = (x, z) => { const n = world.nearest(x, z, 80); return !!(n && state.discovered[n.desc.id]); };   // T5: an errand's harbour shows once you have found it yourself
-  if (state.job && show.errand && foundAt(state.job.x, state.job.z)) flag(X(state.job.x) + 10, Z(state.job.z) - 10);
   if (state.passenger && show.errand && foundAt(state.passenger.x, state.passenger.z)) flag(X(state.passenger.x) + 10, Z(state.passenger.z) - 10);
   if (show.errand) for (const p of life.promises(state)) {   // a promise waiting at a harbour: a small red bow (harbourlife.js)
     if (!p.toId || !state.discovered[p.toId]) continue;

@@ -93,12 +93,11 @@ function hover(lb, e, [wx, wz]) {
   const [sx, sz] = sectorCoord(d.x, d.z), fac = sectorInfo(sx, sz, lb.d.seed).faction.name;
   const sub = d.type === 'harbour' ? `${STYLE_NAME[d.style] || 'harbour'} · ${fac}` : `${TYPE_NAME[d.type] || d.type}`;
   const row = (k, t, col) => rows.push(`<div class="mc-row"><i class="mc-ic" style="--c:${col}">${iconHtml(k)}</i><span>${t}</span></div>`);
-  if (state.job && state.job.toId === d.id) row('errand', `Deliver ${state.job.item}`, P.gold);
   if (state.passenger && state.passenger.toId === d.id) row('errand', `${state.passenger.name} goes ashore here`, P.gold);
   for (const q of state.quests) if (q.giverId === d.id) row('errand', 'A commission was given here', P.gold);
   if (d.type === 'harbour') {
     const L = life.lifeOf(state), a = L.arcs[d.id], A = life.ARCS[(a && a.arc) || life.arcIdOf(d)];
-    if (A) { if (a && a.done) row('harbour', A.after, P.red); else if (a) row('harbour', `${A.who}: ${a.step} of 4`, P.red); else row('harbour', A.who, P.red); }
+    if (A) { if (a && a.done) row('harbour', life.afterOf(a), P.red); else if (a) row('harbour', `${A.who}: ${a.step} of ${A.steps.length}`, P.red); else row('harbour', A.who, P.red); }
     row('note', life.eventLine(d, state).replace(' here', ''), P.blue);
     { const nl = newsLine(d); if (nl) row('note', nl, nl.includes('tomorrow') ? '#3a1838' : P.gold); }   // as you last knew it (systems/news.js)
     if (L.frags.some((f) => f.at === d.name)) row('note', 'You have heard its old story', P.purple);
@@ -133,7 +132,7 @@ function side(lb) {
   const disc = Object.keys(state.discovered).map((id) => { const [cx, cz] = id.split(',').map(Number); return world.desc(cx, cz); }).filter(Boolean);
   const harb = disc.filter((d) => d.type === 'harbour');
   const tr = lb.d.track ? lb.d.track() : null;
-  const errands = (state.job ? 1 : 0) + (state.passenger ? 1 : 0) + state.quests.length;
+  const errands = (state.passenger ? 1 : 0) + state.quests.length;
   const counts = { harbour: harb.length, treasure: disc.filter((d) => d.type === 'treasure' && !state.dug.has(d.id)).length, rumour: Object.values(state.rumoured).filter((r) => !r.found).length, errand: errands, note: ((state.story && state.story.pins) || []).length };
   const chip = (k, label, n) => `<label class="cs-row"><i class="mc-ic" style="--c:${KIND_COL[k] || P.grey}">${iconHtml(k === 'names' ? 'jungle' : k)}</i><span>${label}</span><em>${n == null ? '' : n}</em><input type="checkbox" data-show="${k}" ${v.show[k] ? 'checked' : ''}><b class="cs-box"></b></label>`;
   const week = harb.map((d) => ({ d, n: (d.festival - (state.dayN % 7) + 7) % 7 })).sort((a, b) => a.n - b.n).slice(0, 3)

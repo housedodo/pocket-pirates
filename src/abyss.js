@@ -52,7 +52,7 @@ export const EYE_K = 0.9;
 const EYE_LIES = new Set(['THE EYE', 'The Eye']);
 const PLACE_LIES = ['TAMA IS THAT WAY', 'you passed here', 'HOME?', 'first time here?', 'THE EYE', 'the same water', 'here', 'Harbour T̶a̶m̶a̶'];
 const GOLD_LIES = ['???', 'they count it too', '0', '∞', 'not yours'];
-const TRACK_LIES = ['Find your way home', 'There is nothing to deliver', 'Keep sailing', 'Nothing behind you'];
+const TRACK_LIES = ['Find your way home', 'There is nobody aboard', 'Keep sailing', 'Nothing behind you'];
 const MAP_NAMES = ['Here', 'Where the Gull lies', 'Tama?', 'The Last Harbour', 'Your Island', 'Nowhere', 'The Eye'];
 const MEMORIES = [
   ['Your own compass', 'It points at you.'], ['A letter in your handwriting', 'You have not written it yet.'], ['Mara\'s hat', 'It is dry.'],

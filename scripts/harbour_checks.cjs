@@ -11,7 +11,7 @@ let bad = 0; const rec = (ok, n, note = '') => { if (!ok) bad++; console.log(`${
   const R = await p.evaluate(async () => {
     const W = await import('/src/world.js'), H = await import('/src/harbourlooks.js'), C = await import('/src/clearings.js'), hs = [], names = {}; let far = 0;
     for (let i = -34; i <= 34; i++) for (let j = -34; j <= 34; j++) { const d = W.describeCell(i, j, 1337); if (!d) continue; if (Math.hypot(d.x, d.z) < 2600) (names[d.name] = names[d.name] || []).push(d.id); if (d.type === 'harbour') { if (Math.hypot(d.x, d.z) > H.LAST) far++; else hs.push({ id: d.id, name: d.name, style: d.style, region: d.region, mark: d.mark }); } }
-    const st = { seed: 1337, job: { toId: '13,7', toName: 'Harbour Anvil' }, passenger: null, quests: [{ toId: '6,0', toName: 'Harbour Lorow' }], story: {}, rumoured: {}, discovered: { '13,7': { name: 'Harbour Anvil', type: 'harbour', x: 1445, z: 767 }, '19,4': { name: 'Isle of Vel', type: 'harbour', x: 2100, z: 440 }, '6,0': { name: 'Harbour Lorow', type: 'harbour', x: 660, z: 0 } } };
+    const st = { seed: 1337, passenger: { toId: '13,7', toName: 'Harbour Anvil' }, quests: [{ toId: '6,0', toName: 'Harbour Lorow' }], story: {}, rumoured: {}, discovered: { '13,7': { name: 'Harbour Anvil', type: 'harbour', x: 1445, z: 767 }, '19,4': { name: 'Isle of Vel', type: 'harbour', x: 2100, z: 440 }, '6,0': { name: 'Harbour Lorow', type: 'harbour', x: 660, z: 0 } } };
     H.settleHarbours(st); const old = { kept: !!W.describeCell(13, 7, 1337), gone: !W.describeCell(19, 4, 1337), chart: Object.keys(st.discovered).sort().join(' '), name: st.quests[0].toName + '/' + st.discovered['6,0'].name };
     return { hs, far, dup: Object.entries(names).filter(([, v]) => v.length > 1).map(([n]) => n), looks: H.HARBOURS, old };
   });
@@ -21,7 +21,7 @@ let bad = 0; const rec = (ok, n, note = '') => { if (!ok) bad++; console.log(`${
   const close = []; R.hs.forEach((a, i) => R.hs.slice(i + 1).forEach((c) => { if (lev(stem(a.name), stem(c.name)) < 3) close.push(`${a.name} / ${c.name}`); })); rec(!close.length, 'and no two sound alike', close.join(', '));
   const uniq = (f) => new Set(R.hs.map(f)).size === R.hs.length;
   rec(uniq((h) => h.region + h.style), 'no two share a region and a village style', R.hs.map((h) => h.region + h.style).filter((x, i, a) => a.indexOf(x) !== i).join(' ')); rec(uniq((h) => h.mark || h.id), 'each has a landmark of its own'); rec(uniq((h) => JSON.stringify((R.looks[h.id] || {}).kit || h.id)), 'and its own paints');
-  rec(R.old.kept && R.old.gone && R.old.chart === '13,7 6,0' && R.old.name === 'Longnet/Longnet', 'an old save keeps the harbour its job leads to, and the new names', JSON.stringify(R.old));
+  rec(R.old.kept && R.old.gone && R.old.chart === '13,7 6,0' && R.old.name === 'Longnet/Longnet', 'an old save keeps the harbour its passenger is bound for, and the new names', JSON.stringify(R.old));
   const marks = R.hs.filter((h) => h.mark && (!ONLY || ONLY.includes(h.id))), res = [];
   for (const h of marks) {
     const s = await p.evaluate(async (h) => {

@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit ff50d5c on 2026-12-25. 2161 in-game lines carry an ID.
+into the game. Built from commit 496fc16 on 2026-12-25. 2315 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -137,6 +137,28 @@ C-005 THE EIGHT RESIDENTS [BUILT] (one per harbour, a four-visit story that chan
   C-005-singer   Lune who sings             prop: candles      voice/notes: (empty)
   C-005-bride    Marisol the bride          prop: arch      voice/notes: (empty)
   C-005-counter  Corvo who counts ships     prop: wall      voice/notes: (empty)
+  C-005-clerk    Pim the under-clerk        prop: none      voice/notes: (empty)
+  C-005-statue   Mistress Oake              prop: arch      voice/notes: (empty)
+  C-005-duel     Two gentlemen              prop: none      voice/notes: (empty)
+  C-005-lodger   Mrs Aldous, rooms to let   prop: none      voice/notes: (empty)
+  C-005-portrait Lady Brannock              prop: none      voice/notes: (empty)
+  C-005-clock    Ferris at the clock        prop: none      voice/notes: (empty)
+  C-005-parade   Sergeant Pell              prop: bunting      voice/notes: (empty)
+  C-005-goat     Josefa and the goat        prop: bunting      voice/notes: (empty)
+  C-005-fiddles  Old Mateus                 prop: candles      voice/notes: (empty)
+  C-005-letters  Nadia who cannot read      prop: none      voice/notes: (empty)
+  C-005-race     Tuck and Bo                prop: boat      voice/notes: (empty)
+  C-005-moths    Sister Amparo              prop: lamp      voice/notes: (empty)
+  C-005-shadow   Lemuel the lamp boy        prop: none      voice/notes: (empty)
+  C-005-soup     Big Henrike                prop: none      voice/notes: (empty)
+  C-005-figurehead Gorran the breaker         prop: none      voice/notes: (empty)
+  C-005-tooth    Doctor Quill               prop: none      voice/notes: (empty)
+  C-005-bell     The Marrow brothers        prop: none      voice/notes: (empty)
+  C-005-salt     Widow Tarn                 prop: none      voice/notes: (empty)
+  C-005-stairs   A woman with a broom       prop: none      voice/notes: (empty)
+  C-005-glazier  Ansel the glazier          prop: none      voice/notes: (empty)
+  C-005-tea      The Misses Vane            prop: chair      voice/notes: (empty)
+  C-005-hatmaker Rosalba, hats              prop: none      voice/notes: (empty)
   Each has a "prop" that appears by the pier when their story ends. Lines are in section J under HLF (ARCS).
   Your edits / new residents:  (empty)
 
@@ -164,8 +186,8 @@ NEW PEOPLE (copy this block)
 
 D1 THE SEVEN CHAPTERS [BUILT] (owner, 2026-12-25)
   I    Fair Winds           act "Home Sound"   fog radius   430   goals: sail, harbour, dig, upgrade
-  II   Working Waters       act "The Shoals"   fog radius   820   goals: calm, tack, job, passenger, chart, tavern, perrin, checkchart, home2
-  III  Loose Talk           act "The Shoals"   fog radius   820   goals: riddle2, bottles, gossip, hut, home3
+  II   Working Waters       act "The Shoals"   fog radius   820   goals: calm, tack, passenger, chart, tavern, home2
+  III  Loose Talk           act "The Shoals"   fog radius   820   goals: bottles, gossip, hut, home3
   IV   What They Write Down act "Crown waters and the Free Cays"   fog radius  1250   goals: writes, hut4, home4
   V    What They Left       act "Lantern waters and the Reef"   fog radius  1650   goals: left, lens, hut5, home5
   VI   The Quiet            act "The Drowned waters"   fog radius  1950   goals: street, strong, hut6, home6
@@ -220,24 +242,16 @@ to change what a goal asks, pays or leads to. Rewards are gold.
                   your edit: (empty)
     Q-tack        "Beat to windward"   reward 24    [BUILT]
                   your edit: (empty)
-    Q-job         "Earn your keep"   reward 30    [BUILT]
-                  your edit: (empty)
     Q-passenger   "Passage"   reward 24    [BUILT]
                   your edit: (empty)
     Q-chart       "Chart the sea"   reward 24    [BUILT]
                   your edit: (empty)
     Q-tavern      "Meet the locals"   reward 18    [BUILT]
                   your edit: (empty)
-    Q-perrin      "A note from Perrin"   reward 12    [BUILT]
-                  your edit: (empty)
-    Q-checkchart  "Carry his letter"   reward 36    [BUILT]
-                  your edit: (empty)
     Q-home2       "Home"   reward 0    [BUILT]
                   your edit: (empty)
 
   CHAPTER III: Loose Talk
-    Q-riddle2     "Riddle me this"   reward 30    [BUILT]
-                  your edit: (empty)
     Q-bottles     "What the sea says"   reward 18    [BUILT]
                   your edit: (empty)
     Q-gossip      "Ask around"   reward 18    [BUILT]
@@ -572,7 +586,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
   Letters and bottles Perrin's letters (picked up at the Tama board); bottle notes drift by; the second hut bottle names your first throw.
   Passengers          pay for passage and talk on the way; text: PAS.
   Crew                hired hands with wishes; castaways join free; they leave after 3-5 days.
-  Residents           four-visit stories per harbour; text: HLF.
+  Residents           stories over two to four visits per harbour, dealt anew each game; text: HLF, HTL.
   Gossip              what you did in one harbour is told in the next; text: HLF.
   Greetings           villagers speak first (rare); depends on hour, weather, dread; text: GRT.
   Customs, week, tides  shown, never explained.
@@ -589,7 +603,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2161 lines.
+line says which file it goes back into. 2315 lines.
 
 
 
@@ -624,10 +638,6 @@ line says which file it goes back into. 2161 lines.
   OBJ-0032 | [outro] There it is. Upwind at last, and not a drop of rowing. Perrin would call that sailing.
   OBJ-0033 | [hints] Dead into the wind she barely moves. Keep the triangle on the gold part of the ring, about 45 degrees off the wind.
   OBJ-0034 | [hints] Turn across the wind (A and D) after a little while, and keep going the same way overall.
-  OBJ-0035 | [text] Take a delivery from a harbour board and bring it where it belongs.
-  OBJ-0036 | [intro] Harbours pay well for deliveries. Take one from a Board and bring it where it belongs.
-  OBJ-0037 | [outro] Reputation matters out here. Harbours remember you.
-  OBJ-0038 | [hints] The board in a harbour menu has deliveries. Dock at the other harbour and deliver from the top of its board.
   OBJ-0039 | [text] Take a passenger from a harbour board and bring them to where they are bound.
   OBJ-0040 | [intro] Some folk pay for passage, and they talk. Take one from a Board and see them to their stop.
   OBJ-0041 | [outro] Good company, and paid for it. Do not tell the cargo.
@@ -637,16 +647,7 @@ line says which file it goes back into. 2161 lines.
   OBJ-0045 | [outro] A fine start to a map. Perrin would be proud. Probably. Nobody has seen him smile.
   OBJ-0046 | [hints] Islands are charted when you sail close to them. The empty stretches are worth crossing.
   OBJ-0050 | [outro] Good. Even the dice in there are friendly. Mostly.
-  OBJ-0051 | [text] Perrin has sent word to Harbour Tama. A letter waits at the Board.
-  OBJ-0052 | [intro] Word from Tama: the harbourmaster is keeping another letter for us. Perrin again, I bet.
-  OBJ-0053 | [hints] Dock at Harbour Tama. A letter icon on the Board sign means something is waiting for you.
-  OBJ-0054 | [text] Read Perrin's note in your log.
-  OBJ-0057 | [outro] He was right. About everything. Captain... nobody has ever charted that island. Nobody.
   OBJ-0060 | [text] Take a commission from a harbour board (fish, fruit, crates...) and hand it in.
-  OBJ-0069 | [text] Find another treasure isle. Study the arch (E), then dig the shore its riddle describes.
-  OBJ-0070 | [intro] Every treasure isle has an arch. Study it with E and it tells you where the chest sleeps.
-  OBJ-0071 | [outro] Two chests! Perrin would be insufferable.
-  OBJ-0072 | [hints] Treasure isles show a stone arch on the chart. Press E at its shore to read it, then read the riddle in the log.
   OBJ-0073 | [hints] Sunrise is east, sunset is west.
   OBJ-0080 | [text] Bottles drift out here. Read what they say.
   OBJ-0081 | [intro] There are more bottles in the water out here than there used to be. Somebody has a lot to say.
@@ -682,7 +683,6 @@ line says which file it goes back into. 2161 lines.
   OBJ-0110 | [oars] Oars out! W to pull, S to back water, G to put them away again.
   OBJ-0111 | [redsky] Red sky tonight... my gran said that means a blow is coming.
   OBJ-0112 | [broadside] Turn into the waves, Captain! Or take the sail in. She cannot take them side-on.
-  OBJ-0113 | [stormpay] Delivered in a storm? They will pay extra for that. People are nicer when they are wet.
   OBJ-0115 | [lowhp] We are taking on water, Captain! Harbours repair us for free.
   OBJ-0116 | [noammo] We are out of cannonballs. Any harbour sells more.
   OBJ-0118 | [stage2] Is it just me, or has it gone very quiet out here?
@@ -725,9 +725,6 @@ line says which file it goes back into. 2161 lines.
 ### OBJ / ADDED 2026-11-18
   OBJ-0175 | The chart shows whose waters we are in.
 
-### OBJ / ADDED 2026-11-19
-  OBJ-0192 | That is everything we set out to do, Captain. The harbours still talk, if we ask. Deliveries, errands and treasure are all still there.
-
 ### OBJ / ADDED 2026-11-23
   OBJ-0193 | Some of it is where only a small boat goes. The shipwrights sell boats.
 
@@ -737,15 +734,6 @@ line says which file it goes back into. 2161 lines.
 
 ### OBJ / ADDED 2026-11-28
   OBJ-0203 | Fit something you found at a shipyard: paint, sails, a pennant, a figurehead. Finds turn up in chests and wrecks.
-
-### OBJ / ADDED 2026-12-02
-  OBJ-0204 | The harbour in Perrin's note (Ship's book)
-  OBJ-0205 | Carry Perrin's sealed letter to the harbourmaster at ${k.name}, ${k.dir} of Tama.
-  OBJ-0206 | Perrin wants to know if ${k.name}, ${k.dir} of Tama, has ${k.detail}. Go and look.
-  OBJ-0207 | A sealed letter, Captain. Dock at the harbour he names and it goes ashore.
-  OBJ-0208 | He wants a letter carried. His note is in the Ship's book.
-  OBJ-0209 | He read it twice and burned it, Captain. What does Perrin write about the weather?
-  OBJ-0210 | Perrin's note in the Ship's book says where, and roughly which way from Tama. Dock there and the letter goes ashore.
 
 ### OBJ / ADDED 2026-12-24
   OBJ-0211 | Sail close to a passing ship. Not every ship will want to talk.
@@ -766,14 +754,10 @@ line says which file it goes back into. 2161 lines.
   OBJ-0221 | Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope at the Tama market.
 
 ### OBJ / ADDED 2026-12-25
-  OBJ-0222 | Stay the night. The paper is in.
-  OBJ-0223 | Bring the Gull home to Tama, and stay the night.
-  OBJ-0224 | Tama, Captain. A bed at the tavern, or a night on deck off the pier. Then we see what the morning is like.
   OBJ-0225 | It is on the chart. Go and see.
   OBJ-0226 | Keep an ear open.
   OBJ-0227 | Somebody always says something, in the taverns. Or a bottle does.
   OBJ-0228 | Look at the chart, Captain. Look again tomorrow.
-  OBJ-0229 | That will do for one stretch, Captain. Home. One night in a bed that does not move.
   OBJ-0230 | The Crown writes everything down. The Free Cays write nothing down, and remember it all. Ask in both.
   OBJ-0231 | The Crown writes everything down. The Cays only sing it. One of them ought to know something, Captain.
   OBJ-0232 | You choose which way we go first.
@@ -788,7 +772,6 @@ line says which file it goes back into. 2161 lines.
   OBJ-0241 | That is better. I can see the bow. I can see all of us.
   OBJ-0242 | Glass comes from the Guild harbours, brass from the Crown, pitch from the mangroves or the Reef.
   OBJ-0243 | Nobody has said a word about it for days. Have you noticed?
-  OBJ-0244 | Home for a night. They will be glad to see us.
   OBJ-0245 | Mara has gone quiet. Sail on a while.
   OBJ-0246 | The Drowned waters. Streets, and doors. Look when the sea is low.
   OBJ-0247 | The Drowned waters, then. I do not want to go. I am telling you so that somebody knows.
@@ -804,6 +787,13 @@ line says which file it goes back into. 2161 lines.
   OBJ-0257 | I know where we are going. You do not have to say it.
   OBJ-0258 | North, and east of north. As far as there is.
 
+### OBJ / ADDED 2026-12-25
+  OBJ-0259 | Bring the Gull home to Tama. The paper is in.
+  OBJ-0260 | Tama, Captain. The paper lies at the front of the harbour.
+  OBJ-0261 | That will do for one stretch, Captain. Home. I want to know what the paper says.
+  OBJ-0262 | Home for a bit. They will be glad to see us.
+  OBJ-0263 | That is everything we set out to do, Captain. The harbours still talk, if we ask. Passengers, errands and treasure are all still there.
+
 ### OBJ / RETIRED (the text is no longer in the game; these IDs are never used again)
     was OBJ-0012 | [text] Perrin's riddle is in your log (Journal). Find the right shore of Hollow Cay Galen and dig.
     was OBJ-0013 | [intro] Now to find the shore that riddle means. Stop the ship there and press E to dig.
@@ -813,11 +803,20 @@ line says which file it goes back into. 2161 lines.
     was OBJ-0019 | [text] Buy something from a shipwright.
     was OBJ-0020 | [intro] That is a good haul. The shipwright in any harbour would love some of it. Better sails, and we could go further.
     was OBJ-0022 | [hints] Any harbour has a shipwright: press E at the pier and pick the Shipwright tab.
+    was OBJ-0035 | [text] Take a delivery from a harbour board and bring it where it belongs.
+    was OBJ-0036 | [intro] Harbours pay well for deliveries. Take one from a Board and bring it where it belongs.
+    was OBJ-0037 | [outro] Reputation matters out here. Harbours remember you.
+    was OBJ-0038 | [hints] The board in a harbour menu has deliveries. Dock at the other harbour and deliver from the top of its board.
     was OBJ-0047 | [text] In a harbour, open the Tavern sign: hire a hand, or sit down for a game of dice.
     was OBJ-0048 | [intro] Taverns are hiring hands these days, Captain. And somebody always wants to play dice. Either would do us good.
     was OBJ-0049 | [outro] Good. A crew is only as good as the company it keeps.
+    was OBJ-0051 | [text] Perrin has sent word to Harbour Tama. A letter waits at the Board.
+    was OBJ-0052 | [intro] Word from Tama: the harbourmaster is keeping another letter for us. Perrin again, I bet.
+    was OBJ-0053 | [hints] Dock at Harbour Tama. A letter icon on the Board sign means something is waiting for you.
+    was OBJ-0054 | [text] Read Perrin's note in your log.
     was OBJ-0055 | [intro] It is far out, Captain. Sail close to the island and slow down to have a good look.
     was OBJ-0056 | [intro] He wants us to check something on his chart. His note is in the Journal. Far out, Captain.
+    was OBJ-0057 | [outro] He was right. About everything. Captain... nobody has ever charted that island. Nobody.
     was OBJ-0058 | [hints] Perrin's note says which island, and roughly where. It is far from Tama.
     was OBJ-0059 | [hints] Sail close to the island and slow down to have a good look.
     was OBJ-0061 | [intro] The Boards also carry little errands: fish, fruit, lost crates.
@@ -828,6 +827,10 @@ line says which file it goes back into. 2161 lines.
     was OBJ-0066 | [outro] One ship's bad day is another one's dinner.
     was OBJ-0067 | [hints] Look for broken masts and hulls in open water, away from the islands.
     was OBJ-0068 | [hints] Stop the ship completely, then press E.
+    was OBJ-0069 | [text] Find another treasure isle. Study the arch (E), then dig the shore its riddle describes.
+    was OBJ-0070 | [intro] Every treasure isle has an arch. Study it with E and it tells you where the chest sleeps.
+    was OBJ-0071 | [outro] Two chests! Perrin would be insufferable.
+    was OBJ-0072 | [hints] Treasure isles show a stone arch on the chart. Press E at its shore to read it, then read the riddle in the log.
     was OBJ-0074 | [id] Teach a raider a lesson
     was OBJ-0075 | [text] Raiders sail these waters. Sink one: Space fires the cannons at an attacking raider.
     was OBJ-0076 | [intro] Raiders, Captain, and one is looking for us. Space fires the cannons: keep her broadside.
@@ -839,6 +842,7 @@ line says which file it goes back into. 2161 lines.
     was OBJ-0089 | Reef the sails (S) until you slow down, then press C to cast a line.
     was OBJ-0090 | Hail a passing ship with E. Not every ship will want to talk.
     was OBJ-0092 | Buy something at a shipyard: paint, sails, a pennant, a figurehead.
+    was OBJ-0113 | [stormpay] Delivered in a storm? They will pay extra for that. People are nicer when they are wet.
     was OBJ-0114 | [raider] Raiders, off the bow! They are Reef Brotherhood. You can outrun them, pay tribute, or fight with Space.
     was OBJ-0117 | [notarget] No raider in range. Space only fires at raiders that are attacking us.
     was OBJ-0129 | That is everything we set out to do, Captain. Sail where you like inside the fog: deliveries, errands, treasure and the side goals in your log (Goals tab) are all still there.
@@ -886,6 +890,7 @@ line says which file it goes back into. 2161 lines.
     was OBJ-0189 | Perrin. No greeting this time, and no name.
     was OBJ-0190 | Perrin writes: "Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it."
     was OBJ-0191 | Perrin wants us in the Drowned waters. Let us tie up at a harbour there and ask around.
+    was OBJ-0192 | That is everything we set out to do, Captain. The harbours still talk, if we ask. Deliveries, errands and treasure are all still there.
     was OBJ-0194 | Whatever it is, it is under the water. The shipwrights sell diving bells.
     was OBJ-0197 | The shipwrights say a stronger hull or better sails go further than this. Past that, nobody sells charts.
     was OBJ-0198 | Crown waters, then. Their clerks write everything down. Somebody will have written this.
@@ -893,7 +898,19 @@ line says which file it goes back into. 2161 lines.
     was OBJ-0200 | The Guild harbours. We will know them by the lamps, he says. I would rather know them by the chart.
     was OBJ-0201 | The Reef. They count wrecks there the way other people count sheep. Somebody will know the number.
     was OBJ-0202 | The Drowned waters. I do not want to go. I am telling you so that it is written down somewhere.
+    was OBJ-0204 | The harbour in Perrin's note (Ship's book)
+    was OBJ-0205 | Carry Perrin's sealed letter to the harbourmaster at ${k.name}, ${k.dir} of Tama.
+    was OBJ-0206 | Perrin wants to know if ${k.name}, ${k.dir} of Tama, has ${k.detail}. Go and look.
+    was OBJ-0207 | A sealed letter, Captain. Dock at the harbour he names and it goes ashore.
+    was OBJ-0208 | He wants a letter carried. His note is in the Ship's book.
+    was OBJ-0209 | He read it twice and burned it, Captain. What does Perrin write about the weather?
+    was OBJ-0210 | Perrin's note in the Ship's book says where, and roughly which way from Tama. Dock there and the letter goes ashore.
     was OBJ-0216 | Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope in the Cays.
+    was OBJ-0222 | Stay the night. The paper is in.
+    was OBJ-0223 | Bring the Gull home to Tama, and stay the night.
+    was OBJ-0224 | Tama, Captain. A bed at the tavern, or a night on deck off the pier. Then we see what the morning is like.
+    was OBJ-0229 | That will do for one stretch, Captain. Home. One night in a bed that does not move.
+    was OBJ-0244 | Home for a night. They will be glad to see us.
 
 
 ####################################################################################################
@@ -1896,9 +1913,6 @@ line says which file it goes back into. 2161 lines.
   ABY-0019 | . . . . . . . . . . . .
   ABY-0021 | The stars are not where I left them.
 
-### ABY / TRACK_LIES
-  ABY-0025 | There is nothing to deliver
-
 ### ABY / MEMORIES
   ABY-0026 | A letter in your handwriting
   ABY-0027 | You have not written it yet.
@@ -1939,6 +1953,7 @@ line says which file it goes back into. 2161 lines.
     was ABY-0022 | Mara does not answer. Her hat is lying on the deck.
     was ABY-0023 | Mara is staring at the horizon and will not turn around.
     was ABY-0024 | Someone answers in Mara's voice, from below the deck.
+    was ABY-0025 | There is nothing to deliver
     was ABY-0033 | Distant shapes (subtle)
     was ABY-0035 | You have been here before.
     was ABY-0036 | It is this exact moment again.
@@ -2125,17 +2140,15 @@ line says which file it goes back into. 2161 lines.
 ## SOURCE JOB   (jobs.js): board: deliveries and commissions
 ####################################################################################################
 
-### JOB / ITEMS_BRIGHT
-  JOB-0001 | a letter for the harbourmaster
-  JOB-0002 | a sack of ship biscuits
-
-### JOB / ITEMS_DARK
-  JOB-0003 | a sealed jar (do not open)
-  JOB-0004 | a letter in a language nobody speaks
-  JOB-0005 | a crate that is slightly too warm
-  JOB-0006 | a bell with no clapper
-  JOB-0007 | a box that has stopped ticking
-  JOB-0008 | a lantern, unlit, heavy
+### JOB / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was JOB-0001 | a letter for the harbourmaster
+    was JOB-0002 | a sack of ship biscuits
+    was JOB-0003 | a sealed jar (do not open)
+    was JOB-0004 | a letter in a language nobody speaks
+    was JOB-0005 | a crate that is slightly too warm
+    was JOB-0006 | a bell with no clapper
+    was JOB-0007 | a box that has stopped ticking
+    was JOB-0008 | a lantern, unlit, heavy
 
 
 ####################################################################################################
@@ -2210,9 +2223,6 @@ line says which file it goes back into. 2161 lines.
 ### LOG / gap
   LOG-0002 | ${this.page + 1} / ${count}
 
-### LOG / dx
-  LOG-0004 | Take one at a harbour job board.
-
 ### LOG / pg
   LOG-0005 | Harbour boards post errands: fish, fruit, crates, raiders…
 
@@ -2226,20 +2236,25 @@ line says which file it goes back into. 2161 lines.
   LOG-0010 | ${n} ${fruitName(f, dread)}
 
 ### LOG / ADDED 2026-11-11
-  LOG-0014 | Harbour boards post deliveries, passages and errands.
   LOG-0015 | Letters and bottles (${state.notes.length})
-  LOG-0016 | Visit and deliver.
 
 ### LOG / ADDED 2026-11-14
   LOG-0017 | Nobody has said where the rest bite. Try other waters and other hours, and ask at the quay.
 
+### LOG / ADDED 2026-12-25
+  LOG-0018 | Harbour boards post passages and errands.
+  LOG-0019 | Visit, and help out.
+
 ### LOG / RETIRED (the text is no longer in the game; these IDs are never used again)
     was LOG-0003 | The rest of the page is blank.
+    was LOG-0004 | Take one at a harbour job board.
     was LOG-0006 | Fisherman's log ${got}/${bright.length}
     was LOG-0007 | Nobody has said where these bite. Try other waters and other hours, and ask at the quay.
     was LOG-0011 | Hands can be hired at harbour taverns, for a few days at a time.
     was LOG-0012 | pencil: click an island to circle it (again: rub out) · drag · wheel
     was LOG-0013 | drag to pan · wheel to zoom · click to pin (again: unpin) ·
+    was LOG-0014 | Harbour boards post deliveries, passages and errands.
+    was LOG-0016 | Visit and deliver.
 
 
 ####################################################################################################
@@ -2306,8 +2321,6 @@ line says which file it goes back into. 2161 lines.
 ### MAIN / out
   MAIN-0051 | A letter from Old Perrin
   MAIN-0052 | sealed, left with the harbourmaster
-  MAIN-0053 | Another letter from Old Perrin
-  MAIN-0054 | the harbourmaster waves it at you
 
 ### MAIN / PETS
   MAIN-0055 | [cat] A ginger cat on the pier
@@ -2424,12 +2437,6 @@ line says which file it goes back into. 2161 lines.
   MAIN-0206 | If you find the black hut, do not sit down. I sat down. - R.
   MAIN-0207 | Third bottle I have thrown. The hut is not where I left it. The hut is exactly where I left it.
 
-### MAIN / CHECKS
-  MAIN-0208 | a red rock on its north shore
-  MAIN-0209 | three palms in a row on its east side
-  MAIN-0210 | a bell on a post by the water
-  MAIN-0211 | a white stone shaped like a tooth
-
 ### MAIN / line
   MAIN-0214 | Captain... was that hut always on our chart? I did not draw it. Did you draw it?
   MAIN-0215 | Captain... look at our chart. There is a hut on it now. I did not draw it. Did you?
@@ -2465,7 +2472,6 @@ line says which file it goes back into. 2161 lines.
   MAIN-0255 | Captain. The bottle. It said ${numberWord(n)}. How did it know it would be ${numberWord(n)}?
   MAIN-0256 | Quests done: ${state.goals.i} (stage-1 instruments: ${Math.min(6, state.goals.i ? state.goals.i + 1 : 0)})
   MAIN-0258 | You sleep. Someone sat by your bed all night; the chair is still warm.
-  MAIN-0272 | Another letter from Perrin? Open your log with M: it is at the top of the Ship's book.
   MAIN-0274 | The wind is against you: zig-zag.
   MAIN-0282 | Somebody dug here first, and stopped a spade short. Lucky us.
   MAIN-0284 | From the wreck: ${loot.name}
@@ -2682,11 +2688,6 @@ line says which file it goes back into. 2161 lines.
   MAIN-0580 | Nobody on the quay looks at the sea. Nobody looks at you, either.
   MAIN-0581 | A woman at the well shakes her head at your casks. She does not say why.
 
-### MAIN / ADDED 2026-12-02
-  MAIN-0584 | He wants a letter carried. Read the note, then take it where he says.
-  MAIN-0585 | Perrin: "Be a dear and carry the enclosed to the harbourmaster at ${d.name}, ${state.story.check.dir} of Tama. It is sealed, and it stays sealed. If anyone asks, it is about the weather. It is not about the weather."
-  MAIN-0587 | The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.
-
 ### MAIN / ADDED 2026-12-15
   MAIN-0589 | A cold fire, a hammock, a tin of biscuit, unopened. Somebody counted the days on the stake: a long row, then the marks stop in the middle of a mark.
 
@@ -2828,7 +2829,6 @@ line says which file it goes back into. 2161 lines.
   MAIN-0727 | I won half a chart at dice, Captain, and I have not the back for digging. Have you?
   MAIN-0728 | It is somebody's birthday. We have not settled whose. A bottle for your lot?
   MAIN-0730 | Hold off, Captain, hold off! We are here! Our lamp is dry. Could you spare a little oil?
-  MAIN-0732 | Are you calling at ${j.toName}? We are not, and we said we would.
   MAIN-0734 | I heard one for your journal, Captain. "${text}"
   MAIN-0735 | You passed us an hour ago, Captain. Going the same way.
   MAIN-0736 | What day do you make it, Captain? ... No. Then it is us.
@@ -2859,7 +2859,6 @@ line says which file it goes back into. 2161 lines.
   MAIN-0760 | Captain. Just yourself again? I will put you down as one.
 
 ### MAIN / ADDED 2026-12-24
-  MAIN-0761 | We will keep this one, Captain. It goes in the book.
   MAIN-0762 | Papers in order. Mind how you go.
   MAIN-0763 | I was here before the lighthouse at Tama.${best ? ' Give me that chart. There.' : ''}
   MAIN-0764 | The gulls told me you were coming.
@@ -2873,7 +2872,6 @@ line says which file it goes back into. 2161 lines.
   MAIN-0773 | Now it costs more.
   MAIN-0774 | Out by ${cl.src.name} the water has gone a shade I have no word for. Nobody eats the fish there twice.
   MAIN-0775 | Here. Take the map. I have not the luck for it.
-  MAIN-0776 | From Old Perrin, Captain. And this one is sealed.
   MAIN-0777 | Easy, Captain. You were face down when I found you. This is ${tgt.name}.
   MAIN-0778 | You have been there already? Still. It is a nice drawing.
   MAIN-0780 | The next harbour will do, Captain. Any harbour.
@@ -2942,6 +2940,8 @@ line says which file it goes back into. 2161 lines.
     was MAIN-0048 | The fishmonger laughs and gives in.
     was MAIN-0049 | The fishmonger spits on the planks. By noon the whole harbour has heard.
     was MAIN-0050 | The fishmonger folds their arms. Prices just got worse.
+    was MAIN-0053 | Another letter from Old Perrin
+    was MAIN-0054 | the harbourmaster waves it at you
     was MAIN-0057 | [cat] The cat steps aboard as if she had paid for the ticket.
     was MAIN-0059 | [gull] The gull hops onto the rail. It has opinions about your sailing.
     was MAIN-0061 | Open your log with M and look under the Riddles tab.
@@ -3024,6 +3024,10 @@ line says which file it goes back into. 2161 lines.
     was MAIN-0202 | They are dropped off at the next harbour with a story to tell. Your crew is full.
     was MAIN-0203 | still salty from the raft
     was MAIN-0204 | wants to see a fire mountain
+    was MAIN-0208 | a red rock on its north shore
+    was MAIN-0209 | three palms in a row on its east side
+    was MAIN-0210 | a bell on a post by the water
+    was MAIN-0211 | a white stone shaped like a tooth
     was MAIN-0212 | Perrin: "Be a dear and check my chart. ${d.name}, ${state.story.check.dir} of Tama, should have ${detail}. Nobody has been there to tell me, so I need eyes. Bring back my compass if you find it. It's the one that's wrong."
     was MAIN-0213 | The harbourmaster hands you a folded note from Old Perrin. (Journal)
     was MAIN-0216 | Keep sailing: everything inside the fog is still yours to do.
@@ -3064,6 +3068,7 @@ line says which file it goes back into. 2161 lines.
     was MAIN-0269 | The ${(el.firstChild ? el.firstChild.textContent : 'door').trim().toLowerCase()} is shut to us for now. It opens later in the voyage.
     was MAIN-0270 | Not yet. This opens later in the voyage.
     was MAIN-0271 | It is in your orders now, Captain: M.
+    was MAIN-0272 | Another letter from Perrin? Open your log with M: it is at the top of the Ship's book.
     was MAIN-0273 | You reached your pin.
     was MAIN-0275 | The arch inscription stops mid-sentence: "${state.riddles[d.id]}" Only half a riddle. The rest must be written on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.
     was MAIN-0276 | The arch inscription reads: "${d.puzzle.text}"
@@ -3218,7 +3223,10 @@ line says which file it goes back into. 2161 lines.
     was MAIN-0577 | Water runs down the black rocks, though it has not rained.
     was MAIN-0582 | The bell has been down once this voyage. The crew will not lower it twice.
     was MAIN-0583 | Silt, and a cold line. Nothing else comes up.
+    was MAIN-0584 | He wants a letter carried. Read the note, then take it where he says.
+    was MAIN-0585 | Perrin: "Be a dear and carry the enclosed to the harbourmaster at ${d.name}, ${state.story.check.dir} of Tama. It is sealed, and it stays sealed. If anyone asks, it is about the weather. It is not about the weather."
     was MAIN-0586 | The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed. (Ship's book)
+    was MAIN-0587 | The harbourmaster breaks the seal, reads it twice, and looks past you at the water for a long time. Then he holds it to the lamp until it is gone.
     was MAIN-0588 | Nell comes back from the quay: "${h.text}"
     was MAIN-0591 | Pale pods hang in the roots like lamps. Nobody lit them.
     was MAIN-0593 | The water inside the ring does not move.
@@ -3237,11 +3245,14 @@ line says which file it goes back into. 2161 lines.
     was MAIN-0726 | "Go!" she shouts, a little before she says it.
     was MAIN-0729 | Somebody starts to sing, and is not stopped in time. They will dig faster for a while.
     was MAIN-0731 | Their lamp comes up, and there are faces round it.
+    was MAIN-0732 | Are you calling at ${j.toName}? We are not, and we said we would.
     was MAIN-0733 | It comes over in a bucket.
     was MAIN-0739 | One sheet, with nothing on it. The fold is worn through.
     was MAIN-0741 | They fish it out with a boathook, and sheer off.
     was MAIN-0743 | They count it, grinning, and sheer off.
+    was MAIN-0761 | We will keep this one, Captain. It goes in the book.
     was MAIN-0769 | Would you mind, Captain, if I stayed on a few days?
+    was MAIN-0776 | From Old Perrin, Captain. And this one is sealed.
     was MAIN-0779 | Water first, Captain. Then show me a rope.
 
 
@@ -3751,7 +3762,6 @@ line says which file it goes back into. 2161 lines.
   CUST-0005 | That wall is older than my grandmother. Older than the lamps, even.
   CUST-0006 | Master says every chart draws the sea the same. It is the coasts that will not sit still.
   CUST-0007 | Gulls carry the news. That is why they shout.
-  CUST-0008 | The post! Anything for this quay?
   CUST-0009 | Between the buoys you are in the book, Captain. Outside them you are weather.
   CUST-0010 | Clean lines, calm water. My father said it, and his.
   CUST-0011 | Tama? Your bell is too soft to count by. Ours you can count from the next island.
@@ -3824,6 +3834,7 @@ line says which file it goes back into. 2161 lines.
   CUST-0075 | Thank us? No. We did not do anything. We never do anything.
 
 ### CUST / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was CUST-0008 | The post! Anything for this quay?
     was CUST-0023 | Salvage at low water. A grave at high. Be quick about the difference.
     was CUST-0032 | Thank us? No. Nothing was taken. It was kept.
     was CUST-0071 | Keep it burning. It has to have something to watch.
@@ -4438,6 +4449,215 @@ line says which file it goes back into. 2161 lines.
   CAT-0004 | She will not let you pick her up. She will let you sit next to her.
   CAT-0005 | Every house here says she sleeps at theirs.
   CAT-0006 | She walks down for every ship. She was down before we saw your sail.
+
+
+####################################################################################################
+## SOURCE HTL   (harbourtales.js): residents by water, two endings each
+####################################################################################################
+
+### HTL / ADDED 2026-12-25
+  HTL-0001 | Pim the under-clerk is on his knees under the harbour desk. "I have lost a Tuesday, Captain. The whole page. If they find out they will make me do it again."
+  HTL-0002 | You find a button, two pens and a very old biscuit.
+  HTL-0003 | Pim has written a new Tuesday himself. It is much better than the real one. Everybody had cake. "Would you sign as a witness?"
+  HTL-0004 | "There," says Pim. "Now it happened."
+  HTL-0005 | Pim has found his Tuesday. It was in Wednesday all along. He shows you the page: your ship is on it, coming in. You were not here on Tuesday.
+  HTL-0006 | "Well," says Pim, "you are now," and he blots it.
+  HTL-0007 | Pim the under-clerk waves from his window with an inky hand.
+  HTL-0008 | Pim the under-clerk checks the page when he sees you, and then waves.
+  HTL-0009 | They had cake on Tuesday in {W}. The whole town. Nobody there remembers it, but it is in the book.
+  HTL-0010 | Mistress Oake is raising a statue on the quay, and nobody has paid for the head. "It is the Admiral. Or it will be. Have you any fruit? The mason thinks better when he has eaten."
+  HTL-0011 | The mason eats all of it and looks at you for a long time.
+  HTL-0012 | The statue has a head now. It is your head. "He had nobody else to look at," says Mistress Oake. "The Admiral is dead. He will not mind."
+  HTL-0013 | It is a good likeness. The hat is wrong.
+  HTL-0014 | The statue has a head now: the mason's own. Mistress Oake has stopped speaking to him. "Admiral Bottomley," says the plate, all the same.
+  HTL-0015 | The mason salutes you, as an admiral would.
+  HTL-0016 | Mistress Oake has flowers put up round the statue every week.
+  HTL-0017 | The mason lifts his hat to his own statue every morning.
+  HTL-0018 | There is a new admiral on the quay in {W}. Nobody can say what he won.
+  HTL-0019 | Two gentlemen mean to fight a duel at dawn, over a hat. Both have asked you to be their second. "It is a matter of honour," says one. "It is a matter of my hat," says the other.
+  HTL-0020 | They shake hands with you, and not with each other.
+  HTL-0021 | Both of them overslept. They are having breakfast together, very stiffly. The hat has a chair of its own.
+  HTL-0022 | "More tea for the hat," says one, and the other laughs so much he has to go outside.
+  HTL-0023 | They fought. Both missed. They hit the hat. It lies on the breakfast table between them with two holes in it, and they are very sorry.
+  HTL-0024 | "He was a good hat," says one. The other one takes off his own.
+  HTL-0025 | Two gentlemen and a hat take breakfast by the pier.
+  HTL-0026 | Two gentlemen without hats take breakfast by the pier.
+  HTL-0027 | There was a duel in {W}. Heard you were on both sides.
+  HTL-0028 | Mrs Aldous lets rooms over the chandler's. "The gentleman in number four pays every week and I have never seen him. Would you knock, Captain? You have a knocking sort of hand."
+  HTL-0029 | Somebody inside says "Thank you, not today," very politely.
+  HTL-0030 | "He wants a fish," says Mrs Aldous. "He put a note under the door. He has lovely writing. Leave it on the mat, would you?"
+  HTL-0031 | You are halfway down the stairs when the door opens and shuts.
+  HTL-0032 | The gentleman from number four has come down to dinner. He is small and shy and he keeps bees. The bees are in number four. Mrs Aldous is being very brave about it.
+  HTL-0033 | He gives you some honey, and his apologies for the noise.
+  HTL-0034 | Number four is empty, and has been swept. The rent is on the pillow, up to the end of next year. "There is no other way down," says Mrs Aldous. "He would have had to pass me."
+  HTL-0035 | The window looks out over the water. It is painted shut.
+  HTL-0036 | There are bees at the window of number four.
+  HTL-0037 | Mrs Aldous still airs number four on Fridays. It is paid for.
+  HTL-0038 | There is a room in {W} nobody will rent. Or somebody has. It depends who you ask.
+  HTL-0039 | Josefa's goat has eaten the flag off the harbour pole. "He is not sorry. Look at him. Have you any fruit? If he is full he may leave the rope."
+  HTL-0040 | The goat eats the fruit, and then the crate.
+  HTL-0041 | The goat has been made harbourmaster, for a week, because of a bet. Boats are coming in much faster. "He does not ask questions," says Josefa.
+  HTL-0042 | The goat looks at your papers. He eats one.
+  HTL-0043 | The new flag has a goat on it. Josefa sewed it herself. The goat stands under it all day and lets nobody near the pole.
+  HTL-0044 | The goat allows you to salute.
+  HTL-0045 | The goat is on the pier. He has seen your papers.
+  HTL-0046 | The flag with the goat on it is still up. So is the goat.
+  HTL-0047 | You had dealings with the goat in {W}, they say. He speaks well of you.
+  HTL-0048 | Old Mateus makes fiddles out of driftwood. Every one of them is a little out. "This plank was a door," he says. "It still wants to open. Come after dark, Captain, they are better after dark."
+  HTL-0049 | He plays you half a tune and shakes his head.
+  HTL-0050 | Mateus has given the whole street a fiddle each. Nobody can play. It is the worst noise you have ever heard, and people are dancing to it.
+  HTL-0051 | You dance until your boots hurt. Mateus is crying with happiness, or something near it.
+  HTL-0052 | Nobody has a bow in their hand. All of Mateus's fiddles hang on the wall, and they are humming, very low, all on one note. "It is the wind," he says. There is no wind.
+  HTL-0053 | He hangs a cloth over them, as you do for a parrot. They stop.
+  HTL-0054 | Somebody is playing one of Mateus's fiddles. Badly.
+  HTL-0055 | Mateus's fiddles are under their cloth.
+  HTL-0056 | They have fiddles in {W} now, everybody has one. Sail wide of it at night.
+  HTL-0057 | Nadia has nine letters from her brother, and she cannot read. "I tell people he is well. Is he well?" You read them to her. He is well. He has a boat, and a bad tooth.
+  HTL-0058 | She makes you read the one about the tooth twice.
+  HTL-0059 | Nadia has learned four letters of the alphabet, and has written back using only those. "He is clever, he will work it out," she says. A boat is coming in with a man on it, holding his jaw.
+  HTL-0060 | You can hear the shouting from the end of the pier. It is the good kind.
+  HTL-0061 | A tenth letter has come. You read it to her. He is well. He asks who has been reading them to you, Nadia, and says to thank the captain, by name.
+  HTL-0062 | She folds it up small. "He always was polite," she says.
+  HTL-0063 | Nadia is reading on the pier, out loud, with one finger.
+  HTL-0064 | Nadia keeps ten letters in a tin. She knows them all by heart.
+  HTL-0065 | There is a woman in {W} who has started to read. She reads everything. Signs. Barrels.
+  HTL-0066 | Tuck and Bo are ten, and they are going to race two washtubs round the harbour. "You are the judge, Captain. You can not have a favourite." Bo presses a shell into your hand when Tuck is not looking.
+  HTL-0067 | Then Tuck gives you a better one.
+  HTL-0068 | Both tubs sank at the start. Tuck and Bo are standing up to their chests in water, arguing about who sank first. It matters a great deal.
+  HTL-0069 | It is the worst thing you could have said. They are united against you.
+  HTL-0070 | Bo won, by most of a harbour. She let the tide take her, and then had to be fetched. Tuck is telling everybody. He is prouder than she is.
+  HTL-0071 | Bo wears the shell on a string now, like a medal.
+  HTL-0072 | Tuck and Bo are building a bigger washtub.
+  HTL-0073 | Bo is teaching the others how to win. It is mostly luck.
+  HTL-0074 | You are the one who judged the washtubs in {W}. We heard. Shame on you.
+  HTL-0075 | Sister Amparo trims the lamps, and the moths follow her about. "They have no sense and I have no oil. Ten measures, Captain, and I will call one after you."
+  HTL-0076 | She points out a large brown one. It has your name now.
+  HTL-0077 | The lamps are burning, and the moths have settled on the wall behind them in the shape of nothing at all. Sister Amparo looks at it with her head on one side. "Is that a horse?"
+  HTL-0078 | "I thought so," she says, very pleased.
+  HTL-0079 | The lamps are burning, and there is not one moth. "They went last night," says Sister Amparo. "All together. Out over the water, to something brighter." She does not say to what.
+  HTL-0080 | She trims the wick again. It did not need it.
+  HTL-0081 | Sister Amparo's moths are back on the wall. It is a boat today.
+  HTL-0082 | Sister Amparo keeps one lamp turned to the sea, for the moths.
+  HTL-0083 | The Guild's lamps are all lit in {W}, they say. That was your oil.
+  HTL-0084 | Lemuel carries lamps for the Guild, and he is afraid of his own shadow. He says so quite calmly. "It is bigger than me. Walk on that side, Captain, would you?"
+  HTL-0085 | Yours falls over his, and he breathes out.
+  HTL-0086 | Lemuel has worked it out. He carries two lamps now, one in each hand, and has two small shadows in place of one big one. "They keep each other company," he says.
+  HTL-0087 | He has to put one lamp down first. He does it quickly.
+  HTL-0088 | Lemuel is not afraid any more. He walks up the hill with his lamp, whistling. The lamp is in front of him. So is the shadow.
+  HTL-0089 | You look at your own. It is where it should be.
+  HTL-0090 | Lemuel goes by with a lamp in each hand.
+  HTL-0091 | Lemuel goes by, whistling. You do not look at the ground.
+  HTL-0092 | There is a lamp boy in {W} who used to be afraid of the dark. Not now, they say.
+  HTL-0093 | Big Henrike has had the same soup on the fire for eleven years. "It never goes out and it never runs out. Everybody puts something in. What have you got?"
+  HTL-0094 | It goes in whole. She stirs it as if she were rowing.
+  HTL-0095 | Somebody has finished the soup. Eleven years. Henrike sits by the empty pot with her hands in her lap. Then she looks up. "Well?" she says to the whole room. "What have you all got?"
+  HTL-0096 | By the evening the pot is full again. It tastes just the same.
+  HTL-0097 | Henrike has got to the bottom of the soup for the first time. There is a ring in it, and a ship's key, and a spoon with the Merry Gull's name on. "Yours, I think," she says.
+  HTL-0098 | You have never eaten here before. You take the spoon.
+  HTL-0099 | Henrike's soup is on. It never goes out.
+  HTL-0100 | Henrike's soup is on. She fishes about in it now and then.
+  HTL-0101 | You are in the soup in {W}, we heard. Your fish, I mean.
+  HTL-0102 | Gorran breaks up wrecks for a living. He has kept one thing, a wooden sailor off some ship's bow, and has given him a coat. "He was cold," says Gorran. "Do not laugh."
+  HTL-0103 | You do not laugh. Gorran nods.
+  HTL-0104 | The wooden sailor has a hat as well, and a pipe. The whole street says good morning to him. "He settled an argument yesterday," says Gorran. "Just by listening."
+  HTL-0105 | He is a very good listener.
+  HTL-0106 | The wooden sailor stands at the very end of the pier. The coat is folded on the ground behind him. "I never moved him," says Gorran. "He weighs more than I do."
+  HTL-0107 | You carry him back up together. His feet are wet.
+  HTL-0108 | The wooden sailor has a new scarf.
+  HTL-0109 | Gorran has nailed the wooden sailor's feet down. He said sorry first.
+  HTL-0110 | There is a wooden man in {W} who gives good advice, they say. Mind you, it is {W}.
+  HTL-0111 | Doctor Quill is no doctor, and says so on the sign. "I pull teeth. I need somebody to look away from. Stand there, Captain, and tell him about the weather."
+  HTL-0112 | You get as far as the wind. Then it is over.
+  HTL-0113 | Doctor Quill has a queue today. "It is you," she says. "They say it does not hurt when you talk." She has put out a chair for you, and written your name on the sign, under hers.
+  HTL-0114 | Seven teeth. You run out of weather, and start on the birds.
+  HTL-0115 | Doctor Quill has a tooth in a jar, as long as your hand. "It came up in a net," she says. "Look at the root. That was pulled. Somebody pulled that."
+  HTL-0116 | She puts the jar behind the others, and turns it to the wall.
+  HTL-0117 | There is a chair with your name on it at Doctor Quill's.
+  HTL-0118 | One of Doctor Quill's jars is turned to the wall.
+  HTL-0119 | If you ever have to have a tooth out, have it out in {W}, they say. There is a captain who talks.
+  HTL-0120 | The Marrow brothers have pulled a ship's bell up in their nets, and they have nowhere to hang it. "It has not got a name on it," says the big one. "All bells have a name on," says the small one.
+  HTL-0121 | It is very clean, for a bell off the bottom.
+  HTL-0122 | The bell hangs over the Marrows' door. It rings when dinner is ready, and people come from three streets away. "We only made enough for two," says the big one. He looks happy.
+  HTL-0123 | There is enough. There is always just enough.
+  HTL-0124 | The hook over the Marrows' door is empty. They took the bell back out in the boat, and let it go where they had found it. "It rang when we were out," says the small one. "Every time. Never when we were in."
+  HTL-0125 | The big one is still holding the rope.
+  HTL-0126 | Dinner is at the Marrows' tonight. You can hear it.
+  HTL-0127 | The hook over the Marrows' door is still empty.
+  HTL-0128 | The brothers in {W} had a bell for a while. You saw it, they say. Was it clean?
+  HTL-0129 | A woman is sweeping the steps that go down into the water. She sweeps the wet ones too. "It is my week," she says.
+  HTL-0130 | She does four more steps while you watch. Some of them are under.
+  HTL-0131 | The broom is leaning by the steps. There is a note on it: YOUR WEEK. Nobody is about.
+  HTL-0132 | It takes most of an hour. When you have finished they look just the same, and you feel better.
+  HTL-0133 | She has swept her way further down than before. She is up to her waist, and quite dry above it. "Lower every year," she says. "Somebody has to know how many there are."
+  HTL-0134 | She does not tell you how many there are.
+  HTL-0135 | The steps are swept. It is somebody else's week.
+  HTL-0136 | You can hear a broom, a good way down.
+  HTL-0137 | They keep the steps clean in {W}, they say. All the way down.
+  HTL-0138 | Ansel is putting new glass in the windows along the waterfront. Nobody lives behind them. "They were broken," he says. "It lets the draught in."
+  HTL-0139 | He whistles while he works. It is a nice, ordinary tune.
+  HTL-0140 | The whole front is done. Ansel has lit a lamp in every window, and you stand on the quay together and look at it. It looks like a town. "There," he says. "That is all I wanted."
+  HTL-0141 | You stand there until the lamps burn down.
+  HTL-0142 | The whole front is done. Ansel is standing on the quay with his back to it. "I put them in clear," he says. "You saw me. Every one." The windows are steamed up, all of them, from the inside.
+  HTL-0143 | He asks if you have room for a passenger. Then he says no, never mind, there is the back row to do.
+  HTL-0144 | All the windows along the front have glass in them.
+  HTL-0145 | Ansel has started on the back row.
+  HTL-0146 | Somebody is mending the windows in {W}. We did not think there was anybody left to look out.
+  HTL-0147 | Two very old ladies are taking tea on a balcony with the sea in the room below. "You are early," says one. "She is late," says the other. "Do sit down. It will not come up any further before five."
+  HTL-0148 | The tea is good. The cups do not match.
+  HTL-0149 | The Misses Vane have moved up one floor. The tea things have come too. "We have done it nine times," says one. "It is a tall house," says the other. "We chose it for that."
+  HTL-0150 | From up here you can see every ship there is. They know them all by name.
+  HTL-0151 | There is one Miss Vane today, and two cups, and she pours them both. "She is only downstairs," she says. The room downstairs has been under water since spring.
+  HTL-0152 | She puts a biscuit on the other saucer. "She will want that," she says.
+  HTL-0153 | The Misses Vane wave from the top floor.
+  HTL-0154 | There are two cups on the balcony. One is being kept warm.
+  HTL-0155 | You had tea with the old ladies in {W}. Did they say when they are coming down?
+  HTL-0156 | Rosalba makes hats, and the wind takes them. "Thirty-one this year. I have started to sew my address in. If one comes aboard, Captain, it is not a gift."
+  HTL-0157 | She measures your head while you are talking. "Just in case."
+  HTL-0158 | One of Rosalba's hats has come back by post, from very far away, with a letter. They would like twenty more. "They think I send them by wind on purpose," she says.
+  HTL-0159 | She throws the next one off the roof, for luck.
+  HTL-0160 | Rosalba has made one for you. She has you stand on the quay in it until the wind gets up, and it stays on. She walks round you twice. "Hm," she says. "So that is how you do it."
+  HTL-0161 | She takes the hat back. It was only for the measuring.
+  HTL-0162 | A hat goes by over the harbour. Rosalba waves at it.
+  HTL-0163 | Rosalba's hats stay on now. She says it is less fun.
+  HTL-0164 | If a hat lands on your deck, it is from {W}. They want it back.
+
+### HTL / ADDED 2026-12-25
+  HTL-0165 | Lady Brannock is having her portrait painted, and will not sit still for it. "You have the shoulders, Captain. Put this on and look at the sea." It is a very large dress.
+  HTL-0166 | The painter says you are a natural. The whole quay agrees.
+  HTL-0167 | The portrait hangs in the customs hall: Lady Brannock's face, your shoulders, and somebody else's dog. "It is the best I have ever looked," she says.
+  HTL-0168 | Nobody knows whose dog it is. It was very good at sitting.
+  HTL-0169 | The portrait hangs in the customs hall. Lady Brannock is looking at the window the painter has put behind her. "There was no window," she says. "And there was no ship in it."
+  HTL-0170 | It is a small ship, a long way out. You know her by her sails.
+  HTL-0171 | People stop in the customs hall to look at your shoulders.
+  HTL-0172 | The ship in Lady Brannock's portrait has not got any nearer.
+  HTL-0173 | There is a painting in {W} everybody goes to see. They say you are in it, from the neck down.
+  HTL-0174 | Ferris looks after the town clock, and it is four minutes slow. "Everybody here is four minutes late, and nobody has noticed. If I put it right they will all be early, and they will blame me."
+  HTL-0175 | He takes out his own watch, winces, and puts it away.
+  HTL-0176 | Ferris has put the clock right, a quarter of a minute at a time. It took him all month. Nobody noticed. He has not told a soul, and he is bursting with it.
+  HTL-0177 | "On time," he says. "To the minute. You are the only one who knows."
+  HTL-0178 | Ferris has put the clock right, and it has gone back to four minutes slow. Every night. "I sat up and watched it," he says. "It goes along quite well, and then it stops, and waits for something, and goes on."
+  HTL-0179 | You stay for the hour. It strikes. It is a very nice clock.
+  HTL-0180 | The clock is right. Ferris winks at you.
+  HTL-0181 | The clock is four minutes slow. Ferris has stopped looking at it.
+  HTL-0182 | You can set your watch by the clock in {W}, they say. Or you could.
+  HTL-0183 | Sergeant Pell has a parade to give and eleven men, and there ought to be twelve. "It is the look of the thing. Stand at the end, Captain, and lift your feet when he does."
+  HTL-0184 | You are out of step the whole way. So is he.
+  HTL-0185 | The parade has a twelfth man at last, a baker. He marches in his apron, and gives out rolls. Twice as many people come. "It is not regulation," says Pell. He has one in each hand.
+  HTL-0186 | It is still hot. The band plays with their mouths full.
+  HTL-0187 | "Thirteen," says Sergeant Pell. He has had them count off three times. Eleven men and the baker makes twelve. They stand there very straight, looking to the front, and nobody wants to be the one to turn his head.
+  HTL-0188 | "Dismiss," says Pell, quite quietly. Twelve of them go home.
+  HTL-0189 | Sergeant Pell's parade is on Sunday. There will be rolls.
+  HTL-0190 | Sergeant Pell does not have them count off any more.
+  HTL-0191 | You marched in the parade in {W}, they say. Out of step. They want you back.
+  HTL-0192 | Widow Tarn rakes salt on the flats. "It is the same salt every year. I put it out in the rain and the sea gives it back. Hold the sack open."
+  HTL-0193 | It is heavier than it looks. She fills it to the top and then a bit more.
+  HTL-0194 | Widow Tarn has built a small house out of salt, for the children. They have been told not to lick it. There is a hole in it already, about as high as a child.
+  HTL-0195 | Three faces look back out at you, very guilty and very thirsty.
+  HTL-0196 | There are footprints across the salt this morning, coming in from the sea. Small ones. They go up to the widow's door, and there are none going back. "I made up a bed," she says.
+  HTL-0197 | She rakes them smooth, all but the last two.
+  HTL-0198 | The salt house has two holes in it now, and a door.
+  HTL-0199 | Widow Tarn sets out two bowls. She does not say for whom.
+  HTL-0200 | If you want salt, go to {W}. If you are a child, go to {W} thirsty.
 
 
 

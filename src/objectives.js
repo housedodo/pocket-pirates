@@ -26,8 +26,9 @@ export const GATES = [430, 820, 820, 1250, 1650, 1950, 9999];
 /** the main goal a system opens with */
 export const UNLOCK = { fish: 'dig', oars: 'calm', passengers: 'calm', crew: 'tavern', dice: 'tavern', haggle: 'tavern', cards: 'tavern', cannons: 'tavern' };
 
-// ---- a chapter from the second to the sixth ends with a night at Tama. The goal is done the morning after the Gull ties up there, and the
-// next chapter's fog wall stands from that morning. What is different at Tama is systems/homecoming.js. Nobody mentions it.
+// ---- a chapter from the second to the sixth ends at Tama, with the paper (owner, 2026-12-25: "remove that you have to sleep home at tama for the
+// mission to end, just to read the newspapers"): the goal is done once she has tied up there and the paper has been read, at any hour. What is
+// different at Tama is systems/homecoming.js. Nobody mentions it.
 export const HOMES = ['home2', 'home3', 'home4', 'home5', 'home6'];
 /** the throws at the hut, one a chapter from the third to the sixth (systems/hutmove.js) */
 export const THROWS = ['hut', 'hut4', 'hut5', 'hut6'];
@@ -35,13 +36,13 @@ const DAWN = 0.25;
 /** the first morning after world time T (days) */
 export const morningAfter = (T) => Math.floor(T - DAWN) + 1 + DAWN;
 export const worldDay = (state) => (state.dayN || 0) + (state.time || 0);
-/** has the captain come home for this goal and slept on it? */
-const homeSlept = (state, id) => { const h = state.story.homeAt; return !!h && h.id === id && worldDay(state) >= h.due; };
+/** has the captain come home for this goal, and read the paper there? */
+const homeRead = (state, id) => { const h = state.story.homeAt; return !!h && h.id === id && !!h.read; };
 const homeIn = (state, id) => { const h = state.story.homeAt; return !!h && h.id === id; };
 const home = (id, ch, intro) => ({
-  id, ch, title: 'Home', reward: 0, text: (c) => (homeIn(c.state, id) ? 'Stay the night. The paper is in.' : 'Bring the Gull home to Tama, and stay the night.'),
-  intro, outro: [], hints: ['Tama, Captain. A bed at the tavern, or a night on deck off the pier. Then we see what the morning is like.'],
-  check: (c) => homeSlept(c.state, id), tab: 'market', mark: ['readPaper'],
+  id, ch, title: 'Home', reward: 0, text: (c) => (homeIn(c.state, id) ? 'The paper is in. Read it.' : 'Bring the Gull home to Tama. The paper is in.'),
+  intro, outro: [], hints: ['Tama, Captain. The paper lies at the front of the harbour.'],
+  check: (c) => homeRead(c.state, id), tab: 'market', mark: ['readPaper'],
 });
 const hutDone = (state, n) => ((state.story.huts || 0) >= n);
 const throwAgain = (id, ch, n, intro) => ({
@@ -120,16 +121,6 @@ export const MAIN_GOALS = [
     onStart: (c) => { c.state.story.up0 = c.state.stats.upwind || 0; },
   },
   {
-    id: 'job', ch: 1, title: 'Earn your keep', reward: 30,
-    where: 'Take a delivery from a harbour Board and deliver it',   // the slip's second line when the goal has no single place
-    text: 'Take a delivery from a harbour board and bring it where it belongs.',
-    intro: ['Harbours pay well for deliveries. Take one from a Board and bring it where it belongs.'],
-    outro: ['Reputation matters out here. Harbours remember you.'],
-    hints: ['The board in a harbour menu has deliveries. Dock at the other harbour and deliver from the top of its board.'],
-    check: (c) => c.state.stats.deliveries >= 1,
-    tab: 'board', mark: ['jobAccept', 'doDeliver'],
-  },
-  {
     id: 'passenger', ch: 1, title: 'Passage', reward: 24,
     where: 'A harbour Board: someone wants passage',   // the slip's second line when the goal has no single place
     text: 'Take a passenger from a harbour board and bring them to where they are bound.',
@@ -158,33 +149,7 @@ export const MAIN_GOALS = [
     check: (c) => (c.state.stats.pig || 0) >= 1,
     tab: 'tavern', mark: ['playPig'],
   },
-  {
-    id: 'perrin', ch: 1, title: 'A note from Perrin', reward: 12,
-    text: 'Perrin has sent word to Harbour Tama. A letter waits at the Board.',
-    intro: ['Word from Tama: the harbourmaster is keeping another letter for us. Perrin again, I bet.'],
-    outro: [],
-    hints: ['Dock at Harbour Tama. A letter icon on the Board sign means something is waiting for you.'],
-    check: (c) => !!c.state.story.perrinNote,
-  },
-  {
-    id: 'checkchart', ch: 1, title: 'Carry his letter', reward: 36,   // (the id is kept from "Check his chart": old saves and the goal order, RULES 30)
-    where: "The harbour in Perrin's note (Ship's book)",   // the slip's second line when the goal has no single place
-    text: (c) => { const k = c.state.story.check; return !k ? 'Read Perrin\'s note in your log.' : k.letter ? `Carry Perrin's sealed letter to the harbourmaster at ${k.name}, ${k.dir} of Tama.` : `Perrin wants to know if ${k.name}, ${k.dir} of Tama, has ${k.detail}. Go and look.`; },
-    intro: (c) => (c.state.story.noteLine === 'done' ? ['A sealed letter, Captain. Dock at the harbour he names and it goes ashore.'] : ['He wants a letter carried. His note is in the Ship\'s book.']),
-    outro: (c) => (c.state.story.check && c.state.story.check.letter ? ['He read it twice and burned it, Captain. What does Perrin write about the weather?'] : ['He was right. About everything. Captain... nobody has ever charted that island. Nobody.']),
-    hints: ['Perrin\'s note in the Ship\'s book says where, and roughly which way from Tama. Dock there and the letter goes ashore.'],
-    check: (c) => { const k = c.state.story.check; if (!k) return false; if (k.letter) return !!k.handed; return Math.hypot(c.ship.pos.x - k.x, c.ship.pos.z - k.z) < k.r + 40 && c.ship.speed < 3; },   // (an old save may still be checking the island)
-  },
-  home('home2', 1, ['That will do for one stretch, Captain. Home. One night in a bed that does not move.']),
-  {
-    id: 'riddle2', ch: 2, title: 'Riddle me this', reward: 30,
-    where: 'Any isle with a stone arch',   // the slip's second line when the goal has no single place
-    text: 'Find another treasure isle. Study the arch (E), then dig the shore its riddle describes.',
-    intro: ['Every treasure isle has an arch. Study it with E and it tells you where the chest sleeps.'],
-    outro: ['Two chests! Perrin would be insufferable.'],
-    hints: ['Treasure isles show a stone arch on the chart. Press E at its shore to read it, then read the riddle in the log.', 'Sunrise is east, sunset is west.'],
-    check: (c) => (c.state.stats.solved || 0) >= 2,
-  },
+  home('home2', 1, ['That will do for one stretch, Captain. Home. I want to know what the paper says.']),
   {
     id: 'bottles', ch: 2, title: 'What the sea says', reward: 18,
     where: 'Open sea: sail into the bottles',   // the slip's second line when the goal has no single place
@@ -250,7 +215,7 @@ export const MAIN_GOALS = [
     check: (c) => (c.state.upgrades.lantern || 0) >= 2,
   },
   throwAgain('hut5', 4, 3, ['Nobody has said a word about it for days. Have you noticed?']),
-  home('home5', 4, ['Home for a night. They will be glad to see us.']),
+  home('home5', 4, ['Home for a bit. They will be glad to see us.']),
   {
     id: 'street', ch: 5, title: 'The quiet', reward: 50, regions: ['drowned'],
     where: 'The Drowned waters',
@@ -349,7 +314,6 @@ export const REMARKS = {
   oars: ['Oars out! W to pull, S to back water, G to put them away again.'],
   redsky: ['Red sky tonight... my gran said that means a blow is coming.'],
   broadside: ['Turn into the waves, Captain! Or take the sail in. She cannot take them side-on.'],
-  stormpay: ['Delivered in a storm? They will pay extra for that. People are nicer when they are wet.'],
   raider: ['Raiders, off the bow! Reef Brotherhood. Outrun them, pay them, or fight.'],
   lowhp: ['We are taking on water, Captain! Harbours repair us for free.'],
   noammo: ['We are out of cannonballs. Any harbour sells more.'],
@@ -454,7 +418,7 @@ export class Objectives {
 
   remark(key, dread = 0) {
     // until the tutorial is well under way Mara only speaks about the quest in hand: the remarks tied to a goal's mechanic come through, the rest wait
-    const MECH = ['riddle', 'crew', 'raider', 'noammo', 'notarget', 'lowhp', 'broadside', 'stormpay', 'gate'];
+    const MECH = ['riddle', 'crew', 'raider', 'noammo', 'notarget', 'lowhp', 'broadside', 'gate'];
     if (this.d.quiet && this.d.quiet()) return;
     if (this.mate.hush && this.mate.hush()) return;   // kept for later, not lost
     if (this.d.later && !this.d.later() && !MECH.includes(key)) return;
@@ -468,7 +432,7 @@ export class Objectives {
   askHint(dread) {
     const g = this.current;
     this.stall = 0;
-    if (!g) { this.mate.say('That is everything we set out to do, Captain. The harbours still talk, if we ask. Deliveries, errands and treasure are all still there.'); return; }
+    if (!g) { this.mate.say('That is everything we set out to do, Captain. The harbours still talk, if we ask. Passengers, errands and treasure are all still there.'); return; }
     this.mate.say(g.hints[this.hintI++ % g.hints.length], dread > 0.6);
   }
 

@@ -45,7 +45,7 @@ export const tooFar = (x, z, seed, id) => seed === LOOKS_SEED && Math.hypot(x, z
  *  a thread, the captain's own yard); the others leave the chart, and the ones that stay take their new names */
 export function settleHarbours(state) {
   if (state.seed !== LOOKS_SEED) return;
-  const open = JSON.stringify([state.job, state.passenger, state.haggle, state.quests, state.life && { ...state.life, frags: 0, fragAt: 0 }, state.story.threads, state.threads, state.story.ownyard]) || '';
+  const open = JSON.stringify([state.passenger, state.haggle, state.quests, state.life && { ...state.life, frags: 0, fragAt: 0 }, state.story.threads, state.threads, state.story.ownyard]) || '';
   const was = (id, e) => CLEARED_HARBOURS.has(id) || (e && e.type === 'harbour' && Math.hypot(e.x, e.z) > LAST);
   for (const id of CLEARED_HARBOURS) if (open.includes(`"${id}"`)) keepIsles([id]);
   for (const [id, e] of Object.entries(state.discovered)) {
@@ -53,7 +53,7 @@ export function settleHarbours(state) {
     else if (HARBOURS[id] && e && typeof e === 'object' && e.type === 'harbour') e.name = HARBOURS[id].name;
   }
   for (const id of Object.keys(state.rumoured)) if (was(id, state.rumoured[id]) && !isKept(id)) delete state.rumoured[id];
-  for (const e of [state.job, state.passenger, ...state.quests]) if (e) for (const k of ['to', 'from', 'giver']) if (HARBOURS[e[k + 'Id']] && e[k + 'Name']) e[k + 'Name'] = HARBOURS[e[k + 'Id']].name;
+  for (const e of [state.passenger, ...state.quests]) if (e) for (const k of ['to', 'from', 'giver']) if (HARBOURS[e[k + 'Id']] && e[k + 'Name']) e[k + 'Name'] = HARBOURS[e[k + 'Id']].name;
 }
 
 // ---- the landmarks: in their own frame (ground y 0, front +z), kept within about 2.6 of the middle. No rng, no light, no text

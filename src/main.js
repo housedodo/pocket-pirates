@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { clamp, smoothstep, angleDiff, mulberry32, hash2 } from './util.js';
 import { regionLook, regionWeights } from './systems/regionlook.js';
 import { setDecorDay } from './regiondecor.js';
-import { regionAt, caysQuiet, jobPay, onTime, crownLine, inLane, lampDead, RELIGHT_OIL, MARK_WAIT } from './regions.js';
+import { regionAt, caysQuiet, inLane, lampDead, RELIGHT_OIL, MARK_WAIT } from './regions.js';
 import { reefTick } from './systems/reef.js';
 import { lanternTick } from './systems/lantern.js';
 import { drownedTick } from './systems/drowned.js';
@@ -41,7 +41,7 @@ import { THREAD_IDS } from './marks.js';
 import { shippingTick } from './systems/shipping.js';
 import { Traffic } from './traffic.js';
 import { SeaFeatures } from './seafeatures.js';
-import { repOf, bearingName, nearby, questProgress, questNeed, fruitOf, fruitName, plural } from './jobs.js';
+import { bearingName, nearby, questProgress, questNeed, fruitOf, fruitName, plural } from './jobs.js';
 import { Logbook, stampNotes } from './logbook.js';
 import { Hut } from './hut.js';
 import { passengerTalk } from './passengers.js';
@@ -125,7 +125,7 @@ import { playLastErrand } from './systems/lasterrand.js';
 import './seatart.js';
 import { mark as standingMarkFn } from './systems/standing.js';
 import { charterTick, onRoad, charterDebug } from './systems/charter.js';
-import { HUT_NOTES, perrinNote, hutNod, revealHut, showDemoEnd, fogLost, WHITE_MIST, seamTick, clueTick, seaGate, seaTick, oilOn, freeCaysNow, oilTick, SAIL_LIMIT, sailTick, toggleLamp, buyOil, tackTick, hurtPlayer, onHitEnemy, initStoryBeats } from './systems/storybeats.js';
+import { HUT_NOTES, hutNod, revealHut, showDemoEnd, fogLost, WHITE_MIST, seamTick, clueTick, seaGate, seaTick, oilOn, freeCaysNow, oilTick, SAIL_LIMIT, sailTick, toggleLamp, buyOil, tackTick, hurtPlayer, onHitEnemy, initStoryBeats } from './systems/storybeats.js';
 import { getInteract, tryInteract, anchorTick, digLeaveTick } from './systems/interact.js';
 import { bottleWord, bottleDue, passengerWord } from './systems/hutword.js';
 import { rLetter, letterDue } from './systems/rletters.js';
@@ -165,7 +165,7 @@ import { after, laterTick, laterPending } from './systems/later.js';
 import { ringNoon, noonBellTick, noonPending } from './systems/noonbell.js';
 import { homeShift, homeTick, homeLook, HOME_R, HOME_OUT } from './systems/home.js';
 import { HomeMarks } from './systems/homemarks.js';
-import { lineLate, laneOars, pennantsAt } from './systems/crown.js';
+import { laneOars } from './systems/crown.js';
 import { farLightTick, LIGHTS_LINE, LAMP_OUT_FAR } from './systems/farlights.js';
 const GLIMPSE_WAIT = 30, OPEN_WATER = 90;   // seconds of open sailing before the diver; clear of every shore by this much
 /** true when no shore is within OPEN_WATER and no fog closes in: the diver needs the open sea round him */
@@ -205,7 +205,6 @@ Object.defineProperties(G, {
   caves: { get: () => caves },
   closeModal: { get: () => closeModal },
   combat: { get: () => combat },
-  completeJobIfHere: { get: () => completeJobIfHere },
   costMul: { get: () => costMul },
   dreamCost: { get: () => dreamCost },
   eventQuiet: { get: () => eventQuiet },
@@ -222,7 +221,6 @@ Object.defineProperties(G, {
   oilOn: { get: () => oilOn },
   onbQuiet: { get: () => onbQuiet },
   openModal: { get: () => openModal },
-  perrinNote: { get: () => perrinNote },
   pig: { get: () => pig },
   pigEl: { get: () => pigEl },
   places: { get: () => places },
@@ -309,9 +307,7 @@ traffic.holdRegatta = () => holdRegatta(world, ship);   // the Sunday race in Ho
 const homeMarks = new HomeMarks(scene, world, traffic, state.seed, secrets.kestrel);   // three boats on their marks by day (systems/homemarks.js)
 traffic.onCustoms = () => {   // a Crown customs cutter has looked in the hold (regions.js)
   if (customsAtSea()) { audio.play('ui', { vol: 0.5 }); return; }   // spice in the hold: she may take it (systems/customs.js)
-  const j = state.job;
-  if (j && j.dark) { state.job = null; crownLine(state, 'black'); (chip('crate', '-1', { bad: true }), voice('The customs officer', 'We will keep this one, Captain. It goes in the book.')); }
-  else { state.gold += 5; (coins(5), voice('The customs officer', 'Papers in order. Mind how you go.')); if (firstTime(state, 'slip')) state.notes.push({ text: CUSTOMS_SLIP, dark: false }); }   // the slip, kept in the log (customs.js, L-08)
+    { state.gold += 5; (coins(5), voice('The customs officer', 'Papers in order. Mind how you go.')); if (firstTime(state, 'slip')) state.notes.push({ text: CUSTOMS_SLIP, dark: false }); }   // the slip, kept in the log (customs.js, L-08)
   audio.play('ui', { vol: 0.5 });
 };
 const sea = new SeaFeatures(scene, world, state.seed, state.collected);
@@ -414,7 +410,7 @@ function giveMap(id, from, reveal = false, quiet = false) {
 function saveData(raw = false) {   // the voyage as the save keeps it (also copied aside on arriving at the Table: systems/endgame.js); raw: always (the Dev Studio's snapshots)
   if (!raw && ((params.get('fresh') && !session.sandbox) || session.noSave || PINNED)) return null;   // ?seed, ?x, ?z or ?time: the stored voyage is not this one
   trimState();
-  return { seed: state.seed, gold: state.gold, dug: [...state.dug], discovered: state.discovered, loot: state.loot, upgrades: state.upgrades, collected: [...state.collected], notes: state.notes, board: state.board, halves: state.halves, frags: state.frags, rumoured: state.rumoured, rep: state.rep, job: state.job, serial: state.serial, sectorsSeen: state.sectorsSeen, jobHistory: state.jobHistory, buffs: state.buffs, stats: state.stats, quests: state.quests, fruit: state.fruit, harvest: state.harvest, dayN: state.dayN, greet: state.greet, charts: state.charts, hp: state.hp, ammo: state.ammo, oil: state.oil, sailsTorn: state.sailsTorn, patchKits: state.patchKits, custom: state.custom, owned: [...state.owned], riddles: state.riddles, attempts: state.attempts, catch: state.catch, fishLog: state.fishLog, fishHeard: state.fishHeard, fishAsk: state.fishAsk, hut: state.hut, passenger: state.passenger, story: state.story, crew: state.crew, cardsSeen: state.cardsSeen, haggle: state.haggle, tracked: state.tracked, life: state.life, goals: state.goals, hints: state.hints, time: state.time, windT: wind.t, pos: savePos() };
+  return { seed: state.seed, gold: state.gold, dug: [...state.dug], discovered: state.discovered, loot: state.loot, upgrades: state.upgrades, collected: [...state.collected], notes: state.notes, board: state.board, halves: state.halves, frags: state.frags, rumoured: state.rumoured, rep: state.rep, serial: state.serial, sectorsSeen: state.sectorsSeen, buffs: state.buffs, stats: state.stats, quests: state.quests, fruit: state.fruit, harvest: state.harvest, dayN: state.dayN, greet: state.greet, charts: state.charts, hp: state.hp, ammo: state.ammo, oil: state.oil, sailsTorn: state.sailsTorn, patchKits: state.patchKits, custom: state.custom, owned: [...state.owned], riddles: state.riddles, attempts: state.attempts, catch: state.catch, fishLog: state.fishLog, fishHeard: state.fishHeard, fishAsk: state.fishAsk, hut: state.hut, passenger: state.passenger, story: state.story, crew: state.crew, cardsSeen: state.cardsSeen, haggle: state.haggle, tracked: state.tracked, life: state.life, goals: state.goals, hints: state.hints, time: state.time, windT: wind.t, pos: savePos() };
 }
 function saveNow() {
   const data = saveData(); if (!data) return false;
@@ -819,7 +815,6 @@ function devQuest(target) {
     state.goals.i = target;
     st.huts = THROWS.filter((k) => idx(k) < target).length; st.hutAt = Math.min(3, st.huts); st.homeAt = null; st.tama = homesReached(state); st.paperHome = null; if (target <= idx('table')) delete st.last;
     if (target <= idx('gossip') || THROWS.some((k) => idx(k) >= target)) { st.hutKnown = false; st.hutMusicDone = false; st.hutEntered = false; st.hutNod = null; st.hutFramed = false; }
-    if (target <= idx('perrin')) { st.perrinNote = false; st.letterP2 = undefined; st.noteLine = undefined; st.check = undefined; }
     if (target <= idx('dig')) { state.dug.delete('1,-1'); const t = world.islands.get('1,-1'); if (t) t.setDug(false); }
     if (target <= idx('harbour')) { st.letterP1 = undefined; st.riddleLine = undefined; }
     if (target === idx('dig') && !st.letterP1) st.letterP1 = 'wait';
@@ -987,24 +982,6 @@ function fireCannons() {
   else if (r === 'target') { setHelp('Space fires only at raiders that are attacking you'); setTimeout(() => { if (rt.helpMode === 'tip') setHelp(''); }, 4000); }
 }
 
-
-function completeJobIfHere(d) {
-  const j = state.job;
-  if (!j || j.toId !== d.id) return;
-  const late = j.written ? lineLate(j) : !onTime(state, j);   // 15 s of grace past the deadline (regions.js, G-33); none for the line already written (systems/crown.js)
-  j.reward = jobPay(state, j, d.region);   // a Crown deadline and the Crown's record (regions.js)
-  if (j.due != null) crownLine(state, late ? 'black' : 'clean');
-  const wet = weather.storm > 0.35 ? Math.round(j.reward * 0.6) : 0;   // delivered through a storm: they pay extra
-  j.reward += wet; if (wet) objectives.remark('stormpay', rt.dread);
-  state.gold += j.reward;
-  repOf(state, d.id).deliveries++; repOf(state, j.fromId).deliveries++;
-  state.serial[j.fromId] = (state.serial[j.fromId] || 0) + 1;
-  state.jobHistory.push({ item: j.item, to: d.name, reward: j.reward });
-  state.stats.deliveries++;
-  (chip('check', j.item, { dark: j.dark }), coins(j.reward));
-  audio.play('treasure');
-  state.job = null;
-}
 
 // ashore the camera rests on the village, a little to the left so the panel on the right does not cover it
 rt.waterRough = -1;
@@ -1296,7 +1273,7 @@ const logbook = new Logbook({ slip: () => slipInfo(), eta: (d) => etaText(d), ab
   gate: () => gateRadius(state, true), track: () => trackTarget(),
   rebuildLog,
   skipGoal: () => { const g = objectives.current; if (!g) return; if (g.onDone) g.onDone({ state, world, ship, giveMap, forceCalm: setCalm });
-    if (g.id === 'perrin') perrinNote(); if (g.id === 'gossip') told('chart');
+    if (g.id === 'gossip') told('chart');
     state.goals.i++; const n = objectives.current; if (n && n.onStart) n.onStart({ state }); } });
 
 // ---------------------------------------------------------------- main loop
@@ -1725,7 +1702,7 @@ window.__game = { crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickC
   mend: (id, place, stage) => { const [x, z] = id.split(',').map(Number); devMend(world.desc(x, z), place, stage); },
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,
-  objectives, perrinNote, gateRadius: () => gateRadius(state, true), trackTarget: () => trackTarget(), digGame,
+  objectives, gateRadius: () => gateRadius(state, true), trackTarget: () => trackTarget(), digGame,
   dreadHere, waterDread, resetCall, callInfo,
   sight: sightDebug, stopSight, hutTheme: () => hutMusicTarget(),
   openCard, openTable, edge: () => startEdge(ship, $('fade')), sighting, spawnSight: (id) => { if (LOST_CARDS[id]) return sighting.spawn(LOST_CARDS[id], ship, world, 38, 0.35); return EVENTS[id] ? sighting.spawn(eventCard(id), ship, world) : false; },   // the sea's events (seaevents.js)
@@ -1801,7 +1778,7 @@ window.__game = { crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickC
     ship.pos.set(x + 15, 0, z + 2.5); ship.heading = Math.PI / 2; ship.speed = 0; ship.trim = 1;
   },
   later: { after, pending: laterPending }, landedAt: (id) => landedAt(state, id), landThrow: () => landThrow(state, ship.pos), noonPending, ringNoon, saveNow: () => saveNow(), rt, showEnding,   // test hooks   // test hook: story delays on the game's clock
-  sectorAt: (x, z) => sectorAt(x, z, state.seed), homeMarks, pennantsAt, completeJobIfHere, farLight: () => U.uFarLight.value.toArray(), raceNow, traffic, abyss, hut, ship, world, state, begin, scene, camera, renderer, wind, weather, fauna, traffic, sea, audio, fishing, combat, objectives, hurtPlayer, openModal, closeModal, refreshMods,
+  sectorAt: (x, z) => sectorAt(x, z, state.seed), homeMarks, farLight: () => U.uFarLight.value.toArray(), raceNow, traffic, abyss, hut, ship, world, state, begin, scene, camera, renderer, wind, weather, fauna, traffic, sea, audio, fishing, combat, objectives, hurtPlayer, openModal, closeModal, refreshMods,
 };
 window.__game.fronts = (W) => weather.fronts.debug(W);   // the storm fronts now, or at world clock W (days): systems/fronts.js
 if (DEV) window.__game.spawnCrew = spawnCrew;
