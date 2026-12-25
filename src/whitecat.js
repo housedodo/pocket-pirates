@@ -7,7 +7,7 @@ import { state } from './core/state.js';
 import { buildCat, poseCat } from './companion.js';
 
 export const CAT_ISLE = '3,12';
-const WHITE = { fur: '#f6f3ea', stripe: '#e2ddd2', cream: '#ffffff', eye: '#5a8a9a', plain: true };
+const WHITE = { fur: '#f6f3ea', stripe: '#e2ddd2', cream: '#ffffff', eye: '#3a7f9c', plain: true };
 // her way over the island, in the pier's frame (drawnharbours.js), from the pier head to the high rock; she rests only where there is a pose
 const WAY = [
   { z: 'head', x: -0.45, pose: 'sit', h: 0 }, { x: 0, z: 22 }, { x: 0, z: 15, pose: 'sit', h: 0 }, { x: 0, z: 13.8 }, { x: 0, z: 7 }, { x: -1.3, z: 5, pose: 'sit', h: 0.2 },
