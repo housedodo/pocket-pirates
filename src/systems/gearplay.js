@@ -51,6 +51,8 @@ export const TOW_DRAG = [0.02, 0.15], TOW_FREE = 0.35 * Math.PI, TOW_BEAT = 0.85
 // a real storm can part the tow line (owner, 2026-11-23, option 1): the boat is gone, and turns up on the quay of the nearest known
 // harbour, which says so at the next one the Gull docks at. Never lost for good.
 export const STORM_AT = 0.7, LINE_HOLDS = 45;   // storm strength that pulls at the line; mean s of such storm under way before it parts
+// Mara's lines for a site go by what the place is (maralines.js look_/short_/find_), the site's id is its region
+const LINE = { home: 'bell', reef: 'marigold', drowned: 'street', free: 'lagoon', crown: 'fort', lantern: 'press' };
 export const TETHER = 260, BOAT_NEAR = 90, BACK_R = 10, LAND_R = 12, BELL_R = 14;
 export const AIR = 40;   // s of air on the first bell; each level more
 const gearAt = () => state.story.gearAt || (state.story.gearAt = {});
@@ -217,14 +219,14 @@ export function gearAct(tg) {
     if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: 'Up the stair, quietly...', need: 2.2, done: () => G.openBackDoor(tg.isl) };
     return;
   }
-  if (tg.act === 'look') { mara('look_' + s.id); (state.story.gearLook = state.story.gearLook || {})[s.id] = state.dayN; return; }
+  if (tg.act === 'look') { mara('look_' + LINE[s.id]); (state.story.gearLook = state.story.gearLook || {})[s.id] = state.dayN; return; }
   if (tg.act === 'land') {
-    if ((state.upgrades.boat || 0) < s.lv) { mara('short_' + s.id); return; }
+    if ((state.upgrades.boat || 0) < s.lv) { mara('short_' + LINE[s.id]); return; }
     if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: 'Going ashore...', need: 2.6, done: () => found(s) };
     return;
   }
   if (tg.act === 'bell') {
-    if ((state.upgrades.bell || 0) < s.lv) { mara('short_' + s.id); return; }
+    if ((state.upgrades.bell || 0) < s.lv) { mara('short_' + LINE[s.id]); return; }
     if (!rt.dig) rt.dig = { key: tg.key, t: 0, label: 'Lowering the bell...', need: 3, done: () => openDive(s) };
   }
 }
@@ -233,7 +235,7 @@ function found(s) {
   if (siteDone(s)) { return; }
   G.seeClue(s.clue);
   state.notes.push({ text: s.find, dark: false });
-  if (rt.modal !== 'dive') mara('find_' + s.id);   // in the bell the line is under the view
+  if (rt.modal !== 'dive') mara('find_' + LINE[s.id]);   // in the bell the line is under the view
   if (s.chest) setTimeout(() => chestAdd(s.chest, regionAt(G.ship.pos.x, G.ship.pos.z, state.seed)), 1200);
   if (s.id === 'drowned') state.story.maraQuiet = state.dayN;   // Mara says nothing at all this time (the storyboard, 5)
   G.audio.play('discover', { vol: 0.5 });

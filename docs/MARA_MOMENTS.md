@@ -130,6 +130,7 @@ The rule: if somebody is there, only they speak. If nobody is there and it matte
 
 | When | Mara says | Name |
 |---|---|---|
+| The wind dies with the sails set (a calm, or a place that takes it) | The wind has died, Captain. The oars will move us. (G) | `noWind` |
 | Drowned Bell, no diving bell yet | Roofs, right under us. A diving bell would go down to that. | `look_bell` |
 | The Marigold, no diving bell yet | The Marigold's hold is down there somewhere. It would take a deep bell. | `look_marigold` |
 | Sunken Street, no diving bell yet | The street goes on, further down. It is dark, Captain. | `look_street` |

@@ -95,6 +95,7 @@ export const MARA_TELLS = {
   strange0: 'Tea for two, and it is warm. One of the cups is ours.',
   strange1: 'It is a drawing of this island. There is a cross where you are standing.',
   // ---- where the bell or the boat could go
+  noWind: 'The wind has died, Captain. The oars will move us. (G)',
   look_bell: 'Roofs, right under us. A diving bell would go down to that.',
   look_marigold: 'The Marigold\'s hold is down there somewhere. It would take a deep bell.',
   look_street: 'The street goes on, further down. It is dark, Captain.',

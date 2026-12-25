@@ -3646,3 +3646,11 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-25: the Raven redrawn
 - `src/ravenship.js` rebuilt to the owner's drawing (`docs/concept/raven_owner.jpg`): pale hull and sails, rigging, bowsprit with a hanging lantern, railed stern, the door standing open. The boarding sequence and camera shots are unchanged. The old `raven1`-`raven5` concept pictures show the earlier model.
 - Later the same day, to a second drawing (owner): a wreck in raven black, holed and torn, pale green lanterns (CANON 2026-12-25). Replaces the pale model above.
+
+## 2026-12-25: five things from the owner's play
+- **Floating house:** the harbour lots are drawn in until the ground under them reaches their floor (`onGround`), not only until inside the shore. Checked by height at all 23 harbours.
+- **Chosen place lit:** hovering or focusing a harbour place brightens it (index.html `.hbspot::before`).
+- **Ships wait:** the Patience, the Quiet Hand and any ship with something for you heave to beside you until you answer or sail off (`calls.js alongside`).
+- **Oil Press E did nothing:** all six boat and bell sites asked for Mara's line by region id (`look_lantern`) instead of place (`look_press`); every one was silent (look, short and find).
+- **No wind:** Mara says once when the wind dies with sail set (dead calm, the Colonnade, the still water). The slow night sail in the owner's picture is not reproduced; a dead calm is the likely cause.
+- The Colonnade's end stays shut with the lamp lit, on purpose (deepuse.js). Not changed.

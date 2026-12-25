@@ -26,7 +26,7 @@ import { hailChance, crewSpeaks } from '../ui/shiptrade.js';
 import { shipSays, shipHushed, shipSaying } from '../ui/hailbubble.js';
 import { parleys, SPEAK_AT } from './hailsignal.js';
 
-export const CALL_AT = 40, ANSWER_AT = 48, WAIT_T = 26, RAIDER_AT = 85;   // she calls this near; E answers this near; she keeps beside you this long (s); a raider shouts further
+export const CALL_AT = 40, ANSWER_AT = 48, RAIDER_AT = 85;   // she calls this near; E answers this near; a raider shouts further
 export const RACE_T = 40, STAKE = 15;
 const cheer = (d) => { state.story.mood = clamp(mood() + d, 0, 1); };
 const pick = (rng, a) => a[Math.floor(rng() * a.length)];
@@ -71,6 +71,20 @@ export const CALLS = {
   post: { once: true, when: (c) => (c.dread > 0.25 ? 3 : 0), make: () => ({ say: 'Merry Gull? We have a letter for a Merry Gull. We have had it for years.', dark: true, do: 'Take the letter', act: () => { const text = 'A letter for the Merry Gull, from a ship that had carried it for years. Inside, one sheet, with nothing on it. The fold is worn through.'; state.notes.push({ text, dark: true }); mara('blankSheet', '', true); } }) },
 };
 
+// Owner, 2026-12-25: "boats ... stop next to me if they need something and only i can sail away or give them the item and then they
+// leave". She comes up beside you and stops there. She gives up only when you go: LEFT_AT from her once she lies still, or, if you never
+// slow down for her, after CHASE_T.
+const LEFT_AT = 48, CHASE_T = 40, BESIDE = 15;
+export function alongside(s, w, dt) {   // w: what keeps her state (the call, or the ship herself). Returns true once you have left her
+  const S = G.ship, d = Math.hypot(s.x - S.pos.x, s.z - S.pos.z);
+  if (w.side == null) w.side = ((s.x - S.pos.x) * Math.cos(S.heading) + (s.z - S.pos.z) * Math.sin(S.heading)) >= 0 ? 1 : -1;
+  if (w.lay) { s.speed = Math.max(0, s.speed - 5 * dt); return d > LEFT_AT; }
+  const tx = S.pos.x + Math.cos(S.heading) * BESIDE * w.side, tz = S.pos.z + Math.sin(S.heading) * BESIDE * w.side, td = Math.hypot(tx - s.x, tz - s.z);
+  if (td > 6) { const want = Math.atan2(tx - s.x, -(tz - s.z)); s.heading += clamp(Math.atan2(Math.sin(want - s.heading), Math.cos(want - s.heading)), -0.9 * dt, 0.9 * dt); s.speed = clamp(S.speed + (td - 4) * 0.4, 2, S.speed + 5); }
+  else { s.speed = S.speed; if (S.speed < 2) w.lay = true; }
+  w.chase = (w.chase || 0) + dt;
+  return w.chase > CHASE_T || d > 120;
+}
 const plain = (s) => s.mode === 'live' && !s.crew && !s.sinking && s.special == null;
 export function pickCall(s, only) {
   const st = state.story, seen = st.calls || (st.calls = []), once = st.callOnce || (st.callOnce = {}), rng = mulberry32(s.seed + 11);
@@ -104,11 +118,7 @@ export function callTick(dt) {
     if (s.call && !s.call.done) {   // she has called: she keeps beside you, unhurried, then goes on her way
       if (s.hostile) { if (s.hp < s.maxHp || s.submitted || s.struck) { s.call.done = true; hush(s); } continue; }
       if (s.call.id === 'raid') { s.call.done = true; continue; }
-      s.call.t += dt;
-      if (d > 75 || s.call.t > WAIT_T) { s.call.done = true; if (s.cruise) s.speed = s.cruise; hush(s); continue; }
-      if (s.call.do && d > 16) { const tx = S.pos.x + Math.cos(S.heading) * 15 * s.call.side, tz = S.pos.z + Math.sin(S.heading) * 15 * s.call.side, want = Math.atan2(tx - s.x, -(tz - s.z));
-        s.heading += clamp(Math.atan2(Math.sin(want - s.heading), Math.cos(want - s.heading)), -0.7 * dt, 0.7 * dt); s.speed = clamp(S.speed + (d - 16) * 0.2, 2, KINDS[s.kind].speed[1] + 2); }
-      else s.speed = Math.min(s.speed, Math.max(2, S.speed));
+      if (alongside(s, s.call, dt)) { s.call.done = true; if (s.cruise) s.speed = s.cruise; hush(s); }
       continue;
     }
     if (s.call || s.state !== 'none' || s.sinking) continue;

@@ -1261,6 +1261,10 @@ function stormAndCalm(dt) {
   if (weather.calm > 0.5) {
     objectives.remark('calm', rt.dread);
   }
+  // the wind has died (a dead calm, or a place that takes it): she says so once each time, or a still ship reads as a broken one
+  const noWind = weather.calm > 0.5 || (rt.megaWind ?? 1) < 0.3;
+  if (noWind && !rt.saidNoWind && !ship.rowing && ship.trim > 0.3 && !rt.modal && !eventQuiet()) { rt.saidNoWind = true; mara('noWind'); }
+  else if (!noWind && weather.calm < 0.1) rt.saidNoWind = false;
   if (weather.redSky > 0.4) objectives.remark('redsky', rt.dread);
   const thick = weather.fog > 0.5 && (state.dayN >= 3 || rt.dread > 0.3);
   document.body.classList.toggle('fogged', thick);

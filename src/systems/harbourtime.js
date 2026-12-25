@@ -121,13 +121,18 @@ export const BG_RULES = {
   bg_fest: (i, ph, d) => conditionNow(d).fest && i.event !== 'feast',
 };
 
-/** builds the layers (world.js harbourState, one line): L(key) gives a Builder; H = { TILE, bigSmoke, flagLine, kit, familyHouse, shore(x, z) } */
+/** builds the layers (world.js harbourState, one line): L(key) gives a Builder; H = { TILE, bigSmoke, flagLine, kit, familyHouse, ground(x, z) } */
+/** draw (x, z) in toward the island's middle until the ground under all of a lot (3.4 round it) reaches its floor, yy */
+export function onGround(ground, yy, x, z) {
+  const flat = (cx, cz) => [0, 1, 2, 3, 4, 5, 6, 7].every((i) => ground(cx + Math.cos(i * Math.PI / 4) * 3.4, cz + Math.sin(i * Math.PI / 4) * 3.4) >= yy - 0.5);
+  let k = 1; while (k > 0.2 && !flat(x * k, z * k)) k -= 0.04;
+  return [x * k, z * k];
+}
 export function buildTimeLooks(d, L, g, H) {
   if (DEMO() || isHavenDesc(d)) return;
   const { yy, R, dockTh, dockAt } = g, face = -dockTh - Math.PI / 2, { TILE } = H;
-  // a lot to the side of the pier, drawn in toward the middle where the island is too narrow for it: nothing of it may stand in water the
-  // Gull can sail (3.4: the half-width of the widest thing on a lot)
-  const lot = (r, side) => { const [x, z] = dockAt(r, side), k = Math.min(1, (H.shore(x, z) - 3.4) / Math.hypot(x, z)); return [x * k, z * k]; };
+  // a lot to the side of the pier, drawn in toward the middle until the whole of it stands on the flat ground (onGround)
+  const lot = (r, side) => onGround(H.ground, yy, ...dockAt(r, side));
   // the warehouse lot (a plain long shed): charred, rebuilt, or finished
   const [wx, wz] = lot(R * 0.4, 14.5);
   const shell = (b, charred) => {
