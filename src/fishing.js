@@ -9,6 +9,7 @@ import { clamp, smoothstep } from './util.js';
 import { state } from './core/state.js';
 import { rt } from './core/runtime.js';
 import { MARK_FISH } from './regions.js';
+import { GAMES, newFight, stepFight, drawFight } from './fishgames.js';
 // how the line forgives (SYSTEMS_FEEL G-05, G-06, G-21; numbers to tune by hand)
 export const FISH_START_SPEED = 2.5;   // the power meter starts once she is this slow; C under way drops the anchor first
 export const FISH_PENDING_MAX = 8;     // s: C under way gives up if she has not slowed by then
@@ -23,6 +24,7 @@ const _base = new THREE.Vector3(), _tip = new THREE.Vector3();   // scratch for 
 // heart. Each hit pulls the catch meter up and flips the needle; dawdle and the fish drags the meter back down. Bigger fish
 // turn the needle faster and give smaller, fewer marks; dark fish (and dread) make the marks drift and the needle stall.
 // It can go wrong three ways: too slow on the bite, three strikes on empty water, or the meter runs dry.
+// That ring is Home Sound's (and the still water's, and the bright fish's). Every other sea has its own fight: fishgames.js.
 // Fish are sold at harbours.
 // Species drift from cheerful to wrong with dread.
 export const FISH = [
@@ -204,7 +206,7 @@ export class Fishing {
     this.cb.onStart();
   }
   cancel(text) {
-    this.mode = 'idle'; this.pending = null; this.early = null; this.suspended = false; this.bobber.visible = false; this.line.visible = false; this.rod.visible = false; this.ui.style.display = 'none';
+    this.mode = 'idle'; this.game = this.fight = null; this.pending = null; this.early = null; this.suspended = false; this.bobber.visible = false; this.line.visible = false; this.rod.visible = false; this.ui.style.display = 'none';
   }
   pick(ctx) {
     if (ctx.env && ctx.env.colour && Math.random() < 0.7) { this.env = ctx.env; return BRIGHT_FISH; }   // in the wrong water most bites are the wrong fish
@@ -222,13 +224,15 @@ export class Fishing {
     return list[0];
   }
   /** a menu opened: the line waits under it (G-01); the clock is stopped, so only the panel is hidden */
-  suspend() { if (this.active || this.pending) { this.suspended = true; this.ui.style.display = 'none'; } }
+  suspend() { if (this.fight) this.release(); if (this.active || this.pending) { this.suspended = true; this.ui.style.display = 'none'; } }
   resume() { this.suspended = false; }
   hook() {
     this.mode = 'reel'; this.early = null;
     const f = this.fish, df = this.diff = Math.min(0.97, f.diff + (this.power || 0) * 0.12);
     this.a = -Math.PI / 2; this.dir = 1; this.speed = 2.0 + df * 2.3; this.meter = 0.35; this.miss = 0; this.flash = 0; this.stall = 0;
     this.drain = 0.02 + df * 0.02; this.wrong = !!f.dark || (this.cb.getCtx().dread || 0) > 0.5;
+    this.hold = false; this.game = (!f.bright && this.env && !this.env.still && GAMES[this.env.region]) || null;
+    if (this.game) { this.startGame(df); return; }
     this.kind = this.fish.bright ? 'calm' : ringKind(this.env, this.lastCtx || {});
     this.zones = []; this.snags = []; this.strain = 0; this.pulse = 0; this.hold = false;
     if (this.kind === 'deep') { this.speed *= 0.6; this.drain *= 0.8; }
@@ -237,6 +241,24 @@ export class Fishing {
     const R = RING_KINDS[this.kind], tk = `tip:ring:${this.kind}`, tell = (state.hints[tk] || 0) < RING_TIP_TIMES;
     if (tell) state.hints[tk] = (state.hints[tk] || 0) + 1;
     this.say = tell ? (R.name ? `${R.name}. ${R.tip}` : R.tip) : R.name;
+  }
+  /** another sea, another fight (fishgames.js): its tip the first times, after that only its name */
+  startGame(df) {
+    const G = this.game, tk = `tip:fight:${this.env.region}`, tell = (state.hints[tk] || 0) < RING_TIP_TIMES;
+    if (tell) state.hints[tk] = (state.hints[tk] || 0) + 1;
+    this.fight = newFight({ df, wrong: this.wrong, rough: !!this.env.rough, note: (k) => { if (this.cb.onStrike) this.cb.onStrike(k); } });
+    G.init(this.fight);
+    this.say = this.fight.say = tell ? `${G.name}. ${G.tip}` : G.name;
+  }
+  /** C / Space / the finger came up */
+  release() {
+    this.hold = false;
+    const S = this.fight;
+    if (!S) return;
+    if (this.mode !== 'reel' || !this.game || !S.held) { S.held = false; return; }
+    S.held = false;
+    if (this.suspended) return;   // let go behind a menu: nothing happens
+    this.game.up(S); this.say = S.say;
   }
   /** a free place on the ring for an arc of this length, away from the other marks (and the needle) */
   freeSpot(len) {
@@ -252,6 +274,7 @@ export class Fishing {
   addSnag() { const len = rnd(0.45, 0.7); this.snags.push({ a0: this.freeSpot(len), len }); }
   /** C / Space while the ring turns */
   strike() {
+    if (this.game) { const S = this.fight; S.held = this.hold = true; this.game.down(S); this.say = S.say; return; }
     if (this.kind === 'deep') { this.hold = true; return; }   // deep water: the fight is a hold, not a tap (reel handles it)
     const snag = (this.snags || []).find((z) => Math.abs(angDiff(this.a, z.a0 + z.len / 2)) < z.len / 2);   // red is never forgiven
     const tol = (this.stall > 0 ? 0 : this.speed * (this.surge || 1)) * STRIKE_TOL;   // the needle's travel in STRIKE_TOL, either way
@@ -358,7 +381,7 @@ export class Fishing {
     this.msg.className = this.mode === 'bite' ? 'blink' : '';
     this.msg.textContent = this.mode === 'wait' ? 'Line in the water... (C pulls it in)' : this.mode === 'bite' ? (this.fish.dark ? 'SOMETHING PULLS BACK! Press C / Space!' : 'BITE! Press C / Space!')
       : this.say ?? RING_KINDS[this.kind || 'calm'].tip;
-    if (this.mode === 'reel') this.drawRing();
+    if (this.mode === 'reel') { if (this.game) drawFight(this.game, this.fight, this.rg); else this.drawRing(); }
   }
 
   /** the bite ring (the owner's art, 2026-12-23): the brass and the curls from iconart.js, the marks, the meter and the needle drawn live, pixel by pixel */
@@ -415,6 +438,11 @@ export class Fishing {
   }
 
   reel(dt) {
+    if (this.game) {
+      const end = stepFight(this.game, this.fight, dt); this.say = this.fight.say;
+      if (end) this.finish(end === 'won', end);
+      return;
+    }
     this.flash = Math.max(0, this.flash - dt);
     const K = this.kind || 'calm';
     if (this.wrong && this.stall <= 0 && Math.random() < dt * 0.25) this.stall = 0.6;   // the needle stops, and looks back

@@ -31,6 +31,7 @@ CODES = {  # source file -> (ID code, what it holds)
     'abyss.js': ('ABY', 'full-dread effects'),
     'digging.js': ('DIG', 'digging for treasure'),
     'fishing.js': ('FSH', 'fishing and the fisherman\'s log'),
+    'fishgames.js': ('FSG', 'the five other seas\' fishing fights'),
     'upgrades.js': ('UPG', 'shipwright'),
     'jobs.js': ('JOB', 'board: deliveries and commissions'),
     'sighting.js': ('SIG', 'signs at sea'),

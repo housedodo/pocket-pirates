@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 87c7977 on 2026-12-25. 2040 in-game lines carry an ID.
+into the game. Built from commit a62509f on 2026-12-25. 2048 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2040 lines.
+line says which file it goes back into. 2048 lines.
 
 
 
@@ -4216,6 +4216,21 @@ line says which file it goes back into. 2040 lines.
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.
     was MARA-0028 | One of ours is too sick to stand. I put them on a boat for Tama, in your second-best coat.
     was MARA-0029 | Somebody is counting the crew again. They keep getting one too many.
+
+
+####################################################################################################
+## SOURCE FSG   (fishgames.js): the five other seas' fishing fights
+####################################################################################################
+
+### FSG / ADDED 2026-12-25
+  FSG-0001 | Hold to let the line down. Let go level with the fish.
+  FSG-0002 | Hold to raise the loop, let go to let it sink. Keep the fish in it.
+  FSG-0003 | Hold to haul. When the fish thrashes, let go before it runs.
+  FSG-0004 | The line parts a strand.
+  FSG-0005 | Watch its light, then give it back: tap for short, hold for long.
+  FSG-0006 | Not its light.
+  FSG-0007 | Tap to haul while the water falls. Be still while it rises.
+  FSG-0008 | It felt you pull.
 
 
 

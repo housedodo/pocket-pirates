@@ -3658,3 +3658,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - **The Lattice removed** (owner, from play): the dark prisms in the Dim that kept their distance. The Far Isle and the second Tama stay.
 - **Every island its own name** (`src/isle_names.js`, by cell, seed 1337 only): 236 of 303 renamed. Harbours, hand-made places and Hollow Cay Galen keep theirs (except the second Monia, now Harbour Anvil). Islands added to the world later need a name there.
 - **Wind dial:** the arrow is back; the compass needle, its calm rings and the curls round the dial are gone (`windmeters.js`).
+
+## Every sea has its own fishing (2026-12-25)
+- Five new one-button fights in `src/fishgames.js` for the Crown, the Free Cays, the Reef, the Lantern Guild and the Drowned; Home Sound keeps the bite ring.
+- `scripts/fishgame_checks.mjs` plays them in Node. Not judged by hand yet: the feel and the difficulty need a play.
+- Open: the ring's wreck, night, deep and reef variants are now met only in Home Sound; the other seas do not carry them.

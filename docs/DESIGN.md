@@ -193,6 +193,21 @@ Chosen from six playable studies (after Dredge and Undertale): the bite ring for
   Forgiveness (G-06): a strike counts if the needle was on a green or gold mark up to 60 ms ago or will be within 60 ms at its
   speed (`STRIKE_TOL`; never on a red snag); C in the wait holds 0.25 s (`EARLY_HOOK`) and hooks a bite inside it, otherwise the
   line comes in. A water's tip is shown the first two times (`state.hints['tip:ring:<kind>']`), then only its name (G-21).
+- **A fight for each sea** (`fishgames.js`, 2026-12-25). The cast, the bite and the catch are the same everywhere; the sea the ship is in
+  (`regions.js regionAt`) picks what follows the hook. One button: press, hold, let go (C, Space, a click or a finger, the pad's RT).
+
+  | Sea | Fight | How it goes wrong |
+  |---|---|---|
+  | Home Sound | the bite ring (above); also the still water and the bright fish | as above |
+  | Crown | the sounding: hold to let the line down, let go level with the fish | three misses, or the fish drags the catch out |
+  | Free Cays | easy water: hold to raise a loop, let go to let it sink; the catch fills while the fish is in it | the catch runs out (no misses) |
+  | Reef | the run: hold to haul; it thrashes, then runs, and holding through the run strains the line | three strains, or the catch runs out |
+  | Lantern | the answer: it flashes short and long; give them back, a tap or a hold (`LONG_PRESS` 0.3 s) | three wrong answers or 5 s waits |
+  | Drowned | the breathing: tap to haul while the water falls, be still while it rises (`BREATH_GRACE`, `WARN`) | three taps into a rising sea, or the catch runs out |
+
+  Harder fish are quicker and less forgiving; dark fish and dread turn the panel purple and unsteady; rain and storm hurry it. The
+  ring's wreck, night, deep and reef waters belong to the ring, so they are met in Home Sound only. `node scripts/fishgame_checks.mjs`
+  plays all five with a good, a mashing and a holding hand.
 - **The water changes the fight** (`RING_KINDS`): wreck water (red snags), night water (fading marks), heavy swell
   (surging needle), deep water (hold, do not tap; line strain), reef water (darting marks), calm. See PROGRESS.md.
 - **Dig clues (2026-12-04):** each beach has a `clue`: sand `damp` (the old wet/dry sand), shingle `gulls` (flock circling the chest, shadows on the sand), dune and mud `bearing` (a drag mark in each hole, eight bearings). The strike plays a ~3.3 s reveal (`chestart.js`: three chest makes, worn) and then the payout; `finds.js` rolls one extra find in about two chests of five.
