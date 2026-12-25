@@ -8,7 +8,8 @@ import { state } from '../core/state.js';
 import { isOpen } from '../gates.js';
 import * as life from '../harbourlife.js';
 import { pierWord } from './hutword.js';
-import { pickGreeting, rollGreeting, renamedGreeting, portrait, speakerName } from '../greetings.js';
+import { pickGreeting, rollGreeting, renamedGreeting, speakerName } from '../greetings.js';
+import { faceHtml } from '../speakers.js';
 import { askRumour, placeRumour } from './asking.js';
 import { strangerAt } from './homecoming.js';
 import { throwOpen } from './hutmove.js';
@@ -42,7 +43,9 @@ export function dockQuiet(d) {
 export function heard(text, speaker = 'harbourmaster') { if (rt.quay && text) rt.quay.heard.push({ text, speaker }); }
 /** where the voice of the day sits */
 const seat = (d) => (rt.backDoor === d.id ? 'market' : isOpen(state, 'tab', 'tavern') && havenOpen(d, 'tavern') && mendStage('tavern', d) === 2 ? 'tavern' : 'board');
-const face = (s) => `<div class="hbtalk${s.dark ? ' dark' : ''}">${s.speaker ? `<img alt="" src="${portrait(s.speaker)}">` : ''}<p>${s.speaker ? `<b>${speakerName(s.speaker)}</b>` : ''}${s.slow ? '...' : s.text}</p></div>`;
+/** the face moves the first time the words are shown, not each time the panel is drawn again */
+const firstTime = (s) => { const q = rt.quay; if (!q || q.moved === s.text) return false; q.moved = s.text; return true; };
+const face = (s) => `<div class="hbtalk${s.dark ? ' dark' : ''}">${s.speaker ? faceHtml(s.speaker, speakerName(s.speaker), firstTime(s) ? s.text : '') : ''}<p>${s.slow ? '...' : s.text}</p></div>`;
 /** ui/harbour.js: what is said to you as you look in at `tab`, as html (at most one voice) */
 export function talkAt(d, tab) {
   const q = rt.quay; if (!q || q.id !== d.id) return '';

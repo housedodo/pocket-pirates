@@ -112,7 +112,7 @@ function demand(s) {
     : { id: 'raid', do: 'Pay them off', cost, act: off };
 }
 /** what a ship says, once you have spoken to her: the speech box, with her name */
-export const shipSays = (s, text, dark = false) => voice(s.name, text, dark);
+export const shipSays = (s, text, dark = false) => voice(s.name, text, dark, s.crew || s.special ? s.name : `ship ${s.seed}`);
 const speak = shipSays;
 
 /** each frame, after traffic.update (main.js): who is close enough to call, and who has waited long enough */

@@ -1,3 +1,4 @@
+import { faceOf } from './speakers.js';
 import { smoothstep } from './util.js';
 import { asideOK } from './ui/dom.js';
 import { regionSeen } from './clues.js';
@@ -343,7 +344,7 @@ export class Mate {
     this.onBlip = null;   // (dark, guest) a soft voice blip every few letters (main.js plugs in audio.blip)
     this.el.addEventListener('pointerdown', () => this.skip());
   }
-  say(text, dark = false, who = null) { if (this.only && text !== this.only) return; if (document.body.classList.contains('mobile')) text = text.replace(/ \([A-Z]\)/g, ''); this.queue.push({ text, dark, who }); }   // only: one line may still be said (Your Seat's pan); on a phone, no keyboard letters
+  say(text, dark = false, who = null, face = who) { if (this.only && text !== this.only) return; if (document.body.classList.contains('mobile')) text = text.replace(/ \([A-Z]\)/g, ''); this.queue.push({ text, dark, who, face }); }   // only: one line may still be said (Your Seat's pan); on a phone, no keyboard letters
   get busy() { return !!this.cur || this.queue.length > 0; }
   /** a remark nobody needs: only when she is free, not hushed, and the quota and the dread allow (ui/dom.js asideOK) */
   aside(text, dark = false, who = null) { if (this.busy || (this.hush && this.hush()) || !asideOK()) return false; this.say(text, dark, who); return true; }
@@ -358,6 +359,8 @@ export class Mate {
     this.txt.textContent = this.cur.text.slice(0, this.shown);
     this.more.style.visibility = this.shown >= this.cur.text.length ? 'visible' : 'hidden';
   }
+  /** somebody else's face, mouth open or shut (speakers.js); Mara's own picture is in the style sheet */
+  mouth(open) { this.face.style.backgroundImage = this.look ? `url(${open ? this.look.open : this.look.shut})` : ''; }
   update(dt) {
     if (!this.cur && this.queue.length) {
       if (this.pause > 0) { this.pause -= dt; return; }   // a breath between lines
@@ -365,7 +368,7 @@ export class Mate {
       this.history.push(this.cur.text); if (this.history.length > 14) this.history.shift();
       this.el.classList.toggle('dark', this.cur.dark);
       this.el.classList.toggle('guest', !!this.cur.who);
-      document.getElementById('mateName').textContent = this.cur.who || 'Mara, first mate';
+      this.el.setAttribute('aria-label', this.cur.who || 'Mara'); this.look = this.cur.who ? faceOf(this.cur.face) : null; this.el.classList.toggle('noface', !!this.cur.who && !this.look); this.mouth(false);
       this.el.style.display = 'flex'; this.render(); document.body.classList.add('mate-on'); document.documentElement.style.setProperty('--mateH', this.el.offsetHeight + 'px');
     }
     if (!this.cur) return;
@@ -383,10 +386,10 @@ export class Mate {
       this.render();
       // Undertale-style: the portrait bobs and tilts while she talks, a little jolt on each few letters
       const k = Math.floor(this.shown / 3) % 2;
-      this.face.style.transform = k ? 'rotate(-10deg) translateY(-3px) scale(1.06)' : 'rotate(9deg) translateY(1px) scale(0.98)';
+      this.face.style.transform = k ? 'rotate(-10deg) translateY(-3px) scale(1.06)' : 'rotate(9deg) translateY(1px) scale(0.98)'; this.mouth(!!k);
       if (this.shown >= len) this.wait = this.holdTime();
     } else {
-      this.face.style.transform = '';
+      if (this.face.style.transform) { this.face.style.transform = ''; this.mouth(false); }
       this.wait -= dt;
       if (this.wait <= 0) { this.cur = null; this.pause = 1.4; if (!this.queue.length && !this.pin) { this.el.style.display = 'none'; document.body.classList.remove('mate-on'); } }
     }

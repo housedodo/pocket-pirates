@@ -49,9 +49,8 @@
     .toast.chip { display: flex; gap: 8px; align-items: center; padding: 5px 12px; width: fit-content; margin-inline: auto; color: var(--gold); background: #2c1a0c; box-shadow: 0 0 0 3px #1a0e06; }
     .toast.chip.bad { color: #ff8a6a; animation: nope .3s steps(4); } .toast.chip.dark { color: #ffb8e8; } body:has(#harbour.open) .toast.chip { margin-inline: 0; }
     .toast.saidcard { display: flex; gap: 10px; align-items: center; text-align: left; background: var(--paper); color: var(--ink-dark); box-shadow: 0 0 0 3px var(--ink-brown); }
-    .toast.saidcard img { width: 64px; height: 64px; flex: none; image-rendering: pixelated; background: #8a5a2c; box-shadow: 0 0 0 2px var(--ink-brown); }
-    .toast.saidcard p { margin: 0; } .toast.saidcard b { display: block; color: #7a2a1a; font-weight: 400; }
-    .toast.saidcard.dark { background: #2a1838; color: #ffb8e8; box-shadow: 0 0 0 3px var(--horror); } .toast.saidcard.dark b { color: #ff9ae0; }
+    .toast.saidcard p { margin: 0; }
+    .toast.saidcard.dark { background: #2a1838; color: #ffb8e8; box-shadow: 0 0 0 3px var(--horror); }
     .toast.chip span { color: inherit !important; }
     .toast.written { background: #ecdcb0; padding: 14px 22px; box-shadow: 0 0 0 3px var(--ink-brown), 4px 4px 0 3px rgba(0,0,0,.4); } .toast.written span { color: var(--ink-dark) !important; }
     .toast.written.dark { background: #b8a8b0; }
@@ -367,9 +366,8 @@
     #harbour.pl:not(.in) #hbWide { display: none; }
     /* somebody speaks to you ashore (systems/quaytalk.js): a face, a name, what they say */
     #harbour #hbWide #hbPane .hbtalk { display: flex; gap: 10px; align-items: center; margin: 0 2px 4px; padding: 8px 10px; background: var(--paper); color: var(--ink-dark); text-align: left; box-shadow: 0 0 0 3px var(--ink-brown); }
-    #harbour #hbWide #hbPane .hbtalk img { width: 64px; height: 64px; flex: none; image-rendering: pixelated; background: #8a5a2c; box-shadow: 0 0 0 2px var(--ink-brown); }
-    #harbour #hbWide #hbPane .hbtalk :is(p, b) { margin: 0; color: var(--ink-dark); text-shadow: none; } #harbour #hbWide #hbPane .hbtalk b { display: block; color: #7a2a1a; }
-    #harbour #hbWide #hbPane .hbtalk.dark { background: #2a1838; box-shadow: 0 0 0 3px var(--horror); } #harbour #hbWide #hbPane .hbtalk.dark :is(p, b) { color: #ffb8e8; }
+    #harbour #hbWide #hbPane .hbtalk p { margin: 0; color: var(--ink-dark); text-shadow: none; }
+    #harbour #hbWide #hbPane .hbtalk.dark { background: #2a1838; box-shadow: 0 0 0 3px var(--horror); } #harbour #hbWide #hbPane .hbtalk.dark p { color: #ffb8e8; }
     #harbour.pl:not(.in) #hbSpots { display: block; }
     #harbour.pl .hbBanner { background: none; }
     #harbour.pl .hbspot { all: unset; position: absolute; cursor: pointer; }
@@ -477,7 +475,7 @@
     /* Mara's portrait: a pixel anchor (an eye when she breaks) */
     #mateface { width: 32px; height: 32px; flex: none; background: var(--px-anchor) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; filter: drop-shadow(4px 4px 0 var(--edge-navy)); }
     #mateface.eye { background-image: var(--px-eye); }
-    #mate.guest #mateface { background-image: var(--px-guest); } #mate.guest b { color: #f4ead0; }
+    #mate.guest #mateface { width: 64px; height: 64px; } #mate.noface #mateface { background-image: var(--px-guest); }
     .mapwrap { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
     .mapwrap canvas { height: calc(min(600px, 90vh) - 150px); width: auto; max-width: 100%; aspect-ratio: 880 / 470; display: block; margin: 0 auto; border: 3px solid var(--ink-brown); cursor: grab; touch-action: none; }
     #mapTxt { position: absolute !important; left: 0; top: 0; width: 100% !important; height: 100% !important; pointer-events: none; image-rendering: auto !important; border: none !important; margin: 0 !important; }
@@ -623,7 +621,7 @@
     @media (max-width: 899px) { body.mate-on #prompt { bottom: calc(132px + var(--mateH, 110px)); } }   /* the [E] prompt rises over Mara's box instead of sitting on it (audit) */
     #mate .face { font-size: 32px; transition: transform .07s; display: inline-block; }
     #matemore { color: var(--gold); animation: blink .8s steps(2) infinite; align-self: flex-end; }
-    #mate .face { font-size: 32px; } #mate b { color: var(--paper); } #matetxt { color: var(--paper-2); } #mate.dark b { color: #ff9ae0; }
+    #mate .face { font-size: 32px; } #matetxt { color: var(--paper-2); }
     #fishui { position: absolute; left: 50%; top: max(150px, 21%); transform: translateX(-50%); width: min(460px, 92vw); text-align: center; pointer-events: auto; touch-action: none; }
     #digui { position: absolute; left: 50%; bottom: 200px; transform: translateX(-50%); width: min(460px, 92vw); text-align: center; pointer-events: auto; touch-action: none; }
     #devbar { position: fixed; top: 6px; left: 50%; transform: translateX(-50%); z-index: var(--z-dev); display: flex; flex-wrap: wrap; justify-content: center; max-width: 96vw; gap: 6px; align-items: center; padding: 6px 10px; background: rgba(11, 7, 22, .88); box-shadow: 0 0 0 3px #3a3070; font: 16px DotGothic16, monospace; color: var(--paper); }
@@ -869,7 +867,7 @@
     body { -webkit-font-smoothing: antialiased; }
     .menu, .qrow, .job, .up, .swatches button, .menu .tip, .menu td, .menu .quote, #tracker, #placeline, #help, #prompt, .toast, #matetxt, #fishmsg,
     #sailbar, #combatbox, #ebar, .abrow .abtxt b, #pauseAbyss .abrow button, .qrow button, .job button, #logBody.cols, .legend, .bookbar { font-size: 16px !important; font-weight: 500 !important; letter-spacing: .03em !important; line-height: 1.35 !important; }
-    small, .ds, .ent small, .qrow small, .menu small, .menu .tip, #tracker .thint, .abrow small, #pauseAbyss .tip, #mate b, #debug, #abyssTag { font-size: 16px !important; font-weight: 400 !important; letter-spacing: .04em !important; }
+    small, .ds, .ent small, .qrow small, .menu small, .menu .tip, #tracker .thint, .abrow small, #pauseAbyss .tip, #debug, #abyssTag { font-size: 16px !important; font-weight: 400 !important; letter-spacing: .04em !important; }
     .sec, .yardgrp { font-size: 16px !important; font-weight: 600 !important; letter-spacing: .1em !important; }
     .menu h2 { font-size: 32px !important; } #logBody h3 { font-size: 24px !important; }
     .ent b, .qrow b, .up .nm, #tracker .trow.main { font-weight: 600 !important; }
@@ -969,15 +967,20 @@
     body.intro #hud { opacity: 0 !important; }
     #introskip { position: fixed; right: 20px; bottom: calc(13vh + 12px); z-index: var(--z-toast); color: var(--paper); font-size: 16px; opacity: 0; pointer-events: none; text-shadow: 2px 2px 0 #000; }
     body.intro #introskip { opacity: .8; transition: opacity 1s 2.5s; }
-    /* a speaker's name is bold (owner, 2026-12-25; RULES 22): the pixel font has no bold cut and the browser's own is blurred, so every letter is
-       drawn a second time one pixel to the right */
-    #mate #mateName, .toast.saidcard b, .hbtalk b, #shipmodal h2, .sec.who { letter-spacing: 1px !important; text-shadow: 1px 0 0 currentColor !important; }
-    #mate #mateName { text-shadow: 1px 0 0 currentColor, 3px 2px 0 var(--shadow), 2px 2px 0 var(--shadow) !important; }
-    #harbour #hbWide #hbPane .hbtalk b { text-shadow: 1px 0 0 currentColor; }
+    /* a face instead of a name (owner, 2026-12-25; src/speakers.js): it bobs and its mouth goes while the words are said */
+    .said { position: relative; display: block; flex: none; width: 64px; height: 64px; filter: drop-shadow(4px 4px 0 var(--edge-navy)); }
+    .said img { position: absolute; inset: 0; width: 64px; height: 64px; image-rendering: pixelated; } .said img + img { opacity: 0; }
+    .said.now { animation: nod .4s steps(1) calc(var(--n) / 2); } .said.now img + img { animation: mouth .4s steps(1) calc(var(--n) / 2); }
+    .said.marahead { width: 32px; height: 32px; background: var(--px-anchor) 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+    @keyframes nod { 0% { transform: rotate(-6deg) translateY(-3px); } 50% { transform: rotate(5deg) translateY(1px); } } @keyframes mouth { 0% { opacity: 1; } 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .said.now, .said.now img + img { animation: none; } }
+    .shsaid { display: flex; gap: 12px; align-items: center; min-height: 64px; margin-bottom: 6px; } #shipmodal #shName { display: none; }
+    /* a person's name over their story is bold (owner, 2026-12-25; RULES 22): the pixel font has no bold cut and the browser's own is blurred, so
+       every letter is drawn a second time one pixel to the right */
+    .sec.who { letter-spacing: 1px !important; text-shadow: 1px 0 0 currentColor !important; }
     /* whoever speaks does so from the same planks as the menus (owner, 2026-12-25); the horror's stays purple */
     .toast.saidcard:not(.dark), #harbour #hbWide #hbPane .hbtalk:not(.dark) { background: var(--pxmenu) 0 0 / 64px 64px !important; image-rendering: pixelated; color: var(--paper-2); }
     .toast.saidcard:not(.dark), #harbour #hbWide #hbPane .hbtalk:not(.dark) { box-shadow: 0 0 0 3px var(--wood-lit), 0 0 0 6px var(--edge-navy); }
-    .toast.saidcard:not(.dark) b, #harbour #hbWide #hbPane .hbtalk:not(.dark) b { color: #fff8e4; }
     #harbour #hbWide #hbPane .hbtalk:not(.dark) p { color: var(--paper-2); }
     /* CHART-LOOK START */
     /* The chart's look and the type pairing (src/chartstyles.js sets data-chartstyle="a" and data-uifont="b" on <html>).
@@ -1035,7 +1038,7 @@
     <div id="sailbar" class="panel txt" title="Sails"><div><i class="ico sail"></i></div><div class="bar"><div class="fill" id="sailfill"></div></div></div>
     <div id="combatbox" class="panel txt" title="Hull"><div><i class="ico hull"></i><span id="hptxt"></span></div><div class="bar"><div class="fill" id="hpfill"></div></div><div id="ammotxt"><i class="pxi shot"></i> <b id="ammonum"></b></div><div class="bar thin"><div class="fill" id="reloadfill"></div></div><div id="oilrow" title="Lamp oil"><i class="ico oil"></i><div class="bar"><div class="fill" id="oilfill"></div></div></div></div>
     <div id="ebar" class="panel txt" style="display:none"><span id="ename"></span><div class="bar"><div class="fill" id="efill"></div></div></div>
-    <div id="mate" class="panel txt" style="display:none"><span class="face" id="mateface"></span><div style="flex:1"><b id="mateName">Mara, first mate</b><div id="matetxt"></div></div><span id="matemore"><i class="pxi down"></i></span></div>
+    <div id="mate" class="panel txt" style="display:none"><span class="face" id="mateface"></span><div style="flex:1"><div id="matetxt"></div></div><span id="matemore"><i class="pxi down"></i></span></div>
     <div id="digui" class="panel txt" style="display:none"><div id="digmsg"></div><canvas id="digcv" width="200" height="168"></canvas><div id="diglegend"></div></div>
     <div id="fishui" class="panel txt" style="display:none"><div id="fishmsg"></div><div id="fishbar" style="display:none"><div id="fishtrack"><div id="fishzone"></div><div id="fishmark"></div></div><div id="fishprogwrap"><div id="fishprog"></div></div></div><canvas id="fishring" width="128" height="128" style="display:none"></canvas></div>
     <div id="prompt" class="panel txt"><div id="prompttxt"></div><div class="bar"><i></i></div></div>
@@ -1065,7 +1068,7 @@
   <div id="mixer"><div class="mxhead"><b>SOUND MIXER</b><small>100% = as the file is. Play / solo to hear a sound; green rows are playing in the game right now.</small>
     <div class="mxbtns"><button id="mixSave">Save volumes.json</button><button id="mixZero" title="Every sound to 0%, then raise them one by one">All to 0%</button><button id="mixReset">Reset all</button><button id="mixClose">Close (F8)</button></div></div><div id="mixList"></div></div>
   <div id="roll"><canvas id="rollCv"></canvas><b id="rollLbl"></b><small id="rollMod"></small><div id="rollRes"></div></div>
-  <div id="shipmodal" class="modal"><div class="menu" id="shWide"><h2 id="shName"></h2><p class="quote" id="shLine"></p><div class="goldline">Gold: <b id="shGold"></b></div><div id="shList"></div><button id="shClose">Wave goodbye</button></div></div>
+  <div id="shipmodal" class="modal"><div class="menu" id="shWide"><h2 id="shName"></h2><div class="shsaid"><span id="shFace"></span><p class="quote" id="shLine"></p></div><div class="goldline">Gold: <b id="shGold"></b></div><div id="shList"></div><button id="shClose">Wave goodbye</button></div></div>
   <div id="harbour" class="modal"><div class="hbBanner"><div class="hbName" id="hbBannerName"></div><div class="hbDay" id="hbDay"></div><div class="hbSaid" id="hbSaid"></div></div><div class="menu" id="hbWide"><h2 id="hbName" style="display:none"></h2><p class="quote" id="hbLine" style="display:none"></p><div class="goldline"><span id="hbPlace"></span><span>Gold: <b id="hbGold"></b></span></div><div id="hbPane"></div><button type="button" id="hbBack" style="display:none">Back<i>E</i></button><button id="hbClose" style="display:none">Set sail [E]</button></div><div id="hbTabs"><button class="post" data-t="board">Board<em></em><small>1</small></button><button class="post" data-t="market">Market<em></em><small>2</small></button><button class="post" data-t="tavern">Tavern<em></em><small>3</small></button><button class="post" data-t="wright">Shipwright<em></em><small>4</small></button><button class="post" data-t="sail">Set sail<em></em><small>E</small></button></div><div id="hbSpots"></div><button type="button" id="hbPaper"></button><div id="hbFoot"><button type="button" id="hbFill"></button><span id="hbPurse"></span><button type="button" id="hbSail">Set sail<small>E</small></button></div></div>
   <div id="pause" class="modal"><div class="menu">
     <div id="pauseMain"><h2>PAUSED</h2>

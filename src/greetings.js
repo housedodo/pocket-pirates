@@ -2,10 +2,9 @@
 // Who speaks depends on the hour; what they say on the hour, the weather and how wrong the sea has become.
 // Rare on purpose: a line you only hear sometimes is a line you read.
 
-// portraits: 16x16 pixel art per speaker (src/faces.js), colours from SPEAKERS (H hair/hat, S skin, C clothes, A accent, beard)
-import { drawFace } from './faces.js';
+// portraits: 16x16 pixel art per speaker (src/faces.js, drawn by speakers.js), colours from SPEAKERS (H hair/hat, S skin, C clothes, A accent, beard)
 import { stageOf } from './palette.js';
-const SPEAKERS = {
+export const SPEAKERS = {
   fisher: { name: 'An old fisher', H: '#3a4a5a', S: '#c98e64', C: '#2f6a8a', A: '#e8dcc0', beard: '#8a8478', when: ['dawn', 'day'] },
   netmender: { name: 'A net-mender', H: '#8a8a8a', S: '#e8b88a', C: '#6a4a2a', A: '#c8b078', when: ['dawn', 'day', 'evening'] },
   market: { name: 'A woman at the fish stall', H: '#d24a3e', S: '#f2cfa8', C: '#e8c040', A: '#ffd23a', when: ['day'] },
@@ -21,12 +20,6 @@ const SPEAKERS = {
 };
 export const speakerName = (id) => SPEAKERS[id].name;
 export const SPEAKER_IDS = Object.keys(SPEAKERS);
-
-const portraitCache = {};
-export function portrait(id) {
-  if (portraitCache[id]) return portraitCache[id];
-  return (portraitCache[id] = drawFace(id, SPEAKERS[id]).toDataURL());
-}
 
 // ---- lines. Short; odd rather than scary; nothing explained.
 const BY_TIME = {

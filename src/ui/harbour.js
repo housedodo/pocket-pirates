@@ -7,7 +7,6 @@ import { seatRows, bindSeatRows, seatStepDone } from '../systems/seats.js';
 import { STRATA } from '../palette.js';
 import { chartered, charterSell } from '../systems/charter.js';
 import { hash2 } from '../util.js';
-import { portrait, speakerName } from '../greetings.js';
 import { isOpen, lockPane } from '../gates.js';
 import { Companion } from '../companion.js';
 import { findRumour, repOf, friendLevel, discount, bearingName, RUMOUR_COST, commissionsFor, questProgress, questNeed, questTitle, questIcon, FRUITS, fruitName, plural, sellable } from '../jobs.js';

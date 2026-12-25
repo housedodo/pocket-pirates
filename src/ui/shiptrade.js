@@ -1,5 +1,6 @@
 // The choices of the four named crews and the floating market, and how likely an ordinary ship is to speak to you (hailChance; what she says is
 // systems/calls.js).
+import { faceHtml } from '../speakers.js';
 import { chip, coins, nope, mara } from './tell.js';
 import { clamp, mulberry32 } from '../util.js';
 import { friendLevel, FRUITS, sellable } from '../jobs.js';
@@ -48,7 +49,7 @@ const crewSpeaks = (sh) => (sh.crew ? spoken(crewLine(sh)) : 'Everything must go
 export function renderShipTrade() {
   const sh = rt.tradeShip;
   $('shName').textContent = sh.name;
-  $('shLine').textContent = crewSpeaks(sh);
+  { const t = crewSpeaks(sh), k = sh.id + t; $('shFace').innerHTML = faceHtml(sh.name, sh.name, rt.shSaid === k ? '' : t); rt.shSaid = k; $('shLine').textContent = t; }
   $('shGold').textContent = state.gold;
   // the choices (owner, 2026-11-26): two or three, never more; what cannot be done is not shown; a price only where something is paid
   const all = shipOffers(sh).map((o, i) => ({ o, i })).filter(({ o }) => !o.used && !o.hidden);

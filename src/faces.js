@@ -8,6 +8,10 @@
 //         C clothes  c clothes shade  A accent (badge, buttons, earring, knot)  P pipe / wood  F flame / lantern glow
 
 const T = {
+  hood: [   // the Quiet Hand: a white hood, a white collar, and nothing to be seen in between
+    '.....ooooo......', '....oHGGHHo.....', '...oHGHHHHHo....', '..oHGHHHHHHho...', '..oHHoooooHho...', '..oHoSSSSSohho..', '..oHoSSSSSohho..', '..oHoSSSSSohho..',
+    '..oHoSSSSSohho..', '..oHoSSSSSohho..', '..oHHoSSSohhho..', '...oHHoooHhho...', '...oAAAAAAAAo...', '..oCAAACAAACco..', '.oCCCCCCCCCCcco.', '.oCCCCCCCCCCcco.',
+  ],
   fisher: [
     '................',
     '.....oooooo.....',
@@ -250,8 +254,9 @@ function palette(sp) {
 }
 
 /** draw a speaker's portrait on a fresh 16x16 canvas */
-export function drawFace(id, sp) {
-  const rows = T[id] || T.fisher, col = palette(sp);
+export function drawFace(id, sp, open = false) {   // open: the mouth is, a pixel deeper and dark
+  let rows = T[id] || T.fisher; const col = palette(sp);
+  if (open) { const y = rows.findIndex((r) => r.includes('M')); if (y > 0) { const at = [...rows[y]].map((ch, x) => (ch === 'M' || ch === 'T' ? x : -1)).filter((x) => x >= 0), put = (r, xs) => [...r].map((ch, x) => (xs.includes(x) ? 'E' : ch)).join(''); rows = rows.map((r, i) => (i === y ? put(r, at) : i === y + 1 ? put(r, at.length > 2 ? at.slice(1, -1) : at) : r)); } }
   const cv = document.createElement('canvas'); cv.width = cv.height = 16;
   const c = cv.getContext('2d');
   rows.forEach((row, y) => [...row].forEach((ch, x) => { const v = col[ch]; if (v) { c.fillStyle = v; c.fillRect(x, y, 1, 1); } }));
