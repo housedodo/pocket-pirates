@@ -21,7 +21,7 @@ export const HARBOURS = {
   // the Free Cays: chattel houses
   '3,4': { name: 'Marigold Landing', mark: 'lookout', kit: K(['#f0b030', '#f8d870', '#e88a3a'], '#c8582a', '#f8f4ea') },
   '6,0': { name: 'Longnet', style: 'wreckers', mark: 'nets', kit: K(['#6ab8b0', '#a8d8c8', '#e8e0c0'], '#3a7a78', '#f4ead0') },
-  '3,12': { name: 'Conch Haven', mark: 'conch', kit: K(['#f4a8b8', '#f8d8d0', '#e87a98'], '#a84a68', '#f8f4ea') },
+  '3,12': { name: 'Conch Haven', mark: 'stone', kit: K(['#ddd2b8', '#a4c0b0', '#d2c6aa'], '#5a6e80', '#6a4a34') },   // built from the owner's drawing (drawnharbours.js)
   '10,8': { name: 'Tamarind Bay', style: 'market', mark: 'tree', kit: K(['#9ad070', '#d8e8a0', '#f0d8a0'], '#5a7a38', '#f4ead0') },
   '16,-1': { name: 'Little Belll', mark: 'kiln', kit: K(['#c8a8e8', '#e0d0f0', '#f0e0c8'], '#7a6a8a', '#f8f4ea') },
   // the Lantern Guild: white stepped roofs

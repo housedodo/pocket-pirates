@@ -271,6 +271,8 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
       grass: [of(g2, 0.84), of(g2, 0.94), of(g1, 0.96), of(g1, 1.04)],
       rock: [of(own.sand, 0.6), of(own.sand, 0.7), of(own.sand, 0.82)] };   // cliffs: the island's own earth, in layers
   }
+  if (own && own.rock) pal.rock = own.rock.map((c) => [c.r, c.g, c.b].map((v) => v * 255));   // a drawn harbour's own (drawnharbours.js)
+  const dirt = own && own.dirt ? [0.93, 1, 1.07].map((k) => [own.dirt.r, own.dirt.g, own.dirt.b].map((v) => Math.min(255, v * 255 * k))) : null;
   let maxR = 0; for (let i = 0; i < 64; i++) maxR = Math.max(maxR, shoreR(d, (i / 64) * Math.PI * 2));
   const E = Math.max(d.r * 1.45, maxR * 1.32), SIZE = clamp(Math.round((2 * E) / TEXEL / 8) * 8, 128, 512), px = SIZE / (2 * E);
   const N = 160, H = new Float32Array((N + 1) * (N + 1));
@@ -340,7 +342,8 @@ export function paintGround(d, terrain, builders, shoreR, terrainHeight, own = n
     if (h < 0.05) col = pal.deep;
     else if (h < 0.42 + (n2 - 0.5) * 0.2) col = pal.wet;
     else if (slope > (own ? 1.7 : 0.75) && h > 1.2) col = pick(pal.rock, own ? (Math.floor(h * 1.5 + n2 * 2.4) % 3) / 3 + 0.1 + dith * 0.12 : n2 * 1.4 - 0.2 + dith * 0.25 + (Math.floor(h * 2.2) % 2) * 0.12);
-    else if ((t > beach + dith * 0.03 && (!own || h < 2.2)) || h < (own ? 0.6 : 0.75)) col = pick(pal.sand, (n1 - 0.3) * 2.2 + dith * 0.3);
+    else if (dirt && own.trodden(x, z, n2)) col = pick(dirt, (n1 - 0.3) * 2.2 + dith * 0.3);
+    else if ((t > beach + dith * 0.03 && (!own || h < 2.2)) || h < (dirt ? 1.6 : own ? 0.6 : 0.75)) col = pick(pal.sand, (n1 - 0.3) * 2.2 + dith * 0.3);
     else col = pick(pal.grass, (n1 - 0.28) * 2.1 + (n2 - 0.5) * 0.5 + dith * 0.22);
     let [r, gg, b] = col;
     if (col === pal.wet || col === pal.deep) { /* calm */ } else if (pal.sand.includes(col)) {

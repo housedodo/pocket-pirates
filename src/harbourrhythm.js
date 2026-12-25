@@ -89,7 +89,7 @@ export function rhythmAttach(isl, extra, d, K) {
   };
   for (const [x, y, z, ry, kind, fam] of extra.spots) {
     if (PLAIN_SKIP.has(kind)) continue;
-    const wins = kind === 'tavern' ? (TAVERN_WIN[fam] || []) : plainWindows(fam, x, z);
+    const wins = Array.isArray(fam) ? fam : kind === 'tavern' ? (TAVERN_WIN[fam] || []) : plainWindows(fam, x, z);
     if (!wins.length) continue;
     B.push(x, y, z, ry);
     if (kind === 'tavern') {

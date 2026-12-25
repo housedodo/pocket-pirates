@@ -132,7 +132,7 @@ function quay(b, P, R) {
 }
 
 /** build them. ctx: { d, extra, g (ground at x, z), tavern(A, B, x, y, z, ry, rng), person(b, kind, x, y, z, ry, rng), who (a side for the one of the six who lives here, or 0), broken (brokenplaces.js), only (places a small port has, or null) } */
-export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, only }) {
+export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, only, art }) {
   const th = d.dockTh, turn = Math.PI / 2 - th, c = Math.cos(turn), s = Math.sin(turn), rng = mulberry32((d.seed || 1) ^ 0x51ace), home = d.id === '0,-1';
   const states = (extra.states = extra.states || []), world = (px, pz) => [px * c + pz * s, -px * s + pz * c];
   const jx = d.jetty ? Math.sin(th - d.jetty.th) : 1, m = jx > 0 ? -1 : 1;   // the jetty's side as you look ashore
@@ -152,7 +152,7 @@ export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, onl
     if (id === 'tavern') { const a = hurt ? new Builder() : null, b2 = hurt ? new Builder() : null; tavern(a, b2, x, y, z, ry, rng); if (hurt) for (const b of [a, b2]) states.push({ b, when: (i) => stage(i) === 2 }); if (home) extra.tavern = { x, z, ry }; tavernFront(on, lit); }   // (elsewhere the evening crowd keeps to the village's own)
     if (id === 'board') desk(on, lit);
     if (id === 'market') market(on, lit);
-    if (id === 'wright') slip(on, lit);
+    if (id === 'wright') (art && art.wright ? art.wright : slip)(on, lit);
     const work = { board: ['harbourmaster', -0.4, -0.6], market: ['market', 1.4, -0.35], wright: ['docker', 1.2, 2.6] }[id];   // whoever works there, by day
     const day = (i) => !i.isDark && !i.landed && !!i.tod && i.tod.night < 0.5;
     if (work) add((b) => person(b, work[0], work[1], 0, work[2], id === 'wright' ? 0.6 : 0, rng), (i) => day(i) && open(i));

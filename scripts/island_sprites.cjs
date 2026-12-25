@@ -40,7 +40,7 @@ const names = HARB ? null : process.argv.slice(2).length ? process.argv.slice(2)
       cat.life.mended = true; window.__looks = await import('/@fs' + window.__repo + '/src/harbourlooks.js'); Object.assign(window, { __S: S, __list: cat.list || [...cat.byId.values()] });
     });
     const list = names || await p.evaluate(() => { const H = window.__looks; return Object.entries(H.HARBOURS).filter(([, h]) => h.mark).map(([id, h]) => [id, h.name.toLowerCase().replace(/[^a-z ]/g, '').replace(/ /g, '_')]); });
-    if (HARB) { for (const [id, n] of list) {
+    if (HARB) { for (const [id, n] of list) { if (process.argv[3] && !process.argv.slice(3).includes(n)) continue;
       const out = await p.evaluate((id) => {
         const S = window.__S, e = window.__list.find((x) => { const q = x.desc || (x.extra && x.extra.desc); return q && q.id === id; }), d = e.desc || e.extra.desc; while (S.items.length) S.remove(S.items[0]); const obj = (e.build || e.make)(); S.add({ obj, x: 0, z: 0, ry: 0, y: 0 });
         const o = S.orbit, face = Math.PI / 2 - d.dockTh, tall = d.H + 10; o.yaw = face + 0.42; o.pitch = 0.5; o.target.set(Math.cos(d.dockTh) * 6, d.H * 0.4 + 2, Math.sin(d.dockTh) * 6); o.dist = (d.r * 1.25 + tall * 0.4) * 2.3;

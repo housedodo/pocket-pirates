@@ -19,6 +19,7 @@ import { makeName, makePuzzle } from './lore.js';
 import { ISLE_NAMES } from './isle_names.js';
 import { isCleared } from './clearings.js';
 import { lookOf, tooFar, placeMark } from './harbourlooks.js';
+import { shapeDrawn, drawnOf, drawnHeight, drawnRings, drawnTones, drawnClear, drawnTavern, drawnSlip, buildDrawn, trimLayers } from './drawnharbours.js';
 import { FRUITS, fruitOf } from './fruit.js';
 import { arcIdOf, ARCS } from './harbourlife.js';
 import { BG_RULES, buildTimeLooks } from './systems/harbourtime.js';
@@ -231,6 +232,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   const H1 = desc.H;
   form(desc, cx, cz, seed); if (desc.heskLight) desc.form = null;   // its outline: dune, spit, twin peaks, low canopy, mesa, sea arch (isleforms.js)
   if (desc.form === 'twin' && desc.r > r0) { desc.H += H0 - H1; desc.r = r0; }   // two peaks on a grown jungle went past the triangle budget (isle_checks): they keep the size they rolled
+  shapeDrawn(desc, key, seed);   // a harbour the owner drew (drawnharbours.js)
   if (type === 'treasure') {
     desc.puzzle = makePuzzle(mulberry32(hash2(cx, cz, seed + 31)), name, dread);
     // some beaches face so that the arch's noon shadow falls across them: there the chest lies under its tip (digging.js)
@@ -252,6 +254,7 @@ export function shoreR(d, th) {
 export function terrainHeight(d, lx, lz) {
   const rho = Math.hypot(lx, lz), th = Math.atan2(lz, lx), t = rho / shoreR(d, th);
   if (t > 1) return -(t - 1) * 9;
+  if (d.drawn) return drawnHeight(d, lx, lz, t);
   const n = fbm((lx + d.x) * 0.1, (lz + d.z) * 0.1, d.seed);
   if (d.lm) { const v = lmHeight(d, t, th, n); if (v !== null) return v; }
   if (d.nm) { const v = nmHeight(d, t, th, n, lx, lz); if (v !== null) return v; }
@@ -323,15 +326,17 @@ function faceColor(d, hc, slope, noise) {
 function buildTerrain(d, rng) {
   const b = new Builder();
   b.uvFn = (p) => [(p.x + d.x) * 0.12, (p.z + d.z) * 0.12];
-  const segs = d.lm || d.nm ? 44 : d.type === 'sandbar' ? 14 : d.sh ? 30 : 22;
+  const segs = d.drawn ? 64 : d.lm || d.nm ? 44 : d.type === 'sandbar' ? 14 : d.sh ? 30 : 22;
   const rings = d.lm || d.nm ? [0, 0.12, 0.25, 0.4, 0.55, 0.68, 0.8, 0.88, 0.94, 0.975, 1.0, 1.1, 1.3] : d.sh ? [0, 0.14, 0.28, 0.4, 0.5, 0.58, 0.64, 0.7, 0.76, 0.82, 0.88, 0.93, 0.97, 1.0, 1.1, 1.3] : [0, 0.2, 0.4, 0.58, 0.72, 0.84, 0.93, 1.0, 1.1, 1.3];
-  const P = rings.map((t) => Array.from({ length: segs }, (_, i) => {
-    const th = (i / segs) * Math.PI * 2, R = shoreR(d, th);
+  const own = d.drawn ? Array.from({ length: segs }, (_, i) => { const th = (i / segs) * Math.PI * 2; return drawnRings(d, th, shoreR(d, th)); }) : null;
+  const P = (own ? own[0] : rings).map((tt, k) => Array.from({ length: segs }, (_, i) => {
+    const th = (i / segs) * Math.PI * 2, R = shoreR(d, th), t = own ? own[i][k] : tt;
     const x = Math.cos(th) * R * t, z = Math.sin(th) * R * t;
+    if (own) return [x, t > 1 ? terrainHeight(d, x, z) : drawnHeight(d, x, z, t, true), z];
     return [x, t === 0 ? terrainHeight(d, 0.001, 0) : terrainHeight(d, x, z), z];
   }));
   const tmp = new THREE.Color(), dk = new THREE.Color();
-  for (let r = 0; r < rings.length - 1; r++) {
+  for (let r = 0; r < P.length - 1; r++) {
     for (let i = 0; i < segs; i++) {
       const j = (i + 1) % segs;
       const a = P[r][i], bb = P[r][j], c = P[r + 1][j], e = P[r + 1][i];
@@ -496,6 +501,7 @@ function house(A, B, x, y, z, ry, rng) {
 export const VSCALE = 0.74;
 export const VILLAGERS = ['fisher', 'market', 'oldsalt', 'child', 'docker', 'harbourmaster'];
 export function villager(b, x, y, z, ry, rng, kind = pickCol(rng, VILLAGERS)) {
+  if (blocked(b, x, y, z)) return;
   if (NO_CHILD && kind === 'child') kind = 'oldsalt';
   const skin = pickCol(rng, SKINS), shirt = pickCol(rng, SHIRTS);
   b.push(x, y, z, ry, (kind === 'child' ? 0.68 : 1) * VSCALE);
@@ -566,7 +572,11 @@ export function villagePhase(hour, sleepy) {
   if (hour < 18) return sleepy && hour >= 12 && hour < 15 ? 'siesta' : 'day';
   return 'evening';
 }
+/** set while a drawn harbour's people are placed: false where nobody can stand (a wall, the air over a cliff) */
+let CUR_CLEAR = null;
+const CLEAR_AT = new THREE.Vector3(), blocked = (b, x, y, z) => { if (!CUR_CLEAR) return false; CLEAR_AT.set(x, y, z).applyMatrix4(b.m); return !CUR_CLEAR(CLEAR_AT.x, CLEAR_AT.y, CLEAR_AT.z); };
 function marketStall(b, x, y, z, ry, rng) {
+  if (blocked(b, x, y, z)) return;
   b.push(x, y, z, ry);
   for (const [sx, sz] of [[-0.9, -0.5], [0.9, -0.5], [-0.9, 0.5], [0.9, 0.5]]) b.box(sx, 0, sz, 0.1, 1.8, 0.1, '#6b4a2e', TILE.bark);
   b.box(0, 0, 0.45, 1.9, 0.75, 0.5, '#9a6a3a', TILE.planks);
@@ -883,7 +893,7 @@ function chest(b, x, y, z, ry, open) {
 
 // Only some islands get a lighthouse: the home harbour, ~1 in 3 other harbours, the odd lonely rock.
 export function hasLighthouse(d) {
-  if (d.nm) return false;   // the named places build their own (namedisles.js)
+  if (d.nm || d.drawn) return false;   // the named places build their own (namedisles.js)
   if (d.id === '0,-1' || d.heskLight) return true;   // Hesper's light is on its own rock (systems/foghaven.js), not in the harbour
   if (d.fogHaven) return false;
   const r = (hash2(d.seed, 17, 5) % 1000) / 1000;
@@ -1542,7 +1552,7 @@ function decorate(d, rng, A, B, D, extra) {
     }
     case 'harbour': {
       const dockRoll = rng(), dockTh = d.dockTh;   // Tama's pier faces the start
-      const SD = STYLE_DEF[d.style || 'classic'] || STYLE_DEF.classic;
+      const SD = d.drawn ? { build: () => {} } : STYLE_DEF[d.style || 'classic'] || STYLE_DEF.classic;   // a drawn harbour brings its own village (drawnharbours.js)
       PAINT = SD.paint ? { walls: SD.paint.walls, roofs: SD.paint.roofs } : null;
       CUR_KIT = kitFor(d); { const L = d.mark && HOUSE_FAMILY === 'region' && lookOf(d.id, 1337); if (CUR_KIT && L && L.kit) Object.assign(CUR_KIT, L.kit); } if (CUR_KIT && isPainted(d) && !d.fogHaven) CUR_KIT.fin = true; if (CUR_KIT && ['free', 'reef', 'drowned'].includes(d.region)) CUR_KIT.plainEnds = true; if (CUR_KIT && (d.region === 'free' || d.region === 'lantern') && !d.noLamps && !d.fogHaven) CUR_KIT.lit = litWindows(A, extra, d.region === 'lantern');   // one family and one palette for the whole harbour (its region's)
       if (d.custom === 'whitewash') PAINT = SD.paint ? { ...PAINT, wall: '#f4f0e8' } : { wall: '#f4f0e8', roof: '#3c78c8' };   // whitewash keeps each style's own roofs
@@ -1566,6 +1576,7 @@ function decorate(d, rng, A, B, D, extra) {
         Object.assign(VS, { barrel: thin(barrel, 3), crateBox: thin(crateBox, 3), ropeCoil: thin(ropeCoil, 3), fishRack: thin(fishRack, 2), fence: thin(fence, 2) });
       }
       if (SD.build) SD.build(VS);
+      if (d.drawn) { buildDrawn({ ...VS, feet, recordSpot }); CUR_CLEAR = (x, y, z) => drawnClear(d, x, y, z, terrainHeight(d, x || 0.001, z)); }
       if (d.sh && d.sh.H > 2.6) stairs(VS);                                                  // steps up the ramp from the pier
       if (d.sh && (d.sh.id === 'terraced' || d.sh.id === 'hill')) slopeHouses(VS, 4 + Math.floor(rng() * 4));   // houses down the slope, on their own levels
       const tamaLook = d.id === '0,-1' ? TAMA_LOOK : null, tamaHouses = [];
@@ -1587,9 +1598,9 @@ function decorate(d, rng, A, B, D, extra) {
       }
       if (tamaLook) d.homes = tamaHouses;   // where Tama's houses stand (scripts/chapter_checks.cjs)
       // the flag at the landing, a few broken walls on the shore (Tama and about half the ports), and washing lines between the houses
-      landingFlag(VS);
-      if (d.id !== '0,-1' && !d.fogHaven) regionProps(d, A, B, dockTh, housesLog);   // each water's own things on the quay (2026-11-28)
-      if ((d.id === '0,-1' || rng() < 0.5) && !d.nm) ruins(VS, dockTh + (rng() < 0.5 ? -1 : 1) * (1.2 + rng() * 0.45));
+      if (!d.drawn) landingFlag(VS);
+      if (d.id !== '0,-1' && !d.fogHaven && !d.drawn) regionProps(d, A, B, dockTh, housesLog);   // each water's own things on the quay (2026-11-28)
+      if ((d.id === '0,-1' || rng() < 0.5) && !d.nm && !d.drawn) ruins(VS, dockTh + (rng() < 0.5 ? -1 : 1) * (1.2 + rng() * 0.45));
       for (let i = 0, nl = 2 + Math.floor(rng() * 3); i < nl && housesLog.length; i++) {
         const [hx, hz] = housesLog[Math.floor(rng() * housesLog.length)], a = rng() * 6.28, lx = hx + Math.cos(a) * 4.4, lz = hz + Math.sin(a) * 4.4;
         if (Math.hypot(lx, lz) > shoreR(d, Math.atan2(lz, lx)) * 0.75 || Math.abs(angleDiff(Math.atan2(lz, lx), dockTh)) < 0.4) continue;
@@ -1608,7 +1619,7 @@ function decorate(d, rng, A, B, D, extra) {
       for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -1.8, z, 0.17, 0.15, 2.9, 5, '#ffffff', TILE.bark);
       for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -0.15, z, 0.2, 0.2, 0.7, 5, '#2f3a2c', TILE.bark);   // the wet, weeded band where the piles meet the sea (no rng: the layout is unchanged; style and realism audit 2026-12-15)
       for (let z = z0 + 6; z < z1 - 2; z += 7) {
-        const sx = rng() > 0.5 ? 1 : -1;
+        const sx = rng() > 0.5 ? 1 : -1; if (d.drawn) continue;
         A.cyl(sx * 0.9, 0.84, z, 0.5, 0.5, 0.9, 6, '#ffffff', TILE.planks);
         if (rng() > 0.4) A.box(-sx * 0.8, 0.84, z + 1.4, 1, 0.9, 1, '#ffffff', TILE.planks);
       }
@@ -1653,23 +1664,24 @@ function decorate(d, rng, A, B, D, extra) {
         if (tamaLook) { const lat = rho * Math.sin(th - dockTh); if (Math.abs(lat) < 5) th = dockTh + (lat < 0 ? -1 : 1) * Math.asin(Math.min(1, 5 / rho)); }   // off the street
         const x = Math.cos(th) * rho, z = Math.sin(th) * rho, k = i % 3;
         const gy = Math.min(d.H - 0.1, terrainHeight(d, x, z) - 0.05);
-        const A2 = calm && i > 1 ? SPARE : A;
+        const A2 = d.drawn || (calm && i > 1) ? SPARE : A;
         if (k === 0) { barrel(A2, x, gy, z, 0.9 + rng() * 0.3); barrel(A2, x + 0.8, gy, z + 0.2, 0.8); }
         else if (k === 1) { crateBox(A2, x, gy, z, rng() * 3); crateBox(A2, x + 0.1, gy + 0.8, z, rng() * 3, 0.8); }
         else ropeCoil(A2, x, gy, z, 1.1);
       }
       for (let i = 0; i < 2; i++) { const th = dockTh + Math.PI * 0.5 + i * Math.PI * 0.9 + rng() * 0.4, rho = shoreR(d, th) * 0.62; fishRack(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, rng() * 3); }
       { const th = dockTh - 1.4 - rng() * 0.6, rho = shoreR(d, th) * 0.86; fence(calm ? SPARE : A, Math.cos(th) * rho, Math.min(d.H - 0.1, terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho) - 0.05), Math.sin(th) * rho, th + 1.57, 5); }
-      { const th = dockTh + 0.7 + rng() * 0.5, rho = shoreR(d, th) * 0.97, h = terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho); if (h > 0.1) beachedBoat(A, Math.cos(th) * rho, h, Math.sin(th) * rho, th + 1.57); }
+      { const th = dockTh + 0.7 + rng() * 0.5, rho = shoreR(d, th) * 0.97, h = terrainHeight(d, Math.cos(th) * rho, Math.sin(th) * rho); if (h > 0.1 && !d.drawn) beachedBoat(A, Math.cos(th) * rho, h, Math.sin(th) * rho, th + 1.57); }
       { const sv = d.services, who = PEOPLE.find((p) => p.at === d.id);   // the island is the menu (2026-12-24): its places stand by the landing
         harbourPlaces({ d, extra, R, g: (x, z) => Math.min(d.H - 0.1, terrainHeight(d, x, z)), who: who ? seatSide(d) : 0, broken: brokenAt(d, CUR_WORLD ? CUR_WORLD.seed : 1337),
         only: sv ? (id) => id === 'board' || id === 'kitchen' || sv.includes(id) : null,
-        tavern: (a, b, x, y, z, ry, r) => { if (d.id === '0,-1') { hk(a || A, b || B, x, y, z, ry, r, 'tavern'); tamaHouses.push({ x, z, ry, kind: 'tavern' }); } else houseKind(a || A, b || B, x, y, z, ry, r, 'tavern'); }, person: (b, kind, x, y, z, ry, r) => villager(b, x, y, z, ry, r, kind) }); }
+        art: d.drawn ? { wright: drawnSlip } : null,
+        tavern: (a, b, x, y, z, ry, r) => { if (d.drawn) recordSpot(extra, x, y, z, ry, 'tavern', drawnTavern(a || A, b || B, a ? b : D, x, y, z, ry)); else if (d.id === '0,-1') { hk(a || A, b || B, x, y, z, ry, r, 'tavern'); tamaHouses.push({ x, z, ry, kind: 'tavern' }); } else houseKind(a || A, b || B, x, y, z, ry, r, 'tavern'); }, person: (b, kind, x, y, z, ry, r) => villager(b, x, y, z, ry, r, kind) }); }
       // people, by the hour (see villagePhase): who is out depends on the time of day and on the village's mood
       {
         const lively = d.lively, n = (k) => Math.max(1, Math.round(k * (0.4 + lively)));
         const cr = extra.crowd = { dawn: new Builder(), day: new Builder(), evening: new Builder(), night: new Builder(), siesta: new Builder() };
-        const Rp = R * (d.sh ? 1.3 : 1), yy = d.H - 0.1, at = (t0, t1) => { const th = rng() * Math.PI * 2, rho = shoreR(d, th) * (t0 + rng() * (t1 - t0)); return [Math.cos(th) * rho, Math.sin(th) * rho]; };
+        const Rp = R * (d.sh || d.drawn ? 1.3 : 1), yy = d.H - 0.1, at = (t0, t1) => { const th = rng() * Math.PI * 2, rho = shoreR(d, th) * (t0 + rng() * (t1 - t0)); return [Math.cos(th) * rho, Math.sin(th) * rho]; };
         const dockAt = (r, side) => [Math.cos(dockTh) * r - Math.sin(dockTh) * side, Math.sin(dockTh) * r + Math.cos(dockTh) * side];
         // dawn: fishers on the dock, smoke from the tavern, one early riser
         for (let i = 0; i < n(3); i++) { const [x, z] = dockAt(Rp * 0.7 + i * 3.2, i % 2 ? 1.0 : -1.0); villager(cr.dawn, x, 0.84, z, -dockTh + (i % 2 ? 0 : Math.PI), rng, 'fisher'); }
@@ -1697,22 +1709,24 @@ function decorate(d, rng, A, B, D, extra) {
         weekAndCustoms(d, rng, cr, { yy, R: Rp, dockTh, z1, n, at, dockAt });
         harbourState(d, cr, { yy, R: Rp, dockTh, z1, n, at, dockAt });   // plenty and events (systems/harbours.js)
       }
+      CUR_CLEAR = null; if (d.drawn) { extra.smokeAt = extra.hearth; trimLayers(d, extra.crowd, (x, z) => terrainHeight(d, x || 0.001, z), (x, z) => shoreR(d, Math.atan2(z, x))); }
       PAINT = null; NO_CHILD = false; CUR_FLAG = null; setFin(null); CUR_EXTRA = null; CUR_KIT = null;
       if (tamaLook) tamaPolish({ ...VS, calm, R, z0, z1, terrainHeight, palm, shoreR }, tamaLook, tamaHouses);   // its own rng: nothing after it moves
-      if (d.mark) d.markAt = placeMark({ d, dockTh, A, B, D, terrainHeight, shoreR, angleDiff }, d.mark, feet);   // the one thing only this harbour has (harbourlooks.js)
-      if (!tamaLook && calm) finishHarbour({ d, dockTh, A, B, D, R, z0, z1, terrainHeight, shoreR, palm }, feet);
+      if (d.mark && !d.drawn) d.markAt = placeMark({ d, dockTh, A, B, D, terrainHeight, shoreR, angleDiff }, d.mark, feet);   // the one thing only this harbour has (harbourlooks.js)
+      if (!tamaLook && calm && !d.drawn) finishHarbour({ d, dockTh, A, B, D, R, z0, z1, terrainHeight, shoreR, palm }, feet);
       const nW = 11;
       for (let i = 0; i < nW; i++) {
         const th = (i / nW) * Math.PI * 2 + rng() * 0.2, rho = shoreR(d, th) * 0.8;
         if (Math.abs(angleDiff(th, dockTh)) < 0.25) continue;
         const x = Math.cos(th) * rho, z = Math.sin(th) * rho;
-        person(D, x, d.H - 0.1, z, rng, '#c8c8e8', false);
+        person(D, x, d.drawn ? terrainHeight(d, x, z) - 0.1 : d.H - 0.1, z, rng, '#c8c8e8', false);
       }
       extra.walkers = [0, 1, 2].map((i) => ({ th: dockTh, z0: R * 0.5, z1: R + 10, off: (i - 1) * 0.55, phase: rng() * 40, speed: 0.55 + rng() * 0.3, col: pickCol(rng, SHIRTS), rng: rng() }));
       { const who = PEOPLE.find((p) => p.at === d.id);   // one of the six (seats.js) has a small place of their own at the pier's side, away from the jetty; it changes with their errands (seatart.js)
         if (who) { const sd = seatSide(d);
           seatSpot(who.id, () => new Builder(), (b, when, mat) => (extra.states = extra.states || []).push({ b, when, mat }), (i) => (i.gctx && i.gctx.seat ? i.gctx.seat(who.id) : -1),
             (b) => { b.push(0, 0, 0, Math.PI / 2 - dockTh); b.push(sd * 3.3, 0.8, R + 1.6, 0); }, (i) => !!i.tod && i.tod.night > 0.35, mats.glow); } }
+      if (d.drawn) break;   // its square is as it was drawn
       // dark mood: a totem in the middle of the square
       if (DSTYLE === 'wrong') {
         D.box(0, d.H - 0.2, 0, 1.4, 1.6, 1.4, '#ffffff', TILE.void);
@@ -1732,6 +1746,7 @@ function decorate(d, rng, A, B, D, extra) {
       break;
     }
   }
+  if (d.drawn) return;
   plantIsland(d, { A, B, D, spot, terrainHeight, shoreR, angleDiff, rng: mulberry32((d.seed * 7 + 911) >>> 0) });   // the region's plants (flora.js), on their own rng
   if (isPainted(d) && d.type !== 'harbour') finishWild(d, { A, B, D, terrainHeight, shoreR, palm });
   darkRuins(d, D);   // the run-down things of its dark mood (DSTYLE)
@@ -1795,6 +1810,7 @@ export class Island {
     if (painted && paintsGround(d)) {
       const tone = (h, slope, n) => { const c = new THREE.Color().copy(faceColor(d, h, slope, n)); if (d.hue || d.satK || d.lumK) c.offsetHSL(d.hue, d.satK, d.lumK); return c; };
       const own = d.id === '0,-1' ? null : { sand: tone(0.4, 0, 0.5), wet: tone(0.05, 0, 0.5), grass: [tone(Math.max(1, d.H), 0, 0.8), tone(Math.max(1, d.H), 0, 0.2)] };
+      if (d.drawn) { const T = drawnTones(d), c3 = (h) => new THREE.Color(h); Object.assign(own, { sand: c3(T.sand), wet: c3(T.wet), grass: T.grass.map(c3), rock: T.rock.map(c3), dirt: c3(T.dirt), trodden: T.trodden }); }
       ground = paintGround(d, terrain, [A, B], shoreR, terrainHeight, own);   // before the gradient: it only reads the shapes
     }
     if (painted) for (const b of [A, B, D]) paintShade(b, groundAt);
@@ -1884,7 +1900,7 @@ export class Island {
     if (this.walkers.length) {
       // villagers stroll: pick a spot in the village, amble there, stand around a while, pick another
       const spot = (w) => {
-        const th = w.r() * Math.PI * 2, rho = shoreR(d, th) * (0.12 + w.r() * 0.5), x = Math.cos(th) * rho, z = Math.sin(th) * rho;
+        const th = w.r() * Math.PI * 2, rho = shoreR(d, th) * (0.12 + w.r() * (d.drawn ? 0.12 : 0.5)), x = Math.cos(th) * rho, z = Math.sin(th) * rho;   // a drawn harbour's walkers keep to its square
         return { x, z };
       };
       for (const wk of this.walkers) {

@@ -41,6 +41,19 @@ The game has no picture files in it. I rebuild your design as a 3D model from si
 - Plain background, no people, no letters, nothing glowing.
 - The dark one is clearly the same island.
 
+## The regions
+
+Each prompt already describes its region, so you do not have to add anything. This is the overview, for your own ideas.
+
+| Region | Feeling | Houses | Ground and plants | Light and water | Harbours |
+|---|---|---|---|---|---|
+| **Home Sound** | the safe water round the player's own village. Warm, green, tidy, a little sleepy. | small wooden Caribbean chattel houses with steep roofs, shutters and a little porch | soft golden sand, fresh grass; coconut palms, sea grape bushes, banana plants, bright flowers | warm morning light, turquoise water | Harbour Velto |
+| **The Free Cays** | sunny islands of free people who live by fishing, music and trade among themselves. Easy-going, colourful, homemade. | small wooden Caribbean chattel houses with steep roofs, shutters and a little porch | golden sand, emerald grass; many coconut palms, sea grape, banana plants, orange heliconia flowers | warm golden light, glassy emerald water over pale sand | Marigold Landing, Longnet, Conch Haven, Tamarind Bay, Little Belll |
+| **The Crown** | the rich colonial empire. Orderly, proud, clean, a bit cold. Everything is counted and kept straight. | tall narrow Dutch colonial houses with stepped or curved gables, as in Willemstad | pale sand, trimmed dry grass, grey stone paving; tall straight royal palms, agaves, cactus, few flowers in red and white | clear white light, clean cobalt blue water | Port Monay, Kingsferry, Regent's Quay, Little Fen |
+| **The Lantern Guild** | a quiet guild of lamp keepers in smoky, dim water. Careful, devout, white walls against a dusky sky. | low Bermuda houses with white stepped stone roofs | pale sand, dark green grass, cream stone; fan palms, royal palms, sea grape, pink flowers | amber, smoky light, dark blue-green water | Tallow Harbour, Lampwright |
+| **The Reef** | a poor, tough coast that lives off wrecks. Everything is salvaged, patched and salt-worn. | wooden huts on posts with thatched roofs | grey-brown sand, dry grass, dark rock; few wind-bent palms, agaves, cactus, dry bushes | flat salt-grey light, jade green water | Barnacle Row, Port Garrick, Ambergris Point, The Sai |
+| **The Drowned waters** | the far, sinking edge of the world. A few people live in the ruins of a much older people. Damp, silent, half given up. | worn houses of pale marble with columns and low roofs, left by a much older people | grey sand, thin yellow-grey grass, pale worn stone; almost none: dead fan palms, a single thin palm, reeds | flat pale light, lead-grey water | The Capstn, Isle of Esplnade, The Viadct, Isle of Abaco |
+
 ## First message (once per chat, with `stylesheet.png`)
 
 ```text
@@ -95,6 +108,8 @@ Attach `sprites/harbour_velto_day.png`. Save as `harbour_velto_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: Home Sound, the safe water round the player's own village. Warm, green, tidy, a little sleepy. Ground: soft golden sand, fresh grass. Plants: coconut palms, sea grape bushes, banana plants, bright flowers. Small things: sandy paths, white picket fences, flower pots, painted shutters. Light: warm morning light, turquoise water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a round bowl: a flat sandy middle with a high grassy rim behind it, open towards the pier. About 60 units wide, the land about 10 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: small wooden Caribbean chattel houses with steep roofs, shutters and a little porch. Walls #a8d4e0, #f4f0e0, #c8e0d0; roofs #5a8aa8; trim #f8f4ea.
 VILLAGE: a sleepy fishing village: few houses, boats pulled up on the sand, fish drying racks.
@@ -113,6 +128,8 @@ Attach `sprites/marigold_landing_day.png`. Save as `marigold_landing_1_day.png`.
 
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
+
+REGION: the Free Cays, sunny islands of free people who live by fishing, music and trade among themselves. Easy-going, colourful, homemade. Ground: golden sand, emerald grass. Plants: many coconut palms, sea grape, banana plants, orange heliconia flowers. Small things: sandy paths, driftwood fences, painted canoes, hammocks, awnings. Light: warm golden light, glassy emerald water over pale sand (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
 
 LAND: a round hill with a long staircase from the pier to the village on top. About 50 units wide, the land about 9 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: round and square cottages with palm-thatch roofs in warm yellow and orange. Walls #f0b030, #f8d870, #e88a3a; roofs #c8582a; trim #f8f4ea.
@@ -133,6 +150,8 @@ Attach `sprites/longnet_day.png`. Save as `longnet_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Free Cays, sunny islands of free people who live by fishing, music and trade among themselves. Easy-going, colourful, homemade. Ground: golden sand, emerald grass. Plants: many coconut palms, sea grape, banana plants, orange heliconia flowers. Small things: sandy paths, driftwood fences, painted canoes, hammocks, awnings. Light: warm golden light, glassy emerald water over pale sand (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a round bowl: a flat middle with a high rim behind it. About 48 units wide, the land about 9 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: small wooden Caribbean chattel houses with steep roofs, shutters and a little porch. Walls #6ab8b0, #a8d8c8, #e8e0c0; roofs #3a7a78; trim #f4ead0.
 VILLAGE: a village of people who live off wrecks: walls patched with ship planks, an old hull used as a house.
@@ -151,6 +170,8 @@ Attach `sprites/tallow_harbour_day.png`. Save as `tallow_harbour_1_day.png`.
 
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
+
+REGION: the Lantern Guild, a quiet guild of lamp keepers in smoky, dim water. Careful, devout, white walls against a dusky sky. Ground: pale sand, dark green grass, cream stone. Plants: fan palms, royal palms, sea grape, pink flowers. Small things: cream stone paths, low white walls, lamp posts, strings of paper lanterns (not lit). Light: amber, smoky light, dark blue-green water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
 
 LAND: a wide gentle green hill. About 58 units wide, the land about 8 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: low Bermuda houses with white stepped stone roofs. Walls #f6e0a0, #f8f0d8, #f0c878; roofs #f4f4f0; trim #b87a2a.
@@ -171,6 +192,8 @@ Attach `sprites/lampwright_day.png`. Save as `lampwright_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Lantern Guild, a quiet guild of lamp keepers in smoky, dim water. Careful, devout, white walls against a dusky sky. Ground: pale sand, dark green grass, cream stone. Plants: fan palms, royal palms, sea grape, pink flowers. Small things: cream stone paths, low white walls, lamp posts, strings of paper lanterns (not lit). Light: amber, smoky light, dark blue-green water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a green hill cut into terraces with stone walls. About 48 units wide, the land about 10 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: low Bermuda houses with white stepped stone roofs. Walls #e8b8a0, #d8c8c0, #f0d8c8; roofs #dcd8d4; trim #b8483a.
 VILLAGE: a village round a tall shrine tower with several roofs, on the terraces.
@@ -189,6 +212,8 @@ Attach `sprites/barnacle_row_day.png`. Save as `barnacle_row_1_day.png`.
 
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
+
+REGION: the Reef, a poor, tough coast that lives off wrecks. Everything is salvaged, patched and salt-worn. Ground: grey-brown sand, dry grass, dark rock. Plants: few wind-bent palms, agaves, cactus, dry bushes. Small things: plank boardwalks, rope fences, piles of salvaged timber, old anchors, nets. Light: flat salt-grey light, jade green water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
 
 LAND: a round bowl: a flat muddy middle with a high rim behind it. About 50 units wide, the land about 11 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: wooden huts on posts with thatched roofs. Walls #6a7a78, #8a9890, #586866; roofs #8a9478; trim #3a4a48.
@@ -209,6 +234,8 @@ Attach `sprites/port_garrick_day.png`. Save as `port_garrick_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Reef, a poor, tough coast that lives off wrecks. Everything is salvaged, patched and salt-worn. Ground: grey-brown sand, dry grass, dark rock. Plants: few wind-bent palms, agaves, cactus, dry bushes. Small things: plank boardwalks, rope fences, piles of salvaged timber, old anchors, nets. Light: flat salt-grey light, jade green water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a steep hill in stone terraces, white at the edges. About 48 units wide, the land about 9 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: wooden red-brown houses on posts with thatched roofs. Walls #b85a42, #c87a58, #9a4a3a; roofs #c8a058; trim #4a2a20.
 VILLAGE: houses stacked on the terraces, joined by stairs.
@@ -228,6 +255,8 @@ Attach `sprites/port_monay_day.png`. Save as `port_monay_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Crown, the rich colonial empire. Orderly, proud, clean, a bit cold. Everything is counted and kept straight. Ground: pale sand, trimmed dry grass, grey stone paving. Plants: tall straight royal palms, agaves, cactus, few flowers in red and white. Small things: paved streets, iron railings, sentry boxes, stacked cannonballs, plain blue flags. Light: clear white light, clean cobalt blue water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a hill cut into two or three terraces. About 44 units wide, the land about 10 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: tall narrow Dutch colonial houses with stepped or curved gables, as in Willemstad. Walls #f2c840, #f6e8c0, #e8a848; roofs #b8503a; trim #f8f6f0.
 VILLAGE: a rich little trading town, dense and proud.
@@ -240,6 +269,8 @@ Keep the kind of land, the landmark idea and the house colours. Everything else 
 
 ## The 12 far harbours (pictures 1 and 2 are both needed)
 
+Conch Haven is done: it is built from your pictures (`redesigns/`).
+
 ### Kingsferry
 
 ![Kingsferry](sprites/kingsferry_day.png)
@@ -248,6 +279,8 @@ Attach `sprites/kingsferry_day.png`. Save as `kingsferry_1_day.png`.
 
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
+
+REGION: the Crown, the rich colonial empire. Orderly, proud, clean, a bit cold. Everything is counted and kept straight. Ground: pale sand, trimmed dry grass, grey stone paving. Plants: tall straight royal palms, agaves, cactus, few flowers in red and white. Small things: paved streets, iron railings, sentry boxes, stacked cannonballs, plain blue flags. Light: clear white light, clean cobalt blue water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
 
 LAND: a round bowl: a flat sandy middle with a high rim behind it. About 46 units wide, the land about 10 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: tall narrow Dutch colonial houses with stepped or curved gables, as in Willemstad. Walls #4a8ad0, #a8c8e8, #e8e4d8; roofs #4a5a78; trim #f8f6f0.
@@ -268,6 +301,8 @@ Attach `sprites/regents_quay_day.png`. Save as `regents_quay_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Crown, the rich colonial empire. Orderly, proud, clean, a bit cold. Everything is counted and kept straight. Ground: pale sand, trimmed dry grass, grey stone paving. Plants: tall straight royal palms, agaves, cactus, few flowers in red and white. Small things: paved streets, iron railings, sentry boxes, stacked cannonballs, plain blue flags. Light: clear white light, clean cobalt blue water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a hill with the town on top and a broad staircase up to it. About 50 units wide, the land about 7 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: tall narrow Dutch colonial houses with stepped or curved gables, as in Willemstad. Walls #e8708a, #f0b0b8, #d05a50; roofs #8a3a42; trim #f8f6f0.
 VILLAGE: a market town in straight rows round a square with a well and red awnings.
@@ -287,30 +322,13 @@ Attach `sprites/little_fen_day.png`. Save as `little_fen_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Crown, the rich colonial empire. Orderly, proud, clean, a bit cold. Everything is counted and kept straight. Ground: pale sand, trimmed dry grass, grey stone paving. Plants: tall straight royal palms, agaves, cactus, few flowers in red and white. Small things: paved streets, iron railings, sentry boxes, stacked cannonballs, plain blue flags. Light: clear white light, clean cobalt blue water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a wide green hill. About 56 units wide, the land about 7 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: small Dutch colonial houses with stepped or curved gables, as in Willemstad. Walls #5ab878, #c8dca0, #f0e8c8; roofs #a86a32; trim #f8f6f0.
 VILLAGE: a farming village: fields, orchards, fences, a windmill.
 LANDMARK, only this harbour has it: a big round dovecote with a cone roof and two rings of small openings. About 12 to 16 units high.
 ALSO: washing lines between poles; a lighthouse at the back shore.
-FRONT: pier, harbourmaster's desk, tavern, market, shipwright and side jetty, as in the rules. The tavern is built like the houses of this village.
-
-Keep the kind of land, the landmark idea and the house colours. Everything else may change: the outline, the arrangement, the shape of the houses and of the landmark. Make it more interesting and easier to recognise than the attached one. Flat #5a8a9a background, no letters, no people.
-```
-
-### Conch Haven
-
-![Conch Haven](sprites/conch_haven_day.png)
-
-Attach `sprites/conch_haven_day.png`. Save as `conch_haven_1_day.png`.
-
-```text
-Picture 1, DAY. Redesign the attached harbour island.
-
-LAND: a high flat rock with steep cliffs all round and one long staircase up from the pier. About 46 units wide, the land about 12 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
-HOUSES: small wooden Caribbean chattel houses with steep roofs, shutters and a little porch. Walls #f4a8b8, #f8d8d0, #e87a98; roofs #a84a68; trim #f8f4ea.
-VILLAGE: a village on the clifftop round a tall shrine tower with several roofs.
-LANDMARK, only this harbour has it: a pink sea shell as big as a house, on the edge of the cliff. About 12 to 16 units high.
-ALSO: a lighthouse at the back; a wooden gate at the top of the stairs.
 FRONT: pier, harbourmaster's desk, tavern, market, shipwright and side jetty, as in the rules. The tavern is built like the houses of this village.
 
 Keep the kind of land, the landmark idea and the house colours. Everything else may change: the outline, the arrangement, the shape of the houses and of the landmark. Make it more interesting and easier to recognise than the attached one. Flat #5a8a9a background, no letters, no people.
@@ -324,6 +342,8 @@ Attach `sprites/tamarind_bay_day.png`. Save as `tamarind_bay_1_day.png`.
 
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
+
+REGION: the Free Cays, sunny islands of free people who live by fishing, music and trade among themselves. Easy-going, colourful, homemade. Ground: golden sand, emerald grass. Plants: many coconut palms, sea grape, banana plants, orange heliconia flowers. Small things: sandy paths, driftwood fences, painted canoes, hammocks, awnings. Light: warm golden light, glassy emerald water over pale sand (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
 
 LAND: a low sandy island. About 56 units wide, the land about 3 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: small wooden Caribbean chattel houses with steep roofs, shutters and a little porch. Walls #9ad070, #d8e8a0, #f0d8a0; roofs #5a7a38; trim #f4ead0.
@@ -344,6 +364,8 @@ Attach `sprites/little_belll_day.png`. Save as `little_belll_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Free Cays, sunny islands of free people who live by fishing, music and trade among themselves. Easy-going, colourful, homemade. Ground: golden sand, emerald grass. Plants: many coconut palms, sea grape, banana plants, orange heliconia flowers. Small things: sandy paths, driftwood fences, painted canoes, hammocks, awnings. Light: warm golden light, glassy emerald water over pale sand (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a low, wide green meadow. About 60 units wide, the land about 3 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: small wooden Caribbean chattel houses with steep roofs, shutters and a little porch. Walls #c8a8e8, #e0d0f0, #f0e0c8; roofs #7a6a8a; trim #f8f4ea.
 VILLAGE: a farming village: a few houses far apart, fields, fences, an orchard.
@@ -362,6 +384,8 @@ Attach `sprites/ambergris_point_day.png`. Save as `ambergris_point_1_day.png`.
 
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
+
+REGION: the Reef, a poor, tough coast that lives off wrecks. Everything is salvaged, patched and salt-worn. Ground: grey-brown sand, dry grass, dark rock. Plants: few wind-bent palms, agaves, cactus, dry bushes. Small things: plank boardwalks, rope fences, piles of salvaged timber, old anchors, nets. Light: flat salt-grey light, jade green water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
 
 LAND: a low sandy island. About 54 units wide, the land about 3 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: wooden huts on posts with thatched roofs. Walls #d8c8a0, #c8b080, #e8dcc0; roofs #d8b868; trim #6a5238.
@@ -382,6 +406,8 @@ Attach `sprites/the_sai_day.png`. Save as `the_sai_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Reef, a poor, tough coast that lives off wrecks. Everything is salvaged, patched and salt-worn. Ground: grey-brown sand, dry grass, dark rock. Plants: few wind-bent palms, agaves, cactus, dry bushes. Small things: plank boardwalks, rope fences, piles of salvaged timber, old anchors, nets. Light: flat salt-grey light, jade green water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a low, wide green meadow. About 52 units wide, the land about 3 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: wooden huts on posts with thatched roofs. Walls #5a7a9a, #7a98b0, #4a6480; roofs #a89868; trim #2e3e50.
 VILLAGE: a farming village: a few huts, fields, fences.
@@ -400,6 +426,8 @@ Attach `sprites/the_capstn_day.png`. Save as `the_capstn_1_day.png`.
 
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
+
+REGION: the Drowned waters, the far, sinking edge of the world. A few people live in the ruins of a much older people. Damp, silent, half given up. Ground: grey sand, thin yellow-grey grass, pale worn stone. Plants: almost none: dead fan palms, a single thin palm, reeds. Small things: broken marble slabs, toppled columns, kerbs with gaps. Light: flat pale light, lead-grey water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
 
 LAND: a low, long sandy island. About 42 units wide, the land about 3 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: worn houses of pale marble with columns and low roofs, left by a much older people. Walls #cfd8d0, #bcc8c0, #dce2da; roofs #6a7a78; trim #4e7a6a.
@@ -420,6 +448,8 @@ Attach `sprites/isle_of_esplnade_day.png`. Save as `isle_of_esplnade_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Drowned waters, the far, sinking edge of the world. A few people live in the ruins of a much older people. Damp, silent, half given up. Ground: grey sand, thin yellow-grey grass, pale worn stone. Plants: almost none: dead fan palms, a single thin palm, reeds. Small things: broken marble slabs, toppled columns, kerbs with gaps. Light: flat pale light, lead-grey water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a steep hill with the town on top and a long staircase up to it. About 50 units wide, the land about 9 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: worn houses of pale marble with columns and low roofs, left by a much older people. Walls #e8dcc0, #d8c8a8, #f0e8d4; roofs #b0805a; trim #8a6a3a.
 VILLAGE: a market town in straight rows round a square with a well.
@@ -439,6 +469,8 @@ Attach `sprites/the_viadct_day.png`. Save as `the_viadct_1_day.png`.
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
 
+REGION: the Drowned waters, the far, sinking edge of the world. A few people live in the ruins of a much older people. Damp, silent, half given up. Ground: grey sand, thin yellow-grey grass, pale worn stone. Plants: almost none: dead fan palms, a single thin palm, reeds. Small things: broken marble slabs, toppled columns, kerbs with gaps. Light: flat pale light, lead-grey water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
+
 LAND: a steep hill in stone terraces. About 44 units wide, the land about 10 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: worn houses of pale marble with columns and low roofs, left by a much older people. Walls #d8c4bc, #c8b0a8, #e4d4cc; roofs #8a5a58; trim #6a4a5a.
 VILLAGE: houses stacked on the terraces, joined by stairs.
@@ -457,6 +489,8 @@ Attach `sprites/isle_of_abaco_day.png`. Save as `isle_of_abaco_1_day.png`.
 
 ```text
 Picture 1, DAY. Redesign the attached harbour island.
+
+REGION: the Drowned waters, the far, sinking edge of the world. A few people live in the ruins of a much older people. Damp, silent, half given up. Ground: grey sand, thin yellow-grey grass, pale worn stone. Plants: almost none: dead fan palms, a single thin palm, reeds. Small things: broken marble slabs, toppled columns, kerbs with gaps. Light: flat pale light, lead-grey water (show the mood in the colours, do not draw the water). It must look as if it belongs to this region.
 
 LAND: a low sandy island. About 46 units wide, the land about 3 units high. For comparison: the player's ship is 8 units long, a small house is 4 units wide and a door is 1.4 units high.
 HOUSES: worn houses of pale marble with columns and low roofs, left by a much older people. Walls #b8bcc8, #a4a8b8, #ccd0d8; roofs #5a5a70; trim #3e4a6a.

@@ -3736,3 +3736,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-25: pictures of the generated islands, for redrawing
 - `docs/islands/harbours/`: the 20 generated harbours as cut-outs (day, dark, from above), a style sheet and the Gemini prompts (`GEMINI.md`); redesigned pictures come back and are rebuilt with the kit. The harbours come first (owner).
 - `docs/islands/wild/`: the same for the 13 kinds of wild island, kept for later. `node scripts/island_sprites.cjs [harbours | kind ...]` takes the pictures again. No game code changed.
+
+## 2026-12-25: Conch Haven rebuilt from the owner's drawing
+- `src/drawnharbours.js`: a harbour from a redesign (`docs/islands/harbours/redesigns/`): plan of the land (two rock tiers, flights of steps, a trodden square), houses, tavern, shipwright's roof and landmark set by hand from the pictures. By day whole roofs; dark: holed roofs, bare trees, loose planks, a laid table and a pot over a cold fire. The pier, the places, the people and the hours stay the harbour's own. The next drawn harbour is one more entry in `DRAWN` (its own kit where its region needs one).
+- The landmark is now a banded standing stone in place of the shell; the lighthouse there is gone. Whole houses that come and go with a harbour's fortunes (`trimLayers`) are left out on a drawn plan: they have no plot.
+- `docs/islands/harbours/GEMINI.md`: every prompt now describes its region (ground, plants, small things, light, mood), with a table of the six.
