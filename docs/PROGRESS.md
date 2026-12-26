@@ -3718,4 +3718,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   last harbour. `upgrades.js HULL_HP`, `storybeats.js hurtPlayer` / `sinkPlayer`, `state.story.lastHarbour` (set while a harbour is
   open). Mending is a plank per 30 s of peace (salt pork: 15). Planks on the HUD and in the log. A found plank mends one.
 - Great ones: a strike every 10 s close in without the gear; the third sinks a new ship.
-- Known and harsh, not changed: a fire ticks every 1.5 s, so one fire sinks a new ship; a broadside of three balls does too.
+- Known and harsh, not changed: a fire ticks every 1.5 s, so one fire sinks a new ship; any three hits do too.
