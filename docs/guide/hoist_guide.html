@@ -89,7 +89,7 @@ mark { background: var(--hi); color: inherit; }
 
 <section id="about">
 <h2>How to use this guide</h2>
-<p class="lead">Everything the full game holds as of 28 November 2026, taken from the code (not the older design docs): the main path, every story, every place and how to reach it, every clue and what it opens, every ending and what it needs. Search filters every card; the region chips show one water at a time; tick a card when you have seen it in a playtest (the ticks stay in this browser). The last section lists the seams found while writing it.</p>
+<p class="lead">Everything the full game holds as of 28 November 2026, with the ship, hitpoints and great ones brought to 26 December 2026, taken from the code (not the older design docs): the main path, every story, every place and how to reach it, every clue and what it opens, every ending and what it needs. Search filters every card; the region chips show one water at a time; tick a card when you have seen it in a playtest (the ticks stay in this browser). The last section lists the seams found while writing it.</p>
 <div class="note"><b>The shape in one line.</b> A cosy sailing game round Harbour Tama (chapters I to VI) leads to a dark hut and a first throw of a twenty-sided die. After that the sea opens ring by ring as the ship is fitted out and the world is read: clues in five waters feed seven unspoken questions, three random story threads wake per save, and the voyage ends at the Table by the Water, far out, in one of seven endings.</div>
 </section>
 
@@ -119,7 +119,7 @@ mark { background: var(--hi); color: inherit; }
 <tr><td><b>The 1650 wall</b> (inside the Dim)</td><td>1650</td><td>about 0.66</td><td>Lantern 2 <b>and</b> Hull 3 or Sails 3. Or one of four other ways (systems/passes.js), each hinted once by a pilot's saying: the Two Players' tune shows gaps on a calm night; a slick of glass water runs out through the wall; with the lamp out long enough, harbours beyond the wall show and steering straight at one holds; a Guild light just inside the wall lies still at night and points the line. Once through, it stays open</td></tr>
 <tr><td><b>The 1950 wall</b> (the Lid)</td><td>1950–2400</td><td>0.82–1.0</td><td>Three regions "read". A water is read by its gear clue (diving bell or ship's boat at its site); the deep counts as a region once any deep clue (a lost sailor) is seen</td></tr>
 </table></div>
-<p class="small">Before the first throw the wall is the chapter's (430, 820, 1250, 1650) however the ship is fitted. Also behind barriers: Glass Lagoon (a broad rudder, under oars, or the ship's boat), the Ribs (an iron-banded hull, under oars in the lull between breaker sets, or the ship's boat), the Halved Isle's fog bank (the lens lantern, or its own leading light, systems/leadlight.js). Just past the Sunken Street (1925–2000 out, bearing 28–52°) the ship is quietly turned back.</p>
+<p class="small">Before the first throw the wall is the chapter's (430, 820, 1250, 1650) however the ship is fitted. Also behind barriers: Glass Lagoon (under oars, or the ship's boat), the Ribs (an iron-banded hull, under oars in the lull between breaker sets, or the ship's boat), the Halved Isle's fog bank (the lens lantern, or its own leading light, systems/leadlight.js). Just past the Sunken Street (1925–2000 out, bearing 28–52°) the ship is quietly turned back.</p>
 </section>
 
 <section id="map">
@@ -182,15 +182,12 @@ mark { background: var(--hi); color: inherit; }
 <section id="ship">
 <h2>The ship</h2>
 <div class="scroll"><table>
-<tr><th>Upgrade</th><th>Levels (gold)</th><th>What it does</th><th>Opens</th></tr>
-<tr><td>Sails</td><td>120 · 300 · 650</td><td>+12% speed a level, better upwind; a red band, then the flying jib (level 2) on the ship</td><td>Sails 3 or Hull 3 (with Lantern 2): the 1650 wall</td></tr>
-<tr><td>Rudder</td><td>100 · 250 · 500</td><td>Turns 22% faster a level</td><td>Rudder 2: Glass Lagoon</td></tr>
-<tr><td>Lantern</td><td>80 · 200 · 450</td><td>Sees further at night and in fog; a brass lamp at the masthead; keeps the follower further back</td><td>Lantern 2: the 1650 wall (with Hull or Sails 3), the Halved Isle's fog</td></tr>
-<tr><td>Spyglass</td><td>100 · 250 · 500</td><td>Sees further, zooms wider; a crow's nest</td><td></td></tr>
-<tr><td>Hull</td><td>100 · 260 · 520</td><td>+30 strength a level; fewer fires; storms 12% less a level; two more crates of hold a level</td><td>Hull 2: the Ribs. Hull 3 or Sails 3 (with Lantern 2): the 1650 wall</td></tr>
-<tr><td>Cannons</td><td>140 · 320 · 640</td><td>Harder, faster broadsides; guns run out on the ship</td><td>Raider fights, bounties</td></tr>
-<tr><td>Crew</td><td>150 · 350 · 700</td><td>Dig faster, more loot; hands on deck; puts fires out sooner</td><td></td></tr>
+<tr><th>Part</th><th>Takes (levels 1 · 2 · 3)</th><th>What it does</th><th>Opens</th></tr>
+<tr><td>Sails</td><td>wool, coir · cloth, wool, coir · silk, coir, wool</td><td>+12% speed a level, better upwind</td><td>Sails 3 or Hull 3 (with Lantern 2): the 1650 wall</td></tr>
+<tr><td>Lantern</td><td>brass, glass · glass, brass, pitch · glass, brass, iron</td><td>Sees further at night and in fog; more oil; keeps the follower further back</td><td>Lantern 2: the 1650 wall (with Hull or Sails 3), the Halved Isle's fog</td></tr>
+<tr><td>Hull</td><td>timber, pitch · timber, iron, pitch · hardwood, iron, pitch</td><td>One more hitpoint a level; fewer fires; storms hurt less; two more crates of hold a level</td><td>Hull 2: the Ribs. Hull 3 or Sails 3 (with Lantern 2): the 1650 wall</td></tr>
 </table></div>
+<p class="small">Parts are built at a shipwright from materials and a fee (40, 110, 250 g). The Gull has 3 hitpoints and gains one with each hull level. Every hit takes one. A great one can sink her; she comes back at the last harbour she lay at.</p>
 <p class="small">Gear from the shipwright: the diving bell (the gear clues, spices at the Tide Rocks) and the ship's boat (the shallow island groups, gear clues). Chain shot (B) tears rigging so a raider strikes and can be boarded. Cosmetics are never bought: found in chests, wrecks and raiders' holds, fitted free at any shipyard.</p>
 </section>
 
@@ -252,7 +249,7 @@ const PLACES = [
   ['grove', 'Hollowgreen', 'home', -300, 180, 'a dark green wood', 'Fresh water, shade, timber: casks filled, planks patched.', '', ''],
   ['keeper', "Wick's Rock", 'home', 430, -320, 'a lighthouse alone', 'Wick walks you up to the gallery without a word. Later visits after a throw: chart slips left on the step.', '', ''],
   ['ribs', 'The Ribs', 'reef', -380, 380, 'masts in the surf', 'Ships come here to die. A ring of breakers: Hull 2, or under oars in the lull. A lead line, then the figurehead from the Ribs (sea chest).', 'CL-RIBS-a', 'breakers'],
-  ['lagoon', 'Glass Lagoon', 'free', 540, 360, 'a reef ring', 'Water like glass, a chest on the bottom. Rudder 2 or under oars. A stair goes down into the water (gear clue).', 'CL-LAG-a, CL-G-free', 'reef ring'],
+  ['lagoon', 'Glass Lagoon', 'free', 540, 360, 'a reef ring', 'Water like glass, a chest on the bottom. Under oars or with the ship\'s boat. A stair goes down into the water (gear clue).', 'CL-LAG-a, CL-G-free', 'reef ring'],
   ['broken', 'The Halved Isle', 'lantern', -1231, -217, 'a white fog bank', 'Inside a fog bank (R 210): Lantern 2 or the leading light. Half a house, half a strongbox. Haven Hesk and Hesk Light lie in the same bank.', 'CL-HALF-a', 'fog'],
   ['customs', 'Customs Pier', 'crown', 155, -580, 'a long grey pier', 'A man in a blue coat writes THE MERRY GULL in the ledger, above where it should be.', 'CL-C1-a (arrivals)', ''],
   ['teo', "Teo's Sandbar", 'free', 495, 70, 'a thin line of firelight', 'Teo plays eight bars; across the water a violin takes them up. Only at night, in still water.', 'CL-F1-a (hum)', 'night'],
@@ -394,6 +391,10 @@ const SYSTEMS = [
 ];
 
 const LATE = [
+  ['The great anglerfish', 'crown', 'Grander Bay. A light far out, by night. The heavy rod; a hold-and-release fight with a closing ring at the jaws. 600 g, a feast, reputation there and round about.'],
+  ['The kraken', 'reef', 'The Sai. Arms out of black water. The kraken grapnel; haul while they are slack. Same reward.'],
+  ['The great shark', 'free', 'Haven Calell. A tall fin, by day. The barrel harpoon; throw when it turns side on. Same reward.'],
+  ['The colossal crab', 'lantern', 'Port Galia, once its tavern is mended. An isle that walks. The great pot; hold it under its claws. Same reward.'],
   ['Haven Hesk', 'lantern', 'Give Hesper food and leave crew to rebuild: abandoned → flicker → stirring (market, jobs) → bustling (tavern, shipwright, passengers, life); the fog lifts with it. Then three great works: a stone quay (600 g + 3 coir: free repairs), new lamp glass (350 g + 4 lamp glass: a steady light, the horizon band gone), a chapel bell (800 g + 2 Crown silver: a night ashore cheers more). All three: home port and the lamp-room canvas sail.'],
   ["The Captain's Charter", 'crown', 'Four charters, one per water, once known there (2 deliveries): that water\'s fine goods sold at any of its harbours, 8% more on sales. All four: Ambrose Teague aboard (+2 hold) and the Charter Road, lit buoys from Tama\'s waters to the Sunken Street: storms half as hard along it (its no-foundering rule never applies: the road does not reach foundering water).'],
   ['Patrons', 'home', 'Finish all six kinds of story across the harbours. (Each ends in a find; the stories feed nothing else.)'],

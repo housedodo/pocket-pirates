@@ -41,7 +41,7 @@ If the game outgrows the browser, the design, generators and shaders port over; 
 | `float.js` | How every hull floats on the swell: plane fit under the hull, buoyant heave that follows the water's speed, limited pitch and roll |
 | `wind.js` | Wandering wind: big heading swings over minutes + gusts, announced when it shifts |
 | `daynight.js` | Day/night layered on the dread palette (11.5 min per day: 7.5 min daylight, 4 min night): sun, moon, stars, dusk colours, light level |
-| `upgrades.js` | 7 ship upgrades x 3 levels (sails, rudder, lantern, spyglass, hull, cannons, crew), costs and effects |
+| `upgrades.js` | The three parts (sails, lantern, hull), 3 levels each, and the numbers the Gull sails with (`computeMods`, hitpoints included) |
 | `lore.js` | Names, harbour gossip and loot that drift from cosy to cosmic |
 | `audio.js` | Optional drop-in audio, cross-faded per dread stage |
 | `objectives.js` | The main goal chain (sail, harbour, dig, ... hut), `Mate` (Mara's text box and pacing), gated side remarks, pending next goal with a gap |
@@ -54,7 +54,7 @@ If the game outgrows the browser, the design, generators and shaders port over; 
 | `jobs.js` / `passengers.js` | Delivery jobs, board, passengers; `nearby` respects the fog radius |
 | `fauna.js` / `traffic.js` / `seafeatures.js` / `weather.js` | Wildlife, ships and scheduled events (market, regatta, migration), wrecks, weather fronts |
 | `customize.js` | Shipyard: 360 turntable preview, paint, hull, flags, figureheads, try then buy |
-| `combat.js` | Raiders, cannons (bought only, start with 8), hull as 5 planks |
+| `combat.js` | Raiders' fire and shot; her hitpoints are planks on screen (3, +1 a hull level) |
 | `greetings.js` / `hut.js` / `dice3d.js` | Villager greetings (one per day), the dark hut, 3D die |
 
 Every island has a bright decor set and a "wrong" decor set (dead palms, glowing fungus, monoliths with eyes, a totem in town).
@@ -64,7 +64,7 @@ They swap at dread 0.5, and terrain colours blend to a second vertex colour set.
 
 - **The four great ones** (2026-12-26): `systems/leviathans.js` (one flow: stages, harbour rows, the thing on the water, the tow, the feast; `BEASTS` holds what differs), lairs `lairs.js` (open water: `world.js` leaves out wild islands within 480), fights `greatfish.js` and `leviathanfights.js` run by `fishing.js boss()`, models `anglerfish.js` and `leviathanmodels.js`, `ui/bench.js` steps `rod`, `grapnel`, `harpoon`, `pot`. State `state.story.<angler|kraken|shark|crab>` (`retry` = day + time from which it shows again after a loss). Test: `__game.leviathan.stage(id, 0..4)`, `.lair(id)`, `.cast(id)`; `__game.angler` keeps its old calls.
 - **Building the parts** (2026-12-24): `systems/yard.js` (recipes, each shipwright's pile, the fee), `ui/yardcards.js` (the three drawings, the log's list), `ui/bench.js` (the minigame), `systems/gather.js` (flocks, trees, ore, pitch), `systems/ownyard.js` (your own yard and trading post). State in `state.story.yard`, `.gathered`, `.ownyard`.
-- **Upgrades:** buy at any harbour (E). Gold comes from treasure (+ crew bonus) and +15 per newly charted isle. Sails = speed and upwind ability, Rudder = turning, Lantern = night glow, Spyglass = view distance and zoom, Hull = hull strength, Cannons = damage and reload, Crew = dig speed and loot value. Lantern 3 (the beacon) also burns its oil x0.8 (`oilRate`, G-24): "keeps the dark back".
+- **Parts** (2026-12-24, `systems/yard.js`): sails, lantern and hull only, three levels each, built at a shipwright from materials plus a fee; nothing is bought ready. Steering, spyglass and digging are fixed. **Hitpoints** (2026-12-26): The Gull has 3 hitpoints and gains one with each hull level. Every hit takes one. A great one can sink her; she comes back at the last harbour she lay at. Sinking costs a third of the gold, the hold and most stores (`storybeats.js`).
 - **Wind:** direction swings up to ~150 degrees over several minutes, strength gusts 45-125%. Waves scale with it. The wind meter (dial / pennant / rose / windsock, chosen in the pause menu) shows where it blows, a green-yellow-red ring around it shows how well the ship's nose would sail in each direction, a cream marker is the nose, and an orange marker points at the tracked mission.
 - **Day/night:** `DAY_LENGTH` in `daynight.js`. Windows, lanterns, fungus and eyes ignore the light level so they glow at night; the lighthouse beam gets stronger.
 - **Pause menu:** Esc/P (also on tab blur). Simulation, time of day and audio freeze while any menu is open. A menu never ends a dig, a fishing line or a timed action: they wait under it and come back on close (`suspend`/`resume` in `fishing.js` and `digging.js`; G-01). A movement key held through a menu steers again from its first key-repeat (G-12).

@@ -3,6 +3,7 @@ HOIST: A GUIDE TO THE WHOLE GAME
 For the owner. Written 2026-11-18, after the lore, systems, Edge and puzzle work.
 This guide speaks plainly about what the game never says. Nothing in it is player text.
 Where a number is given it is the value in the code today; numbers marked (tune) still need your hands on the game.
+Updated 2026-12-26: parts are built, three hitpoints, the four great ones.
 Updated 2026-11-27: no tides (low water only on the nights round a new or full moon), reefs and the Drowned belt off.
 
 CONTENTS
@@ -88,6 +89,9 @@ only your ship (hull, sails, lantern) and what you have learned take you further
 
 Side goals (optional): fish, hail a ship, pick up a bottle, buy paint, pick fruit, see dolphins, odd jobs from a
 harbour board, salvage a wreck, sink a raider.
+The great ones: Four great ones, one in each bright water, far out in open sea: the great anglerfish (Grander Bay, by night), the kraken (The Sai), the great shark (Haven Calell, by day) and the colossal crab (Port Galia, once its tavern is mended).
+  Hear of one in its tavern, build its gear there, win its fight (one button) and tow it home: a feast, 600 gold and
+  reputation there and round about. Lose and it is gone two days. Close in without the gear and it takes a hitpoint.
 
 Tips that are now true:
   - You never have to stop the ship by hand. Press E or C under way; the anchor does the rest.
@@ -112,8 +116,10 @@ Fishing (C): cast, wait for the bite, strike on the mark (60 ms of grace either 
   The Catch book in the Ship's book has a pixel portrait of each.
 Digging (E on a riddle beach): an 8 x 5 beach; read the riddle; the noon shadow can point.
 Deliveries, passengers, commissions: from harbour boards. Crown deliveries have deadlines.
-Upgrades (7, three levels each): sails, rudder, lantern, spyglass, hull, cannons, crew.
-  Lantern 3 now really does keep the dark back: the lamp burns its oil at 0.8 of lantern 2.
+The ship's parts (2026-12-24): only sails, lantern and hull, three levels each. They are built, not bought: buy or
+  gather the materials, leave them with a shipwright, build them at the bench and pay the yard's fee.
+Hitpoints (2026-12-26): 3 at the start, one more per hull level. Every hit takes one. Sinking costs a third of your gold,
+  the hold and most of the stores; the great ones send you back to the last harbour you lay at.
 Lamp oil: the lamp burns oil at night; out in the open dark it drains fast.
 Combat (optional): only some Reef ships are raiders. New: 0.7 s before a raider fires you see a puff at her gun side
   and she holds her turn. Under half her hull she lists and smokes; under a quarter she runs.

@@ -697,7 +697,7 @@ MARA, when it is done:       "He read it twice and burned it, Captain. What does
 THE TOAST at Tama:           "The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed."   yours:
 
 ================================================================================================================
-4.12 DRAFTS: THE LIGHT FAR OUT (2026-12-26, systems/angler.js, maralines.js). Every line is a DRAFT.
+4.12 DRAFTS: THE LIGHT FAR OUT (2026-12-26, systems/leviathans.js, maralines.js). Every line is a DRAFT.
 ================================================================================================================
 The row in the tavern:   "A fisherman with a torn net wants a word."                              yours:
 The fisher:              "A light far out {dir}, low on the water. Two boats rowed to it. One came back, with half a stern."   yours:
@@ -712,3 +712,7 @@ Mara:                    see docs/MARA_MOMENTS.md, "The light far out" (five lin
 
 4.13 DRAFTS: WHAT SHIPS NOW NAME ALOUD (2026-12-26, systems/calls.js): the fish for sale, the crate for sale and the
 letter with its pay are said in the ship's own line, since the action under it is one word.              yours:
+
+4.14 DRAFTS: THE KRAKEN, THE SHARK AND THE CRAB (2026-12-26, systems/leviathans.js, BEASTS; maralines.js). Every line is a
+DRAFT: the tavern's row and teller, the shipwright, the neighbours before and after, and each harbourmaster's feast call. All
+are listed with their IDs in docs/STORY_MASTER.txt; Mara's lines are in docs/MARA_MOMENTS.md.                  yours:

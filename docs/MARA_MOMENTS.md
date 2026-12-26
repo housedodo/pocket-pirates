@@ -215,7 +215,7 @@ Riddles on the arches, bottle letters, the note at Haven Hesk, pages of a log, t
 
 A line that belongs in the ship's book is still written there; a small page shows when that happens.
 
-## The light far out (2026-12-26, `systems/angler.js`)
+## The light far out (2026-12-26, `systems/leviathans.js`)
 | id | When | Line |
 |---|---|---|
 | angler_light | the light is first seen up close | "A light, low on the water. No boat carries one like that." |

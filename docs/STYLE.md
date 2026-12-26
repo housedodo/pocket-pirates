@@ -178,7 +178,7 @@ purple and magenta cosmic horror as dread rises.
   wrong claws stay still. The tavern's smoke is live puffs that rise, bend over with the wind and shrink away. The collar of foam round
   each island (`mats.shoreFoam`) brightens in a band that travels along the wind, windward shore first.
 
-### Hand-laid harbours and the two great fish (2026-12-25 and 26)
+### Hand-laid harbours and the great ones (2026-12-25 and 26)
 - Fifteen harbours are drawn by hand from the owner's pictures. Each reads as one silhouette from the sea (a windmill village, a white
   hill town, a wreck town, a ring of stone columns, a thatched cay group, a mountain town). Where the owner gives a picture, it is
   matched as closely as the Builder allows, not reinterpreted.
@@ -186,6 +186,10 @@ purple and magenta cosmic horror as dread rises.
 - The **great anglerfish** (`anglerfish.js`, from the owner's six views): slate-blue faceted body, paler belly, needle teeth, pale eyes,
   olive fins, the lit lure on a reddish stalk; about five times the Gull. At sea it is a light; only its lure, fins or tail break the
   surface until it is landed.
+- The **kraken, great shark and colossal crab** (`leviathanmodels.js`, from the owner's three design sheets): a wine-red squid hood with
+  two fins, amber eyes and eight curled arms; a slate-blue shark with a white belly, a torn tall fin and a broken harpoon; a
+  rust-orange crab whose shell is a little isle (moss, boulders, a dead bush, an oar). Trophies: an arm on a drying frame, the jaws on a
+  post, a claw on a stone block. Far bigger than the Gull; faceted, no eyes that follow, nothing explained.
 
 ## 4. Colour and mood
 - The sea is low-poly and faceted: a fine wave mesh with small chop, light banded in ~6 steps by facing to the sun,

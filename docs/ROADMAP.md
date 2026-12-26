@@ -26,9 +26,11 @@ The demo (Tama, Velto, the first hut throw, no dread) is done and in playtest. T
 ## Since then (to 2026-12-26)
 The table above is the state of 2026-11-14. Since then: the demo is retired; harbours are the menu; parts are built from materials; ships
 call out; each sea has its own fishing fight; the six of the seven seats; fifteen harbours drawn by hand; the great anglerfish of Grander
-Bay with its own fight; short words with ships; a weathered board. Day by day: `PROGRESS.md`.
+Bay with its own fight, then the kraken, great shark and colossal crab (drawn from the owner's sheets); three hitpoints; short words
+with ships; a weathered board. Day by day: `PROGRESS.md`.
 
-To play by hand next: the great fish's fight (is it hard in the right way), the two-day wait, the new harbours on foot and under sail, the
+To play by hand next: the four great ones' fights (hard in the right way? slow players rarely win the kraken and the crab) and their
+movement on the water, whether three hitpoints is fair (one fire sinks a new ship), the two-day wait, the new harbours on foot and under sail, the
 ship prompts. Not refreshed for these changes: the artbooks.
 
 ## Next, in order

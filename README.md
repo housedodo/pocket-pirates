@@ -17,6 +17,7 @@ npm run build      # static build in dist/
 | G | oars out / in (row in a calm or to the pier) |
 | 1 / 2 | pick a choice on an encounter card |
 | Space / H | tavern dice: roll / hold (Space also throws the die at the hut) |
+| C (near a great one, with its gear) | take up the fight |
 | C | fish: cast, hook the bite, strike on the ring (in deep water hold C / Space on the green instead) |
 | Space / Enter | continue / close Mara's text |
 | Space | fire cannons (later in the story) at an attacking raider (auto-aimed) |
@@ -36,7 +37,12 @@ npm run build      # static build in dist/
 set sails, A interact, B back, X fish, Y log, RT strike / fire / continue, LT oars, LB / RB or right stick orbit the camera,
 View tracker, Start pause, left stick press lantern. In menus and the dig grid the d-pad is the arrow keys.
 
-Wind matters and shifts over time: sailing downwind is fast, straight into it is slow. A day/night cycle runs (11.5 min per day: long days, short nights). Rent a tavern bed (Tavern sign, from 17:00) to sleep until morning. Earn gold from treasure, wrecks, salvage, charting and delivery jobs, then buy ship upgrades at any harbour. Weather, wildlife and other ships roam the sea, and lighthouses only light at night. Sound and music are recorded files in `public/audio/` (the stage-1 band builds up quest by quest, a muffled tune plays in harbour taverns, raider fights add a battle layer); effects not on the chosen list are silent on purpose (see `docs/AUDIO.md`). At the start only what the current quest needs can be clicked; the rest of the interface opens as the story goes on. Touch devices get on-screen buttons.
+Wind matters and shifts over time: sailing downwind is fast, straight into it is slow. A day/night cycle runs (11.5 min per day: long days, short nights). Rent a tavern bed (Tavern sign, from 17:00) to sleep until morning. Earn gold from treasure, wrecks, salvage, charting and delivery jobs, then build better sails, lantern and hull at a shipwright from materials you buy or gather. Weather, wildlife and other ships roam the sea, and lighthouses only light at night. Sound and music are recorded files in `public/audio/` (the stage-1 band builds up quest by quest, a muffled tune plays in harbour taverns, raider fights add a battle layer); effects not on the chosen list are silent on purpose (see `docs/AUDIO.md`). At the start only what the current quest needs can be clicked; the rest of the interface opens as the story goes on. Touch devices get on-screen buttons.
+
+## Danger and the great ones
+The Gull has 3 hitpoints and gains one with each hull level. Every hit takes one. A great one can sink her; she comes back at the last harbour she lay at.
+
+Four great ones, one in each bright water, far out in open sea: the great anglerfish (Grander Bay, by night), the kraken (The Sai), the great shark (Haven Calell, by day) and the colossal crab (Port Galia, once its tavern is mended). Each is a side quest: hear of it in the tavern, have its gear built, win its own one-button fight and tow it home for a feast, pay and reputation. Coming close without the gear costs planking.
 
 ## The dark hut
 Somewhere out past the fog there is an island with a black hut on stilts. Knock (E). The old woman inside lets you throw her twenty-sided die once a day: 11 or more wins a small prize, 9 or less... she writes something down. Every throw is remembered. Story notes: `docs/PROGRESS.md`; style rules: `docs/STYLE.md`.

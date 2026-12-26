@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 71871c6 on 2026-12-26. 2065 in-game lines carry an ID.
+into the game. Built from commit 8f4c99f on 2026-12-26. 2137 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2065 lines.
+line says which file it goes back into. 2137 lines.
 
 
 
@@ -4278,6 +4278,99 @@ line says which file it goes back into. 2065 lines.
     was FSG-0006 | Not its light.
     was FSG-0007 | Tap to haul while the water falls. Be still while it rises.
     was FSG-0008 | It felt you pull.
+
+
+####################################################################################################
+## SOURCE LEV   (systems/leviathans.js): the four great ones: tavern, shipwright, neighbours, feast (drafts)
+####################################################################################################
+
+### LEV / ADDED 2026-12-26
+  LEV-0001 | A fisherman with a torn net wants a word.
+  LEV-0002 | A light far out ${dir}, low on the water. Two boats rowed to it. One came back, with half a stern.
+  LEV-0003 | No line of yours will hold that. Bring me the makings and I will build one that does.
+  LEV-0004 | There. Hardwood butt, iron where it counts. Cast at the light, and hold on.
+  LEV-0005 | Out ${dir}, past the last islands. Go after dark.
+  LEV-0006 | Gone down. No light out there.
+  LEV-0007 | Lay the tables. All of them. Send the boats round: every harbour eats tonight.
+  LEV-0008 | Nets torn clean through. Third time this month.
+  LEV-0009 | We do not fish after sundown now. Not with that light out there.
+  LEV-0010 | Something took the whole stern off my cousin's boat.
+  LEV-0011 | Nets came up whole. Whole! That is your doing, Captain.
+  LEV-0012 | The boats are out past dark again.
+  LEV-0013 | We ate like lords. My children still talk of it.
+  LEV-0014 | A diver with rope burns on both arms wants a word.
+  LEV-0015 | Out ${dir} the water goes dark and something feels along your keel. Two boats lost. We found one oar.
+  LEV-0016 | Arms like that want iron that bites. Bring me the makings of a grapnel.
+  LEV-0017 | There. Four barbs and a chain it cannot part. Drop it where the arms stand up.
+  LEV-0018 | Out ${dir}, far past the last isles. Day or night, it does not care.
+  LEV-0019 | It has gone down. Flat water out there.
+  LEV-0020 | Light the fires. It will take every pot we own, and our neighbours' pots too.
+  LEV-0021 | Something plucked the steering oar out of my hands. On a flat sea.
+  LEV-0022 | The pearl boats stay in. Ask them why and they look at the water.
+  LEV-0023 | My nets come up in knots no hand could tie.
+  LEV-0024 | The divers are down again. Singing as they go.
+  LEV-0025 | Best thing I ever ate, and I ate it three days running.
+  LEV-0026 | Not one knot in my nets since. Not one.
+  LEV-0027 | An old woman patching half a boat wants a word.
+  LEV-0028 | A fin as tall as our mill door, out ${dir}. It comes in the sunshine, Captain. It likes to be seen.
+  LEV-0029 | A hook will not do for that. I can make a harpoon with barrels to tire it.
+  LEV-0030 | Hardwood shaft, iron head, casks on the line. Throw ahead of the fin.
+  LEV-0031 | Out ${dir}, on the open water. It hunts by daylight.
+  LEV-0032 | Gone deep. No fin out there.
+  LEV-0033 | Roll out the casks! There is enough here to feed the whole of the Cays.
+  LEV-0034 | Half my catch gone, and half the boat with it.
+  LEV-0035 | The children are not let in the water. Not even the shallows.
+  LEV-0036 | I saw its fin go by. I took it for a sail.
+  LEV-0037 | The children are swimming off the quay again.
+  LEV-0038 | Smoked, salted, stewed. We will be eating it till the rains.
+  LEV-0039 | We fish the far banks now. Full boats.
+  LEV-0040 | A pot setter with a flattened pot wants a word.
+  LEV-0041 | A little isle out ${dir} that is on no chart. I tied up to it once. It walked off with my anchor.
+  LEV-0042 | Then you want a pot, Captain. A very large one. Bring me the makings.
+  LEV-0043 | Iron hoops and new rope. Lower it beside the thing and let it walk in.
+  LEV-0044 | Out ${dir}, sitting there like any other rock.
+  LEV-0045 | No isle out there now.
+  LEV-0046 | Find me the biggest kettle in the Guild. Then find me four more.
+  LEV-0047 | Every pot I set comes up flat. Flat!
+  LEV-0048 | The lamp boats will not anchor out west. Anything like a rock, they run from.
+  LEV-0049 | My brother lit a fire on an isle out there. The isle objected.
+  LEV-0050 | Pots come up full. Small ones, the right size.
+  LEV-0051 | The shell is going on the net shed. It is the whole roof.
+  LEV-0052 | Crab for breakfast, crab for supper. Nobody complains yet.
+
+
+####################################################################################################
+## SOURCE LEVF   (leviathanfights.js): the kraken, shark and crab fights
+####################################################################################################
+
+### LEVF / ADDED 2026-12-26
+  LEVF-0001 | Press as the hook passes over an arm. Never at empty water.
+  LEVF-0002 | It has hold of the rail.
+  LEVF-0003 | The iron strikes water.
+  LEVF-0004 | Hooked, and thrown back.
+  LEVF-0005 | Hold to draw back, let go to throw ahead of the fin. When it turns in, jab at the gold ring.
+  LEVF-0006 | It rolls over!
+  LEVF-0007 | Stuck fast. A barrel more.
+  LEVF-0008 | It strikes the hull.
+  LEVF-0009 | It turns on you. Jab!
+  LEVF-0010 | Press as the pot passes the mark to haul it up. Never while a claw is out.
+  LEVF-0011 | The rope slips.
+  LEVF-0012 | It walks off with the bait.
+  LEVF-0013 | A claw on the rope.
+
+
+####################################################################################################
+## SOURCE GF   (greatfish.js): the great anglerfish's fight
+####################################################################################################
+
+### GF / ADDED 2026-12-26
+  GF-0001 | It goes down. Watch the light.
+  GF-0002 | It turns on you.
+  GF-0003 | The jaws! Strike as the ring closes.
+  GF-0004 | Hold to reel. Let go when its light flares. Strike when the ring meets the mark.
+  GF-0005 | It shook the hook.
+  GF-0006 | The line screams.
+  GF-0007 | The hook works loose.
 
 
 
