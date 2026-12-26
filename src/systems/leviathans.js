@@ -110,15 +110,15 @@ export const BEASTS = {
     roam(L, { t, S, lx, lz, d }) {   // the tips of its arms stand about; now and then the head comes up
       if (d >= this.see) return false;
       const c = (t % 22) / 22, up = c < 0.45 ? Math.sin(c / 0.45 * Math.PI) : 0;
-      place(L, lx, lz, Math.atan2(S.x - lx, -(S.z - lz)), -12 + 9 * up, 0);
-      L.obj.userData.move(t, 0.15 + up * 0.4); return true;
+      place(L, lx, lz, Math.atan2(S.x - lx, -(S.z - lz)), -3, 0);
+      L.obj.userData.move(t, 0.15 + up * 0.4, up); return true;
     },
     fight(L, { S, h, t, F, k }) {
       const rx = Math.cos(h), rz = Math.sin(h), x = S.x + rx * 26 + Math.sin(L.fight * 0.7) * 3, z = S.z + rz * 26 + Math.cos(L.fight * 0.9) * 3;
-      place(L, x, z, h - Math.PI / 2, -10 + 7 * k + Math.sin(L.fight * 2) * 0.8, 0);
-      L.obj.userData.move(t, F && F.arms && F.arms.length > 1 ? 1 : 0.7); return { x: x - rx * 6, z: z - rz * 6 };
+      place(L, x, z, h - Math.PI / 2, -4 + 3 * k + Math.sin(L.fight * 2) * 0.6, 0);
+      L.obj.userData.move(t, F && F.arms && F.arms.length > 1 ? 1 : 0.7, 0.55 + 0.45 * k); return { x: x - rx * 6, z: z - rz * 6 };
     },
-    tow(L, { S, h, t }) { place(L, S.x - Math.sin(h) * 30, S.z + Math.cos(h) * 30, h, -6 + Math.sin(t * 1.3) * 0.3, 0, 0.7); L.obj.userData.move(t * 0.2, 0); },
+    tow(L, { S, h, t }) { place(L, S.x - Math.sin(h) * 30, S.z + Math.cos(h) * 30, h, -2.4 + Math.sin(t * 1.3) * 0.3, 0); L.obj.userData.move(t * 0.2, 0, 0.3); },
     beach: { y: -3.5, roll: 0.5 },
     trophy(B, y) { TROPHY.kraken(B, -4.6, y, 9); },
   },
@@ -169,12 +169,12 @@ export const BEASTS = {
       const c = (t % 19) / 19, up = c < 0.2 ? Math.sin(c / 0.2 * Math.PI) : 0;
       if (L.hd === undefined) L.hd = 1.2;
       if (up > 0.1) L.hd += 0.002;
-      place(L, lx, lz, L.hd, -0.6 + up * 2.4, 0);
+      place(L, lx, lz, L.hd, -1.3 + up * 3, 0);
       L.obj.userData.move(t, up * 0.6); return true;
     },
     fight(L, { S, h, t, F, k }) {   // hauled up beside her, higher with every heave
       const rx = Math.cos(h), rz = Math.sin(h), x = S.x + rx * 24, z = S.z + rz * 24 + Math.sin(L.fight * 1.4) * 1.5;
-      place(L, x, z, h - Math.PI / 2, -9 + 9.6 * k + Math.sin(L.fight * 3) * 0.3, 0, Math.sin(L.fight * 2.2) * 0.08);
+      place(L, x, z, h - Math.PI / 2, -4.5 + 5.5 * k + Math.sin(L.fight * 3) * 0.3, 0, Math.sin(L.fight * 2.2) * 0.08);
       L.obj.userData.move(t, F && F.claw === 'out' ? 1 : 0.45); return { x: x - rx * 9, z: z - rz * 9 };
     },
     tow(L, { S, h, t }) { place(L, S.x - Math.sin(h) * 26, S.z + Math.cos(h) * 26, h, 1.2 + Math.sin(t * 1.3) * 0.3, 0, Math.PI); L.obj.userData.move(t * 0.3, 0.1); },   // on its back, legs to the sky

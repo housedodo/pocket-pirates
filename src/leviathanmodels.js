@@ -1,166 +1,363 @@
-// The other three leviathans (owner, 2026-12-26; systems/leviathans.js): the kraken, the great shark and the colossal crab, in the manner of
-// the great anglerfish (anglerfish.js): +x out of the head, y from the water the body is built round, z to the sides. Each comes as a group of
-// meshes so it can move: move(group, t, k) sways arms, tail or claws, k 0..1 how roused it is. The trophy of each is what hangs at its
-// harbour for good.
+// The other three leviathans (owner, 2026-12-26, from their three design sheets; systems/leviathans.js): the kraken, the great shark and the
+// colossal crab, in the manner of the great anglerfish (anglerfish.js): +x out of the head, y from the water the body is built round, z to the
+// sides. Each comes as a group of meshes so it can move: move(group, t, k) sways arms, works jaws and tail or lifts claws, k 0..1 how roused it
+// is (the kraken also takes how far its head is up). The trophy of each is what hangs at its harbour for good.
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats } from './psx.js';
 
-const beam = (A, p, q, r0, r1, col, segs = 5, tile = TILE.white) => {
-  const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], h = Math.hypot(dx, dz), L = Math.hypot(h, dy);
-  A.push(p[0], p[1], p[2], Math.atan2(dx, dz), 1, 1, 1, Math.atan2(h, dy)); A.cyl(0, -r0 * 0.2, 0, r0, r1, L + r0 * 0.4, segs, col, tile); A.pop();
-};
 const mesh = (A) => new THREE.Mesh(A.geometry(), mats.props);
 const clean = () => { const A = new Builder(); A.grime = 0.05; return A; };
-/** rings of points round the x axis: [x, centre height, half height, half width] */
-const ring = ([x, cy, h, w], n = 10) => Array.from({ length: n }, (_, k) => { const a = k / n * Math.PI * 2; return [x, cy + h * Math.cos(a), w * Math.sin(a)]; });
-function loft(A, secs, col, n = 10) {
-  for (let i = 0; i + 1 < secs.length; i++) {
-    const a = ring(secs[i], n), b = ring(secs[i + 1], n);
-    A.orient([(secs[i][0] + secs[i + 1][0]) / 2, secs[i][1], 0]);
-    for (let k = 0; k < n; k++) { const j = (k + 1) % n; A.tri(a[k], b[k], b[j], col(k, i, n)); A.tri(a[k], b[j], a[j], col(k, i, n)); }
+const add = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k, p[2] + q[2] * k];
+const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
+const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+/** a straight tapering piece from p to q */
+const beam = (A, p, q, r0, r1, col, segs = 5, tile = TILE.white) => {
+  const dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], h = Math.hypot(dx, dz), L = Math.hypot(h, dy);
+  A.push(p[0], p[1], p[2], Math.atan2(dx, dz), 1, 1, 1, Math.atan2(h, dy)); A.cyl(0, -r0 * 0.15, 0, r0, r1, L + r0 * 0.3, segs, col, tile); A.pop();
+};
+/** one skin along a path, its thickness at each point from `radii`. col(side, segment, up): `up` is 1 on the path's upper side, -1 under it.
+ *  Returns the rings' frames, for what grows on it */
+function tube(A, pts, radii, n, col, ref = [0, 0, 1]) {
+  const frames = pts.map((p, i) => {
+    const t = unit(sub(pts[Math.min(pts.length - 1, i + 1)], pts[Math.max(0, i - 1)]));
+    const u = unit(cross(ref, t)), v = cross(t, u);
+    return { p, u, v, r: radii[i], ring: Array.from({ length: n }, (_, k) => { const a = (k + 0.5) / n * Math.PI * 2; return add(add(p, u, Math.cos(a) * radii[i]), v, Math.sin(a) * radii[i]); }) };
+  });
+  for (let i = 0; i + 1 < frames.length; i++) {
+    const a = frames[i].ring, b = frames[i + 1].ring;
+    A.orient(mid(pts[i], pts[i + 1]));
+    for (let k = 0; k < n; k++) { const j = (k + 1) % n, c = col(k, i, Math.cos((k + 1) / n * Math.PI * 2)); A.tri(a[k], b[k], b[j], c); A.tri(a[k], b[j], a[j], c); }
   }
+  for (const [f, q] of [[frames[0], pts[1]], [frames[frames.length - 1], pts[pts.length - 2]]]) {   // closed at both ends
+    A.orient(q);
+    for (let k = 0; k < n; k++) A.tri(f.ring[k], f.ring[(k + 1) % n], f.p, col(k, 0, 0));
+  }
+  A.orient(null);
+  return frames;
+}
+/** a fin or a blade: an outline, swollen by `t` in the middle */
+function plate(A, pts, t, col) {
+  const c = pts.reduce((s, p) => add(s, p, 1 / pts.length), [0, 0, 0]);
+  const nrm = unit(cross(sub(pts[1], pts[0]), sub(pts[pts.length - 1], pts[0])));
+  A.orient(c);
+  for (const s of [-1, 1]) { const top = add(c, nrm, s * t); for (let i = 0; i < pts.length; i++) A.tri(top, pts[i], pts[(i + 1) % pts.length], col); }
   A.orient(null);
 }
 
-// ------------------------------------------------------------ the kraken
-const HIDE = ['#8a3448', '#7a2c42', '#96404e'], SUCKER = '#e8c0a8', DARK = '#3a1420';
-/** one arm, rooted at the origin, rising and curling out along +x */
-function arm(seed, len) {
-  const A = clean(); let p = [0, -5, 0], a = 1.45;
-  const n = 11, seg = len / n;
-  for (let i = 0; i < n; i++) {
-    const r = 1.5 - i * 0.12, q = [p[0] + Math.cos(a) * seg, p[1] + Math.sin(a) * seg, Math.sin(i * 0.8 + seed) * 0.35 * (i / n) * 2];
-    beam(A, p, q, r, r - 0.12, HIDE[(i + seed) % 3], 6);
-    if (i > 1) for (const t of [0.3, 0.75]) A.blob(p[0] + (q[0] - p[0]) * t + Math.sin(a) * r * 0.85, p[1] + (q[1] - p[1]) * t - Math.cos(a) * r * 0.85, p[2] + (q[2] - p[2]) * t, r * 0.32, r * 0.32, r * 0.32, SUCKER, TILE.white, 0.1, i);
-    p = q; a -= 0.08 + Math.max(0, i - 5) * 0.11;
+// ------------------------------------------------------------ the kraken: a tall leaning hood with two fins, a heavy brow, amber eyes, a black beak
+const HIDE = ['#83303f', '#762a39', '#8f3a48'], KDARK = '#4c1a28', SUCK = '#e89c94', PALE = '#c86a70', BEAK = '#26242a', AMBER = '#ffb640';
+/** [height, lean along x, half depth, half width] up the head and hood */
+const HOOD = [[-4, 0, 4.6, 4.6], [0, 0.3, 6, 6.2], [3, 0.5, 5.8, 6], [5.6, 0, 4.4, 4.6], [9, -1.2, 5.2, 5.4], [13, -2.7, 4.8, 4.9], [17, -4.3, 3.5, 3.6], [21, -5.9, 1.9, 2], [24.5, -7.2, 0.15, 0.15]];
+const hoodAt = (y) => {
+  let i = 0; while (i < HOOD.length - 2 && HOOD[i + 1][0] < y) i++;
+  const a = HOOD[i], b = HOOD[i + 1], f = (y - a[0]) / (b[0] - a[0]);
+  return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * f);
+};
+const hoodPoint = (y, a, out = 0) => { const [x, d, w] = hoodAt(y); return [x + Math.cos(a) * (d + out), y, Math.sin(a) * (w + out)]; };
+function krakenHead() {
+  const A = clean(), N = 10;
+  const rows = HOOD.map((s) => Array.from({ length: N }, (_, k) => hoodPoint(s[0], k / N * Math.PI * 2)));
+  for (let i = 0; i + 1 < rows.length; i++) {
+    A.orient([(HOOD[i][1] + HOOD[i + 1][1]) / 2, (HOOD[i][0] + HOOD[i + 1][0]) / 2, 0]);
+    for (let k = 0; k < N; k++) { const j = (k + 1) % N; A.quad(rows[i][k], rows[i][j], rows[i + 1][j], rows[i + 1][k], HIDE[(i + (k >> 1)) % 3]); }
   }
+  A.orient(null);
+  // the two fins at the peak
+  for (const s of [-1, 1]) plate(A, [hoodPoint(24.2, s * Math.PI / 2), [-9.4, 23, s * 6], [-8.2, 18, s * 10.4], [-5.8, 15, s * 7.4], hoodPoint(13.8, s * Math.PI / 2, -0.3)], 0.55, HIDE[2]);
+  // warts like old barnacles, on the hood
+  for (const [y, a] of [[18.5, 0.5], [15.5, -0.9], [13, 0.2], [11.5, 1.5], [10, -0.4], [12, -1.9], [16, 2.3], [9, 2.8], [8, 0.9], [14, -2.8], [19, -2.2], [8.6, -1.5]]) {
+    const p = hoodPoint(y, a, -0.15), o = unit([Math.cos(a), 0.25, Math.sin(a)]), r = 0.55 + ((y * 7) % 3) * 0.14;
+    beam(A, p, add(p, o, 0.45), r, r * 0.72, '#d0bc9c', 6, TILE.white); beam(A, add(p, o, 0.4), add(p, o, 0.55), r * 0.36, r * 0.3, '#5a4038', 5);
+  }
+  // the brow: two heavy ridges falling to a point between the eyes, and the amber slits under them
+  for (const s of [-1, 1]) {
+    tube(A, [[6.6, 3.9, s * 0.3], [6.9, 5, s * 2.2], [5.6, 6.5, s * 4.9], [2.6, 7, s * 5.6]], [0.75, 1.05, 0.9, 0.25], 6, () => KDARK, [1, 0, 0]);
+    const e = [[7.1, 2.3, s * 1], [7, 3.6, s * 1.6], [6, 5.2, s * 4.5], [5.9, 3.3, s * 4.6], [6.7, 2, s * 2.8]];
+    A.doubleSided = true; for (let i = 1; i + 1 < e.length; i++) A.tri(e[0], e[i], e[i + 1], AMBER, TILE.glow); A.doubleSided = false;
+    beam(A, [7.2, 2.8, s * 2.7], [6.9, 4.15, s * 3], 0.24, 0.24, '#1a0c10', 4);
+    tube(A, [[6.1, 2.3, s * 1], [5.9, 2, s * 2.6], [4.9, 3, s * 4.4]], [0.5, 0.6, 0.25], 5, () => HIDE[2], [1, 0, 0]);
+  }
+  // the hooked beak, low in front, and the lower one under it
+  tube(A, [[5.2, 2.6, 0], [7.4, 2.2, 0], [8.8, 0.8, 0], [8.7, -1.0, 0], [7.9, -2.0, 0]], [1.35, 1.35, 1.0, 0.55, 0.05], 6, (k) => (k % 3 ? BEAK : '#3a3840'));
+  tube(A, [[5.2, -0.4, 0], [6.8, -1.0, 0], [7.5, -0.3, 0]], [0.9, 0.7, 0.05], 5, () => '#3a3238');
   return mesh(A);
 }
-function krakenHead() {
-  const A = clean();
-  // the mantle: a tall, leaning hood with two fins at its peak, warts and old scars
-  const sec = [[0, -4, 7.2, 6.4], [-0.6, -1, 6.6, 6], [-1.8, 2.2, 5.8, 5.2], [-3.4, 5.2, 4.4, 4], [-5.2, 7.8, 2.8, 2.6], [-6.6, 9.6, 0.8, 0.8]];
-  const rows = sec.map(([x, y, w, d]) => Array.from({ length: 10 }, (_, k) => { const a = k / 10 * Math.PI * 2; return [x + Math.cos(a) * w * 0.9, y, Math.sin(a) * d]; }));
-  for (let i = 0; i + 1 < rows.length; i++) {
-    A.orient([(sec[i][0] + sec[i + 1][0]) / 2, (sec[i][1] + sec[i + 1][1]) / 2, 0]);
-    for (let k = 0; k < 10; k++) { const j = (k + 1) % 10; A.quad(rows[i][k], rows[i][j], rows[i + 1][j], rows[i + 1][k], HIDE[(i + k) % 3]); }
+/** the skirt of web between the arms' roots */
+function krakenWeb() {
+  const A = clean(), N = 8;
+  const at = (i, r, y) => { const a = i / N * Math.PI * 2; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+  A.doubleSided = true;
+  for (let i = 0; i < N; i++) {
+    const h0 = at(i + 0.5, 4.2, 0.2), h1 = at(i + 1.5, 4.2, 0.2), r0 = at(i + 0.5, 11, -1.6), r1 = at(i + 1.5, 11, -1.6), dip = at(i + 1, 8, -1.8);
+    A.tri(h0, r0, dip, PALE); A.tri(h0, dip, h1, HIDE[1]); A.tri(h1, dip, r1, PALE);
   }
-  A.orient(null); A.doubleSided = true;
-  for (const s of [-1, 1]) { A.tri([-4, 6.4, s * 3], [-7.6, 9.2, s * 6], [-6.4, 9.4, s * 0.8], HIDE[1]); A.tri([-4, 6.4, s * 3], [-4.2, 8.6, s * 5.4], [-7.6, 9.2, s * 6], HIDE[2]); }
   A.doubleSided = false;
-  for (let i = 0; i < 16; i++) { const a = i * 2.4, y = -1 + (i % 6) * 1.6; A.blob(Math.cos(a) * (5.4 - y * 0.45) - 1 - y * 0.35, y, Math.sin(a) * (4.8 - y * 0.4), 0.5, 0.35, 0.5, i % 3 ? DARK : '#c87868', TILE.white, 0.3, i); }
-  // a small dark eye under a heavy ridge on each side, and the beak low in front
-  for (const s of [-1, 1]) {
-    A.blob(3.6, 0.6, s * 4.9, 1.3, 1.1, 0.9, DARK, TILE.white, 0.1, 3); A.blob(4.2, 0.6, s * 5.5, 0.5, 0.6, 0.35, '#d8a850', TILE.white, 0.05, 4);
-    beam(A, [5.4, 1.6, s * 4.4], [1.6, 2.6, s * 5.6], 0.7, 0.5, HIDE[2]);
+  return mesh(A);
+}
+/** one arm, rooted at the origin: out along +x over the water, then rearing and curling over */
+function arm(seed, len) {
+  const A = clean();
+  const turn = [-0.3, -0.2, -0.08, 0.06, 0.24, 0.48, 0.85, 1.3, 1.85, 2.5, 3.2, 4.0, 4.7];
+  const seg = [2, 2, 2, 1.9, 1.8, 1.7, 1.55, 1.35, 1.15, 0.95, 0.75, 0.55, 0.4].map((v) => v * len / 18);
+  const pts = [[0, 0, 0]], radii = [2.3];
+  turn.forEach((a, i) => { pts.push(add(pts[i], [Math.cos(a), Math.sin(a), Math.sin(i * 0.5 + seed) * 0.16], seg[i])); radii.push(2.3 * Math.pow(1 - (i + 1) / (turn.length + 0.6), 0.85) + 0.1); });
+  const frames = tube(A, pts, radii, 8, (k, i, up) => (up < -0.5 ? PALE : HIDE[(i + seed) % 3]));
+  // the suckers, two rows along the underside
+  for (let i = 2; i + 1 < frames.length; i++) {
+    const f = frames[i], g = frames[i + 1];
+    for (const [t, side] of [[0.15, 1], [0.6, -1]]) {
+      const r = f.r + (g.r - f.r) * t, c = add(f.p, sub(g.p, f.p), t), o = unit(add([-f.u[0], -f.u[1], -f.u[2]], f.v, side * 0.45));
+      beam(A, add(c, o, r * 0.82), add(c, o, r * 1.14), r * 0.36, r * 0.26, SUCK, 6); beam(A, add(c, o, r * 1.12), add(c, o, r * 1.18), r * 0.13, r * 0.1, '#8a3a44', 4);
+    }
   }
-  beam(A, [6.2, -2.4, 0], [8.6, -3.2, 0], 1.2, 0.15, '#2a1c14', 4); beam(A, [6.2, -4, 0], [8, -3.4, 0], 0.9, 0.12, '#3a2a1c', 4);
   return mesh(A);
 }
 export function makeKraken() {
-  const g = new THREE.Group(); g.add(krakenHead());
+  const g = new THREE.Group(), head = krakenHead(); g.add(head, krakenWeb());
   const arms = [];
   for (let i = 0; i < 8; i++) {
-    const a = (i + 0.5) / 8 * Math.PI * 2, m = arm(i, i % 2 ? 17 : 21);
-    m.position.set(Math.cos(a) * 9, -1.5, Math.sin(a) * 9); m.rotation.y = -a; g.add(m); arms.push(m);
+    const a = (i + 0.5) / 8 * Math.PI * 2, m = arm(i, i % 2 ? 22 : 27);
+    m.position.set(Math.cos(a) * 4.4, -0.6, Math.sin(a) * 4.4); m.rotation.y = -a; g.add(m); arms.push(m);
   }
-  g.userData.move = (t, k = 0.3) => arms.forEach((m, i) => { m.rotation.set(Math.sin(t * (0.9 + k * 2) + i * 2.1) * (0.08 + k * 0.14), m.rotation.y, Math.sin(t * (0.7 + k * 1.6) + i * 1.3) * (0.12 + k * 0.2), 'YXZ'); m.position.y = -1.5 + Math.sin(t * 0.6 + i * 1.7) * (1 + k * 2); });
+  /** k: how high the arms go and how hard they sway; rise: 0 the head is down, 1 all of it up */
+  g.userData.move = (t, k = 0.3, rise = 1) => {
+    head.position.y = -17 * (1 - rise);
+    arms.forEach((m, i) => {
+      const lift = Math.max(0, k - 0.3) * (i % 2 ? 1.5 : 0.85);
+      m.rotation.set(Math.sin(t * (0.9 + k * 2) + i * 2.1) * (0.06 + k * 0.1), m.rotation.y, lift + Math.sin(t * (0.7 + k * 1.6) + i * 1.3) * (0.07 + k * 0.16), 'YXZ');
+      m.position.y = -0.6 + Math.sin(t * 0.6 + i * 1.7) * (0.4 + k);
+    });
+  };
   return g;
 }
 
-// ------------------------------------------------------------ the great shark
-const BACK = ['#4e626e', '#465864', '#586c78'], BELLY = ['#d8dcd4', '#c8ccc8'];
-function fin(A, root0, root1, tip, col, t = 0.45) {
-  for (const s of [-1, 1]) {
-    const m = [(root0[0] + root1[0]) / 2, (root0[1] + root1[1]) / 2, (root0[2] + root1[2]) / 2 + s * t];
-    A.orient([m[0], m[1], m[2] - s * 2]); A.tri(root0, m, tip, col); A.tri(m, root1, tip, col); A.tri(root0, root1, m, col);
+// ------------------------------------------------------------ the great shark: a deep slate body, white belly, a tall ragged fin, somebody's harpoon
+const BACK = ['#55697b', '#4e6173', '#5c7082'], BELLY = ['#e2e5e6', '#d4d8da'], FIN = '#4a5d6e', GUM = '#b86468', MAW = '#57202a', TOOTH = '#f4f0e2', SCAR = '#c8bcb4';
+/** [x, centre height, half height, half width] from the root of the tail to the snout */
+const BODY = [[-9, 0, 0.95, 0.75], [-6.5, 0, 1.9, 1.5], [-3, 0.1, 3.2, 2.6], [1, 0.2, 4.2, 3.4], [4.5, 0.25, 4.35, 3.6], [8, 0.3, 3.7, 3.3], [11, 0.55, 2.75, 2.6], [13.6, 0.35, 1.75, 1.7], [15.8, 0.05, 0.3, 0.35]];
+const bodyAt = (x) => {
+  let i = 0; while (i < BODY.length - 2 && BODY[i + 1][0] < x) i++;
+  const a = BODY[i], b = BODY[i + 1], f = (x - a[0]) / (b[0] - a[0]);
+  return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * f);
+};
+/** a point on the flank: x along, height y (held within the body there), side s */
+const flank = (x, y, s, out = 0.06) => { const [cy, h, w] = bodyAt(x), c = Math.max(-0.98, Math.min(0.98, (y - cy) / h)); return [x, y, s * (w * Math.sqrt(1 - c * c) + out)]; };
+/** where the white of the belly ends: low at the tail, up to the jaw at the head */
+const belly = (x) => (x < -3 ? 0.1 : x < 5 ? 0.1 - (x + 3) * 0.14 : -1.02 + (x - 5) * 0.2);
+const MOUTH_FROM = 7.6, ROOF = -0.55;   // ahead of here the head is flat underneath: the roof of the mouth
+function sharkBody(A) {
+  const N = 16, xs = [-9, -7.5, -6, -4.5, -3, -1, 1, 2.8, 4.5, 6.2, MOUTH_FROM, 9.2, 11, 12.4, 13.6, 14.8, 15.8];
+  const ring = (x) => { const [cy, h, w] = bodyAt(x); return Array.from({ length: N }, (_, k) => { const a = k / N * Math.PI * 2, y = cy + h * Math.cos(a); return [x, x >= MOUTH_FROM ? Math.max(ROOF - (x - MOUTH_FROM) * 0.015, y) : y, w * Math.sin(a)]; }); };
+  for (let i = 0; i + 1 < xs.length; i++) {
+    const a = ring(xs[i]), b = ring(xs[i + 1]), x = (xs[i] + xs[i + 1]) / 2;
+    A.orient([x, bodyAt(x)[0] + 0.4, 0]);
+    for (let k = 0; k < N; k++) {
+      const j = (k + 1) % N;
+      for (const [p, q, r, h] of [[a[k], b[k], b[j], 0], [a[k], b[j], a[j], 1]]) {
+        const y = (p[1] + q[1] + r[1]) / 3, roof = xs[i] >= MOUTH_FROM && y < ROOF + 0.12;   // the torn edge of the white comes of the facets
+        A.tri(p, q, r, roof ? MAW : y < belly(x) + ((i + k + h) % 3 - 1) * 0.08 ? BELLY[(i + k) % 2] : BACK[(i + (k >> 1) + h) % 3]);
+      }
+    }
   }
+  A.orient([0, 0, 0]); const end = ring(-9); for (let k = 0; k < N; k++) A.tri(end[k], end[(k + 1) % N], [-9, 0, 0], BACK[0]);
   A.orient(null);
+}
+const tooth = (A, p, dir, len, r) => beam(A, p, add(p, dir, len), r, 0.02, TOOTH, 3, TILE.bone);
+/** the lower jaw, a mesh of its own so it can gape: the hinge at its origin, +x to the chin */
+function sharkJaw() {
+  const A = clean();
+  const secs = [[-0.6, -1.3, 1.9, 2.9], [2.2, -1.15, 1.35, 2.35], [4.8, -0.85, 0.85, 1.5], [6.6, -0.5, 0.3, 0.45]], N = 12;
+  const ring = ([x, cy, h, w]) => Array.from({ length: N }, (_, k) => { const a = k / N * Math.PI * 2; return [x, Math.min(-0.12, cy + h * Math.cos(a)), w * Math.sin(a)]; });
+  for (let i = 0; i + 1 < secs.length; i++) {
+    const a = ring(secs[i]), b = ring(secs[i + 1]);
+    A.orient([(secs[i][0] + secs[i + 1][0]) / 2, -0.8, 0]);
+    for (let k = 0; k < N; k++) { const j = (k + 1) % N, top = a[k][1] > -0.2 && a[j][1] > -0.2; A.quad(a[k], b[k], b[j], a[j], top ? MAW : BELLY[(i + k) % 2]); }
+  }
+  A.orient([3, -0.8, 0]); const tip = ring(secs[3]); for (let k = 0; k < N; k++) A.tri(tip[k], tip[(k + 1) % N], [6.9, -0.4, 0], BELLY[0]);
+  A.orient(null);
+  for (const s of [-1, 1]) {
+    tube(A, [[0.2, -0.2, s * 2.55], [2.4, -0.15, s * 2.05], [4.8, -0.12, s * 1.25], [6.4, -0.15, s * 0.3]], [0.24, 0.22, 0.2, 0.16], 5, () => GUM);
+    for (let i = 0; i < 7; i++) { const x = 1 + i * 0.83; tooth(A, [x, -0.1, s * (2.45 - i * 0.31)], [0.08, 1, -s * 0.12], 0.95 - i * 0.04, 0.3); }
+  }
+  for (const z of [-0.3, 0.3]) tooth(A, [6.45, -0.15, z], [0.2, 1, 0], 0.7, 0.24);
+  return mesh(A);
 }
 export function makeShark() {
   const g = new THREE.Group(), A = clean();
-  loft(A, [[-9, 0, 1.0, 0.8], [-5.5, 0, 2.4, 2.0], [0, 0.1, 3.9, 3.4], [5, 0.1, 3.7, 3.2], [9.5, -0.1, 2.7, 2.4], [13, -0.3, 1.5, 1.4], [15.4, -0.5, 0.2, 0.2]], (k, i, n) => (k >= 3 && k <= 6 ? BELLY[(i + k) % 2] : BACK[(i + k) % 3]));
-  fin(A, [3.6, 3.4, 0], [-3, 3.0, 0], [-3.4, 10.4, 0], '#35444e', 0.6);   // the fin they see
-  fin(A, [-5.4, 2.2, 0], [-7.6, 1.5, 0], [-8.4, 3.8, 0], '#35444e', 0.25);
+  sharkBody(A);
+  // the fin they see: tall, swept back, its trailing edge torn
+  plate(A, [[5, 4.1, 0], [1.6, 7.6, 0], [-1.4, 10.4, 0], [-2.6, 11, 0], [-2.1, 9.2, 0], [-1.3, 8.4, 0], [-2.5, 7.8, 0], [-1.9, 6, 0], [-2.7, 5.2, 0], [-2.4, 3.2, 0]], 0.6, FIN);
+  plate(A, [[-5, 2.2, 0], [-7.4, 4, 0], [-7.6, 2.6, 0], [-8.2, 1.2, 0]], 0.25, FIN);
+  plate(A, [[-5.6, -1.9, 0], [-8, -3.4, 0], [-7.8, -1.4, 0]], 0.2, FIN);
   for (const s of [-1, 1]) {
-    fin(A, [4.6, -2, s * 2.8], [1.4, -2, s * 3], [-1.4, -4.2, s * 8], '#465864', 0.2);
-    for (let i = 0; i < 4; i++) beam(A, [6.6 - i * 0.8, 1.4, s * (2.9 + i * 0.12)], [6.2 - i * 0.8, -1.2, s * (3.0 + i * 0.12)], 0.14, 0.14, '#1c282e');
-    A.blob(11.4, 0.5, s * 1.9, 0.42, 0.42, 0.3, '#14181c', TILE.white, 0.05, 2);
-    for (let i = 0; i < 6; i++) { const x = 9.6 + i * 0.85, w = 2.2 - i * 0.3; beam(A, [x, -1.3, s * w], [x + 0.1, -2.5, s * w * 0.9], 0.3, 0.02, '#ece6d2', 4, TILE.bone); beam(A, [x + 0.4, -2.9, s * w * 0.85], [x + 0.45, -1.9, s * w * 0.8], 0.24, 0.02, '#ece6d2', 4, TILE.bone); }
+    plate(A, [[6.8, -1.9, s * 2.7], [3.2, -3.9, s * 6.6], [-1.6, -5.6, s * 11], [-0.8, -4.2, s * 7.8], [1.4, -2.4, s * 3.6], [2.2, -1.5, s * 2.8]], 0.35, FIN);
+    // five gill slits
+    for (let i = 0; i < 5; i++) { const x = 7 - i * 0.75; beam(A, flank(x + 0.2, 1.7, s), flank(x + 0.05, 0.2, s), 0.11, 0.11, '#202c36'); beam(A, flank(x + 0.05, 0.2, s), flank(x - 0.3, -1.1, s), 0.11, 0.06, '#202c36'); }
+    // a small black eye with a light in it
+    const e = flank(11.8, 1.45, s, 0.02); A.blob(e[0], e[1], e[2], 0.5, 0.46, 0.28, '#101418', TILE.white, 0.04, 2); A.box(e[0] + 0.14, e[1] + 0.08, e[2] + s * 0.26, 0.15, 0.15, 0.08, '#f0f4f8', TILE.white);
+    // the upper jaw: a line of gum and its big uneven teeth
+    tube(A, [[8, -0.6, s * 3], [11, -0.65, s * 2.4], [13.6, -0.7, s * 1.55], [15.4, -0.45, s * 0.35]], [0.26, 0.24, 0.2, 0.16], 5, () => GUM);
+    for (let i = 0; i < 8; i++) { const x = 8.7 + i * 0.85, w = bodyAt(x)[2]; tooth(A, [x, -0.62, s * (w * 0.9 - 0.12)], [0.05, -1, -s * 0.08], 1.25 - (i % 3) * 0.28, 0.34); }
   }
-  beam(A, [9, -1.9, 0], [13.6, -2.6, 0], 1.5, 0.35, '#8a9498');   // the lower jaw, a little open
-  A.blob(10.6, -1.7, 0, 2.2, 0.6, 1.7, '#5a2028', TILE.white, 0.1, 7);
-  // old scars, and somebody else's harpoon still in it
-  for (const [x, z] of [[2, 2.6], [-1, 3], [6, -2.6]]) beam(A, [x, 1.8, z * 1.04], [x + 2.2, 0.2, z * 1.08], 0.13, 0.08, '#c8c4bc');
-  beam(A, [-1.5, 2.8, -2.2], [-4.2, 6.6, -3.6], 0.2, 0.18, '#7a5430', 4, TILE.bark); beam(A, [-4.2, 6.6, -3.6], [-7.6, 3.4, -4.4], 0.08, 0.08, '#b8a478', 3, TILE.rope);
+  for (const z of [-0.35, 0.35]) tooth(A, [15.2, -0.55, z], [0.15, -1, 0], 0.8, 0.26);
+  A.box(MOUTH_FROM + 0.1, -2.2, 0, 0.3, 1.7, 5.2, MAW, TILE.white);   // the back of the throat
+  // old pale scars
+  for (const [x, y, s, dx, dy] of [[2.4, 2.9, 1, 2.1, -1.3], [3.4, 2.8, 1, -1, -1.4], [-2.6, 1.6, 1, 1.8, 0.9], [-0.8, 2.2, -1, 2, -1.2], [8, 2.4, -1, 1.6, -0.8], [-4.6, 0.9, -1, 1.4, 0.8], [0.4, 3.4, 1, 1.5, 0.4]]) beam(A, flank(x, y, s), flank(x + dx, y + dy, s), 0.14, 0.05, SCAR);
+  // somebody's broken harpoon, still in its back, the line trailing from it
+  const root = [-1.2, 3.2, -1.6], end = [-3.9, 8.2, -4.6], along = (k) => add(root, sub(end, root), k);
+  beam(A, root, end, 0.27, 0.27, '#7a5430', 5, TILE.bark); beam(A, along(0.7), along(0.86), 0.42, 0.42, '#b89c6c', 6, TILE.rope);
+  tube(A, [along(0.78), [-4.7, 6.6, -4.6], [-5.6, 4.4, -4.1], [-7.8, 3, -3.2]], [0.11, 0.11, 0.11, 0.08], 4, () => '#b89c6c', [1, 0, 0]);
   g.add(mesh(A));
+  const jaw = sharkJaw(); jaw.position.set(8.3, -0.75, 0); g.add(jaw);
   const T = clean();
-  loft(T, [[0, 0, 1.0, 0.8], [-3, 0, 0.6, 0.45], [-5, 0, 0.35, 0.25]], (k, i) => BACK[(i + k) % 3]);
-  fin(T, [-3.8, 0.3, 0], [-5.4, 0.2, 0], [-8.4, 6.8, 0], '#35444e', 0.35); fin(T, [-4, -0.2, 0], [-5.4, -0.1, 0], [-7.4, -4, 0], '#35444e', 0.3);
+  tube(T, [[0.3, 0, 0], [-2.4, 0.1, 0], [-4.4, 0.25, 0]], [0.95, 0.6, 0.35], 8, (k, i, up) => (up < -0.4 ? BELLY[i % 2] : BACK[(i + k) % 3]));
+  plate(T, [[-2.8, 0.4, 0], [-5.6, 4.2, 0], [-8.8, 7.6, 0], [-7.2, 3.6, 0], [-5.4, 0.3, 0]], 0.4, FIN);
+  plate(T, [[-3, 0, 0], [-5.4, 0.2, 0], [-6.2, -2, 0], [-7.6, -4.4, 0], [-4.8, -2.4, 0]], 0.3, FIN);
   const tail = mesh(T); tail.position.x = -9; g.add(tail);
-  g.userData.move = (t, k = 0.3) => { tail.rotation.y = Math.sin(t * (2.4 + k * 6)) * (0.22 + k * 0.2); };
+  g.userData.move = (t, k = 0.3) => {
+    tail.rotation.y = Math.sin(t * (2.4 + k * 6)) * (0.22 + k * 0.2);
+    jaw.rotation.z = -(0.04 + Math.max(0, k - 0.5) * 1.1 + Math.max(0, Math.sin(t * 2.2)) * 0.1 * k);   // shut while it cruises, gaping when it charges
+  };
   return g;
 }
 
-// ------------------------------------------------------------ the colossal crab
-const SHELL = ['#a85a38', '#96503a', '#b86840'], UNDER = '#d8b890';
+// ------------------------------------------------------------ the colossal crab: an isle of a shell, two great claws, eight legs
+const SHELL = ['#b35a32', '#a4502e', '#c0683a'], SAND = ['#d9c79c', '#ccb78a'], MOSS = ['#5f7a45', '#6b8a4c'], ROCK = ['#8b909a', '#a0a4ae'], TIP = '#55301f';
+/** the shell's rings, from the underside's edge to the crown: [spread, height] */
+const DOME = [[0.9, -0.7], [1, 0.5], [0.86, 2.3], [0.62, 3.9], [0.34, 4.9]];
+const RIM = [[1, 0], [0.93, 0.34], [0.7, 0.72], [0.3, 0.98], [-0.14, 1], [-0.62, 0.82], [-0.94, 0.42], [-1, 0], [-0.94, -0.42], [-0.62, -0.82], [-0.14, -1], [0.3, -0.98], [0.7, -0.72], [0.93, -0.34]];   // a broad six-sided back
+const AX = 8.6, AZ = 11.6, CROWN = 5.4;
+const domeY = (x, z) => { const r = Math.min(1, Math.hypot(x / AX, z / AZ)); return r > 0.86 ? 2.3 - (r - 0.86) * 12 : r > 0.62 ? 3.9 - (r - 0.62) * 6.7 : r > 0.34 ? 4.9 - (r - 0.34) * 3.6 : CROWN - r * 1.5; };
+function crabShell(A) {
+  const rows = DOME.map(([r, y]) => RIM.map(([x, z]) => [x * AX * r, y, z * AZ * r]));
+  const patch = (j, k) => ((k * 5 + j * 3) % 7 < 2 && j > 0 ? MOSS[(j + k) % 2] : SHELL[(j + k) % 3]);
+  for (let j = 0; j + 1 < rows.length; j++) {
+    A.orient([0, -1, 0]);
+    for (let k = 0; k < RIM.length; k++) { const m = (k + 1) % RIM.length; A.tri(rows[j][k], rows[j][m], rows[j + 1][m], patch(j, k)); A.tri(rows[j][k], rows[j + 1][m], rows[j + 1][k], patch(j, k + 3)); }
+  }
+  const top = rows[rows.length - 1];
+  A.orient([0, -1, 0]); for (let k = 0; k < RIM.length; k++) A.tri(top[k], top[(k + 1) % RIM.length], [0, CROWN, 0], patch(4, k + 1));
+  // the pale underside, in plates
+  const low = RIM.map(([x, z]) => [x * AX * 0.55, -3.4, z * AZ * 0.55]);
+  A.orient([0, 1, 0]);
+  for (let k = 0; k < RIM.length; k++) { const m = (k + 1) % RIM.length; A.quad(rows[0][k], rows[0][m], low[m], low[k], SAND[k % 2]); A.tri(low[k], low[m], [1, -4.2, 0], SAND[(k + 1) % 2]); }
+  A.orient(null);
+  // the spiked rim: two teeth to each side of the back
+  for (let k = 0; k < RIM.length; k++) {
+    const p = rows[1][k], q = rows[1][(k + 1) % RIM.length];
+    for (const f of [0.02, 0.52]) {
+      const a = add(p, sub(q, p), f), b = add(p, sub(q, p), f + 0.4), m = mid(a, b), o = unit([m[0] / AX, 0, m[2] / AZ]);
+      plate(A, [a, add(add(m, o, 1.5), [0, 0.45, 0]), b, add(m, [0, -0.5, 0])], 0.2, SHELL[2]);
+    }
+  }
+}
+function crabGrowth(A) {
+  // grey boulders
+  for (const [x, z, r] of [[-3.6, -3.2, 2.1], [-1.2, 4.8, 1.8], [2.8, -6.2, 1.4], [-5.2, 3, 1.3], [1.6, 7.6, 1.1], [3.6, 1.8, 0.9]]) A.blob(x, domeY(x, z) + r * 0.35, z, r, r * 0.8, r * 0.92, ROCK[r > 1.5 ? 0 : 1], TILE.white, 0.22, Math.round(x * 7 + z));
+  // moss, and clusters of barnacles
+  for (let i = 0; i < 18; i++) { const a = i * 2.39, r = 0.18 + (i % 7) * 0.1, x = Math.cos(a) * r * AX, z = Math.sin(a) * r * AZ; A.blob(x, domeY(x, z) - 0.05, z, 1.1 + (i % 3) * 0.4, 0.28, 1.2 + (i % 2) * 0.6, MOSS[i % 2], TILE.white, 0.35, i); }
+  for (const [cx, cz] of [[3.6, -2.6], [-2, 1.2], [4.6, 4.6], [-4.6, -6.4]]) for (let i = 0; i < 5; i++) {
+    const x = cx + Math.cos(i * 1.9) * (i ? 0.9 : 0), z = cz + Math.sin(i * 1.9) * (i ? 1 : 0), y = domeY(x, z), r = i ? 0.42 : 0.6;
+    A.cyl(x, y - 0.1, z, r, r * 0.6, 0.55, 6, '#e4dabc', TILE.white); A.cyl(x, y + 0.4, z, r * 0.3, r * 0.26, 0.1, 5, '#57463a', TILE.white);
+  }
+  // a dead bush at the back
+  const b = [-4.4, domeY(-4.4, -0.6), -0.6], t = add(b, [-0.3, 2.6, 0.2]);
+  beam(A, b, t, 0.36, 0.2, '#6a4a34', 5, TILE.bark);
+  for (const [dx, dy, dz] of [[-1.5, 1.7, -0.4], [1.2, 1.9, 0.5], [0.1, 2.5, -1], [-0.5, 1.6, 1.5]]) { const m = add(t, [dx * 0.6, dy * 0.6, dz * 0.6]); beam(A, t, m, 0.18, 0.12, '#6a4a34', 4, TILE.bark); beam(A, m, add(t, [dx, dy, dz]), 0.12, 0.04, '#7a583c', 3, TILE.bark); beam(A, m, add(m, [dz * 0.4, 0.8, -dx * 0.4]), 0.08, 0.03, '#7a583c', 3, TILE.bark); }
+  // a lost oar lying across the top
+  const h = [-2.4, CROWN + 0.9, -1.4], e = [4.4, domeY(4.4, 3.6) + 0.7, 3.6], at = (k) => add(h, sub(e, h), k);
+  beam(A, h, at(0.74), 0.32, 0.32, '#c8945a', 5, TILE.bark); beam(A, at(-0.04), at(0.03), 0.34, 0.34, '#6a4a34', 5, TILE.bark);
+  const side = unit(cross(sub(e, h), [0, 1, 0]));
+  plate(A, [add(at(0.7), side, 0.22), add(at(0.86), side, 0.9), add(at(1.08), side, 0.75), add(at(1.08), side, -0.75), add(at(0.86), side, -0.9), add(at(0.7), side, -0.22)], 0.2, '#c8945a');
+}
+function crabFace(A) {
+  // eyes on short stalks
+  for (const s of [-1, 1]) {
+    tube(A, [[7.4, 1, s * 2], [8.5, 2.3, s * 2.3], [8.9, 3.4, s * 2.5]], [0.62, 0.45, 0.42], 6, () => SHELL[1]);
+    A.blob(9.05, 3.8, s * 2.55, 0.62, 0.66, 0.62, '#1c1214', TILE.white, 0.05, 3); A.box(9.6, 3.9, s * 2.6, 0.1, 0.2, 0.2, '#f0e8e0', TILE.white);
+  }
+  // the mouth: two upright pale plates, and the little arms before it
+  for (const s of [-1, 1]) {
+    plate(A, [[7.9, 0.2, s * 0.15], [7.9, 0.2, s * 2.1], [7.5, -1.4, s * 2.3], [7.6, -3, s * 1.2], [8.1, -2.6, s * 0.15]], 0.45, SAND[0]);
+    tube(A, [[7.6, -0.4, s * 3], [8.8, -1.5, s * 2.1], [8.7, -3, s * 0.9]], [0.6, 0.45, 0.14], 5, () => SAND[1]);
+  }
+  tube(A, [[7.9, 0.45, -3], [8.4, 0.2, 0], [7.9, 0.45, 3]], [0.3, 0.45, 0.3], 5, () => SHELL[1], [1, 0, 0]);
+}
+/** one claw, rooted at the origin: the arm out to the side, then the great hand bending in across the front */
 function claw(s) {
   const A = clean();
-  beam(A, [0, 0, 0], [3.6, 1.6, s * 2.6], 1.3, 1.6, SHELL[0], 6);
-  A.blob(5.4, 2.2, s * 3, 3.0, 2.0, 1.9, '#c06a40', TILE.white, 0.16, 5);
-  beam(A, [6.6, 3.0, s * 2.8], [11.4, 3.2, s * 2.0], 1.2, 0.12, '#c87848'); beam(A, [6.6, 0.9, s * 2.8], [10.8, 0.9, s * 2.0], 0.9, 0.1, '#e0c8a0');
-  for (let i = 0; i < 3; i++) beam(A, [8 + i, 2.5, s * 2.4], [8.1 + i, 1.7, s * 2.4], 0.24, 0.02, '#f0e4c8', 4);
+  const p = (x, y, z) => [x, y, z * s];
+  tube(A, [p(0, 0, 0), p(2.4, 0.5, 2.6), p(4.4, 0.9, 3.8)], [1.3, 1.5, 1.2], 6, (k, i) => SHELL[(i + k) % 3]);
+  A.blob(4.5, 0.9, s * 3.8, 1.5, 1.5, 1.5, SHELL[1], TILE.white, 0.12, 4);
+  tube(A, [p(4.4, 0.9, 3.8), p(6.8, 1.1, 3.6), p(9.2, 1.2, 2.6), p(10.8, 1.2, 1.4)], [1.4, 2.7, 2.6, 1.9], 8, (k, i, up) => (up < -0.5 ? SAND[i % 2] : SHELL[(i + (k >> 1)) % 3]));
+  // the two fingers, curving to meet, dark at the tips, blunt teeth between
+  tube(A, [p(10.2, 1.3, 2.6), p(12.8, 1.4, 2.6), p(14.6, 1.5, 1), p(15.2, 1.5, -1.2)], [1.5, 1.1, 0.7, 0.08], 6, (k, i) => (i > 1 ? TIP : SHELL[(i + k) % 3]));
+  tube(A, [p(10.4, 0.8, 0.4), p(11.6, 0.7, -1), p(13.2, 0.8, -1.9)], [1.2, 0.8, 0.08], 6, (k, i) => (i > 0 ? TIP : '#c98a58'));
+  for (let i = 0; i < 3; i++) { beam(A, p(11.8 + i * 0.85, 1.4, 1.6 - i * 0.5), p(11.9 + i * 0.85, 1.3, 0.7 - i * 0.6), 0.36, 0.08, '#ecdcb8', 4); beam(A, p(11.1 + i * 0.7, 0.8, -0.2 - i * 0.55), p(11.4 + i * 0.7, 1, 0.5 - i * 0.55), 0.3, 0.06, '#ecdcb8', 4); }
+  for (let i = 0; i < 4; i++) A.blob(6.2 + i * 1.2, 2.9 + Math.sin(i) * 0.4, s * (3.9 - i * 0.5), 0.36, 0.3, 0.36, '#dca070', TILE.white, 0.2, i);
   return mesh(A);
+}
+/** one walking leg: up to a high knee, out, and down to a dark point */
+function leg(s, sweep) {
+  const L = clean(), p = [[0, 0, 0], [sweep * 0.7, 2.7, s * 3.8], [sweep * 1.3, -0.9, s * 6.6], [sweep * 1.7, -6.6, s * 7.4]];
+  tube(L, [p[0], mid(p[0], p[1]), p[1]], [0.8, 1.15, 0.85], 6, (k, i) => SHELL[(i + k) % 3], [1, 0, 0]);
+  tube(L, [p[1], mid(p[1], p[2]), p[2]], [0.85, 1, 0.65], 6, (k, i) => SHELL[(i + k + 1) % 3], [1, 0, 0]);
+  tube(L, [p[2], mid(p[2], p[3]), p[3]], [0.72, 0.55, 0.06], 6, (k, i) => (i ? TIP : SHELL[0]), [1, 0, 0]);
+  for (const j of [1, 2]) L.blob(p[j][0], p[j][1], p[j][2], 0.95 - j * 0.12, 0.95 - j * 0.12, 0.95 - j * 0.12, SAND[1], TILE.white, 0.12, j);
+  return mesh(L);
 }
 export function makeCrab() {
   const g = new THREE.Group(), A = clean();
-  // the shell: a broad low dome with a spiked rim, the isle people take it for
-  const rows = [[10.5, -1.5], [11.4, 0.3], [9, 2.6], [5.8, 4.2], [2.6, 5.0]].map(([r, y], j) => Array.from({ length: 14 }, (_, k) => { const a = k / 14 * Math.PI * 2, q = 1 + ((k * 7 + j * 3) % 5 - 2) * 0.025; return [Math.cos(a) * r * 0.82 * q, y, Math.sin(a) * r * 1.12 * q]; }));
-  for (let j = 0; j + 1 < rows.length; j++) { A.orient([0, 0, 0]); for (let k = 0; k < 14; k++) { const m = (k + 1) % 14; A.quad(rows[j][k], rows[j][m], rows[j + 1][m], rows[j + 1][k], SHELL[(j + k) % 3]); } }
-  A.orient([0, 0, 0]); for (let k = 0; k < 14; k++) A.tri(rows[4][k], rows[4][(k + 1) % 14], [0, 5.4, 0], SHELL[k % 3]);
-  A.orient([0, 4, 0]); for (let k = 0; k < 14; k++) A.tri(rows[0][k], rows[0][(k + 1) % 14], [0, -3.2, 0], UNDER);
-  A.orient(null);
-  for (let k = 0; k < 14; k++) { const p = rows[1][k]; beam(A, p, [p[0] * 1.17, p[1] + 0.7, p[2] * 1.14], 0.55, 0.04, '#c87848', 4); }
-  // what has grown on it: moss, weed, barnacles, loose stone, a dead bush and a forgotten oar
-  for (let i = 0; i < 22; i++) { const a = i * 2.39, r = 1.4 + (i % 7) * 1.2, y = 5.3 - (r / 9) * (r / 9) * 3.4; A.blob(Math.cos(a) * r * 0.8, y, Math.sin(a) * r * 1.05, 0.5 + (i % 3) * 0.45, 0.25 + (i % 4) * 0.12, 0.6 + (i % 2) * 0.5, ['#5a7a40', '#6a8a48', '#7a7268', '#d8d0c0'][i % 4], i % 4 === 2 ? TILE.stone : TILE.white, 0.35, i); }
-  for (const [x, z, h] of [[-1.5, 1.8, 3], [1.2, -2.4, 2.2], [-3, -1, 1.8]]) { beam(A, [x, 4.6, z], [x + 0.4, 4.6 + h, z - 0.3], 0.25, 0.12, '#7a6048', 4, TILE.bark); for (const s of [-1, 1]) beam(A, [x + 0.2, 4.6 + h * 0.6, z], [x + s * 1.1, 4.6 + h * 0.95, z + s * 0.6], 0.12, 0.05, '#7a6048', 3, TILE.bark); }
-  beam(A, [1.5, 5.2, 2], [5.2, 5.6, 4.6], 0.14, 0.14, '#8a5a30', 4, TILE.bark); A.box(5.4, 5.45, 4.75, 0.9, 0.1, 0.5, '#8a5a30', TILE.planks);
-  // eyes on short stalks, and the mouth
-  for (const s of [-1, 1]) { beam(A, [8.4, 1.2, s * 1.8], [10.2, 3.2, s * 2.4], 0.45, 0.3, SHELL[1], 5); A.blob(10.3, 3.4, s * 2.4, 0.6, 0.6, 0.6, '#181014', TILE.white, 0.05, 3); }
-  beam(A, [8.6, -1, -1.4], [9.4, -1.6, 1.4], 0.5, 0.5, DARK, 4);
+  crabShell(A); crabGrowth(A); crabFace(A);
   g.add(mesh(A));
   const legs = [];
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
-    const L = clean(); beam(L, [0, 0, 0], [0.6 - i * 0.6, 3.2, s * 5.4], 1.1, 0.8, SHELL[2], 5); beam(L, [0.6 - i * 0.6, 3.2, s * 5.4], [0.8 - i * 1.4, -5.5, s * 9], 0.8, 0.1, SHELL[0], 5);
-    const m = mesh(L); m.position.set(3 - i * 4.4, -1, s * 10); g.add(m); legs.push(m);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) {
+    const m = leg(s, 2.6 - i * 2); m.position.set(3.4 - i * 2.7, -0.9, s * (9 - Math.abs(1.5 - i) * 0.7)); g.add(m); legs.push(m);
   }
-  const claws = [-1, 1].map((s) => { const m = claw(s); m.position.set(7.4, -0.8, s * 7); g.add(m); return m; });
+  const claws = [-1, 1].map((s) => { const m = claw(s); m.position.set(5.6, -1.2, s * 7); g.add(m); return m; });
   g.userData.move = (t, k = 0.2) => {
-    legs.forEach((m, i) => { m.rotation.x = Math.sin(t * (1 + k * 4) + i * 1.9) * (0.03 + k * 0.16); });
-    claws.forEach((m, i) => { m.rotation.z = Math.max(0, Math.sin(t * (1.1 + k * 3) + i * 3)) * (0.1 + k * 0.55); });
+    legs.forEach((m, i) => { m.rotation.x = Math.sin(t * (1 + k * 4) + i * 1.9) * (0.03 + k * 0.13); });
+    const up = Math.max(0, k - 0.45) * 1.7;   // roused, it rears both claws
+    claws.forEach((m, i) => { m.rotation.z = up + Math.max(0, Math.sin(t * (1.1 + k * 3) + i * 3)) * (0.06 + k * 0.2); });
   };
   return g;
 }
 
 // ------------------------------------------------------------ what hangs at the harbour, at (x, y, z) in the builder
 export const TROPHY = {
-  kraken(B, x, y, z) {   // the end of one arm, hung on a frame to dry
-    for (const s of [-1.3, 1.3]) B.box(x + s, y, z, 0.22, 4, 0.22, '#5a3a22', TILE.bark); B.box(x, y + 4, z, 3.2, 0.22, 0.22, '#5a3a22', TILE.bark);
-    let p = [x - 0.9, y + 3.9, z], a = -0.2; for (let i = 0; i < 9; i++) { const q = [p[0] + Math.cos(a) * 0.55, p[1] + Math.sin(a) * 0.55, z + 0.1]; beam(B, p, q, 0.42 - i * 0.042, 0.38 - i * 0.042, HIDE[i % 3], 6); if (i < 7) B.blob((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z + 0.5 - i * 0.04, 0.12, 0.12, 0.1, SUCKER, TILE.white, 0.1, i); p = q; a -= 0.32 + (i > 4 ? 0.3 : 0); }
+  kraken(B, x, y, z) {   // the end of one arm over a drying frame, its suckers to the quay
+    const wood = '#6a4a2e';
+    for (const s of [-1.9, 1.9]) { for (const f of [-0.8, 0.8]) beam(B, [x + s, y, z + f], [x + s, y + 2.6, z], 0.14, 0.14, wood, 4, TILE.bark); beam(B, [x + s, y + 2.3, z], [x + s, y + 4.8, z], 0.16, 0.16, wood, 4, TILE.bark); }
+    beam(B, [x - 2.3, y + 4.5, z], [x + 2.3, y + 4.5, z], 0.16, 0.16, wood, 4, TILE.bark);
+    const pts = [[x + 0.9, y + 3.2, z - 0.7], [x + 0.5, y + 4.9, z - 0.2], [x, y + 4.9, z + 0.45], [x - 0.3, y + 3.6, z + 0.6], [x - 0.1, y + 2.2, z + 0.6], [x - 0.4, y + 1.2, z + 0.6], [x - 1.1, y + 0.9, z + 0.6]];
+    const rad = [0.32, 0.55, 0.62, 0.66, 0.6, 0.48, 0.12];
+    tube(B, pts, rad, 8, (k, i) => (i < 2 ? HIDE[i % 3] : PALE));
+    for (let i = 2; i < 6; i++) for (const f of [0, 0.5]) { const c = add(pts[i], sub(pts[i + 1], pts[i]), f), r = rad[i] + (rad[i + 1] - rad[i]) * f; beam(B, [c[0], c[1], c[2] + r * 0.8], [c[0], c[1], c[2] + r * 1.15], r * 0.38, r * 0.3, SUCK, 6); beam(B, [c[0], c[1], c[2] + r * 1.13], [c[0], c[1], c[2] + r * 1.2], r * 0.14, r * 0.1, '#8a3a44', 4); }
   },
-  shark(B, x, y, z) {   // the jaws, on a post
-    B.box(x, y, z, 0.25, 1.9, 0.25, '#5a3a22', TILE.bark);
-    for (let i = 0; i < 16; i++) {
-      const a = i / 16 * Math.PI * 2, b = (i + 1) / 16 * Math.PI * 2, at = (q) => [x + Math.cos(q) * 1.5, y + 3.3 + Math.sin(q) * 1.3, z];
-      beam(B, at(a), at(b), 0.22, 0.22, '#c8c0a8', 5, TILE.bone);
-      const m = at((a + b) / 2); beam(B, m, [m[0] + (x - m[0]) * 0.32, m[1] + (y + 3.3 - m[1]) * 0.32, z], 0.14, 0.01, '#f4efe0', 4, TILE.bone);
+  shark(B, x, y, z) {   // its head on a round board on a post, the jaws open
+    const wood = '#7a5430';
+    beam(B, [x + 0.9, y, z - 0.35], [x + 0.9, y + 5.4, z - 0.35], 0.3, 0.3, wood, 6, TILE.bark);
+    beam(B, [x + 0.55, y + 3.6, z], [x + 1.05, y + 3.6, z], 1.75, 1.75, '#6a4626', 10, TILE.planks);
+    tube(B, [[x + 0.7, y + 3.4, z], [x - 0.3, y + 3.7, z], [x - 1.4, y + 4.4, z], [x - 2.4, y + 4.9, z]], [1.35, 1.25, 0.8, 0.12], 8, (k, i, up) => (up < -0.3 ? BELLY[i % 2] : BACK[(i + k) % 3]));
+    tube(B, [[x + 0.4, y + 2.7, z], [x - 0.5, y + 1.7, z], [x - 1.5, y + 1.3, z]], [1, 0.62, 0.12], 8, (k, i) => BELLY[(i + k) % 2]);
+    B.blob(x - 0.3, y + 3.1, z, 0.9, 0.8, 0.85, MAW, TILE.white, 0.05, 2);
+    for (const s of [-1, 1]) {
+      B.blob(x - 1.05, y + 4.55, z + s * 0.9, 0.18, 0.18, 0.12, '#101418', TILE.white, 0.02, 1);
+      for (let i = 0; i < 5; i++) { const k = i / 5; tooth(B, [x - 0.5 - k * 1.7, y + 3.3 + k * 1.1, z + s * (0.95 - k * 0.6)], [0.2, -1, 0], 0.5, 0.16); tooth(B, [x - 0.5 - k * 1.3, y + 2.05 + (0.8 - k) * -0.9 + 0.35, z + s * (0.75 - k * 0.5)], [-0.1, 1, 0], 0.45, 0.14); }
     }
   },
-  crab(B, x, y, z) {   // one claw, on a block
-    B.box(x, y, z, 2, 0.8, 1.4, '#7a7268', TILE.stone);
-    beam(B, [x - 0.4, y + 0.8, z], [x, y + 2.2, z], 0.55, 0.7, SHELL[0], 6); B.blob(x + 0.2, y + 2.9, z, 1.2, 1.1, 0.8, '#c06a40', TILE.white, 0.16, 5);
-    beam(B, [x - 0.4, y + 3.5, z], [x + 0.3, y + 5.4, z], 0.55, 0.06, '#c87848'); beam(B, [x + 1, y + 3.2, z], [x + 1.4, y + 4.9, z], 0.42, 0.05, '#e0c8a0');
+  crab(B, x, y, z) {   // one claw standing on a stone block
+    B.box(x, y, z, 2.6, 0.8, 1.9, ROCK[0], TILE.white);
+    tube(B, [[x, y + 0.8, z], [x, y + 1.7, z]], [0.75, 0.9], 8, (k) => SHELL[k % 3]);
+    B.blob(x, y + 1.9, z, 0.85, 0.45, 0.8, SAND[1], TILE.white, 0.1, 3);
+    tube(B, [[x, y + 2, z], [x - 0.15, y + 3, z], [x, y + 4.1, z]], [0.8, 1.35, 1.1], 8, (k, i) => SHELL[(i + (k >> 1)) % 3]);
+    tube(B, [[x - 0.7, y + 3.8, z], [x - 1.2, y + 5.1, z], [x - 0.6, y + 6.3, z]], [0.75, 0.55, 0.05], 6, (k, i) => (i ? TIP : SHELL[2]));
+    tube(B, [[x + 0.7, y + 3.9, z], [x + 0.9, y + 5, z], [x + 0.35, y + 6, z]], [0.6, 0.42, 0.05], 6, (k, i) => (i ? TIP : SHELL[0]));
+    for (let i = 0; i < 3; i++) { beam(B, [x - 0.75 - 0.05 * i, y + 4.3 + i * 0.55, z], [x - 0.2, y + 4.4 + i * 0.55, z], 0.17, 0.04, '#ecdcb8', 4); beam(B, [x + 0.65, y + 4.45 + i * 0.45, z], [x + 0.2, y + 4.5 + i * 0.45, z], 0.14, 0.03, '#ecdcb8', 4); }
   },
 };

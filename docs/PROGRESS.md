@@ -3719,3 +3719,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   open). Mending is a plank per 30 s of peace (salt pork: 15). Planks on the HUD and in the log. A found plank mends one.
 - Great ones: a strike every 10 s close in without the gear; the third sinks a new ship.
 - Known and harsh, not changed: a fire ticks every 1.5 s, so one fire sinks a new ship; any three hits do too.
+
+## 2026-12-26: the three great ones rebuilt from the owner's sheets
+- `leviathanmodels.js` rewritten from the three design sheets (kraken, shark, crab), trophies included; `leviathans.js` poses them anew
+  (the kraken's head rises and sinks, the shark's jaw gapes when it charges, the crab rears its claws). Compared view by view in a
+  headless browser. Not judged in motion by hand.
