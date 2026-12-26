@@ -695,3 +695,20 @@ MARA, when the goal opens:   "A sealed letter, Captain. Dock at the harbour he n
 MARA, the log tab:           "He wants a letter carried. Read the note, then take it where he says."      yours:
 MARA, when it is done:       "He read it twice and burned it, Captain. What does Perrin write about the weather?"   yours:
 THE TOAST at Tama:           "The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed."   yours:
+
+================================================================================================================
+4.12 DRAFTS: THE LIGHT FAR OUT (2026-12-26, systems/angler.js, maralines.js). Every line is a DRAFT.
+================================================================================================================
+The row in the tavern:   "A fisherman with a torn net wants a word."                              yours:
+The fisher:              "A light far out {dir}, low on the water. Two boats rowed to it. One came back, with half a stern."   yours:
+The shipwright:          "No line of yours will hold that. Bring me the makings and I will build one that does."   yours:
+The rod built:           "There. Hardwood butt, iron where it counts. Cast at the light, and hold on."   yours:
+Neighbours before:       "Nets torn clean through. Third time this month." / "We do not fish after sundown now. Not with that
+                         light out there." / "Something took the whole stern off my cousin's boat."        yours:
+Neighbours after:        "Nets came up whole. Whole! That is your doing, Captain." / "The boats are out past dark again." /
+                         "We ate like lords. My children still talk of it."                              yours:
+The harbourmaster:       "Lay the tables. All of them. Send the boats round: every harbour eats tonight."   yours:
+Mara:                    see docs/MARA_MOMENTS.md, "The light far out" (five lines)                      yours:
+
+4.13 DRAFTS: WHAT SHIPS NOW NAME ALOUD (2026-12-26, systems/calls.js): the fish for sale, the crate for sale and the
+letter with its pay are said in the ship's own line, since the action under it is one word.              yours:

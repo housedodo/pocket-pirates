@@ -10,6 +10,7 @@ export const MARA_TELLS = {
   // ---- the light far out (systems/angler.js)
   angler_light: 'A light, low on the water. No boat carries one like that.',
   angler_strike: 'Something hit us from below! Pull back, Captain!',
+  angler_lost: 'It has gone down, Captain. We will not see that light for a couple of days.',
   angler_land: 'We have it! Tow it in, Captain. Grander Bay, and slowly.',
   angler_feast: 'Every boat in these waters can go out tonight, Captain.',
   // ---- the ship

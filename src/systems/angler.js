@@ -3,10 +3,10 @@
 //   stage 0  the light shows on the water at night; neighbouring harbours speak of torn nets
 //   stage 1  heard in the Grander Bay tavern: a rumour on the chart; the shipwright will make the heavy rod
 //   stage 2  the rod is built (hardwood, iron, coir, brass, left with the shipwright over as many trips as it takes, then the bench)
-//   stage 3  landed (three rounds on the sea's instruments, fishgames.js) and in tow
+//   stage 3  landed (its own hard fight, greatfish.js) and in tow. Lose it and it goes down: two days before the light shows again
 //   stage 4  brought to Grander Bay: the feast, the pay, the thanks of the water round about
 // Only parts of it are ever seen until it is landed. Before the rod is built, coming close at night is paid for in planking.
-// State: state.story.angler = { stage, store: { good: n }, day }. Why it is out there is not told.
+// State: state.story.angler = { stage, store: { good: n }, day, retry }. Why it is out there is not told.
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -21,16 +21,20 @@ import { cargo, GOODS } from './trade.js';
 import { repOf, bearingName } from '../jobs.js';
 import { gateRadius } from '../objectives.js';
 import { buildAngler, LURE } from '../anglerfish.js';
+import { greatFish } from '../greatfish.js';
 
 export const BAY = '8,-8';
 export const LAIR = { x: 1330, z: -1370 };
 export const ROD = { hardwood: 2, iron: 3, coir: 2, brass: 2 }, ROD_FEE = 150, PAY = 600;
 const SIZE = 1.6;                    // 24 long as built: about five of the Gull
 const NEAR_R = 500, FEAST_DAYS = 3, CAST_R = 58, STRIKE_R = 46, SHOW_R = 220, SEE_R = 1300, GLOW_D = 240;
-const GAMES3 = ['reef', 'lantern', 'drowned'];   // the wheel, the beam, the compass: three rounds
+export const WAIT_DAYS = 2;
 
 const Q = () => state.story.angler || (state.story.angler = { stage: 0, store: {}, day: 0 });
 export const anglerStage = () => Q().stage;
+const now = () => (state.dayN || 0) + state.time;
+/** gone down after a lost fight: no light, no cast, no strike until the days have passed (the rod is kept) */
+export const anglerDown = () => now() < (Q().retry || 0);
 const bay = () => G.world && G.world.desc(8, -8);
 const need = (k) => Math.max(0, ROD[k] - (Q().store[k] || 0));
 const complete = () => Object.keys(ROD).every((k) => (Q().store[k] || 0) + (cargo()[k] || 0) >= ROD[k]);
@@ -44,6 +48,7 @@ export function anglerRows(d, tab) {
   const q = Q();
   if (tab === 'tavern') {
     if (q.stage === 0 && reach()) return `<div class="sec">A LIGHT OUT THERE</div><div class="qrow letter"><div><b>${pxi('talk')} A fisherman with a torn net wants a word.</b></div><button id="anglerHear">Listen</button></div>`;
+    if (q.stage === 2 && anglerDown()) return `<div class="sec">A LIGHT OUT THERE</div><small>"Gone down. No light out there. Give it ${Math.ceil(q.retry - now()) > 1 ? 'two days' : 'another day'}."</small>`;
     if (q.stage === 1 || q.stage === 2) return `<div class="sec">A LIGHT OUT THERE</div><small>"Out ${bearingName(LAIR.x - d.x, LAIR.z - d.z)}, past the last islands. Go after dark."</small>`;
     return '';
   }
@@ -94,7 +99,7 @@ export function anglerWait(p) { const b = bay(); return Q().stage === 4 && b && 
 
 // ------------------------------------------------------------ on the water
 let mesh = null, glow = null, feast = null, feastDay = null;
-let show = null, nextShow = 8, hitAt = -99, dark = 0, fight = 0, t0 = 0;
+let show = null, nextShow = 8, hitAt = -99, dark = 0, fight = 0;
 const at = { x: LAIR.x, z: LAIR.z, h: 0 };
 
 function makeGlow() {
@@ -119,7 +124,7 @@ const PARTS = [
 
 export function anglerTick(dt, t) {
   if (!G.ship || !G.world) return;
-  const q = Q(), S = G.ship.pos; t0 = t;
+  const q = Q(), S = G.ship.pos;
   if (!glow) glow = makeGlow();
   dark = Math.max(0, dark - dt);
   feastTick(q, t);
@@ -128,11 +133,11 @@ export function anglerTick(dt, t) {
   const fishing = G.fishing && G.fishing.bossRun;
   if (fishing) {   // on the line: more of it each round, off the starboard side
     fight += dt;
-    const h = G.ship.heading, rx = Math.cos(h), rz = Math.sin(h), i = G.fishing.bossRun.i;
-    const y = [-8.2, -5.6, -2.4][i] + Math.sin(fight * 2.3) * 1.3, x = S.x + rx * 30 + Math.sin(fight * 0.7) * 5, z = S.z + rz * 30 + Math.cos(fight * 0.9) * 5;
-    place(x, z, h - Math.PI / 2 + Math.sin(fight * 0.6) * 0.5, y, Math.sin(fight * 1.7) * 0.18 + i * 0.08);
+    const F = G.fishing.fight, h = G.ship.heading, rx = Math.cos(h), rz = Math.sin(h), k = F ? F.meter : 0, hard = F && F.phase === 'pull' ? 2.6 : 1;   // more of it as the line comes in
+    const y = -8.4 + 6.2 * k + Math.sin(fight * 2.3 * hard) * 1.3, x = S.x + rx * 30 + Math.sin(fight * 0.7 * hard) * 5, z = S.z + rz * 30 + Math.cos(fight * 0.9 * hard) * 5;
+    place(x, z, h - Math.PI / 2 + Math.sin(fight * 0.6 * hard) * 0.5, y, Math.sin(fight * 1.7 * hard) * 0.18 + k * 0.16);
     G.fishing.pos = { x: lurePoint()[0], z: lurePoint()[2] };
-  } else if (d < SHOW_R) {
+  } else if (d < SHOW_R && !anglerDown()) {
     if (!show && (nextShow -= dt) <= 0) { show = { kind: Math.floor(Math.random() * PARTS.length), t: 0 }; nextShow = 12 + Math.random() * 14; }
     if (show) {
       const P = PARTS[show.kind]; if (!show.hold) show.t += dt;
@@ -143,7 +148,7 @@ export function anglerTick(dt, t) {
     } else if (mesh) mesh.visible = false;
   } else { show = null; if (mesh) mesh.visible = false; }
   // the light: at night, seen from far off; far ones are drawn nearer and smaller, on the same bearing
-  const lit = night() && d < SEE_R && !dark && !rt.gateOnly;
+  const lit = night() && d < SEE_R && !dark && !rt.gateOnly && (!anglerDown() || !!fishing);
   glow.visible = lit;
   if (lit) {
     let gx = lx, gy = 2.6 + Math.sin(t * 1.1) * 0.5, gz = lz, s = 6;
@@ -153,7 +158,7 @@ export function anglerTick(dt, t) {
     if (d < GLOW_D && q.stage < 3 && !q.saw) { q.saw = 1; mara('angler_light'); }
   }
   // without the rod, close at night, it strikes
-  if (!fishing && q.stage < 2 && night() && !dark && d < STRIKE_R && !rt.boat && t - hitAt > 40) {
+  if (!fishing && q.stage < 2 && night() && !dark && !anglerDown() && d < STRIKE_R && !rt.boat && t - hitAt > 40) {
     hitAt = t; dark = 30; state.hp = Math.max(1, state.hp - Math.round(G.ship.mods.maxHp * 0.18)); rt.lastHit = rt.tNow;
     show = { kind: 1, t: 0 }; G.audio.play('thunder'); mara('angler_strike');
   }
@@ -161,16 +166,16 @@ export function anglerTick(dt, t) {
 /** interact.js: with the rod, at night, close to the light */
 export function anglerInteract() {
   if (Q().stage !== 2 || rt.boat || (G.fishing && (G.fishing.active || G.fishing.pending))) return null;
-  if (!night() || dark || Math.hypot(LAIR.x - G.ship.pos.x, LAIR.z - G.ship.pos.z) > CAST_R + 30) return null;
+  if (!night() || dark || anglerDown() || Math.hypot(LAIR.x - G.ship.pos.x, LAIR.z - G.ship.pos.z) > CAST_R + 30) return null;
   return { kind: 'angler', key: 'angler', prompt: '[E] Cast for the light' };
 }
 export function anglerCast() {
   fight = 0; show = null; G.audio.play('cast');
-  G.fishing.boss({ id: 'greatangler', name: 'the light', diff: 0.62, dark: true }, GAMES3, {
-    stage: (i) => { G.audio.play('bite'); chip('rod', `${i + 1}/3`); },
+  Q().retry = now() + WAIT_DAYS;   // set as the line goes out, so leaving mid-fight is losing it too
+  G.fishing.boss({ id: 'greatangler', name: 'the light', diff: 0.9, dark: true }, greatFish, {
     done: (won) => {
-      if (won) { Q().stage = 3; if (state.rumoured.angler) state.rumoured.angler.found = true; G.audio.play('success'); mara('angler_land'); }
-      else { dark = 25; if (mesh) mesh.visible = false; G.audio.play('fail'); }
+      if (won) { const q = Q(); q.stage = 3; delete q.retry; if (state.rumoured.angler) state.rumoured.angler.found = true; G.audio.play('success'); mara('angler_land'); }
+      else { if (mesh) mesh.visible = false; G.audio.play('fail'); mara('angler_lost'); }
     },
   });
 }
@@ -224,4 +229,4 @@ function buildFeast(d, on) {
   B.pop();
   const m = new THREE.Mesh(B.geometry(), mats.props); m.position.set(d.x, 0, d.z); return m;
 }
-export const anglerDebug = { stage: (n) => { const q = Q(); q.stage = n; if (n === 4) q.day = state.dayN || 0; return q; }, lair: LAIR, get q() { return Q(); }, cast: () => anglerCast(), get mesh() { return mesh; }, get glow() { return glow; }, surface: (k) => { show = { kind: k, t: PARTS[k].len / 2, hold: true }; } };
+export const anglerDebug = { stage: (n) => { const q = Q(); q.stage = n; delete q.retry; if (n === 4) q.day = state.dayN || 0; return q; }, lair: LAIR, get q() { return Q(); }, cast: () => anglerCast(), get mesh() { return mesh; }, get glow() { return glow; }, surface: (k) => { show = { kind: k, t: PARTS[k].len / 2, hold: true }; } };

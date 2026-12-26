@@ -67,5 +67,5 @@ Dread depends on where you are (by stratum, and the worst you have sailed into l
 ## Fonts
 Pirata One (titles and place names) and Jersey 10 (text), with DotGothic16 as the fallback: SIL Open Font License, bundled in `public/fonts/` so the game works offline.
 
-## Demo and dev builds
-`npx vite build && python3 scripts/single.py` writes the single-file games (also `pocket-pirates-demo-silent.html`, the demo with no sound): `pocket-pirates-demo.html` (with sound, no dread, no mixer or test tools, for sharing) and `pocket-pirates-dev.html` (all sounds, mixer on F8, test tools). A new voyage opens with a short camera intro and a quiet, step-by-step tutorial led by Mara; see `docs/DESIGN.md`.
+## Single-file builds
+`npx vite build && python3 scripts/single.py` writes `pocket-pirates-full.html` (the whole game for playtesting, no test tools) and `pocket-pirates-dev.html` (mixer on F8, Sound Studio on F9, test tools); `python3 scripts/single.py mobile` the phone version. There is no demo build. A new voyage opens with a short camera intro and a quiet, step-by-step tutorial led by Mara; see `docs/DESIGN.md`.

@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 0ddcd8c on 2026-12-26. 2055 in-game lines carry an ID.
+into the game. Built from commit 0b7e35a on 2026-12-26. 2056 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2055 lines.
+line says which file it goes back into. 2056 lines.
 
 
 
@@ -4222,6 +4222,9 @@ line says which file it goes back into. 2055 lines.
   MARA-0111 | Something hit us from below! Pull back, Captain!
   MARA-0112 | We have it! Tow it in, Captain. Grander Bay, and slowly.
   MARA-0113 | Every boat in these waters can go out tonight, Captain.
+
+### MARA / ADDED 2026-12-26
+  MARA-0114 | It has gone down, Captain. We will not see that light for a couple of days.
 
 ### MARA / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.

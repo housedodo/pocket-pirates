@@ -153,6 +153,9 @@ Budgets (the **stricter** of the two source figures wins):
 - Textures: **zero new tiles**. Shaders: no new materials.
 - Style gate for every place: 2-3 colours per mass, no thin lines (<2 world pixels), no smooth alpha ramps on quads, crooked on purpose.
 
+**Hand-laid harbours** (2026-12-25 and 26, fifteen of seed 1337) stand outside the generic budgets and growth layers above: each is
+drawn from a picture of the owner's (`docs/STYLE.md`, `docs/DESIGN.md`).
+
 ## 8. Design rule guard: the rules and how conflicts were resolved
 
 ### 8.1 Hard rules (testable)

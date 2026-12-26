@@ -2,6 +2,7 @@
 // late) must nearly always land the fish, and one who only mashes or holds the button must nearly always lose it.
 //   node scripts/fishgame_checks.mjs
 import { GAMES, newFight, stepFight, angDiff, BRAKE } from '../src/fishgames.js';
+import { greatFish, STAGES } from '../src/greatfish.js';
 
 const DT = 1 / 60, LAG = 0.18, N = 300, UP = -Math.PI / 2;
 /** what a good player wants the button to be, from what is drawn. Presses that must be timed are aimed ahead (a player leads a
@@ -61,5 +62,37 @@ for (const id of Object.keys(GAMES)) for (const df of [0.2, 0.6, 0.95]) {
   const ok = row.good.rate >= (df > 0.9 ? 0.6 : 0.85) && row.mash.rate <= (df < 0.3 ? 0.6 : 0.25) && row.hold.rate <= (df < 0.3 ? 0.6 : 0.25);
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${id.padEnd(8)} df ${df.toFixed(2)}  good ${(row.good.rate * 100).toFixed(0).padStart(3)}% in ${row.good.t.toFixed(1).padStart(4)}s   mash ${(row.mash.rate * 100).toFixed(0).padStart(3)}%   hold ${(row.hold.rate * 100).toFixed(0).padStart(3)}%`);
+}
+// the great anglerfish (src/greatfish.js): harder than any sea. A sharp player lands it more often than not, a slow one seldom, and mashing or holding never does.
+const great = (lag, err) => { const m = {}; return (S) => {
+  if (S.phase === 'jaws') {
+    if (S.ring === 0) m.at = 1 + ((Math.random() * 2 - 1) * err) / STAGES[S.stage].ring;
+    return S.released && !S.tried && S.ring >= m.at;
+  }
+  m.seen = S.phase === 'warn' || S.phase === 'pull' ? (m.seen || 0) + DT : 0;
+  if (m.seen > lag) return false;
+  if (S.strain > 0.72) m.rest = true; else if (S.strain < 0.25) m.rest = false;
+  return !m.rest;
+}; };
+{
+  const hands = { sharp: () => great(0.22, 0.09), slow: () => great(0.42, 0.18), mash: HANDS.mash, hold: HANDS.hold }, row = {};
+  for (const [name, make] of Object.entries(hands)) {
+    let won = 0, t = 0;
+    for (let i = 0; i < N * 2; i++) {
+      const S = newFight({ df: 0.9 }); greatFish.init(S); const h = make(); let was = false;
+      for (let at = 0; at < 180; at += DT) {
+        const down = h(S, greatFish);
+        if (down && !was) { S.held = true; greatFish.down(S); }
+        if (!down && was) { S.held = false; greatFish.up(S); }
+        was = down;
+        const end = stepFight(greatFish, S, DT);
+        if (end) { if (end === 'won') { won++; t += at; } break; }
+      }
+    }
+    row[name] = { rate: won / (N * 2), t: won ? t / won : 0 };
+  }
+  const ok = row.sharp.rate >= 0.5 && row.sharp.rate <= 0.85 && row.slow.rate <= 0.3 && row.mash.rate === 0 && row.hold.rate === 0;
+  if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} great    ${Object.entries(row).map(([k, v]) => `${k} ${(v.rate * 100).toFixed(0)}% in ${v.t.toFixed(0)}s`).join('   ')}`);
 }
 process.exit(bad ? 1 : 0);

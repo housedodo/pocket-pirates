@@ -38,6 +38,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 
 ## Look
 21. **`docs/STYLE.md` is the law for looks.** If the look changes on purpose, STYLE.md changes in the same commit.
+21a. **Worn things are never regular** (owner, 2026-12-26): torn paper, broken wood and wear have no even teeth, no repeating stamp and no two neighbours alike. Small enough to be found only by looking.
 22. **Two typefaces only:** DotGothic16 for interface text and headings (for now, 2026-11-12), Pirata One for the title logo, harbour names, the chart's harbour labels and the paper's masthead. (The Pirata One + Jersey 10 pairing is switched off, not deleted.) Bundled in `public/fonts`, open licence, no web fonts at run time. Never bold or italic.
 23. **The chart is an inked portolan:** painted means sailed; bare vellum elsewhere; ink sprites, no round badges. The bare paper stays quiet: it is reserved for a drawing in another hand. **Pencil means noticed** (2026-11-19): a place gone ashore on gets a small pencil tick; a place that said "not now" gets a pencil sign for what the sea must be doing (low water, high water, night) until it is seen; a fog wall the ship is not fitted for is drawn in its own slate ink along painted water. No words on any of them.
 23a. **The game never marks agreement** (owner, 2026-11-19): two sources that agree are never tied together by the game, not by a mark, a line, a sound or a word. The player makes the connection.
@@ -81,6 +82,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
 36. **Shared files** (`main.js`, `index.html`, `PROGRESS.md`) are edited in small, local pieces. In `index.html`, a later rule of equal weight wins: add new rules next to the ones they belong with, or raise the selector.
 36a. **Docking is silent** (owner, 2026-12-24). Nothing speaks, toasts or opens a box when you tie up. A line somebody has for you goes to `systems/quaytalk.js` (`heard`, or the tavern's one voice a day).
 36b. **A ruin is seen, not explained** (owner, 2026-12-24). A broken place has its owner's one line and what it needs. No text says what happened or what you will get.
+- **A minigame is checked by simulated hands** (`scripts/fishgame_checks.mjs`): mashing and holding must lose, a good player must be able to win, and a changed number is run through it before it goes in.
 
 ## Working
 37. **After a change:** build (`npx vite build`), look at it in the headless browser, commit, push. Say what was verified and what was not.

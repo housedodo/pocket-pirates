@@ -220,5 +220,6 @@ A line that belongs in the ship's book is still written there; a small page show
 |---|---|---|
 | angler_light | the light is first seen up close | "A light, low on the water. No boat carries one like that." |
 | angler_strike | it strikes a ship without the rod | "Something hit us from below! Pull back, Captain!" |
+| angler_lost | the fight is lost | "It has gone down, Captain. We will not see that light for a couple of days." |
 | angler_land | it is landed | "We have it! Tow it in, Captain. Grander Bay, and slowly." |
 | angler_feast | after the harbourmaster calls the feast | "Every boat in these waters can go out tonight, Captain." |

@@ -3692,3 +3692,10 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - **Short actions** with ships (RULES 9c): the prompt is a verb (and a price only where her words gave none); the named crews' choices lost their small print.
 - **The board** (`ui/paper.js`): every note its own torn foot, nicks and stains; a split, bleached frame and board.
 - Open: the owner may change the lair, numbers and lines; the pacing of the three rounds and the feel of the strike have not been played by hand.
+
+## 2026-12-26: the great fish's own fight; documents brought up to date
+- `src/greatfish.js`: a hard one-button fight (line, pull, slack, jaws), three mistakes; a loss sends the fish down for two days, the rod
+  kept. Replaces the three borrowed rounds. Balanced by simulated hands (sharp about 77%, slow about 23%, mash and hold never).
+- CANON, RULES (21a, the minigame check), DESIGN, STYLE, ART_SPEC, AREAS, the architecture guide, ROADMAP, README, the writer's list and
+  CLAUDE.md brought up to the hand-laid harbours, the great fish, short words with ships and the weathered board.
+- Not refreshed: the artbooks. Not played by hand: the fight.

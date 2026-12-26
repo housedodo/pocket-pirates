@@ -62,7 +62,7 @@ They swap at dread 0.5, and terrain colours blend to a second vertex colour set.
 
 ## Systems added after the slice
 
-- **The light far out** (2026-12-26): `systems/angler.js` (stages, the Grander Bay rows, the light, the parts that surface, the strike before the rod, the tow and the feast), `anglerfish.js` (the model), `fishing.js boss()` (one fish, three rounds of other seas' instruments), `ui/bench.js` steps `rod`. State `state.story.angler`. Test: `__game.angler.stage(0..4)`, `.lair`, `.surface(0..2)`.
+- **The light far out** (2026-12-26): `systems/angler.js` (stages, the Grander Bay rows, the light, the parts that surface, the strike before the rod, the tow and the feast), `anglerfish.js` (the model), `greatfish.js` (its own fight) run by `fishing.js boss()`, `ui/bench.js` steps `rod`. State `state.story.angler` (`retry` = day + time from which the light shows again after a loss). Test: `__game.angler.stage(0..4)`, `.lair`, `.surface(0..2)`.
 - **Building the parts** (2026-12-24): `systems/yard.js` (recipes, each shipwright's pile, the fee), `ui/yardcards.js` (the three drawings, the log's list), `ui/bench.js` (the minigame), `systems/gather.js` (flocks, trees, ore, pitch), `systems/ownyard.js` (your own yard and trading post). State in `state.story.yard`, `.gathered`, `.ownyard`.
 - **Upgrades:** buy at any harbour (E). Gold comes from treasure (+ crew bonus) and +15 per newly charted isle. Sails = speed and upwind ability, Rudder = turning, Lantern = night glow, Spyglass = view distance and zoom, Hull = hull strength, Cannons = damage and reload, Crew = dig speed and loot value. Lantern 3 (the beacon) also burns its oil x0.8 (`oilRate`, G-24): "keeps the dark back".
 - **Wind:** direction swings up to ~150 degrees over several minutes, strength gusts 45-125%. Waves scale with it. The wind meter (dial / pennant / rose / windsock, chosen in the pause menu) shows where it blows, a green-yellow-red ring around it shows how well the ship's nose would sail in each direction, a cream marker is the nose, and an orange marker points at the tracked mission.
@@ -657,3 +657,23 @@ playtest), counted in `state.story.wonders`. Nothing explains or records them; n
 | The band drops a beat | anywhere at sea after the first throw, at least 450 from Tama and 500 from every other wonder | While the music of the sea is heard (stems' levels add up to 0.6 or more, music on, not muted), after a random 60 to 180 s: every stem restarts one beat (0.606 s) further on at the next beat, in time with each other; the phrase grid moves with them; a 6 ms dip hides the cut. Waits while the music rate is changed (the Music out of the Fog). | `beat.js`, `layers.js skipBeats`, `audio.js skipBeats` |
 | The bell with no tower | the Shoals, (225, 600), R 260, at least 450 from Tama | At noon (`noonBells`), two strokes of Tama's `bell` at rate 0.8 from under the ship, 2.8 and 7.2 s after; three rings spread from the hull with each (the silent twin, RULES 28). | `answer.js` |
 
+## Hand-laid harbours (2026-12-25 and 26; `src/handlaid.js`, `handkit.js`, `handland.js`)
+Fifteen harbours of seed 1337 are drawn by hand from the owner's pictures, one file each (the list is in `CLAUDE.md`). `HANDLAID` maps a
+style to its builder and `places()`; `STYLE_DEF` (`villagestyles.js`) holds the entry. `d.land` gives a harbour its own coast (ellipses in
+the pier's frame), `d.view` its own harbour camera, `look.spots` fixed places on the quay. The generator's houses, plants and growth
+layers are off on them. A moved pier or a new name is read from the seed, so old saves follow.
+
+## The great fish's fight (2026-12-26; `src/greatfish.js`)
+One button. Hold to reel: line comes in, strain climbs. Its lure flares before a pull: let go, or the strain runs away (from the second
+stage some flares are only flares). Loose too long and the hook works out. At 34%, 67% and 97% of the line the jaws: a ring closes,
+press as it meets the mark. Three mistakes lose it, and it is gone for `WAIT_DAYS` (2) days; the wait is set as the line goes out.
+Numbers: `STAGES`, `JAWS`. Simulated (`scripts/fishgame_checks.mjs`): a sharp player about 77%, a slow one about 23%, mashing or holding
+never; a won fight takes about a minute.
+
+## Ships that speak, and the words under them (2026-12-26)
+The action is one or two words (`Buy`, `Sell`, `Pay`, `Sail away`); the goods are named in her own speech (`systems/calls.js`). A price
+is added only where her words gave none (`told`, `gain`). The named crews' and the market's choices carry no small print.
+
+## The weathered board (2026-12-26; `src/ui/paper.js`)
+Seven torn bottom edges, seven top and side edges with nicks, three sheets of stains, the board's weathering and its split frame, drawn
+once in 2px pixels from fixed seeds and handed to `index.html` as CSS variables; a note keeps its own tears by its place in the list.

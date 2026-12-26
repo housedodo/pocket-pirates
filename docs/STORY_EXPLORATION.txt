@@ -657,3 +657,7 @@ X-NEW-04  [EMPTY]  A NEW LOG LINE (X9)   id:   clue:   text:
   Q-8  Where does the demo end?
        DECIDED 2026-11-11: on the first throw and the meeting with the deep-sea diver, as built. Raiding, odd jobs and salvage are optional side quests. [BUILT]
   Your questions:  (empty)
+
+
+Added 2026-12-26: THE LIGHT FAR OUT. Far north-east of Grander Bay a light lies low on the water at night. It is a tale of the fishermen's,
+apart from the seven questions: it opens nothing else, and why the fish is there is not told (docs/CANON.md, 2026-12-26).

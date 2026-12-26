@@ -207,7 +207,7 @@ export function buildStory(F) {
   const A = (id, part, title, what, need, o = {}) => put({ id, lane: 'angler', part, title, what, need, src: 'systems/angler.js', ...o });
   A('ang-hear', 4, 'A light at night', 'A fisherman with a torn net, in the Grander Bay tavern. The shipwright will make a heavier rod.', ['tavern'], { proof: "on('anglerHear'" });
   A('ang-rod', 4, 'The heavy rod', 'Hardwood, iron, rope and brass, left with the shipwright, then the bench.', ['ang-hear', 'upgrade'], { kind: 'gear', proof: 'export const ROD' });
-  A('ang-land', 4, 'Cast for the light', 'At night, three rounds. Before the rod, coming close costs planking.', ['ang-rod'], { proof: 'G.fishing.boss' });
+  A('ang-land', 4, 'Cast for the light', 'At night, a hard fight; lost, it is gone two days. Before the rod, coming close costs planking.', ['ang-rod'], { proof: 'G.fishing.boss' });
   A('ang-feast', 4, 'The feast', 'Towed home. Every harbour round Grander Bay eats, and the water fishes better.', ['ang-land'], { proof: 'function arrive', apart: 'CANON 2026-12-26: a tale of its own, about the fishermen; it opens nothing else' });
   return { parts: PARTS.map((p) => ({ ...p })), lanes, beats };
 }

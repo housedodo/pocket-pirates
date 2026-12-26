@@ -23,6 +23,14 @@ The demo (Tama, Velto, the first hut throw, no dread) is done and in playtest. T
 | Biomes, walkable islands, harbour mini-quests | Concepts only |
 | Save slots, settings, accessibility | Basic only (gamepad works) |
 
+## Since then (to 2026-12-26)
+The table above is the state of 2026-11-14. Since then: the demo is retired; harbours are the menu; parts are built from materials; ships
+call out; each sea has its own fishing fight; the six of the seven seats; fifteen harbours drawn by hand; the great anglerfish of Grander
+Bay with its own fight; short words with ships; a weathered board. Day by day: `PROGRESS.md`.
+
+To play by hand next: the great fish's fight (is it hard in the right way), the two-day wait, the new harbours on foot and under sail, the
+ship prompts. Not refreshed for these changes: the artbooks.
+
 ## Next, in order
 1. The owner plays one fresh voyage to the hut and notes: minutes to the hut (target under 45), which of the three small wrong things were noticed, whether the second riddle trip is a chore.
 2. The writer works through `docs/WRITER_TODO.txt`: the ending texts, Perrin's letters, the epilogues, the thread clue lines, the credits.
