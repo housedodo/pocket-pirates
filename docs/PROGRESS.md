@@ -3711,3 +3711,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Checked: build; `fishgame_checks` (sharp hands 61 to 87%, slow 1 to 22%, mash and hold never); the kraken, shark and crab from
   hearing to the delivery, in a headless browser (the fights' wins forced); pictures from each lair; smoke passed. Not played by hand.
 - Workshop report: 29 small wild islands are gone (the open water). An old save's treasure map or chart mark may point at one.
+- **They bite** (owner): close in without the gear and any of the four takes 18% of the hull, not just the anglerfish; never below 1.

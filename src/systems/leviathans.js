@@ -34,6 +34,7 @@ import { armsFight, harpoonFight, potFight } from '../leviathanfights.js';
 import { makeKraken, makeShark, makeCrab, TROPHY } from '../leviathanmodels.js';
 
 const PAY = 600, FEAST_DAYS = 3, CAST_R = 58, STRIKE_R = 46;
+const STRIKE_HURT = 0.18;   // of the hull's full strength: close in without the gear and any of them bites (owner, 2026-12-26)
 export const WAIT_DAYS = 2;
 const day = () => state.time > 0.25 && state.time < 0.76;
 const night = () => state.time > 0.8 || state.time < 0.21;
@@ -59,7 +60,7 @@ function makeGlow() {
 /** each: at its harbour, lair, gear and words, and how it lies on the water (roam: not on the line; fight; tow; beach) */
 export const BEASTS = {
   angler: {
-    at: '8,-8', lair: LAIRS.angler, near: 500, see: 220, hurt: 0.18, strikePart: 1,
+    at: '8,-8', lair: LAIRS.angler, near: 500, see: 220, strikePart: 1,
     fish: { id: 'greatangler', name: 'the light', diff: 0.9, dark: true }, game: greatFish, when: night,
     gear: { bench: 'rod', icon: 'rod', title: 'THE HEAVY ROD', name: 'The heavy rod', line: 'A rod that will hold it', recipe: { hardwood: 2, iron: 3, coir: 2, brass: 2 }, fee: 150 },
     head: 'A LIGHT OUT THERE', hail: 'A fisherman with a torn net wants a word.', prompt: '[E] Cast for the light', mark: 'A light at night',
@@ -300,7 +301,7 @@ function tickOne(id, dt, t) {
   // without its gear, close to, it answers
   if (!fishing && q.stage < 2 && here && !L.dark && d < STRIKE_R && !rt.boat && t - L.hitAt > 40) {
     L.hitAt = t; L.dark = 30; rt.shake = Math.max(rt.shake || 0, 0.6); G.audio.play('thunder'); mara(id + '_strike');
-    if (B.hurt) { state.hp = Math.max(1, state.hp - Math.round(G.ship.mods.maxHp * B.hurt)); rt.lastHit = rt.tNow; }
+    state.hp = Math.max(1, state.hp - Math.round(G.ship.mods.maxHp * STRIKE_HURT)); rt.lastHit = rt.tNow;
     if (B.strikePart !== undefined) L.show = { kind: B.strikePart, t: 0 };
   }
 }
