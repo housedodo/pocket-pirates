@@ -49,12 +49,12 @@ const V = () => new THREE.Vector3();
 export function placesView(d) {
   rt.hbAt = null; rt.hbAll = false;
   if (!d.places || phone() || rt.backDoor === d.id) return null;
-  const R = d.placeR, m = d.placeSide, F = d.id === '0,-1' ? { y: 9.5, z: 15.1, look: -11.9, berth: 18.1 } : { y: 9.5, z: 21, look: -2, berth: 25 };   // Tama's stand up on its own ground, the others on a quay at the water
+  const R = d.placeR, m = d.placeSide, F = d.view || (d.id === '0,-1' ? { y: 9.5, z: 15.1, look: -11.9, berth: 18.1 } : { y: 9.5, z: 21, look: -2, berth: 25 });   // Tama's stand up on its own ground, the others on a quay at the water
   const c = Math.cos(d.dockTh), s = Math.sin(d.dockTh), at = (x, y, z) => V().set(d.x + z * c + x * s, y, d.z + z * s - x * c);   // x to the right as you look ashore, z out along the pier
   { // the ship would stand between the lens and the harbour: she is drawn off to the pier's end as the view settles
     const dx = G.ship.pos.x - d.x, dz = G.ship.pos.z - d.z, z = dx * c + dz * s, x = dx * s - dz * c;
     if (z < R + F.berth - 2 && Math.abs(x) < 26) { const to = at(Math.max(4.6, Math.min(8, Math.abs(x))) * (x < 0 ? -1 : 1), 0, R + F.berth); rt.hbBerth = { x: to.x, z: to.z }; } else rt.hbBerth = null; }
-  rt.hbCam = { pos: at(-m, F.y, R + F.z), look: at(2 * m, 1.5, R + F.look) };
+  rt.hbCam = { pos: at(-m, F.y, R + F.z), look: at(2 * m, F.ly || 1.5, R + F.look) };
   return { pos: rt.hbCam.pos.clone(), look: rt.hbCam.look.clone() };
 }
 const _v = V(), _t = V(), LEAN = { tavern: 0.45, board: 0.2, kitchen: 0.2, market: 0.4, wright: 0.4 };

@@ -12,6 +12,10 @@ import { shapeTentCay, tentPlaces } from './tentcay.js';
 import { shapeSaltPans, saltPlaces } from './saltpans.js';
 import { shapeShipCove, shipPlaces } from './shipcove.js';
 import { shapeBasaltRing, basaltPlaces } from './basaltring.js';
+import { shapeOhair, ohairPlaces } from './ohair.js';
+import { shapeGranderBay, granderPlaces } from './granderbay.js';
+import { shapeStickerbrush, stickerbrushPlaces } from './stickerbrush.js';
+import { shapeMonchTop, monchPlaces } from './monchtop.js';
 
 export const HANDLAID = {
   '10,8': { style: 'millcay', shape: shapeMillCay, places: millPlaces },   // Haven Calell (Free Cays)
@@ -25,6 +29,10 @@ export const HANDLAID = {
   '13,-3': { style: 'saltpans', shape: shapeSaltPans, places: saltPlaces },   // Isle of Sli (Free Cays)
   '13,7': { style: 'shipcove', shape: shapeShipCove, places: shipPlaces },   // Shipwreck Cove (Free Cays)
   '0,-15': { style: 'basaltring', shape: shapeBasaltRing, places: basaltPlaces },   // Little Fen (Crown)
+  '-11,5': { style: 'ohair', shape: shapeOhair, places: ohairPlaces },   // Ohair Archipelago (Reef)
+  '8,-8': { style: 'granderbay', shape: shapeGranderBay, places: granderPlaces },   // Grander Bay (Crown)
+  '3,4': { style: 'stickerbrush', shape: shapeStickerbrush, places: stickerbrushPlaces },   // Stickerbrush Haven (Free Cays)
+  '-8,-12': { style: 'monchtop', shape: shapeMonchTop, places: monchPlaces },   // Mönch Top (Crown)
 };
 export { millMound };
 export { landShore, landHeight } from './handland.js';

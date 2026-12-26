@@ -3681,3 +3681,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-26: three more hand-laid harbours, from the owner's pictures
 - Isle of Sli (salt terraces, red rock, timber windmill), Shipwreck Cove (renamed from Harbour Anvil: a great ship on the sand, coral rock), Little Fen (stone columns round a pool, lighthouse). `handland.js` coasts can now have a `hole` (the pool).
 - Checked: build, day and dread screenshots, mooring and harbour menu at all three, spacing checks (unchanged). Not checked: feel under sail, the lighthouse beam at night, old saves moored at these piers or holding the old name.
+
+## 2026-12-26: four more hand-laid harbours, named by the owner
+- Ohair Archipelago, Grander Bay, Stickerbrush Haven, Mönch Top (were Port Perto, Port Pelina, Haven Monar, Harbour Pelia). The fish is its own file (`grandfish.js`), built to the owner's sheet: hollow mouth with tiers, sand floor and doors.
+- A hand-laid island can set `d.view` for the harbour camera (Mönch Top, Grander Bay).
+- Checked: build, day and dread screenshots, mooring and harbour menu at all four, taverns after mending with `__game.mend(.., 2)`, spacing checks. Not checked: feel under sail between the cays, walking on the islands, old saves moored at these piers or holding the old names.

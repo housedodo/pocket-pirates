@@ -10,6 +10,10 @@ import { buildTentCay } from './tentcay.js';
 import { buildSaltPans } from './saltpans.js';
 import { buildShipCove } from './shipcove.js';
 import { buildBasaltRing } from './basaltring.js';
+import { buildOhair } from './ohair.js';
+import { buildGranderBay } from './granderbay.js';
+import { buildStickerbrush } from './stickerbrush.js';
+import { buildMonchTop } from './monchtop.js';
 
 // VILLAGE STYLES: every harbour (except Tama, which stays the classic) gets one of nine looks, so villages can be told apart at a glance:
 // its own island outline, ground, palette, house shapes, street plan, landmark and plants. Picked from the seed (`styleOf`).
@@ -238,6 +242,10 @@ export const STYLE_DEF = {
   saltpans: { name: 'Salt terraces', shapes: ['flat'], ground: ['#ecd8d0', '#d8c0b8'], rMul: 1, lobeMul: 1, build: buildSaltPans },
   shipcove: { name: 'Wreck town', shapes: ['flat'], ground: ['#e6cc90', '#d8be82'], rMul: 1, lobeMul: 1, build: buildShipCove },
   basaltring: { name: 'Stone ring', shapes: ['flat'], ground: ['#6e6c78', '#585662'], rMul: 1, lobeMul: 1, build: buildBasaltRing },
+  ohair: { name: 'Thatch cays', shapes: ['flat'], ground: ['#e8ce90', '#dcc082'], rMul: 1, lobeMul: 1, build: buildOhair },
+  granderbay: { name: 'Fish town', shapes: ['flat'], ground: ['#e8cc90', '#d8bc82'], rMul: 1, lobeMul: 1, build: buildGranderBay },
+  stickerbrush: { name: 'Tree village', shapes: ['flat'], ground: ['#dcc084', '#7ea846'], rMul: 1, lobeMul: 1, build: buildStickerbrush },
+  monchtop: { name: 'Crag town', shapes: ['flat'], ground: ['#d8c090', '#989288'], rMul: 1, lobeMul: 1, build: buildMonchTop },
   classic: { name: 'Painted town', shapes: ['flat'], ground: null, rMul: 1, lobeMul: 1 },
 
   fishing: {
