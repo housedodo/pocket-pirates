@@ -12,9 +12,12 @@ export const STEPS = {
   sails:   ['Cut the canvas', 'Stitch the seams', 'Lace the rope edge'],
   lantern: ['Score the glass', 'Tap the brass', 'Trim the wick'],
   hull:    ['Saw the planks', 'Drive the nails', 'Caulk the seams'],
-  rod:     ['Shape the butt', 'Seat the iron', 'Whip the line'],   // the heavy rod (systems/angler.js)
+  rod:     ['Shape the butt', 'Seat the iron', 'Whip the line'],   // the heavy rod (systems/leviathans.js, and the three below)
+  grapnel: ['Straighten the irons', 'Set the barbs', 'Splice the chain'],
+  harpoon: ['Shave the shaft', 'Head the iron', 'Bend on the casks'],
+  pot:     ['Cut the staves', 'Rivet the hoops', 'Lace the net'],
 };
-const LOOK = { sails: { ground: '#e8dcc0', line: '#8a5a2c', tool: '#8a929a' }, lantern: { ground: '#2a5a68', line: '#f4ecd0', tool: '#ffd34a' }, hull: { ground: '#9a6a3a', line: '#f4ecdc', tool: '#c8ccd0' }, rod: { ground: '#7a4a26', line: '#f4ecd0', tool: '#c8ccd0' } };
+const LOOK = { sails: { ground: '#e8dcc0', line: '#8a5a2c', tool: '#8a929a' }, lantern: { ground: '#2a5a68', line: '#f4ecd0', tool: '#ffd34a' }, hull: { ground: '#9a6a3a', line: '#f4ecdc', tool: '#c8ccd0' }, rod: { ground: '#7a4a26', line: '#f4ecd0', tool: '#c8ccd0' }, grapnel: { ground: '#4a4a52', line: '#f4ecd0', tool: '#ffd34a' }, harpoon: { ground: '#8a5a30', line: '#f4ecd0', tool: '#c8ccd0' }, pot: { ground: '#6a7a80', line: '#f4ecd0', tool: '#ffd34a' } };
 const W = 200, H = 120, HELP = ['Up and down (or drag): keep to the chalk.', 'Space, E or tap when the marker is on the mark.', 'Hold Space, E or the board. Let go in the gold.'];
 export const SHAPE_T = 9, SHAPE_OK = 9, SHAPE_CLEAN = 4, HITS = 5, HOLD_T = 2.2, GOLD = [0.72, 0.9], GOLD_CLEAN = [0.78, 0.84];
 let el = null, g = null, run = null;

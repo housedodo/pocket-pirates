@@ -1,4 +1,4 @@
-// The great anglerfish (owner, 2026-12-26, from their six views; systems/angler.js): a deep slate body with a huge head, a jaw of needle
+// The great anglerfish (owner, 2026-12-26, from their six views; systems/leviathans.js): a deep slate body with a huge head, a jaw of needle
 // teeth, pale eyes, a gill ridge, rows of studs down the back, ragged fins, and the lit lure on its stalk. Her own frame: +x out of the mouth,
 // y from the middle of the body, z to the sides; about 24 long here, and drawn larger by the caller.
 import { Builder } from './builder.js';

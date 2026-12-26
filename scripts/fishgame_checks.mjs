@@ -3,6 +3,7 @@
 //   node scripts/fishgame_checks.mjs
 import { GAMES, newFight, stepFight, angDiff, BRAKE } from '../src/fishgames.js';
 import { greatFish, STAGES } from '../src/greatfish.js';
+import { armsFight, ARMS, harpoonFight, HARPOON, reachOf, FLIGHT, DRAW_T, JAB_R, potFight, potX } from '../src/leviathanfights.js';
 
 const DT = 1 / 60, LAG = 0.18, N = 300, UP = -Math.PI / 2;
 /** what a good player wants the button to be, from what is drawn. Presses that must be timed are aimed ahead (a player leads a
@@ -94,5 +95,62 @@ const great = (lag, err) => { const m = {}; return (S) => {
   const ok = row.sharp.rate >= 0.5 && row.sharp.rate <= 0.85 && row.slow.rate <= 0.3 && row.mash.rate === 0 && row.hold.rate === 0;
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} great    ${Object.entries(row).map(([k, v]) => `${k} ${(v.rate * 100).toFixed(0)}% in ${v.t.toFixed(0)}s`).join('   ')}`);
+}
+// the other three leviathans (src/leviathanfights.js), held to the great fish's measure: a sharp player lands each more often than not, a
+// slow one seldom, mashing or holding never.
+const wrap = (a) => { let d = a % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+const scatter = (n) => (Math.random() * 2 - 1) * n;
+const HUNT = {
+  kraken: [armsFight, (lag, err) => { const m = {}; return (S) => {   // leads the hook onto the arm it can reach first; in the ink, goes by memory
+    m.cool = (m.cool || 0) - DT;
+    if (S.ink > 0) m.dark = (m.dark || 0) + DT; else { m.dark = 0; m.arms = S.arms.map((a) => a.a); }
+    if (m.cool > 0 || m.dark > 0.45) return false;
+    const P = ARMS[Math.min(2, Math.floor(S.meter * 3))], at = S.ptr + S.dir * P.speed * (m.e || 0);
+    for (const a of m.arms || []) if (Math.abs(wrap(at - a)) < P.speed * DT && S.arms.some((x) => x.a === a)) { m.cool = lag; m.e = scatter(err); return true; }
+    return false;
+  }; }],
+  shark: [harpoonFight, (lag, err) => { const m = {}; return (S) => {
+    if (S.phase === 'charge') {
+      m.hold = false;
+      if (m.jab === undefined) m.jab = JAB_R + scatter(err) * S.v * 1.6;
+      return S.r <= m.jab;
+    }
+    m.jab = undefined;
+    if (S.fly > 0) return (m.hold = false);
+    if (m.hold) return (m.hold = S.draw < m.need);
+    const P = HARPOON[Math.min(2, Math.floor(S.meter * 3))], need = ((S.r - 8) / 32) * DRAW_T;
+    m.wait = (m.wait || 0) - DT;
+    if (m.wait <= 0 && Math.abs(wrap(S.th + S.dir * P.speed * (need + FLIGHT + (m.e || 0)) - UP)) < P.speed * DT) { m.need = need; m.e = scatter(err); m.wait = lag; return (m.hold = true); }
+    return false;
+  }; }],
+  crab: [potFight, (lag, err) => { const m = {}; return (S) => {
+    m.seen = S.claw ? (m.seen || 0) + DT : 0;
+    m.cool = (m.cool || 0) - DT;
+    if (m.cool > 0 || m.seen > lag) return false;
+    const was = m.last ?? 0, now = potX(S) - S.mark + (m.e || 0); m.last = now;
+    if (was * now < 0 && Math.abs(was - now) < 8) { m.cool = 0.35; m.e = scatter(err) * 90; return true; }
+    return false;
+  }; }],
+};
+for (const [id, [game, make]] of Object.entries(HUNT)) {
+  const hands = { sharp: () => make(0.22, 0.09), slow: () => make(0.42, 0.18), mash: HANDS.mash, hold: HANDS.hold }, row = {};
+  for (const [name, h0] of Object.entries(hands)) {
+    let won = 0, t = 0;
+    for (let i = 0; i < N * 2; i++) {
+      const S = newFight({ df: 0.9 }); game.init(S); const h = h0(); let was = false;
+      for (let at = 0; at < 180; at += DT) {
+        const down = h(S, game);
+        if (down && !was) { S.held = true; game.down(S); }
+        if (!down && was) { S.held = false; game.up(S); }
+        was = down;
+        const end = stepFight(game, S, DT);
+        if (end) { if (end === 'won') { won++; t += at; } break; }
+      }
+    }
+    row[name] = { rate: won / (N * 2), t: won ? t / won : 0 };
+  }
+  const ok = row.sharp.rate >= 0.55 && row.sharp.rate <= 0.92 && row.slow.rate <= 0.35 && row.mash.rate <= 0.01 && row.hold.rate === 0;
+  if (!ok) bad++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${id.padEnd(8)} ${Object.entries(row).map(([k, v]) => `${k} ${(v.rate * 100).toFixed(0)}% in ${v.t.toFixed(0)}s`).join('   ')}`);
 }
 process.exit(bad ? 1 : 0);

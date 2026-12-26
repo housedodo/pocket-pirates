@@ -223,3 +223,22 @@ A line that belongs in the ship's book is still written there; a small page show
 | angler_lost | the fight is lost | "It has gone down, Captain. We will not see that light for a couple of days." |
 | angler_land | it is landed | "We have it! Tow it in, Captain. Grander Bay, and slowly." |
 | angler_feast | after the harbourmaster calls the feast | "Every boat in these waters can go out tonight, Captain." |
+
+## The kraken, the shark and the crab (2026-12-26, `systems/leviathans.js`; drafts, not yet approved by the owner)
+| id | when | line |
+|---|---|---|
+| kraken_sight | it is first seen | "Arms, Captain. Standing up out of the water." |
+| kraken_strike | it strikes a ship without the gear | "Something has the keel! Get us off, Captain!" |
+| kraken_lost | the fight is lost | "It has let go and gone down. Two days before it comes up again." |
+| kraken_land | it is taken | "It is done! Take it in to The Sai, Captain." |
+| kraken_feast | after the harbourmaster calls the feast | "Listen to them. Those boats will be out tomorrow." |
+| shark_sight | it is first seen | "That fin is taller than our boat, Captain." |
+| shark_strike | it strikes a ship without the gear | "It rammed us! Sheer off, Captain!" |
+| shark_lost | the fight is lost | "Gone, and our casks with it. Two days before it shows again." |
+| shark_land | it is taken | "Got it! Take it home to Haven Calell, Captain." |
+| shark_feast | after the harbourmaster calls the feast | "Nobody in that village goes hungry this month." |
+| crab_sight | it is first seen | "That isle is not on the chart, Captain. And it has just moved." |
+| crab_strike | it strikes a ship without the gear | "The island has claws! Back, Captain!" |
+| crab_lost | the fight is lost | "It has walked off under the sea. Give it two days." |
+| crab_land | it is taken | "Up it comes! Port Galia, Captain, and gently." |
+| crab_feast | after the harbourmaster calls the feast | "They are already arguing over who gets the claws." |

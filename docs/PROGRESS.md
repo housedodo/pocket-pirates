@@ -3699,3 +3699,14 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - CANON, RULES (21a, the minigame check), DESIGN, STYLE, ART_SPEC, AREAS, the architecture guide, ROADMAP, README, the writer's list and
   CLAUDE.md brought up to the hand-laid harbours, the great fish, short words with ships and the weathered board.
 - Not refreshed: the artbooks. Not played by hand: the fight.
+
+## 2026-12-26: four great ones, each out in open water
+- **The owner's request:** the anglerfish is one of four leviathan side quests; three more, in other regions far from it, rewarded the
+  same way, each with gear and a minigame of its own; a kraken, a shark, and (his pick) a colossal crab. All four far from islands.
+- `systems/angler.js` became `systems/leviathans.js`: one flow for all four (state for the anglerfish unchanged, so saves carry on).
+  Kraken: The Sai, a grapnel, tear its arms free. Shark: Haven Calell, a barrel harpoon, by day. Crab: Port Galia (its tavern must be
+  mended first), a great pot. `leviathanfights.js`, `leviathanmodels.js`; fifteen Mara lines (drafts, MARA_MOMENTS); Workshop links.
+- **Open water:** `lairs.js`; `world.js` leaves out small wild islands within 480 of a lair (harbours and hand-made places were never
+  that close). Nearest land 451 to 510; on a clear day one far silhouette can show. `scripts/lair_checks.mjs`.
+- Checked: build; `fishgame_checks` (sharp hands 61 to 87%, slow 1 to 22%, mash and hold never); the kraken, shark and crab from
+  hearing to the delivery, in a headless browser (the fights' wins forced); pictures from each lair. Not played by hand.

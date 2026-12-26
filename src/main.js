@@ -150,7 +150,7 @@ import { Wonders } from './wonders/index.js';   // six wrong things on the open 
 import { tradeOn } from './systems/trade.js';
 import { moonTick, litAt } from './systems/moon.js';
 import { gatherTick } from './systems/gather.js';
-import { anglerTick, anglerWait, anglerDebug } from './systems/angler.js';
+import { leviathanTick, leviathanWait, leviathanDebug, anglerDebug } from './systems/leviathans.js';
 import { ownYardEl, renderOwnYard, ownYardTick } from './systems/ownyard.js';
 import { deepTick, deepSwell } from './systems/deepseas.js';   // stores, the crew's spirits, night nerves (owner, 2026-11-23)
 import { gearTick, gearDrag, savePos, initDive, diveElement, diveClosed } from './systems/gearplay.js';   // the diving bell and the ship's boat (owner, 2026-11-23)   // the other ways through (T4)
@@ -479,7 +479,7 @@ function fishEnv() {
 }
 const fishing = new Fishing(scene, ship, {
   lost: () => chip('fish', '', { bad: true }),
-  getCtx: () => ({ bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0) + (rt.workBonus || 0), dread: rt.dread, waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) * (rt.workWait || 1) * anglerWait(ship.pos) }),   // a silver shoal: bites at once (seaevents.js)
+  getCtx: () => ({ bonus: Math.max(0, ship.mods.lootMul - 1) + (life.meal(state) === 'stew' ? 0.8 : 0) + (rt.workBonus || 0), dread: rt.dread, waitMul: (homeMarks.atMark(ship.pos.x, ship.pos.z) ? MARK_WAIT : 1) * (rt.shoalNear ? 0.15 : 1) * (rt.workWait || 1) * leviathanWait(ship.pos) }),   // a silver shoal: bites at once (seaevents.js)
   onStrike: (k) => audio.chime(k === 'miss' ? 'strike_miss' : k === 'gold' ? 'strike_gold' : 'strike'),   // the bite ring: a soft note per strike
   onStart: () => audio.play('cast'),
   onSplash: () => { audio.play('splash', { vol: 0.4 }); (rt.stillWater && stillLine() ? mara('stillLine') : 0); },
@@ -1550,7 +1550,7 @@ function frame() {
   signalTick(dt);   // a named ship signals from far off, and some will be answered (systems/hailsignal.js)
   callTick(dt);   // a passing ship calls out: one thing, one press (systems/calls.js)
   ownYardTick();   // your own yard on its isle (systems/ownyard.js)
-  anglerTick(dt, waveT);   // the light far out (systems/angler.js)
+  leviathanTick(dt, waveT);   // the four leviathans (systems/leviathans.js)
   gatherTick(dt, waveT);   // the flocks, trees and ore ashore (systems/gather.js)
   crewLifeTick(vdt, ship, weather.storm);   // the hands on deck: mend, fish, sleep, argue, huddle (systems/crewlife.js)
   workshopsTick();   // the still shed at Tama and the bench at Haven Hesk, once built (workshops.js)
@@ -1709,7 +1709,7 @@ $('oilrow').classList.toggle('off', !!state.story.lampOff);
 installGamepad(() => {});
 installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') helpEl.innerHTML = helpText(rt.helpMode === 'full'); });
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
-window.__game = { angler: anglerDebug, crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, farIsle, wonders, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
+window.__game = { leviathan: leviathanDebug, angler: anglerDebug, crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, farIsle, wonders, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   mend: (id, place, stage) => { const [x, z] = id.split(',').map(Number); devMend(world.desc(x, z), place, stage); },
   life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),

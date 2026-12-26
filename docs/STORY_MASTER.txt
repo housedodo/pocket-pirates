@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 0b7e35a on 2026-12-26. 2056 in-game lines carry an ID.
+into the game. Built from commit d401de1 on 2026-12-26. 2069 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2056 lines.
+line says which file it goes back into. 2069 lines.
 
 
 
@@ -4225,6 +4225,21 @@ line says which file it goes back into. 2056 lines.
 
 ### MARA / ADDED 2026-12-26
   MARA-0114 | It has gone down, Captain. We will not see that light for a couple of days.
+
+### MARA / ADDED 2026-12-26
+  MARA-0115 | Arms, Captain. Standing up out of the water.
+  MARA-0116 | Something has the keel! Get us off, Captain!
+  MARA-0117 | It has let go and gone down. Two days before it comes up again.
+  MARA-0118 | Listen to them. Those boats will be out tomorrow.
+  MARA-0119 | That fin is taller than our boat, Captain.
+  MARA-0120 | It rammed us! Sheer off, Captain!
+  MARA-0121 | Gone, and our casks with it. Two days before it shows again.
+  MARA-0122 | Nobody in that village goes hungry this month.
+  MARA-0123 | That isle is not on the chart, Captain. And it has just moved.
+  MARA-0124 | The island has claws! Back, Captain!
+  MARA-0125 | It has walked off under the sea. Give it two days.
+  MARA-0126 | Up it comes! Port Galia, Captain, and gently.
+  MARA-0127 | They are already arguing over who gets the claws.
 
 ### MARA / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.

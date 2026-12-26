@@ -38,7 +38,7 @@ export const LANES = [
   { id: 'gear', name: 'Fitting out', note: 'what the ship must have to go on' }, { id: 'deeds', name: 'What you did', note: 'the page Mara reads aloud' },
   { id: 'patience', name: 'The Patience' }, { id: 'widow', name: 'The Red Widow' }, { id: 'toll', name: 'The Toll' }, { id: 'quiet', name: 'The Quiet Hand' },
   { id: 'hesk', name: 'Haven Hesk' }, { id: 'charter', name: 'The Charter' }, { id: 'hands', name: 'Hands for hire' }, { id: 'residents', name: 'Harbour residents' },
-  { id: 'angler', name: 'The light far out', note: 'Grander Bay and its fishermen' }, { id: 'wrecks', name: 'The named wrecks' }, { id: 'fragments', name: 'Pieces of an old story' }, { id: 'edge', name: 'The Edge' },
+  { id: 'angler', name: 'The four leviathans', note: 'Each a harbour and its fishermen' }, { id: 'wrecks', name: 'The named wrecks' }, { id: 'fragments', name: 'Pieces of an old story' }, { id: 'edge', name: 'The Edge' },
   { id: 'ghosts', name: 'The ghost ships' }, { id: 'places', name: 'Strange places' }, { id: 'sea', name: 'The sea itself' }, { id: 'fair', name: 'Fair days' },
 ];
 const at = (r) => (r <= 430 ? 1 : r <= 820 ? 2 : r <= 1250 ? 3 : r <= 1650 ? 4 : 7);
@@ -204,11 +204,23 @@ export function buildStory(F) {
   put({ id: 'race', lane: 'fair', part: 2, title: 'The Sunday race', what: 'Four boats off Tama and a purse.', need: ['tack'], src: 'systems/race.js', proof: 'committee boat', apart: 'CANON 2026-11-19: found by the player, nothing points at it' });
   put({ id: 'paper', lane: 'fair', part: 2, title: 'The Harbour Tidings', what: 'Every Friday. The higher the dread, the less it sounds like a paper.', need: ['job'], src: 'newspaper.js', proof: 'PAPER_DAY', apart: 'part of the slow burn: the same thing turning strange' });
 
-  const A = (id, part, title, what, need, o = {}) => put({ id, lane: 'angler', part, title, what, need, src: 'systems/angler.js', ...o });
-  A('ang-hear', 4, 'A light at night', 'A fisherman with a torn net, in the Grander Bay tavern. The shipwright will make a heavier rod.', ['tavern'], { proof: "on('anglerHear'" });
-  A('ang-rod', 4, 'The heavy rod', 'Hardwood, iron, rope and brass, left with the shipwright, then the bench.', ['ang-hear', 'upgrade'], { kind: 'gear', proof: 'export const ROD' });
+  const A = (id, part, title, what, need, o = {}) => put({ id, lane: 'angler', part, title, what, need, src: 'systems/leviathans.js', ...o });
+  A('ang-hear', 4, 'A light at night', 'A fisherman with a torn net, in the Grander Bay tavern. The shipwright will make a heavier rod.', ['tavern'], { proof: "on('hear'" });
+  A('ang-rod', 4, 'The heavy rod', 'Hardwood, iron, rope and brass, left with the shipwright, then the bench.', ['ang-hear', 'upgrade'], { kind: 'gear', proof: 'THE HEAVY ROD' });
   A('ang-land', 4, 'Cast for the light', 'At night, a hard fight; lost, it is gone two days. Before the rod, coming close costs planking.', ['ang-rod'], { proof: 'G.fishing.boss' });
   A('ang-feast', 4, 'The feast', 'Towed home. Every harbour round Grander Bay eats, and the water fishes better.', ['ang-land'], { proof: 'function arrive', apart: 'CANON 2026-12-26: a tale of its own, about the fishermen; it opens nothing else' });
+  A('kra-hear', 4, 'Black water', 'A diver at The Sai.', ['tavern'], { proof: 'A diver with rope burns' });
+  A('kra-gear', 4, 'The kraken grapnel', 'Iron, rope and pitch, then the bench.', ['kra-hear', 'upgrade'], { kind: 'gear', proof: 'THE KRAKEN GRAPNEL' });
+  A('kra-land', 4, 'Drop the grapnel', 'Its arms are thrown back one by one.', ['kra-gear'], { proof: 'armsFight' });
+  A('kra-feast', 4, 'The feast at The Sai', 'The harbour and its neighbour eat.', ['kra-land'], { proof: 'function arrive', apart: 'CANON 2026-12-26: a tale of its own, about the fishermen; it opens nothing else' });
+  A('sha-hear', 4, 'A tall fin', 'An old woman at Haven Calell.', ['tavern'], { proof: 'An old woman patching half a boat' });
+  A('sha-gear', 4, 'The barrel harpoon', 'Hardwood, iron and rope, then the bench.', ['sha-hear', 'upgrade'], { kind: 'gear', proof: 'THE BARREL HARPOON' });
+  A('sha-land', 4, 'Take up the harpoon', 'By day: lead the fin, fend it off.', ['sha-gear'], { proof: 'harpoonFight' });
+  A('sha-feast', 4, 'The feast at Haven Calell', 'The Cays round about eat.', ['sha-land'], { proof: 'function arrive', apart: 'CANON 2026-12-26: a tale of its own, about the fishermen; it opens nothing else' });
+  A('cra-hear', 4, 'A walking isle', 'A pot setter at Port Galia.', ['tavern'], { proof: 'A pot setter with a flattened pot' });
+  A('cra-gear', 4, 'The great pot', 'Timber, iron and rope, then the bench.', ['cra-hear', 'upgrade'], { kind: 'gear', proof: 'THE GREAT POT' });
+  A('cra-land', 4, 'Lower the pot', 'Hauled up in time with its swing.', ['cra-gear'], { proof: 'potFight' });
+  A('cra-feast', 4, 'The feast at Port Galia', 'The Guild harbours round about eat.', ['cra-land'], { proof: 'function arrive', apart: 'CANON 2026-12-26: a tale of its own, about the fishermen; it opens nothing else' });
   return { parts: PARTS.map((p) => ({ ...p })), lanes, beats };
 }
 

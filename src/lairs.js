@@ -1,0 +1,11 @@
+// Where the four great ones live (systems/leviathans.js), and the open water kept round them (owner, 2026-12-26: "out in the open sea
+// far from islands"). One in each bright region. world.js leaves out every small wild island that would stand within OPEN_R of a lair,
+// so there is no land on the horizon out there; harbours and hand-made places were never that close (node scripts/lair_checks.mjs).
+export const LAIRS = {
+  angler: { x: 700, z: -1500 },     // Crown, north of Grander Bay
+  kraken: { x: -160, z: 1820 },     // Reef, south of The Sai
+  shark: { x: 920, z: 1340 },       // Free Cays, south of Haven Calell
+  crab: { x: -1680, z: 260 },       // Lantern, west of Port Galia
+};
+export const OPEN_R = 480;
+export const inOpenSea = (x, z) => Object.values(LAIRS).some((l) => Math.hypot(x - l.x, z - l.z) < OPEN_R);

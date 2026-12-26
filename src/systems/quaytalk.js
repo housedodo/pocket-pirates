@@ -26,7 +26,7 @@ import { tradeRumour } from './trade.js';
 import { pierTalk } from './pierbook.js';
 import { wreckRumour } from './wrecks.js';
 import { havenOpen } from './foghaven.js';
-import { anglerTalk } from './angler.js';
+import { leviathanTalk } from './leviathans.js';
 import { mendStage, thanksAt, thanksHeard, brokenSay } from './rebuild.js';
 
 const ROLL_GREET_P = 0.35, ROLL_GREET_GAP = 3;   // E6: somebody speaks of a later throw about one time in three, and not two within three days
@@ -73,7 +73,7 @@ function voice(d) {
   }
   if (!say && ending && h && h.rolls.length) { say = rollGreeting(h.rolls[h.rolls.length - 1].n, state.time * 24, Math.random); say.endsDemo = true; state.story.rollSeen = h.rolls.length; }
   if (!say) say = letterRumour(state, G.objectives.pending ? null : G.objectives.current, d, state.time * 24);   // asking around for Perrin's letter (systems/perrin.js)
-  if (!say && free) say = anglerTalk(d);   // torn nets round Grander Bay (systems/angler.js)
+  if (!say && free) say = leviathanTalk(d);   // torn nets and flattened pots round a leviathan's harbour (systems/leviathans.js)
   if (!say && free) say = namedPier(d);   // Caravan Reef: the pier always has one rumour
   const cold = state.hut && state.hut.rolls && state.hut.rolls.length && friendLevel(rep) < 1 && refuseAt(d) != null;   // (a dying harbour talks to anyone)   // after the first throw, low standing: nobody tells you anything
   if (!say && free && !cold) say = placeRumour(state, d, state.time * 24);

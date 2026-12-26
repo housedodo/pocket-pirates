@@ -205,11 +205,11 @@ export class Fishing {
     this.mode = 'cast'; this.castT = 0; this.timer = 0; this.wait = (rnd(2.5, 7) * (1 - 0.25 * this.cb.getCtx().bonus) + pw * 2.5) * (this.cb.getCtx().waitMul || 1);   // waitMul: a fishers' mark (systems/homemarks.js)
     this.cb.onStart();
   }
-  /** one great thing on the heavy rod (systems/angler.js): no cast and no bite, its own fight (greatfish.js) */
+  /** a leviathan on the line (systems/leviathans.js): no cast and no bite, its own fight */
   boss(fish, game, cbs) {
     this.fish = fish; this.bossRun = { cbs }; this.pending = null; this.early = null; this.power = 0.5; this.suspended = false;
     this.rod.visible = true; this.bobber.visible = this.line.visible = true; this.pos = { x: this.ship.pos.x, z: this.ship.pos.z };
-    this.mode = 'reel'; this.hold = false; this.env = { region: 'great' }; this.diff = fish.diff; this.wrong = false; this.game = game;
+    this.mode = 'reel'; this.hold = false; this.env = { region: 'great:' + fish.id }; this.diff = fish.diff; this.wrong = false; this.game = game;
     this.cb.onStart(); this.startGame(this.diff);
   }
   cancel(text) {

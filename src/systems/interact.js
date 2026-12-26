@@ -4,7 +4,7 @@
 // Everything main.js owns comes through G, read at call time; screens (ui/ other than dom.js) too, since systems sit below them.
 import { ownYardInteract } from './ownyard.js';
 import { gatherInteract, gather } from './gather.js';
-import { anglerInteract, anglerCast } from './angler.js';
+import { leviathanInteract, leviathanCast } from './leviathans.js';
 import { chip, coins, nope, voice, mara, written, quoted } from '../ui/tell.js';
 import { pierWord } from './hutword.js';
 import { guitarDock } from './endgame.js';
@@ -90,7 +90,7 @@ export function getInteract() {
     const lb = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16); if (lb && lb.desc.lm) return { kind: 'landmark', key: 'lm' + lb.desc.id, isl: lb };
     return null;
   }
-  { const an = anglerInteract(); if (an) return an; }   // the light far out, with the heavy rod (systems/angler.js)
+  { const lv = leviathanInteract(); if (lv) return lv; }   // a leviathan, with its gear (systems/leviathans.js)
   { const oy = ownYardInteract(); if (oy) return oy; }   // your own isle (systems/ownyard.js)
   const hi = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 18);
   if (hi && hi.desc.hut && G.world.hutShown) return { kind: 'hut', key: 'hut', isl: hi };
@@ -346,7 +346,7 @@ function doInteract(tg) {
       }
       G.audio.play('dig');
     }
-  } else if (tg.kind === 'angler') { anglerCast();
+  } else if (tg.kind === 'leviathan') { leviathanCast(tg.id);
   } else if (tg.kind === 'ownyard') { G.openModal('ownyard');
   } else if (tg.kind === 'gather' && !rt.dig) { gather(tg);
   } else if (tg.kind === 'fruit' && !rt.dig) {

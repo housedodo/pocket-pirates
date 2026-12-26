@@ -6,7 +6,7 @@ import { bindRebuild, mendStage, rebuildRows } from '../systems/rebuild.js';
 import { seatRows, bindSeatRows, seatStepDone } from '../systems/seats.js';
 import { STRATA } from '../palette.js';
 import { chartered, charterSell } from '../systems/charter.js';
-import { anglerRows, anglerBind } from '../systems/angler.js';
+import { leviathanRows, leviathanBind } from '../systems/leviathans.js';
 import { hash2 } from '../util.js';
 import { portrait, speakerName } from '../greetings.js';
 import { isOpen, lockPane } from '../gates.js';
@@ -349,7 +349,7 @@ function renderHarbourPane() {
         voice('market', ok ? 'All right, all right. Robbery, in daylight.' : n === 1 ? 'For that? Wait till I tell the others.' : 'Now it costs more.'); if (!ok && n <= 5 && afterHut(state) && firstTime(state, 'candle')) setTimeout(() => voice('Somebody at the next stall', quoted(CANDLE)), 4200); if (rt.harbourIsl) renderHarbour(); }); });
   } else if (rt.hbTab === 'tavern') {
     html += feelLine(FL.tavern);
-    html += anglerRows(d, 'tavern');   // the light far out (systems/angler.js)
+    html += leviathanRows(d, 'tavern');   // a leviathan's harbour (systems/leviathans.js)
     if (G.lifeOn()) {   // the house dish, the local game, and the old story this harbour keeps (harbourlife.js)
       const dish = life.DISHES[d.style] || life.DISHES.classic, cur = life.meal(state), dc = Math.ceil(dish.cost * G.costMul());
       html += `<div class="sec">THE HOUSE DISH</div><div class="qrow"><div><b>${pxi('fish')} ${dish.name}</b><br><small>${dish.text}, until the dawn after next${cur ? ` · you have eaten: ${Object.values(life.DISHES).find((x) => x.id === cur).name}` : ''}</small></div><button id="eatDish" ${state.gold >= dc && cur !== dish.id ? '' : 'disabled'}>${cur === dish.id ? 'Full' : `${dc}g`}</button></div>`;
@@ -383,7 +383,7 @@ function renderHarbourPane() {
         setTimeout(() => { rt.harbourIsl = isl; rt.hbTab = 'tavern'; if (rt.modal === 'local' || !rt.modal) { G.closeModal(true); rt.harbourIsl = isl; G.openModal('harbour'); }
           if (pr.gold) (coins(pr.gold + 5), pr.keep ? chip('star', pr.keep.name) : 0); }, 30);
       }); }); }
-    anglerBind(pane, d, renderHarbour);
+    leviathanBind(pane, d, renderHarbour);
     { const tf = $('takeFrag'); if (tf) tf.addEventListener('click', () => { const fr = life.fragmentAt(state, d, true); if (!fr || fr.locked) return; const n = life.takeFragment(state, d, fr);
       written(fr.text, true); setTimeout(() => chip('page', `${n} / ${life.FRAG_TOTAL}`), 1500);
       if (fr.mara)   // her village, in an earlier dream; she never explains
@@ -404,12 +404,12 @@ function renderHarbourPane() {
     html += feelLine(FL.wright);
     if (FL.yardShut) { pane.innerHTML = html; lockPane(state, $('hbPane')); tutorialMarks(); return; }   // nothing is built here now (systems/harbours.js)
     const yo = { rep, yardTop: FL.yardTop };
-    html += anglerRows(d, 'wright');
+    html += leviathanRows(d, 'wright');
     html += yardCards(d.id, yo);   // sails, lantern, hull: brought, not bought (systems/yard.js)
     html += gearCards(d, rep);   // the diving bell and the ship's boat (systems/gearplay.js): bought, taken along or left here
     pane.innerHTML = html;
     bindYard(pane, d.id, yo, renderHarbour, buildPart);
-    anglerBind(pane, d, renderHarbour);
+    leviathanBind(pane, d, renderHarbour);
     pane.querySelectorAll('button[data-gbuy]').forEach((b) => b.addEventListener('click', () => buyGear(b.dataset.gbuy, d, rep)));
     pane.querySelectorAll('button[data-gleave]').forEach((b) => b.addEventListener('click', () => { leave(b.dataset.gleave, d.id); G.audio.play('ui'); renderHarbour(); }));
     pane.querySelectorAll('button[data-gtake]').forEach((b) => b.addEventListener('click', () => { takeBack(b.dataset.gtake); G.audio.play('ui'); renderHarbour(); }));

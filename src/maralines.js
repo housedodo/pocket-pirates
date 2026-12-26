@@ -7,12 +7,27 @@
 // She never explains, and where she is silent on purpose there is no line (the Sunken Street, a throw of one, her village in an old story).
 export const MARA_TELLS = {
   ravenCrew: 'Hard to sail a boat without crew, Captain.',   // aboard the empty Raven (CANON 2026-11-18)
-  // ---- the light far out (systems/angler.js)
+  // ---- the four leviathans (systems/leviathans.js); the first five are the anglerfish's
   angler_light: 'A light, low on the water. No boat carries one like that.',
   angler_strike: 'Something hit us from below! Pull back, Captain!',
   angler_lost: 'It has gone down, Captain. We will not see that light for a couple of days.',
   angler_land: 'We have it! Tow it in, Captain. Grander Bay, and slowly.',
   angler_feast: 'Every boat in these waters can go out tonight, Captain.',
+  kraken_sight: 'Arms, Captain. Standing up out of the water.',
+  kraken_strike: 'Something has the keel! Get us off, Captain!',
+  kraken_lost: 'It has let go and gone down. Two days before it comes up again.',
+  kraken_land: 'It is done! Take it in to The Sai, Captain.',
+  kraken_feast: 'Listen to them. Those boats will be out tomorrow.',
+  shark_sight: 'That fin is taller than our boat, Captain.',
+  shark_strike: 'It rammed us! Sheer off, Captain!',
+  shark_lost: 'Gone, and our casks with it. Two days before it shows again.',
+  shark_land: 'Got it! Take it home to Haven Calell, Captain.',
+  shark_feast: 'Nobody in that village goes hungry this month.',
+  crab_sight: 'That isle is not on the chart, Captain. And it has just moved.',
+  crab_strike: 'The island has claws! Back, Captain!',
+  crab_lost: 'It has walked off under the sea. Give it two days.',
+  crab_land: 'Up it comes! Port Galia, Captain, and gently.',
+  crab_feast: 'They are already arguing over who gets the claws.',
   // ---- the ship
   strain: 'She is straining, Captain. Reef the sails (S).',
   gale: 'It is too much wind! Reef them (S), or put the oars out (G)!',
