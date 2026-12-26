@@ -1,3 +1,4 @@
+import { installPaper } from './ui/paper.js';
 // Pixel-art pieces for the HTML interface, so the HUD and menus share the chunky, dithered look of
 // the 3D world: tiny textures and icons drawn on canvases, shown pixelated through CSS variables.
 
@@ -143,6 +144,7 @@ export function installPixelUI() {
     + '\n' + Object.entries(ICONS).filter(([k]) => !GLYPHS[k]).map(([k, rows]) => `.pxi.${k} { background-image: url(${icon(rows)}); }`).join('\n');   // the HUD icons (coin, sail, hull...) usable inline too
   root.setProperty('--pxcork', `url(${speckle(16, 16, 31, [['#66452a', 58], ['#76563a', 20], ['#523622', 15], ['#3c2410', 5], ['#86643f', 2]])})`);   // cork for the board's trial B
   root.setProperty('--pxgrain', `url(${speckle(16, 16, 17, [['rgba(0,0,0,.22)', 2.2], ['rgba(255,214,150,.09)', 1.6]], 6)})`);   // wood grain: short dark and pale streaks over the planks
+  installPaper(root);   // the board's torn notes and weathered wood (ui/paper.js)
   for (const [k, rows] of Object.entries(SPRITES)) root.setProperty(`--px-${k}`, `url(${icon(rows)})`);
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 }

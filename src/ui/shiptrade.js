@@ -35,9 +35,9 @@ export function hailShip(sh, forced = false) {   // forced: she opens it herself
 export function shipOffers(sh) {
   if (sh.crew) return crewOffers(sh);
   return sh.offers || (sh.offers = [
-    { id: 'sellall', label: 'Sell your catch aboard', cost: 0, desc: 'fish and fruit fetch a third more than ashore', used: false },
-    { id: 'mchart', label: 'A hand-drawn chart', cost: 25, desc: 'the islands round here, as the traders know them', used: false },
-    { id: 'oddment', label: 'An oddment from the back', cost: 12, desc: 'nobody remembers where it came from', used: false },
+    { id: 'sellall', label: 'Sell catch', cost: 0, used: false },
+    { id: 'mchart', label: 'Buy chart', cost: 25, used: false },
+    { id: 'oddment', label: 'Buy oddment', cost: 12, used: false },
   ]);
 }
 // First they speak, in a bubble over their mast (ui/hailbubble.js), then E (or they themselves) opens the choices in the same bubble.
@@ -56,11 +56,11 @@ export function renderShipTrade() {
   { const h = shipOffers(sh).findIndex((o) => o.hidden && !o.used); rt.shRefuse = h >= 0 ? h : null; }   // closing a pay-only hail is refusing it
   const shown = all.length > 3 ? [...all.slice(0, 2), all[all.length - 1]] : all;
   $('shList').innerHTML = shown.map(({ o, i }, k) => { const short = o.cost > state.gold;
-    return `<button class="ch${o.must ? ' must' : ''}" data-i="${i}" ${short ? 'disabled' : ''}><span class="k">${k + 1}</span><span class="lb">${o.label}<small>${short ? `you have ${state.gold} of ${o.cost}` : o.desc}</small></span>${o.cost ? `<span class="cost">${pxi('coin')}${o.cost}</span>` : ''}</button>`; }).join('');
+    return `<button class="ch${o.must ? ' must' : ''}" data-i="${i}" ${short ? 'disabled' : ''}><span class="k">${k + 1}</span><span class="lb">${o.label}</span>${o.cost ? `<span class="cost">${pxi('coin')}${o.cost}</span>` : ''}</button>`; }).join('');
   $('shList').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => doOffer(parseInt(b.dataset.i, 10))));
   $('shipmodal').classList.toggle('dark', sh.crew === 'collectors' || rt.dread > 0.5);
   $('shClose').style.display = (rt.shForced && rt.shRefuse == null) || shown.some(({ o }) => o.id === 'cw_no') ? 'none' : '';   // she is waiting: one of these it is
-  $('shClose').textContent = shown.length === 1 && shown[0].o.must ? 'Refuse anyway' : 'Wave goodbye';
+  $('shClose').textContent = shown.length === 1 && shown[0].o.must ? 'Refuse' : 'Sail away';
 }
 G.shipOffer = (i) => doOffer(i);
 export function doOffer(i) {

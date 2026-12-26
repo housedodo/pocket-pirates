@@ -3686,3 +3686,9 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Ohair Archipelago, Grander Bay, Stickerbrush Haven, Mönch Top (were Port Perto, Port Pelina, Haven Monar, Harbour Pelia). The fish is its own file (`grandfish.js`), built to the owner's sheet: hollow mouth with tiers, sand floor and doors.
 - A hand-laid island can set `d.view` for the harbour camera (Mönch Top, Grander Bay).
 - Checked: build, day and dread screenshots, mooring and harbour menu at all four, taverns after mending with `__game.mend(.., 2)`, spacing checks. Not checked: feel under sail between the cays, walking on the islands, old saves moored at these piers or holding the old names.
+
+## 2026-12-26: the light far out, short words with ships, a weathered board
+- **The great anglerfish** (owner's request and six views): `systems/angler.js`, `anglerfish.js`. A light at night far north-east; parts of the fish surface near it; heard of in the Grander Bay tavern; a heavy rod built there (2 hardwood, 3 iron, 2 coir, 2 brass, 150 g, the bench); three rounds to land it; towed home; a feast, 600 g, standing round about, its lure on a post by the pier. Neighbouring harbours speak of torn nets before, and of full ones after. Grander Bay starts whole.
+- **Short actions** with ships (RULES 9c): the prompt is a verb (and a price only where her words gave none); the named crews' choices lost their small print.
+- **The board** (`ui/paper.js`): every note its own torn foot, nicks and stains; a split, bleached frame and board.
+- Open: the owner may change the lair, numbers and lines; the pacing of the three rounds and the feel of the strike have not been played by hand.

@@ -12,7 +12,7 @@ export const NEEDS = {
   wright: { timber: 3, coir: 1, gold: 60 },
   tavern: { timber: 2, glass: 1, rum: 1, gold: 50 },
 };
-const near = { '3,4': ['tavern'], '6,0': ['wright'], '-3,5': ['market'], '-5,-2': ['market', 'wright'], '0,6': [], '-8,-2': ['tavern'], '1,-10': ['market'], '8,-8': ['wright', 'tavern'], '-11,5': ['market', 'tavern', 'wright'], '3,12': ['market'] };
+const near = { '8,-8': [], '3,4': ['tavern'], '6,0': ['wright'], '-3,5': ['market'], '-5,-2': ['market', 'wright'], '0,6': [], '-8,-2': ['tavern'], '1,-10': ['market'], '-11,5': ['market', 'tavern', 'wright'], '3,12': ['market'] };
 /** what stood broken at harbour d when the voyage began: a list of 'market' | 'tavern' | 'wright' (empty for most) */
 export function brokenAt(d, seed) {
   if (!d || d.type !== 'harbour' || d.fogHaven || d.services || d.region === 'drowned' || d.id === '0,-1' || d.id === '-2,-1' || d.named) return [];   // home, the first harbours, Haven Hesk (it has its own way back), the named places and the Drowned: whole

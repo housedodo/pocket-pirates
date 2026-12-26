@@ -7,6 +7,11 @@
 // She never explains, and where she is silent on purpose there is no line (the Sunken Street, a throw of one, her village in an old story).
 export const MARA_TELLS = {
   ravenCrew: 'Hard to sail a boat without crew, Captain.',   // aboard the empty Raven (CANON 2026-11-18)
+  // ---- the light far out (systems/angler.js)
+  angler_light: 'A light, low on the water. No boat carries one like that.',
+  angler_strike: 'Something hit us from below! Pull back, Captain!',
+  angler_land: 'We have it! Tow it in, Captain. Grander Bay, and slowly.',
+  angler_feast: 'Every boat in these waters can go out tonight, Captain.',
   // ---- the ship
   strain: 'She is straining, Captain. Reef the sails (S).',
   gale: 'It is too much wind! Reef them (S), or put the oars out (G)!',

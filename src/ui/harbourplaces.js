@@ -113,7 +113,7 @@ function rowsOf(pane) {
 }
 // what is worth a place among the three, best first. A row that cannot be done now comes after every one that can.
 const WORTH = [
-  ['.letterOpen', 95], ['[data-hand], #doDeliver, #doDropoff, #takePurse, [data-short]', 90], ['#takeLetter', 88], ['[data-seat]', 87],
+  ['.letterOpen', 95], ['#anglerHear, #anglerLeave, #anglerBuild', 92], ['[data-hand], #doDeliver, #doDropoff, #takePurse, [data-short]', 90], ['#takeLetter', 88], ['[data-seat]', 87],
   ['.lifeStep, .thrAct', 80], ['#takePet', 78], ['#jobAccept', 70], ['#takePass', 69], ['[data-accept]', 60], ['#buyChart', 40],
   ['#sellBright', 86], ['#sellFish, #sellFruit', 84], ['[data-tsell]', 80], ['#readPaper', 30], ['#buyPaper', 45], ['#openYard', 42], ['#buyAmmo', 50], ['#buyKit', 48], ['#haggle', 34], ['#buyChain', 28], ['[data-tbuy]', 38], ['#buyStores, #buyOil', 5],
   ['[data-hb^="sp_"]', 86], ['[data-hb="vol"]', 85], ['#buyDeed', 88], ['#takeFrag', 90], ['#rumourBuy', 80], ['#restBed', 72], ['#playPig', 66], ['#playLocal', 64], ['#askFish', 60], ['#eatDish', 56],
@@ -123,6 +123,7 @@ function worth(r) {
   let w = 1; for (const [q, v] of WORTH) if (r.node.matches(q) || r.node.querySelector(q)) { w = v; break; }
   if (r.first && r.first.id === 'buyAmmo' && state.ammo < 10) w = 82;
   if (r.first && r.first.id === 'buyKit' && !state.patchKits) w = 81;
+  if (r.node.querySelector('#anglerLeave, #anglerBuild')) return 92;   // the heavy rod shows what it still needs (systems/angler.js)
   if (!r.btn && !r.node.matches('.letterOpen')) w -= 60;
   return w + (r.hl ? 500 : 0);
 }

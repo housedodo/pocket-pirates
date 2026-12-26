@@ -205,7 +205,19 @@ export class Fishing {
     this.mode = 'cast'; this.castT = 0; this.timer = 0; this.wait = (rnd(2.5, 7) * (1 - 0.25 * this.cb.getCtx().bonus) + pw * 2.5) * (this.cb.getCtx().waitMul || 1);   // waitMul: a fishers' mark (systems/homemarks.js)
     this.cb.onStart();
   }
+  /** one great thing on the heavy rod (systems/angler.js): no cast and no bite, a round on each of these seas' instruments in turn */
+  boss(fish, games, cbs) {
+    this.fish = fish; this.bossRun = { games, i: 0, cbs }; this.pending = null; this.early = null; this.power = 0.5; this.suspended = false;
+    this.rod.visible = true; this.bobber.visible = this.line.visible = true; this.pos = { x: this.ship.pos.x, z: this.ship.pos.z };
+    this.cb.onStart(); this.bossRound();
+  }
+  bossRound() {
+    const B = this.bossRun, region = B.games[B.i];
+    this.mode = 'reel'; this.hold = false; this.env = { region }; this.diff = this.fish.diff + B.i * 0.08; this.wrong = false; this.game = GAMES[region];
+    this.startGame(this.diff); B.cbs.stage(B.i);
+  }
   cancel(text) {
+    if (this.bossRun) { const B = this.bossRun; this.bossRun = null; B.cbs.done(false); }
     this.mode = 'idle'; this.game = this.fight = null; this.pending = null; this.early = null; this.suspended = false; this.bobber.visible = false; this.line.visible = false; this.rod.visible = false; this.ui.style.display = 'none';
   }
   pick(ctx) {
@@ -303,7 +315,11 @@ export class Fishing {
     }
   }
   finish(won, why = '') {
-    const f = this.fish;
+    const f = this.fish, B = this.bossRun;
+    if (B) {
+      if (won && ++B.i < B.games.length) { this.bossRound(); return; }
+      this.bossRun = null; this.cancel(); B.cbs.done(won); return;
+    }
     this.cancel();
     if (won) {
       const kg = +(f.kg[0] + Math.pow(Math.random(), 1.6 - 0.9 * (this.power || 0)) * (f.kg[1] - f.kg[0])).toFixed(1);   // far out, the big ones

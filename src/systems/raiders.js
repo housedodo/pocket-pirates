@@ -239,37 +239,37 @@ export function crewLine(s) { return s.line2 || CREWS[s.crew].line; }
 export function crewOffers(s) {
   if (s.offers) return s.offers;
   const c = C(s.crew), id = s.crew;
-  if (s.crewDerelict) return (s.offers = [{ id: 'cw_board', label: 'Go aboard', cost: 0, desc: 'she is drifting, and nobody answers', used: false }]);
+  if (s.crewDerelict) return (s.offers = [{ id: 'cw_board', label: 'Board', cost: 0, used: false }]);
   if (id === 'wolves') return (s.offers = [
-    { id: 'cw_tribute', label: 'Pay her off', cost: 70, desc: 'Vosk takes it without counting', used: false },
-    { id: 'cw_wbluff', label: 'Tell her you are not the one', cost: 0, desc: c.beat ? 'she has met you before' : 'she has not met you before', used: false },
-    { id: 'defy', label: 'Defy her', cost: 0, desc: 'press Space to fire once she is in range', used: false },
+    { id: 'cw_tribute', label: 'Pay', cost: 70, used: false },
+    { id: 'cw_wbluff', label: 'Bluff', cost: 0, used: false },
+    { id: 'defy', label: 'Defy', cost: 0, used: false },
   ]);
   if (id === 'tollmen') { const toll = 20 + 6 * (c.paidN || 0), crate = Object.values(state.story.cargo || {}).some((n) => n > 0);
-    if (c.crossed) return (s.offers = [{ id: 'cw_toll', label: 'Pay the toll', cost: toll, desc: 'your name is in his ledger now. There is no other way past him', used: false, must: true }, { id: 'cw_refuse', label: 'Refuse', cost: 0, desc: '', used: false, hidden: true }]);   // (owner, 2026-11-26: "sometimes you have to pay up")
+    if (c.crossed) return (s.offers = [{ id: 'cw_toll', label: 'Pay', cost: toll, used: false, must: true }, { id: 'cw_refuse', label: 'Refuse', cost: 0, used: false, hidden: true }]);   // (owner, 2026-11-26: "sometimes you have to pay up")
     return (s.offers = [
-      { id: 'cw_toll', label: 'Pay the toll', cost: toll, desc: 'he writes it in the ledger', used: false },
-      { id: 'cw_crate', label: 'Give him a crate', cost: 0, desc: crate ? 'one crate from the hold, instead of coin' : 'there is nothing in the hold', used: !crate },
-      { id: 'cw_tbluff', label: 'Say the Crown has excused you', cost: 0, desc: 'he will want to believe it more if they know you', used: false },
-      { id: 'cw_refuse', label: 'Refuse', cost: 0, desc: 'he closes the ledger', used: false },
+      { id: 'cw_toll', label: 'Pay', cost: toll, used: false },
+      { id: 'cw_crate', label: 'Give crate', cost: 0, used: !crate },
+      { id: 'cw_tbluff', label: 'Bluff', cost: 0, used: false },
+      { id: 'cw_refuse', label: 'Refuse', cost: 0, used: false },
     ]); }
   if (id === 'beggars') { const S = state.story.stores || { food: 0, water: 0 };
     // (owner, 2026-11-26: "vary between the 3 options"): they ask for two of the three, a different two from one meeting to the next
     const ask = [
-      { id: 'cw_water', label: 'Food and water', cost: 0, desc: 'a day of each from your own casks', used: !(S.water >= 1 && S.food >= 1) },
-      { id: 'cw_kit', label: 'A patch kit', cost: 0, desc: `you have ${state.patchKits}`, used: !(state.patchKits > 0) },
-      { id: 'cw_coin', label: 'A little coin', cost: 15, desc: 'for the next harbour', used: false },
+      { id: 'cw_water', label: 'Give food', cost: 0, used: !(S.water >= 1 && S.food >= 1) },
+      { id: 'cw_kit', label: 'Give kit', cost: 0, used: !(state.patchKits > 0) },
+      { id: 'cw_coin', label: 'Give coin', cost: 15, used: false },
     ], skip = Math.abs((s.seed || 0) + (c.met || 0) * 7) % 3;
-    return (s.offers = [...ask.filter((o, k) => k !== skip && !o.used).slice(0, 2), { id: 'cw_no', label: 'Sail on', cost: 0, desc: 'they watch you go', used: false }]); }
+    return (s.offers = [...ask.filter((o, k) => k !== skip && !o.used).slice(0, 2), { id: 'cw_no', label: 'Sail away', cost: 0, used: false }]); }
   // collectors
   const has = (state.story.chest || []).filter((x) => !x.sold && CHEST[x.id] && CHEST[x.id].kind === 'remnant'), want = has[0];
   s.want = want ? want.id : null;
   return (s.offers = c.beat === 1 ? [
-    { id: 'cw_number', label: 'Tell them your number', cost: 0, desc: 'the last one you threw', used: !(state.hut && state.hut.rolls && state.hut.rolls.length) },
-    { id: 'cw_keep', label: 'Keep it to yourself', cost: 0, desc: 'they wait', used: false },
-  ] : c.beat >= 2 ? [{ id: 'cw_look', label: 'Look', cost: 0, desc: 'they hold something up', used: false }] : [
-    { id: 'cw_give', label: want ? `Give them ${CHEST[want.id].name.toLowerCase()}` : 'Give them something', cost: 0, desc: want ? 'they knew it was in your chest' : 'you have nothing they want', used: !want },
-    { id: 'cw_keep', label: 'Keep it', cost: 0, desc: 'they will wait', used: false },
+    { id: 'cw_number', label: 'Tell', cost: 0, used: !(state.hut && state.hut.rolls && state.hut.rolls.length) },
+    { id: 'cw_keep', label: 'Keep', cost: 0, used: false },
+  ] : c.beat >= 2 ? [{ id: 'cw_look', label: 'Look', cost: 0, used: false }] : [
+    { id: 'cw_give', label: 'Give', cost: 0, used: !want },
+    { id: 'cw_keep', label: 'Keep', cost: 0, used: false },
   ]);
 }
 /** returns true if it handled the offer */
@@ -289,9 +289,9 @@ export function crewOffer(s, o) {
       else {   // (owner, 2026-12-02) she does not fire at once: a second short choice on the same screen. No running: she is faster
         s.line2 = '"They all say that." She does not draw. Not yet.'; s.round2 = true;
         s.offers = [
-          { id: 'cw_wlook', label: 'Let her board and look', cost: 0, desc: 'she will take a little for it', used: false },
-          { id: 'cw_double', label: 'Pay double', cost: 140, desc: 'Vosk takes it without counting', used: false },
-          { id: 'cw_fight', label: 'Fight', cost: 0, desc: 'her guns are ready', used: false },
+          { id: 'cw_wlook', label: 'Let board', cost: 0, used: false },
+          { id: 'cw_double', label: 'Pay double', cost: 140, used: false },
+          { id: 'cw_fight', label: 'Fight', cost: 0, used: false },
         ];
       }
       break;

@@ -214,3 +214,11 @@ Riddles on the arches, bottle letters, the note at Haven Hesk, pages of a log, t
 - Fog closing or thinning, green water, fire out: you see these.
 
 A line that belongs in the ship's book is still written there; a small page shows when that happens.
+
+## The light far out (2026-12-26, `systems/angler.js`)
+| id | When | Line |
+|---|---|---|
+| angler_light | the light is first seen up close | "A light, low on the water. No boat carries one like that." |
+| angler_strike | it strikes a ship without the rod | "Something hit us from below! Pull back, Captain!" |
+| angler_land | it is landed | "We have it! Tow it in, Captain. Grander Bay, and slowly." |
+| angler_feast | after the harbourmaster calls the feast | "Every boat in these waters can go out tonight, Captain." |

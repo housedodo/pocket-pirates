@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit cb2dcd7 on 2026-12-26. 2056 in-game lines carry an ID.
+into the game. Built from commit 0ddcd8c on 2026-12-26. 2055 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2056 lines.
+line says which file it goes back into. 2055 lines.
 
 
 
@@ -2305,13 +2305,6 @@ line says which file it goes back into. 2056 lines.
   MAIN-0128 | The captain pretends not to hear you.
   MAIN-0129 | They hoist a little more sail and leave you behind.
 
-### MAIN / shipOffers
-  MAIN-0140 | Sell your catch aboard
-  MAIN-0141 | fish and fruit fetch a third more than ashore
-  MAIN-0142 | the islands round here, as the traders know them
-  MAIN-0143 | An oddment from the back
-  MAIN-0144 | nobody remembers where it came from
-
 ### MAIN / odd
   MAIN-0157 | a brass button that is always cold
   MAIN-0158 | a spoon with a second, smaller bowl
@@ -2755,13 +2748,9 @@ line says which file it goes back into. 2056 lines.
   MAIN-0707 | The line runs out, and out. It does not find the bottom.
 
 ### MAIN / ADDED 2026-12-24
-  MAIN-0708 | More than we can salt, Captain. Take one off our hands?
-  MAIN-0709 | Good morning on the water! Fresh this hour. You will not find it cheaper ashore.
   MAIN-0710 | Ahoy! Our net has caught on something and we have one good knife between us, and it is not good. Lend a hand?
   MAIN-0713 | Which way is ${d.name}, Captain? We have been sailing at it since yesterday, and it does not get any nearer.
   MAIN-0714 | Which way to ${d.name}, Captain? My brother has the chart, and my brother is in ${d.name}.
-  MAIN-0717 | She is loaded to the hatches and I would like to see my feet. One crate, under the harbour price?
-  MAIN-0718 | Save yourself the harbour dues, Captain. One crate, over the rail, no papers.
   MAIN-0720 | Is that ${GOODS[g].one} I can smell? I have a buyer waiting and nothing to give him. I will pay over the harbour.
   MAIN-0721 | You look thin over there. We victualled yesterday, and the cook has bought for an army. Biscuit and water?
   MAIN-0723 | She dips her colours to you, slowly, the way the big ones do.
@@ -2769,7 +2758,6 @@ line says which file it goes back into. 2056 lines.
   MAIN-0727 | I won half a chart at dice, Captain, and I have not the back for digging. Have you?
   MAIN-0728 | It is somebody's birthday. We have not settled whose. A bottle for your lot?
   MAIN-0730 | Hold off, Captain, hold off! We are here! Our lamp is dry. Could you spare a little oil?
-  MAIN-0732 | Are you calling at ${j.toName}? We are not, and we said we would.
   MAIN-0734 | I heard one for your journal, Captain. "${text}"
   MAIN-0735 | You passed us an hour ago, Captain. Going the same way.
   MAIN-0736 | What day do you make it, Captain? ... No. Then it is us.
@@ -2836,6 +2824,13 @@ line says which file it goes back into. 2056 lines.
 
 ### MAIN / ADDED 2026-12-24
   MAIN-0794 | That is enough of those for now, Captain.
+
+### MAIN / ADDED 2026-12-26
+  MAIN-0795 | More than we can salt, Captain. Will you take ${one} off our hands?
+  MAIN-0796 | Good morning on the water! ${one[0].toUpperCase() + one.slice(1)}, fresh this hour. You will not find it cheaper ashore.
+  MAIN-0797 | She is loaded to the hatches with ${GOODS[g].one} and I would like to see my feet. One crate, under the harbour price?
+  MAIN-0798 | Save yourself the harbour dues, Captain. A crate of ${GOODS[g].one}, over the rail, no papers.
+  MAIN-0799 | Are you calling at ${j.toName}? We are not, and we said we would take them ${j.item}. ${j.reward} gold if you do.
 
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
@@ -2907,6 +2902,11 @@ line says which file it goes back into. 2056 lines.
     was MAIN-0137 | they take the coin and let you pass in peace
     was MAIN-0138 | they may believe you have a fleet behind you (45%)... or open fire
     was MAIN-0139 | press Space to fire once they are in range
+    was MAIN-0140 | Sell your catch aboard
+    was MAIN-0141 | fish and fruit fetch a third more than ashore
+    was MAIN-0142 | the islands round here, as the traders know them
+    was MAIN-0143 | An oddment from the back
+    was MAIN-0144 | nobody remembers where it came from
     was MAIN-0145 | marks a treasure isle on your map
     was MAIN-0146 | +15% speed for 3 minutes
     was MAIN-0147 | your crew digs 30% faster for 3 minutes
@@ -3138,16 +3138,21 @@ line says which file it goes back into. 2056 lines.
     was MAIN-0696 | Into the sea chest: ${p.thing.name}.
     was MAIN-0704 | Your own boat, dry inside. The line is made fast the way you make it.
     was MAIN-0705 | Your own crates, with your own chalk on them. The sacking is dry.
+    was MAIN-0708 | More than we can salt, Captain. Take one off our hands?
+    was MAIN-0709 | Good morning on the water! Fresh this hour. You will not find it cheaper ashore.
     was MAIN-0711 | It comes up all at once. They look at what is in it, and put it back, and thank you, and go.
     was MAIN-0712 | It comes free with a jump. They pass you a snapper, and wave with the knife.
     was MAIN-0715 | They thank you, and put the helm over. It was the way they were going.
     was MAIN-0716 | He looks along your arm, slaps his forehead, and puts the helm over.
+    was MAIN-0717 | She is loaded to the hatches and I would like to see my feet. One crate, under the harbour price?
+    was MAIN-0718 | Save yourself the harbour dues, Captain. One crate, over the rail, no papers.
     was MAIN-0719 | It comes across on a rope, and only swings once.
     was MAIN-0722 | Two casks and a sack. The cook waves a ladle.
     was MAIN-0724 | She answers with one gun. It rolls right round the horizon and comes back.
     was MAIN-0726 | "Go!" she shouts, a little before she says it.
     was MAIN-0729 | Somebody starts to sing, and is not stopped in time. They will dig faster for a while.
     was MAIN-0731 | Their lamp comes up, and there are faces round it.
+    was MAIN-0732 | Are you calling at ${j.toName}? We are not, and we said we would.
     was MAIN-0733 | It comes over in a bucket.
     was MAIN-0739 | One sheet, with nothing on it. The fold is worn through.
     was MAIN-0741 | They fish it out with a boathook, and sheer off.
@@ -4211,6 +4216,12 @@ line says which file it goes back into. 2056 lines.
 
 ### MARA / ADDED 2026-12-25
   MARA-0109 | The wind has died, Captain. The oars will move us. (G)
+
+### MARA / ADDED 2026-12-26
+  MARA-0110 | A light, low on the water. No boat carries one like that.
+  MARA-0111 | Something hit us from below! Pull back, Captain!
+  MARA-0112 | We have it! Tow it in, Captain. Grander Bay, and slowly.
+  MARA-0113 | Every boat in these waters can go out tonight, Captain.
 
 ### MARA / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.

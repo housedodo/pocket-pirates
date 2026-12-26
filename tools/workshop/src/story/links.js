@@ -38,7 +38,7 @@ export const LANES = [
   { id: 'gear', name: 'Fitting out', note: 'what the ship must have to go on' }, { id: 'deeds', name: 'What you did', note: 'the page Mara reads aloud' },
   { id: 'patience', name: 'The Patience' }, { id: 'widow', name: 'The Red Widow' }, { id: 'toll', name: 'The Toll' }, { id: 'quiet', name: 'The Quiet Hand' },
   { id: 'hesk', name: 'Haven Hesk' }, { id: 'charter', name: 'The Charter' }, { id: 'hands', name: 'Hands for hire' }, { id: 'residents', name: 'Harbour residents' },
-  { id: 'wrecks', name: 'The named wrecks' }, { id: 'fragments', name: 'Pieces of an old story' }, { id: 'edge', name: 'The Edge' },
+  { id: 'angler', name: 'The light far out', note: 'Grander Bay and its fishermen' }, { id: 'wrecks', name: 'The named wrecks' }, { id: 'fragments', name: 'Pieces of an old story' }, { id: 'edge', name: 'The Edge' },
   { id: 'ghosts', name: 'The ghost ships' }, { id: 'places', name: 'Strange places' }, { id: 'sea', name: 'The sea itself' }, { id: 'fair', name: 'Fair days' },
 ];
 const at = (r) => (r <= 430 ? 1 : r <= 820 ? 2 : r <= 1250 ? 3 : r <= 1650 ? 4 : 7);
@@ -204,6 +204,11 @@ export function buildStory(F) {
   put({ id: 'race', lane: 'fair', part: 2, title: 'The Sunday race', what: 'Four boats off Tama and a purse.', need: ['tack'], src: 'systems/race.js', proof: 'committee boat', apart: 'CANON 2026-11-19: found by the player, nothing points at it' });
   put({ id: 'paper', lane: 'fair', part: 2, title: 'The Harbour Tidings', what: 'Every Friday. The higher the dread, the less it sounds like a paper.', need: ['job'], src: 'newspaper.js', proof: 'PAPER_DAY', apart: 'part of the slow burn: the same thing turning strange' });
 
+  const A = (id, part, title, what, need, o = {}) => put({ id, lane: 'angler', part, title, what, need, src: 'systems/angler.js', ...o });
+  A('ang-hear', 4, 'A light at night', 'A fisherman with a torn net, in the Grander Bay tavern. The shipwright will make a heavier rod.', ['tavern'], { proof: "on('anglerHear'" });
+  A('ang-rod', 4, 'The heavy rod', 'Hardwood, iron, rope and brass, left with the shipwright, then the bench.', ['ang-hear', 'upgrade'], { kind: 'gear', proof: 'export const ROD' });
+  A('ang-land', 4, 'Cast for the light', 'At night, three rounds. Before the rod, coming close costs planking.', ['ang-rod'], { proof: 'G.fishing.boss' });
+  A('ang-feast', 4, 'The feast', 'Towed home. Every harbour round Grander Bay eats, and the water fishes better.', ['ang-land'], { proof: 'function arrive', apart: 'CANON 2026-12-26: a tale of its own, about the fishermen; it opens nothing else' });
   return { parts: PARTS.map((p) => ({ ...p })), lanes, beats };
 }
 
