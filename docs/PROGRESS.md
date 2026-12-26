@@ -3712,3 +3712,10 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   hearing to the delivery, in a headless browser (the fights' wins forced); pictures from each lair; smoke passed. Not played by hand.
 - Workshop report: 29 small wild islands are gone (the open water). An old save's treasure map or chart mark may point at one.
 - **They bite** (owner): close in without the gear and any of the four takes 18% of the hull, not just the anglerfish; never below 1.
+
+## 2026-12-26: three hitpoints
+- **Owner:** the ship starts with 3; every hit takes 1; hull levels add 1 each; the great ones can sink her and she comes back at the
+  last harbour. `upgrades.js HULL_HP`, `storybeats.js hurtPlayer` / `sinkPlayer`, `state.story.lastHarbour` (set while a harbour is
+  open). Mending is a plank per 30 s of peace (salt pork: 15). Planks on the HUD and in the log. A found plank mends one.
+- Great ones: a strike every 10 s close in without the gear; the third sinks a new ship.
+- Known and harsh, not changed: a fire ticks every 1.5 s, so one fire sinks a new ship; a broadside of three balls does too.

@@ -9,6 +9,7 @@
 //   oddity  (deep dread only) a remnant nobody will buy; chest.js says so in its own words
 // Nothing here moves a stat by much (RULES 1, 8, 9): one find per chest, short words, no explaining.
 import { state } from './core/state.js';
+import { G } from './core/runtime.js';
 import { CHEST, chestAdd } from './chest.js';
 import { GOODS, cargo, carried, room, sellPrice } from './systems/trade.js';
 import { fixedWrecks, revealWreck } from './systems/wrecks.js';
@@ -84,7 +85,7 @@ export function rollFind({ world, d, region, dark, first, force }) {   // force:
   }
   if (kind === 'part') {
     if (Math.random() < 0.5) return { kind, icon: 'part', name: 'A patch kit', say: 'Needle, palm, and good thread.', apply: () => { state.patchKits = (state.patchKits || 0) + 1; return 'A sail patch kit goes in the locker.'; } };
-    return { kind, icon: 'plank', name: 'A seasoned plank', say: 'Oak, dry as a bone. It will mend something.', apply: () => { state.hp = Math.min(100, state.hp + 20); return 'You fit the plank. The hull is a little stronger.'; } };
+    return { kind, icon: 'plank', name: 'A seasoned plank', say: 'Oak, dry as a bone. It will mend something.', apply: () => { state.hp = Math.min(G.ship.mods.maxHp, state.hp + 1); return 'You fit the plank. The hull is a little stronger.'; } };
   }
   if (kind === 'page') {
     const text = pick(dark ? PAGES_DARK : PAGES);

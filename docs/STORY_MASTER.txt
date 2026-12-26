@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit d401de1 on 2026-12-26. 2069 in-game lines carry an ID.
+into the game. Built from commit 71871c6 on 2026-12-26. 2065 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2069 lines.
+line says which file it goes back into. 2065 lines.
 
 
 
@@ -2022,13 +2022,9 @@ line says which file it goes back into. 2069 lines.
   UPG-0007 | Brass lantern: see 15% further at night and in fog
   UPG-0008 | Lens lantern: see 30% further
   UPG-0009 | Beacon lantern: 45% further, and keeps the dark back
-  UPG-0013 | Oak reinforcement: +30 hull strength
-  UPG-0014 | Iron-banded hull: +60 hull strength
-  UPG-0015 | Ironwood hull: +90 hull strength
 
 ### UPG / UP_CARD
   UPG-0022 | [lantern] Cuts through fog banks
-  UPG-0023 | [hull] Old planks: 100 strength
 
 ### UPG / SHIPWRIGHT
   UPG-0024 | "Best timber this side of the reef, captain."
@@ -2047,12 +2043,16 @@ line says which file it goes back into. 2069 lines.
     was UPG-0010 | Brass spyglass: see further, zoom out wider
     was UPG-0011 | Long glass: even further
     was UPG-0012 | Captain's glass: sees almost to the horizon
+    was UPG-0013 | Oak reinforcement: +30 hull strength
+    was UPG-0014 | Iron-banded hull: +60 hull strength
+    was UPG-0015 | Ironwood hull: +90 hull strength
     was UPG-0016 | Better powder: +4 damage, reload a little faster
     was UPG-0017 | Long guns: +8 damage, faster reload
     was UPG-0018 | Master gunners: +12 damage, much faster reload
     was UPG-0019 | Seasoned diggers: dig 20% faster, +20% loot value
     was UPG-0020 | Treasure hounds: 40% faster, +40% value
     was UPG-0021 | Veteran crew: 60% faster, +60% value
+    was UPG-0023 | [hull] Old planks: 100 strength
 
 
 ####################################################################################################

@@ -36,7 +36,7 @@ export const state = {
   greet: (saved && saved.greet) || { day: {} },
   charts: (saved && saved.charts) || {},
   stats: Object.assign({ dolphins: 0, whales: 0, fruitPicked: 0, dist: 0, harbours: 0, deliveries: 0, fish: 0, wrecks: 0, bottles: 0, sunk: 0, hails: 0, solved: 0, treasures: 0, cosmetics: 0 }, (saved && saved.stats) || {}),
-  hp: saved && saved.hp != null ? saved.hp : 100,
+  hp: saved && saved.hp != null ? saved.hp : 3,
   ammo: saved && saved.ammo != null ? saved.ammo : 8,
   oil: saved && saved.oil != null ? saved.oil : 100,   // lamp oil (oil.js)
   sailsTorn: !!(saved && saved.sailsTorn),   // a gale tore the mainsail: two thirds speed until patched

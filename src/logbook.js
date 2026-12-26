@@ -432,7 +432,7 @@ export class Logbook {
 
   partShip() {
     const { state, ship } = this.d;
-    let html = h3('The Merry Gull') + ent(`${state.gold} gold`, `hull ${Math.max(0, Math.ceil(state.hp / ship.mods.maxHp * 5 - 0.001))} of 5 planks · ${state.ammo} cannonballs`);
+    let html = h3('The Merry Gull') + ent(`${state.gold} gold`, `hull ${Math.max(0, Math.ceil(state.hp))} of ${ship.mods.maxHp} planks · ${state.ammo} cannonballs`);
     html += h3('Fittings') + UPGRADES.map((u) => { const lv = state.upgrades[u.id]; return ent(u.name, lv ? u.text[lv - 1].split(':')[0] : 'stock', `<span class="pips">${pxi('pip').repeat(lv)}${pxi('nopip').repeat(MAX_LEVEL - lv)}</span>`); }).join('');
     html += h3('Aboard') + ent('Mara, first mate', `${this.d.mood ? this.d.mood() : 'steady'}`) + volunteers().map((v) => ent(v.name, 'for Haven Hesk', '', 'dim')).join('') + (state.crew || []).map((c) => ent(`${c.name}, ${c.look}`, `${TRAITS[c.trait].name}: ${TRAITS[c.trait].text}`)).join('');
     if (settledAll().length) html += h3('Settled at Haven Hesk') + settledAll().map((id) => ent(`${HANDS[id].name}, ${HANDS[id].job}`, HANDS[id].text)).join('');

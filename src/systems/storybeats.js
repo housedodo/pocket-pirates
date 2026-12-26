@@ -7,7 +7,7 @@ import { onRoad } from './charter.js';
 import { havenHome, HAVEN } from './foghaven.js';
 import * as THREE from 'three';
 import { clamp, smoothstep, angleDiff, mulberry32, hash2 } from '../util.js';
-import { setReach, bearingName, nearby } from '../jobs.js';
+import { setReach, bearingName } from '../jobs.js';
 import { sectorAt, bumpSectors } from '../sectors.js';
 import { KINDS } from '../traffic.js';
 import { isKnown } from '../clues.js';
@@ -30,6 +30,7 @@ import { after } from './later.js';
 import { CHAIN_RIG } from '../combat.js';
 import { crewStruck } from './raiders.js';
 import { foundersHere, founder } from './deepseas.js';
+import { shoreR } from '../world.js';
 import { wallPass, crossWall, tuneGapWay, barrierPass } from './passes.js';
 
 export let WHITE_MIST, oilOn;   // set by the init function(s) below, at the point in boot where main.js had them
@@ -223,13 +224,15 @@ export function tackTick(dt) {
   if (rel > 0.8 * Math.PI && G.ship.trim > 0.4 && !G.ship.rowing) { rt.intoWindT += dt; if (rt.intoWindT > 4) G.objectives.remark('tack', rt.dread); } else rt.intoWindT = 0;
   if (rel > 0.5 * Math.PI && rel < 0.8 * Math.PI && !G.ship.rowing) state.stats.upwind = (state.stats.upwind || 0) + G.ship.speed * dt * -Math.cos(rel);
 }
-export function hurtPlayer(dmg) {
+/** every hit takes one of her hitpoints, whatever struck (owner, 2026-12-26); `dmg` is only how hard it is felt.
+ *  opts.beast: one of the four great ones (systems/leviathans.js) */
+export function hurtPlayer(dmg, opts) {
   const d = Math.max(1, Math.round(dmg));
-  state.hp -= d; rt.lastHit = rt.tNow; G.audio.play('hit');
-  rt.shake = Math.max(rt.shake, Math.min(1, 0.25 + d * 0.03)); rt.hitstop = Math.max(rt.hitstop || 0, 0.06 + Math.min(0.02, d * 0.001));   // weight by damage: 60 to 80 ms of stillness, a shake
+  state.hp -= 1; rt.lastHit = rt.tNow; G.audio.play('hit');
+  rt.shake = Math.max(rt.shake, Math.min(1, 0.4 + d * 0.03)); rt.hitstop = Math.max(rt.hitstop || 0, 0.06 + Math.min(0.02, d * 0.001));   // weight by damage: 60 to 80 ms of stillness, a shake
   $('hit').classList.add('on'); setTimeout(() => $('hit').classList.remove('on'), 140);
   if (state.hp / G.ship.mods.maxHp < 0.35) G.objectives.remark('lowhp', rt.dread);
-  if (state.hp <= 0) sinkPlayer();
+  if (state.hp <= 0) sinkPlayer(opts);
 }
 export function onHitEnemy(s, dmg, kind) {
   s.aware = true;   // fire on her and she knows (systems/danger.js)
@@ -251,8 +254,9 @@ export function onHitEnemy(s, dmg, kind) {
   coins(gold);
   if (state.stats.sunk === 1) chip('star', 'Skull figurehead');
 }
-export function sinkPlayer() {
-  if (foundersHere() && !onRoad(G.ship.pos.x, G.ship.pos.z)) { founder(); return; }   // on the Charter Road she is brought home instead (systems/charter.js)   // in the deepest water she founders, and the captain wakes at Tama (systems/deepseas.js)
+export function sinkPlayer(opts) {
+  const beast = !!(opts && opts.beast);   // a great one's kill: always back to the last harbour, never a foundering
+  if (!beast && foundersHere() && !onRoad(G.ship.pos.x, G.ship.pos.z)) { founder(); return; }   // on the Charter Road she is brought home instead (systems/charter.js)   // in the deepest water she founders, and the captain wakes at Tama (systems/deepseas.js)
   state.hp = G.ship.mods.maxHp;
   // what going under costs (owner, 2026-11-28: "a real cost for dying"): a third of the gold, everything in the hold, most of the stores,
   // and the crew's spirits
@@ -264,9 +268,10 @@ export function sinkPlayer() {
   state.story.mood = Math.max(0, (state.story.mood == null ? 0.7 : state.story.mood) - 0.3);
   rt.fire = 0; rt.boardT = 0;
   G.traffic.ships.filter((x) => x.hostile).forEach((x) => { x.hostile = false; x.engaged = false; });
-  const hs = nearby(G.world, G.ship.pos.x, G.ship.pos.z, 0, 1500, 'harbour').sort((a, b) => a.dist - b.dist)[0];
-  const home = havenHome() && Math.hypot(G.ship.pos.x - HAVEN.x, G.ship.pos.z - HAVEN.z) < 1200;   // Haven Hesk, once the works are done, is home port (systems/foghaven.js)
-  const tgt = home ? { x: HAVEN.x, z: HAVEN.z + HAVEN.r * 1.7, name: HAVEN.name } : hs ? { x: hs.d.x, z: hs.d.z + hs.d.r * 1.7, name: hs.d.name } : { x: 0, z: 0, name: 'Tama' };
+  // she is brought back to the last harbour she lay at (owner, 2026-12-26); Tama if she has lain at none
+  const last = G.world.desc(...(state.story.lastHarbour || '0,-1').split(',').map(Number)), berth = last && offPier(last);
+  const home = !beast && havenHome() && Math.hypot(G.ship.pos.x - HAVEN.x, G.ship.pos.z - HAVEN.z) < 1200;   // Haven Hesk, once the works are done, is home port (systems/foghaven.js)
+  const tgt = home ? { x: HAVEN.x, z: HAVEN.z + HAVEN.r * 1.7, name: HAVEN.name } : berth ? { x: berth.x, z: berth.z, name: last.name } : { x: 0, z: 0, name: 'Tama' };
   $('fade').classList.add('on');
   setTimeout(() => {
     G.ship.pos.set(tgt.x, 0, tgt.z); G.ship.heading = 0; G.ship.speed = 0; rt.camHeading = 0;
@@ -274,6 +279,9 @@ export function sinkPlayer() {
     (coins(-lost), hold ? chip('crate', `-${hold}`, { bad: true }) : 0, voice('A fisherman', `Easy, Captain. You were face down when I found you. This is ${tgt.name}.`)); G.refreshMods();
   }, 1100);
 }
+
+/** open water just off a harbour's pier */
+function offPier(d) { if (d.dockTh === undefined) return { x: d.x, z: d.z + d.r * 1.7 }; const r = shoreR(d, d.dockTh) + 26; return { x: d.x + Math.cos(d.dockTh) * r, z: d.z + Math.sin(d.dockTh) * r }; }
 
 /** boot code that ran at this point in main.js; main.js calls it in the same place */
 export function initStoryBeats() {

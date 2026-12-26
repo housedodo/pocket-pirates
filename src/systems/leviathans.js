@@ -28,13 +28,16 @@ import { cargo, GOODS } from './trade.js';
 import { repOf, bearingName } from '../jobs.js';
 import { gateRadius } from '../objectives.js';
 import { buildAngler, LURE } from '../anglerfish.js';
+import { hurtPlayer } from './storybeats.js';
 import { LAIRS } from '../lairs.js';
 import { greatFish } from '../greatfish.js';
 import { armsFight, harpoonFight, potFight } from '../leviathanfights.js';
 import { makeKraken, makeShark, makeCrab, TROPHY } from '../leviathanmodels.js';
 
 const PAY = 600, FEAST_DAYS = 3, CAST_R = 58, STRIKE_R = 46;
-const STRIKE_HURT = 0.18;   // of the hull's full strength: close in without the gear and any of them bites (owner, 2026-12-26)
+// close in without the gear and any of them bites: one hitpoint a strike, again every STRIKE_EVERY seconds while she stays, and the
+// last one sinks her (owner, 2026-12-26). STRIKE_EVERY is under the crew's mending time, so staying is death
+const STRIKE_EVERY = 10, STRIKE_DARK = 8;
 export const WAIT_DAYS = 2;
 const day = () => state.time > 0.25 && state.time < 0.76;
 const night = () => state.time > 0.8 || state.time < 0.21;
@@ -299,9 +302,9 @@ function tickOne(id, dt, t) {
     const k = B.solid / Math.max(1, d); S.x = lx + (S.x - lx) * k; S.z = lz + (S.z - lz) * k;
   }
   // without its gear, close to, it answers
-  if (!fishing && q.stage < 2 && here && !L.dark && d < STRIKE_R && !rt.boat && t - L.hitAt > 40) {
-    L.hitAt = t; L.dark = 30; rt.shake = Math.max(rt.shake || 0, 0.6); G.audio.play('thunder'); mara(id + '_strike');
-    state.hp = Math.max(1, state.hp - Math.round(G.ship.mods.maxHp * STRIKE_HURT)); rt.lastHit = rt.tNow;
+  if (!fishing && q.stage < 2 && here && !L.dark && d < STRIKE_R && !rt.boat && t - L.hitAt > STRIKE_EVERY) {
+    L.hitAt = t; L.dark = STRIKE_DARK; rt.shake = Math.max(rt.shake || 0, 0.6); G.audio.play('thunder'); mara(id + '_strike');
+    hurtPlayer(20, { beast: true });
     if (B.strikePart !== undefined) L.show = { kind: B.strikePart, t: 0 };
   }
 }

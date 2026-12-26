@@ -1294,6 +1294,7 @@ const logbook = new Logbook({ slip: () => slipInfo(), eta: (d) => etaText(d), ab
 const GLASS = new THREE.Color('#07030d');
 const _v = new THREE.Vector3();
 // the frame's fixed colours, made once (task R6: nothing is allocated per frame); _tc is scratch for a colour read from data
+const MEND_S = 30;   // seconds of peace to mend one plank
 const BANK_FAR = 48, BANK_NEAR = 4;   // how far you see deep in the Halved Isle's bank
 const C_WHITE = new THREE.Color(1, 1, 1), C_FOGWALL = new THREE.Color('#b8c0c4'), C_LOSTFOG = new THREE.Color('#c8ced0'), C_BEAM_DREAD = new THREE.Color('#ff50d0'),
   C_WAKE_NIGHT = new THREE.Color(0.35, 1, 0.9), C_WAKE_DREAD = new THREE.Color(1, 0.4, 0.95), _tc = new THREE.Color();
@@ -1515,7 +1516,9 @@ function frame() {
   dangerTick(dt); followerTick(dt);   // fire on deck, boarders; the follower in the deep (systems/danger.js)
   charterTick();   // the Charter Road's buoys, once all four charters are held (systems/charter.js)
   econTick(state, dt);
-  { const pork = life.meal(state) === 'pork'; if (live && rt.tNow - rt.lastHit > 12 && (weather.storm < 0.3 || pork) && state.hp < ship.mods.maxHp) state.hp = Math.min(ship.mods.maxHp, state.hp + dt * (pork ? 2 : 1)); }   // no mending in a storm
+  { const pork = life.meal(state) === 'pork';   // left in peace the crew mends a plank at a time; no mending in a storm
+    if (live && rt.tNow - rt.lastHit > 12 && (weather.storm < 0.3 || pork) && state.hp < ship.mods.maxHp) { rt.mendT = (rt.mendT || 0) + dt * (pork ? 2 : 1); if (rt.mendT >= MEND_S) { rt.mendT = 0; state.hp = Math.min(ship.mods.maxHp, state.hp + 1); } } else rt.mendT = 0; }
+  if (rt.modal === 'harbour' && rt.harbourIsl && rt.harbourIsl.desc.type === 'harbour') state.story.lastHarbour = rt.harbourIsl.desc.id;   // where she is brought back to if she goes under
   { // while Perrin's letter is being read about, Mara stays on screen even ashore or in the log: she is the tutorial
     const st = state.story, on = st.riddleLine === 'wait' || st.noteLine === 'wait' || (st.mateTail && objectives.mate.busy);
     if (!(st.riddleLine === 'wait' || st.noteLine === 'wait') && !objectives.mate.busy) st.mateTail = false; else if (st.riddleLine === 'done' || st.noteLine === 'done') st.mateTail = true;
@@ -1658,11 +1661,11 @@ function frame() {
   if (rt.modal === 'ship') { setText($('shGold'), state.gold); }
   if (debugEl.style.display === 'block') debugEl.textContent = `tris ${renderer.info.render.triangles} calls ${renderer.info.render.calls}  dread ${rt.dread.toFixed(2)} stage ${stage.index + 1} ${rt.forced !== null ? '(forced)' : '(auto)'}  time ${tod.clock}  pos ${ship.pos.x | 0},${ship.pos.z | 0}  spd ${ship.speed.toFixed(1)}  islands ${world.islands.size}${econLine()}`;
 
-  { // the hull is five planks: each one is a fifth of its strength; a damaged plank drains, so every hit shows
-    const frac = Math.max(0, state.hp / ship.mods.maxHp), key = Math.round(frac * 100);
+  { // the hull is one plank to a hitpoint (three at the start)
+    const max = ship.mods.maxHp, hp = clamp(state.hp, 0, max), key = hp * 100 + max;
     if (key !== rt.hullShown) {
-      const hit = rt.hullShown > key; rt.hullShown = key;
-      $('hptxt').innerHTML = `<span class="hp5${hit ? ' hurt' : ''}">${[0, 1, 2, 3, 4].map((i) => { const f = clamp(frac * 5 - i, 0, 1); return f >= 0.999 ? '<i class="on"></i>' : f <= 0.001 ? '<i class="off"></i>' : `<i class="part" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
+      const hit = hp < rt.hullHp; rt.hullShown = key; rt.hullHp = hp;
+      $('hptxt').innerHTML = `<span class="hp5${hit ? ' hurt' : ''}">${Array.from({ length: max }, (_, i) => `<i class="${i < Math.ceil(hp) ? 'on' : 'off'}"></i>`).join('')}</span>`;
       $('hpfill').parentNode.style.display = 'none';
     }
   }

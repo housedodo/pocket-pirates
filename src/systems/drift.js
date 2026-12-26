@@ -131,7 +131,7 @@ function findOf(P, x, z) {
     const text = P.text || bottleNote(r, stageOf(dread)), dark = stageOf(dread) >= 2;
     return { name: 'A bottle, corked', say: 'It came a long way, by the look of it.', icon: 'page', dark, apply: () => { state.notes.push({ text, dark }); return `Message in a bottle: "${text}"`; } };
   }
-  if (P.kind === 'plank') return { name: 'A seasoned plank', say: 'Sea-bleached, and sound.', icon: 'plank', apply: () => { state.hp = Math.min(100, state.hp + 8); return 'A sound plank, still pale. The crew fits it.'; } };
+  if (P.kind === 'plank') return { name: 'A seasoned plank', say: 'Sea-bleached, and sound.', icon: 'plank', apply: () => { state.hp = Math.min(G.ship.mods.maxHp, state.hp + 1); return 'A sound plank, still pale. The crew fits it.'; } };
   const loot = barrelLoot(r, dread);
   return { name: `A ${loot.name}`, say: 'Rolled in on the surf.', icon: 'goods', dark: loot.dark, apply: () => { state.gold += loot.value; return `Salvaged a ${loot.name} (+${loot.value} gold)`; } };
 }

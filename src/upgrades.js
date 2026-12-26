@@ -2,14 +2,15 @@
 export const UPGRADES = [
   { id: 'sails', name: 'Sails', text: ['Fine canvas: +12% top speed, bites better upwind', 'Double-stitched sails: +24% speed', 'Storm-silk sails: +36% speed, handles headwinds'] },
   { id: 'lantern', name: 'Lantern', text: ['Brass lantern: see 15% further at night and in fog', 'Lens lantern: see 30% further', 'Beacon lantern: 45% further, and keeps the dark back'] },
-  { id: 'hull', name: 'Hull', text: ['Oak reinforcement: +30 hull strength', 'Iron-banded hull: +60 hull strength', 'Ironwood hull: +90 hull strength'] },
+  { id: 'hull', name: 'Hull', text: ['Oak reinforcement: one more plank', 'Iron-banded hull: two more planks', 'Ironwood hull: three more planks'] },
 ];
 export const MAX_LEVEL = 3;
+export const HULL_HP = 3;   // what the Gull starts with; each hull level adds one
 // the card: what you start with, a pixel icon, and what a level opens up (shown as a tag)
 export const UP_CARD = {
   sails: { icon: 'sail', stock: 'Patched canvas', opens: { 1: 'The first wall of the sea', 3: 'With the lens lantern, the far fog wall' } },
   lantern: { icon: 'lamp', stock: 'A candle in a jar', opens: { 1: 'Holds more oil', 2: 'Cuts through fog banks; with hull or sails 3, the far fog wall' } },
-  hull: { icon: 'hull', stock: 'Old planks: 100 strength', opens: { 2: 'Takes the breakers at the Ribs; storms hurt less', 3: 'With the lens lantern, the far fog wall' } },
+  hull: { icon: 'hull', stock: 'Three old planks', opens: { 2: 'Takes the breakers at the Ribs; storms hurt less', 3: 'With the lens lantern, the far fog wall' } },
 };
 // the parts that were sold and are no more (owner, 2026-12-24): what was paid comes back, once (core/state.js)
 export const REFUND = { rudder: [100, 250, 500], spyglass: [100, 250, 500], crew: [150, 350, 700], cannons: [140, 320, 640] };
@@ -26,7 +27,7 @@ export function computeMods(lv) {
     digTime: 0.8,
     lootMul: 1.2,
     sailScale: 1 + 0.07 * (lv.sails || 0),
-    maxHp: 100 + 30 * (lv.hull || 0),
+    maxHp: HULL_HP + (lv.hull || 0),   // hitpoints, one plank on screen each; every hit takes one (owner, 2026-12-26)
     dmg: 14,
     reload: 1.9,
   };

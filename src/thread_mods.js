@@ -324,7 +324,7 @@ export function captainMod(hub) {
       if (n === 'sink') { tp.ended = 'sunk'; tp.stage = 'done'; api.setLook(tp.saved); api.addMark('salt'); api.refreshMods(); api.state.story.askedWho = true; api.after(4, () => api.say('Captain... who was that?')); return ''; }
       if (n === 'stay') { tp.ended = 'stayed'; tp.stage = 'done'; api.addMark('owed'); if (tp.signed) api.addMark('called'); api.refreshMods(); api.after(4, () => api.say('I will take the Gull home, Captain. Somebody should.')); return ''; }
     },
-    modAdjust(m) { if (tp.stage === 'aboard' || tp.ended === 'stayed') { m.speed *= 0.88; m.turn *= 0.85; m.maxHp += 60; } },
+    modAdjust(m) { if (tp.stage === 'aboard' || tp.ended === 'stayed') { m.speed *= 0.88; m.turn *= 0.85; m.maxHp += 2; } },
     clue: () => 'The shipwright says there is a name scratched inside your hull. Not the Gull. Somebody left it.',
   };
 }
