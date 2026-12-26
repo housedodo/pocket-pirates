@@ -13,7 +13,8 @@ export const lite = (c, k = 1.4) => new THREE.Color(c).multiplyScalar(k);
 export function landShore(d, th) {
   const [u, v] = toPier(d, Math.cos(th), Math.sin(th));
   let best = 4;
-  for (const { cx, cz, rx, rz } of d.land) {
+  for (const { cx, cz, rx, rz, hole } of d.land) {
+    if (hole) continue;
     const a = u * u / (rx * rx) + v * v / (rz * rz), b = -2 * (u * cx / (rx * rx) + v * cz / (rz * rz)), c = cx * cx / (rx * rx) + cz * cz / (rz * rz) - 1, q = b * b - 4 * a * c;
     if (q >= 0) best = Math.max(best, (-b + Math.sqrt(q)) / (2 * a));
   }
@@ -23,7 +24,9 @@ export function landShore(d, th) {
 export function landHeight(d, lx, lz) {
   const [px, pz] = toPier(d, lx, lz);
   let h = -1.6;
-  for (const { cx, cz, rx, rz, h: top, edge = 0.82, sink = 0.15 } of d.land) {
+  for (const { cx, cz, rx, rz, hole } of d.land) if (hole && Math.hypot((px - cx) / rx, (pz - cz) / rz) < 1) return h;   // a pool inside the land
+  for (const { cx, cz, rx, rz, h: top, edge = 0.82, sink = 0.15, hole } of d.land) {
+    if (hole) continue;
     const q = Math.hypot((px - cx) / rx, (pz - cz) / rz), y = top - sink;
     h = Math.max(h, q < edge ? y : y - (q - edge) / (1 - edge) * (top + 1.2));
   }

@@ -1,6 +1,6 @@
 // Every island its own name (owner, 2026-12-25: "give every island its own name and keep the worn down names far out"). The names
 // world.js rolls repeat and sound alike, so on the world of seed 1337 these replace them, by cell. Near home: a word no other place
-// has. Far out: one of those words with letters rubbed away. Harbours and hand-made places keep their names (but the second Monia).
+// has. Far out: one of those words with letters rubbed away. Harbours and hand-made places keep their names (but the second Monia, now Shipwreck Cove).
 export const ISLE_NAMES = {
   '-21,3': 'Little Rvel',
   '-20,9': 'Isle of Abaco',
@@ -192,7 +192,7 @@ export const ISLE_NAMES = {
   '13,-7': 'Little Brel',
   '13,-1': 'Cay Garnet',
   '13,1': 'Little Moay',
-  '13,7': 'Harbour Anvil',
+  '13,7': 'Shipwreck Cove',
   '13,12': 'Rest of Gore',
   '13,16': 'The Pimno',
   '14,-8': 'The Codr',

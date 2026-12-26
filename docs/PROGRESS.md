@@ -3677,3 +3677,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-25: four more hand-laid harbours, from the owner's pictures
 - Isle of Tamia (crag, round thatched houses, lighthouse on its own stack, rope bridge), Port Velay (three cays and bridges), Little Belll (green village, bell tower), The Sai (sand, tents, windmill). `handland.js`: coasts made of ellipses (`d.land`, which also replaces the old city's `d.crag`) and the shared pieces.
 - Checked: build, day and dread screenshots, mooring and harbour menu at all four, spacing checks (unchanged). Not checked: feel under sail between the three cays, the lighthouse beam at night, mending the broken markets at Port Velay and The Sai, old saves moored at these piers.
+
+## 2026-12-26: three more hand-laid harbours, from the owner's pictures
+- Isle of Sli (salt terraces, red rock, timber windmill), Shipwreck Cove (renamed from Harbour Anvil: a great ship on the sand, coral rock), Little Fen (stone columns round a pool, lighthouse). `handland.js` coasts can now have a `hole` (the pool).
+- Checked: build, day and dread screenshots, mooring and harbour menu at all three, spacing checks (unchanged). Not checked: feel under sail, the lighthouse beam at night, old saves moored at these piers or holding the old name.

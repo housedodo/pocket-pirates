@@ -7,6 +7,9 @@ import { buildRockCay } from './rockcay.js';
 import { buildThreeCays } from './threecays.js';
 import { buildBellIsle } from './bellisle.js';
 import { buildTentCay } from './tentcay.js';
+import { buildSaltPans } from './saltpans.js';
+import { buildShipCove } from './shipcove.js';
+import { buildBasaltRing } from './basaltring.js';
 
 // VILLAGE STYLES: every harbour (except Tama, which stays the classic) gets one of nine looks, so villages can be told apart at a glance:
 // its own island outline, ground, palette, house shapes, street plan, landmark and plants. Picked from the seed (`styleOf`).
@@ -232,6 +235,9 @@ export const STYLE_DEF = {
   threecays: { name: 'Three cays', shapes: ['flat'], ground: ['#d8c28a', '#c8b27a'], rMul: 1, lobeMul: 1, build: buildThreeCays },
   bellisle: { name: 'Bell village', shapes: ['flat'], ground: ['#d8c28a', '#c8b27a'], rMul: 1, lobeMul: 1, build: buildBellIsle },
   tentcay: { name: 'Tent camp', shapes: ['flat'], ground: ['#e6cc90', '#d8be82'], rMul: 1, lobeMul: 1, build: buildTentCay },
+  saltpans: { name: 'Salt terraces', shapes: ['flat'], ground: ['#ecd8d0', '#d8c0b8'], rMul: 1, lobeMul: 1, build: buildSaltPans },
+  shipcove: { name: 'Wreck town', shapes: ['flat'], ground: ['#e6cc90', '#d8be82'], rMul: 1, lobeMul: 1, build: buildShipCove },
+  basaltring: { name: 'Stone ring', shapes: ['flat'], ground: ['#6e6c78', '#585662'], rMul: 1, lobeMul: 1, build: buildBasaltRing },
   classic: { name: 'Painted town', shapes: ['flat'], ground: null, rMul: 1, lobeMul: 1 },
 
   fishing: {

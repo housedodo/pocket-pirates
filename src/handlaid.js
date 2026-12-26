@@ -9,6 +9,9 @@ import { shapeRockCay, rockPlaces } from './rockcay.js';
 import { shapeThreeCays, threeCaysPlaces } from './threecays.js';
 import { shapeBellIsle, bellPlaces } from './bellisle.js';
 import { shapeTentCay, tentPlaces } from './tentcay.js';
+import { shapeSaltPans, saltPlaces } from './saltpans.js';
+import { shapeShipCove, shipPlaces } from './shipcove.js';
+import { shapeBasaltRing, basaltPlaces } from './basaltring.js';
 
 export const HANDLAID = {
   '10,8': { style: 'millcay', shape: shapeMillCay, places: millPlaces },   // Haven Calell (Free Cays)
@@ -19,6 +22,9 @@ export const HANDLAID = {
   '-3,5': { style: 'threecays', shape: shapeThreeCays, places: threeCaysPlaces },   // Port Velay (Reef)
   '16,-1': { style: 'bellisle', shape: shapeBellIsle, places: bellPlaces },   // Little Belll (Free Cays)
   '-7,12': { style: 'tentcay', shape: shapeTentCay, places: tentPlaces },   // The Sai (Reef)
+  '13,-3': { style: 'saltpans', shape: shapeSaltPans, places: saltPlaces },   // Isle of Sli (Free Cays)
+  '13,7': { style: 'shipcove', shape: shapeShipCove, places: shipPlaces },   // Shipwreck Cove (Free Cays)
+  '0,-15': { style: 'basaltring', shape: shapeBasaltRing, places: basaltPlaces },   // Little Fen (Crown)
 };
 export { millMound };
 export { landShore, landHeight } from './handland.js';
