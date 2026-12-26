@@ -1,6 +1,6 @@
 # What the change does to play
 
-b52fb17 against b52fb17+ with uncommitted changes. 520 objects and places measured.
+b956787 against b956787+ with uncommitted changes. 520 objects and places measured.
 
 Changed files: src/leviathanmodels.js, src/systems/leviathans.js
 

@@ -30,6 +30,7 @@ import { gateRadius } from '../objectives.js';
 import { buildAngler, LURE } from '../anglerfish.js';
 import { hurtPlayer } from './storybeats.js';
 import { LAIRS } from '../lairs.js';
+import { waveHeight } from '../ocean.js';
 import { greatFish } from '../greatfish.js';
 import { armsFight, harpoonFight, potFight } from '../leviathanfights.js';
 import { makeKraken, makeShark, makeCrab, TROPHY } from '../leviathanmodels.js';
@@ -58,6 +59,9 @@ function makeGlow() {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
   s.visible = false; s.renderOrder = 5; scene.add(s); return s;
 }
+
+// where the drawn sea stands, for what breaks it
+const sea = (t) => (x, z) => waveHeight(x, z, t, rt.seaWave);
 
 // ------------------------------------------------------------ the four
 /** each: at its harbour, lair, gear and words, and how it lies on the water (roam: not on the line; fight; tow; beach) */
@@ -107,19 +111,19 @@ export const BEASTS = {
     before: ['Something plucked the steering oar out of my hands. On a flat sea.', 'The pearl boats stay in. Ask them why and they look at the water.', 'My nets come up in knots no hand could tie.'],
     after: ['The divers are down again. Singing as they go.', 'Best thing I ever ate, and I ate it three days running.', 'Not one knot in my nets since. Not one.'],
     make: makeKraken,
-    roam(L, { t, S, lx, lz, d }) {   // the tips of its arms stand about; now and then the head comes up
+    roam(L, { t, S, lx, lz, d }) {   // its arms stand about on the water; now and then they rear
       if (d >= this.see) return false;
       const c = (t % 22) / 22, up = c < 0.45 ? Math.sin(c / 0.45 * Math.PI) : 0;
-      place(L, lx, lz, Math.atan2(S.x - lx, -(S.z - lz)), -3, 0);
-      L.obj.userData.move(t, 0.15 + up * 0.4, up); return true;
+      place(L, lx, lz, Math.atan2(S.x - lx, -(S.z - lz)), 0, 0);
+      L.obj.userData.move(t, 0.15 + up * 0.5, 0.75 + 0.25 * up, 0, sea(t)); return true;
     },
     fight(L, { S, h, t, F, k }) {
       const rx = Math.cos(h), rz = Math.sin(h), x = S.x + rx * 26 + Math.sin(L.fight * 0.7) * 3, z = S.z + rz * 26 + Math.cos(L.fight * 0.9) * 3;
-      place(L, x, z, h - Math.PI / 2, -4 + 3 * k + Math.sin(L.fight * 2) * 0.6, 0);
-      L.obj.userData.move(t, F && F.arms && F.arms.length > 1 ? 1 : 0.7, 0.55 + 0.45 * k); return { x: x - rx * 6, z: z - rz * 6 };
+      place(L, x, z, h - Math.PI / 2, Math.sin(L.fight * 2) * 0.4, 0);
+      L.obj.userData.move(t, F && F.arms && F.arms.length > 1 ? 1 : 0.7, 0.8 + 0.2 * k, 0, sea(t)); return { x: x - rx * 6, z: z - rz * 6 };
     },
-    tow(L, { S, h, t }) { place(L, S.x - Math.sin(h) * 30, S.z + Math.cos(h) * 30, h, -2.4 + Math.sin(t * 1.3) * 0.3, 0); L.obj.userData.move(t * 0.2, 0, 0.3); },
-    beach: { y: -3.5, roll: 0.5 },
+    tow(L, { S, h, t }) { place(L, S.x - Math.sin(h) * 30, S.z + Math.cos(h) * 30, h, Math.sin(t * 1.3) * 0.2, 0); L.obj.userData.move(t * 0.2, 0, 1, 1); },
+    beach: { y: 0.4, roll: 0 },
     trophy(B, y) { TROPHY.kraken(B, -4.6, y, 9); },
   },
   shark: {
@@ -370,7 +374,7 @@ function feastTick(id, q, L) {
     const back = th + Math.PI, r = shoreR(b, back) + 9;
     place(L, b.x + Math.cos(back) * r, b.z + Math.sin(back) * r, th - Math.PI / 2 + 1.57, B.beach.y, 0, B.beach.roll);
   }
-  if (L.obj.userData.move) L.obj.userData.move(0, 0);
+  if (L.obj.userData.move) L.obj.userData.move(0, 0, 1, 1);   // the kraken lies dead on the water
 }
 function buildFeast(beast, d, on) {
   const B = new Builder(), turn = Math.PI / 2 - d.dockTh, y = 0.9;

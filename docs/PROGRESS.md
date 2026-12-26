@@ -3728,3 +3728,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-26: documents brought up to date, and main
 - README, DESIGN, STYLE, ROADMAP, the owner's guide (text and page), the writer's list, both artbooks (a spread for the great ones) and
   the story file now match the game: parts are built, three hitpoints, the four great ones. Dated audits and proposals are left as written.
+
+## 2026-12-26: the kraken is its arms
+- The kraken rebuilt to the owner's picture and rig (`KrakenRoot > ArmPivot_0..7 > Seg_0..4`, their lengths and radii, the root scaled
+  2.2): no head or hood. Four poses, froth riding the swell at each arm, arms flat on the water when towed and beached. The trophy (an
+  arm on a drying frame) is unchanged. Seen in a headless browser; motion not judged by hand.

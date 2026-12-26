@@ -1,7 +1,7 @@
 // The other three leviathans (owner, 2026-12-26, from their three design sheets; systems/leviathans.js): the kraken, the great shark and the
 // colossal crab, in the manner of the great anglerfish (anglerfish.js): +x out of the head, y from the water the body is built round, z to the
 // sides. Each comes as a group of meshes so it can move: move(group, t, k) sways arms, works jaws and tail or lifts claws, k 0..1 how roused it
-// is (the kraken also takes how far its head is up). The trophy of each is what hangs at its harbour for good.
+// is (the kraken also takes how far it is up and whether it lies dead). The trophy of each is what hangs at its harbour for good.
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -49,91 +49,100 @@ function plate(A, pts, t, col) {
   A.orient(null);
 }
 
-// ------------------------------------------------------------ the kraken: a tall leaning hood with two fins, a heavy brow, amber eyes, a black beak
-const HIDE = ['#83303f', '#762a39', '#8f3a48'], KDARK = '#4c1a28', SUCK = '#e89c94', PALE = '#c86a70', BEAK = '#26242a', AMBER = '#ffb640';
-/** [height, lean along x, half depth, half width] up the head and hood */
-const HOOD = [[-4, 0, 4.6, 4.6], [0, 0.3, 6, 6.2], [3, 0.5, 5.8, 6], [5.6, 0, 4.4, 4.6], [9, -1.2, 5.2, 5.4], [13, -2.7, 4.8, 4.9], [17, -4.3, 3.5, 3.6], [21, -5.9, 1.9, 2], [24.5, -7.2, 0.15, 0.15]];
-const hoodAt = (y) => {
-  let i = 0; while (i < HOOD.length - 2 && HOOD[i + 1][0] < y) i++;
-  const a = HOOD[i], b = HOOD[i + 1], f = (y - a[0]) / (b[0] - a[0]);
-  return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * f);
+// ------------------------------------------------------------ the kraken: eight arms standing out of the sea, and no more of it to be seen
+// (owner, 2026-12-26, their picture and rig): KrakenRoot (at the waterline) > ArmPivot_0..7 (yaw round the middle) > Seg_0 > .. > Seg_4,
+// each segment the child of the one below, so a bend carries on to the tip. An arm bends in its own x/y plane; a positive bend curls it
+// toward the middle, the side its suckers are on.
+const HIDE = ['#8c2c3e', '#7c2536', '#9a3547'], PALE = '#d4747a', SUCK = '#f2b8b0', PIT = '#c25a68', FOAM = ['#eef4f4', '#d8e8ea'];
+/** [length, radius at the root, radius at the far end] */
+const SEGS = [[2, 0.9, 0.75], [2, 0.75, 0.6], [1.8, 0.6, 0.42], [1.6, 0.42, 0.25], [1.2, 0.25, 0.08]];
+const SIZE = 2.2;   // the whole rig, against the ship: an arm stands about 19 long
+/** the shapes of the owner's picture: the bend at each of the five joints, and how far under the water the root is */
+const POSE = {
+  rear: { bend: [-0.12, -0.3, 0.4, 0.85, 1.35], sink: 0.8 },    // tall, its end hooked over
+  curl: { bend: [-0.2, 0.5, 0.95, 1.3, 1.5], sink: 2.6 },       // a tight coil, low on the water
+  arch: { bend: [-0.45, 0.75, 1.0, 0.95, 0.7], sink: 1.2 },     // up and over, back into the sea
+  snake: { bend: [-1.45, -0.22, 0.12, 0.3, 0.75], sink: 0.15 },  // lying along the top, the tip lifted
 };
-const hoodPoint = (y, a, out = 0) => { const [x, d, w] = hoodAt(y); return [x + Math.cos(a) * (d + out), y, Math.sin(a) * (w + out)]; };
-function krakenHead() {
-  const A = clean(), N = 10;
-  const rows = HOOD.map((s) => Array.from({ length: N }, (_, k) => hoodPoint(s[0], k / N * Math.PI * 2)));
-  for (let i = 0; i + 1 < rows.length; i++) {
-    A.orient([(HOOD[i][1] + HOOD[i + 1][1]) / 2, (HOOD[i][0] + HOOD[i + 1][0]) / 2, 0]);
-    for (let k = 0; k < N; k++) { const j = (k + 1) % N; A.quad(rows[i][k], rows[i][j], rows[i + 1][j], rows[i + 1][k], HIDE[(i + (k >> 1)) % 3]); }
-  }
-  A.orient(null);
-  // the two fins at the peak
-  for (const s of [-1, 1]) plate(A, [hoodPoint(24.2, s * Math.PI / 2), [-9.4, 23, s * 6], [-8.2, 18, s * 10.4], [-5.8, 15, s * 7.4], hoodPoint(13.8, s * Math.PI / 2, -0.3)], 0.55, HIDE[2]);
-  // warts like old barnacles, on the hood
-  for (const [y, a] of [[18.5, 0.5], [15.5, -0.9], [13, 0.2], [11.5, 1.5], [10, -0.4], [12, -1.9], [16, 2.3], [9, 2.8], [8, 0.9], [14, -2.8], [19, -2.2], [8.6, -1.5]]) {
-    const p = hoodPoint(y, a, -0.15), o = unit([Math.cos(a), 0.25, Math.sin(a)]), r = 0.55 + ((y * 7) % 3) * 0.14;
-    beam(A, p, add(p, o, 0.45), r, r * 0.72, '#d0bc9c', 6, TILE.white); beam(A, add(p, o, 0.4), add(p, o, 0.55), r * 0.36, r * 0.3, '#5a4038', 5);
-  }
-  // the brow: two heavy ridges falling to a point between the eyes, and the amber slits under them
-  for (const s of [-1, 1]) {
-    tube(A, [[6.6, 3.9, s * 0.3], [6.9, 5, s * 2.2], [5.6, 6.5, s * 4.9], [2.6, 7, s * 5.6]], [0.75, 1.05, 0.9, 0.25], 6, () => KDARK, [1, 0, 0]);
-    const e = [[7.1, 2.3, s * 1], [7, 3.6, s * 1.6], [6, 5.2, s * 4.5], [5.9, 3.3, s * 4.6], [6.7, 2, s * 2.8]];
-    A.doubleSided = true; for (let i = 1; i + 1 < e.length; i++) A.tri(e[0], e[i], e[i + 1], AMBER, TILE.glow); A.doubleSided = false;
-    beam(A, [7.2, 2.8, s * 2.7], [6.9, 4.15, s * 3], 0.24, 0.24, '#1a0c10', 4);
-    tube(A, [[6.1, 2.3, s * 1], [5.9, 2, s * 2.6], [4.9, 3, s * 4.4]], [0.5, 0.6, 0.25], 5, () => HIDE[2], [1, 0, 0]);
-  }
-  // the hooked beak, low in front, and the lower one under it
-  tube(A, [[5.2, 2.6, 0], [7.4, 2.2, 0], [8.8, 0.8, 0], [8.7, -1.0, 0], [7.9, -2.0, 0]], [1.35, 1.35, 1.0, 0.55, 0.05], 6, (k) => (k % 3 ? BEAK : '#3a3840'));
-  tube(A, [[5.2, -0.4, 0], [6.8, -1.0, 0], [7.5, -0.3, 0]], [0.9, 0.7, 0.05], 5, () => '#3a3238');
-  return mesh(A);
-}
-/** the skirt of web between the arms' roots */
-function krakenWeb() {
-  const A = clean(), N = 8;
-  const at = (i, r, y) => { const a = i / N * Math.PI * 2; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
-  A.doubleSided = true;
-  for (let i = 0; i < N; i++) {
-    const h0 = at(i + 0.5, 4.2, 0.2), h1 = at(i + 1.5, 4.2, 0.2), r0 = at(i + 0.5, 11, -1.6), r1 = at(i + 1.5, 11, -1.6), dip = at(i + 1, 8, -1.8);
-    A.tri(h0, r0, dip, PALE); A.tri(h0, dip, h1, HIDE[1]); A.tri(h1, dip, r1, PALE);
-  }
-  A.doubleSided = false;
-  return mesh(A);
-}
-/** one arm, rooted at the origin: out along +x over the water, then rearing and curling over */
-function arm(seed, len) {
-  const A = clean();
-  const turn = [-0.3, -0.2, -0.08, 0.06, 0.24, 0.48, 0.85, 1.3, 1.85, 2.5, 3.2, 4.0, 4.7];
-  const seg = [2, 2, 2, 1.9, 1.8, 1.7, 1.55, 1.35, 1.15, 0.95, 0.75, 0.55, 0.4].map((v) => v * len / 18);
-  const pts = [[0, 0, 0]], radii = [2.3];
-  turn.forEach((a, i) => { pts.push(add(pts[i], [Math.cos(a), Math.sin(a), Math.sin(i * 0.5 + seed) * 0.16], seg[i])); radii.push(2.3 * Math.pow(1 - (i + 1) / (turn.length + 0.6), 0.85) + 0.1); });
-  const frames = tube(A, pts, radii, 8, (k, i, up) => (up < -0.5 ? PALE : HIDE[(i + seed) % 3]));
-  // the suckers, two rows along the underside
-  for (let i = 2; i + 1 < frames.length; i++) {
-    const f = frames[i], g = frames[i + 1];
-    for (const [t, side] of [[0.15, 1], [0.6, -1]]) {
-      const r = f.r + (g.r - f.r) * t, c = add(f.p, sub(g.p, f.p), t), o = unit(add([-f.u[0], -f.u[1], -f.u[2]], f.v, side * 0.45));
-      beam(A, add(c, o, r * 0.82), add(c, o, r * 1.14), r * 0.36, r * 0.26, SUCK, 6); beam(A, add(c, o, r * 1.12), add(c, o, r * 1.18), r * 0.13, r * 0.1, '#8a3a44', 4);
+/** [pose, distance from the middle, turn off the even eighth, size]: no two alike, so it is never a ring */
+const ARMS = [['rear', 5.4, 0.1, 1.15], ['snake', 4.6, -0.2, 1], ['arch', 6.2, 0.15, 0.95], ['curl', 7, -0.05, 1], ['rear', 4.4, -0.18, 0.9], ['arch', 5, 0.22, 1.05], ['curl', 6.4, -0.12, 0.9], ['snake', 5.6, 0.08, 1.1]];
+/** one segment, standing on its own origin along +y: six flat sides, the inner two pale, two staggered rows of suckers */
+function segment(i) {
+  const A = clean(), [len, r0, r1] = SEGS[i], N = 6, lap = r0 * 0.28;   // it runs a little past both joints, so a bend never gapes
+  const at = (k, y, r) => { const a = (k + 0.5) / N * Math.PI * 2 + Math.PI / 6; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
+  const rows = [[-lap, r0 * 0.92], [len * 0.45, (r0 + r1) / 2 * 1.08], [len + lap * 0.6, r1 * 0.95]];
+  for (let j = 0; j < 2; j++) {
+    A.orient([0, (rows[j][0] + rows[j + 1][0]) / 2, 0]);
+    for (let k = 0; k < N; k++) {
+      const p = at(k, rows[j][0], rows[j][1]), q = at(k + 1, rows[j][0], rows[j][1]), u = at(k, rows[j + 1][0], rows[j + 1][1]), v = at(k + 1, rows[j + 1][0], rows[j + 1][1]);
+      const inner = (p[0] + q[0]) / 2 < -rows[j][1] * 0.6;
+      A.tri(p, q, v, inner ? PALE : HIDE[(i + j + k) % 3]); A.tri(p, v, u, inner ? PALE : HIDE[(i + k + 2) % 3]);
     }
+  }
+  A.orient([0, len / 2, 0]);
+  for (let k = 0; k < N; k++) { A.tri(at(k, -lap, r0 * 0.92), at(k + 1, -lap, r0 * 0.92), [0, -lap, 0], HIDE[1]); A.tri(at(k, rows[2][0], rows[2][1]), at(k + 1, rows[2][0], rows[2][1]), [0, rows[2][0], 0], i === 4 ? HIDE[2] : HIDE[0]); }
+  A.orient(null);
+  const n = i === 4 ? 2 : 3;
+  for (let j = 0; j < n; j++) for (const side of [-1, 1]) {
+    const f = (j + (side > 0 ? 0.3 : 0.72)) / n, y = f * len, r = r0 + (r1 - r0) * f, c = [-r * 0.82, y, side * r * 0.36], o = unit([-1, 0, side * 0.3]);
+    beam(A, c, add(c, o, r * 0.3), r * 0.34, r * 0.28, SUCK, 6); beam(A, add(c, o, r * 0.28), add(c, o, r * 0.34), r * 0.13, r * 0.1, PIT, 4);
+  }
+  return A.geometry();
+}
+/** broken water where an arm goes through the top: a few uneven lumps */
+function foam(seed, r) {
+  const A = clean();
+  for (let i = 0; i < 16; i++) {   // low froth close in, and a few drops thrown higher
+    const a = i * 2.4 + seed, d = r * (1.0 + ((i * 7 + seed) % 5) * 0.26), w = r * (0.45 + ((i * 3 + seed) % 4) * 0.22);
+    A.box(Math.cos(a) * d, -0.15, Math.sin(a) * d * 0.8, w, 0.3 + ((i + seed) % 3) * 0.16, w * 0.7, FOAM[i % 2], TILE.white);
+    if (i % 4 === 1) A.box(Math.cos(a) * d * 1.1, 0.55 + ((i + seed) % 3) * 0.25, Math.sin(a) * d, r * 0.2, r * 0.2, r * 0.2, FOAM[0], TILE.white);
   }
   return mesh(A);
 }
 export function makeKraken() {
-  const g = new THREE.Group(), head = krakenHead(); g.add(head, krakenWeb());
-  const arms = [];
-  for (let i = 0; i < 8; i++) {
-    const a = (i + 0.5) / 8 * Math.PI * 2, m = arm(i, i % 2 ? 22 : 27);
-    m.position.set(Math.cos(a) * 4.4, -0.6, Math.sin(a) * 4.4); m.rotation.y = -a; g.add(m); arms.push(m);
-  }
-  /** k: how high the arms go and how hard they sway; rise: 0 the head is down, 1 all of it up */
-  g.userData.move = (t, k = 0.3, rise = 1) => {
-    head.position.y = -17 * (1 - rise);
+  const root = new THREE.Group(); root.name = 'KrakenRoot'; root.scale.setScalar(SIZE);
+  const geo = SEGS.map((_, i) => segment(i));
+  const arms = ARMS.map(([kind, dist, off, size], i) => {
+    const a = i / 8 * Math.PI * 2 + off, pivot = new THREE.Group(); pivot.name = `ArmPivot_${i}`;
+    pivot.position.set(Math.cos(a) * dist, 0, Math.sin(a) * dist); pivot.rotation.y = -a; pivot.scale.setScalar(size); root.add(pivot);
+    let at = pivot;
+    const segs = SEGS.map((_, j) => { const m = new THREE.Mesh(geo[j], mats.props); m.name = `Seg_${j}`; m.position.y = j ? SEGS[j - 1][0] : 0; at.add(m); at = m; return m; });
+    // where this shape goes through the water, walked out from the root: foam there
+    let x = 0, y = -POSE[kind].sink * size, turn = 0; const splashes = [];
+    SEGS.forEach(([len, r0, r1], j) => {
+      turn += POSE[kind].bend[j];
+      const nx = x - Math.sin(turn) * len * size, ny = y + Math.cos(turn) * len * size;
+      if ((y < 0) !== (ny < 0)) { const f = y / (y - ny), m = foam(i * 3 + splashes.length, (r0 + r1) / 2 * size), px = x + (nx - x) * f;
+        m.position.set(pivot.position.x + Math.cos(a) * px, 0, pivot.position.z + Math.sin(a) * px); m.rotation.y = -a; root.add(m); splashes.push(m); }
+      x = nx; y = ny;
+    });
+    return { kind, size, pivot, segs, splashes, yaw: -a };
+  });
+  const mix = (a, b, f) => a + (b - a) * f;
+  const spot = new THREE.Vector3();
+  /** k: how roused it is (the arms stand up and thrash); rise: 0 all of it under, 1 up; flat: 1 dead, lying on the water;
+   *  sea(x, z): how high the water stands there, so the splashes ride on it */
+  root.userData.move = (t, k = 0.3, rise = 1, flat = 0, sea = null) => {
+    root.updateMatrixWorld();
+    const up = Math.max(0, Math.min(1, (k - 0.3) / 0.7));
     arms.forEach((m, i) => {
-      const lift = Math.max(0, k - 0.3) * (i % 2 ? 1.5 : 0.85);
-      m.rotation.set(Math.sin(t * (0.9 + k * 2) + i * 2.1) * (0.06 + k * 0.1), m.rotation.y, lift + Math.sin(t * (0.7 + k * 1.6) + i * 1.3) * (0.07 + k * 0.16), 'YXZ');
-      m.position.y = -0.6 + Math.sin(t * 0.6 + i * 1.7) * (0.4 + k);
+      const P = POSE[m.kind], lift = up * (i % 2 ? 0.75 : 0.45), F = POSE.snake;
+      m.segs.forEach((s, j) => {
+        const bend = mix(mix(P.bend[j], POSE.rear.bend[j], lift), F.bend[j], flat);
+        const sway = Math.sin(t * (0.9 + k * 1.8) - j * 0.75 + i * 1.7) * (0.04 + k * 0.1) * (0.4 + j * 0.3) * (1 - flat * 0.7);
+        s.rotation.z = bend + sway;
+        s.rotation.x = Math.sin(t * (0.6 + k) - j * 0.6 + i * 2.3) * (0.03 + k * 0.05) * (1 - flat);
+      });
+      m.pivot.rotation.y = m.yaw + Math.sin(t * 0.35 + i * 1.3) * 0.12 * (1 - flat);
+      m.pivot.position.y = -mix(mix(P.sink, POSE.rear.sink, lift), F.sink, flat) * m.size + Math.sin(t * 0.6 + i * 1.7) * 0.18 - (1 - rise) * 7;
+      for (const w of m.splashes) {
+        w.visible = rise > 0.6 && !flat; w.scale.setScalar(1 + Math.sin(t * 3 + i) * 0.07 + up * 0.25);
+        if (sea) { w.getWorldPosition(spot); w.position.y = (sea(spot.x, spot.z) + 0.1 - root.position.y) / SIZE; }
+      }
     });
   };
-  return g;
+  root.userData.move(0, 0, 1, 1);
+  return root;
 }
 
 // ------------------------------------------------------------ the great shark: a deep slate body, white belly, a tall ragged fin, somebody's harpoon

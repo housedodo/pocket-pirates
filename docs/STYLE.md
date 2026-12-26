@@ -186,8 +186,9 @@ purple and magenta cosmic horror as dread rises.
 - The **great anglerfish** (`anglerfish.js`, from the owner's six views): slate-blue faceted body, paler belly, needle teeth, pale eyes,
   olive fins, the lit lure on a reddish stalk; about five times the Gull. At sea it is a light; only its lure, fins or tail break the
   surface until it is landed.
-- The **kraken, great shark and colossal crab** (`leviathanmodels.js`, from the owner's three design sheets): a wine-red squid hood with
-  two fins, amber eyes and eight curled arms; a slate-blue shark with a white belly, a torn tall fin and a broken harpoon; a
+- The **kraken, great shark and colossal crab** (`leviathanmodels.js`, from the owner's designs): the kraken is eight wine-red arms
+  standing out of the sea and nothing else: five faceted six-sided joints each, pale pink inside with two rows of suckers, white froth
+  where each breaks the water; no head is ever seen. The others: a slate-blue shark with a white belly, a torn tall fin and a broken harpoon; a
   rust-orange crab whose shell is a little isle (moss, boulders, a dead bush, an oar). Trophies: an arm on a drying frame, the jaws on a
   post, a claw on a stone block. Far bigger than the Gull; faceted, no eyes that follow, nothing explained.
 
