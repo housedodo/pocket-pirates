@@ -3709,4 +3709,5 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - **Open water:** `lairs.js`; `world.js` leaves out small wild islands within 480 of a lair (harbours and hand-made places were never
   that close). Nearest land 451 to 510; on a clear day one far silhouette can show. `scripts/lair_checks.mjs`.
 - Checked: build; `fishgame_checks` (sharp hands 61 to 87%, slow 1 to 22%, mash and hold never); the kraken, shark and crab from
-  hearing to the delivery, in a headless browser (the fights' wins forced); pictures from each lair. Not played by hand.
+  hearing to the delivery, in a headless browser (the fights' wins forced); pictures from each lair; smoke passed. Not played by hand.
+- Workshop report: 29 small wild islands are gone (the open water). An old save's treasure map or chart mark may point at one.
