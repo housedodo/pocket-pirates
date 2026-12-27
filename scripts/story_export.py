@@ -61,7 +61,7 @@ CODES = {  # source file -> (ID code, what it holds)
     'systems/sealog.js': ('SEA', 'seen at sea: the sketches in the Ship\'s book'),
     'ghostships.js': ('GHO', 'the six ghost ships: the Ship\'s book page and Mara\'s line'),
     'newspaper.js': ('NEWS', 'the Friday paper'),
-    'regionpaper.js': ('NEWS', 'the Friday paper by sea'),
+    'regionpaper.js': ('RNEWS', 'the Friday paper by sea'),
     'clues.js': ('CLUE', 'the clue log lines, in another hand (CL-T-* are drafts)'),
     'maralines.js': ('MARA', 'what Mara says where nobody else is there (docs/MARA_MOMENTS.md)'),
     'customs.js': ('CUST', 'regional customs: sayings, sights on the quay, Mara by region (the lore bible, drafts)'),

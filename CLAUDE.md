@@ -34,6 +34,8 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
   water, which runs a higher swell; crowding caps. **Decorations past the shore are solid by themselves** (`src/decosolid.js`).
 - **The seas are two pairs of opposites** (2026-12-27): Crown (luxury, strict) against Reef (smuggling); Free Cays (no rules of right and
   wrong, carefree, much hidden) against Lantern. Built for Lantern only (`systems/vigil.js`): the vigil and the watched water.
+- **Quaysides and papers are by sea** (2026-12-27): `quaykit.js` (pier, the four places, extras; on hand-made harbours too) and
+  `regionpaper.js` (Crown ledger, Guild warnings, Cays cheer, Reef torn sheet; home keeps the Tidings).
 - **Reefs are off** (`core/config.js REEFS_ON = false`): no coral heads, no Reef white water, and no Drowned belt or race. Sandbanks are
   on (`SANDBANKS_ON`).
 - **The Halved Isle's fog closes in** (`fogbank.js`, `places.js`): no shape in the world; the scene haze thickens over a long ramp from 220

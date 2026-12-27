@@ -3787,3 +3787,11 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Fixed: Isle of Velo's rock had no sideways position, so it had no heights and drew black (the two NaN errors).
 - Checked in a browser: the watch, the shut harbour, smoke. Not judged: the grace time and the fee in play.
 
+## Each sea's quayside and paper (2026-12-27)
+- `quaykit.js`: pier, jetty, the four places by the landing and what stands round them, by region. Home and Haven Hesk keep the plain
+  quay. Drowned generator harbours get one of three ruins behind the town (temple front, aqueduct, round hall). Lantern house walls are
+  white now; a Lantern harbour that is not hand-made gets a small light.
+- `regionpaper.js`: the Crown Ledger, Guild Notices, the Cays Cheer, the Reef's torn sheet; home keeps the Tidings; the Drowned sell none.
+  Routes and bounties on the Reef sheet are lore only. Lines are drafts. The open paper scrolls now (it was cut off).
+- Checked in a browser (pictures), smoke, story check, workshop report (no collision faults). Not judged: how it reads in play.
+

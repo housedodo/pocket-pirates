@@ -25,7 +25,7 @@ const h01 = (x, z, s) => { const v = Math.sin(x * 12.9898 + z * 78.233 + s * 37.
 export const FAMILY_PALETTES = {
   chattel: { walls: [['#e6a8b8', '#a8d4e0', '#f0e0a0'], ['#b8e0c0', '#f0c8a0', '#c8c0e8'], ['#f4d090', '#9ad0d8', '#f0b0a0']], roofs: ['#9aa4a8', '#b8483a', '#5a8aa8'], trims: ['#f8f4ea', '#f4ead0'] },
   gable: { walls: [['#f2c840', '#4a8ad0', '#e8708a'], ['#5ab878', '#f08a40', '#58b8d0'], ['#e8d050', '#d05a50', '#7a9ae0']], roofs: ['#b8503a', '#a84a32'], trims: ['#f8f6f0'] },
-  bermuda: { walls: [['#f4d4d8', '#d8e8f4', '#f6f0e4'], ['#f8e0c8', '#e0f0e4', '#f4f0f0'], ['#e8d8f0', '#f6ead0', '#dcecf4']], roofs: ['#f4f4f0'], trims: ['#3a6a9a', '#3a8a6a', '#b8483a'] },
+  bermuda: { walls: [['#f8f6f0', '#eef2f4', '#f6f0e4'], ['#fbf4e6', '#eef4ee', '#f4f0f0'], ['#f4f0f6', '#f8f0dc', '#eaf0f4']], roofs: ['#f4f4f0'], trims: ['#3a6a9a', '#3a8a6a', '#b8483a'] },
   stilt: { walls: [['#a07850', '#8a6440', '#b48a5a'], ['#9a8060', '#7a5a3a', '#b89a70']], roofs: ['#c8a860', '#b89850', '#a88a48'], trims: ['#5a3e24'] },
   classical: { walls: [['#e4ddcc', '#d6cfbd', '#cbc3b0'], ['#ddd6c6', '#cfc8b6', '#e8e2d2']], roofs: ['#a8735a', '#9a7a68'], trims: ['#5a8a78', '#4e7a6a'] },   // weathered marble, old tile, green bronze (the Drowned)
 };

@@ -39,6 +39,7 @@ import { harbourPlaces } from './harbourplaceart.js';
 import { brokenAt } from './brokenplaces.js';
 import { HANDLAID, shapeHandLaid, millMound, HAND_SKIP, landShore, landHeight } from './handlaid.js';
 import { finePier } from './crownhill.js';
+import { quayOf } from './quaykit.js';
 import { handFinish } from './handkit.js';
 const seatSide = (d) => ((hash2(d.seed, 31, 7) & 1) ? -1 : 1);   // which side of the pier one of the six has their place
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
@@ -1602,8 +1603,9 @@ function decorate(d, rng, A, B, D, extra) {
       d.dockGeom = { R, z0, z1 };
       const ry = Math.PI / 2 - dockTh;
       A.push(0, 0, 0, ry);
-      A.box(0, 0.62, zc, 2.8, 0.22, z1 - z0, d.stonePier ? '#d4d0c4' : '#ffffff', d.stonePier ? TILE.stone : TILE.planks);
-      for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -1.8, z, 0.17, 0.15, 2.9, 5, '#ffffff', TILE.bark);
+      const QK = d.id === '0,-1' ? null : quayOf(d), pile = QK ? QK.pile : '#ffffff';
+      A.box(0, 0.62, zc, 2.8, 0.22, z1 - z0, d.stonePier ? '#d4d0c4' : QK ? QK.pier : '#ffffff', d.stonePier ? TILE.stone : QK ? QK.pierTile : TILE.planks);
+      for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -1.8, z, 0.17, 0.15, 2.9, 5, pile, TILE.bark);
       for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -0.15, z, 0.2, 0.2, 0.7, 5, '#2f3a2c', TILE.bark);   // the wet, weeded band where the piles meet the sea (no rng: the layout is unchanged; style and realism audit 2026-12-15)
       for (let z = z0 + 6; z < z1 - 2; z += 7) {
         const sx = rng() > 0.5 ? 1 : -1;
@@ -1619,7 +1621,7 @@ function decorate(d, rng, A, B, D, extra) {
       { const jTh = dockTh + (d.handLaid ? 0.78 : hash2(d.seed, 31, 7) & 1 ? 0.7 : -0.7), jR = shoreR(d, jTh), j0 = jR * 0.8, j1 = jR + 7, side = Math.sign(angleDiff(jTh, dockTh)) || 1;
         d.jetty = { th: jTh, R: jR, z0: j0, z1: j1, side };   // (local) the fishing boat's berth and the solids read it
         A.push(0, 0, 0, Math.PI / 2 - jTh);
-        A.box(0, 0.55, (j0 + j1) / 2, 1.8, 0.2, j1 - j0, '#ffffff', TILE.planks);
+        A.box(0, 0.55, (j0 + j1) / 2, 1.8, 0.2, j1 - j0, QK ? QK.pier : '#ffffff', QK ? QK.pierTile : TILE.planks);
         for (let z = j0 + 2; z < j1; z += 3) for (const sx of [-0.9, 0.9]) A.cyl(sx, -1.8, z, 0.14, 0.12, 2.7, 5, '#ffffff', TILE.bark);
         A.cyl(0.7 * side, 0.75, j1 - 0.6, 0.3, 0.3, 0.6, 6, '#6b4a2e', TILE.bark);   // a bollard
         // the rowboat, tied up on the jetty's near side (the fishing boat berths on the far side: traffic.js). Its shape is rowboat.js;
