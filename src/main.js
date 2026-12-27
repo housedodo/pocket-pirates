@@ -18,7 +18,7 @@ import { setLampRule } from './world.js';
 import { World, mistMat, villager, VILLAGERS, houseKind, HOUSES, shoreR, lighthouseKind, palm } from './world.js';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
-import { Ship } from './ship.js';
+import { Ship, hurtStage } from './ship.js';
 import { AudioBus } from './audio.js';
 import { sfx } from './sfx.js';
 import './mixer.js';
@@ -1329,7 +1329,7 @@ function frame() {
   if (dt > 0) { state.buffs.speed = Math.max(0, state.buffs.speed - dt); state.buffs.dig = Math.max(0, state.buffs.dig - dt); }
   ship.buff = (state.buffs.speed > 0 ? 1.15 : 1) * (life.meal(state) === 'pie' ? 1.06 : 1);
   { const m = life.meal(state); ship.trimMul = m === 'bread' ? 1.7 : 1; ship.lampBoost = m === 'tea' ? 1.6 : 1; }   // the house dish you ate (harbourlife.js)
-  ship.lampOut = rt.lampOut; ship.tuneWay = rt.tuneWay ?? null; ship.oneShadow = !!rt.shadowNight; ship.flame = rt.lampFlame || null; ship.lampBlue = rt.lampBlue || 0; ship.stormLight = weather.heavy || 0;   // the lantern also shows in a storm
+  ship.lampOut = rt.lampOut; ship.tuneWay = rt.tuneWay ?? null; ship.oneShadow = !!rt.shadowNight; ship.flame = rt.lampFlame || null; ship.lampBlue = rt.lampBlue || 0; ship.stormLight = weather.heavy || 0; ship.hurt = hurtStage(state.hp, ship.mods.maxHp);   // the lantern also shows in a storm
   const sec = sectorAt(ship.pos.x, ship.pos.z, state.seed);
   if (sec.id !== rt.curSector) {
     rt.curSector = sec.id;

@@ -106,7 +106,7 @@ purple and magenta cosmic horror as dread rises.
 - **Base haze** (2026-11-18, `psx.js uHaze`, `?haze=0` off): things low to the water (below about 9 units) and further than 40 fog sooner than high ones,
   so far islands, buoys and hulls sink into the sea's own colour instead of floating on it. The foam ring round every island is wider and brighter
   (0.95 to 1.12 of the shore) with a pale wash outside it (to 1.42). Shallows, foam and mist do not haze (`haze: false`).
-- **The Gull's lamps** (2026-12-27): cold glass until the dark; stern first, bow 0.9 s later. Other ships' lamps always glow.
+- **The Gull's lamps** (2026-12-27): cold glass until the dark; stern first, bow 0.9 s later, then the cabin windows. Her damage is on the hull, no gauge. Other ships' lamps always glow.
 - **Night is dark:** light floor 0.17 of day, near-black navy sky and fog, a short view; what you see by is the lantern's warm
   pool on the water, lit windows, lighthouses and the moon. With the lamp out the dark comes right up to the hull.
   Far lights (2026-11-17, P-FREE-3): with the lamp lit, glowing things further than 150 burn at 0.55; with it out, after about 3 s,

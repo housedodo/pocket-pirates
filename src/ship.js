@@ -69,6 +69,9 @@ function cage(b, x, y, z, w, h, unlit) {   // an iron frame round a glowing core
 }
 const UNLIT = '#5a5648';
 export const BOW_LAMP_DELAY = 0.9;   // s from the stern lamp catching to the bow lamp (owner, 2026-12-27: it should feel lit by hand)
+export const WINDOW_DELAY = 0.7;     // s from the bow lamp to the cabin windows
+/** how hurt she looks: 0 whole, 1 planks stove in, 2 worse (only with an upgraded hull), 3 her last hit: smoking and listing */
+export const hurtStage = (hp, max) => (hp >= max ? 0 : hp <= 1 ? 3 : hp < max - 1 && hp <= Math.ceil(max / 2) ? 2 : 1);
 export const LAMP_AT = { x: 0, y: 2.95, z: 2.9 };   // the flame's place (set by the look below)
 function sternLamp(b, unlit) {
   b.box(0, 1.9, 2.75, 0.14, 0.75, 0.14, IRON, TILE.stone);                        // the stern post
@@ -285,6 +288,39 @@ export function hullGeo(id) {
 /** the lit core of one of her lamps, the size cage() gives it */
 function lampCore(x, y, z, w, h) { const b = new Builder(); b.box(x, y + 0.06, z, w * 0.8, h, w * 0.8, '#ffffff', TILE.glow); return meshOf(b, mats.hull); }
 
+// dark glass over the cabin's painted windows (the glow is in the wall tile itself, textures.js): hidden once she is lit
+function buildShutters() {
+  const b = new Builder(); b.doubleSided = true;
+  const S = 1.7, H = 1.25, Y = 0.5, CZ = 1.9, T = 64, glass = '#34363e', bar = '#5a3822';
+  for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+    const at = (u, v, out) => { const k = (u / T - 0.5) * S, y = Y + (1 - v / T) * H, r = S / 2 + out; return [nx ? nx * r : k, y, nz ? CZ + nz * r : CZ + k]; };
+    const pane = (u0, v0, u1, v1, col, out) => b.quad(at(u0, v1, out), at(u1, v1, out), at(u1, v0, out), at(u0, v0, out), col, TILE.white);
+    for (const wx of [9, 39]) { pane(wx - 2, 17, wx + 18, 41, glass, 0.05); pane(wx + 7, 19, wx + 9, 39, bar, 0.065); pane(wx, 28, wx + 16, 30, bar, 0.065); }
+  }
+  return meshOf(b, mats.hull);
+}
+
+// battle damage, one mesh a stage (hurtStage): holes and pale splintered timber, most of it aft where the camera looks
+function buildDamage(stage) {
+  const b = new Builder(); b.doubleSided = true;
+  const HOLE = '#140c08', RAW = '#e2b87a', RAW2 = '#b8864e';
+  const at = (z) => { for (let i = 0; i < SECTIONS.length - 1; i++) { const a = SECTIONS[i], c = SECTIONS[i + 1]; if (z <= a.z && z >= c.z) { const t = (a.z - z) / (a.z - c.z); return { w: lerp(a.w, c.w, t), deck: lerp(a.deck, c.deck, t) }; } } return SECTIONS[2]; };
+  const stick = (x, y, z, ry, rz, len, col = RAW) => { b.push(x, y, z, ry, 1, 1, 1, 0, rz); b.box(0, 0, 0, 0.17, 0.14, len, col, TILE.white); b.pop(); };
+  const stove = (sd, z) => { const s = at(z), x = sd * (s.w + 0.07); b.box(x, s.deck - 0.55, z, 0.05, 0.5, 0.6, HOLE, TILE.white); stick(x + sd * 0.12, s.deck - 0.12, z + 0.1, sd * 0.5, sd * 0.5, 0.9); stick(x + sd * 0.1, s.deck - 0.52, z - 0.1, -sd * 0.4, -sd * 0.3, 0.7, RAW2); stick(x, s.deck + 0.08, z - 0.35, sd * 0.3, sd * 1.1, 0.45); };
+  const roof = (x, z) => { b.box(x, 1.905, z, 0.55, 0.03, 0.45, HOLE, TILE.white); stick(x - 0.2, 1.98, z, 0.6, 0.5, 0.7); stick(x + 0.22, 1.95, z + 0.1, -0.8, -0.35, 0.55, RAW2); };
+  if (stage === 1) {
+    stove(1, 0.6); stove(-1, 1.7); roof(0.45, 1.5); stick(1.4, 1.2, 2.2, 0.5, 0.9, 1.2); stick(-1.35, 1.15, 0.3, -0.4, -1.0, 1.1);   // two broken rails past her outline
+    b.box(-0.45, 0.55, 3.03, 0.5, 0.4, 0.04, HOLE, TILE.white); stick(-0.45, 0.95, 3.1, 1.3, 0.5, 0.75); stick(-0.3, 0.55, 3.12, 1.8, -0.6, 0.6, RAW2);
+  } else if (stage === 2) {
+    stove(-1, -0.4); stove(1, 1.9); roof(-0.5, 2.3);
+    b.box(0.5, 0.45, 3.04, 0.42, 0.35, 0.04, HOLE, TILE.white); stick(0.6, 0.85, 3.15, 1.4, -0.7, 0.8);
+  } else {
+    stove(1, -1.3); stove(-1, -1.5); roof(-0.15, 1.2);
+    stick(1.45, 1.25, 1.2, 0.2, 1.0, 1.7); stick(-1.4, 1.2, 2.3, -0.3, -0.9, 1.4, RAW2); stick(0.3, 1.0, -1.4, 0.9, 0.25, 1.8); stick(-0.4, 2.05, 2.6, 1.2, 0.3, 1.6, RAW2);
+  }
+  const m = meshOf(b, mats.hull); m.visible = false; return m;
+}
+
 /** the cloth of the pennant, in a few shapes (the pole is separate) */
 function flagShape(b, shape) {
   const uv = [[0, 1], [0, 0], [1, 0.5]], T = TILE.flag;
@@ -346,6 +382,8 @@ export class Ship {
     this.hullMesh = new THREE.Mesh(hullGeo('oak'), mats.gullHull);
     this.sternCore = lampCore(0, 2.2, 3.14, 0.36, 0.46); this.bowCore = lampCore(0, 1.5, -3.22, 0.28, 0.34);
     this.sternCore.visible = this.bowCore.visible = false; this.litT = 0; this.root.add(this.sternCore, this.bowCore);
+    this.shutters = buildShutters(); this.damage = [1, 2, 3].map(buildDamage); this.hurt = 0; this.root.add(this.shutters, ...this.damage);
+    this.smoke = Array.from({ length: 8 }, (_, i) => { const b = new Builder(); b.blob(0, 0, 0, 0.3, 0.26, 0.3, i % 2 ? '#3c3840' : '#57525a', TILE.white, 0.35, i + 3); const m = meshOf(b, mats.hull); m.visible = false; this.root.add(m); return m; });
     this.hullLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.gullGear); this.hullMesh.add(this.hullLook);
     this.gearLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.gullGear); this.hullMesh.add(this.gearLook);   // the masthead lamp hands
     this.root.add(this.hullMesh);
@@ -574,7 +612,7 @@ export class Ship {
     rideWaves(F, w, dt, {
       lift: 0.52 - 0.1 * sp - (this.loadSink || 0),   // crates on deck: she sits lower (systems/seacraft.js, one more crate)   // rides higher on the water (was 0.12): the hull's lower planks stay clear of it
       pitch: 0.05 * sp + clamp(this.accS * 0.03, -0.06, 0.06),
-      roll: -Math.sin(this.rel || 0) * 0.22 * (this.eff ?? 1) * this.trim - this.rudder * 0.18 * sp,
+      roll: -Math.sin(this.rel || 0) * 0.22 * (this.eff ?? 1) * this.trim - this.rudder * 0.18 * sp + (this.hurt >= 3 ? 0.09 : 0),   // on her last hit she lists
       deck: hullKeep(), drawn: true,   // the deck, the hull's colour line and the bowsprit stay above the sea you see, in any storm (float.js keepDeckDry)
     });
     this.root.position.set(p.x, F.y, p.z);
@@ -630,6 +668,15 @@ export class Ship {
     this.litT = wantLit ? this.litT + dt : 0;
     const sternLit = wantLit, bowLit = wantLit && this.litT >= BOW_LAMP_DELAY;
     this.sternCore.visible = sternLit; this.bowCore.visible = bowLit;
+    this.shutters.visible = !(wantLit && this.litT >= BOW_LAMP_DELAY + WINDOW_DELAY);
+    this.damage.forEach((m, i) => { m.visible = this.hurt > i; });
+    const smoking = this.hurt >= 3, dx = Math.sin(this.rel || 0), dz = -Math.cos(this.rel || 0);   // the smoke leans downwind
+    this.smoke.forEach((m, i) => {
+      const k = (t * 0.34 + i / this.smoke.length) % 1;
+      m.visible = smoking;
+      m.position.set(0.2 + dx * k * k * 2.6 + Math.sin(t * 2 + i) * 0.12, 1.9 + k * 3.4, 1.2 + dz * k * k * 2.6);
+      m.scale.setScalar((0.45 + 1.3 * k) * (1 - smoothstep(0.75, 1, k)));
+    });
     this.shadowMesh.visible = this.deckLight.visible = !!this.oneShadow && !!this.flame;   // only while the lamp burns (L7)
     if (this.blueLamp) { this.blueLamp.visible = !!this.flame && (this.lampBlue || 0) > 0.15; this.blueLamp.scale.setScalar(0.6 + 0.6 * (this.lampBlue || 0)); }
     { const f = this.flame, m = this.flameMesh; m.visible = !!f;   // the flame: its height and lean come from oil.js flameShape; it only wavers once it leans

@@ -3739,3 +3739,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   Until the ship shows her damage, nothing on screen says how many hits are left (flash, shake, sound and Mara's remark at the last one).
 - The Gull's two lamps are dark until needed; the stern one catches, the bow one 0.9 s later (`ship.js BOW_LAMP_DELAY`), and the pool on
   the water grows with each. Other ships' lamps are unchanged. Checked headless (order, timing, stills, smoke); the feel is not judged.
+
+## 2026-12-27: the hull shows her damage; dark cabin windows
+- In place of the hull gauge: holes and pale splintered timber after a hit (more with an upgraded hull), and on her last hit smoke and a
+  list (`ship.js hurtStage`, `buildDamage`). The cabin windows are dark until both lamps burn (`WINDOW_DELAY`, 0.7 s after the bow).
+  Checked headless in stills and order of lighting; not judged in a fight or by hand.
