@@ -30,7 +30,7 @@ export const HANDLAID = {
   '13,7': { style: 'shipcove', shape: shapeShipCove, places: shipPlaces },   // Shipwreck Cove (Free Cays)
   '0,-15': { style: 'basaltring', shape: shapeBasaltRing, places: basaltPlaces },   // Little Fen (Crown)
   '-11,5': { style: 'ohair', shape: shapeOhair, places: ohairPlaces },   // Ohair Archipelago (Reef)
-  '8,-8': { style: 'granderbay', shape: shapeGranderBay, places: granderPlaces },   // Grander Bay (Crown)
+  '8,-8': { style: 'granderbay', shape: shapeGranderBay, places: granderPlaces },   // Grander Bay (Reef)
   '3,4': { style: 'stickerbrush', shape: shapeStickerbrush, places: stickerbrushPlaces },   // Stickerbrush Haven (Free Cays)
   '-8,-12': { style: 'monchtop', shape: shapeMonchTop, places: monchPlaces },   // Mönch Top (Crown)
 };

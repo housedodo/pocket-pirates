@@ -1,6 +1,6 @@
 import { chestModel, chestLook } from './chestmodel.js';
 import { lookFactionAt, oldFaction, FACTIONS, WEDGES } from './sectors.js';
-import { warp, unwarp, isleSea, oldDist } from './layout.js';
+import { warp, unwarp, isleSea, oldDist, MOVED } from './layout.js';
 import { styleOf, shapeOf, STYLE_DEF, SHAPES, stairs, slopeHouses, flagCloth, ruins, landingFlag, laundry } from './villagestyles.js';
 import { pushOut } from './solids.js';
 import { footprint, pushDeco } from './decosolid.js';
@@ -175,8 +175,9 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   // villages are rare and never crowd each other: a harbour only stands if it is the strongest claim
   // within two cells (and never right next to Tama); otherwise the island stays wild
   if (!forced && type === 'harbour' && !harbourWins(cx, cz, seed)) type = 'jungle';
-  const ox = forced ? forced.x : cx * CELL + (rng() - 0.5) * 50;
-  const oz = forced ? forced.z : cz * CELL + (rng() - 0.5) * 50;
+  let ox = forced ? forced.x : cx * CELL + (rng() - 0.5) * 50;
+  let oz = forced ? forced.z : cz * CELL + (rng() - 0.5) * 50;
+  if (seed === NAMED_SEED && MOVED[key]) ({ x: ox, z: oz } = MOVED[key]);   // given to another sea (layout.js)
   const { x, z } = warp(ox, oz);   // where it lies now: the seas are drawn apart (layout.js)
   if (!forced && type !== 'harbour' && F === FORCED && inOpenSea(ox, oz)) return null;   // open water round the great ones' lairs (lairs.js); BEFORE, which settles the hut, stays as it was
   const dread = forced && forced.dread != null ? forced.dread : dreadAtDistance(Math.hypot(x, z));   // a place can be given its stratum on purpose (a distance lie)
@@ -2071,6 +2072,10 @@ export class World {
     for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
       const d = this.desc(ox + i, oz + j);
       if (d && Math.round(d.x / CELL) === cx && Math.round(d.z / CELL) === cz) list.push(d);
+    }
+    for (const id of Object.keys(MOVED)) {   // these lie far from their own cells
+      const d = this.desc(...id.split(',').map(Number));
+      if (d && Math.round(d.x / CELL) === cx && Math.round(d.z / CELL) === cz && !list.includes(d)) list.push(d);
     }
     return list;
   }

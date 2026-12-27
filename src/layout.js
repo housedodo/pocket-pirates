@@ -9,6 +9,8 @@ export const HOME_SEA_R = 430;                 // Tama's water (new radius)
 export const SEA_END_OLD = 1850;               // past this (old radius) the water is the Drowned's
 const FADE = [1900, 2600];                     // old radius over which the angles go back to what they were, out in the Drowned
 const DEG = Math.PI / 180;
+// isles the owner gave to another sea (2026-12-27): where each lies instead, on the old map. Their ids stay, so saves and errands hold.
+export const MOVED = { '8,-8': { x: -957, z: 832 }, '6,-5': { x: -751, z: 215 } };   // Grander Bay to the Reef, Gloomhaven to the Lantern Guild
 // id, the arc it takes of the old map, the arc it is drawn in now (degrees, atan2(z, x); north is -90)
 export const SEAS = [
   { id: 'free',    old: [-32, 83],  now: [-15, 65] },

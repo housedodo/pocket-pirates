@@ -3,7 +3,7 @@
 // what it does change. World generation only lives here (no state, no UI); what they DO ashore is `systems/namedplaces.js`.
 //   Saltwrack Point   free   harbour: a cove under a grassy bluff, a striped lighthouse, timber cottages, curved docks
 //   Caravan Reef      crown  harbour: a long low sandbar of awnings, tents and piers
-//   Gloomhaven Isle   crown  harbour: a dark cliff with a sea cave, houses on ledges inside and round its mouth
+//   Gloomhaven Isle   lantern harbour: a dark cliff with a sea cave, houses on ledges inside and round its mouth
 //   The Shimmering Depths  reef  a ring of leaning stones round a dark spit, a faint glow on the water at night only
 //   The Corpse Light  lantern  a crooked crag, a ruined keep, bare trees, wet black rocks (the Weeping Rocks)
 //   Dagon's Rest      drowned harbour: two carved fish-head guardians at the entrance, domed and monolithic stone houses
@@ -36,8 +36,8 @@ export const NAMED = {
     noLamps: true, services: ['market', 'stores', 'board', 'patron'],   // (owner, 2026-12-02) no lantern of any kind; a sail-by trading port: the market and the stores, and a board that holds only the patron's story and what is already in hand (ui/harbour.js SV, foghaven.js havenOpen)
     blurb: 'A long low sandbar of awnings and piers. Nobody here keeps score of who you are, and everyone has heard something.',
     lines: { dock: ['A tent sold out by noon. Nobody will say of what.', 'The awnings are faded the same blue as the water, on purpose.', 'Every stall has a stool for you, and a story.'], pier: ['They say the market was moved here from somewhere that no longer sells anything.', 'Ask three stalls and you will hear three different prices, and the same rumour.'] } },
-  gloomhaven: { id: 'gloomhaven', ship: 'lanternbound', key: '6,-5', name: 'Gloomhaven Isle', kind: 'harbour', type: 'harbour', x: 659.133, z: -554.565, r: 26, H: 1.3,
-    lobes: [0.05, 0.05, 0.03, 3.5, 5.1, 5.7], dockTh: 2.44, custom: 'nochildren', region: 'crown', bare: true,
+  gloomhaven: { id: 'gloomhaven', ship: 'lanternbound', key: '6,-5', name: 'Gloomhaven Isle', kind: 'harbour', type: 'harbour', x: -751, z: 215, r: 26, H: 1.3,
+    lobes: [0.05, 0.05, 0.03, 3.5, 5.1, 5.7], dockTh: 2.44, custom: 'nochildren', region: 'lantern', bare: true,
     blurb: 'A dark cliff with a harbour in a sea cave. The locals are tight-lipped, and the prices follow the moon.',
     lines: { dock: ['The man at the cave mouth looks at the sky before he names a price.', 'Nobody on the ledges calls down. They watch the water in the basin.', 'The cave is deeper than the cliff. Nobody here says by how much.'] } },
   depths: { id: 'depths', ship: 'bathyal', key: '-11,3', name: 'The Shimmering Depths', kind: 'ring', type: 'sandbar', x: -1225.345, z: 336.904, r: 8, H: 0.9,

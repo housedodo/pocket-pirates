@@ -3813,3 +3813,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   chat-only calls are gone, and with them the news they carried).
 - `pocket-pirates-dev.html` is the full game plus `ui/testpanel.js` (F10) and nothing else.
 - A poor harbour's pier end is broken planks over water, no longer a black patch (world.js pl_quayPoor).
+
+## 2026-12-27: two harbours change seas
+- Grander Bay to the Reef, Gloomhaven Isle to the Lantern Guild (`layout.js MOVED`; ids unchanged, so saves and errands hold). Layout and lair checks, smoke and story check pass; the 12 spacing failures are unchanged from before.
+- Open: Grander Bay is now about 3870 from the anglerfish lair (was 630). Owner to decide.

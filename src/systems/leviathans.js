@@ -1,7 +1,7 @@
 // The four leviathans (owner, 2026-12-26: "the anglerfish is one of 4 leviathan fishes that are a sidequest... a place for the other 3, all
 // in different regions far from it, and the rewards will work just like the anglerfish... a special equipment that will just be in particular
 // for this one catch"). One flow, four of them:
-//   the great anglerfish   Crown waters, Grander Bay       the heavy rod         a light at night       greatfish.js
+//   the great anglerfish   Crown waters; told at Grander Bay (Reef)the heavy rod         a light at night       greatfish.js
 //   the kraken             Reef waters, The Sai            the grapnel           arms out of the sea    leviathanfights.js (the arms)
 //   the great shark        Free Cays, Haven Calell         the barrel harpoon    a fin, by day          leviathanfights.js (the harpoon)
 //   the colossal crab      Lantern waters, Port Galia      the great pot         an isle that walks     leviathanfights.js (the pot)
