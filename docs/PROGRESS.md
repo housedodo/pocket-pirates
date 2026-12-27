@@ -3749,3 +3749,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Over the last fifth of the oil (`oil.js LAMP_FADE`) both flames shrink, the pool draws in and weakens, the cabin windows dim and the dark
   closes in by degrees; near the end the flames gutter (not with Flashes off); dry, everything is out. Checked headless in stills; the
   gutter and the pace are not judged in motion.
+
+## 2026-12-27: the hull damage visuals taken out
+- Owner: the planks, smoke and list are removed; the owner will decide how damage is shown. Until then nothing shows how many hits are
+  left (no gauge, nothing on the hull; only the flash, shake, sound and Mara's remark at the last one).
