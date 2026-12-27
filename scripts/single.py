@@ -1,5 +1,5 @@
 """Build the single-file games from dist/ (run after `npx vite build`):  python3 scripts/single.py
-  pocket-pirates-dev.html   for working: every sound in public/audio + volumes.json, the mixer (F8) and test tools on
+  pocket-pirates-dev.html   the full game plus the test panel (F10): seas, weather, money, missions, problem notes; its own save
   pocket-pirates-full.html  for playtesting the whole game: every sound, no mixer, no test tools, URL flags ignored
   pocket-pirates-mobile.html  the full game for phones (touch controls always on, a smaller interface, pinch to zoom)
 With names (dev, full, mobile) only those are built, e.g. `python3 scripts/single.py full`."""
@@ -28,7 +28,7 @@ def build(boot):
   return re.sub(r'url\((fonts/[^)]+\.woff2)\)', lambda m: 'url(data:font/woff2;base64,' + b64(os.path.join(ROOT, 'public', m.group(1))) + ')', out)
 
 for name, boot in [
-    ('pocket-pirates-dev.html', f"<script>window.__BUILD='dev';window.__AUDIO={json.dumps(sounds)};window.__VOLUMES={json.dumps(volumes)};</script>"),
+    ('pocket-pirates-dev.html', f"<script>window.__BUILD='full';window.__TOOLS=true;window.__AUDIO={json.dumps(sounds)};window.__VOLUMES={json.dumps(volumes)};</script>"),
     ('pocket-pirates-full.html', f"<script>window.__BUILD='full';window.__AUDIO={json.dumps(sounds)};window.__VOLUMES={json.dumps(volumes)};</script>"),
     ('pocket-pirates-mobile.html', f"<script>window.__BUILD='full';window.__MOBILE=true;window.__AUDIO={json.dumps(sounds)};window.__VOLUMES={json.dumps(volumes)};</script>"),   # the full game for phones: touch controls, a smaller interface, pinch to zoom
 ]:

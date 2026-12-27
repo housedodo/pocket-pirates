@@ -3804,3 +3804,11 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   print so the ink takes it too. No image files.
 - Checked: pictures, smoke, story check, workshop report (look only).
 
+
+## 2026-12-27: docks from the owner's sheet, a quieter sea, the small dev file
+
+- The four bright seas' piers, roofs and dressing rebuilt after the owner's concept sheet (`quaykit.js`): Crown stone causeway, Free Cays
+  painted planks and lantern strings, Reef nets and a low landing (no raft or boat: they could be sailed through), Lantern white stone and a signal tower.
+- No storm curtains or storm bank on the horizon; no sail gauge; no speech bubbles over ships (passing ships only offer, at the foot;
+  chat-only calls are gone, and with them the news they carried).
+- `pocket-pirates-dev.html` is the full game plus `ui/testpanel.js` (F10) and nothing else.

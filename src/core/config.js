@@ -16,7 +16,9 @@ export const REAL_SAVE_KEY = 'pocket-pirates-save-v1', DEV_LIVE_KEY = 'pocket-pi
  *  to DEV_LIVE_KEY, beside the real save and never over it, until "Back to the real save" */
 const SANDBOX = window.__BUILD !== 'full' && (!!new URLSearchParams(location.search).get('dev') || window.__BUILD === 'dev')
   && (() => { try { return sessionStorage.getItem('hoist-dev-sandbox') === '1'; } catch (e) { return false; } })();
-export const SAVE_KEY = SANDBOX ? DEV_LIVE_KEY : REAL_SAVE_KEY;
+/** the dev file (the full game with the test panel, ui/testpanel.js) keeps its own save */
+export const TOOLS = !!window.__TOOLS || (window.__BUILD !== 'full' && new URLSearchParams(location.search).has('tools'));
+export const SAVE_KEY = SANDBOX ? DEV_LIVE_KEY : window.__TOOLS ? `${REAL_SAVE_KEY}-tools` : REAL_SAVE_KEY;
 export const store = {
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode etc. */ } },

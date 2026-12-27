@@ -91,7 +91,7 @@ import { firstTime, CUSTOMS_SLIP } from './customs.js';
 import './newspaper.js';
 import './localgames.js';
 // the core layers (config <- state <- engine) and the small shared systems; see docs/ARCHITECTURE.md
-import { params, store, saved, PINNED, DEV, settings, session, SAVE_KEY, SETTINGS_KEY, THREADS_KEY } from './core/config.js';
+import { params, store, saved, PINNED, DEV, TOOLS, settings, session, SAVE_KEY, SETTINGS_KEY, THREADS_KEY } from './core/config.js';
 import { state, trimState } from './core/state.js';
 import { rt, G } from './core/runtime.js';
 import { renderer, post, scene, camera, ocean, sky } from './core/engine.js';
@@ -120,14 +120,13 @@ import { playLastErrand } from './systems/lasterrand.js';
 import './seatart.js';
 import { mark as standingMarkFn } from './systems/standing.js';
 import { charterTick, onRoad, charterDebug } from './systems/charter.js';
-import { HUT_NOTES, perrinNote, hutNod, revealHut, showDemoEnd, fogLost, WHITE_MIST, seamTick, clueTick, seaGate, seaTick, oilOn, freeCaysNow, oilTick, SAIL_LIMIT, sailTick, toggleLamp, buyOil, tackTick, hurtPlayer, onHitEnemy, initStoryBeats } from './systems/storybeats.js';
+import { HUT_NOTES, perrinNote, hutNod, revealHut, showDemoEnd, fogLost, WHITE_MIST, seamTick, clueTick, seaGate, seaTick, oilOn, freeCaysNow, oilTick, sailTick, toggleLamp, buyOil, tackTick, hurtPlayer, onHitEnemy, initStoryBeats } from './systems/storybeats.js';
 import { getInteract, tryInteract, anchorTick, digLeaveTick } from './systems/interact.js';
 import { bottleWord, passengerWord } from './systems/hutword.js';
 import { rLetter } from './systems/rletters.js';
 import { chestAdd, findLook } from './chest.js';
 import { callTick, pickCall, startCall } from './systems/calls.js';
 import { signalTick } from './systems/hailsignal.js';
-import { bubbleTick, bubbleHas } from './ui/hailbubble.js';
 import { stillLine, deepUseState } from './systems/deepuse.js';
 import { eventTick, EVENTS, eventCard } from './systems/seaevents.js';   // hearing of the hut (T2)
 import { leadTick, leaderDesc, offLine } from './systems/leadlight.js';   // the Halved Isle by light
@@ -180,6 +179,7 @@ import { seacraftTick, glassE } from './systems/seacraft.js';   // the glass, wo
 import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
 import { initDevStudio } from './ui/devstudio.js';   // F10 (dev builds only)
+import { initTestPanel } from './ui/testpanel.js';
 import { initSinkCapture, sinkTick } from './systems/sinkcapture.js';   // F2: the sinking capture (dev builds only)
 import { LOCALS, localGames, pig, rummy, rummyLeave, maraMood, openCard, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, openCave, tabletopTick, initEncounters } from './ui/encounters.js';
 
@@ -589,7 +589,7 @@ rt.harbourIsl = null;
 const keys = new Set();
 // ---- a quiet start: the HUD and Mara's explanations arrive one at a time, each when the player has done the last thing.
 // (Finished tutorials, old saves and test runs show everything at once.)
-const ONB_KEYS = { clock: 'clock', place: 'placeline', wind: 'compass', sail: 'sailbar', hull: 'combatbox' };
+const ONB_KEYS = { clock: 'clock', place: 'placeline', wind: 'compass', hull: 'combatbox' };
 const onbAll = () => params.get('nomate') || state.story.onbAll || (state.goals.started && goalReached(state, 'upgrade'));
 const onbQuiet = () => !onbAll() && !goalReached(state, 'dig');   // no discovery toasts or "land ho" while the first goals are going
 function onbShow(k) {
@@ -600,7 +600,7 @@ function onbShow(k) {
   if (METER_NAMES[k]) nameMeter(el, METER_NAMES[k]);
 }
 // each gauge says its name once, beside itself, the first time it appears (and on hover afterwards: the title)
-const METER_NAMES = { sail: 'Sails', wind: 'Wind', hull: 'Hull' };
+const METER_NAMES = { wind: 'Wind', hull: 'Hull' };
 function nameMeter(el, text) {
   if (!el) return;
   const tag = document.createElement('div'); tag.className = 'metername'; tag.textContent = text; el.appendChild(tag);
@@ -620,11 +620,11 @@ function onbTick() {
   if (step === 0 && !rt.onbNudged && rt.tNow - rt.onbT0 > 14 && ship.trim < 0.12 && !objectives.mate.busy) { rt.onbNudged = true; objectives.say('Whenever you are ready, Captain, W lets the sails out.'); }
   // step 0 -> 1: the first time the sails go out (after she has had time to speak), she says what A and D do and the gauge appears
   if (step === 0 && ship.trim > 0.12 && rt.tNow - rt.onbT0 > 6) { { const m = objectives.mate, nudge = (q) => q && q.text.startsWith('Whenever you are ready'); m.queue = m.queue.filter((q) => !nudge(q)); if (nudge(m.cur)) { m.skip(); m.skip(); } }   // the sails are out: she does not ask for them any more
-    state.story.onbStep = 1; rt.onbStepT = rt.tNow; onbShow('sail'); objectives.say(intro[1]); setHelp('A / D   steer'); }
+    state.story.onbStep = 1; rt.onbStepT = rt.tNow; objectives.say(intro[1]); setHelp('A / D   steer'); }
   // step 1 -> 2: once she has really turned or sailed a little, and a good while later, the wind ring is explained
   else if (step === 1 && (Math.abs(ship.rudder) > 0.3 || state.stats.dist > 25) && rt.tNow - rt.onbStepT > 10) { state.story.onbStep = 2; onbShow('wind'); objectives.say(intro[2]); setHelp(''); }
   // every other piece arrives with the thing it belongs to
-  if (gi >= 1) { onbShow('place'); onbShow('sail'); onbShow('wind'); if (!state.story.onbStep || state.story.onbStep < 2) { state.story.onbStep = 2; setHelp(''); } }
+  if (gi >= 1) { onbShow('place'); onbShow('wind'); if (!state.story.onbStep || state.story.onbStep < 2) { state.story.onbStep = 2; setHelp(''); } }
   if (gi >= 2) onbShow('clock');
   if (state.hp < ship.mods.maxHp || unlocked(state, 'cannons')) onbShow('hull');
 }
@@ -1590,7 +1590,7 @@ function frame() {
   mats.beam.uniforms.uOp.value = 0.55 * smoothstep(0.35, 0.8, tod.night) * (1 - 0.6 * Math.min(1, weather.fog || 0)); mats.beam.visible = mats.beam.uniforms.uOp.value > 0.01;   // not drawn by day
   mats.beam.uniforms.uTime.value = rt.tNow;   // only at night; thick fog swallows it
   mats.wake.color.set(0xffffff).lerp(C_WAKE_NIGHT, tod.night * 0.9).lerp(C_WAKE_DREAD, tod.night * smoothstep(0.55, 0.9, rt.dread) * 0.8);
-  sky.update(window.__waterLock ? 0 : dt, camera, stage, wind.dir, tod, { night: nightKey(), cover: Math.max(weather.cloud || 0, weather.rain || 0, weather.storm || 0, (places.bankFog || 0) * 1.1), sun2: abyss.sun2, green: rt.greenK || 0, storm: weather.heavy || 0, stormWall: Math.max(weather.frontAhead || 0, (weather.stormAhead || 0) * 0.9, (weather.storm || 0) * 0.7, weather.fronts.wallK), stormDir: weather.fronts.wallDir });
+  sky.update(window.__waterLock ? 0 : dt, camera, stage, wind.dir, tod, { night: nightKey(), cover: Math.max(weather.cloud || 0, weather.rain || 0, weather.storm || 0, (places.bankFog || 0) * 1.1), sun2: abyss.sun2, green: rt.greenK || 0, storm: weather.heavy || 0 });
   if (litAt() < 0.04 && !(rt.eclipse && rt.eclipse.kind === 'solar')) sky.moon.visible = false;   // a new moon: no moon in the sky (an eclipse's dark night keeps her: she goes copper)
   ocean.material.opacity = 1 - 0.7 * abyss.seeThrough;
   if (abyss.seeThrough > 0) { U.uDeep.value.lerp(GLASS, 0.8 * abyss.seeThrough); U.uShallow.value.lerp(GLASS, 0.7 * abyss.seeThrough); }
@@ -1642,7 +1642,6 @@ function frame() {
         : '[E] Salvage the wreck';
       if (tgt.kind === 'secret' && ship.speed > 0.6) promptEl.style.display = 'none';
       if (rt.heave) promptTxt.textContent = 'Dropping anchor...';
-      else if (bubbleHas(tgt)) promptEl.style.display = 'none';   // her bubble says it
     }
   } else promptEl.style.display = 'none';
 
@@ -1655,13 +1654,10 @@ function frame() {
   if (studio) studio.update(rawDt, soundSituation());
   $('clockicon').className = `ico ${skySign()}`;   // a weather sign: sun, moon, dawn, dusk, cloud, rain, storm, fog (owner 2026-11-18)
   U.uTide.value = waterAt();   // the wet band on shores and pilings (psx.js): as it always is, lower on a low-water night
-  setWidth($('sailfill'), ship.trim * 100);
-  $('sailbar').classList.toggle('torn', state.sailsTorn); $('sailbar').classList.toggle('strain', rt.sailStrain > SAIL_LIMIT * 0.35);
   drawCompass(wind, ship.heading);
   onbTick();
   if (onbAll() && rt.tNow > 18 && rt.helpMode !== 'full') helpEl.style.opacity = '0';
   if (rt.modal === 'harbour') { setText($('hbGold'), state.gold); setText($('hbPurse'), `${state.gold} gold`); }
-  bubbleTick(rawDt);   // the speech bubble of a ship that calls (ui/hailbubble.js)
   quayTick(); placesTick(rawDt);   // a harbour whose island is the menu (ui/harbourplaces.js)
   if (rt.modal === 'hut') hut.update(rawDt);
   if (rt.modal === 'ship') { setText($('shGold'), state.gold); }
@@ -1808,6 +1804,7 @@ if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.
 }   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
 if (DEV) initSinkCapture({ ship, camera, renderer, weather, wind, world, ocean, toast });
 if (DEV) initDevStudio(window.__game,{ devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)
+if (TOOLS) initTestPanel(window.__game, { devQuest });   // the dev file's tools (ui/testpanel.js)
 rt.newVoyage = false;   // New voyage reloads straight into the game, no title in between
 try { rt.newVoyage = sessionStorage.getItem('hoist-new') === '1'; sessionStorage.removeItem('hoist-new'); } catch (e) { /* storage blocked */ }
 // New voyage reloads the page, and a reload always leaves fullscreen; the browser only allows going back in on a key press

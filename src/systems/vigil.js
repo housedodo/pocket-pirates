@@ -9,7 +9,7 @@ import { waterAtPos, storyR } from '../layout.js';
 import { nowD, CAYS_WAKE_FOR } from '../regions.js';
 import { oilCap, oilRate } from '../oil.js';
 import { nearby } from '../jobs.js';
-import { shipSays } from '../ui/hailbubble.js';
+import { shipSays } from '../ui/shipvoice.js';
 import { mara, coins } from '../ui/tell.js';
 import { tod } from '../daynight.js';
 import { angleDiff } from '../util.js';

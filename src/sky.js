@@ -134,7 +134,7 @@ export class Sky {
     // gradient dome
     this.domeMat = new THREE.ShaderMaterial({
       uniforms: { uTop: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uFogC: { value: new THREE.Color() }, uGlow: { value: new THREE.Color('#ff6a7a') }, uGlowK: { value: 0 }, uSunXZ: { value: new THREE.Vector2(0, -1) },
-        uBank: { value: 0 }, uBankDir: { value: new THREE.Vector2(0, -1) }, uBankC: { value: new THREE.Color('#363c46') }, uT: { value: 0 },
+        uT: { value: 0 },
         uPaint: { value: 0 }, uCir: { value: 0 }, uCov: { value: 0.3 }, uOff: { value: new THREE.Vector2() }, uWA: { value: 0 },
         uCLit: { value: new THREE.Color('#ffffff') }, uCShade: { value: new THREE.Color('#a0a8b8') } },
       vertexShader: 'varying float vY; varying vec2 vXZ; void main(){ vec3 n = normalize(position); vY = n.y; vXZ = n.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -142,7 +142,7 @@ export class Sky {
       // where the sea ends (seen from high up) there is no seam (visual QA 2026-11-19). The storm bank and the painted clouds (owner,
       // 2026-11-25: B) are drawn here too, so they are made of the sky's own colours and cannot stand apart from it.
       fragmentShader: `uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uFogC; uniform vec3 uGlow; uniform float uGlowK; uniform vec2 uSunXZ;
-uniform float uBank; uniform vec2 uBankDir; uniform vec3 uBankC; uniform float uT;
+uniform float uT;
 uniform float uCir; uniform float uPaint; uniform float uCov; uniform vec2 uOff; uniform float uWA; uniform vec3 uCLit; uniform vec3 uCShade;
 varying float vY; varying vec2 vXZ;
 float b2(vec2 a){ return fract(dot(a, vec2(0.5, a.y * 0.75))); } float b4(vec2 a){ a = floor(a); return b2(floor(0.5 * a)) * 0.25 + b2(a); }
@@ -173,20 +173,6 @@ void main(){
     vec2 q = vXZ / (vY + 0.35) * 0.9; float ca = cos(uWA + 0.4), sa = sin(uWA + 0.4); q = vec2(ca * q.x + sa * q.y, -sa * q.x + ca * q.y) * vec2(0.18, 2.6) + uOff * vec2(0.25, 0.0);
     float st = smoothstep(0.58, 0.8, vn(q) * 0.7 + vn(q * 2.3 + 7.0) * 0.3) * smoothstep(0.1, 0.4, vY) * (1.0 - smoothstep(0.45, 0.8, vY)) * (1.0 - uCov * 0.85);   // soft, not overhead (it draws a line there), and gone under cover
     c = mix(c, uCLit, floor(st * uCir * 3.0 + dth * 0.9 + 0.5) / 3.0 * 0.32);
-  }
-  if (uBank > 0.0) {   // the storm bank: it rises over the horizon upwind, ragged on top, rain hanging from it to the sea
-    float bw = smoothstep(0.15, 0.9, dot(normalize(vXZ + 1e-4), uBankDir));
-    vec2 rn = normalize(vXZ + 1e-4);   // round the horizon on a circle: the noise wraps, no seam due west (audit 2026-11-26)
-    float top = sqrt(uBank) * bw * (0.1 + 0.15 * vn(rn * 3.0 + vec2(uT * 0.012, 0.0)) + 0.07 * vn(rn * 7.0 + vec2(uT * 0.02, 3.0)));   // rounded billows, not peaks (owner: it read as mountains)
-    c = mix(c, mix(uBankC, uHorizon, 0.45), 0.3 * uBank * bw * (1.0 - smoothstep(0.0, 0.45, vY - top)));   // the sky above it darkens toward it
-    if (vY < top + dth * 0.014) {
-      float lip = smoothstep(top - 0.06, top, vY) + 0.35 * step(0.62, vn(rn * 24.0 + vec2(vY * 30.0, uT * 0.03)));   // a lit top edge and billows inside it
-      vec3 bc = mix(uBankC, mix(uBankC, uHorizon, 0.6), floor(clamp(lip, 0.0, 1.0) * 2.0 + dth * 0.6 + 0.5) / 2.0);
-      float shaft = smoothstep(0.45, 0.8, vn(rn * 9.0 + vec2(uT * 0.02, 1.0))) * (1.0 - smoothstep(0.0, top * 0.7, vY));   // soft grey veils of rain under the belly
-      c = mix(bc, mix(uBankC, uHorizon, 0.3), floor(shaft * 2.0 + dth * 0.7 + 0.5) / 2.0 * 0.7);
-      float low = 1.0 - smoothstep(0.0, top * 0.4, vY);   // its foot dissolves into the haze where the sea ends: no hard line above the water
-      c = mix(c, uFogC, floor(low * 3.0 + dth * 0.8 + 0.5) / 3.0 * 0.85);
-    }
   }
   c = mix(c, uFogC, smoothstep(0.0, -0.04, vY)); gl_FragColor = vec4(c, 1.0); }`,
       side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
@@ -284,7 +270,6 @@ void main(){
       m.scale.set(40 + rng() * 50, 0.6, 4 + rng() * 5); m.rotation.y = rng() * 0.6;
       this.high.push(m);   // (not added to the scene: the dome paints the cirrus now; highMat's opacity still sets how much)
     }
-    // the storm bank is drawn in the dome too (uBank): it rises over the horizon upwind as a storm or a front comes near
     // shooting star
     const mg = new THREE.BufferGeometry();
     mg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3));
@@ -446,11 +431,6 @@ void main(){
       m.position.x += Math.sin(windDir) * 0.8 * dt; m.position.z += -Math.cos(windDir) * 0.8 * dt;
       const dx = m.position.x - cam.position.x, dz = m.position.z - cam.position.z;
       if (dx * dx + dz * dz > 560 * 560) { m.position.x = cam.position.x - dx * 0.92; m.position.z = cam.position.z - dz * 0.92; }
-    }
-    { // the storm bank stands on the horizon where the wind comes from (drawn in the dome)
-      const k = Math.max(0, Math.min(1, fx.stormWall || 0)), du = this.domeMat.uniforms, up = fx.stormDir != null ? fx.stormDir : windDir + Math.PI;   // (the bank points at the front that is coming: systems/fronts.js)
-      du.uBank.value = k; du.uBankDir.value.set(Math.sin(up), -Math.cos(up));
-      du.uBankC.value.set('#4a505a').lerp(stage.skyHorizon, 0.42).multiplyScalar(0.6 + 0.4 * (1 - tod.night));
     }
   }
 }

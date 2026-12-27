@@ -31,14 +31,8 @@
     #near { color: #f4ead0; min-height: 1.2em; font-size: 16px; }
     .windbox { position: absolute; right: 8px; top: 6px; width: 150px; text-align: center; font: 16px var(--pxfont); color: #f6e6b8; text-shadow: 1px 1px 0 var(--ink-dark), -1px -1px 0 var(--ink-dark), 1px -1px 0 var(--ink-dark), -1px 1px 0 var(--ink-dark); }
     .windbox canvas { width: 144px; height: 144px; display: block; margin: 0 auto 0; image-rendering: pixelated; }
-    body.glassup #stats, body.glassup #sailbar, body.glassup #combatbox, body.glassup #mate, body.glassup #toasts { opacity: 0.25; }   /* the glass to the eye: the HUD steps back */
+    body.glassup #stats, body.glassup #combatbox, body.glassup #mate, body.glassup #toasts { opacity: 0.25; }   /* the glass to the eye: the HUD steps back */
     body.glassup #game { cursor: none; }   /* the mouse aims the glass (systems/seacraft.js glassAim): no pointer over the view */
-    #sailbar { position: absolute; right: 12px; top: 176px; width: 124px; text-align: center; }
-    #sailbar .bar { height: 10px; background: #0007; border: 2px solid var(--edge); margin-top: 3px; }
-    #sailbar .fill { height: 100%; width: 70%; background: var(--gold); }
-    #sailbar.strain .fill { background: var(--gold); animation: blink .6s steps(2) infinite; }   /* too much canvas for this wind */
-    #sailbar.torn .fill { background-color: #c8402a; }   /* torn: two thirds speed */
-    #sailbar.torn .ico.sail { animation: blink 1.2s steps(2) infinite; }
     #prompt { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); font-size: 16px; text-align: center; display: none; }
     #prompt .bar { height: 8px; margin-top: 6px; background: #0007; border: 2px solid var(--edge); display: none; }
     #prompt .bar i { display: block; height: 100%; width: 0; background: var(--gold); }
@@ -613,7 +607,7 @@
     #shipmodal .ch .cost { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: 700; }
     #shipmodal .ch .k { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; font-weight: 700; }
     #shipmodal .ch:disabled { opacity: .55; cursor: default; }
-    #shipmodal #shLine { display: none; }   /* they have said it already, in the speech box */
+    #shipmodal #shLine { margin: 4px 0 8px; }
     #shipmodal { align-items: flex-end; background: none; }
     #shipmodal #shWide { width: 100vw; max-width: 100vw; margin: 0; background: var(--pxmenu) 0 0 / 32px 32px !important; padding: 14px 28px 18px; box-shadow: 0 -4px 0 var(--wood-lit), 0 -8px 0 var(--pxedge) !important; }   /* the panel edge along its top (audit) */
     #shipmodal.dark #shWide { --pxedge: var(--horror); box-shadow: 0 -4px 0 #6a2a5a, 0 -8px 0 var(--horror) !important; } #shipmodal.dark .ch .k { color: var(--horror); } #shipmodal.dark h2 { color: #ffd8f4; }
@@ -621,25 +615,11 @@
     #shipmodal h2 { text-align: left; font-size: 16px !important; margin-bottom: 2px; } #shipmodal .goldline { position: absolute; right: 30px; margin-top: -30px; }
     #shipmodal #shList { display: flex; gap: 12px; } #shipmodal #shList .ch { flex: 1; margin: 6px 0; align-items: flex-start; }
     #shipmodal .ch .cost { color: var(--gold); } #shipmodal #shClose { width: auto; float: right; margin: 4px 0 0; padding: 6px 16px; }
-    /* a ship that calls you speaks in a bubble over her mast (ui/hailbubble.js); her choices open as the same bubble */
-    .hailbub { --bp: var(--paper-2); --bi: var(--ink-brown); position: absolute; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: 330px; padding: 6px 12px 8px; background: var(--bp); color: var(--bi); font-size: 16px; line-height: 1.35; box-shadow: 0 -4px 0 var(--bi), 0 4px 0 var(--bi), -4px 0 0 var(--bi), 4px 0 0 var(--bi); pointer-events: none; }
-    .hailbub.red { --bp: #5a1410; --bi: #1a0e06; color: #f4ead0; } .hailbub.dark { --bp: #1d1430; --bi: #0a0614; color: #f0e4ff; }
-    .hailbub::after { content: ''; position: absolute; left: var(--tail, 50%); top: 100%; width: 12px; height: 12px; background: var(--bp); box-shadow: -4px 0 0 var(--bi), 4px 0 0 var(--bi), 0 4px 0 var(--bi); }
-    .hailbub.under::after { top: auto; bottom: 100%; box-shadow: -4px 0 0 var(--bi), 4px 0 0 var(--bi), 0 -4px 0 var(--bi); } .hailbub.notail::after { display: none; }
-    #hailbub { display: none; z-index: 3; } #hailbub b { display: block; font-weight: 400; color: #7a2a1a; } #hailbub.red b, #hailbub.dark b { color: var(--gold); } #hailbub p { margin: 0; } #hailbub s { text-decoration: none; opacity: 0; }
-    #hailbub u { display: block; margin-top: 3px; text-decoration: none; color: #7a2a1a; } #hailbub.red u, #hailbub.dark u { color: var(--gold); }
-    #shipmodal.bub { display: none; } #shipmodal.bub.open { display: block; }
-    #shipmodal.bub #shWide.hailbub { width: 360px; max-width: 360px; pointer-events: auto; background: var(--bp) !important; padding: 8px 12px 10px; overflow: visible; box-shadow: 0 -4px 0 var(--bi), 0 4px 0 var(--bi), -4px 0 0 var(--bi), 4px 0 0 var(--bi) !important; }
-    #shipmodal.bub h2 { margin: 0; color: #7a2a1a; text-shadow: none; } #shipmodal.bub .hailbub:is(.red, .dark) h2 { color: var(--gold); } #shipmodal.bub #shLine { display: block; text-align: left; margin: 0 0 6px; padding: 0; border: 0; background: none; color: inherit; opacity: 1; font-size: 16px; }
-    #shipmodal.bub .goldline { right: 12px; margin: 0; top: 8px; color: inherit; } #shipmodal.bub .goldline b { color: inherit; }
-    #shipmodal.bub #shList { flex-direction: column; gap: 6px; } #shipmodal.bub #shList .ch, #shipmodal.bub #shClose { background: #5a3818; box-shadow: 0 0 0 2px var(--ink-brown), inset 0 2px 0 #8a5a2c, inset 0 -3px 0 #5a3818; color: #f4ead0; text-shadow: none; }
-    #shipmodal.bub #shList .ch { margin: 0; padding: 5px 10px; } #shipmodal.bub #shClose { margin-top: 8px; padding: 4px 12px; } #shipmodal.bub #shList .ch .k { color: var(--gold); }
-    #shipmodal.bub button:is(:hover, :focus-visible):not(:disabled) { background: #8a5a2c !important; box-shadow: 0 0 0 2px var(--gold), inset 0 2px 0 #a8743c, inset 0 -3px 0 #5a3818 !important; }
     .up { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid #f4ead022; align-items: center; }
     .up .nm { font-weight: 700; } .up .pips { color: var(--gold); letter-spacing: .2em; }
     .up .ds { font-size: 16px; opacity: .85; grid-column: 1; }
     .up button { grid-column: 2; grid-row: 1 / 3; width: 118px; margin: 0; padding: 8px 6px; font-size: 16px; }
-    #combatbox { position: absolute; right: 12px; top: 244px; width: 124px; text-align: center; }
+    #combatbox { position: absolute; right: 12px; top: 176px; width: 124px; text-align: center; }
     #combatbox .bar, #ebar .bar { height: 9px; background: #0007; border: 2px solid var(--edge); margin: 3px 0; }
     #combatbox .bar.thin { height: 5px; }
     #oilrow { display: flex; align-items: center; gap: 4px; margin-top: 2px; } #oilrow .bar { flex: 1; } #oilfill { background: #ffd23a !important; } #oilrow.low #oilfill { background: #ff6a4a !important; } #oilrow.low .ico.oil { animation: blink 1s steps(2) infinite; }
@@ -760,8 +740,6 @@
     .toast.dark, #mate.dark, #mate.glitch, #abyssTag, #harbour.dark .menu { --pxedge: var(--horror); }
     .menu h2, #title h1, #landho span { filter: url(#crisp); }   /* only big titles get the hard-edge filter; small text stays readable */
     .bar, #fishtrack, #fishprogwrap { border: none !important; background: #1a0e06 !important; box-shadow: 0 -3px 0 var(--pxedge), 0 3px 0 var(--pxedge), -3px 0 0 var(--pxedge), 3px 0 0 var(--pxedge); }
-    #sailbar .bar, #prompt .bar, #combatbox .bar, #ebar .bar { height: 8px; } #combatbox .bar.thin { height: 4px; }
-    #sailbar .fill, #prompt .bar i, #combatbox .fill, #ebar .fill, #fishprog { background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.25) 8px 12px) !important; }
     .ico { width: 21px; height: 21px; vertical-align: -5px; clip-path: none !important; background-color: transparent !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; image-rendering: pixelated; }
     .menu { background: var(--pxmenu) 0 0 / 32px 32px; image-rendering: pixelated; border: none; margin: 12px;
       box-shadow: 0 -4px 0 var(--wood-lit), 0 4px 0 var(--wood-lit), -4px 0 0 var(--wood-lit), 4px 0 0 var(--wood-lit), 0 -8px 0 var(--pxedge), 0 8px 0 var(--pxedge), -8px 0 0 var(--pxedge), 8px 0 0 var(--pxedge), 12px 14px 0 rgba(0,0,0,.4); }
@@ -900,7 +878,6 @@
     /* readability: the pixel font is only crisp at whole sizes >= 14px and medium weight; no sizes below 14px */
     body { -webkit-font-smoothing: antialiased; }
     .menu, .qrow, .job, .up, .swatches button, .menu .tip, .menu td, .menu .quote, #tracker, #placeline, #help, #prompt, .toast, #matetxt, #fishmsg,
-    #sailbar, #combatbox, #ebar, .abrow .abtxt b, #pauseAbyss .abrow button, .qrow button, .job button, #logBody.cols, .legend, .bookbar { font-size: 16px !important; font-weight: 500 !important; letter-spacing: .03em !important; line-height: 1.35 !important; }
     small, .ds, .ent small, .qrow small, .menu small, .menu .tip, #tracker .thint, .abrow small, #pauseAbyss .tip, #mate b, #debug, #abyssTag { font-size: 16px !important; font-weight: 400 !important; letter-spacing: .04em !important; }
     .sec, .yardgrp { font-size: 16px !important; font-weight: 600 !important; letter-spacing: .1em !important; }
     .menu h2 { font-size: 32px !important; } #logBody h3 { font-size: 24px !important; }
@@ -921,7 +898,7 @@
     #landho { top: 32% !important; }
     .menu, .qrow, .job, .up, .swatches button, .menu td, .menu .quote, #tracker, #placeline, #prompt, .toast, #matetxt, #fishmsg, #logBody.cols, .bookbar,
     .qrow button, .job button, #pauseAbyss .abrow button, .abrow .abtxt b, .ent b, .qrow b, #hud .panel b, .menu button, .btn { font-size: 16px !important; letter-spacing: .02em !important; }
-    small, .ds, .ent small, .qrow small, .menu small, .menu .tip, #tracker .thint, .abrow small, #help, #mate b, #sailbar, #combatbox, #ebar, .legend, #debug, #abyssTag { font-size: 16px !important; letter-spacing: 0 !important; }
+    small, .ds, .ent small, .qrow small, .menu small, .menu .tip, #tracker .thint, .abrow small, #help, #mate b, #combatbox, #ebar, .legend, #debug, #abyssTag { font-size: 16px !important; letter-spacing: 0 !important; }
     small, .ds, .qrow small, .menu .tip, #tracker .thint { opacity: .78 !important; }
 
     /* legibility in the log: the map legend on a strip of clean paper, the page keys on dark wood */
@@ -1033,7 +1010,7 @@
     /* CHART-LOOK END */
       /* the interface at 2x only on screens of 1440p and up (audit 2026-11-26: the HUD was drawn at 1x against a world of 4x pixels; owner 2026-12-03:
        at 1080p fullscreen it stays 1x, as in a window, so it does not take the screen): whole numbers only, so DotGothic stays on its grid; #ebar and far labels are not zoomed */
-    @media (min-width: 2400px) and (min-height: 1300px) { #stats, #compass, #sailbar, #combatbox, #oilrow, #mate, #digui, #fishui, #prompt, #toasts, #qbanner, #help, #saveship, #shipmodal #shWide, #hailbub { zoom: 2; } }   /* #tracker sits in #stats and takes its 2x: zooming it too drew it at 4x */
+    @media (min-width: 2400px) and (min-height: 1300px) { #stats, #compass, #combatbox, #oilrow, #mate, #digui, #fishui, #prompt, #toasts, #qbanner, #help, #saveship, #shipmodal #shWide { zoom: 2; } }   /* #tracker sits in #stats and takes its 2x: zooming it too drew it at 4x */
     /* the dev panels fold away (owner, 2026-11-26): F4 or the [-] on the bar; remembered */
     body.devmin #devbar > :not(.dvmin) { display: none !important; } body.devmin #devbar { padding: 2px; opacity: .55; } body.devmin #devtab { opacity: .25; transform: scale(.6); transform-origin: left center; }
     body.devmin #mixer, body.devmin #studio { display: none !important; }
@@ -1054,7 +1031,6 @@
       <div class="panel" id="tracker"></div>
     </div>
     <div id="compass" class="windbox" title="Wind"><canvas id="compassCv" width="36" height="36"></canvas></div>
-    <div id="sailbar" class="panel txt" title="Sails"><div><i class="ico sail"></i></div><div class="bar"><div class="fill" id="sailfill"></div></div></div>
     <div id="combatbox" class="panel txt" title="Hull"><div><i class="ico hull"></i><span id="hptxt"></span></div><div class="bar"><div class="fill" id="hpfill"></div></div><div id="ammotxt"><i class="pxi shot"></i> <b id="ammonum"></b></div><div class="bar thin"><div class="fill" id="reloadfill"></div></div><div id="oilrow" title="Lamp oil"><i class="ico oil"></i><div class="bar"><div class="fill" id="oilfill"></div></div></div></div>
     <div id="ebar" class="panel txt" style="display:none"><span id="ename"></span><div class="bar"><div class="fill" id="efill"></div></div></div>
     <div id="mate" class="panel txt" style="display:none"><span class="face" id="mateface"></span><div style="flex:1"><b id="mateName">Mara, first mate</b><div id="matetxt"></div></div><span id="matemore"><i class="pxi down"></i></span></div>
