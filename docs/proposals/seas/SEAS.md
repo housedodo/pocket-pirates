@@ -28,6 +28,16 @@ hush, the fishers' marks, the Sunday race all belong to it).
 | **B. A, and clean borders (recommended)** | Each sea becomes one smooth shape; every harbour keeps the sea it is in now, only empty water is redrawn | Medium. Some small isles change their plants and look |
 | C. Move the islands | Five or six real archipelagos with wide water between | Large. A new map: old saves, hand-made harbours, distances and the story places all have to be redone. Not recommended |
 
+### B and C side by side (2026-12-27, asked for by the owner; the choice is open)
+**B: clean borders.** Every island stays. All harbours keep their sea; 31 of the 147 smaller isles inside the ring change theirs.
+
+![B](seas_B.png)
+
+**C: archipelagos.** A sketch of a layout, not a generated world. Open water between seas is about 800 to 1700 units (today they touch),
+and most harbours away from Tama end up further out (Port Monia 598 to about 1430, Port Monay 1101 to about 1950).
+
+![C](seas_C.png)
+
 In A and B the Drowned could keep renaming itself (", again") while the other five stay fixed.
 
 **What makes each sea distinct.** Most of this exists: light and water, house family, plants, fishing fight, one great beast, one rule.
@@ -119,3 +129,9 @@ mixes would add roughly 15 to 25 MB.
 2. Goods: **lean** or all new; with or without the catches.
 3. Port Monay: what counts as smuggled; **turned away**, search or both; the fee.
 4. Music: which of 1 to 4, and which sketches sound right.
+
+## Next session
+- First: the owner picks B or C (maps above).
+- Still open: six or five and the names; the goods; Port Monay's smuggling rule and fee; how the music plays (the "To decide" list).
+- If C: the dread and the sea's colour go by distance from Tama (the Drowned begins at about 1850 today), so that curve has to move out
+  with the islands. The chapter fog, the great ones' lairs, the wrecks, the story places and old saves need the same check.
