@@ -13,7 +13,7 @@ export const PER_LEVEL = 3, FADE_FROM = 12, FADE_EVERY = 5, REFUSE_AT = -2, OWED
 const marks = () => state.story.standing || (state.story.standing = {});
 export const regionMark = (region) => (region && marks()[region]) || 0;
 /** move a water's name by `points` (negative loses it). Returns the new mark */
-export function mark(region, points) { if (!region) return 0; const m = marks(); m[region] = Math.max(-12, Math.min(9, (m[region] || 0) + points)); return m[region]; }
+export function mark(region, points) { if (!region || region === 'open') return 0; const m = marks(); m[region] = Math.max(-12, Math.min(9, (m[region] || 0) + points)); return m[region]; }
 /** points lost to time away from one harbour (never more than it had earned) */
 export function fadeOf(r) {
   if (r.last == null || !(r.last < 1e6)) return 0;

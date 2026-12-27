@@ -3,6 +3,7 @@
 //    a few seconds of extra speed. They come from upwind, so you see them coming and can line up.
 //  - Currents: lanes of moving water, marked by foam streaks drifting along them and drawn on the chart. Ride one and it
 //    carries you; fight one and it slows you down. The first ones link home waters to the hand-made places.
+import { warp, storyR } from './layout.js';
 import * as THREE from 'three';
 import { mulberry32, clamp, smoothstep } from './util.js';
 import { waveHeight, megaCalm } from './ocean.js';
@@ -11,10 +12,11 @@ import { U, psxMaterial } from './psx.js';
 // three lanes, all well inside the fog: Tama to the Grey Tooth, Velto to Hollowgreen, and the Reef Road out to Glass Lagoon.
 // (There were seven, plus a ring round Tama: too many, and one ran into the fog and trapped the ship.) A current fades out
 // near any fog (ctx.fogEdge in update), so it can never carry the ship into it.
+const at = (x, z) => { const p = warp(x, z); return [p.x, p.z]; };
 export const LANES = [
   { id: 'tooth', a: [60, -40], b: [240, 70], w: 22, v: 3.0, name: 'the Tooth Run' },
   { id: 'green', a: [-210, -90], b: [-280, 140], w: 20, v: 2.6, name: 'the Green Drift' },
-  { id: 'reef', a: [450, -260], b: [520, 300], w: 24, v: 3.0, name: 'the Reef Road' },
+  { id: 'reef', a: at(450, -260), b: at(520, 300), w: 24, v: 3.0, name: 'the Reef Road' },
 ];
 export const ROUND = null;
 
@@ -22,9 +24,9 @@ export const ROUND = null;
  *  (docs/WORLD_REDESIGN.md 5.5). A radial current: it fades in over 100 units and out into the Lid. */
 export const SLACK_V = 2.0;
 export function slackAt(x, z) {
-  const d = Math.hypot(x, z); if (d < 1150 || d > 2050) return { x: 0, z: 0 };
+  const rn = Math.hypot(x, z), d = storyR(rn); if (d < 1150 || d > 2050) return { x: 0, z: 0 };
   const k = smoothstep(1150, 1250, d) * (1 - smoothstep(1950, 2050, d));
-  return { x: (x / d) * SLACK_V * k, z: (z / d) * SLACK_V * k };
+  return { x: (x / rn) * SLACK_V * k, z: (z / rn) * SLACK_V * k };
 }
 
 /** the current at a point: { x, z } velocity in world units/s, plus the lane it belongs to */

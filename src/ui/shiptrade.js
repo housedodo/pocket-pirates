@@ -1,5 +1,6 @@
 // The choices of the four named crews and the floating market, and how likely an ordinary ship is to speak to you (hailChance; what she says is
 // systems/calls.js).
+import { oldDist } from '../layout.js';
 import { chip, coins, nope, mara } from './tell.js';
 import { clamp, mulberry32 } from '../util.js';
 import { friendLevel, FRUITS, sellable } from '../jobs.js';
@@ -18,7 +19,7 @@ export function localStanding(x, z) {
   let max = 0, sum = 0;
   for (const [id, r] of Object.entries(state.rep)) {
     const [cx, cz] = id.split(',').map(Number), d = G.world.desc(cx, cz);
-    if (!d || Math.hypot(d.x - x, d.z - z) > 450) continue;
+    if (!d || oldDist(d, { x, z }) > 450) continue;
     const l = friendLevel(r); max = Math.max(max, l); sum += l;
   }
   return { max, sum };

@@ -2,6 +2,7 @@
 // past the Shoals, a route is on the chart that the captain never drew: a dashed line in a faded rust ink, not the chart's own, from
 // Tama's southern water out over bare sheet to a small cross. At the cross a buoy rides in open water, a little red rag on it. When
 // the ship comes to it the route is no longer on the chart, as if it never was (wonderDone). The buoy stays.
+import { warp } from '../layout.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { Builder } from '../builder.js';
@@ -12,7 +13,7 @@ import { gateRadius } from '../objectives.js';
 import { wonderOn, wonderLeft, wonderDone } from './common.js';
 
 export const HAND = {
-  ROUTE: [[-120, -380], [-176, -446], [-214, -489], [-281, -546], [-322, -597], [-371, -628], [-400, -660]],   // the Shoals' widest open water (no shore within about 390 of its end)
+  ROUTE: [[-120, -380], [-176, -446], [-214, -489], [-281, -546], [-322, -597], [-371, -628], [-400, -660]].map(([x, z]) => { const p = warp(x, z); return [p.x, p.z]; }),   // the Shoals' widest open water (no shore within about 390 of its end)
   REACH: 450,    // it is drawn once the ship has been this far from Tama...
   GATE: 820,     // ...and the fog wall is past its end (never a route into the wall)
   ARRIVE: 28,    // this near the cross, it is reached

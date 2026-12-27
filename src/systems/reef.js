@@ -89,7 +89,7 @@ function stakeSpot(ship) {
     const x = ship.pos.x + Math.sin(a) * r, z = ship.pos.z - Math.cos(a) * r;
     if (regionAt(x, z, state.seed) !== 'reef') continue;
     let clear = Infinity; const cx = Math.round(x / 110), cz = Math.round(z / 110);
-    for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) { const d = G.world.desc(cx + dx, cz + dz); if (d) clear = Math.min(clear, Math.hypot(d.x - x, d.z - z) - d.r); }
+    for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) { for (const d of G.world.nearAll(cx + dx, cz + dz)) clear = Math.min(clear, Math.hypot(d.x - x, d.z - z) - d.r); }
     if (clear >= STAKE_CLEAR_MIN && (!best || clear > best.clear)) best = { x, z, clear };
     if (best && best.clear >= STAKE_CLEAR) break;
   }

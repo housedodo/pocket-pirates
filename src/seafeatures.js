@@ -119,15 +119,14 @@ export class SeaFeatures {
   free(x, z, margin) {
     const cx = Math.round(x / CELL), cz = Math.round(z / CELL);
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-      const d = this.world.desc(cx + dx, cz + dz);
-      if (d && Math.hypot(d.x - x, d.z - z) < d.r * 1.9 + margin) return false;
+      if (this.world.nearAll(cx + dx, cz + dz).some((d) => Math.hypot(d.x - x, d.z - z) < d.r * 1.9 + margin)) return false;
     }
     return true;
   }
 
   makeCell(cx, cz) {
     const items = [];
-    if (this.world.desc(cx, cz)) return items;
+    if (this.world.near(cx, cz)) return items;
     { const fw = wreckInCell(this.world, cx, cz);   // a named wreck (systems/wrecks.js)
       if (fw) { const id = 'fw:' + fw.id, g = wreckMesh(hash2(cx, cz, 9) % 628 / 100, fw.x, fw.z); items.push({ type: 'wreck', id, x: fw.x, z: fw.z, mesh: g, dread: dreadAtDistance(Math.hypot(fw.x, fw.z)), salvaged: this.collected.has(id), rngSeed: hash2(cx, cz, this.seed + 5), fixed: fw }); this.scene.add(g); return items; } }
     const rng = mulberry32(hash2(cx, cz, this.seed + 777));

@@ -6,6 +6,7 @@
 //   all four Ambrose Teague, charter master, comes aboard (not a hired hand, he keeps the papers): two more crates in the hold
 //            (systems/trade.js room). And the Charter Road: a line of lit buoys the guilds keep from Tama out to the Sunken Street,
 //            the old deep-water route. Along it storms do half the harm, and the Gull is not lost to the deep (systems/deepseas.js).
+import { LM } from '../landmarks.js';
 import { chip, voice } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
@@ -23,7 +24,7 @@ export const CHARTERS = {
   lantern: { name: 'The Guild Warrant', from: 'the Lantern Guild', cost: 1200, ask: '"The Guild warrants your lamps and your name. Twelve hundred, and our candles go where you go."' },
 };
 export const CHARTER_SELL = 1.08, KNOWN_AT = 2, HOLD_MASTER = 2, ROAD_R = 80, ROAD_STEP = 180;
-const ROAD = [[0, -60], [1450, 1030]];   // Tama's waters to the Sunken Street (landmarks.js 'street')
+const ROAD = [[0, -60], [LM.street.x, LM.street.z]];   // Tama's waters to the Sunken Street (landmarks.js 'street')
 const C = () => state.story.charter || (state.story.charter = {});
 let masterPending = false;   // the master's arrival is a few seconds after the fourth signing; a save inside that gap used to lose him for good
 export const chartered = (region) => C()[region] != null;   // (the day it was signed; day 0 counts)

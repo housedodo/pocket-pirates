@@ -92,8 +92,7 @@ export class SeaLife {
   clear(x, z) {
     const cx = Math.round(x / CELL), cz = Math.round(z / CELL);
     for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-      const d = this.world.desc(cx + dx, cz + dz);
-      if (d && Math.hypot(d.x - x, d.z - z) < d.r * 1.6 + 35) return false;
+      if (this.world.nearAll(cx + dx, cz + dz).some((d) => Math.hypot(d.x - x, d.z - z) < d.r * 1.6 + 35)) return false;
     }
     return true;
   }

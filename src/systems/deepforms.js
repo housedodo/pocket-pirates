@@ -4,6 +4,7 @@
 //            inside is a round basin 300 across, walls 124 high, forty black arches; the drum is gone. Out through the gate and you are
 //            back at the drum's door. Each visit one more arch shows the hour outside. The wind is weak inside, the music thins.
 //            It is all in place: inside, the ship sails the real water round the drum's centre (open for 329 on seed 1337).
+import { placed } from '../layout.js';
 import * as THREE from 'three';
 import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
@@ -18,6 +19,7 @@ import { towerTick, towerSolids } from './deepuse.js';   // the pontoon inside (
 export const DEEP = {
   cistern: { x: -250, z: -1975, R: 22, IN: 150, GATE: 11.5 },
 };
+Object.values(DEEP).forEach(placed);
 const STONE = ['#6a6570', '#5e5a66', '#726c76', '#56525e'];
 const SHOW_R = 1500;
 const r01 = (i) => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };

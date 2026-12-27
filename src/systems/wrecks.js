@@ -2,6 +2,7 @@
 // wrecks are gone (seafeatures.js); six named ones lie where the seed puts them, in open water near their region's bearing, each with
 // its own find and its own line. Seen on the water the same way (a hull and a mast with a rag); heard of on the pier in their water
 // (`wreckRumour`, marked on the chart as a rumour); one is shown by the Patience's chart (raiders.js); the last only far out.
+import { warp } from '../layout.js';
 import { state } from '../core/state.js';
 import { CELL } from '../world.js';
 import { bearingName } from '../jobs.js';
@@ -23,13 +24,13 @@ export function fixedWrecks(world) {
   const list = [], groups = groupSpots(), taken = [];
   // its own cell open, nothing within 60 of it in the cells around, clear of the island groups and of each other; within three cells of its bearing
   const fits = (cx, cz) => {
-    if (world.desc(cx, cz)) return false;
+    if (world.near(cx, cz)) return false;
     const x = cx * CELL, z = cz * CELL;
-    for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) { const d = world.desc(cx + j, cz + k); if (d && Math.hypot(d.x - x, d.z - z) - d.r < 60) return false; }
+    for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) if (world.nearAll(cx + j, cz + k).some((d) => Math.hypot(d.x - x, d.z - z) - d.r < 60)) return false;
     return !groups.some((g) => Math.hypot(g.x - x, g.z - z) < 220) && !taken.some((t) => Math.hypot(t.x - x, t.z - z) < 300);
   };
   for (const w of WRECKS) {
-    const a = w.a * Math.PI / 180, c0x = Math.round(Math.cos(a) * w.r / CELL), c0z = Math.round(Math.sin(a) * w.r / CELL);
+    const a = w.a * Math.PI / 180, b = warp(Math.cos(a) * w.r, Math.sin(a) * w.r), c0x = Math.round(b.x / CELL), c0z = Math.round(b.z / CELL);
     let at = null;
     for (let ring = 0; ring <= 3 && !at; ring++) for (let dz = -ring; dz <= ring && !at; dz++) for (let dx = -ring; dx <= ring && !at; dx++) {
       if (Math.max(Math.abs(dx), Math.abs(dz)) !== ring) continue;

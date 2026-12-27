@@ -1,11 +1,10 @@
 // Each region of the sea has its own light (2026-11-13, owner): sky, haze, water, sun, how far you see and how the sea runs.
 // The look is laid over the dread palette (palette.js) before the time of day darkens it, so nights follow on their own.
-// Crossing is slow on purpose, twice over: in space, the nearby sectors are blended by distance (a gradient a few hundred units
-// wide instead of a line at the sector edge), and in time, the blend itself eases toward that mix over about half a minute, so
-// even a fast ship sees the colours drift, never jump. Home Sound stays the plain bright sea; the deep keeps its own horror
-// (the regional colours fade as the dread rises, except the Drowned, whose grey is the deep's).
+// Between the seas lies neutral water with the plain sea and sky (layout.js, owner 2026-12-27), so sailing into a sea is seen: its
+// colours come in over the last couple of hundred units and ease in over some seconds. The deep keeps its own horror (the
+// regional colours fade as the dread rises, except the Drowned, whose grey is the deep's).
 import * as THREE from 'three';
-import { SECTOR, sectorCoord, sectorInfo } from '../sectors.js';
+import { waterAtPos } from '../layout.js';
 import { smoothstep } from '../util.js';
 import { setSeaChar } from '../seawater.js';
 
@@ -20,23 +19,20 @@ const LOOKS = {
 const IDS = Object.keys(LOOKS), COLS = ['skyTop', 'skyHorizon', 'fog', 'deep', 'shallow', 'sun', 'cloud', 'tint'], NUMS = ['light', 'sat', 'fogNear', 'fogFar'];   // the waves are a multiplier on the sea's own (waveMul), so wind and weather still move them
 for (const L of Object.values(LOOKS)) for (const c of COLS) L[c] = new THREE.Color(L[c]);
 
-const SIGMA = 230;     // the spatial blend: how wide the gradient between two sectors is (units)
-const TAU = 22;        // the blend eases toward where you are with this time constant (seconds): a crossing takes ~40-60 s to settle
-const HOME_IN = [380, 620];   // Home Sound stays plain; the regions come in over this distance from Tama
-const cur = { w: Object.fromEntries(IDS.map((id) => [id, 0])), home: 1, at: null };
+const SAMPLE = 70;     // the spatial blend: the water is sampled this far apart round the ship (a gradient about 250 wide)
+const TAU = 9;         // the blend eases toward where you are with this time constant (seconds)
+const cur = { w: Object.fromEntries(IDS.map((id) => [id, 0])), at: null };
 const mix = { c: Object.fromEntries(COLS.map((c) => [c, new THREE.Color()])), n: {} };
 
 /** what the sea around (x, z) looks like right now: weights per region (sum <= 1; the rest is plain sea) */
 function target(x, z, seed) {
-  const w = Object.fromEntries(IDS.map((id) => [id, 0]));
-  const [sx, sz] = sectorCoord(x, z); let tot = 0;
-  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-    const i = sectorInfo(sx + dx, sz + dz, seed), d = Math.hypot(x - i.cx, z - i.cz) - SECTOR * 0.32;   // flat inside the sector's core
-    const e = Math.max(0, d), k = Math.exp(-(e * e) / (2 * SIGMA * SIGMA));
-    tot += k; if (!(i.sx === 0 && i.sz === 0)) w[i.faction.id] += k;   // Tama's own sector is plain sea
+  const w = Object.fromEntries(IDS.map((id) => [id, 0])); let tot = 0;
+  // the water round the spot: home and the open water between the seas count as plain sea, so a sea's colours come in at its edge
+  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+    const k = Math.exp(-(i * i + j * j) / 4), at = waterAtPos(x + i * SAMPLE, z + j * SAMPLE);
+    tot += k; if (at in w) w[at] += k;
   }
-  const home = 1 - smoothstep(HOME_IN[0], HOME_IN[1], Math.hypot(x, z));
-  for (const id of IDS) w[id] = (w[id] / tot) * (1 - home);
+  for (const id of IDS) w[id] /= tot;
   return w;
 }
 

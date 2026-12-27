@@ -13,6 +13,7 @@
 // Before its gear is built, coming close is answered. Only the anglerfish costs planking for it (owner's rule 2026-12-25: storms and raiders
 // hurt the ship; the anglerfish's strike is as it was). State: state.story.<id> = { stage, store: { good: n }, day, retry, told, saw }.
 // Why any of them is out there is not told.
+import { oldPos, oldDist, storyR } from '../layout.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -197,7 +198,7 @@ const home = (id) => G.world && G.world.desc(...BEASTS[id].at.split(',').map(Num
 const need = (id, k) => Math.max(0, BEASTS[id].gear.recipe[k] - (Q(id).store[k] || 0));
 const complete = (id) => Object.entries(BEASTS[id].gear.recipe).every(([k, n]) => (Q(id).store[k] || 0) + (cargo()[k] || 0) >= n);
 /** can the captain sail that far yet? (the chapter fog) */
-const reach = (B) => gateRadius(state, true) >= Math.hypot(B.lair.x, B.lair.z) + 40;
+const reach = (B) => gateRadius(state, true) >= storyR(Math.hypot(B.lair.x, B.lair.z)) + 40;
 const atHarbour = (d) => d && BEAST_IDS.find((id) => BEASTS[id].at === d.id);
 
 // ------------------------------------------------------------ the harbour: the tavern's talk and the shipwright's work
@@ -349,8 +350,8 @@ function arrive(id, q, b) {
   q.stage = 4; q.day = state.dayN || 0; q.told = {};
   state.gold += PAY; chip('coin', `+${PAY}`);
   repOf(state, B.at).deliveries += 3;
-  const cx = Math.round(b.x / 110), cz = Math.round(b.z / 110), n = Math.ceil(B.near / 110) + 1;
-  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const o = G.world.desc(cx + i, cz + j); if (o && o.type === 'harbour' && o.id !== B.at && !o.fogHaven && Math.hypot(o.x - b.x, o.z - b.z) < B.near) repOf(state, o.id).deliveries += 2; }
+  const ob = oldPos(b), cx = Math.round(ob.x / 110), cz = Math.round(ob.z / 110), n = Math.ceil(B.near / 110) + 1;
+  for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const o = G.world.desc(cx + i, cz + j); if (o && o.type === 'harbour' && o.id !== B.at && !o.fogHaven && oldDist(o, b) < B.near) repOf(state, o.id).deliveries += 2; }
   G.audio.play('treasure');
   voice('harbourmaster', B.feastSay);
   setTimeout(() => mara(id + '_feast'), 6000);

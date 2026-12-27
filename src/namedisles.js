@@ -10,6 +10,7 @@
 // The cells are forced one by one (NOT through landmarks.js place(), which would turn the eight cells round into open water) and are
 // never put into world.js BEFORE, so the rolls that decide which neighbouring harbours stand (harbourWins) read the rolled world.
 // Lines are drafts (RULES 4), short, never explaining (RULES 1).
+import { placed } from './layout.js';
 import * as THREE from 'three';
 import { TILE } from './textures.js';
 import { smoothstep as sm, hash2, angleDiff } from './util.js';
@@ -62,18 +63,19 @@ export const NAMED = {
     blurb: 'A low ring of grey rock round a flat black pool, crowned with crooked trees and great pale blooms. The water outside is bright. Nothing to land for.',
     lines: { } },
   // (owner, 2026-12-20: "build two swappable models ... The Bent Palm Cay": src/bentpalm.js; it takes the rolled jungle isle at cell 5,5, 765 from home)
-  bentpalm: { id: 'bentpalm', ship: null, key: BENT.key, name: BENT.name, kind: 'bentpalm', type: 'jungle', x: BENT.x, z: BENT.z, r: BENT.r, H: BENT.H,
+  bentpalm: { id: 'bentpalm', ship: null, key: BENT.key, name: BENT.name, kind: 'bentpalm', type: 'jungle', x: BENT.ox, z: BENT.oz, r: BENT.r, H: BENT.H,
     lobes: [0.03, 0.03, 0.02, 0.8, 2.4, 4.4], region: 'free', bare: true,
     blurb: 'A sand crescent round a bright cove, a cliff of palms behind it, and a door standing alone on the sand. Nothing is behind the door.',
     lines: { } },
   // (owner, 2026-12-22: "replace an island in the south where dread is not that high yet", concept images; called "the ribcage atoll" by the owner): the rolled jungle isle at cell -1,4, 446 from home
-  ribcage: { id: 'ribcage', ship: null, key: RIB.key, name: RIB.name, kind: 'ribcage', type: 'jungle', x: RIB.x, z: RIB.z, r: RIB.r, H: RIB.H,
+  ribcage: { id: 'ribcage', ship: null, key: RIB.key, name: RIB.name, kind: 'ribcage', type: 'jungle', x: RIB.ox, z: RIB.oz, r: RIB.r, H: RIB.H,
     lobes: [0.04, 0.03, 0.03, 1.4, 3.3, 5.0], region: 'reef', bare: true,
     blurb: 'A ring of great pale ribs round a black pit on a spit of sand, and a small hut with a purple roof. Nothing to land for.',
     lines: {} },
 };
+Object.values(NAMED).forEach(placed);   // x, z: where each is drawn; ox, oz: where it was written (layout.js)
 /** for world.js FORCED: the six cells, forced one by one */
-export const NAMED_FORCED = Object.fromEntries(Object.values(NAMED).map((n) => [n.key, { type: n.type, x: n.x, z: n.z, r: n.r, named: n.id, name: n.name }]));
+export const NAMED_FORCED = Object.fromEntries(Object.values(NAMED).map((n) => [n.key, { type: n.type, x: n.ox, z: n.oz, r: n.r, named: n.id, name: n.name }]));
 
 /** describeCell hands the rolled descriptor over: the place's own shape, its harbour's look, its name */
 export function shapeNamed(d, id) {

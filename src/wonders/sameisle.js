@@ -71,12 +71,13 @@ export class SameIsle {
     const f = fwd(ship.heading), cx = Math.round(ship.pos.x / CELL), cz = Math.round(ship.pos.z / CELL), n = Math.ceil((fogFar + SAME.OUT[1]) / CELL) + 1;
     let best = null, bd = Infinity;
     for (let dz = -n; dz <= n; dz++) for (let dx = -n; dx <= n; dx++) {
-      const d = this.world.desc(cx + dx, cz + dz);
+      for (const d of this.world.nearAll(cx + dx, cz + dz)) {
       if (!plain(d) || d === src || state.discovered[d.id] || this.copies.some((c) => c.d === d)) continue;
       const vx = d.x - ship.pos.x, vz = d.z - ship.pos.z, dd = Math.hypot(vx, vz);
       if (dd < fogFar + SAME.OUT[0] + d.r || dd > fogFar + SAME.OUT[1]) continue;
       if ((vx * f.x + vz * f.z) / dd < SAME.AHEAD) continue;
       if (dd < bd) { bd = dd; best = d; }
+      }
     }
     return best;
   }

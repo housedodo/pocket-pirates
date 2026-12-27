@@ -8,6 +8,7 @@
 //  - Fragments: each harbour holds one piece of an old story (the table by the water, the one who keeps the count).
 //    Never explained; you only see the whole by visiting them all.
 // main.js draws the rows (board and tavern) and calls these; state.life holds everything.
+import { oldDist } from './layout.js';
 import { hash2 } from './util.js';
 import { G } from './core/runtime.js';
 import { nearby, sellable } from './jobs.js';
@@ -138,7 +139,7 @@ function homes() {
   const W = G.world; if (!W) return {};
   const list = [];
   for (let cx = -14; cx <= 14; cx++) for (let cz = -14; cz <= 14; cz++) { const d = W.desc(cx, cz); if (d && d.type === 'harbour' && d.id !== '0,-1' && d.id !== '-2,-1' && !d.fogHaven) list.push(d);   /* the fog harbour has its own story (systems/foghaven.js) */ }
-  list.sort((a, b) => Math.hypot(a.x, a.z + 118) - Math.hypot(b.x, b.z + 118));
+  list.sort((a, b) => oldDist(a, { x: 0, z: -118 }) - oldDist(b, { x: 0, z: -118 }));
   const rest = ARC_IDS.filter((k) => k !== 'bakers' && k !== 'dog'), seed = (list[0] && list[0].seed) | 0;
   for (let i = rest.length - 1; i > 0; i--) { const j = Math.abs(hash2(seed, i, 41)) % (i + 1); [rest[i], rest[j]] = [rest[j], rest[i]]; }
   HOMES = { '0,-1': 'bakers', '-2,-1': 'dog' };
@@ -295,7 +296,7 @@ export function fragmentAt(state, d, ok) {
   if (!ok || L.fragAt[d.id]) return null;
   const known = (L.arcs[d.id] && L.arcs[d.id].step > 0 ? 1 : 0) + (L.played[d.id] != null ? 1 : 0) + (L.ate[d.id] != null ? 1 : 0);
   if (known < 2) return { locked: true };
-  if (Math.hypot(d.x, d.z + 118) > FAR) {   // far out: the next of the earlier dreams, while any is left
+  if (oldDist(d, { x: 0, z: -118 }) > FAR) {   // far out: the next of the earlier dreams, while any is left
     const next = FRAG_EARLIER.find((e) => !L.frags.some((x) => x.text === e.text));
     if (next && !(next.mara && (state.story.maraMem || 0) < 3)) return { ...next, style: 'earlier' };   // her village's painting waits until she has remembered the blue door herself (the cohesion review, 2026-11-28)
   }

@@ -26,6 +26,10 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
 - **No tides, no tide clock.** `systems/calendar.js lowWater()`: the sea draws back only on the nights round a new or a full moon (Bell
   Below, Tide Rocks, Throwers' Wreck, Sunken Street, Drowned planks); everything else that used to wait on the tide is always open.
   `waterAt()` is the level for the places that show it. Test with `?lowwater=1` or the dev panel's "Next low water night".
+- **The seas are drawn apart** (2026-12-27, layout C, `src/layout.js`): islands are rolled on the **old** map and warped outward once;
+  ids and cells are old. Write hand-placed coordinates in old ones and convert with `placed()`/`warp()`; story distances use `storyR`/`oldDist`,
+  find islands by position with `world.nearAll`, key rolls on `d.ox/oz`. Between the four archipelagos is neutral `'open'` water
+  (`waterAtPos`); an island always has a sea (`d.region`). Check: `scripts/layout_checks.cjs`.
 - **Reefs are off** (`core/config.js REEFS_ON = false`): no coral heads, no Reef white water, and no Drowned belt or race. Sandbanks are
   on (`SANDBANKS_ON`).
 - **The Halved Isle's fog closes in** (`fogbank.js`, `places.js`): no shape in the world; the scene haze thickens over a long ramp from 220

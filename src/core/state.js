@@ -1,5 +1,6 @@
 // The voyage's state: one object, built from the save (or fresh) when the game loads. Everything the game remembers between
 // sessions lives here; main.js saveNow() writes it back. Mutate its fields; never replace the object itself.
+import { carryOver } from './migrate_layout.js';
 import { params, saved } from './config.js';
 import { DEFAULT_CUSTOM } from '../customize.js';
 import { installPixelUI } from '../pixelui.js';
@@ -86,13 +87,16 @@ if (!state.story.lmMoved) {
   const moved = [];   // [book, key, entry]: a moved place's chart entry, taken out and put back at its new cell after the clearing
   for (const l of LANDMARKS) { const o = LM_BEFORE[l.lm]; if (!o) continue;
     for (const book of [state.discovered, state.rumoured]) for (const [k, e] of Object.entries(book)) if (e && e.name === l.name && e.x === o.x && e.z === o.z) {
-      delete book[k]; moved.push([book, k === o.key ? l.key : k, { ...e, x: l.x, z: l.z }]); }
+      delete book[k]; moved.push([book, k === o.key ? l.key : k, { ...e, x: l.ox, z: l.oz }]); }
   }
   for (const k of gone) { delete state.discovered[k]; delete state.rumoured[k]; }
   for (const [book, k, e] of moved) book[k] = e;
   for (const f of ['job', 'passenger']) { const e = state[f]; if (e && (gone.has(e.toId) || gone.has(e.fromId))) state[f] = null; }
   state.story.lmMoved = 1;
 }
+// Layout C (2026-12-27, layout.js): a voyage saved on the old map is carried over once. What belongs to an island moves rigidly with
+// it; anything else goes where its spot went. state.story.reach and peakDread are counted on the old map and stay.
+if (!state.story.layout) { if (saved) carryOver(state); state.story.layout = 1; }
 if (!state.goals.v) { if (state.goals.i > 15) state.goals.i--; state.goals.v = 2; }
 if (state.goals.v < 3) { const i = state.goals.i; state.goals.i = i - (i > 12 ? 1 : 0) - (i > 13 ? 1 : 0) - (i > 15 ? 1 : 0); state.goals.v = 3; }   // saves from before Odd jobs (12), Salvage rights (13) and the raider (15) became optional side goals   // saves from before "A bed for the night" (goal 15) was dropped: it made you wait for 17:00
 // sails, lantern and hull are all that is built now (owner, 2026-12-24): what was paid for the rest comes back to the purse, once

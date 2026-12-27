@@ -1,5 +1,6 @@
 // The harbour screens: the board (errands, commissions, letters, passengers), the market, the tavern (rest, harbour life, games),
 // the shipwright, greetings at the pier, the ship's companions, and the marks that tell the tutorial where to click.
+import { storyR } from '../layout.js';
 import { chip, coins, nope, voice, mara, written, quoted } from './tell.js';
 import { RUMMY_HARBOUR, STAKE } from '../rummy.js';
 import { talkAt } from '../systems/quaytalk.js';
@@ -110,7 +111,7 @@ export function restAtTavern(cost) {
     state.hp = G.ship.mods.maxHp;
     $('fade').classList.remove('on');
     (dk && !state.story.sleepTalk ? (state.story.sleepTalk = 1, voice('innkeeper', 'You talked all night, Captain. It was not your voice.', true)) : 0);
-    if (hbd && Math.hypot(hbd.x, hbd.z) < STRATA[1].r1) state.story.peakDread = 0;   // a night in one of the closer harbours (Home Sound and the Shoals: Tama, Velto ...) lets the dread go (owner, 2026-12-04): what the
+    if (hbd && storyR(Math.hypot(hbd.x, hbd.z)) < STRATA[1].r1) state.story.peakDread = 0;   // a night in one of the closer harbours (Home Sound and the Shoals: Tama, Velto ...) lets the dread go (owner, 2026-12-04): what the
     // deep water left on the captain (the peak it never lets go of at sea, main.js felt()) is gone; out at sea again the dread is only the water's own
     G.objectives.remark('rested', rt.dread);
     { const x = hbd ? G.threads.onRest(hbd) : ''; if (x) setTimeout(() => mara(x), 2400); }

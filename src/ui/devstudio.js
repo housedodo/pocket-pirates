@@ -4,6 +4,7 @@
 // Every scene started here first copies the voyage aside (the "before" copy) and pauses the autosave; Undo puts the copy back in
 // place, Leave ends the scene and keeps what changed. A loaded snapshot plays in a sandbox (core/config.js DEV_LIVE_KEY): the real
 // save is never written unless "Copy into the real save" is pressed. Nothing here is player-facing text.
+import { storyR } from '../layout.js';
 import { DEV, PLAYTEST, store, session, REAL_SAVE_KEY, DEV_LIVE_KEY } from '../core/config.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -115,7 +116,7 @@ function arrive(d, label) {
   let r; try { r = shoreR(d, th); } catch (e) { r = 0; }
   if (!(r > 0)) r = d.r || 15;
   const off = r + (d.dockTh !== undefined ? 24 : 28), x = d.x + Math.cos(th) * off, z = d.z + Math.sin(th) * off;
-  if (el.querySelector('#dsFree').checked && Math.hypot(x, z) > gateRadius(state, true) - 20) state.story.free = true;
+  if (el.querySelector('#dsFree').checked && storyR(Math.hypot(x, z)) > gateRadius(state, true) - 20) state.story.free = true;
   go(x, z, Math.atan2(d.x - x, -(d.z - z)));
   toast(`Dev: ${label}`, false, 2000);
 }
@@ -336,7 +337,7 @@ function filter(q) {
 }
 
 // ---------------------------------------------------------------- the tests added 2026-12-14
-const freeIfPast = (x, z) => { if (el.querySelector('#dsFree').checked && Math.hypot(x, z) > gateRadius(state, true) - 20) state.story.free = true; };
+const freeIfPast = (x, z) => { if (el.querySelector('#dsFree').checked && storyR(Math.hypot(x, z)) > gateRadius(state, true) - 20) state.story.free = true; };
 function goAt(x, z, h, label) { freeIfPast(x, z); go(x, z, h); toast(`Dev: ${label}`, false, 2000); }
 /** bow on a wall: 3 off the Cistern drum or the nearest shore, facing it, sail set (the oars must get her off: PR 17) */
 function bowOn(kind) {

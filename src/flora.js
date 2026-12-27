@@ -5,6 +5,7 @@
 // Inspiration: the real Caribbean shore and dry islands (sabal and royal palms, sea grape, agave, the kadushi cactus and the wind-bent
 // divi-divi of Curacao and Aruba, banana and heliconia in the wet hills, the kapok tree that villages kept as a meeting tree, sea oats and
 // beach morning glory on the dunes).
+import { warp } from './layout.js';
 import { TILE } from './textures.js';
 
 const h01 = (x, z, s) => { const v = Math.sin(x * 12.9898 + z * 78.233 + s * 37.719) * 43758.5453; return v - Math.floor(v); };
@@ -179,7 +180,7 @@ export const REGION_FLORA = {
   reef:    { beach: ['seaGrape', 'dune'], low: ['agave', 'cactus', 'seaGrape'], dry: true, palmK: 0.7 },
   drowned: { beach: ['dune'], low: ['deadFan'], palmK: 0.25 },
 };
-const BANK = { x: -1231, z: -217, R: 230 };   // the Halved Isle's fog bank (landmarks.js BARRIERS.broken): nothing green grows in it
+const BANK = { ...warp(-1231, -217), R: 230 };   // the Halved Isle's fog bank (landmarks.js BARRIERS.broken): nothing green grows in it
 export const inBank = (d) => Math.hypot(d.x - BANK.x, d.z - BANK.z) < BANK.R;
 /** does a palm at (x, z) stand? (world.js palms(): the rng is spent the same either way, so nothing else on the island moves) */
 export const palmStands = (d, x, z) => h01(x, z, 21) < ((REGION_FLORA[d.region] || REGION_FLORA.home).palmK);
@@ -206,7 +207,7 @@ export function plantIsland(d, H) {
   };
   const place = (n, t0, t1, hMin, kinds, s0, s1, hMax) => { for (let i = 0; i < n; i++) { const p = H.spot(d, rng, t0, t1, hMin); const k = pick(kinds, rng()), s = s0 + rng() * (s1 - s0); if (ok(p, hMax)) grow(k, p, s); } };
   if (dead) { place(N(2), 0.3, 0.8, 0.6, ['deadFan'], 0.8, 1.0); return; }
-  const r = d.r || 20, beachN = N(Math.max(1, Math.round(r / 9))), u = h01(d.x, d.z, 31);
+  const r = d.r || 20, beachN = N(Math.max(1, Math.round(r / 9))), u = h01(d.ox ?? d.x, d.oz ?? d.z, 31);
   const lowKinds = F.low.length > 1 ? [F.low[Math.floor(u * F.low.length)], F.low[Math.floor(((u * 7.3) % 1) * F.low.length)]] : F.low;   // one or two of the region's kinds
   switch (T) {
     case 'sandbar':

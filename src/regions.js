@@ -2,10 +2,10 @@
 // says something about the place without a word: the Crown writes you down, the Cays keep quiet at night, the Reef keeps the ships
 // that come, the Lantern Guild must keep its lights lit, the Drowned sea breathes. The looks that announce them are regionlook.js and
 // regiondecor.js. Numbers live here; the systems that use them are named next to each one.
-import { sectorAt } from './sectors.js';
+import { waterAtPos } from './layout.js';
 
-/** whose waters (x, z) are: 'crown' | 'free' | 'reef' | 'lantern' | 'drowned'; Tama's own sector counts as home */
-export const regionAt = (x, z, seed) => { const s = sectorAt(x, z, seed); return s.sx === 0 && s.sz === 0 ? 'home' : s.faction.id; };
+/** whose waters (x, z) are: 'home' | 'crown' | 'free' | 'reef' | 'lantern' | 'drowned' | 'open' (the neutral water between the seas) */
+export const regionAt = (x, z) => waterAtPos(x, z);
 
 // ---- Home Sound: what is learnt near home is used far out (REGIONAL_CATALOGUE M-HOME-1..3, P-HOME-2, P-HOME-4; owner 2026-11-17)
 export const TAMA_ID = '0,-1';

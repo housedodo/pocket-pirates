@@ -5,6 +5,7 @@
 // does and what it costs; one press, under way, no screen. To say no, sail on. Raiders the same: they say what they want, E gives it.
 // All of them speak in a bubble over their mast (ui/hailbubble.js). Only the four named crews (raiders.js) and the floating market keep their
 // choices (ui/shiptrade.js): they signal from far off (hailsignal.js), speak as they come close, and E opens the choices. Not here: the ghost ships, derelicts (seacraft.js), the customs cutter, the regatta.
+import { isleSea } from '../layout.js';
 import { shakeOff, PURSE } from './danger.js';
 import { mulberry32, clamp } from '../util.js';
 import { bottleNote } from '../lore.js';
@@ -89,7 +90,7 @@ export function alongside(s, w, dt) {   // w: what keeps her state (the call, or
 const plain = (s) => s.mode === 'live' && !s.crew && !s.sinking && s.special == null;
 export function pickCall(s, only) {
   const st = state.story, seen = st.calls || (st.calls = []), once = st.callOnce || (st.callOnce = {}), rng = mulberry32(s.seed + 11);
-  const c = { s, k: s.kind, r: regionAt(s.x, s.z, state.seed), rng, near: nearby(G.world, s.x, s.z, 90, 700, 'harbour').sort((a, b) => a.dist - b.dist), dread: rt.dread || 0, night: tod.night };
+  const c = { s, k: s.kind, r: isleSea(s.x, s.z), rng, near: nearby(G.world, s.x, s.z, 90, 700, 'harbour').sort((a, b) => a.dist - b.dist), dread: rt.dread || 0, night: tod.night };
   let L = Object.entries(CALLS).filter(([id, q]) => (only ? id === only : !(q.once && once[id]) && !seen.includes(id))).map(([id, q]) => [id, only ? 1 : q.when(c)]).filter(([, w]) => w > 0);
   if (!L.length && !only) L = [['news', 1], ['tale', 0.5]];
   while (L.length) {

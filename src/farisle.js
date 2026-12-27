@@ -6,12 +6,13 @@
 // in the Ship's book. Nothing points at it and nothing explains it; Mara says nothing. Full game, the world of seed 1337 only
 // (it stands in the widest open water of the outer sea there, the Dim; checked 2026-12-03: no shore within about 340).
 // A pure function of where the ship is: nothing is saved, and every voyage finds it the same.
+import { warp } from './layout.js';
 import { Island, describeCell } from './world.js';
 import { NAMED_SEED } from './namedisles.js';
 import { state } from './core/state.js';
 
 export const FAR_ISLE = {
-  AT: { x: -260, z: 1770 },   // where it stands (about 1790 from Tama)
+  AT: warp(-260, 1770),   // where it stands (about 1790 from Tama)
   HOLD: 0.42,      // the nearest it ever lets the ship come, as a share of the view (scene.fog.far): about 120 in the Dim's haze (x2.6 > 1: gone before its spot)
   HOLD_MIN: 110,   // and never nearer than this, however thick the fog (lost in fog: it is simply not seen)
   BUILD: 900,      // built the first time the ship is this near where it stands

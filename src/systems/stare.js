@@ -8,6 +8,7 @@
 //
 // Never across what the ship is not yet fitted for: not past the reach of the sea (objectives.js gateRadius), not into a barrier still
 // closed (landmarks.js BARRIERS: the reef, the breakers, the fog bank), not in or near the Halved Isle's bank, not while the Edge runs.
+import { storyR } from '../layout.js';
 import * as THREE from 'three';
 import { rt, G } from '../core/runtime.js';
 import { state } from '../core/state.js';
@@ -45,7 +46,7 @@ function inGlass() {
 export function stareSpot(D, from) {
   const th = Math.atan2(from.z - D.z, from.x - D.x), r = shoreR(D, th) + STARE_OFF;
   const x = D.x + Math.cos(th) * r, z = D.z + Math.sin(th) * r;
-  if (Math.hypot(x, z) > gateRadius(state, true) - 40) return null;
+  if (storyR(Math.hypot(x, z)) > gateRadius(state, true) - 40) return null;
   for (const [lm, B] of Object.entries(BARRIERS)) {
     const l = LM[lm]; if (!l || (G.places && G.places.open(lm, state.upgrades || {}))) continue;
     if (Math.hypot(x - l.x, z - l.z) < B.R + 40) return null;

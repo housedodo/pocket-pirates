@@ -4,6 +4,7 @@
 // carries no story, it is only a wrong note; with the music off nothing happens and it waits.
 // When: after the first throw at the hut, at least 450 from Tama, away from the other wonders, while the music of the sea is
 // actually heard, after a random one to three minutes of that. Once (common.js TIMES).
+import { warp } from '../layout.js';
 import { state } from '../core/state.js';
 import { G } from '../core/runtime.js';
 import { wonderOn, wonderLeft, wonderDone } from './common.js';
@@ -21,7 +22,7 @@ export const BEAT = {
   LOUD: 0.6,           // the stems' levels must add up to at least this (the band is really playing, not faded under a shore)
 };
 const SITES = [FAR_ISLE.AT, SECOND_TAMA.AT, QUIET.AT, { x: HAND.ROUTE[HAND.ROUTE.length - 1][0], z: HAND.ROUTE[HAND.ROUTE.length - 1][1] }, ANSWER.AT,
-  { x: 996, z: 724 } /* the strait */, { x: 862, z: -449 } /* Spire Rosow */];
+  warp(996, 724) /* the strait */, warp(862, -449) /* Spire Rosow */];
 
 export class Beat {
   constructor() { this.wait = null; this.fired = false; }

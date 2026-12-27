@@ -111,8 +111,8 @@ export function humGame(audio, done) {
 /** the Table's island, if it is near (the same search as endcards.js, which does not export its own) */
 export function tableDesc() {
   const L = LM.table; if (!L || !G.world) return null;
-  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const d = G.world.desc(Math.round(L.x / 110) + dx, Math.round(L.z / 110) + dz); if (d && d.lm === 'table') return d; }
-  return null;
+  const d = G.world.desc(...L.key.split(',').map(Number));
+  return d && d.lm === 'table' ? d : null;
 }
 const mix = (a, b, k) => a + (b - a) * k;
 /** each ending's scene, from the game's own world at the Table's island (owner, 2026-12-20: "a scene for all endings"). `a`: the ship's place

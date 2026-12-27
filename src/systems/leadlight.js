@@ -10,6 +10,7 @@
 //     Off the line, or without the rhythm, or by day, or with the light dead (relight it: interact.js), the fog takes the helm as before.
 // Harder than the upgrade on purpose: night only, a lit leader, the rhythm learned first, a narrow line to hold under sail, and the
 // lane is narrowest at the light's end. No text: nothing says any of this. Full game only.
+import { oldDist } from '../layout.js';
 import { state } from '../core/state.js';
 import { G } from '../core/runtime.js';
 import { LM, BARRIERS } from '../landmarks.js';
@@ -26,12 +27,12 @@ let leaderSeed = null;
 export function leaderDesc() {
   if (leaderSeed === state.seed && leader !== undefined) return leader;
   leaderSeed = state.seed; leader = null;
-  const b = LM.broken, R = BARRIERS.broken.R, n = Math.ceil(LEAD_SEEK / CELL), c0x = Math.round(b.x / CELL), c0z = Math.round(b.z / CELL);
+  const b = LM.broken, R = BARRIERS.broken.R, n = Math.ceil(LEAD_SEEK / CELL), c0x = Math.round(b.ox / CELL), c0z = Math.round(b.oz / CELL);
   let best = null;
   for (let cz = c0z - n; cz <= c0z + n; cz++) for (let cx = c0x - n; cx <= c0x + n; cx++) {
     const d = G.world.desc(cx, cz);
     if (!d || d.lm || d.region !== 'lantern' || !hasLighthouse(d)) continue;
-    const dist = Math.hypot(d.x - b.x, d.z - b.z);
+    const dist = oldDist(d, b);
     if (dist < R + 60 || dist > LEAD_SEEK) continue;
     if (!best || dist < best.dist) best = { d, dist };
   }

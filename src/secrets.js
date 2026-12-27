@@ -9,6 +9,7 @@
 //    toward one of these secrets.
 //  - BIRDS: at dusk a few gulls in open water fly home toward the nearest land (in Home Sound: Tama's harbour); at dawn they fly out from it.
 // main.js asks near() for something to interact with and visit() for what happens; nothing here shows text by itself.
+import { oldPos, oldDist } from './layout.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -62,7 +63,7 @@ export class Secrets {
   /** the Kestrel lies in clear water ~200 from both the Grey Tooth and the Drowned Bell; each post stands 55 toward its landmark */
   placeKestrel() {
     const T = LM.crag, B = LM.bell, w = this.world;
-    const clearOf = (x, z, need) => { const cx = Math.round(x / CELL), cz = Math.round(z / CELL); for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { const d = w.desc(cx + dx, cz + dz); if (d && Math.hypot(d.x - x, d.z - z) - d.r * 1.4 < need) return false; } return true; };
+    const clearOf = (x, z, need) => { const cx = Math.round(x / CELL), cz = Math.round(z / CELL); for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { if (w.nearAll(cx + dx, cz + dz).some((d) => Math.hypot(d.x - x, d.z - z) - d.r * 1.4 < need)) return false; } return true; };
     let best = null;
     for (let r = 0; r <= 90 && !best; r += 10) for (let a = 0; a < 6.28 && !best; a += 0.5) {
       const x = 100 + Math.cos(a) * r, z = 120 + Math.sin(a) * r;
@@ -83,9 +84,9 @@ export class Secrets {
   roll(d) {
     if (d.cache) return d.cache;
     const far = Math.hypot(d.x, d.z) > 260, c = {};
-    if (!d.lm && !d.hut && d.type !== 'harbour' && far && h01(Math.round(d.x), Math.round(d.z), 8181) < 0.07) c.tide = { th: h01(d.seed, 1, 8182) * 6.283 };
-    if (!d.lm && !d.hut && (d.type === 'jungle' || d.type === 'rocky') && far && !c.tide && h01(Math.round(d.x), Math.round(d.z), 9191) < 0.055) c.camp = { th: h01(d.seed, 2, 9192) * 6.283 };
-    if (d.type === 'harbour' && d.id !== '0,-1' && h01(Math.round(d.x), Math.round(d.z), 7171) < 0.4) c.watch = true;
+    if (!d.lm && !d.hut && d.type !== 'harbour' && far && h01(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), 8181) < 0.07) c.tide = { th: h01(d.seed, 1, 8182) * 6.283 };
+    if (!d.lm && !d.hut && (d.type === 'jungle' || d.type === 'rocky') && far && !c.tide && h01(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), 9191) < 0.055) c.camp = { th: h01(d.seed, 2, 9192) * 6.283 };
+    if (d.type === 'harbour' && d.id !== '0,-1' && h01(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), 7171) < 0.4) c.watch = true;
     if (d.id === '0,-1') c.watch = true;   // home always has one, so the habit can be learned where it is safe
     d.cache = c; return c;
   }
@@ -179,11 +180,11 @@ export class Secrets {
   /** what a harbour's watcher looks toward: the nearest smoke island or low-tide wreck within reach, else the Kestrel */
   watchTarget(d) {
     let best = { x: this.kestrel.x, z: this.kestrel.z }, bd = 900;
-    const cx = Math.round(d.x / CELL), cz = Math.round(d.z / CELL);
+    const o0 = oldPos(d), cx = Math.round(o0.x / CELL), cz = Math.round(o0.z / CELL);
     for (let dz = -6; dz <= 6; dz++) for (let dx = -6; dx <= 6; dx++) {
       const o = this.world.desc(cx + dx, cz + dz); if (!o) continue; const s = this.roll(o);
       if (!s.tide && !s.camp) continue;
-      const dd = Math.hypot(o.x - d.x, o.z - d.z); if (dd < bd) { bd = dd; best = { x: o.x, z: o.z }; }
+      const dd = oldDist(o, d); if (dd < bd) { bd = dd; best = { x: o.x, z: o.z }; }
     }
     if (d.id === '0,-1') best = { x: this.kestrel.x, z: this.kestrel.z };   // Tama's watcher looks toward the Kestrel
     return best;

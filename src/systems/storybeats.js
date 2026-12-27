@@ -1,5 +1,6 @@
 // Story beats at sea: the chapter notes, the fog wall and being lost in it, the sea gates, the seams and clues noticed by being somewhere,
 // lamp oil, torn sails, tacking, the hull (hurt, sinking), and the end of the first chapter. Called from main.js frame() and the harbour screens.
+import { storyR, warp, unwarp } from '../layout.js';
 import { chip, coins, nope, voice, mara } from '../ui/tell.js';
 import { lostAtSea, lampNeedsNoOil } from './deepuse.js';
 import { raiderHunted } from './danger.js';
@@ -48,7 +49,7 @@ export function perrinNote(quiet = false) {
   const rng = mulberry32(hash2(state.seed, 77, 9)), R = Math.min(1080, gateRadius(state, true) - 120), cands = [], near = [];
   for (let cz = -12; cz <= 12; cz++) for (let cx = -12; cx <= 12; cx++) {
     const d = G.world.desc(cx, cz); if (!d || d.type !== 'harbour' || d.id === '0,-1' || d.fogHaven) continue;
-    const r = Math.hypot(d.x, d.z); if (r < R) (r > 420 ? cands : near).push(d);
+    const r = storyR(Math.hypot(d.x, d.z)); if (r < R) (r > 420 ? cands : near).push(d);
   }
   const list = cands.length ? cands : near, d = list[Math.floor(rng() * list.length) % Math.max(1, list.length)] || G.world.desc(-2, -1);
   state.story.check = { id: d.id, name: d.name, x: Math.round(d.x), z: Math.round(d.z), r: d.r, dir: bearingName(d.x, d.z), letter: true };
@@ -82,7 +83,7 @@ export function revealHut() {
 export function showDemoEnd() { $('demoend').classList.add('show'); G.audio.play('ending'); }
 /** where the fog leaves no current: 0 in or near any fog (the chapter wall, the fog bank), 1 in clear water */
 export function fogEdge(x, z) {
-  const R = gateRadius(state, true), d = Math.hypot(x, z);
+  const R = gateRadius(state, true), d = storyR(Math.hypot(x, z));
   let k = R === Infinity ? 1 : 1 - smoothstep(R - 220, R - 120, d);
   const b = LM.broken; if (!G.places.open('broken', state.upgrades)) k = Math.min(k, smoothstep(BARRIERS.broken.R + 40, BARRIERS.broken.R + 100, Math.hypot(x - b.x, z - b.z)));
   return k;
@@ -108,11 +109,11 @@ export function fogLost(dt) {
   if (!rt.lostSide) { G.ship.pos.x += out.x * 1.8 * dt; G.ship.pos.z += out.z * 1.8 * dt; }   // and the fog itself lets go of you (not while she works round something)
 }
 export function seamTick(dt) {
-  const d = Math.hypot(G.ship.pos.x, G.ship.pos.z), ang = Math.atan2(G.ship.pos.z, G.ship.pos.x) * 180 / Math.PI;
+  const o = unwarp(G.ship.pos.x, G.ship.pos.z), d = Math.hypot(o.x, o.z), ang = Math.atan2(o.z, o.x) * 180 / Math.PI;   // the seam is a place of the old map
   if (rt.seamT <= 0 && d > 1925 && d < 2000 && ang > 28 && ang < 52 && (state.story.reach || 0) > 1500) { rt.seamT = 4; rt.seamDone = false; }
   if (rt.seamT > 0) {
     rt.seamT -= dt;
-    if (!rt.seamDone && rt.seamT < 2.6) { const a = 220 * Math.PI / 180; G.ship.pos.x = Math.cos(a) * 1930; G.ship.pos.z = Math.sin(a) * 1930; rt.seamDone = true; }
+    if (!rt.seamDone && rt.seamT < 2.6) { const a = 220 * Math.PI / 180, to = warp(Math.cos(a) * 1930, Math.sin(a) * 1930); G.ship.pos.x = to.x; G.ship.pos.z = to.z; rt.seamDone = true; }
   }
   if (d > 1250) rt.wasDeep = true;
   else if (d < 1000 && rt.wasDeep) { rt.wasDeep = false; state.story.epoch = (state.story.epoch || 0) + 1; bumpSectors(state.story.epoch); }
@@ -141,7 +142,7 @@ function threadClues() {
 }
 export function seaGate(dt) {
   if (rt.seatPan || rt.endLock) { rt.gateLost = null; rt.gateFog = 0; return; }   // Your Seat's last look: the world is only watched (systems/endgame.js)
-  const R = gateRadius(state, true), d = Math.hypot(G.ship.pos.x, G.ship.pos.z);
+  const R = gateRadius(state, true), rn = Math.hypot(G.ship.pos.x, G.ship.pos.z), d = storyR(rn);   // d: how far out, as the story counts it (layout.js)
   const how = R !== Infinity && d > R - 200 ? wallPass(R) : null;   // a way through the wall the ship is on (systems/passes.js, T4)
   if ((d < R || how) && d > (state.story.reach || 0)) state.story.reach = d;   // how far you have really sailed: a stratum, once entered, stays open
   if (how && d > R + 60) crossWall(how);   // through: the sea beyond is the captain's
@@ -150,12 +151,12 @@ export function seaGate(dt) {
   // an errand or passenger that points beyond the fog (taken before the fog was understood, or from an old save) is released
   for (const key of ['job', 'passenger']) {
     const o = state[key];
-    if (o && Math.hypot(o.x, o.z) > R - 30) { state[key] = null; if (state.tracked === key) state.tracked = null; mara('letGo'); }
+    if (o && storyR(Math.hypot(o.x, o.z)) > R - 30) { state[key] = null; if (state.tracked === key) state.tracked = null; mara('letGo'); }
   }
   rt.gateFog = R === Infinity ? 0 : clamp((d - (R - 160)) / 160, 0, 1) * (how ? 0.7 : 1);
   rt.gateLost = null;
   if (d > R && !how) {   // past the fog wall: lost (fogLost takes the helm and the ship drifts back toward Tama)
-    rt.gateLost = { x: -G.ship.pos.x / d, z: -G.ship.pos.z / d };
+    rt.gateLost = { x: -G.ship.pos.x / rn, z: -G.ship.pos.z / rn };
     G.objectives.remark('gate', rt.dread); if (state.hut && state.hut.rolls.length) G.objectives.remark('gate2', rt.dread);   // after the hut: where the way through is
     if ((rt.gateToastT -= dt) <= 0) { rt.gateToastT = 25; }
   }

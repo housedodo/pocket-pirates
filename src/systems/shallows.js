@@ -8,6 +8,7 @@
 //            the Sandbar Cays (Free Cays): three low sand cays and a stilt hut between them, empty, the kettle warm;
 //            the Mangroves (Reef waters): three dark tangles on their roots, channels between, fireflies at night, a camp in the middle;
 //            the Tide Rocks (Crown waters): three rocks the low tide joins with sand spits; in the middle a stone only the low water shows.
+import { warp } from '../layout.js';
 import { mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
@@ -58,13 +59,13 @@ export const GROUPS = [
 ];
 function openAt(cx, cz) {   // nine cells of open water round (cx, cz), on this seed
   if (!G.world) return false;
-  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (G.world.desc(cx + dx, cz + dz)) return false;
+  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) if (G.world.near(cx + dx, cz + dz)) return false;
   return true;
 }
 /** where the three groups lie on this seed (pure: wrecks.js keeps clear of them) */
 export const groupSpots = () => GROUPS.map((g) => ({ id: g.id, ...(placeGroup(g) || { x: 1e9, z: 1e9 }) }));
 function placeGroup(g) {
-  const a = g.a * Math.PI / 180, bx = Math.cos(a) * g.r, bz = Math.sin(a) * g.r;
+  const a = g.a * Math.PI / 180, { x: bx, z: bz } = warp(Math.cos(a) * g.r, Math.sin(a) * g.r);
   const c0x = Math.round(bx / CELL), c0z = Math.round(bz / CELL);
   for (let ring = 0; ring <= 4; ring++) for (let dz = -ring; dz <= ring; dz++) for (let dx = -ring; dx <= ring; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dz)) !== ring) continue;

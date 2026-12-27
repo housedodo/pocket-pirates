@@ -15,6 +15,7 @@
 //   lintel     the Lid: two uprights 168 out of the water, a lintel to 192, always turned to face the ship. In the slot under it the hour
 //              flips by half a day and the music stops; coming out the first time, the wind has turned round (and swings back over two
 //              minutes). Its upper half shows as a grey shape far beyond the Lid's fog. Tally scratches at a person's height.
+import { placed } from '../layout.js';
 import * as THREE from 'three';
 import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
@@ -37,6 +38,7 @@ export const MEGA = {
   treads:    { x: 375,   z: 1875,  hx: 80,  hz: 125, calm: 1 },
   lintel:    { x: 2100,  z: 25,    hx: 40,  hz: 40,  calm: 0.1 },
 };
+Object.values(MEGA).forEach(placed);   // carried with the islands (layout.js)
 const STONE = ['#6a6570', '#5e5a66', '#726c76', '#56525e'];
 const SHOW_R = 1500;   // built groups are drawn inside this (the camera's far plane is 1600)
 

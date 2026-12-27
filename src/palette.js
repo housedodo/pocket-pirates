@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp, lerp } from './util.js';
+import { storyR } from './layout.js';
 
 // One keyframe per "dread" stage (0 .. 1). Everything that changes the mood of
 // the world lives here, so tuning the horror arc is a matter of editing numbers.
@@ -83,7 +84,8 @@ export function strataDread(d) {
   const S = STRATA[strataIndex(d)];
   return clamp(S.d0 + (S.d1 - S.d0) * clamp((d - S.r0) / (S.r1 - S.r0), 0, 1), 0, 1);
 }
-export const dreadAtDistance = (d) => strataDread(d);
+/** dread at a distance from Tama on the map as it is drawn: read on the old radius (layout.js), so the islands' pacing holds */
+export const dreadAtDistance = (d) => strataDread(storyR(d));
 /** turning back is not a reset: at sea dread never falls below 85% of the worst you have sailed into (peak is 0..1); main.js felt()
  *  lets the floor go inside Home Sound (owner, 2026-11-23) */
 export const dreadWithPeak = (dist, peak) => Math.max(dist, 0.85 * (peak || 0));

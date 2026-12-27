@@ -4,6 +4,7 @@
 // jetty). Finished, it builds your parts with no fee, keeps one large store, paints the Gull, and has a keeper: what you leave with them
 // sells over the following days at that water's prices, and they will slowly gather one material for you, up to a few.
 // One yard a voyage. State: state.story.ownyard = { id, cx, cz, x, z, region, stage 0..3, post: { goods, take, day, pick, got, gday } }.
+import { oldPos, oldDist, isleSea } from '../layout.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -37,13 +38,13 @@ const levels = () => UPGRADES.reduce((a, u) => a + levelOf(u.id), 0);
 // ---- the deed, at a harbour that counts you a friend
 export const offered = (d) => !own() && !d.fogHaven && d.id !== '0,-1' && levels() >= NEED_LEVELS && friendLevel(repOf(state, d.id)) >= NEED_FRIEND && !!pickIsle(d);
 function pickIsle(d) {
-  const cx0 = Math.floor(d.x / CELL), cz0 = Math.floor(d.z / CELL);
+  const o0 = oldPos(d), cx0 = Math.floor(o0.x / CELL), cz0 = Math.floor(o0.z / CELL);
   let best = null, bd = 1e9;
   for (let j = -14; j <= 14; j++) for (let i = -14; i <= 14; i++) {
     const o = G.world.desc(cx0 + i, cz0 + j);
     if (!o || o.type !== 'sandbar' || o.lm || o.nm || o.blight || o.heskLight || o.fogHaven || o.id === '-1,0') continue;
-    const q = Math.hypot(o.x - d.x, o.z - d.z);
-    if (q > 60 && q < bd) { bd = q; best = { id: o.id, cx: cx0 + i, cz: cz0 + j, x: Math.round(o.x), z: Math.round(o.z) }; }
+    const q = oldDist(o, d);
+    if (q > 60 && q < bd) { bd = q; best = { id: o.id, cx: +o.id.split(',')[0], cz: +o.id.split(',')[1], x: Math.round(o.x), z: Math.round(o.z) }; }
   }
   return best;
 }
@@ -54,7 +55,7 @@ export function bindDeed(pane, d, again) {
   pane.querySelectorAll('#buyDeed').forEach((b) => b.addEventListener('click', () => {
     const at = offered(d) && pickIsle(d); if (!at || state.gold < DEED) return;
     state.gold -= DEED; coins(-DEED);
-    state.story.ownyard = { ...at, region: regionAt(at.x, at.z, state.seed), stage: 0, post: { goods: {}, take: 0, day: state.dayN, pick: null, got: 0, gday: state.dayN } };
+    state.story.ownyard = { ...at, region: isleSea(at.x, at.z), stage: 0, post: { goods: {}, take: 0, day: state.dayN, pick: null, got: 0, gday: state.dayN } };
     state.rumoured[at.id] = { name: 'Your isle', x: at.x, z: at.z, source: `the deed, signed in ${d.name}`, found: false };
     state.discovered[at.id] = { name: 'Your isle', type: 'sandbar', x: at.x, z: at.z };   // it stays on the chart by that name
     voice('harbourmaster', 'It is yours. Nobody else wanted it.');

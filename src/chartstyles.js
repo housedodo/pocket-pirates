@@ -4,6 +4,7 @@
 // everything else is the bare sheet with the chartmaker's rhumb lines. The fog wall is just where the paint stops.
 // Everything is set pixel by pixel at half resolution (no anti-aliased strokes); labels go on the full-resolution layer and
 // are cut hard (alpha threshold), like the #crisp filter.
+import { farR, storyR } from './layout.js';
 import * as life from './harbourlife.js';
 import { shoreR, hasLighthouse } from './world.js';
 import { sectorInfo, sectorCoord } from './sectors.js';
@@ -106,7 +107,7 @@ export function drawVariant(lb, key) {
     const wx = WX(gx * G), wz = WZ(gy * G); let D = Math.hypot(wx - ship.pos.x, wz - ship.pos.z) - 115;
     for (const d of known) { const dd = Math.hypot(wx - d.x, wz - d.z) - d.r - 125; if (dd < D) D = dd; }
     D += (vnoise(wx / 75, wz / 75) - 0.5) * 70;
-    if (gate !== Infinity) D = Math.max(D, Math.hypot(wx, wz) - gate + 6);
+    if (gate !== Infinity) D = Math.max(D, storyR(Math.hypot(wx, wz)) - gate + 6);
     seen[gy * gw + gx] = D;
   }
   const seenAt = (x, y) => { const fx = x / G, fy = y / G, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy, i = iy * gw + ix; return (seen[i] * (1 - tx) + seen[i + 1] * tx) * (1 - ty) + (seen[i + gw] * (1 - tx) + seen[i + gw + 1] * tx) * ty; };
@@ -248,7 +249,7 @@ export function drawVariant(lb, key) {
   // ---- the wall you are not fitted for (owner, 2026-11-19, item 6): where the paint stops at the fog wall, the edge is drawn in its own
   // slate ink with short ticks outward, a line a chartmaker draws where the ship could not go; unsailed water just stays bare.
   if (gate !== Infinity) {
-    const WALL = css(T.wall), R = gate * sc / 2, cx0 = X(0), cz0 = Z(0), steps = Math.max(64, Math.round(R * 6.3));
+    const WALL = css(T.wall), R = farR(gate) * sc / 2, cx0 = X(0), cz0 = Z(0), steps = Math.max(64, Math.round(R * 6.3));
     for (let s2 = 0; s2 < steps; s2++) {
       const a = (s2 / steps) * Math.PI * 2, x = cx0 + Math.cos(a) * R, y = cz0 + Math.sin(a) * R;
       if (x < 1 || y < 1 || x >= w2 - 1 || y >= h2 - 1) continue;

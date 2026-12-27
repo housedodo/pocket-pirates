@@ -190,11 +190,12 @@ export function clearFor(ship, world) {
     const c = [ship.pos.x + f[0] * (EDGE.AHEAD + R) + r[0] * side, ship.pos.z + f[1] * (EDGE.AHEAD + R) + r[1] * side];
     let ok = !keep.some(([x, z]) => Math.hypot(x - c[0], z - c[1]) < R + EDGE.SWALLOW + 60);
     for (let cx = Math.round((c[0] - span) / CELL); ok && cx <= Math.round((c[0] + span) / CELL); cx++) for (let cz = Math.round((c[1] - span) / CELL); cz <= Math.round((c[1] + span) / CELL); cz++) {
-      const d = world.desc(cx, cz); if (!d) continue;
+      for (const d of world.nearAll(cx, cz)) {
       const IR = d.r || 30, dist = Math.hypot(d.x - c[0], d.z - c[1]);
       if (dist < R + IR + EDGE.SWALLOW + 30 && (d.type === 'harbour' || d.forced || d.id === world.hutId)) { ok = false; break; }   // never a harbour or a place
       const dx = d.x - ship.pos.x, dz = d.z - ship.pos.z, along = dx * f[0] + dz * f[1], across = Math.abs(dx * r[0] + dz * r[1] - side * along / (EDGE.AHEAD + R));
       if (along > -IR && along < EDGE.AHEAD + 20 && across < IR + 30) { ok = false; break; }   // in the ship's way to the rim
+      }
     }
     if (ok) return c;
   }

@@ -78,6 +78,7 @@ function rawDesc(cx, cz, seed) {
   if (d === undefined) {
     raw = true;
     try { d = DESCRIBE(cx, cz, seed); } finally { raw = false; }
+    if (d) d = { ...d, x: d.ox, z: d.oz };   // judged on the old map (layout.js), so every island's size is what it was
     RAW.set(k, d);
   }
   return d;

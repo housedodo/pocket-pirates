@@ -18,7 +18,7 @@ export function startTitle() {
   let spot = [0, 600];
   find: for (let r = 250; r < 2000; r += 55) for (let a = 0; a < 6.28; a += 0.3) {
     const x = Math.cos(a) * r, z = Math.sin(a) * r, cx = Math.round(x / 110), cz = Math.round(z / 110);
-    let ok = true; for (let dx = -3; dx <= 3 && ok; dx++) for (let dz = -3; dz <= 3; dz++) if (G.world.desc(cx + dx, cz + dz)) { ok = false; break; }
+    let ok = true; for (let dx = -3; dx <= 3 && ok; dx++) for (let dz = -3; dz <= 3; dz++) if (G.world.near(cx + dx, cz + dz)) { ok = false; break; }
     if (ok) { spot = [x, z]; break find; }
   }
   rt.titleScene = { sc, keep: { x: G.ship.pos.x, z: G.ship.pos.z, h: G.ship.heading, time: state.time, trim: G.ship.trim, forced: rt.forced, w: Object.fromEntries(Object.keys(sc.weather || {}).map((k) => [k, G.weather[k]])) }, t: 0 };   // w: the voyage's own weather, put back when the title ends

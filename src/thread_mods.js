@@ -1,3 +1,4 @@
+import { oldDist, oldPos, warp } from './layout.js';
 import { coins, mara } from './ui/tell.js';
 import { loseVolunteer } from './systems/hands.js';
 import * as THREE from 'three';
@@ -156,7 +157,7 @@ export function bellMod(hub) {
 // ================= THE FERRYMAN'S COIN: a grey passenger who pays in a worn coin, and a pier on no chart
 export function coinMod(hub) {
   const tp = hub.tp('coin', { state: 'none', from: null, day0: 0, fee: 0, ended: null, tp: null });
-  const harbours = (hi, own) => (own ? hub.scanFar() : hub.scan()).filter((d) => d.type === 'harbour' && d.id !== '0,-1' && Math.hypot(d.x - hub.home().x, d.z - hub.home().z) < hi && (!own || hub.inRegion('coin', d.x, d.z))).sort((a, b) => a.id < b.id ? -1 : 1);
+  const harbours = (hi, own) => (own ? hub.scanFar() : hub.scan()).filter((d) => d.type === 'harbour' && d.id !== '0,-1' && oldDist(d, hub.home()) < hi && (!own || hub.inRegion('coin', d.x, d.z))).sort((a, b) => a.id < b.id ? -1 : 1);
   const offer = () => { const own = harbours(1700, true); return own.length >= 2 ? own : harbours(1100, false); };   // the grey passenger asks in Crown harbours
   const offerAt = () => { const l = offer(); return l.length ? [l[Math.abs(hub.state.seed) % l.length], l[(Math.abs(hub.state.seed) + 3) % l.length]] : []; };
   return {
@@ -166,7 +167,7 @@ export function coinMod(hub) {
       if (id !== 'coin') return;
       const api = hub.api, h = hub.home(), a = ((Math.abs(hub.state.seed) % 628) / 100);
       tp.state = 'carry'; tp.from = d.id; tp.day0 = api.state.dayN; tp.last = api.state.dayN;
-      tp.target = { x: d.x + Math.cos(a) * 680, z: d.z + Math.sin(a) * 680 };
+      const o = oldPos(d); tp.target = warp(o.x + Math.cos(a) * 680, o.z + Math.sin(a) * 680);
       api.keep('coin', 'A worn coin', 'Both faces have been worn smooth. Warm, as if somebody has only just let go of it.');
       mara('pointing', api.bearing(tp.target.x - d.x, tp.target.z - d.z));
     },
@@ -208,7 +209,7 @@ export function hollowMod(hub) {
   const tp = hub.tp('hollow', { id: null, w: 0, lastW: -1, accepted: false, docked: false, left: false });
   const harbour = () => {
     if (tp.id) return hub.scanFar().find((d) => d.id === tp.id);   // it may lie out in the Drowned waters
-    const h = hub.home(), within = (lo, hi, own) => (own ? hub.scanFar() : hub.scan()).filter((d) => d.type === 'harbour' && Math.hypot(d.x - h.x, d.z - h.z) > lo && Math.hypot(d.x - h.x, d.z - h.z) < hi && (!own || hub.inRegion('hollow', d.x, d.z))).sort((a, b) => a.id < b.id ? -1 : 1);
+    const h = hub.home(), within = (lo, hi, own) => (own ? hub.scanFar() : hub.scan()).filter((d) => d.type === 'harbour' && oldDist(d, h) > lo && oldDist(d, h) < hi && (!own || hub.inRegion('hollow', d.x, d.z))).sort((a, b) => a.id < b.id ? -1 : 1);
     const mine = within(700, 2400, true), l = mine.length ? mine : within(900, 1500, false);   // a Drowned harbour if there is one
     if (!l.length) return null;
     const d = l[Math.abs(hub.state.seed) % l.length]; tp.id = d.id; return d;

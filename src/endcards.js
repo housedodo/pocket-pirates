@@ -17,8 +17,8 @@ export const cardFor = (id) => CARDS[id] || null;
 /** the Table's island, if it is near */
 function tableDesc() {
   const L = LM.table; if (!L || !G.world) return null;
-  for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const d = G.world.desc(Math.round(L.x / 110) + dx, Math.round(L.z / 110) + dz); if (d && d.lm === 'table') return d; }
-  return null;
+  const d = G.world.desc(...L.key.split(',').map(Number));
+  return d && d.lm === 'table' ? d : null;
 }
 /** Good Dreams, as its card shows it: the Gull at anchor off the Table, side on with her bow to the right, sails in, a calm clear night;
  *  the camera on the island's side of her, looking out to sea (the angle the card was painted from: the game's own side view) */

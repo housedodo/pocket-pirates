@@ -1,3 +1,4 @@
+import { warp, oldDist } from './layout.js';
 import * as THREE from 'three';
 import { shoreR } from './world.js';
 import { waveHeight } from './ocean.js';
@@ -71,11 +72,11 @@ export class Threads {
     const h = this.home(), isl = this.scan(), n = THREAD_IDS.indexOf(id) + 1, others = Object.values(this.state.story.tp || {}).map((o) => o.site).filter(Boolean);
     for (const [lo, hi, own] of [[min * 0.8, max * 1.5, true], [min, max, false]]) for (let k = 0; k < 400; k++) {
       const a = (Math.abs(hash2(this.state.seed, k, 301 + n)) % 628) / 100, r = lo + (Math.abs(hash2(this.state.seed, k, 401 + n)) % 1000) / 1000 * (hi - lo);
-      const x = h.x + Math.cos(a) * r, z = h.z + Math.sin(a) * r;
+      const { x, z } = warp(h.x + Math.cos(a) * r, h.z + Math.sin(a) * r);   // picked on the old map, set on the new (layout.js)
       if ((own && !this.inRegion(id, x, z)) || isl.some((d) => Math.hypot(d.x - x, d.z - z) < d.r + 55) || others.some((o) => Math.hypot(o.x - x, o.z - z) < 300)) continue;
       return (tp.site = { x, z });
     }
-    return (tp.site = { x: h.x + max, z: h.z });
+    return (tp.site = warp(h.x + max, h.z));
   }
   /** the module of an awake thread (the Colour has none: it lives in this file) */
   /** the empty Raven (ravenhulk.js): always there in the full game once the die is known, never part of the Tide */
@@ -128,10 +129,10 @@ export class Threads {
     if (!this.awake('colour')) return null;
     if (st.colour) return st.colour;
     const home = this.world.desc(0, -1); if (!home) return null;
-    const atolls = (lo, hi, own) => (own ? this.scanFar() : this.scan()).filter((d) => d.type === 'atoll' && Math.hypot(d.x - home.x, d.z - home.z) > lo && Math.hypot(d.x - home.x, d.z - home.z) < hi && (!own || this.inRegion('colour', d.x, d.z))).sort((a, b) => a.id < b.id ? -1 : 1);
+    const atolls = (lo, hi, own) => (own ? this.scanFar() : this.scan()).filter((d) => d.type === 'atoll' && oldDist(d, home) > lo && oldDist(d, home) < hi && (!own || this.inRegion('colour', d.x, d.z))).sort((a, b) => a.id < b.id ? -1 : 1);
     const own = atolls(400, 2400, true), cand = own.length ? own : atolls(450, 1300, false);   // in the Drowned waters if there is an atoll there
     if (!cand.length) return null;
-    const d = cand[hash2(this.state.seed, 61, 1) % cand.length], th = ((hash2(Math.round(d.x), Math.round(d.z), this.state.seed + 9) >> 3) % 628) / 100, r = shoreR(d, th) + 22;
+    const d = cand[hash2(this.state.seed, 61, 1) % cand.length], th = ((hash2(Math.round(d.ox), Math.round(d.oz), this.state.seed + 9) >> 3) % 628) / 100, r = shoreR(d, th) + 22;
     st.colour = { src: { id: d.id, name: d.name, x: d.x + Math.cos(th) * r, z: d.z + Math.sin(th) * r }, found: false, day0: null, lastDay: null, patches: [{ x: d.x + Math.cos(th) * r, z: d.z + Math.sin(th) * r, r: 16 }], fish: 0, end: null, said: false, rumoured: false };
     const hm = this.mod('hollow'), hh = hm && hm.patchSite();
     if (hh) st.colour.patches.push({ x: hh.x + 30, z: hh.z + 30, r: 12 });   // the Hollow Harbour is where it went first

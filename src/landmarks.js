@@ -6,6 +6,7 @@
 //   the Halved Isle inside a fog bank     -> Lantern 2 (a lens lantern cuts the fog)
 // The world (world.js) asks this file for the height, colour and props of a landmark; everything else (charting, landfall,
 // collisions) treats it as its base type.
+import { placed } from './layout.js';
 import { SEAT_IDS } from './seats.js';
 import { PLACES, sideChair, keepsake, lastDrawing } from './seatart.js';
 import { buildHeight, buildColor, buildFort, buildTower, buildPress, buildShelter, buildCustoms } from './landmarkbuilds.js';
@@ -42,6 +43,7 @@ export const LANDMARKS = [
   { lm: 'street', key: '13,9', name: 'The Sunken Street', type: 'sandbar', x: 1450, z: 1030, r: 14, H: 0.4, sight: 'roof peaks', dread: 0.74 },
   { lm: 'table', key: '13,-18', name: 'The Table by the Water', type: 'sandbar', x: 1377, z: -1966, r: 12, H: 0.8, sight: 'a table at the water\'s edge', dread: 1 },
 ];
+LANDMARKS.forEach(placed);   // x, z: where each is drawn; ox, oz: where it was written (layout.js)
 export const LM = Object.fromEntries(LANDMARKS.map((l) => [l.lm, l]));
 
 /** what keeps the ship out, and which upgrade lets it in (main.js landmarkBarriers) */
@@ -61,13 +63,14 @@ export const LM_BEFORE = {
 // before = true: the cells as they were before D3 (the rolls that place the hut and the villages read these). Otherwise the moved
 // places stand where they are now, and where they were is open water too.
 /** the fog harbour beside the Halved Isle (systems/foghaven.js, world.js FORCED, places.js / fogbank.js its street mist) */
-export const HAVEN_AT = { id: '-12,-3', x: -1355, z: -300, r: 27 }, HESK_LIGHT = { id: '-13,-2', x: -1412, z: -232 };
+export const HAVEN_AT = placed({ id: '-12,-3', x: -1355, z: -300, r: 27 }), HESK_LIGHT = placed({ id: '-13,-2', x: -1412, z: -232 });
 export function forcedCells(before = false) {
   const out = {};
-  const was = LANDMARKS.map((l) => (LM_BEFORE[l.lm] ? { ...l, ...LM_BEFORE[l.lm] } : l));
+  const old = LANDMARKS.map((l) => ({ ...l, x: l.ox, z: l.oz }));   // describeCell carries the forced cells over itself
+  const was = old.map((l) => (LM_BEFORE[l.lm] ? { ...l, ...LM_BEFORE[l.lm] } : l));
   if (before) { place(out, was); return out; }
   place(out, was); for (const l of LANDMARKS) if (LM_BEFORE[l.lm]) out[LM_BEFORE[l.lm].key] = null;   // the old places: open water
-  place(out, LANDMARKS.filter((l) => LM_BEFORE[l.lm]));
+  place(out, old.filter((l) => LM_BEFORE[l.lm]));
   return out;
 }
 function place(out, list) {

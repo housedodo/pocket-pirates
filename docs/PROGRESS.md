@@ -3747,3 +3747,17 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## Big seas, goods and a strict Port Monay: options only (2026-12-27)
 - `docs/proposals/seas/SEAS.md` with a map of the seas as they are; nothing in the game changed.
 - 18 MIDI sketches, one tune a sea by day, in harbour and by night (`docs/ost/`, 55 to 72). Checked by program, not by ear.
+
+## Layout C: the seas drawn apart (2026-12-27)
+- `src/layout.js`: islands are rolled on the old map and set on the new one once (the same for hand-placed things). Ring of home water to
+  360, a 500-wide gap, then four archipelagos each drawn narrower round its bearing; the Drowned outside. Neutral 'open' water between:
+  plain light and sea, "Open water" in the log, no standing to win or lose there.
+- Story distances (chapter fog, dread, strata, errand ranges) still count on the old map (`storyR`, `oldDist`), so the channels add
+  sailing time and nothing else. Pay, deadlines and stores used follow the real, longer distance: **not balanced yet**.
+- Old saves are carried over once (`core/migrate_layout.js`).
+- Some rolled islands took another sea, so their look and decor changed; the crab's lair is drawn a little south.
+- Checks: smoke passed; `scripts/layout_checks.cjs` (new) and `lair_checks.mjs` clean; `world_checks.cjs` 7/10, the same three fail
+  without the change; `spacing_checks.cjs` fails as it did before, with more open water (meant) and a few closer pairs of isles.
+  The workshop report lists new decor drawn past the solid shore on some islands. Two NaN geometry errors at Isle of Velo were there before.
+- Not judged: how long the crossings feel, errand reach, the balance of pay and stores.
+

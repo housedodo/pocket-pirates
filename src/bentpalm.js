@@ -7,10 +7,12 @@
 // The geometry is built once, in three poses (stage 0, 1, 2); which one shows follows the player's dread (world.gctx.dread, main.js), and at least stage 2 when
 // the island has turned dark. `setDreadLevel(level)` (also `window.__bentDread`) overrides it for testing: 0..1, or null to hand it back to the game.
 // What the door is, and when the island is meant to turn, is the owner's (CANON); this file only draws it.
+import { placed } from './layout.js';
 import { TILE } from './textures.js';
 import { smoothstep as sm, hash2, angleDiff } from './util.js';
 
 export const BENT = { id: 'bentpalm', key: '5,5', name: 'The Bent Palm Cay', x: 553.0913492315449, z: 528.9425491471775, r: 22, H: 7.5 };
+placed(BENT);
 /** the way the cove opens: towards home (Tama) */
 export const FRONT = Math.atan2(-BENT.z, -BENT.x), BACK = FRONT + Math.PI;
 let override = null;

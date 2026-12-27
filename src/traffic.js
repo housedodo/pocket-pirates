@@ -30,7 +30,7 @@ const armed = (s, hostile) => Object.assign(s, { hostile, hp: HP[s.kind], maxHp:
 // ---- every harbour has a fishing boat with a routine: out at dawn, back at dusk. Some days it does not go out;
 // in wrong water, now and then it stays out all night and is back before dawn with nobody aboard.
 export function boatStatus(d, dayN, dread, seed) {
-  const kind = (n) => { const v = hash2(Math.round(d.x), Math.round(d.z), seed + n * 977) % 11; return v === 0 ? 'stayed' : dread >= 0.4 && v === 5 ? 'lost' : 'normal'; };
+  const kind = (n) => { const v = hash2(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), seed + n * 977) % 11; return v === 0 ? 'stayed' : dread >= 0.4 && v === 5 ? 'lost' : 'normal'; };
   return { today: kind(dayN), yesterday: kind(dayN - 1) };
 }
 let flagGeo = null;

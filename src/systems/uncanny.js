@@ -247,6 +247,6 @@ export function uncannyCue(kind) {
 /** the dark islands come one at a time (the 0.5 cliff spread out): each island turns at its own dread, within 0.07 of DARK_THRESHOLD */
 export const DARK_JITTER = 0.07;
 export function darkOf(d, dark, threshold = 0.5) {
-  const j = ((hash2(Math.round(d.x), Math.round(d.z), 913) % 1000) / 1000 - 0.5) * 2 * DARK_JITTER;
+  const j = ((hash2(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), 913) % 1000) / 1000 - 0.5) * 2 * DARK_JITTER;
   return (rt.dread || 0) > threshold + j;
 }

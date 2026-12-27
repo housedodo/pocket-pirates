@@ -2,6 +2,7 @@
 // (the tallest 43.5), moss on them, a small purple-roofed hut at the front, a crate at the back, and a notch in the sand where the sea runs in to the pit. A rolled
 // atoll of seed 1337 in open water to the south (cell 3,7, 850 from home) takes it over, like the other named places (namedisles.js, which imports this file; this file imports
 // nothing of the game's). The island, the ribs and the hut never move. What the pit is, is the owner's (CANON); this file only draws it.
+import { placed } from './layout.js';
 import { TILE } from './textures.js';
 import { smoothstep as sm, angleDiff } from './util.js';
 
@@ -9,6 +10,7 @@ import { smoothstep as sm, angleDiff } from './util.js';
 /** the owner's part list times three ("make it 3 times the size"); the hut and the crates stay near people's size */
 const K = 3;
 export const RIB = { id: 'ribcage', key: '3,7', name: 'The Ribcage Atoll', x: 329.05788539908826, z: 781.9932835572399, r: 45, H: 1.2 };
+placed(RIB);
 /** towards home (Tama): the notch, the hut and the open side face this way */
 export const RIB_FRONT = Math.atan2(-RIB.z, -RIB.x);
 const NOTCH = RIB_FRONT + 0.1, HUT = RIB_FRONT - 0.42;

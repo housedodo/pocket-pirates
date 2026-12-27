@@ -1,3 +1,4 @@
+import { oldPos, oldDist, storyR } from './layout.js';
 import { deadlineFor } from './regions.js';
 import { standingPoints } from './systems/standing.js';
 import { hash2, mulberry32, pick, smoothstep } from './util.js';
@@ -18,12 +19,12 @@ let reach = Infinity;
 /** how far from Tama the fog lets you sail right now; errands, passengers and rumours never point beyond it */
 export const setReach = (r) => { reach = r; };
 export function nearby(world, x, z, minD, maxD, type) {
-  const R = Math.ceil(maxD / CELL) + 1, cx = Math.round(x / CELL), cz = Math.round(z / CELL), out = [];
+  const o = oldPos({ x, z }), R = Math.ceil(maxD / CELL) + 1, cx = Math.round(o.x / CELL), cz = Math.round(o.z / CELL), out = [];   // distances are the old map's (layout.js): the channels do not count
   for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) {
     const d = world.desc(cx + dx, cz + dz);
     if (!d || d.type !== type) continue;
-    if (Math.hypot(d.x, d.z) > reach - 90) continue;   // beyond the fog wall: you could never get there
-    const dist = Math.hypot(d.x - x, d.z - z);
+    if (storyR(Math.hypot(d.x, d.z)) > reach - 90) continue;   // beyond the fog wall: you could never get there
+    const dist = oldDist(d, { ox: o.x, oz: o.z });
     if (dist >= minD && dist <= maxD) out.push({ d, dist });
   }
   return out;
@@ -63,8 +64,7 @@ export { FRUIT_ORDER, FRUITS, fruitOf, fruitName, plural };
 function freeWater(world, x, z, margin = 14) {
   const cx = Math.round(x / CELL), cz = Math.round(z / CELL);
   for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-    const d = world.desc(cx + dx, cz + dz);
-    if (d && Math.hypot(d.x - x, d.z - z) < d.r * 1.9 + margin) return false;
+    if (world.nearAll(cx + dx, cz + dz).some((d) => Math.hypot(d.x - x, d.z - z) < d.r * 1.9 + margin)) return false;
   }
   return true;
 }

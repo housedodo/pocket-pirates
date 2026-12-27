@@ -122,7 +122,7 @@ function silUrl(n) {
   return (SILURL[n] = cv.toDataURL());
 }
 const book = () => state.story.ghosts || (state.story.ghosts = {});
-const WATER = { home: 'Tama Sound', crown: 'Crown waters', free: 'the Cays', reef: 'Reef waters', lantern: 'Guild waters', drowned: 'the Drowned' };
+const WATER = { home: 'Tama Sound', crown: 'Crown waters', free: 'the Cays', reef: 'Reef waters', lantern: 'Guild waters', drowned: 'the Drowned', open: 'open water' };
 /** the Ship's book's page part (logbook.js): [html, bind], or null until one has been seen (RULES 13) */
 export function partGhosts(h3) {
   const L = book(), seen = GHOST_ORDER.filter((id) => L[id]);

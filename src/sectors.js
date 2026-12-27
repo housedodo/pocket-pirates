@@ -1,5 +1,6 @@
 import { hash2, mulberry32, clamp } from './util.js';
-import { dreadAtDistance } from './palette.js';
+import { dreadAtDistance, strataDread } from './palette.js';
+import { waterAtPos, isleSea } from './layout.js';
 import { makeSectorName } from './lore.js';
 
 // The sea is split into 550-unit sectors. Each has a name and belongs to a faction;
@@ -12,6 +13,8 @@ export const FACTIONS = {
   reef:    { id: 'reef',    name: 'Reef Brotherhood', color: '#d8484a', tint: [1.0, 0.7, 0.66],  mood: -0.12, weights: { fisher: 0.1, merchant: 0.1, schooner: 0.55, galleon: 0.15, canoe: 0.1 } },
   lantern: { id: 'lantern', name: 'Lantern Guild',    color: '#e8b838', tint: [1.0, 0.92, 0.65], mood: 0.04, weights: { fisher: 0.25, merchant: 0.35, schooner: 0.1, galleon: 0.2, canoe: 0.1 } },
   drowned: { id: 'drowned', name: 'The Drowned',      color: '#a050d0', tint: [0.8, 0.7, 1.0],   mood: 0.0,  weights: { fisher: 0.3, merchant: 0.2, schooner: 0.2, galleon: 0.2, canoe: 0.1 } },
+  // the neutral water between the seas (layout.js): nobody's colours, no tint, no rule of its own
+  open:    { id: 'open',    name: 'Open water',       color: '#c9d0d8', tint: [1.0, 1.0, 1.0],   mood: 0.0,  weights: { fisher: 0.35, merchant: 0.3, schooner: 0.15, galleon: 0.1, canoe: 0.1 } },
 };
 const ORDER = ['crown', 'free', 'reef', 'lantern'];
 // The regions are real wedges round Tama (docs/WORLD_REDESIGN.md 5.4), angle = atan2(z, x) in degrees (north is -90):
@@ -44,24 +47,28 @@ export function sectorInfo(sx, sz, seed) {
   const [cx, cz] = sectorCenter(sx, sz);
   const dread = dreadAtDistance(Math.hypot(cx, cz));
   const home = sx === 0 && sz === 0;
-  const faction = home ? FACTIONS.crown : dread > 0.72 ? FACTIONS.drowned : FACTIONS[wedgeFaction(cx, cz, rng)];
+  if (!home && dread <= 0.72) wedgeFaction(cx, cz, rng);   // (rolled as before: the name is drawn from the same rng)
+  const w = waterAtPos(cx, cz), faction = w === 'home' ? FACTIONS.crown : FACTIONS[w];
   const info = { sx, sz, id: `${sx},${sz}`, name: home ? 'Tama Sound' : makeSectorName(rng, dread) + (epoch > 0 && dread >= 0.45 ? ', again' : ''), faction, dread, cx, cz };
   cache.set(key, info);
   return info;
 }
-export const sectorAt = (x, z, seed) => { const [sx, sz] = sectorCoord(x, z); return sectorInfo(sx, sz, seed); };
-
-/** The faction whose look a village at (x, z) wears. Mostly its own sector's; within 90 units of a sector edge some villages
- *  (up to about 4 in 10 right at the edge) take the neighbour's across it, so regions blend instead of ending on a line. `h` is a hash of the island. */
-export function lookFactionAt(x, z, seed, h) {
-  const [sx, sz] = sectorCoord(x, z), [cx, cz] = sectorCenter(sx, sz);
-  const dx = x - cx, dz = z - cz, ex = SECTOR / 2 - Math.abs(dx), ez = SECTOR / 2 - Math.abs(dz);   // distance to the nearest edge on each axis
-  const u = (((h >>> 0) * 2246822519 >>> 0) / 4294967296);
-  const own = sectorInfo(sx, sz, seed);
-  const e = Math.min(ex, ez), BLEND = 90;
-  if (e < BLEND && u < 0.4 * (1 - e / BLEND)) {
-    const nb = ex < ez ? sectorInfo(sx + Math.sign(dx || 1), sz, seed) : sectorInfo(sx, sz + Math.sign(dz || 1), seed);
-    if (nb.faction.id !== 'drowned' || own.faction.id === 'drowned') return nb.faction.id;
-  }
-  return own.faction.id;
+const spot = new Map();
+/** the sector at (x, z); whose water it is comes from the exact spot (layout.js), not from the square */
+export function sectorAt(x, z, seed) {
+  const [sx, sz] = sectorCoord(x, z), info = sectorInfo(sx, sz, seed), w = waterAtPos(x, z);
+  const f = w === 'home' ? FACTIONS.crown : FACTIONS[w];   // home water flies the Crown's colours, as before
+  if (f === info.faction) return info;
+  const k = `${info.id},${seed},${w},${epoch}`;
+  if (!spot.has(k)) spot.set(k, { ...info, faction: f });
+  return spot.get(k);
 }
+/** whose a square of the OLD map was (the rolls that placed the villages still read it) */
+export function oldFaction(x, z, seed) {
+  const [sx, sz] = sectorCoord(x, z), [cx, cz] = sectorCenter(sx, sz);
+  if (sx === 0 && sz === 0) return 'crown';
+  return strataDread(Math.hypot(cx, cz)) > 0.72 ? 'drowned' : wedgeFaction(cx, cz, mulberry32(hash2(sx, sz, seed + 4242)));
+}
+
+/** The faction whose look a village at (x, z) wears: its own sea's (the seas lie apart, so nothing needs blending). */
+export function lookFactionAt(x, z) { const w = isleSea(x, z); return w === 'home' ? 'crown' : w; }

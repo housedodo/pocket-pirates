@@ -1,3 +1,4 @@
+import { oldDist } from './layout.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -121,7 +122,7 @@ const CAVE_TYPES = ['rocky', 'volcano', 'jungle'];
 export function caveSite(d, seed, forced) {
   if (!CAVE_TYPES.includes(d.type) || d.hut) return null;
   const f = forced && forced[d.id];
-  const h = hash2(Math.round(d.x), Math.round(d.z), seed + 77);
+  const h = hash2(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), seed + 77);
   if (!f && h % 9 !== 0) return null;
   const kind = f || KINDS[Math.abs(h >> 4) % KINDS.length], th = ((h >> 8) % 628) / 100;
   const r = shoreR(d, th);
@@ -153,7 +154,7 @@ export class Caves {
     const list = [];
     for (let cx = -9; cx <= 9; cx++) for (let cz = -10; cz <= 8; cz++) {
       const d = this.world.desc(cx, cz); if (!d || !CAVE_TYPES.includes(d.type) || d.hut) continue;
-      const dist = Math.hypot(d.x - home.x, d.z - home.z);
+      const dist = oldDist(d, home);
       if (dist > 150 && dist < 700) list.push({ d, dist });
     }
     list.sort((a, b) => a.dist - b.dist);

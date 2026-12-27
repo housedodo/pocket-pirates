@@ -1,3 +1,4 @@
+import { warp, oldPos, oldDist, storyR } from './layout.js';
 import { chip, coins, nope, voice, mara, written } from './ui/tell.js';
 import { harbourKit, familyHouse, familyBuilding } from './housefamilies.js';   // static: a dynamic import splits the single-file build (scripts/single.py)
 import { FLORA, FLORA_KINDS } from './flora.js';
@@ -877,8 +878,8 @@ initHud();   // (ui/hud.js)
 function felt() {
   const dist = dreadAtDistance(Math.hypot(ship.pos.x, ship.pos.z));
   const st = state.story; if (dist > (st.peakDread || 0)) st.peakDread = dist;
-  const nightK = strataIndex(Math.hypot(ship.pos.x, ship.pos.z)) >= 2 ? 0.05 * clamp(tod.night, 0, 1) : 0;
-  const r = Math.hypot(ship.pos.x, ship.pos.z), atSea = smoothstep(HOME_R, HOME_OUT, r);   // the floor holds at sea and lets go in Home Sound: back at Tama it is home again (owner, 2026-11-23: stage 1 never came back)
+  const nightK = strataIndex(storyR(Math.hypot(ship.pos.x, ship.pos.z))) >= 2 ? 0.05 * clamp(tod.night, 0, 1) : 0;
+  const r = storyR(Math.hypot(ship.pos.x, ship.pos.z)), atSea = smoothstep(HOME_R, HOME_OUT, r);   // the floor holds at sea and lets go in Home Sound: back at Tama it is home again (owner, 2026-11-23: stage 1 never came back)
   return dist + (dreadWithPeak(dist, st.peakDread) - dist) * atSea + nightK + namedDread(ship.pos.x, ship.pos.z);   // (a little more near the Corpse Light)
 }
 rt.dread = rt.forced !== null ? rt.forced : dreadAtDistance(Math.hypot(ship.pos.x, ship.pos.z));
@@ -1011,7 +1012,7 @@ function frameVillage(d) {
   rt.ashoreCam = { pos: new THREE.Vector3(ship.pos.x + ux * 9 - px * 3, 7.5 + up * 1.15, ship.pos.z + uz * 9 - pz * 3), look: new THREE.Vector3(d.x - ux * d.r * 0.2 + px * d.r * 0.3, 2.5 + up * 0.9, d.z - uz * d.r * 0.2 + pz * d.r * 0.3) };
 }
 // ---- half riddles: now and then an arch holds only half a riddle; the other half is written on a second arch nearby
-const halfSeed = (d) => hash2(Math.round(d.x), Math.round(d.z), state.seed + 55) % 3;
+const halfSeed = (d) => hash2(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), state.seed + 55) % 3;
 function partnerOf(d) {   // the isle holding the other half of this isle's riddle, or null
   if (d.id === '1,-1' || halfSeed(d) !== 0) return null;
   const list = nearby(world, d.x, d.z, 40, 450, 'treasure').filter((o) => o.d.id !== '1,-1' && o.d.id !== d.id && halfSeed(o.d) !== 0).sort((a, b) => a.dist - b.dist);
@@ -1072,8 +1073,8 @@ function secretFound(sc) {
   } else if (sc.kind === 'camp') {
     const id = sc.key, n = S[id] = (S[id] || 0) + 1;
     if (n === 1) {   // the first time he draws an island on your chart
-      let best = null, bd = 900;
-      for (let dz = -7; dz <= 7; dz++) for (let dx = -7; dx <= 7; dx++) { const o = world.desc(Math.round(sc.m.x / 110) + dx, Math.round(sc.m.z / 110) + dz); if (o && o.puzzle && !state.dug.has(o.id) && !state.riddles[o.id]) { const dd = Math.hypot(o.x - sc.m.x, o.z - sc.m.z); if (dd < bd && dd < gateRadius(state, true) - 40) { bd = dd; best = o; } } }
+      let best = null, bd = 900; const om = oldPos(sc.m);
+      for (let dz = -7; dz <= 7; dz++) for (let dx = -7; dx <= 7; dx++) { const o = world.desc(Math.round(om.x / 110) + dx, Math.round(om.z / 110) + dz); if (o && o.puzzle && !state.dug.has(o.id) && !state.riddles[o.id]) { const dd = oldDist(o, om); if (dd < bd && dd < gateRadius(state, true) - 40) { bd = dd; best = o; } } }
       voice('The man by the fire', `I was here before the lighthouse at Tama.${best ? ' Give me that chart. There.' : ''}`);
       if (best) { state.discovered[best.id] = state.discovered[best.id] || { name: best.name, type: best.type, x: Math.round(best.x), z: Math.round(best.z) }; giveMap(best.id, 'The man by the fire', true, true); }
       state.notes.push({ text: `Smoke on an empty island: a man who has been there longer than the lighthouse.${best ? ' He drew an island on my chart.' : ''}`, dark: false });
@@ -1194,7 +1195,7 @@ const CHART_NOTES = {
   statues: 'a small carved face drawn over one island. Underneath: "Do not look back."', silent: 'no words at all. Only careful arrows, and one island circled twice.',
 };
 function revealAround(x, z) {   // a hand-drawn chart: every island within three cells goes on the map
-  const cx = Math.round(x / 110), cz = Math.round(z / 110); let k = 0;
+  const o0 = oldPos({ x, z }), cx = Math.round(o0.x / 110), cz = Math.round(o0.z / 110); let k = 0;
   for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) { const o = world.desc(cx + dx, cz + dz); if (o && !o.hut && !state.discovered[o.id]) { state.discovered[o.id] = { name: o.name, type: o.type, x: Math.round(o.x), z: Math.round(o.z) }; k++; } }
   return k;
 }
@@ -1410,7 +1411,7 @@ function frame() {
 
   // ---- dread + stage palette + time of day
   const dreamsKept = !!(state.story.ending && state.story.ending.id === 'dreams');   // after Good Dreams there is no dread at all, anywhere (owner, 2026-11-19)
-  const target = rt.forced !== null ? rt.forced : dreamsKept ? 0 : unseenDread(guitarDread(lullDread(clamp(felt() + homeShift(dreamShift(), Math.hypot(ship.pos.x, ship.pos.z)), 0, 1))));   // the Cays' night quiet holds it down (systems/lullaby.js); the guitar's night, the Unseen Throw's turn (systems/endgame.js)
+  const target = rt.forced !== null ? rt.forced : dreamsKept ? 0 : unseenDread(guitarDread(lullDread(clamp(felt() + homeShift(dreamShift(), storyR(Math.hypot(ship.pos.x, ship.pos.z))), 0, 1))));   // the Cays' night quiet holds it down (systems/lullaby.js); the guitar's night, the Unseen Throw's turn (systems/endgame.js)
   rt.dread += (target - rt.dread) * Math.min(1, rawDt * (rt.forced !== null ? 1.2 : 0.4));
   if (params.get('shot')) rt.dread = target;
   if (rt.glitchT > 0) { rt.glitchT -= rawDt; rt.dread = settings.comfort.flash ? 1 : rt.preGlitch; if (rt.glitchT <= 0) { rt.dread = rt.preGlitch; hutEl.classList.remove('glitching'); } } // the hut's bad throw
@@ -1801,7 +1802,7 @@ if (DEV) window.__game.spawnCrew = spawnCrew;
 if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.averted(), __game.goDeep('cistern' | 'treads' | 'lintel' | 'colonnade' | 'still')
   window.__game.averted = () => avertedSpawn(true);
   window.__game.stare = stareDev;   // the once-a-game stare (systems/stare.js): 'arm' the next look, 'now', 'reset' the flag; no argument reports
-  window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], treads: [375, 1650, Math.PI], lintel: [2100, 220, 0], colonnade: [-1350, 555, -Math.PI / 2], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
+  window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], treads: [375, 1650, Math.PI], lintel: [2100, 220, 0], colonnade: [-1350, 555, -Math.PI / 2], still: [780, -1100, 0] }[k]; if (P) { const q = warp(P[0], P[1]); window.__game.teleport(q.x, q.z, P[2]); } return !!P; };
 }   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
 if (DEV) initSinkCapture({ ship, camera, renderer, weather, wind, world, ocean, toast });
 if (DEV) initDevStudio(window.__game,{ devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)

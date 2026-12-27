@@ -30,8 +30,8 @@ export function planOf(d, skip) {
   if (typeof window !== 'undefined' && window.__BUILD === 'demo') return null;
   if (!KINDS.has(d.type) || d.lm || d.hut || d.nm || d.blight || d.heskLight || d.fogHaven || d.cache && (d.cache.camp || d.cache.tide) || inBank(d) || (d.dread || 0) >= 0.55) return null;
   if (skip && skip(d)) return null;
-  if (h01(Math.round(d.x), Math.round(d.z), 5511) >= ONE_IN) return null;
-  const base = h01(Math.round(d.x), Math.round(d.z), 5512) * Math.PI * 2, top = Math.max(1, d.H || 1);
+  if (h01(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), 5511) >= ONE_IN) return null;
+  const base = h01(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), 5512) * Math.PI * 2, top = Math.max(1, d.H || 1);
   for (let i = 0; i < 28; i++) {   // the first flat bit of beach found going round the shore from a seeded start
     const th = base + i * 0.2244;
     for (const t of [0.92, 0.86, 0.8, 0.74]) {
@@ -41,7 +41,7 @@ export function planOf(d, skip) {
       for (let k = 0; k < 8 && flat; k++) { const a = k * 0.785, h = terrainHeight(d, x + Math.cos(a) * 1.4, z + Math.sin(a) * 1.4); if (h < 0.05 || Math.abs(h - y) > 0.75) flat = false; }
       const hx = x - Math.cos(th) * 3.2, hz = z - Math.sin(th) * 3.2, hy = terrainHeight(d, hx, hz) - y;   // the hut stands inland of the fire, a little higher; not up a slope
       if (!flat || hy < -0.25 || hy > 1.0) continue;
-      const P = 14 + Math.floor(h01(Math.round(d.x), Math.round(d.z), 5513) * 6), off = Math.floor(h01(Math.round(d.x), Math.round(d.z), 5514) * P);
+      const P = 14 + Math.floor(h01(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), 5513) * 6), off = Math.floor(h01(Math.round(d.ox ?? d.x), Math.round(d.oz ?? d.z), 5514) * P);
       return (d._signs = { th, x, y, z, hutDy: hy, ry: Math.PI / 2 - th, P, off, burn: 22.5 + h01(Math.round(d.x), 5, 5515) * 4.5, w0: 7 + h01(Math.round(d.z), 6, 5516) * 4, wl: 4 + h01(Math.round(d.x), 7, 5517) * 5 });   // the hut and the fire face the sea (+z is seaward)
     }
   }

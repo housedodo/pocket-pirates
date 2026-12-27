@@ -2,12 +2,13 @@
 // quay and houses, the same lighthouse, built from Tama's own description. Sail at it and, inside HOLD, it goes back along your bearing
 // faster than you close (as the Far Isle does, farisle.js); once it has gone into the haze it is gone, and does not come back
 // (wonderDone). Turn away before that and it is still there. Never a world cell: no shore, no landfall, no name, no chart.
+import { warp } from '../layout.js';
 import { Island, describeCell } from '../world.js';
 import { NAMED_SEED } from '../namedisles.js';
 import { wonderOn, wonderLeft, wonderDone } from './common.js';
 
 export const SECOND_TAMA = {
-  AT: { x: 750, z: -1460 },   // the widest open water of the Dim on that side (no shore within about 285; 2026-12-03)
+  AT: warp(750, -1460),   // the widest open water of the Dim on that side (no shore within about 285; 2026-12-03)
   HOLD: 0.5, HOLD_MIN: 120,   // the nearest it lets the ship come: a share of the view (scene.fog.far), never less than this
   FLEE: 1.8,                  // inside HOLD it goes back this much for each unit the ship closes
   BUILD: 900,                 // built when the ship first comes this near

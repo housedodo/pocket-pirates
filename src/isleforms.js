@@ -9,6 +9,7 @@
 //      Shoals (S1), blocky in the Trade Belt and beyond (S2+); and a slight ground tint per band (warm, bleached, cream).
 //      Same count of rocks, same rng draws, no new tiles: the rest of the island stays where it was.
 // `?isles=0` turns all three off, to compare on the same seed.
+import { storyR } from './layout.js';
 import { hash2, mulberry32, smoothstep } from './util.js';
 import { STRATA } from './palette.js';
 import { TILE } from './textures.js';
@@ -19,7 +20,7 @@ export const ISLES = params.get('isles') !== '0';
 /** which band of distance an island sits in: 0 (S0, near home), 1 (the Shoals), 2 (the Trade Belt and beyond) */
 export function isleBand(d) {
   if (!ISLES || d.lm || d.forced) return 0;
-  const r = Math.hypot(d.x, d.z);
+  const r = storyR(Math.hypot(d.x, d.z));
   return r < STRATA[1].r0 ? 0 : r < STRATA[2].r0 ? 1 : 2;
 }
 

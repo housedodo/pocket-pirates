@@ -43,7 +43,7 @@ export function flowAt(x, z, day, out) {
 const _f = { x: 0, z: 0 };
 function nearIslands(x, z, list) {
   list.length = 0; const cx = Math.round(x / 110), cz = Math.round(z / 110);
-  for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { const d = W.desc(cx + dx, cz + dz); if (d) list.push(d); }
+  for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { list.push(...W.nearAll(cx + dx, cz + dz)); }
   return list;
 }
 const _isl = [];
@@ -93,7 +93,7 @@ function pathOf(mx, mz, rd) {
     const x = mx * M + (r() - 0.5) * M * 0.9, z = mz * M + (r() - 0.5) * M * 0.9, t0 = rd + r() * 0.99;
     const kr = r(), kind = kr < 0.3 ? 'bottle' : kr < 0.75 ? 'plank' : 'barrel';
     let open = true; const cx = Math.round(x / 110), cz = Math.round(z / 110);
-    for (let dz = -1; dz <= 1 && open; dz++) for (let dx = -1; dx <= 1; dx++) { const d = W.desc(cx + dx, cz + dz); if (d && Math.hypot(d.x - x, d.z - z) < d.r * 1.6 + 30) { open = false; break; } }
+    for (let dz = -1; dz <= 1 && open; dz++) for (let dx = -1; dx <= 1; dx++) { if (W.nearAll(cx + dx, cz + dz).some((d) => Math.hypot(d.x - x, d.z - z) < d.r * 1.6 + 30)) { open = false; break; } }
     if (open) { P = carry(x, z, t0, FLOAT_DAYS); P.kind = kind; P.id = `d:${mx},${mz},${rd}`; P.end = BEACH_DAYS; }
   }
   cache.set(key, P);

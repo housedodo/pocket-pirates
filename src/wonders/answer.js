@@ -1,6 +1,7 @@
 // 13. The bell with no tower (owner, 2026-12-03). In open water in the Shoals, far past hearing Tama, at noon when Tama's bell rings,
 // a bell answers from straight under the ship: two slow strokes of Tama's own bell, lower. Its silent twin (RULES 28): with each
 // stroke, rings spread on the water from the hull. Once (wonderDone).
+import { warp } from '../layout.js';
 import * as THREE from 'three';
 import { G } from '../core/runtime.js';
 import { scene } from '../core/engine.js';
@@ -9,7 +10,7 @@ import { waveHeight } from '../ocean.js';
 import { wonderOn, wonderLeft, wonderDone } from './common.js';
 
 export const ANSWER = {
-  AT: { x: 225, z: 600 }, R: 260,   // open water north of the home sound (no shore within about 175 of the middle; 2026-12-03)
+  AT: warp(225, 600), R: 260,   // open water north of the home sound (no shore within about 175 of the middle; 2026-12-03)
   FROM_TAMA: 450,                   // never where Tama's own bell is heard (main.js noonBells hears it within 260)
   STROKES: [2.8, 7.2],              // seconds after noon (game clock running) for each stroke
   RATE: 0.8, VOL: 0.75,             // lower than Tama's

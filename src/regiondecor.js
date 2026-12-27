@@ -9,6 +9,7 @@
 // "The way in" is the harbour's approach (its pier direction) or, for other islands, one side picked from the island's seed.
 // Built once with the island (world.js Island), in the island's own frame. Home Sound and the hand-made places are left alone.
 // Lamps are drawn with the game's glow material (additive, never fogged), so they read at night.
+import { oldDist, storyR } from './layout.js';
 import { TILE } from './textures.js';
 import { hash2 } from './util.js';
 import { mats } from './psx.js';
@@ -28,7 +29,7 @@ const ALWAYS = () => true;
 /** d: the island; A: its prop builder; extra: its state props; h: { shoreR, terrainHeight } from world.js */
 export function regionDecor(d, A, extra, h) {
   const reg = d.region;
-  if (!reg || d.lm || d.blight || Math.hypot(d.x, d.z) < 480) return;
+  if (!reg || d.lm || d.blight || storyR(Math.hypot(d.x, d.z)) < 480) return;
   if (d.nm === 'mere' || d.nm === 'canopy' || d.nm === 'bentpalm' || d.nm === 'ribcage') return;   // these two named islands carry their own props (namedisles.js): no lamp lane, no stake, no tower
   const rng = mulberry32((d.seed || 1) * 7919 + 13);
   const st = (b, when, mat) => (extra.states = extra.states || []).push({ b, when, mat });
@@ -213,7 +214,7 @@ export function towerHere(d, h) {
   for (let dz = -n; dz <= n && ok; dz++) for (let dx = -n; dx <= n && ok; dx++) {
     if (!dx && !dz) continue;
     const o = h.desc(cx + dx, cz + dz);
-    if (towerCandidate(o) && Math.hypot(o.x - d.x, o.z - d.z) < TOWER_GAP && towerRank(o) > me) ok = false;
+    if (towerCandidate(o) && oldDist(o, d) < TOWER_GAP && towerRank(o) > me) ok = false;
   }
   towerMemo.set(key, ok); return ok;
 }

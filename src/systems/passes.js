@@ -18,6 +18,7 @@
 //   Glass Lagoon (reef): under oars, at any hour (no tides).
 //   The Ribs (breakers, an iron-banded hull): the breakers come in sets; in the lull between them (a calm you can see), under oars.
 // Full game only. Numbers here; the lines are drafts for the writer (docs/WRITER_TODO.txt 4.10).
+import { oldDist, farR, storyR } from '../layout.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -39,6 +40,7 @@ import { chestHas } from '../chest.js';
 import { boatPass } from './gearplay.js';
 
 export const WALL_R = 1650;           // the wall these ways go through (objectives.js GATES' last, held by the lens lantern)
+const WALL = farR(WALL_R);            // where that wall is drawn (layout.js)
 export const LINE_HALF = 0.05;        // rad either side of a still beam's line
 export const LIGHT_IN = [260, 40];    // a Guild light this far inside the wall (at most, at least) can lie still for it
 export const TUNE_GAPS = 5, GAP_HALF = 24;     // the tune's gaps in the wall, and their half width in units
@@ -57,7 +59,7 @@ function sea() {
   for (let cz = -n; cz <= n; cz++) for (let cx = -n; cx <= n; cx++) {
     const r = Math.hypot(cx, cz) * CELL; if (r < WALL_R - LIGHT_IN[0] - CELL || r > WALL_R + 400) continue;
     const d = G.world.desc(cx, cz); if (!d || d.lm) continue;
-    const rd = Math.hypot(d.x, d.z);
+    const rd = storyR(Math.hypot(d.x, d.z));
     if (d.region === 'lantern' && hasLighthouse(d) && rd > WALL_R - LIGHT_IN[0] && rd < WALL_R - LIGHT_IN[1]) lights.push(d);
     if (d.type === 'harbour' && rd > WALL_R + 20) harbours.push(d);
   }
@@ -91,7 +93,7 @@ export function tuneGapWay() {
   if (!on() || !night() || G.weather.storm >= 0.3 || !isKnown(state, 'hum')) return null;
   const S = sea(), p = G.ship.pos, a0 = Math.atan2(p.z, p.x);
   let best = null; for (const g of S.tune) { const d = Math.abs(angleDiff(a0, g)); if (best === null || d < Math.abs(angleDiff(a0, best))) best = g; }
-  const tx = Math.cos(best) * (WALL_R + 120), tz = Math.sin(best) * (WALL_R + 120);
+  const tx = Math.cos(best) * (WALL + 120), tz = Math.sin(best) * (WALL + 120);
   return Math.atan2(tx - p.x, -(tz - p.z));
 }
 /** seaGate (storybeats.js): the ship has come out past the wall by a way through: the sea beyond is the captain's from now on */
@@ -121,10 +123,10 @@ function transitMarks() {
   if (transit && transit.seed === state.seed) return transit;
   const L = LM.lagoon; transit = { seed: state.seed, peak: null };
   if (!L) return transit;
-  let best = null; const n = Math.ceil(TRANSIT_SEEK[1] / CELL), c0x = Math.round(L.x / CELL), c0z = Math.round(L.z / CELL);
+  let best = null; const n = Math.ceil(TRANSIT_SEEK[1] / CELL), c0x = Math.round(L.ox / CELL), c0z = Math.round(L.oz / CELL);
   for (let cz = c0z - n; cz <= c0z + n; cz++) for (let cx = c0x - n; cx <= c0x + n; cx++) {
     const d = G.world.desc(cx, cz); if (!d || d.lm || !(d.type === 'rocky' || d.type === 'volcano')) continue;
-    const dist = Math.hypot(d.x - L.x, d.z - L.z); if (dist < TRANSIT_SEEK[0] || dist > TRANSIT_SEEK[1]) continue;
+    const dist = oldDist(d, L); if (dist < TRANSIT_SEEK[0] || dist > TRANSIT_SEEK[1]) continue;
     const score = Math.abs(dist - 360) - (d.type === 'volcano' ? 60 : 0); if (!best || score < best.score) best = { d, score };
   }
   if (!best) return transit;
@@ -186,8 +188,8 @@ export function passesTick(dt) {
   if (!on()) return;
   lampT = rt.lampOut ? lampT + dt * (chestHas('shutter') ? 2 : 1) : 0;
   const S = sea(), p = G.ship.pos;
-  for (const L of S.lights) { const isl = G.world.islands.get(L.id); if (isl && !isl.lead) { const k = (WALL_R + 220) / Math.hypot(L.x, L.z); isl.lead = { x: L.x * k, z: L.z * k, short: false }; } }   // world.js lays the beam still
-  for (const L of S.lights) { const isl = G.world.islands.get(L.id); if (isl && isl.lead) isl.lead.short = Math.hypot(p.x, p.z) > WALL_R - 120 && !(state.story.rhythm && state.story.rhythm[L.id]); }   // inside the white, the beam goes only as far as you know the light
+  for (const L of S.lights) { const isl = G.world.islands.get(L.id); if (isl && !isl.lead) { const k = (WALL + 220) / Math.hypot(L.x, L.z); isl.lead = { x: L.x * k, z: L.z * k, short: false }; } }   // world.js lays the beam still
+  for (const L of S.lights) { const isl = G.world.islands.get(L.id); if (isl && isl.lead) isl.lead.short = Math.hypot(p.x, p.z) > WALL - 120 && !(state.story.rhythm && state.story.rhythm[L.id]); }   // inside the white, the beam goes only as far as you know the light
   // the slicks: glass strips out through the wall, there only near the bottom of the tide (their silent twin is the rule itself)
   if (!slickMesh) slickMesh = makeSlicks(S.slick);
   const lowK = 1;   // always showing (no tides)
@@ -209,7 +211,7 @@ function makeSlicks(angles) {
   const g = new THREE.BufferGeometry(), pos = [];
   for (const a of angles) {
     const ux = Math.cos(a), uz = Math.sin(a), px = -uz, pz = ux;
-    for (let r = WALL_R - 140; r < WALL_R + 220; r += 20) {   // a wandering strip of glass water, a little narrower than the way
+    for (let r = WALL - 140; r < WALL + 220; r += 20) {   // a wandering strip of glass water, a little narrower than the way
       const w0 = SLICK_HALF * 0.9 * (0.8 + 0.2 * Math.sin(r * 0.05)), w1 = SLICK_HALF * 0.9 * (0.8 + 0.2 * Math.sin((r + 20) * 0.05));
       const a0 = [ux * r + px * w0, uz * r + pz * w0], b0 = [ux * r - px * w0, uz * r - pz * w0], a1 = [ux * (r + 20) + px * w1, uz * (r + 20) + pz * w1], b1 = [ux * (r + 20) - px * w1, uz * (r + 20) - pz * w1];
       pos.push(a0[0], 0.06, a0[1], b0[0], 0.06, b0[1], a1[0], 0.06, a1[1], b0[0], 0.06, b0[1], b1[0], 0.06, b1[1], a1[0], 0.06, a1[1]);
@@ -250,7 +252,7 @@ export const SAYING_P = 0.3;
 /** docking at harbour d: one saying not yet heard that belongs near here, or null */
 export function pilotSaying(d) {
   if (!on() || Math.random() >= SAYING_P) return null;
-  const heard = state.story.sayings || (state.story.sayings = {}), r = Math.hypot(d.x, d.z);
+  const heard = state.story.sayings || (state.story.sayings = {}), r = storyR(Math.hypot(d.x, d.z));
   const near = (lm) => LM[lm] && Math.hypot(LM[lm].x - d.x, LM[lm].z - d.z) < 900;
   const can = { lid: r > 1100 && !!(state.hut && state.hut.rolls && state.hut.rolls.length) && regionsSeen(state) < 3, light: r > 1200 && d.region === 'lantern', tune: r > 1200, slick: r > 1200, lamp: r > 1200, lagoon: near('lagoon'), transit: near('lagoon'), ribs: near('ribs'), pilot: near('ribs') };
   const k = Object.keys(SAYINGS).find((key) => can[key] && !heard[key]);

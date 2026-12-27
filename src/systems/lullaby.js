@@ -3,10 +3,11 @@
 // Ilse's rock their music carries over the water: the somber guitar is Teo's, the violin Ilse's (the Free Cays night recordings,
 // fc_night and fc_violin in src/layers.js): placed where each of them sits, and nearer, they play more often, he starts and she finishes.
 // Never explained.
+import { LM } from '../landmarks.js';
 import { rt } from '../core/runtime.js';
 
 export const LULL_CAP = 0.45;                    // CANON's "below stage 3": under the wrong decor and Mara's 0.5 remark (stage n = stageOf + 1 puts 0.45 in stage 3; the number stands, owner 2026-11-16)
-const TEO = [495, 70], ILSE = [880, 190];        // landmarks.js: Teo's Sandbar (4,1), Ilse's Rock (8,2)
+const TEO = [LM.teo.x, LM.teo.z], ILSE = [LM.ilse.x, LM.ilse.z];        // landmarks.js: Teo's Sandbar (4,1), Ilse's Rock (8,2)
 const HEAR = 600;                                // how far their playing carries over still water
 
 rt.lullK = 0;          // 0..1: how far the Cays' night quiet holds the dread down

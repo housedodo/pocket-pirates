@@ -11,6 +11,7 @@
 //              scarce for a while, and she is gone for four days. Nothing is said: the horizon is the message.
 //   no sound   RULES: only CUES.oneShots play. Distant gunfire is visual only until audio adds a tone (see docs/life/02_shipping_and_raids.md).
 // State: state.story.shipping = { vis: { shipIdx: arrivals counted }, salv: { wreckId: 1 } }. Everything else is derived. Full game only.
+import { oldDist } from '../layout.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -56,7 +57,7 @@ function clear(world, ax, az, bx, bz) {
   const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 30);
   for (let i = 0; i <= n; i++) {
     const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n, cx = Math.round(x / CELL), cz = Math.round(z / CELL);
-    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const d = world.desc(cx + dx, cz + dz); if (d && Math.hypot(d.x - x, d.z - z) < d.r * 1.25 + 25) return false; }
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if (world.nearAll(cx + dx, cz + dz).some((d) => Math.hypot(d.x - x, d.z - z) < d.r * 1.25 + 25)) return false; }
   }
   return true;
 }
@@ -72,7 +73,7 @@ function legOf(a, b) {   // berth A -> approach A -> approach B -> berth B
 /** lengthen a route from its last stop: the next harbour 200 to 950 away whose way is open water (up to four tries) */
 function extend(world, H, stops, want, rng) {
   while (stops.length < want) {
-      const last = stops[stops.length - 1], cand = H.filter((h) => !stops.includes(h) && Math.hypot(h.appr[0] - last.appr[0], h.appr[1] - last.appr[1]) > 200 && Math.hypot(h.appr[0] - last.appr[0], h.appr[1] - last.appr[1]) < 950);
+      const last = stops[stops.length - 1], far = (h) => oldDist({ x: h.appr[0], z: h.appr[1] }, { x: last.appr[0], z: last.appr[1] }), cand = H.filter((h) => !stops.includes(h) && far(h) > 200 && far(h) < 950);
       let pick = null;
       for (let t = 0; t < 4 && cand.length && !pick; t++) { const c = cand.splice(Math.floor(rng() * cand.length), 1)[0]; if (clear(world, last.appr[0], last.appr[1], c.appr[0], c.appr[1])) pick = c; }
       if (!pick) break;

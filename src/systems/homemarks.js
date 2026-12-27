@@ -37,7 +37,7 @@ export function placeMarks(world, seed, kestrel) {
   const T = tallThings(world), tama = world.desc(0, -1), velto = [...Array(9)].map((_, i) => world.desc(-4 + i, -1)).find((d) => d && d.type === 'harbour' && d.region === 'home' && d.id !== TAMA_ID);
   const homes = [tama, velto].filter(Boolean);
   const openAt = (x, z) => { let e = 1e9; const cx = Math.round(x / CELL), cz = Math.round(z / CELL);
-    for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { const d = world.desc(cx + dx, cz + dz); if (d) e = Math.min(e, Math.hypot(d.x - x, d.z - z) - d.r * 1.4); }
+    for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) { for (const d of world.nearAll(cx + dx, cz + dz)) e = Math.min(e, Math.hypot(d.x - x, d.z - z) - d.r * 1.4); }
     return e; };
   const pairs = [];
   for (const a of T) for (const b of T) if (a !== b) pairs.push([a, b]);

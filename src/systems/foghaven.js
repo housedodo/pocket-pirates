@@ -4,6 +4,7 @@
 // delivery or sale there) brings people back, and as they come back the fog lifts and the light burns true again. Stay away too long
 // before it is well, and one day she is not there: a note under the lamp, the fog for good, a quay nobody comes down to.
 // Before it is back, only Hesper is there: nothing is bought, no passengers, no errands (havenOpen). Nothing here is shown as a number: the fog, the light, the houses and Mara say how it is going (RULES: the HUD stays wordless).
+import { HAVEN_AT } from '../landmarks.js';
 import { nope, voice, written } from '../ui/tell.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -23,7 +24,7 @@ import { volunteers, landVolunteer, workshopRows, workshopAct } from './hands.js
 import { waveHeight } from '../ocean.js';
 
 export const HAVEN_ID = '-12,-3', LIGHT_ID = '-13,-2';   // the harbour, and Hesper's rock with the light (world.js FORCED)                 // its cell (world.js FORCED); the Halved Isle is next door at -11,-2
-export const HAVEN = { x: -1355, z: -300, r: 27, name: 'Haven Hesk' };   // inside the bank (BARRIERS.broken R 210, centre -1231,-217)
+export const HAVEN = { x: HAVEN_AT.x, z: HAVEN_AT.z, r: 27, name: 'Haven Hesk' };   // inside the bank (BARRIERS.broken R 210, centre -1231,-217)
 
 // ---- tunables
 export const FULL = 24;           // restoration points for a harbour fully back (her list gives 2 a time; a delivery there 1.5, a sale 0.5)

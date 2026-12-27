@@ -1,5 +1,6 @@
 import { chestModel, chestLook } from './chestmodel.js';
-import { sectorAt, lookFactionAt, WEDGES } from './sectors.js';
+import { lookFactionAt, oldFaction, FACTIONS, WEDGES } from './sectors.js';
+import { warp, unwarp, isleSea, oldDist } from './layout.js';
 import { styleOf, shapeOf, STYLE_DEF, SHAPES, stairs, slopeHouses, flagCloth, ruins, landingFlag, laundry } from './villagestyles.js';
 import { pushOut } from './solids.js';
 import { regionDecor } from './regiondecor.js';
@@ -125,7 +126,7 @@ export function plannedHarbours(seed) {
       if (pick) break;   // first a cell clear of the hand-made places and their neighbours; failing that, one beside them (never on one)
       const a = (w.a + sa * da) * Math.PI / 180, r = R + sr * dr, cx = Math.round(Math.cos(a) * r / CELL), cz = Math.round(Math.sin(a) * r / CELL), k = `${cx},${cz}`;
       if (set.has(k) || (strict ? nearForced(cx, cz) : has(BEFORE, k)) || Math.max(Math.abs(cx), Math.abs(cz + 1)) <= 2) continue;
-      if (sectorAt(cx * CELL, cz * CELL, seed).faction.id !== reg) continue;
+      if (oldFaction(cx * CELL, cz * CELL, seed) !== reg) continue;
       pick = k;
     }
     if (pick) set.add(pick);
@@ -172,9 +173,10 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   // villages are rare and never crowd each other: a harbour only stands if it is the strongest claim
   // within two cells (and never right next to Tama); otherwise the island stays wild
   if (!forced && type === 'harbour' && !harbourWins(cx, cz, seed)) type = 'jungle';
-  const x = forced ? forced.x : cx * CELL + (rng() - 0.5) * 50;
-  const z = forced ? forced.z : cz * CELL + (rng() - 0.5) * 50;
-  if (!forced && type !== 'harbour' && F === FORCED && inOpenSea(x, z)) return null;   // open water round the great ones' lairs (lairs.js); BEFORE, which settles the hut, stays as it was
+  const ox = forced ? forced.x : cx * CELL + (rng() - 0.5) * 50;
+  const oz = forced ? forced.z : cz * CELL + (rng() - 0.5) * 50;
+  const { x, z } = warp(ox, oz);   // where it lies now: the seas are drawn apart (layout.js)
+  if (!forced && type !== 'harbour' && F === FORCED && inOpenSea(ox, oz)) return null;   // open water round the great ones' lairs (lairs.js); BEFORE, which settles the hut, stays as it was
   const dread = forced && forced.dread != null ? forced.dread : dreadAtDistance(Math.hypot(x, z));   // a place can be given its stratum on purpose (a distance lie)
   let r = { sandbar: 6 + rng() * 5, jungle: 15 + rng() * 8, rocky: 11 + rng() * 6, treasure: 15 + rng() * 5, harbour: 22 + rng() * 5 }[type];
   if (forced && forced.r) r = forced.r;
@@ -184,9 +186,9 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   const nameRng = mulberry32(hash2(cx, cz, seed + 5));
   let name = makeName(nameRng, type, dread);
   if (key !== '0,-1' && / Tama$/.test(name)) name = name.replace(/Tama$/, 'Tamar');   // only the home harbour is Tama
-  const desc = { id: key, type, x, z, r, H, lobes, seed: hash2(cx, cz, seed + 1) & 0xffff, name, dread };
+  const desc = { id: key, type, x, z, ox, oz, r, H, lobes, seed: hash2(cx, cz, seed + 1) & 0xffff, name, dread };
   if (forced) desc.forced = true;
-  { const sc = sectorAt(x, z, seed); desc.region = sc.sx === 0 && sc.sz === 0 ? 'home' : sc.faction.id; }   // Tama's own sector keeps no region's rules   // whose waters (regiondecor.js puts that region's things on the water round it)
+  desc.region = isleSea(x, z);   // Tama's own water keeps no region's rules   // whose waters (regiondecor.js puts that region's things on the water round it)
   // rarer island kinds, rolled with their own generator so the rest of the world stays where it was
   if (!forced && Math.max(Math.abs(cx), Math.abs(cz)) > 1) {
     const vr = mulberry32(hash2(cx, cz, seed + 4242)), v = vr();
@@ -201,8 +203,8 @@ export function describeCell(cx, cz, seed, F = FORCED) {
     // every village keeps one custom, and has its own festival day in the week
     desc.custom = key === '0,-1' ? 'bells' : CUSTOMS[hash2(cx, cz, seed + 909) % CUSTOMS.length];
     desc.festival = key === '0,-1' ? 6 : hash2(cx, cz, seed + 910) % 7;
-    desc.flag = sectorAt(x, z, seed).faction.color;   // the colours it flies
-    desc.style = styleOf(hash2(cx, cz, seed + 777), key, lookFactionAt(x, z, seed, hash2(cx, cz, seed + 778)));   // the region's look (soft borders)
+    desc.flag = FACTIONS[lookFactionAt(x, z)].color;   // the colours it flies
+    desc.style = styleOf(hash2(cx, cz, seed + 777), key, lookFactionAt(x, z));   // the region's look (soft borders)
     { const vt = typeof window !== 'undefined' && window.__villageTest; if (vt && key === '-2,-1') desc.style = vt.style; }   // dev: force the look of the second harbour (see docs/PROGRESS.md)   // its own island outline, ground, palette, street plan and landmark (villagestyles.js)
     desc.dockTh = key === '0,-1' ? Math.PI / 2 : (Math.abs(hash2(cx, cz, seed + 123)) % 628) / 100;
     { const sh = shapeOf(desc.style, hash2(cx, cz, seed + 888), (Math.abs(hash2(cx, cz, seed + 889)) % 1000) / 1000), vt = typeof window !== 'undefined' && window.__villageTest;
@@ -252,7 +254,7 @@ export function terrainHeight(d, lx, lz) {
   if (d.land) return landHeight(d, lx, lz);
   const rho = Math.hypot(lx, lz), th = Math.atan2(lz, lx), t = rho / shoreR(d, th);
   if (t > 1) return -(t - 1) * 9;
-  const n = fbm((lx + d.x) * 0.1, (lz + d.z) * 0.1, d.seed);
+  const n = fbm((lx + (d.ox ?? d.x)) * 0.1, (lz + (d.oz ?? d.z)) * 0.1, d.seed);
   if (d.lm) { const v = lmHeight(d, t, th, n); if (v !== null) return v; }
   if (d.nm) { const v = nmHeight(d, t, th, n, lx, lz); if (v !== null) return v; }
   const p = 1 - Math.pow(t, d.type === 'rocky' ? 1.6 : 2.2);
@@ -322,7 +324,7 @@ function faceColor(d, hc, slope, noise) {
 
 function buildTerrain(d, rng) {
   const b = new Builder();
-  b.uvFn = (p) => [(p.x + d.x) * 0.12, (p.z + d.z) * 0.12];
+  b.uvFn = (p) => [(p.x + (d.ox ?? d.x)) * 0.12, (p.z + (d.oz ?? d.z)) * 0.12];
   const segs = d.lm || d.nm ? 44 : d.type === 'sandbar' ? 14 : d.sh ? 30 : 22;
   const rings = d.lm || d.nm ? [0, 0.12, 0.25, 0.4, 0.55, 0.68, 0.8, 0.88, 0.94, 0.975, 1.0, 1.1, 1.3] : d.sh ? [0, 0.14, 0.28, 0.4, 0.5, 0.58, 0.64, 0.7, 0.76, 0.82, 0.88, 0.93, 0.97, 1.0, 1.1, 1.3] : [0, 0.2, 0.4, 0.58, 0.72, 0.84, 0.93, 1.0, 1.1, 1.3];
   const P = rings.map((t) => Array.from({ length: segs }, (_, i) => {
@@ -338,7 +340,7 @@ function buildTerrain(d, rng) {
       const hc = (a[1] + bb[1] + c[1] + e[1]) / 4;
       const dx = c[0] - e[0], dy = c[1] - e[1], dz = c[2] - e[2];
       const slope = clamp(Math.abs(dy) / (Math.hypot(dx, dz) + 0.001) * 0.5, 0, 1);
-      const noise = fbm((a[0] + d.x) * 0.25, (a[2] + d.z) * 0.25, d.seed + 9);
+      const noise = fbm((a[0] + (d.ox ?? d.x)) * 0.25, (a[2] + (d.oz ?? d.z)) * 0.25, d.seed + 9);
       const base = faceColor(d, hc, slope, noise);
       const tv = (d.hue || d.satK || d.lumK) && !d.lm && !d.blight;   // this island's own slight colour shift
       const k = 0.88 + rng() * 0.22;
@@ -756,7 +758,7 @@ let DSTYLE = 'wrong';
 const hsh = (x, z, k) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
 export function darkStyle(d) {
   if (d.darkStyle) return d.darkStyle;
-  const k = d.dread || 0, u = hsh(d.x, d.z, 5);
+  const k = d.dread || 0, u = hsh(d.ox ?? d.x, d.oz ?? d.z, 5);
   const base = k < 0.62 ? 0 : k < 0.82 ? 1 : 2, nb = u < 0.15 ? base - 1 : u > 0.75 ? base + 1 : base;
   return ['abandoned', 'picked', 'wrong'][Math.max(0, Math.min(2, nb))];
 }
@@ -830,7 +832,7 @@ function darkRuins(d, D) {
 let SHIP_X = 1e9, SHIP_Z = 1e9;   // the ship, for the lamp (World.update)
 function lonelyLamp(d, A, extra) {
   if (d.type === 'harbour' || d.type === 'atoll' || d.fogHaven || d.heskLight || d.hut) return;
-  if ((d.dread || 0) < 0.28 || (d.dread || 0) >= 0.6 || hsh(d.x, d.z, 9) > 0.27) return;
+  if ((d.dread || 0) < 0.28 || (d.dread || 0) >= 0.6 || hsh(d.ox ?? d.x, d.oz ?? d.z, 9) > 0.27) return;
   const r = mulberry32((d.seed * 977 + 5) >>> 0), p = spot(d, r, 0.72, 0.88, 0.3, 40); if (!p) return;
   const face = p[3];   // the arm reaches out over the water
   A.push(p[0], p[1] - 0.15, p[2], -face, 1, 1, 1, 0.07, 0.05);
@@ -1990,6 +1992,7 @@ export class World {
     this.seed = seed;
     this.dug = dugSet;
     this.descs = new Map();
+    this.cellsNow = new Map();
     this.islands = new Map();
     this.dark = false;
     this.lit = false;
@@ -2005,7 +2008,7 @@ export class World {
       const d = wasDesc(cx, cz);
       if (!d || d.lm || (d.type !== 'jungle' && d.type !== 'rocky')) continue;
       let near = Infinity;
-      for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) { if (!dx && !dz) continue; const o = wasDesc(cx + dx, cz + dz); if (o) near = Math.min(near, Math.hypot(o.x - d.x, o.z - d.z) - o.r); }
+      for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) { if (!dx && !dz) continue; const o = wasDesc(cx + dx, cz + dz); if (o) near = Math.min(near, oldDist(o, d) - o.r); }
       const score = Math.min(near, 400) + (hash2(cx, cz, seed + 77) % 1000) / 1000;   // lonely first; the hash only breaks ties
       if (score > bs) { bs = score; best = d; }
     }
@@ -2026,11 +2029,26 @@ export class World {
     this.lit = on;
     for (const isl of this.islands.values()) isl.setLit(on);
   }
+  /** the island with the id "cx,cz" (null: that cell rolled none). An id is not where it lies: ask near() for that */
   desc(cx, cz) {
     const k = `${cx},${cz}`;
     if (!this.descs.has(k)) this.descs.set(k, describeCell(cx, cz, this.seed));
     return this.descs.get(k);
   }
+  /** the islands that lie in the grid cell (cx, cz) now, i.e. with their middle within half a CELL of it (layout.js moved them) */
+  nearAll(cx, cz) {
+    const k = `${cx},${cz}`;
+    let list = this.cellsNow.get(k);
+    if (list) return list;
+    list = []; this.cellsNow.set(k, list);
+    const o = unwarp(cx * CELL, cz * CELL), ox = Math.round(o.x / CELL), oz = Math.round(o.z / CELL);
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+      const d = this.desc(ox + i, oz + j);
+      if (d && Math.round(d.x / CELL) === cx && Math.round(d.z / CELL) === cz) list.push(d);
+    }
+    return list;
+  }
+  near(cx, cz) { return this.nearAll(cx, cz)[0] || null; }
   update(px, pz, dark, budget = 2) {
     const ccx = Math.round(px / CELL), ccz = Math.round(pz / CELL);
     SHIP_X = px; SHIP_Z = pz;   // lonelyLamp
@@ -2038,11 +2056,9 @@ export class World {
     this.dark = dark;
     for (let dz = -LOAD_R; dz <= LOAD_R && built < budget; dz++) {
       for (let dx = -LOAD_R; dx <= LOAD_R && built < budget; dx++) {
-        const cx = ccx + dx, cz = ccz + dz, k = `${cx},${cz}`;
-        if (this.islands.has(k)) continue;
-        const d = this.desc(cx, cz);
+        const cx = ccx + dx, cz = ccz + dz, d = this.nearAll(cx, cz).find((q) => !this.islands.has(q.id));
         if (!d) continue;
-        const isl = new Island(d, this.dug.has(d.id));
+        const k = d.id, isl = new Island(d, this.dug.has(d.id));
         isl.mood = this.darkOf ? this.darkOf(d, dark) : dark; isl.setMood(isl.mood);   // darkOf: each island turns at its own dread (main.js)
         isl.setLit(this.lit);
         this.scene.add(isl.group);

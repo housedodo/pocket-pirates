@@ -131,7 +131,6 @@ mixes would add roughly 15 to 25 MB.
 4. Music: which of 1 to 4, and which sketches sound right.
 
 ## Next session
-- First: the owner picks B or C (maps above).
+- **C was chosen and built** (2026-12-27): archipelagos with neutral water between (`src/layout.js`).
+- Still to tune: crossing times, errand reach, pay and stores over the longer distances.
 - Still open: six or five and the names; the goods; Port Monay's smuggling rule and fee; how the music plays (the "To decide" list).
-- If C: the dread and the sea's colour go by distance from Tama (the Drowned begins at about 1850 today), so that curve has to move out
-  with the islands. The chapter fog, the great ones' lairs, the wrecks, the story places and old saves need the same check.
