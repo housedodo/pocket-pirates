@@ -27,34 +27,6 @@ export function makeName(rng, type, dread) {
   return `${pre} ${w === 'Mara' ? 'Maren' : w}`;   // never the first mate's name (other islands called Tama are renamed in describeCell)
 }
 
-const GOSSIP = [
-  [ // sunny
-    'Welcome to {name}, captain! Fair winds today!',
-    'Folk say there is treasure on the little isles to the north-east. Folk say a lot of things.',
-    'Try the fish stew. Nobody knows who makes it, but it\'s always hot.',
-    'Our lighthouse keeper retired. The light still comes on. We think he forgot to tell it.',
-    'The tide brought in a rowboat this morning. Dry inside. Oars neatly stowed.',
-  ],
-  [ // off
-    'Old Perrin\'s cat will not look at the sea any more. Won\'t even blink.',
-    'My neighbour\'s dog barks at the sea every evening at the same minute. Then stops. Then wags.',
-    'Somebody keeps leaving the harbour bell rope tied in a sailor\'s knot. Nobody here ties that knot.',
-    'The children have a new song. Nobody taught it to them. It\'s quite catchy.',
-  ],
-  [ // wrong
-    'The lighthouse lit itself last night. Perrin was very calm about it. Too calm.',
-    'Have you been here before? I could swear I\'ve served you. Tomorrow.',
-    'Don\'t sleep facing the window. No reason. Just don\'t.',
-  ],
-  [ // eerie
-    'Don\'t look at the water after dusk. Not for long. Not at all.',
-    'Everyone left. I stayed to keep the lamps lit. Someone has to. Someone is always watching.',
-    'The stars are wrong. I counted them. There are more every night.',
-  ],
-  [ // cosmic
-  ],
-];
-export const gossip = (rng, idx, name) => pick(rng, GOSSIP[Math.min(4, idx)]).replace('{name}', name);
 
 const LOOT_BRIGHT = [
   ['Gilded Compass', 120], ['Pearl Necklace', 150], ['Silver Goblet', 90], ['Jewelled Dagger', 180],

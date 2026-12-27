@@ -14,7 +14,6 @@ const PEOPLE = [
     'You hold the tiller like my brother did. He was terrible at it too.', 'They say a man in a beard lives on one of the empty islands. I knew a man with a beard. Different man, probably.', 'There is a bell somewhere ahead. A church, I suppose. Out here. Funny.'] },
   { name: 'Pippa Fairweather', who: 'a travelling cartographer\'s apprentice', lines: [
     'Master Perrin sends his maps by bottle now. Nobody has seen him hand one over in years.',
-    'I drew this coast three times. It came out different every time. The coast, I mean. Not my drawing.',
     'Did you know islands have handwriting? You can tell who drew them by how they curl.', 'The Guild lamps are blue because of the glass, not the oil. They will tell you it is the oil.', 'I have drawn this coast four times. It is different every time. My master says that is my fault.', 'If two things line up, one behind the other, you are on a line. That is the first thing they teach you. The second is lunch.'] },
   { name: 'Brother Ansel', who: 'a lighthouse monk', lines: [
     'We keep the lamps lit so the ships can find the harbours. And so the harbours can find the ships.',
@@ -25,7 +24,7 @@ const PEOPLE = [
     'We are visiting our cousin. She owes us a goat. It is a long story. The goat is longer.',
     'Best fish soup in the islands is at the far harbour. Worst too. Same pot.', 'Mags says you are handsome. Tully says you are tired. They are both right.', 'We have brought fish to sell. Yes, on a boat. Yes, at sea. Do not look at us like that.'] },
   { name: 'Captain Ruy', who: 'a captain without a ship', lines: [
-    'Lost mine on the shallows off the Pearl Banks. Sail round them, never through. Never.',
+    'Sail round the Pearl Banks, never through. Never.',
     'Raiders fly black flags but sail red hulls. If you see red at dusk, put out your lanterns.',
     'A good mate is worth more than a good ship. Yours seems... spirited.', 'I had a ship once. Bigger than this. Slower. Sank on a calm day, which is the worst kind of day to sink.', 'You let the tide do half the work, captain. I approve. I never did, and look at me.'] },
   { name: 'A quiet woman in grey', who: 'going home', lines: [
@@ -39,7 +38,7 @@ const PEOPLE = [
   { name: 'Master Odo', who: 'a notary with a sealed letter', lines: [
     'I have a document for someone on board. It says "the captain". It doesn\'t say which one.',
     'Everything must be signed, captain. Births, ships, tides. Somebody signs the tides, you know.',
-    'Your name, for my records? ...Never mind. I seem to have it already.', 'The letter is sealed. I do not know what it says. I would very much like to know what it says.', 'Contracts, captain, are like tides. They come back around.'] },
+    'Your name, for my records? ...Never mind. I seem to have it already.', 'The letter is sealed. I do not know what it says. I would very much like to know what it says.'] },
 ];
 // The passenger says something to the captain (a story, or a remark about the silent captain) and Mara answers. Nobody ever
 // answers her; that is all. Mara never points out that she is there. `hint`: the faintest hints, rare (CANON 2026-11-12).

@@ -41,14 +41,6 @@ export function sellMul(d, kind, quiet) {
 }
 /** what is cheap here: the Reef has powder and sailcloth off every wreck */
 export const buyMul = (d, kind) => (d.region === 'reef' && (kind === 'ammo' || kind === 'kit') ? 0.6 : 1);
-/** a short line under the market's SELL heading, or '' */
-export function marketNote(d, quiet) {
-  if (d.region === 'crown') return 'Fruit fetches half again as much here.';
-  if (d.region === 'lantern') return 'Fish fetches half again as much here.';
-  if (d.region === 'free') return quiet ? 'The night market: fish and fruit fetch more after dark.' : 'The stalls are shuttered. The market here opens after dark. Most nights.';
-  if (d.region === 'reef') return 'Powder and sailcloth are cheap here: off the wrecks.';
-  return '';
-}
 
 // ---- the Free Cays live by night (M-FREE-1, owner 2026-11-17; ui/harbour.js): from 07:00 to 17:00 a Cays harbour sleeps. No passengers,
 // no residents, no commissions, no gossip, and the board posts only deliveries out of the Cays. By the hour in both builds. While the

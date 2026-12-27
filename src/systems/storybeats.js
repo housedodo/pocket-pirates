@@ -222,7 +222,6 @@ export function toggleLamp() {
 export function buyOil(costMulNow) { const cap = oilCap(state.upgrades), need = cap - state.oil, cost = Math.ceil(need * OIL_PRICE * costMulNow); return { need, cost }; }
 export function tackTick(dt) {
   const rel = Math.abs(angleDiff(G.ship.heading, G.wind.dir));
-  if (rel > 0.8 * Math.PI && G.ship.trim > 0.4 && !G.ship.rowing) { rt.intoWindT += dt; if (rt.intoWindT > 4) G.objectives.remark('tack', rt.dread); } else rt.intoWindT = 0;
   if (rel > 0.5 * Math.PI && rel < 0.8 * Math.PI && !G.ship.rowing) state.stats.upwind = (state.stats.upwind || 0) + G.ship.speed * dt * -Math.cos(rel);
 }
 /** every hit takes one of her hitpoints, whatever struck (owner, 2026-12-26); `dmg` is only how hard it is felt.
@@ -307,7 +306,6 @@ export function initStoryBeats() {
   // kit is used at sea (stop, E) or a harbour's sailmaker mends it. Counts from the same chapter as the oil.
   rt.sailStrain = 0, rt.strainWarned = false;
   // tacking: Mara's one-time tip when you point straight into the wind, and progress made upwind for the side goal
-  rt.intoWindT = 0;
   rt.hullShown = -1;
   rt.newAsk = 0;
   $('pbExit').addEventListener('click', () => { G.saveNow(); location.href = location.pathname; });   // saved, then the title (Set sail continues)

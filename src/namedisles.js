@@ -29,48 +29,38 @@ export const NAMED_SEED = 1337;
 export const NAMED = {
   saltwrack: { id: 'saltwrack', ship: 'tidewarden', key: '5,-1', name: 'Saltwrack Point', kind: 'harbour', type: 'harbour', x: 532.012, z: -115.437, r: 25, H: 1.5,
     lobes: [0.05, 0.06, 0.03, 1.2, 2.0, 0.4], dockTh: 2.93, custom: 'lanterns', region: 'free',
-    blurb: 'A cove under a grassy bluff. Timber cottages, a striped lighthouse, boats at the side jetty. Cheap stores, and a kind word.',
     lines: { dock: ['A boy polishes the lighthouse glass and waves at your mast.', 'On the low-water nights the whole cove goes down to see what the sea left.', 'The cottages have their lamps lit already. Somebody always does.'] } },
   caravan: { id: 'caravan', ship: 'sunketch', key: '4,-6', name: 'Caravan Reef', kind: 'harbour', type: 'harbour', x: 456.67664441047236, z: -639.9542333814315, r: 30, H: 1.1,
     lobes: [0.03, 0.04, 0.02, 4.2, 1.8, 5.4], dockTh: Math.PI, elong: 0.35, custom: 'kites', region: 'crown',
     noLamps: true, services: ['market', 'stores', 'board', 'patron'],   // (owner, 2026-12-02) no lantern of any kind; a sail-by trading port: the market and the stores, and a board that holds only the patron's story and what is already in hand (ui/harbour.js SV, foghaven.js havenOpen)
-    blurb: 'A long low sandbar of awnings and piers. Nobody here keeps score of who you are, and everyone has heard something.',
     lines: { dock: ['A tent sold out by noon. Nobody will say of what.', 'The awnings are faded the same blue as the water, on purpose.', 'Every stall has a stool for you, and a story.'], pier: ['They say the market was moved here from somewhere that no longer sells anything.', 'Ask three stalls and you will hear three different prices, and the same rumour.'] } },
   gloomhaven: { id: 'gloomhaven', ship: 'lanternbound', key: '6,-5', name: 'Gloomhaven Isle', kind: 'harbour', type: 'harbour', x: -751, z: 215, r: 26, H: 1.3,
     lobes: [0.05, 0.05, 0.03, 3.5, 5.1, 5.7], dockTh: 2.44, custom: 'nochildren', region: 'lantern', bare: true,
-    blurb: 'A dark cliff with a harbour in a sea cave. The locals are tight-lipped, and the prices follow the moon.',
     lines: { dock: ['The man at the cave mouth looks at the sky before he names a price.', 'Nobody on the ledges calls down. They watch the water in the basin.', 'The cave is deeper than the cliff. Nobody here says by how much.'] } },
   depths: { id: 'depths', ship: 'bathyal', key: '-11,3', name: 'The Shimmering Depths', kind: 'ring', type: 'sandbar', x: -1225.345, z: 336.904, r: 8, H: 0.9,
     lobes: [0.12, 0.06, 0.04, 5.4, 4.3, 5.8], region: 'reef', bare: true, ringR: 34, stones: 9,
-    blurb: 'A ring of leaning stones round a dark spit, and buoys. At night the water inside shines a little. Not a harbour.',
     lines: { down: 'Going down...' } },
   corpse: { id: 'corpse', ship: 'gallows', key: '-16,-2', name: 'The Corpse Light', kind: 'crag', type: 'rocky', x: -1743.723, z: -202.552, r: 16, H: 17,
     lobes: [0.12, 0.08, 0.05, 5.7, 3.1, 5.9], region: 'lantern', bare: true,
-    blurb: 'A crooked crag under a ruined keep, grey mist, bare trees and wet black rocks at the foot. Nothing to land for.',
     lines: { } },
   dagon: { id: 'dagon', ship: 'silentbarque', key: '19,-3', name: "Dagon's Rest", kind: 'harbour', type: 'harbour', x: 2083.978, z: -344.022, r: 22, H: 3.2,
     lobes: [0.05, 0.06, 0.03, 4.3, 5.7, 6.1], dockTh: 2.98, custom: 'silent', sleepy: true, region: 'drowned', bare: true,
-    blurb: 'Two carved fish-heads at the harbour mouth and a quiet quay of stone. Nothing is bought here. The water is not for the casks.',
     lines: { dock: ['Every window faces the water.', 'Nobody on the quay looks at the sea. Nobody looks at you, either.'], water: 'A woman at the well shakes her head at your casks. She does not say why.' } },
   // (owner, 2026-12-20: "replace one of the small islands with this one, the drowned canopy"; then "closeby, not out in the dread zone": the rolled rock at cell 0,5, 530 from home, Reef water)
   canopy: { id: 'canopy', ship: null, key: '0,5', name: 'The Drowned Canopy', kind: 'canopy', type: 'rocky', x: -0.09584203362464905, z: 530.2861769450828, r: 12, H: 13.5,
     lobes: [0.05, 0.04, 0.03, 0.6, 2.2, 4.1], region: 'reef', bare: true, alc: -Math.PI / 2,   // alc: the way the cove and its dark alcove face (towards home)
-    blurb: 'A crooked stack of grey rock under mangroves, with broken columns standing in the shallows. Pale pods hang in the roots. Nothing to land for.',
     lines: { } },
   // (owner, 2026-12-20: "build this as well and make both a little bit bigger; replace one of the islands closeby, not out in the dread zone": the rolled cay at cell -5,-1, 560 from home)
   mere: { id: 'mere', ship: null, key: '-5,-1', name: 'The Black Mere', kind: 'mere', type: 'rocky', x: -551.5664064674638, z: -96.34599098004401, r: 16, H: 10,
     lobes: [0.04, 0.04, 0.03, 1.1, 3.0, 5.2], region: 'lantern', bare: true, ent: 0.173, arch: 0.173 + Math.PI, pk: 0.173 + Math.PI + 0.8,   // the gap faces home, the arch lies behind, the peak stands rear-right
-    blurb: 'A low ring of grey rock round a flat black pool, crowned with crooked trees and great pale blooms. The water outside is bright. Nothing to land for.',
     lines: { } },
   // (owner, 2026-12-20: "build two swappable models ... The Bent Palm Cay": src/bentpalm.js; it takes the rolled jungle isle at cell 5,5, 765 from home)
   bentpalm: { id: 'bentpalm', ship: null, key: BENT.key, name: BENT.name, kind: 'bentpalm', type: 'jungle', x: BENT.ox, z: BENT.oz, r: BENT.r, H: BENT.H,
     lobes: [0.03, 0.03, 0.02, 0.8, 2.4, 4.4], region: 'free', bare: true,
-    blurb: 'A sand crescent round a bright cove, a cliff of palms behind it, and a door standing alone on the sand. Nothing is behind the door.',
     lines: { } },
   // (owner, 2026-12-22: "replace an island in the south where dread is not that high yet", concept images; called "the ribcage atoll" by the owner): the rolled jungle isle at cell -1,4, 446 from home
   ribcage: { id: 'ribcage', ship: null, key: RIB.key, name: RIB.name, kind: 'ribcage', type: 'jungle', x: RIB.ox, z: RIB.oz, r: RIB.r, H: RIB.H,
     lobes: [0.04, 0.03, 0.03, 1.4, 3.3, 5.0], region: 'reef', bare: true,
-    blurb: 'A ring of great pale ribs round a black pit on a spit of sand, and a small hut with a purple roof. Nothing to land for.',
     lines: {} },
 };
 Object.values(NAMED).forEach(placed);   // x, z: where each is drawn; ox, oz: where it was written (layout.js)

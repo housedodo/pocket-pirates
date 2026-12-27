@@ -212,7 +212,7 @@ export class Fishing {
     this.mode = 'reel'; this.hold = false; this.env = { region: 'great:' + fish.id }; this.diff = fish.diff; this.wrong = false; this.game = game;
     this.cb.onStart(); this.startGame(this.diff);
   }
-  cancel(text) {
+  cancel() {
     if (this.bossRun) { const B = this.bossRun; this.bossRun = null; B.cbs.done(false); }
     this.mode = 'idle'; this.game = this.fight = null; this.pending = null; this.early = null; this.suspended = false; this.bobber.visible = false; this.line.visible = false; this.rod.visible = false; this.ui.style.display = 'none';
   }
@@ -330,7 +330,7 @@ export class Fishing {
     }
     if (this.mode === 'idle') return;
     const s = this.ship;
-    if (s.speed > 3.2) { this.cancel('You pull the line in: the ship is moving too fast.'); return; }
+    if (s.speed > 3.2) { this.cancel(); return; }
     this.timer += dt;
     const p = this.pos || s.pos, w = waveHeight(p.x, p.z, t, ctx.wave);   // (no bobber yet while aiming)
     let dip = 0;
@@ -366,10 +366,10 @@ export class Fishing {
     }
     if (this.mode === 'wait') {
       if (this.timer >= this.wait) { this.mode = 'bite'; this.timer = 0; this.fish = this.pick(ctx); this.cb.onBite(this.fish); if (this.early != null) this.hook(); }   // pressed just before: hooked
-      else if (this.early != null && (this.early -= dt) <= 0) { this.cancel('You reel in the empty line.'); return; }
+      else if (this.early != null && (this.early -= dt) <= 0) { this.cancel(); return; }
     } else if (this.mode === 'bite') {
       dip = -0.45 + Math.sin(t * 40) * 0.1;
-      if (this.timer > 1.3) { this.cancel(this.fish.dark ? 'Whatever bit has lost interest.' : 'The fish spat the hook.'); return; }
+      if (this.timer > 1.3) { this.cancel(); return; }
     } else if (this.mode === 'reel') {
       this.reel(dt);
       if (this.mode === 'idle') return;

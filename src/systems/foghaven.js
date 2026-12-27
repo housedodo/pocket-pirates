@@ -249,7 +249,6 @@ function worksRows() {
     const have = c[w.good] || 0, ok = state.gold >= w.cost && have >= w.n;
     html += `<div class="qrow letter"><div><b>${pxi('anchor')} ${w.name}</b><br><small>${w.ask} · ${w.cost} gold and ${w.n} crates of ${GOODS[w.good].one} (${have} aboard)</small></div><button data-hb="fh_w_${id}" ${ok ? '' : 'disabled'}>Pay</button></div>`;
   }
-  if (havenHome()) html += '<div class="qrow"><div><small>Haven Hesk is the Gull\'s home port now. The fog keeps its distance from the quay.</small></div></div>';
   return html;
 }
 function worksAct(id) {

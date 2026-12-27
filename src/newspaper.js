@@ -27,15 +27,10 @@ const NAMES = ['Bettany Crale', 'Hamish Vell', 'Rosa Tully', 'Ewan Pike', 'Dorie
 // ---------------------------------------------------------------- masthead, by dread stage
 const MAST = ['THE HARBOUR TIDINGS', 'THE HARBOUR TIDINGS', 'THE HARBOUR TIDINGS', 'THE HARBOUR TIDINGS', 'THE TIDINGS'];
 const TAG = ['News from every quay', 'News from every quay', 'News from every quay', 'News from every quay. Read it twice.', 'For those still awake'];
-export const BUY_LINE = ['The ink is still wet.', 'The ink is still wet.', 'The ink is still wet. The boy who sold it would not stay.', 'The paper is damp. It smells of the sea.', 'The paper is damp, and warm.'];
 
 // ---------------------------------------------------------------- the weather: the region's character and the calendar
 const SKY = {
   crown: ['Fair, a fresh breeze', 'Cloud, clearing by noon', 'Bright and steady'],
-  free: ['Fair and warm', 'Light airs, sun', 'Fair, a little cloud'],
-  reef: ['Squalls by afternoon', 'Showers, hard and short', 'Fair, then a blow'],
-  lantern: ['Fog at dawn, lifting late', 'Grey and still', 'Mist on the water by night'],
-  drowned: ['Rain, then fog', 'Low cloud, a long swell', 'Drizzle all day'],
 };
 const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 const SKY_UNEASY = ['Calm. The water flat as a table', 'Fog. Keep the lamps lit and count the crew', 'Still. No wind is expected', 'Clear, but the stars will be late'];
@@ -89,28 +84,20 @@ const DEEDS = {
   treasure: ['CHEST DUG UP ON {W}', 'Half the harbour is out with shovels. The other half is selling shovels.'],
   raider: ['BROTHERHOOD SHIP SUNK', 'A visiting captain is thanked. The Reef Brotherhood says nothing, which is not like them.'],
   game: ['FESTIVAL PRIZE TAKEN AT {W}', 'A stranger won the {G}. {W} demands a rematch.'],
-  passengers: ['FRIENDLY PASSAGE TO {W}', 'Travellers speak well of the Merry Gull. One says the captain hums.'],
   arc: ['THINGS HAVE CHANGED IN {W}', 'Ask anyone on the quay there. They will tell you all of it, twice.'],
 };
 const DEED_DARK = ['THE MERRY GULL WAS SEEN', 'Doing all the things a ship does. We have written every one of them down.'];
 const REGION = {
   crown: [['CROWN RAISES HARBOUR DUES', 'A penny on every barrel. The quay is not pleased.'], ['NORTHERN LIGHT GOES DARK', 'The keeper says the lamp was lit. The ships say it was not.']],
-  free: [['BOAT RACE ROUND THE CAYS', 'Won by a canoe with a goat in it. The goat is not allowed to race again.'], ['A CAY IS GONE', 'It was there on the old charts. The fishers say it never was.']],
-  reef: [['BROTHERHOOD SAILS OFF THE SHOALS', 'Keep to the channel and a gun loaded.'], ['BROTHERHOOD SHIPS COME HOME EMPTY', 'Not robbed. Not wrecked. Empty, and neatly so.']],
-  lantern: [['GUILD ASKS FOR MORE OIL', 'Every lamp to be lit an hour earlier this season. No reason given.'], ['GUILD LAMPS BURN ALL DAY', 'The guild asks that nobody put them out. For any reason.']],
-  drowned: [['FOG FOR THE THIRD WEEK', 'Fishers are asked to call out their names on the way home.'], ['BELLS HEARD UNDER THE WATER', 'The fishers stopped rowing to listen. Some are still listening.']],
 };
 // the lore bible's paper items (2026-11-18, drafts): more of the region's own news in the light weeks; g tags kept as data
 const REGION_MORE = {
   crown: [{ g: 'any', h: 'CLERK RETIRES AFTER FORTY YEARS', t: 'He says he never once reached the bottom of a page.' },   // L-08
     { g: 'full', h: 'RECKONING DAY AT THE FORT', t: 'The Guild\'s books and ours were compared. They did not agree. They never have.' }],   // L-11
-  reef: [{ g: 'any', h: 'FIGUREHEAD REPAINTED', t: 'Everything but the face. Nobody would.' }],
-  drowned: [{ g: 'full', h: 'TIDE POLE RAISED AGAIN', t: 'The weed line is above it again.' }],   // L-23
 };
 const SEA_FULL = [['KNOT CONTEST WON BY A STRANGER', 'Nobody could name the knot. The rope is on show at the inn.']];   // L-25, light weeks, full game
 const NOTICE_MORE = {   // a region's own notice in the light weeks
   crown: [{ g: 'full', t: '{N}, clerk at the Fort. His line is closed. It was a clean one.' }],   // L-08
-  lantern: [{ g: 'any', t: 'THE GUILD COUNTS LIGHTS, NOT SHIPS. Report a dark light at any Guild quay.' }],   // L-19
 };
 const PRESS = 'SET AND PRINTED in the Crown. Comes in with the Friday market. Wet ink is no fault of the printer.';   // L-12
 const BLUE = 5;   // the FACES line with the blue boats (L-40 C: said once, never repeated)

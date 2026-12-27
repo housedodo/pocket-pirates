@@ -35,7 +35,6 @@ export function reefTick(dt) {
       if (d < c.r + 2.6) {
         hitT = 1.5;
         ship.speed *= 0.25; ship.pos.x = c.x + (dx / (d || 1)) * (c.r + 2.8); ship.pos.z = c.z + (dz / (d || 1)) * (c.r + 2.8);   // off the rock
-        G.objectives.remark('coral', rt.dread);
         break;
       }
     }

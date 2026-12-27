@@ -39,7 +39,7 @@ export function charterRows(d) {
   const ch = CHARTERS[d.region];
   if (chartered(d.region)) return `<div class="sec">CHARTER</div><div class="qrow"><div><b>${pxi('letter')} ${ch.name}</b><br><small>held · ${ch.from}</small></div></div>`;
   const known = deliveriesIn(d.region) >= KNOWN_AT, ok = known && state.gold >= ch.cost;
-  return `<div class="sec">CHARTER</div><div class="qrow letter"><div><b>${pxi('letter')} ${ch.name}</b><br><small>${known ? ch.ask : 'They do not know you here yet. Bring a few deliveries into these waters first.'} · ${ch.cost} gold</small></div><button data-hb="charter" ${ok ? '' : 'disabled'}>Sign</button></div>`;
+  return `<div class="sec">CHARTER</div><div class="qrow letter"><div><b>${pxi('letter')} ${ch.name}</b><br><small>${known ? ch.ask : 'They do not know you here yet. Bring a few deliveries into these waters first.'}</small></div><button data-hb="charter" ${ok ? '' : 'disabled'}>Sign</button></div>`;
 }
 export function charterAct(d, k) {
   if (k !== 'charter' || !d || !CHARTERS[d.region]) return false;

@@ -26,22 +26,11 @@ export const DISHES = {
   shrine: { id: 'tea', name: 'Bitter tea', text: 'the lantern reaches further', cost: 8 },
   wreckers: { id: 'pork', name: 'Salt pork', text: 'the hull mends at sea, even in a storm', cost: 8 },
 };
-const DISH_LINES = {
-  pie: 'Flaky, hot, far too big. The cook watches you finish it.',
-  stew: 'Fish, onions, something green. It tastes of the morning catch.',
-  bread: 'Still warm. The honey comes from the terraces above the town.',
-  curry: 'Hot enough to make your eyes water. Mara asks for seconds.',
-  rum: 'It warms you right down to the keel.',
-  pepper: 'Beans, peppers, a little pork. Farmers\' food: it stays with you.',
-  tea: 'Bitter as bark. Afterwards the lamps all seem a little brighter.',
-  pork: 'Salt enough to cure a sailor. The wreckers eat it standing up.',
-};
 /** the meal in your belly: its id while it lasts (until the dawn after next), else null */
 export function meal(state) { const m = lifeOf(state).meal; return m && state.dayN <= m.until ? m.id : null; }
 export function eat(state, d) {
   const L = lifeOf(state), dish = DISHES[d.style] || DISHES.classic;
   L.meal = { id: dish.id, until: state.dayN + 1, at: d.name }; L.ate[d.id] = state.dayN;
-  return DISH_LINES[dish.id];
 }
 
 // ---------------------------------------------------------------- the week's event and the local game, by style
@@ -88,43 +77,43 @@ export const ARCS = {
     { at: 'home', say: 'A girl called Tilda is crying on the pier. Her dog Biscuit swam after a fishing boat yesterday and did not come back. "He goes where the boats go. Will you look?"', btn: 'Promise to look', done: 'Tilda draws Biscuit for you: four legs, a lot of ears.' },
     { at: 'partner', say: 'On the quay at {P} a wet brown dog with a lot of ears is eating someone\'s lunch. He has a red collar. It says BISCUIT.', btn: 'Take him aboard', done: 'Biscuit sits in the bow the whole way, barking at the waves.' },
     { at: 'home', say: 'Biscuit is over the side and up the pier before you have tied up. Tilda sits down on the planks and holds on to him and does not let go.', btn: 'Leave them be', done: 'Her mother presses a few coins into your hand.', gold: 15 },
-    { at: 'home', say: 'Biscuit barks at the Merry Gull from the end of the pier, every time, until you step ashore. Tilda has taught him to sit. He mostly does not.', btn: 'Pat the dog', done: 'Biscuit leans against your leg like a sack of wet flour.', end: true },
+    { at: 'home', say: 'Biscuit barks at the Merry Gull from the end of the pier, every time, until you step ashore. Tilda has taught him to sit. He mostly does not.', btn: 'Pat the dog', end: true },
   ], after: 'Biscuit barks from the end of the pier until you are ashore.' },
   widow: { who: 'Ines at the lamp', prop: 'lamp', steps: [
     { at: 'home', say: 'Ines keeps a lamp lit at the end of the pier for her husband Tomas, out on the Little Wren. "Nineteen days late. He is never late. The lamp must not go out." She is nearly out of oil.', need: 'oil', btn: 'Give her oil (10)', done: 'She fills the lamp with careful hands, and thanks you without looking away from the sea.' },
     { at: 'home', say: 'Ines gives you Tomas\'s blue scarf. "Show it in {P}. Someone may have seen the Wren."', btn: 'Take the scarf', done: 'The scarf smells of tar and of someone else\'s house.' },
     { at: 'partner', say: 'An old salt in {P} knows the scarf. "The Wren? Came in a month back. Tomas sold her on this quay and walked inland. Said he was getting away from a lamp." He hands the scarf back.', btn: 'Take it back', done: 'You fold the scarf. You are not sure what you will tell her.' },
-    { at: 'home', say: 'The lamp at the end of the pier is cold. Ines\'s door is open and the beds are made. On the table, two cups, both still warm.', btn: 'Leave the scarf', done: 'You leave the scarf on the table, next to the cups.', end: true, dark: true },
+    { at: 'home', say: 'The lamp at the end of the pier is cold. Ines\'s door is open and the beds are made. On the table, two cups, both still warm.', btn: 'Leave the scarf', end: true, dark: true },
   ], after: 'Ines\'s lamp is dark. Nobody lights it, and nobody takes it down.' },
   boat: { who: 'Nilo the boatbuilder', prop: 'boat', steps: [
     { at: 'home', say: 'A boy called Nilo is building a boat out of driftwood on the beach. It is mostly holes. "I need nails. The smith takes fruit."', need: 'fruit', btn: 'Give him fruit', done: 'Nilo runs off with the fruit and comes back with a fistful of bent nails.' },
     { at: 'home', say: 'The boat has a bottom now. "Gran says the first fish goes in the hull, for luck. I have never caught a fish."', need: 'fish', btn: 'Give him a fish', done: 'Nilo nails the fish to the inside of the hull, very seriously.' },
     { at: 'home', say: 'Nilo is painting a name on the bow in big red letters: MERRY GULL II. "So she knows where she is going."', btn: 'Admire it', done: 'Nilo stands back and looks at it for a long time.' },
-    { at: 'home', say: 'Launch day. Nilo\'s boat floats. It leaks, and he bails with one hand and waves with the other all the way round the pier and back.', btn: 'Cheer', done: 'The whole pier cheers. Nilo pretends not to hear.', end: true },
+    { at: 'home', say: 'Launch day. Nilo\'s boat floats. It leaks, and he bails with one hand and waves with the other all the way round the pier and back.', btn: 'Cheer', end: true },
   ], after: 'Nilo\'s little boat is out again. It leaks. He bails and waves.' },
   keeper: { who: 'Old Sabe', prop: 'chair', steps: [
     { at: 'home', say: 'Old Sabe keeps the harbour light, though he can barely see it any more. "Oil, captain, if you have it. The light goes on whether I see it or not."', need: 'oil', btn: 'Give him oil (10)', done: 'He fills the lamp by feel, not spilling a drop.' },
     { at: 'home', say: '"Sail past the light one night," Sabe says. "Close in. I want to hear a ship go by again."', btn: 'Promise', done: 'Come back after dark.' },
     { at: 'home', need: 'night', say: 'Sabe is on the steps in the dark when you tie up. "I heard you go by. The gulls told me. They tell me where everyone has been." He gives you a lens from his old glass.', btn: 'Take the lens', done: 'The lens is scratched, and very clear.', gold: 12 },
-    { at: 'home', say: 'A girl keeps the light now. Sabe sits on the steps facing the sea with his eyes shut. "I see it better like this," he says, and tells you where you sailed yesterday.', btn: 'Sit with him', done: 'He is right about every island.', end: true, dark: true },
+    { at: 'home', say: 'A girl keeps the light now. Sabe sits on the steps facing the sea with his eyes shut. "I see it better like this," he says, and tells you where you sailed yesterday.', btn: 'Sit with him', end: true, dark: true },
   ], after: 'Sabe sits on the steps with his eyes shut, and knows where you have been.' },
   singer: { who: 'Lune who sings', prop: 'candles', steps: [
     { at: 'home', say: 'Lune sings on the quay every evening, but one song always stops halfway. "My mother never taught me the end. Someone in {P} might know it."', btn: 'Ask for her', done: 'Lune hums the tune until you have it.' },
     { at: 'partner', say: 'An old woman in {P} knows the tune. She sings the last verse very quietly, and makes you say it back twice.', btn: 'Learn it', done: 'You keep the words in your head the whole way back.' },
     { at: 'home', say: 'You give Lune the words. She sings the whole song for the first time: a table by the water, a candle, and a number nobody says. She stops. "That is not how I remember it ending."', btn: 'Listen', done: 'The quay is very quiet.', gold: 8, dark: true },
-    { at: 'home', say: 'At dusk the whole village sings Lune\'s song, all the way to the end. Lune does not. She says she never knew the words before, and hums something else.', btn: 'Listen', done: 'You find you know all the words.', end: true, dark: true },
+    { at: 'home', say: 'At dusk the whole village sings Lune\'s song, all the way to the end. Lune does not. She says she never knew the words before, and hums something else.', btn: 'Listen', end: true, dark: true },
   ], after: 'At dusk they sing Lune\'s song to the end. Lune hums something else.' },
   bride: { who: 'Marisol the bride', prop: 'arch', steps: [
     { at: 'home', say: 'Marisol is getting married on {H}\'s festival day, to Anselm from {P}. "He has not sent the ring. Take him this ribbon and ask him why not."', btn: 'Take the ribbon', done: 'The ribbon is blue, with her name sewn on it.' },
     { at: 'partner', say: 'Anselm in {P} goes pale at the ribbon, runs indoors and comes back with a ring in a box. "I was polishing it. For a month. Tell her that."', btn: 'Take the ring', done: 'You keep the box somewhere very safe.' },
     { at: 'home', say: 'Marisol opens the box, laughs, cries, and puts it on the wrong finger. "Come to the wedding. It is on our festival day."', btn: 'Promise to come', done: 'Come back on the festival day.', gold: 10 },
-    { at: 'home', need: 'event', say: 'A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet, and Mara catches it.', btn: 'Dance', done: 'You dance badly and are cheered for it.', end: true },
+    { at: 'home', need: 'event', say: 'A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet, and Mara catches it.', btn: 'Dance', end: true },
   ], after: 'Marisol and Anselm wave from a blue house above the pier.' },
   counter: { who: 'Corvo who counts ships', prop: 'wall', steps: [
     { at: 'home', say: 'A man called Corvo stands on the pier with a stick of chalk, writing every ship that comes in on the harbour wall. "Name?" He writes MERRY GULL, very neatly.', btn: 'Let him', done: 'Corvo nods and turns back to the sea.' },
     { at: 'home', say: 'Corvo has filled most of the wall. "Busy week," he says, and writes MERRY GULL again.', btn: 'Point it out', done: 'He looks at the wall, then at you. "Twice. Yes."' },
     { at: 'home', say: 'Your ship\'s name is on the wall three times now. One of them is dated next week. Corvo will not look at you.', btn: 'Read the wall', done: 'Most of the ships on the wall you have never heard of. Two you have.', dark: true },
-    { at: 'home', say: 'The wall has been washed clean. There is a new man on the pier with a stick of chalk. "Name?" he says.', btn: 'Tell him', done: 'He writes MERRY GULL, very neatly.', end: true, dark: true },
+    { at: 'home', say: 'The wall has been washed clean. There is a new man on the pier with a stick of chalk. "Name?" he says.', btn: 'Tell him', end: true, dark: true },
   ], after: 'A man on the pier writes every ship on the wall in chalk. The wall is washed on market day.' },   // L-33
 };
 const ARC_IDS = Object.keys(ARCS);
@@ -225,7 +214,7 @@ export function takeStep(state, world, d, key) {
   const ended = !!s.end || a.step >= A.steps.length;
   if (ended) { a.done = true; news(state, 'arc', { arc: a.arc, where: a.homeName, at: key }); }
   L.touched = L.touched || {}; L.touched[d.id] = state.dayN;
-  return { said: (s.done.match(/"[^"]+"/g) || []).map((q) => q.slice(1, -1)).join(' '), who: A.who, gold: s.gold || 0, ended, arc: a.arc, dark: !!s.dark };
+  return { said: ((s.done || '').match(/"[^"]+"/g) || []).map((q) => q.slice(1, -1)).join(' '), who: A.who, gold: s.gold || 0, ended, arc: a.arc, dark: !!s.dark };
 }
 
 // ---------------------------------------------------------------- gossip: what you did travels
@@ -246,7 +235,6 @@ const GOSSIP = {
   treasure: ['Heard you dug up a chest on {W}. Half the harbour is out there with shovels now.', 'Treasure off {W}, they say. Was it heavy? It is always heavy in the stories.'],
   raider: ['You sent a Brotherhood ship to the bottom, they say. Drinks are on the house. One drink.', 'Heard about the raider. The Reef Brotherhood heard too, captain. Mind yourself.'],
   game: ['They say you won the {G} in {W}! On the festival day, too.', 'Heard you cleaned up at the {G} in {W}. They want a rematch.'],
-  passengers: ['Folk say the Merry Gull is the friendliest passage between here and {W}.'],
 };
 /** a villager's line about something you did somewhere else, or null; each piece of news is told once per harbour */
 export function gossipAt(state, d) {

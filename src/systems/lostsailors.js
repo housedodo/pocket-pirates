@@ -14,15 +14,9 @@ const met = (id, clue) => { (state.story.lost = state.story.lost || {})[id] = st
 // the sand runs back into the hole. Drafts for the writer (docs/LORE_TO_WRITE.txt).
 export const SEEN_R = 30;
 export const LOST_CARDS = {
-  lost_berth: { id: 'lost_berth', lost: true, clue: 'CL-X1-berth',
-    line: 'A wreck lies over on the swell. On the dry side of the deck a man sits on his trunk, a ticket in his hand, watching the water for his harbour. The ticket is for two berths.',
-    after: 'When you look back, the wreck is no further off than before.' },
-  lost_hook: { id: 'lost_hook', lost: true, clue: 'CL-X2-hook',
-    line: 'A rowboat with nobody in it. Over the side a fishing line hangs straight down, cut clean a hand above the water. The knot is the old kind, for a bronze hook.',
-    after: 'The line twitches once as you pass.' },
-  lost_dig: { id: 'lost_dig', lost: true, clue: 'CL-X3-hole',
-    line: 'A sandbar of black sand, where the chart says deep water. A man is digging. Every spadeful he lifts out, the sand runs back in. "Nearly there," he tells the hole.',
-    after: 'The sound of the spade follows you a long way over the water.' },
+  lost_berth: { id: 'lost_berth', lost: true, clue: 'CL-X1-berth' },
+  lost_hook: { id: 'lost_hook', lost: true, clue: 'CL-X2-hook' },
+  lost_dig: { id: 'lost_dig', lost: true, clue: 'CL-X3-hole' },
 };
 /** sighting.js: the ship has come within SEEN_R of one */
 export function lostSeen(card) { met(card.id, card.clue); }

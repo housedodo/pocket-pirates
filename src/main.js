@@ -69,7 +69,7 @@ import { computeMods } from './upgrades.js';
 import { towTick } from './systems/tow.js';
 import { workshopsTick } from './workshops.js';
 import { customsAtSea } from './systems/customs.js';
-import { hasTrait, drawCard, renderCard, setDieWear } from './tabletop.js';
+import { renderCard, setDieWear } from './tabletop.js';
 import './fishing.js';
 import { Sighting, SIGHTS } from './sighting.js';
 import { pushOut } from './solids.js';
@@ -137,7 +137,7 @@ import { newsTick } from './systems/news.js';
 import { shelvesNear } from './systems/shallows.js';
 import { crewTick, spawnCrew } from './systems/raiders.js';
 import { crewLifeInit, crewLifeTick, crewLifeDebug } from './systems/crewlife.js';
-import { plentyLevel, eventOf, harboursTick, feelOf, fedOf } from './systems/harbours.js';
+import { plentyLevel, eventOf, feelOf, fedOf } from './systems/harbours.js';
 import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
 import { seaFrame } from './seaclear.js';
 import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';
@@ -776,7 +776,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyH') $('hud').classList.toggle('hidden');
   if (e.code === 'F1') { e.preventDefault(); rt.helpMode = rt.helpMode === 'full' ? 'off' : 'full'; helpEl.innerHTML = helpText(true); helpEl.style.opacity = rt.helpMode === 'full' ? '1' : '0'; }
   if (e.code === 'KeyB' && !rt.modal && rt.started && unlocked(state, 'cannons')) { state.story.shot = state.story.shot === 'chain' ? 'round' : 'chain'; chip(state.story.shot === 'chain' ? 'chain' : 'ball', state.story.shot === 'chain' ? state.story.chain || 0 : state.ammo); audio.play('ui', { vol: 0.3 }); }   // two kinds of shot (combat.js)
-  if (e.code === 'KeyG' && !rt.modal && rt.started && unlocked(state, 'oars')) { ship.setOars(!ship.rowing, weather.storm); if (ship.rowing) objectives.remark('oars', rt.dread); }
+  if (e.code === 'KeyG' && !rt.modal && rt.started && unlocked(state, 'oars')) { ship.setOars(!ship.rowing, weather.storm); }
   if (e.code === 'KeyQ' && !rt.modal) { settings.tracker = settings.tracker === false; store.set(SETTINGS_KEY, settings); }
   if (e.code === 'KeyT' && !rt.modal) followNext();   // the tracker follows the next order (ui/hud.js)
   if (!DEV) return;   // test keys only with ?dev=1
@@ -1255,11 +1255,11 @@ function stormAndCalm(dt) {
     const push = st * gust * (2.4 + 3.2 * sail) * (ship.rowing ? ROW_HOLD : 1) * dt;                  // shoved downwind, more with the sail up; the oars hold most of it off (owner, 2026-12-11: rowing into a storm made no way at all)
     ship.pos.x += Math.sin(wind.dir) * push; ship.pos.z -= Math.cos(wind.dir) * push;
     const side = Math.abs(Math.sin(angleDiff(ship.heading, wind.dir)));   // waves run with the wind
-    const salt = (hasTrait(state, 'salt') ? 0.5 : 1) * ((state.upgrades.hull || 0) >= 2 ? 0.5 : 1);   // an iron-banded hull rides storms better
+    const salt = ((state.upgrades.hull || 0) >= 2 ? 0.5 : 1);   // an iron-banded hull rides storms better
     if (st > STRONG_STORM && side > 0.6) {   // waves hitting the side, in a strong storm only
       rt.stormWear += dt * st * (side - 0.5) * (0.15 + 1.9 * Math.max(0, sail - 0.2)) * (ship.rowing ? 0.5 : 1) * 1.4 * salt;   // (owner, 2026-11-26: "always damage, even at half mast or with oars"): sails in or oars out, a quarter of it
       if (rt.stormWear > 1 && !state.hints.headSea) { state.hints.headSea = true; if (!objectives.mate.busy) objectives.mate.say('Put her bow to the waves, Captain, or run before them. Never side-on.'); }
-      if (rt.stormWear >= 4) { rt.stormWear = 0; hurtPlayer((7 + 8 * rt.dread) * (1 - 0.5 * onRoad(ship.pos.x, ship.pos.z)) * (1 - 0.12 * (state.upgrades.hull || 0)));   /* a stronger hull takes a storm better */ objectives.remark('broadside', rt.dread); }   // deep water hurts more (systems/danger.js)
+      if (rt.stormWear >= 4) { rt.stormWear = 0; hurtPlayer((7 + 8 * rt.dread) * (1 - 0.5 * onRoad(ship.pos.x, ship.pos.z)) * (1 - 0.12 * (state.upgrades.hull || 0)));   /* a stronger hull takes a storm better */ }   // deep water hurts more (systems/danger.js)
     }
     // a gale with the sails out tears at the rigging, whatever the heading: reef them (S) or take the oars
     if (st > STRONG_STORM && sail > 0.6 && !ship.rowing) {   // half sail is safe in a gale; only the full press of canvas tears
@@ -1267,14 +1267,10 @@ function stormAndCalm(dt) {
       if (rt.galeWear >= 1) { rt.galeWear = 0; hurtPlayer(6); if (!state.hints.gale) { state.hints.gale = true; mara('gale'); } }
     } else rt.galeWear = Math.max(0, rt.galeWear - dt * 0.2);
   }
-  if (weather.calm > 0.5) {
-    objectives.remark('calm', rt.dread);
-  }
   // the wind has died (a dead calm, or a place that takes it): she says so once each time, or a still ship reads as a broken one
   const noWind = weather.calm > 0.5 || (rt.megaWind ?? 1) < 0.3;
   if (noWind && !rt.saidNoWind && !ship.rowing && ship.trim > 0.3 && !rt.modal && !eventQuiet()) { rt.saidNoWind = true; mara('noWind'); }
   else if (!noWind && weather.calm < 0.1) rt.saidNoWind = false;
-  if (weather.redSky > 0.4) objectives.remark('redsky', rt.dread);
   const thick = weather.fog > 0.5 && (state.dayN >= 3 || rt.dread > 0.3);
   document.body.classList.toggle('fogged', thick);
   if (thick) {
@@ -1563,7 +1559,6 @@ function frame() {
   gatherTick(dt, waveT);   // the flocks, trees and ore ashore (systems/gather.js)
   crewLifeTick(vdt, ship, weather.storm);   // the hands on deck: mend, fish, sleep, argue, huddle (systems/crewlife.js)
   workshopsTick();   // the still shed at Tama and the bench at Haven Hesk, once built (workshops.js)
-  harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
   if (live) raceTick(dt, { world, traffic, ship, sched: lifeCtx.sched, ok: laterOK(), wind: windNow });   // the Sunday race (systems/race.js)
   homeMarks.update(waveT, { ship, hour: state.time * 24, wave: stage.wave, dread: rt.dread, dayN: state.dayN });   // the fishers' marks in Home Sound (systems/homemarks.js)

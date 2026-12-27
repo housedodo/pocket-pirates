@@ -82,9 +82,6 @@ export function customLine(state, d, x) {
 // ---------------------------------------------------------------- what is seen on the quay (the harbourmaster's board)
 // One a day per harbour from its region's pool; the old hitch once per region (L-25); the Drowned's tally from what they really kept.
 export const SIGHT = {
-  home: [
-    { g: 'any', text: 'Nets drying, gulls, a pie cart. Nothing else, and nobody minds.' },   // Velto and Tama: the plain harbours (L-05)
-  ],
   crown: [
     { g: 'any', text: 'The buoys have been painted again, red and green. The outermost is still wet.' },   // L-09
     { g: 'any', text: 'On the clerk\'s desk at the end of the pier, two cups. He only ever drinks from one.' },   // L-26
@@ -96,7 +93,6 @@ export const SIGHT = {
   ],
   reef: [
     { g: 'any', text: 'Chalked on a plank by the pier: CLAIMED. Named and painted. The Brotherhood.' },   // L-16
-    { g: 'any', text: 'At the sea end of the wreckers\' table, a stool. Nobody sits on it.' },   // L-26
     { g: 'hut', text: 'A wrecker\'s oar lies on the planks, a twenty scratched on its loom. For luck.' },   // L-31
   ],
   lantern: [
@@ -107,7 +103,6 @@ export const SIGHT = {
   drowned: [
     { g: 'full', text: 'A tide pole by the pier, painted with rings. The oldest are at the bottom. The weed line is above them all.' },   // L-23
     { g: 'full', text: 'At the end of the table nearest the sea, a place is laid. Someone has already eaten from it.' },   // L-26
-    { g: 'full', text: 'At dusk the boats come in. Each rower calls out a name: their own.' },   // L-22
   ],
 };
 const HITCH = {   // L-25: the old hitch, once in each region; it is just a knot
@@ -162,7 +157,6 @@ export function maraAt(state, d, x) {
 
 // ---------------------------------------------------------------- small customs heard elsewhere
 export const CANDLE = 'Someone at the next stall laughs. "Ah. That is a candle. Buy the next round and we will say no more."';   // L-28 (a low haggle roll, after the hut)
-export const OAR = 'A twenty is scratched on the loom of the oar. For luck, the last owner said.';   // L-31 (a hand signs on, after the hut)
 export const BOUNTY_DEBT = 'The Brotherhood remembers a debt both ways, Captain.';   // L-17
 export const CUSTOMS_SLIP = 'CROWN CUSTOMS. Vessel: MERRY GULL. Cargo: as declared. Master: ______';   // L-08, kept in the log (full game)
 /** a once-a-voyage flag for the small customs above; true the first time */

@@ -26,7 +26,7 @@ export function yardCards(id, opts) {
       <div class="upb"><div class="upt"><b>${u.name}</b><span class="lvp">${pips}</span></div>
         <div class="upnow">Now: ${now}</div>
         ${maxed ? '<div class="upnext done">The finest there is.</div>' : `<div class="upnext">${u.text[lv]}</div><div class="mats">${need(u.id, id)}</div>`}
-        ${opens ? `<div class="upopen">${pxi('open')}${opens}</div>` : ''}${top ? '<div class="upopen">Not to be had here now: no materials come in.</div>' : ''}</div>
+        ${opens ? `<div class="upopen">${pxi('open')}${opens}</div>` : ''}</div>
       <div class="upbuy">${maxed ? '<span class="upmax">MASTERWORK</span>' : `${toLeave(u.id, id).length ? `<button data-leave="${u.id}">Leave here</button>` : ''}
         <button data-build="${u.id}" ${can ? '' : 'disabled'}>Build${cost ? ` ${pxi('coin')}${cost}` : ''}</button>
         <button data-pin="${u.id}" class="${pinned() === u.id ? 'on' : ''}">${pinned() === u.id ? 'Noted' : 'Note it'}</button>`}</div>

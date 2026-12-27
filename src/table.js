@@ -65,15 +65,11 @@ export const AGAIN = 'Mara, very quietly: "I am afraid it will not come out abov
 export const OVER = { again: 'Begin again', back: 'Go back to the table', go: 'Go on' };
 /** The Tune Is Kept: the guitar waits on Tama's quay, wrapped, no note */
 export const GUITAR = {
-  what: 'Something left for you',
-  where: "Tama's quay",
-  found: 'On the quay, a long bundle in old sailcloth, tied with fishing line. No note. Nobody saw it come.',
   mara: 'Well, Captain. I did say one of us ought to learn.',
 };
 /** the Unseen Throw, a few minutes on: the world turns, wherever the ship is. Horror by taking away */
 export const UNSEEN = {
   book: (n) => `Logged, on the blank line, in a small neat hand: ${n}.`,
-  bookToast: 'The ship\'s book has fallen open at the blank line. It is not blank any more.',
   mara: 'Captain. Where has everybody gone?',
   end: ['The table is waiting on the water, a candle lit.', 'Your chair has been pulled out for you.', 'You sit down. Somebody has already thrown.'],
 };

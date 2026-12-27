@@ -159,7 +159,7 @@ export const lampNeedsNoOil = () => chestHas('towerlamp');
 let toldLine = false;
 export const stillReset = () => { toldLine = false; };
 /** main.js onSplash: what is said when the line goes down there (once each time she comes in) */
-export function stillLine() { if (toldLine) return null; toldLine = true; return 'The line runs out, and out. It does not find the bottom.'; }
+export function stillLine() { if (toldLine) return false; toldLine = true; return true; }
 
 // ---------------------------------------------------------------- the Lintel
 let side = 0;

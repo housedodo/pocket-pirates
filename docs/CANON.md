@@ -228,6 +228,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-27 | Every sea has its own quayside | "Yes, do all of them": pier, stalls and shed by sea on every harbour, hand-made included (towns untouched); Crown one blue and a guard, Reef covered cargo and a hidden landing, Lantern white with a light, Drowned three great ruins. (owner) |
 | 2026-12-27 | **Grander Bay is the Reef's and Gloomhaven Isle the Lantern Guild's** (owner: "Add grander bay to the reef instead of the crown and gloomhaven to lantern guild"). Both were moved into those seas. |
 | 2026-12-27 | **The anglerfish and the colossal crab change seas** (owner: "Swap the anglerfish with whatever is at the lanterns guild currently. A light in the lantern guild water makes more sense anyway"): the anglerfish is the Lantern Guild's, heard of at Port Galia; the crab is the Crown's, heard of at Little Fen. |
+| 2026-12-27 | **Unused and repeated lines are removed** (owner: "Remove all the unused or redundant lines, less is more"). Dead tables, lines of switched-off things (reefs, blockades, old encounter cards, hired crew), repeated advice and small print in the harbour menus. |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |

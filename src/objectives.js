@@ -42,7 +42,6 @@ export const MAIN_GOALS = [
     id: 'harbour', ch: 0, title: 'Make landfall', reward: 12,
     text: 'Bring her back to Tama\'s pier and press E.',
     intro: ['Nicely done. Now bring her back to Tama\'s pier and press E. The harbourmaster was waving at us.'],
-    outro: (c) => (c.state.story.letterP1 === 'taken' ? [] : ['Old Perrin left something for you with the harbourmaster.']),
     hints: ['Tama is the island with the lighthouse and the long wooden pier.', 'Sail right up to the end of the pier, then press E.'],
     check: (c) => c.state.stats.harbours >= 1,
     onDone: (c) => { c.state.story.letterP1 = c.state.story.letterP1 || 'wait'; },   // Perrin's riddle waits at the Tama board as a letter; the player takes it
@@ -144,7 +143,7 @@ export const MAIN_GOALS = [
     where: "The harbour in Perrin's note (Ship's book)",   // the slip's second line when the goal has no single place
     text: (c) => { const k = c.state.story.check; return !k ? 'Read Perrin\'s note in your log.' : k.letter ? `Carry Perrin's sealed letter to the harbourmaster at ${k.name}, ${k.dir} of Tama.` : `Perrin wants to know if ${k.name}, ${k.dir} of Tama, has ${k.detail}. Go and look.`; },
     intro: (c) => (c.state.story.noteLine === 'done' ? ['A sealed letter, Captain. Dock at the harbour he names and it goes ashore.'] : ['He wants a letter carried. His note is in the Ship\'s book.']),
-    outro: (c) => (c.state.story.check && c.state.story.check.letter ? ['He read it twice and burned it, Captain. What does Perrin write about the weather?'] : ['He was right. About everything. Captain... nobody has ever charted that island. Nobody.']),
+    outro: (c) => (c.state.story.check && c.state.story.check.letter ? ['What does Perrin write about the weather, Captain?'] : ['He was right. About everything. Captain... nobody has ever charted that island. Nobody.']),
     hints: ['Perrin\'s note in the Ship\'s book says where, and roughly which way from Tama. Dock there and the letter goes ashore.'],
     check: (c) => { const k = c.state.story.check; if (!k) return false; if (k.letter) return !!k.handed; return Math.hypot(c.ship.pos.x - k.x, c.ship.pos.z - k.z) < k.r + 40 && c.ship.speed < 3; },   // (an old save may still be checking the island)
   },
@@ -319,16 +318,8 @@ export const REMARKS = {
   storm: ['That sky looks angry. Maybe find a harbour, Captain.'],
   fog: ['Fog. Sail slowly, and keep your eyes open.'],
   thickfog: ['I cannot trust the compass in this. Keep a lighthouse in sight, and I will ring the bell.'],
-  calm: ['Not a breath of wind. Press G for the oars, Captain. I will steer. You row.'],
-  tack: ['Into the wind she crawls. Zig-zag, Captain: keep the little triangle on the gold part of the wind ring, and turn across every so often.'],
   gate: ['That fog is like a wall, Captain. Whatever is out there can wait for us.'],
-  belt: ['The water is running white over the shoals, Captain. Not now. We wait for the sea to draw back.'],
-  coral: ['Coral! Where the water breaks white there is rock under it. It was not there yesterday.'],
   gate2: ['The shipwrights say a stronger hull or better sails go further than this. Past that, nobody sells charts.'],
-  crew: ['A new hand! They do not talk much. Neither do you. You will get along.'],
-  oars: ['Oars out! W to pull, S to back water, G to put them away again.'],
-  redsky: ['Red sky tonight... my gran said that means a blow is coming.'],
-  broadside: ['Turn into the waves, Captain! Or take the sail in. She cannot take them side-on.'],
   stormpay: ['Delivered in a storm? They will pay extra for that. People are nicer when they are wet.'],
   raider: ['Raiders, off the bow! Reef Brotherhood. Outrun them, pay them, or fight.'],
   lowhp: ['We are taking on water, Captain! Harbours repair us for free.'],
@@ -344,7 +335,6 @@ export const REMARKS = {
   sight_mangrove: ['Mangroves. Mind the roots, Captain, they grab keels.'],
   sight_harbour: ['A village! Fresh bread, gossip and somewhere to sleep.'],
   rested: ['Morning, Captain! Fresh bread, fresh wind. The hull is patched, too.'],
-  riddle: ['Every treasure isle has an arch with an inscription. Study it with E and it will tell you where the chest sleeps.'],
 };
 
 export class Mate {
@@ -434,7 +424,7 @@ export class Objectives {
 
   remark(key, dread = 0) {
     // until the tutorial is well under way Mara only speaks about the quest in hand: the remarks tied to a goal's mechanic come through, the rest wait
-    const MECH = ['riddle', 'crew', 'raider', 'noammo', 'notarget', 'lowhp', 'broadside', 'stormpay', 'gate'];
+    const MECH = ['raider', 'noammo', 'notarget', 'lowhp', 'broadside', 'stormpay', 'gate'];
     if (this.d.quiet && this.d.quiet()) return;
     if (this.mate.hush && this.mate.hush()) return;   // kept for later, not lost
     if (this.d.later && !this.d.later() && !MECH.includes(key)) return;

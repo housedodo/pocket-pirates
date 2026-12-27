@@ -58,7 +58,6 @@ export const MARA_TELLS = {
   took_tollmen: 'We are in that ledger. On pages they have not got to yet.',
   figurehead: 'That is our figurehead they are holding. Ours is on the bow. I just looked.',
   ghostHail: 'That was your voice, Captain.',
-  blockade: 'There is a boom across the harbour mouth. It will be that dark ship, Captain.',
   // ---- aboard
   ownYard: 'Ours, Captain. I never had a roof that was ours.',
   blackSail: 'Black flag off there, Captain. They have not seen us. Let us keep it so.',
@@ -68,7 +67,6 @@ export const MARA_TELLS = {
   sickBad: 'I cannot feel my feet on the ladder, Captain. Fruit. Today.',
   crewSmiling: '{x} did not come back. Somebody saw them go down to the water. Smiling, they said.',
   counting: 'I counted us again, Captain. I keep getting one too many.',
-  oar: 'Somebody has scratched a twenty on this oar. For luck?',
   // ---- digging and fishing
   wrongShore: 'Only sand and crabs. Read me the riddle again, Captain?',
   halfRiddle: 'Half a riddle is half a beach, Captain. The rest is on another arch.',

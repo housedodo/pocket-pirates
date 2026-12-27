@@ -50,7 +50,7 @@ import { gearInteract, gearAct, gearDock, aboard } from './gearplay.js';
 import { voyageDock } from './voyage.js';
 import { REFUSE_AT, owed, payOwed, mark } from './standing.js';
 import { settled, handLater } from './hands.js';
-import { dockBlocked, refuses, refuseAt, refuseLine, noQuestions } from './harbours.js';
+import { refuses, refuseAt, noQuestions } from './harbours.js';
 import { namedDock, namedPier, depthsInteract, namedDive, bentInteract, bentAshore } from './namedplaces.js';
 import { callInteract, answerCall } from './calls.js';
 import { towerInteract, towerAct } from './deepuse.js';
@@ -241,7 +241,6 @@ function doInteract(tg) {
   if (tg.kind === 'harbour') {
     const d = tg.isl.desc, rep = repOf(state, d.id);
     rep.region = d.region;   // its water's name counts toward it (systems/standing.js)
-    { const bl = dockBlocked(d); if (bl) { mara('blockade'); backHint(); return; } }
     dockQuiet(d);   // nobody comes down to talk; what there is to hear waits ashore (systems/quaytalk.js)
     if (havenDock(d)) { backHint(); return; }
     worksDock(d); customsDock(d); towDock(d);   // the great works: the quay mends her, the bell's night cheers the crew (systems/foghaven.js)   // the fog harbour: her note, and nobody to take your line once she is gone (systems/foghaven.js)   // a blockade: nobody comes out (systems/harbours.js)
@@ -289,7 +288,7 @@ function doInteract(tg) {
   } else if (tg.kind === 'treasure' && !tg.isl.dug && !rt.dig) {
     const d = tg.isl.desc;
     if (!state.riddles[d.id]) {
-      rt.dig = { key: tg.key, t: 0, label: 'Reading the inscription...', need: 2.2, done: () => { G.readArch(d); G.objectives.remark('riddle'); } };
+      rt.dig = { key: tg.key, t: 0, label: 'Reading the inscription...', need: 2.2, done: () => { G.readArch(d); } };
       G.audio.play('dig');
     } else if (state.halves[d.id]) {
       mara('halfRiddle');

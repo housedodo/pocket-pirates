@@ -7,7 +7,7 @@ import { CaveScene, caveLook } from '../cavescene.js';
 import { findRumour, repOf, friendLevel, bearingName } from '../jobs.js';
 import { unlocked } from '../objectives.js';
 import { tod } from '../daynight.js';
-import { hasTrait, rollCheck, drawCard, renderCard, Pig, setAdvProvider } from '../tabletop.js';
+import { rollCheck, renderCard, Pig, setAdvProvider } from '../tabletop.js';
 import { FISH } from '../fishing.js';
 import { SIGHTS } from '../sighting.js';
 import { LocalGames } from '../localgames.js';
@@ -18,7 +18,7 @@ import { $ } from './dom.js';
 import { markFromRoll } from '../systems/storyflags.js';
 import { drawEvent, eventCard } from '../systems/seaevents.js';
 
-/** the sea's choice cards are gone (owner, 2026-11-19): the same signs now come as events (systems/seaevents.js); the deck stays in tabletop.js for now */
+/** the sea's choice cards are gone (owner, 2026-11-19): the same signs now come as events (systems/seaevents.js) */
 export let localGames, pig, rummy, caveScene, COLOUR_DEEP, COLOUR_SHALLOW;   // set by the init function(s) below, at the point in boot where main.js had them
 
 // ---------------------------------------------------------------- tabletop: encounter cards, dice
@@ -115,8 +115,7 @@ export function tabletopTick(dt) {
       else rt.cardT = 30;
     }
   }
-  G.ship.rowBoost = hasTrait(state, 'rower') ? 1.4 : 1;
-  document.body.classList.toggle('eyes', hasTrait(state, 'eyes'));
+  G.ship.rowBoost = 1;
 }
 /** up from the card table, back into the tavern */
 export function rummyLeave() { const home = rt.rummyHome; G.closeModal(); if (home) { rt.harbourIsl = home; rt.hbTab = 'tavern'; G.openModal('harbour'); } }

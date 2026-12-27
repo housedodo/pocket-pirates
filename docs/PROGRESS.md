@@ -3820,3 +3820,6 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 
 ## 2026-12-27: the anglerfish and the crab swap
 - Lairs, harbours and lines swapped (`lairs.js`, `leviathans.js BEASTS`, `maralines.js`): anglerfish at Port Galia (waits on its tavern being mended), crab at Little Fen. This settles the long tow noted above. A save already on either quest keeps its old chart mark.
+
+## 2026-12-27: less text
+- After a five-part audit of the dialogue: unused and repeated lines removed (about 30 files). Kept: the bugs where a line should be heard and is not, outdated wording, the phone-only "This week" / "On the quay" rows, story text in the raider narration and the two bell clappers. Switching reefs or blockades back on needs their lines written again (git has the old ones).

@@ -33,15 +33,14 @@ const EVENT = { fire: 'smoke over the roofs', fever: 'a yellow flag at the pier'
 const PLENTY = { 3: 'thriving', 2: 'busy', 1: 'doing well enough', 0: 'nothing out of the way', [-1]: 'thinning', [-2]: 'half empty' };
 function ago(at) {
   const d = Math.floor(now()) - Math.floor(at);
-  if (d < 0) return 'dated tomorrow';
   return d === 0 ? 'today' : d === 1 ? 'yesterday' : d < 7 ? `${d} days ago` : d < 14 ? 'last week' : 'weeks ago';
 }
 /** the chart card's line for harbour d, or null if you know nothing of it */
 export function newsLine(d) {
   const b = d && book()[d.id]; if (!b) return null;
   const what = b.event ? EVENT[b.event] : BG_WORDS[b.bg] || PLENTY[b.plenty] || PLENTY[0];
-  const how = b.how === 'heard' ? 'Heard' : b.how === 'docked' ? 'Ashore' : 'Seen';
+  const how = b.how === 'docked' ? 'Ashore' : 'Seen';
   const when = ago(b.at);
-  return when === 'dated tomorrow' ? `${how}, dated tomorrow: ${what}` : `${how} ${when}: ${what}`;
+  return `${how} ${when}: ${what}`;
 }
 /** a hailed ship's harbour news (ui/shiptrade.js): up to two known harbours near her, as they were when she left them; a line, or null */

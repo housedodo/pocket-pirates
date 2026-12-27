@@ -7,25 +7,19 @@ import { sfx } from './sfx.js';
 
 // ---------------------------------------------------------------- crew
 export const TRAITS = {
-  lucky: { name: 'Lucky', text: '+2 on luck rolls', luck: 2 },
-  salt: { name: 'Old salt', text: '+2 seamanship, storms wear the hull less', sea: 2 },
-  tongue: { name: 'Silver tongue', text: '+2 on talk rolls (haggling, bluffing)', talk: 2 },
-  rower: { name: 'Strong rower', text: 'rowing is 40% faster', row: 0.4 },
-  eyes: { name: 'Sharp-eyed', text: 'fog never blurs the compass, +1 luck', luck: 1, fog: true },
   omen: { name: 'Superstitious', text: '+3 on rolls when the sea is wrong', omen: 3 },
 };
 /** total bonus from the crew for a kind of roll ('sea' | 'talk' | 'luck'), plus a fulfilled wish's +1 */
 export function crewBonus(state, kind, dark = false) {
   let b = 0; const why = [];
   for (const c of state.crew || []) {
-    const t = TRAITS[c.trait];
+    const t = TRAITS[c.trait] || {};
     let v = (t[kind] || 0) + (dark ? t.omen || 0 : 0);
     if (v && c.wish && c.wish.done) v += 1;
     if (v) { b += v; why.push(`${c.name} +${v}`); }
   }
   return { b, why };
 }
-export const hasTrait = (state, id) => (state.crew || []).some((c) => c.trait === id);
 
 // ---------------------------------------------------------------- the d20 check
 let d20 = null, dieWear = 0;
@@ -68,75 +62,6 @@ export function rollCheck(state, check, done) {
     res.className = ok ? 'ok' : 'bad';
     setTimeout(() => { el.classList.remove('open'); done(ok, n, total, tier); }, 1500);
   });
-}
-
-// ---------------------------------------------------------------- encounter cards
-// each choice: { label, check?: { label, kind, dc }, ok(ctx), fail(ctx), go(ctx) }; ctx helpers return the outcome text
-const fishOf = (ctx, id) => { const f = ctx.FISH.find((x) => x.id === id); const kg = +(f.kg[0] + Math.random() * (f.kg[1] - f.kg[0])).toFixed(1); return { id: f.id, name: f.name, kg, value: Math.max(1, Math.round(kg * f.price)) }; };
-export const CARDS = [
-  { id: 'chest', icon: 'crate', title: 'A Floating Chest', text: 'A sea chest bobs past, iron-bound, still locked.', choices: [
-    { label: 'Haul it aboard', check: { label: 'Seamanship', kind: 'sea', dc: 10 },
-      ok: (c) => { const g = 12 + Math.floor(Math.random() * 22); c.state.gold += g; return `Heavy, wet, and full of coins. +${g} gold.`; },
-      fail: (c) => { return 'It swings against the hull on the way up, and slips the hook. The chest sinks.'; } },
-    { label: 'Let it drift', go: () => 'It turns slowly and drifts off. Someone else\'s luck.' }] },
-  { id: 'stowaway', icon: 'talk', title: 'A Stowaway', text: 'A small face peeks out from between the fruit crates.', choices: [
-    { label: 'Put them to work', check: { label: 'Luck', kind: 'luck', dc: 11 },
-      ok: (c) => { c.state.gold += 15; return 'They scrub the deck and find a purse wedged in the planks. +15 gold. They keep the button.'; },
-      fail: (c) => { const g = Math.min(c.state.gold, 15); c.state.gold -= g; return `At the next wave they are gone. So are ${g} gold.`; } },
-    { label: 'Share your bread', go: (c) => { c.repNear(); return 'They eat like a gull and fall asleep on the rope pile. Word of it will reach the next harbour.'; } }] },
-  { id: 'dinghy', icon: 'coin', title: 'A Peddler in a Dinghy', text: 'An old peddler rows alongside, rattling a tray of oddments and folded maps.', choices: [
-    { label: 'Haggle for a map', check: { label: 'Talk', kind: 'talk', dc: 12 },
-      ok: (c) => c.rumour('a peddler in a dinghy') || 'He sells you a map. It is of a place you have already been. Still, nice drawing.',
-      fail: (c) => { const g = Math.min(c.state.gold, 12); c.state.gold -= g; return `You pay ${g} gold for a map that turns out to be a fish recipe.`; } },
-    { label: 'Wave him on', go: () => 'He rows away, singing about money.' }] },
-  { id: 'squall', icon: 'flag', title: 'A Squall Line', text: 'A wall of grey rain stands across your course, and the wind behind it is fast.', choices: [
-    { label: 'Ride it through', check: { label: 'Seamanship', kind: 'sea', dc: 13 },
-      ok: (c) => { c.state.buffs.speed = Math.max(c.state.buffs.speed, 90); return 'You come out the other side flying. (Fair wind for a while.)'; },
-      fail: (c) => { return 'The squall slaps the ship flat for a long second. Planks complain.'; } },
-    { label: 'Go round it', go: (c) => { c.state.time = (c.state.time + 0.02) % 1; return 'A long way round. Dry, at least.'; } }] },
-  { id: 'castaway', icon: 'talk', title: 'A Castaway', text: 'Someone on a raft, waving a shirt on a stick.', choices: [
-    { label: 'Pull them aboard', go: (c) => c.castaway() },
-    { label: 'Throw them a barrel', go: (c) => { c.state.gold = Math.max(0, c.state.gold - 5); return 'You throw a barrel of water and some biscuits. They wave the shirt in thanks.'; } }] },
-  { id: 'shoal', icon: 'fish', title: 'A Silver Shoal', text: 'The water boils with little fish all around the hull.', choices: [
-    { label: 'Cast the nets', check: { label: 'Luck', kind: 'luck', dc: 9 },
-      ok: (c) => { const n = 3 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) c.state.catch.push(fishOf(c, Math.random() < 0.7 ? 'sardine' : 'snapper')); return `The nets come up heavy. ${n} fish into the hold.`; },
-      fail: () => 'The shoal turns as one and is gone. The nets come up with one boot.' },
-    { label: 'Just watch', go: () => 'They flash and turn like thrown coins. It is very beautiful.' }] },
-  { id: 'rowboat', icon: 'talk', title: 'A Rowboat, Empty', text: 'An empty rowboat drifts alongside, oars stowed, a cup of tea still steaming on the seat.', choices: [
-    { label: 'Take the tea', check: { label: 'Luck', kind: 'luck', dc: 10 },
-      ok: (c) => { c.state.buffs.speed = Math.max(c.state.buffs.speed, 60); return 'It is very good tea. Everyone feels quick and cheerful for a while.'; },
-      fail: () => 'You drink it. In the morning the cup is on your table, full again.' },
-    { label: 'Push it away', go: () => 'It follows you for an hour. Then it does not.' }] },
-  { id: 'buoy', icon: 'pip', title: 'A Singing Buoy', text: 'A buoy rings with no wind and no waves. It is ringing a tune.', choices: [
-    { label: 'Sail closer', check: { label: 'Luck', kind: 'luck', dc: 12 },
-      ok: (c) => { const g = 8 + Math.floor(Math.random() * 12); c.state.gold += g; return `Coins are tied to its chain, like offerings. You take a few. (+${g} gold) The tune stops.`; },
-      fail: (c) => { return 'The buoy swings round and knocks the hull, once, politely. The tune goes on.'; } },
-    { label: 'Ring your own bell back', go: () => 'You ring the ship\'s bell. The buoy waits, then rings the same tune back, one note wrong.' }] },
-  { id: 'gull', icon: 'letter', title: 'The Same Gull', text: 'A gull lands on the rail. It has a tiny brass ring on its leg, engraved with your ship\'s name.', choices: [
-    { label: 'Feed it', go: (c) => { c.repNear(); return 'It eats a biscuit, looks at you for a long time, and leaves. Somewhere, someone hears you are generous.'; } },
-    { label: 'Read the ring closely', check: { label: 'Luck', kind: 'luck', dc: 11 },
-      ok: (c) => c.rumour('a ring on a gull\'s leg') || 'Tiny letters under the name: a date. Next week\'s.',
-      fail: () => 'The gull bites you and flies off. The ring said something else on the inside. You did not see what.' }] },
-  { id: 'sails', icon: 'skull', title: 'Sails on the Horizon', text: 'Red hulls, black flags, far off. They have not seen you yet.', minDread: 0.15, choices: [
-    { label: 'Fly friendly colours', check: { label: 'Talk', kind: 'talk', dc: 12 },
-      ok: () => 'They dip their flag at your merchant pennant and sail on. Rude, but harmless.',
-      fail: (c) => { const g = Math.min(c.state.gold, 20); c.state.gold -= g; return `They come close enough to shout. A "toll" of ${g} gold goes over in a bucket.`; } },
-    { label: 'Run for it', check: { label: 'Seamanship', kind: 'sea', dc: 10 },
-      ok: () => 'You slip behind the swell. When you look again, they are gone.',
-      fail: (c) => { c.hurt(6); return 'One shot, long range, through the rail. Then they lose interest.'; } }] },
-  { id: 'calm', icon: 'nostar', title: 'A Patch of Glass', text: 'The sea goes perfectly still in a circle around the ship. Something is singing under it.', minDread: 0.4, dark: true, choices: [
-    { label: 'Listen', check: { label: 'Luck', kind: 'luck', dc: 14, dark: true },
-      ok: (c) => { c.state.loot.push({ name: 'From the glass sea: a shell that hums your name', value: 0, dark: true }); return 'You hear the words. You do not remember them, but you have a shell in your hand.'; },
-      fail: (c) => { c.glitch(); return 'For a second the sky is the wrong way up.'; } },
-    { label: 'Row out of it', go: () => 'Mara rows hard and does not look over the side.' }] },
-];
-
-/** a card for this moment, or null */
-export function drawCard(dread, seen, only) {
-  const pool = CARDS.filter((c) => dread >= (c.minDread || 0) && !(c.dark && dread < 0.4) && (!only || only[c.id]));
-  const fresh = pool.filter((c) => !seen.includes(c.id));
-  const list = fresh.length ? fresh : pool;
-  return list[Math.floor(Math.random() * list.length)];
 }
 
 /** the art card's layout: 'stack' (the art above the words) or 'side' (the art left); ?cardlayout=side tries the other (RULES 35) */

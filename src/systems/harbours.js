@@ -35,7 +35,7 @@ import { customsRows, customsAct } from './customs.js';
 import { stillRows, stillAct } from './still.js';
 
 export const EVENT_DAYS = 3, EVENT_P = 18, NEGLECT_FROM = 21, NEGLECT_PER_DAY = 0.25, STEP_DAYS = 3;   // slow on purpose (owner, 2026-11-25: "make sure it does not change that fast, otherwise it would be a chore"): three weeks away before it starts, and the level moves one step every three days at most
-export const PAY = { fire: 20, fever: 35, blockade: 45, island: 5, wreck: 25, sketch: 10, lifeline: 12 };
+export const PAY = { fire: 20, fever: 35, island: 5, wreck: 25, sketch: 10, lifeline: 12 };
 const idHash = (id) => { let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) | 0; return h; };
 
 /** -2..3: how the harbour is doing */
@@ -70,7 +70,7 @@ export function eventOf(d) {
   if (E && !E.done && E.seen && state.rep[d.id]) state.rep[d.id].scar = (state.rep[d.id].scar || 0) + 1;   // trouble you saw and left: it marks the place
   const h = Math.abs(hash2(w, idHash(d.id), (state.seed || 1) + 313)) % 100;
   let kind = h < EVENT_P ? ['fire', 'fever', null, 'feast'][h % 4] : null;   // no blockades for now (owner, 2026-12-04); the slot stays so the other events keep their days
-  if (d.id === '0,-1' && (kind === 'fever' || kind === 'blockade')) kind = null;   // home has only fires and feasts
+  if (d.id === '0,-1' && kind === 'fever') kind = null;   // home has only fires and feasts
   hev()[d.id] = { w, kind, done: !kind, owed: (E && E.owed) || 0 };   // what the harbourmaster owes you outlasts the trouble
   return kind;
 }
@@ -82,35 +82,6 @@ const resolve = (d, kind, line, pay) => {
   if (G.audio) G.audio.play('buy');
 };
 export const feastAt = (d) => eventOf(d) === 'feast';
-/** docking (systems/interact.js): a blockade keeps you out (returns a line, and the harbour stays shut); otherwise null */
-export function dockBlocked(d) {
-  if (eventOf(d) !== 'blockade') return null;
-  hev()[d.id].seen = true;
-  spawnBlockader(d);
-  return 'A boom of logs lies across the harbour mouth, and nobody comes out to lift it. Out past it a dark ship rides at anchor.';
-}
-/** the raider who holds the mouth: one at a time; when she is gone (sunk, struck, or fled) the blockade lifts */
-function spawnBlockader(d) {
-  if (!G.traffic) return;
-  if (G.traffic.ships.some((s) => s.blockFor === d.id && !s.sinking)) return;
-  const th = d.dockTh || 0, x = d.x + Math.cos(th) * ((d.r || 20) * 1.1 + 45), z = d.z + Math.sin(th) * ((d.r || 20) * 1.1 + 45);
-  const s = G.traffic.spawnAt('schooner', 'reef', x, z, th + Math.PI / 2, 'live', 0.5, true);
-  s.blockFor = d.id; s.name = 'Reef Brotherhood blockader';
-}
-/** each frame (main.js): a blockade lifts when her raider is gone */
-export function harboursTick() {
-  if (!G.traffic || !G.world) return;
-  for (const [id, E] of Object.entries(hev())) {
-    if (E.kind !== 'blockade' || E.done) continue;
-    const s = G.traffic.ships.find((q) => q.blockFor === id);
-    if (E.spawned && !s) { E.spawned = false; continue; }   // you sailed off and she dropped out of sight: she is back on the next try to dock (audit 2026-11-26)
-    if (E.spawned && (s.sinking || s.struck || !s.hostile)) {
-      const [cx, cz] = id.split(',').map(Number), d = G.world.desc(cx, cz);
-      if (d) resolve(d, 'blockade', `The boom at ${d.name} comes up. Boats are already putting out.`, 0), (E.owed = PAY.blockade);
-    }
-    if (s) E.spawned = true;
-  }
-}
 // ---- the board (ui/harbour.js): the harbour's trouble, the customs house, a morning's work
 const fruitCount = () => Object.values(sellable(state).fruit).reduce((a, b) => a + b, 0);   // spare fruit only: an errand's stays aboard
 export function harbourRows(d) {
@@ -122,10 +93,9 @@ export function harbourRows(d) {
   if (!havenOpen(d, 'jobs')) return html;   // and nobody else yet: no harbourmaster, no customs, no morning's work
   const ev = eventOf(d), E = hev()[d.id];
   if (ev && E) E.seen = true;
-  if (E && E.owed) html += `<div class="sec">THE HARBOUR</div><div class="qrow"><div><b>${pxi('coin')} They remember who lifted the boom</b><br><small>the harbourmaster pays what was promised</small></div><button data-hb="owed">+${E.owed}g</button></div>`;
   if (ev === 'fire') html += `<div class="sec">FIRE</div><div class="qrow"><div><b>${pxi('crew')} Lend them a hand</b><br><small>a morning carrying water from the quay</small></div><button data-hb="fire">Go</button></div>`;
   if (ev === 'fever') html += `<div class="sec">FEVER</div><div class="qrow"><div><b>${pxi('mango')} Fruit for the sick</b><br><small>${fruitCount() >= 3 ? 'three of yours, left at the end of the pier' : 'they need three; you have ' + fruitCount()}</small></div><button data-hb="fever" ${fruitCount() >= 3 ? '' : 'disabled'}>Leave it</button></div>`;
-  if (ev === 'feast') html += `<div class="sec">A FEAST</div><small>Somebody is getting married. Everything sells for a fifth more today, and the whole quay is dancing.</small>`;
+  if (ev === 'feast') html += `<div class="sec">A FEAST</div>`;
   html += stillRows(d) + customsRows(d);   // spice at a Crown quay: declare it or say nothing (systems/customs.js)
   if (d.region === 'crown') {   // the customs house
     const R = reportDue();
@@ -148,7 +118,6 @@ export function bindHarbourRows(pane, d, rerender) {
     if (havenAct(d, k) || peopleAct(d, k)) { rerender(); return; }
     if (charterAct(d, k)) { rerender(); return; }
     if (customsAct(d, k) || stillAct(d, k)) { rerender(); return; }
-    if (k === 'owed' && E) { state.gold += E.owed; (coins(E.owed), voice('harbourmaster', 'For the boom.')); E.owed = 0; G.audio.play('treasure'); }
     if (k === 'fire') { state.time = Math.min(0.999, state.time + 2 / 24); resolve(d, 'fire', 'By noon the fire is out. Somebody brings you bread and does not let you pay for it.', PAY.fire); }
     if (k === 'fever' && fruitCount() >= 3) { let n = 3; const sp = sellable(state).fruit; for (const f of Object.keys(sp)) while (n > 0 && sp[f] > 0) { sp[f]--; state.fruit[f]--; n--; } resolve(d, 'fever', 'You leave the fruit at the end of the pier. Later a lamp in a window is lit, then another.', PAY.fever); }
     if (k === 'report') {
@@ -207,8 +176,6 @@ export function noQuestions(d, rep) {
   return (d.dread || 0) >= 0.55 ? 'They are glad to see you. Everyone on the quay stops to watch you tie up, and they are so glad.'
     : 'Nobody asks where you have been. Nobody here asks anything any more.';
 }
-/** the refusal's words: a thriving harbour keeps a book */
-export const refuseLine = (d) => (plentyLevel(d) >= 2 ? 'The harbourmaster has your name in his book. Nobody takes your line until it is settled.' : 'Nobody comes down to take your line. The harbourmaster watches from a window.');
 export const isNight = () => { const h = (state.time || 0) * 24; return h >= 20 || h < 5; };
 /** the back stair (idea 1): its foot, in world space, or null */
 export function stairOf(d) { const b = d && d.backStair; return b ? { x: d.x + Math.cos(b.th) * b.r, z: d.z + Math.sin(b.th) * b.r } : null; }

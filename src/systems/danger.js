@@ -173,7 +173,6 @@ const deed = (k, n = 1) => { const D = deeds(); D[k] = (D[k] || 0) + n; };
 /** traffic.js: she has struck her colours and is running */
 export function raiderSubmits(s) {
   mara('runs');
-  if (G.objectives && G.objectives.mate && !rt.mercySaid) { rt.mercySaid = true; setTimeout(() => G.objectives.mate.say('She has struck, Captain. Your call.'), 1800); }
 }
 /** traffic.js: she got away, struck and unhunted */
 export function raiderSpared(s) {

@@ -47,7 +47,6 @@ The rule: if somebody is there, only they speak. If nobody is there and it matte
 | You have boarded the Toll | We are in that ledger. On pages they have not got to yet. | `took_tollmen` |
 | The Quiet Hand hold something up | That is our figurehead they are holding. Ours is on the bow. I just looked. | `figurehead` |
 | You hail a ghost ship | That was your voice, Captain. | `ghostHail` |
-| A harbour is closed by a boom | There is a boom across the harbour mouth. It will be that dark ship, Captain. | `blockade` |
 
 ## The crew
 
@@ -58,7 +57,6 @@ The rule: if somebody is there, only they speak. If nobody is there and it matte
 | An unnamed hand falls sick | One of ours is too sick to stand. I put them on a boat for Tama, in your second-best coat. | `crewSickOne` |
 | The hollow harbour keeps one of the crew | *(name)* did not come back. Somebody saw them go down to the water. Smiling, they said. | `crewSmiling` |
 | Many days without rest | Somebody is counting the crew again. They keep getting one too many. | `counting` |
-| After the first throw, you hire a hand | Somebody has scratched a twenty on this oar. For luck? | `oar` |
 
 ## Digging and fishing
 

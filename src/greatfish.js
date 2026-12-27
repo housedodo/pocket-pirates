@@ -17,7 +17,7 @@ export const STAGES = [
   { gap: [1.6, 3.0], warn: 0.33, feint: 0.3, ring: 1.0, near: 0.06 },
   { gap: [1.1, 2.4], warn: 0.27, feint: 0.35, ring: 0.85, near: 0.05 },
 ];
-const SAY = ['It runs.', 'It goes down. Watch the light.', 'It turns on you.'];
+const SAY = ['', 'It goes down. Watch the light.', 'It turns on you.'];
 
 const calm = (S) => { const P = STAGES[S.stage]; S.phase = 'calm'; S.left = rnd(P.gap[0], P.gap[1]); };
 function jaws(S) { S.phase = 'jaws'; S.ring = 0; S.tried = false; S.released = !S.held; S.say = 'The jaws! Strike as the ring closes.'; }
