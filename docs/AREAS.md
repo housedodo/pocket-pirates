@@ -16,6 +16,7 @@ area only when the task says so or when the change crosses over (then say which 
 - **Rule:** never resolve a storyline casually; add to PROGRESS.md when a feature or beat lands; horror is implied, never explained; keep HUD text minimal. After changing player-facing text run `python3 scripts/story_export.py`. A change to `MAIN_GOALS` needs the checks in RULES.md rule 30.
 
 - `src/systems/leviathans.js`, `src/lairs.js` (gameplay: the four great ones and their open water), `src/anglerfish.js`, `src/leviathanmodels.js` (design: their models), `src/leviathanfights.js` (gameplay: the fights of the kraken, shark and crab), `src/ui/paper.js` (design: the board's torn notes and weathering), `src/greatfish.js` (gameplay: the great fish's fight), `src/handlaid.js`, `handkit.js`, `handland.js` and the fifteen harbour files with `grandfish.js` (design), `src/systems/yard.js`, `gather.js`, `ownyard.js`, `src/ui/yardcards.js` (gameplay: recipes, gathering ashore, your own yard), `src/ui/bench.js` (gameplay: the building minigame), `src/systems/hands.js` (gameplay: who goes to Haven Hesk).
+- `src/rummy.js`, `src/systems/rummyrules.js` (gameplay: harbour rummy, the table and the rules; checked by `scripts/rummy_checks.mjs`) and `src/rummyart.js` (design: the card pictures).
 - `src/fishgames.js` (gameplay: the fishing fight of each sea but home; no imports, checked by `scripts/fishgame_checks.mjs`).
 
 ## Audio (sound and music)

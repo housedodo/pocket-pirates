@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 8f4c99f on 2026-12-26. 2137 in-game lines carry an ID.
+into the game. Built from commit 4a14d72 on 2026-12-27. 2140 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2137 lines.
+line says which file it goes back into. 2140 lines.
 
 
 
@@ -4371,6 +4371,22 @@ line says which file it goes back into. 2137 lines.
   GF-0005 | It shook the hook.
   GF-0006 | The line screams.
   GF-0007 | The hook works loose.
+
+
+####################################################################################################
+## SOURCE RUM   (rummy.js): the card table at Port Monay: what the trader says (drafts)
+####################################################################################################
+
+### RUM / ADDED 2026-12-27
+  RUM-0002 | Cut them. Same again.
+  RUM-0003 | Nobody's. Take yours back.
+
+### RUM / ADDED 2026-12-27
+  RUM-0005 | Three and four, Captain. Alike, or one mark in a row.
+
+### RUM / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was RUM-0001 | Three and four, Captain. One face, or one mark in a row.
+    was RUM-0004 | Three and four, Captain. Matched, or one mark in a row.
 
 
 

@@ -35,6 +35,6 @@ The pictures are drawn at half the card's pixel size.
 ![full deck](full_deck.png)
 
 ## Open, for the owner
-- Which harbours: every Crown tavern, only thriving ones, or one (Port Monay).
+- Built 2026-12-27 in one harbour, Port Monay (Claude's choice, "for now"). Whether other taverns get a table.
 - Whether a great one's card stays a dark shape until it has been landed.
 - Whether a card ever changes far from home (gull to crow). Horror, so the owner decides.

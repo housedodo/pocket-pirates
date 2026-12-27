@@ -1,6 +1,7 @@
 // The harbour screens: the board (errands, commissions, letters, passengers), the market, the tavern (rest, harbour life, games),
 // the shipwright, greetings at the pier, the ship's companions, and the marks that tell the tutorial where to click.
 import { chip, coins, nope, voice, mara, written, quoted } from './tell.js';
+import { RUMMY_HARBOUR, STAKE } from '../rummy.js';
 import { talkAt } from '../systems/quaytalk.js';
 import { bindRebuild, mendStage, rebuildRows } from '../systems/rebuild.js';
 import { seatRows, bindSeatRows, seatStepDone } from '../systems/seats.js';
@@ -369,6 +370,7 @@ function renderHarbourPane() {
     if (G.laterOK() && !asleep) { const cl = G.threads.clueLines(); if (cl.length) html += `<div class="sec">OVERHEARD</div><small>${cl[Math.abs(hash2(d.seed, state.dayN, 5)) % cl.length]}</small>`; }
     if (unlocked(state, 'crew')) { // dice with the locals
       html += '<div class="sec">AT THE TABLES</div>';
+      if (FL.dice && d.id === RUMMY_HARBOUR) html += `<div class="qrow"><div><b>${pxi('page')} Cards with a trader</b><br><small>rummy · stake ${STAKE}g</small></div><button id="playRummy" ${state.gold >= STAKE ? '' : 'disabled'}>Sit down</button></div>`;
       if (FL.dice) html += `<div class="qrow"><div><b>${pxi('pip')} Dice with the locals</b><br><small>first to 30 · stake 10g</small></div><button id="playPig" ${state.gold >= 10 ? '' : 'disabled'}>Sit down</button></div>`;
     } else html += '<small>A fiddler, a fire, a lot of very old chairs. Nobody here knows you yet.</small>';
     pane.innerHTML = html;
@@ -397,6 +399,7 @@ function renderHarbourPane() {
       state.fishHeard[f.id] = true; state.fishAsk[d.id] = state.dayN;
       voice('fisher', HABITAT[f.id].say); G.audio.play('ui'); renderHarbour();
     });
+    if ($('playRummy')) $('playRummy').addEventListener('click', () => { if (state.gold < STAKE) return; const isl = rt.harbourIsl; G.openModal('rummy'); rt.rummyHome = isl; G.rummy.start(); });
     if ($('playPig')) $('playPig').addEventListener('click', () => { if (state.gold < 10) return; state.gold -= 10; state.stats.pig = (state.stats.pig || 0) + 1; const isl = rt.harbourIsl; G.openModal('pig'); rt.pigHome = isl; G.pig.start(G.LOCALS[Math.floor(Math.random() * G.LOCALS.length)], 10); });
   } else {
     if (rt.hbShipLine) html += `<p class="quote">${rt.hbShipLine}</p>`;

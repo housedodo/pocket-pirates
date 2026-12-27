@@ -238,6 +238,9 @@
     #card.bare #cardWide::before, #card.bare #cardWide::after { display: none; } #card.bare #cardIcon, #card.bare #cardTitle, #card.bare #cardText { display: none; } #card.bare #cardChoices { margin: 0; }
     #cardDone { justify-self: start; margin-top: 10px; grid-column: 2; }
     #pigWide { width: min(420px, 92vw); text-align: center; }
+    /* the card table (rummy.js): one square-pixelled canvas in the middle of the screen */
+    #rummy.open { display: flex; background: #1a0e06; z-index: var(--z-scene); touch-action: none; }
+    #rummy canvas { image-rendering: pixelated; cursor: pointer; }
     #localgame { background: none !important; display: none; } #localgame.open { display: block; }
     #lgHud { position: fixed; inset: 0; width: 100vw; height: 100vh; }
     #lgTitle { position: fixed; top: 18px; left: 0; right: 0; text-align: center; margin: 0; font-size: 32px !important; color: var(--paper); text-shadow: 0 3px 0 #1a0e06, 0 0 12px rgba(0,0,0,.5); pointer-events: none; z-index: 2; }

@@ -11,6 +11,7 @@ import { hasTrait, rollCheck, drawCard, renderCard, Pig, setAdvProvider } from '
 import { FISH } from '../fishing.js';
 import { SIGHTS } from '../sighting.js';
 import { LocalGames } from '../localgames.js';
+import { RummyTable } from '../rummy.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { $ } from './dom.js';
@@ -18,7 +19,7 @@ import { markFromRoll } from '../systems/storyflags.js';
 import { drawEvent, eventCard } from '../systems/seaevents.js';
 
 /** the sea's choice cards are gone (owner, 2026-11-19): the same signs now come as events (systems/seaevents.js); the deck stays in tabletop.js for now */
-export let localGames, pig, caveScene, COLOUR_DEEP, COLOUR_SHALLOW;   // set by the init function(s) below, at the point in boot where main.js had them
+export let localGames, pig, rummy, caveScene, COLOUR_DEEP, COLOUR_SHALLOW;   // set by the init function(s) below, at the point in boot where main.js had them
 
 // ---------------------------------------------------------------- tabletop: encounter cards, dice
 export const LOCALS = ['a one-eyed net-mender', 'the harbourmaster\'s aunt', 'a sunburnt docker', 'a very calm child', 'a fisherman who smells of tar'];
@@ -117,6 +118,8 @@ export function tabletopTick(dt) {
   G.ship.rowBoost = hasTrait(state, 'rower') ? 1.4 : 1;
   document.body.classList.toggle('eyes', hasTrait(state, 'eyes'));
 }
+/** up from the card table, back into the tavern */
+export function rummyLeave() { const home = rt.rummyHome; G.closeModal(); if (home) { rt.harbourIsl = home; rt.hbTab = 'tavern'; G.openModal('harbour'); } }
 /** boot code that ran at this point in main.js; main.js calls it in the same place */
 export function initEncounters() {
   rt.pendingHand = null, rt.pigHome = null, rt.cardT = 900 + Math.random() * 600, rt.cardBusy = false;
@@ -125,6 +128,7 @@ export function initEncounters() {
   $('pigRoll').addEventListener('click', () => pig.roll());
   $('pigHold').addEventListener('click', () => pig.hold());
   $('pigLeave').addEventListener('click', () => { if (pig.busy) return; G.closeModal(); if (rt.pigHome) { rt.harbourIsl = rt.pigHome; rt.hbTab = 'tavern'; G.openModal('harbour'); } });
+  rummy = new RummyTable({ audio: G.audio, gold: () => state.gold, pay: (n) => { state.gold -= n; state.stats.rummy = (state.stats.rummy || 0) + 1; }, take: (n) => { state.gold += n; }, leave: rummyLeave });
   rt.cardNext = null;
   $('cardDone').addEventListener('click', () => { if (rt.cardNext) { const f = rt.cardNext; rt.cardNext = null; f(); return; } G.closeModal(); });
   // advantage and disadvantage on the d20: the die is thrown twice and the better (or worse) one stands

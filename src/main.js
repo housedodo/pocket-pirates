@@ -179,7 +179,7 @@ import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
 import { initDevStudio } from './ui/devstudio.js';   // F10 (dev builds only)
 import { initSinkCapture, sinkTick } from './systems/sinkcapture.js';   // F2: the sinking capture (dev builds only)
-import { LOCALS, localGames, pig, maraMood, openCard, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, openCave, tabletopTick, initEncounters } from './ui/encounters.js';
+import { LOCALS, localGames, pig, rummy, rummyLeave, maraMood, openCard, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, openCave, tabletopTick, initEncounters } from './ui/encounters.js';
 
 // G-REGISTRY START (generated): what main.js lends the modules under it, read at call time
 Object.defineProperties(G, {
@@ -218,6 +218,7 @@ Object.defineProperties(G, {
   perrinNote: { get: () => perrinNote },
   pig: { get: () => pig },
   pigEl: { get: () => pigEl },
+  rummy: { get: () => rummy },
   places: { get: () => places },
   refreshMods: { get: () => refreshMods },
   revealAround: { get: () => revealAround },
@@ -634,7 +635,7 @@ function openModal(name) {
   rt.modal = name;
   keys.clear();
   fishing.suspend(); digGame.suspend();   // a menu never ends a line, a dig or a timed action: they wait under it (G-01)
-  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, pig: pigEl, cave: caveEl, local: localGames.el, dive: diveElement(), ownyard: ownYardEl() })[name].classList.add('open');
+  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, pig: pigEl, cave: caveEl, local: localGames.el, rummy: rummy.el, dive: diveElement(), ownyard: ownYardEl() })[name].classList.add('open');
   if (name === 'pause') { showPauseMain(); }
   if (name === 'harbour') rt.openLetter = null;
   if (name === 'chart') { abyss.onMapOpen(ship);
@@ -656,7 +657,7 @@ function closeModal(silent = false) {
   rt.hbPaper = false; rt.tableCard = false; rt.cardAshore = false;
   if (!rt.modal) return;
   document.body.classList.remove('ashore');
-  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); ownYardEl().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish();
+  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); ownYardEl().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish(); if (rt.modal === 'rummy') { rummy.el.classList.remove('open'); rummy.stop(); }
   if (rt.modal === 'pause') audio.setPaused(false);
   if (rt.modal === 'hut') hutLeft();
   if (rt.modal === 'card') sighting.dismiss();
@@ -687,6 +688,7 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     if (rt.modal === 'pause') { if (rt.pausePanel !== 'main') pauseBack(); else closeModal(); }
     else if (rt.modal === 'harbour' && e.code === 'Escape' && placeBack()) return;   // out of a place first (ui/harbourplaces.js)
+    else if (rt.modal === 'rummy') rummyLeave();
     else if (rt.modal) closeModal(); else openModal('pause');
     return;
   }
@@ -717,6 +719,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (rt.modal === 'local') { e.preventDefault(); localGames.key(e.code); return; }
+  if (rt.modal === 'rummy') { e.preventDefault(); if (!e.repeat) rummy.key(e.code); return; }
   if (rt.modal === 'hut') {
     if (e.code === 'Space') { e.preventDefault(); hut.roll(); }
     if (e.code === 'KeyE') closeModal();
@@ -1715,7 +1718,7 @@ setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.
 window.__game = { leviathan: leviathanDebug, angler: anglerDebug, crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, farIsle, wonders, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   mend: (id, place, stage) => { const [x, z] = id.split(',').map(Number); devMend(world.desc(x, z), place, stage); },
-  life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
+  life, localGames, rummy, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,
   objectives, perrinNote, gateRadius: () => gateRadius(state, true), trackTarget: () => trackTarget(), digGame,
   openCard, openTable, edge: () => startEdge(ship, $('fade')), sighting, spawnSight: (id) => { if (LOST_CARDS[id]) return sighting.spawn(LOST_CARDS[id], ship, world, 38, 0.35); return EVENTS[id] ? sighting.spawn(eventCard(id), ship, world) : false; },   // the sea's events (seaevents.js)

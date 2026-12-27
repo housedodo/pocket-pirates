@@ -3733,3 +3733,9 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - The kraken rebuilt to the owner's picture and rig (`KrakenRoot > ArmPivot_0..7 > Seg_0..4`, their lengths and radii, the root scaled
   2.2): no head or hood. Four poses, froth riding the swell at each arm, arms flat on the water when towed and beached. The trophy (an
   arm on a drying frame) is unchanged. Seen in a headless browser; motion not judged by hand.
+
+## 2026-12-27: harbour rummy at Port Monay
+- A card table in the tavern of Port Monay, the Crown's chief harbour (`rummy.js`, rules in `systems/rummyrules.js`, pictures made at
+  run time from the game's models in `rummyart.js`). Stake 10 gold; keys, mouse, touch and pad. The other harbours have no table.
+- `node scripts/rummy_checks.mjs` (600 games each): a careful player wins about 64%, random pressing about 1%, a game about 6 turns each.
+- Played in a headless browser at 1280x720 and 844x390. Not tried: a real pad, a real phone, and how it feels over many games.

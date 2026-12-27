@@ -223,6 +223,13 @@ Chosen from six playable studies (after Dredge and Undertale): the bite ring for
   Holding E 0.8 s on the beach packs the crew up (`DIG_LEAVE_HOLD`, G-10): the prompt bar fills, and it counts as a failed dig
   (6 s, the chest moves, `attempts` +1). A beach's rules are told the first two times that kind is met (`tip:beach:<kind>`), then nothing (G-21).
 
+## Harbour rummy (`rummy.js`, 2026-12-27)
+One tavern only, Port Monay (`RUMMY_HARBOUR`), stake 10 gold. 36 cards: A, 2 to 6, J, Q, K in fish, palm, lamp and anchor. Seven in
+hand; take the top discard or draw, then let one go. A hand wins as a four and a three, each one rank or one suit in a row: the
+captain knocks, the trader does it by themselves. A spent stock is turned over once; after that nobody wins and the stake comes back.
+Leaving in the middle loses it. Melds stand up with gold under them, so nothing is explained in a box. The trader's strength is
+`TRADER` in `systems/rummyrules.js`.
+
 ## Quiet start
 Mara's chatter (weather, the first low-water night, market days, musings, sightings), dolphins, pets (the cat at Tama) and the optional goals wait until
 the tavern chapter (main goal 9, `laterOK`); before that she only speaks about the quest in hand. A goal that is already done when
