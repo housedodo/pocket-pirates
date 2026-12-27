@@ -12,7 +12,7 @@ import { turnOf, toIsland, toPier, at, roof, windowAt, rail, tier, steps } from 
 const lite = (h, k = 1.4) => new THREE.Color(h).multiplyScalar(k);   // the stone tile is mid-grey: pale stone is painted over-bright
 const ROCK = lite('#948ea4', 1.5), ROCK2 = lite('#a8a2b6', 1.55), PAVE = lite('#bab6a8', 1.45), MARBLE = lite('#e8e4d4', 1.65), WALL = lite('#d6d2c6', 1.5), SLATE = ['#565c84', '#626892', '#4a5074'], WOOD = '#7a5030';
 const LOW = 1.15, MID = 4.6, TOP = 8, C = -5;
-const CRAG = { cz: -3, rx: 18.5, rz: 15.5 };   // the rock's foot, which is the coast: an ellipse in the pier's frame
+const CRAG = { cx: 0, cz: -3, rx: 18.5, rz: 15.5 };   // the rock's foot, which is the coast: an ellipse in the pier's frame
 export function shapeOldCity(d) {
   Object.assign(d, { H: LOW, r: 18.5, lobes: [0, 0, 0, 0, 0, 0], land: [{ ...CRAG, h: LOW, edge: 0.93, sink: 0 }], stonePier: true, ring: [0.82, 0.9], spread: 0.5 });
   d.paving = { sand: '#76727e', wet: '#4a4854', grass: ['#6e9048', '#587838'] };
