@@ -126,6 +126,7 @@ export const MARA_TELLS = {
   short_marigold: 'That is all the chain we have, Captain.',
   short_street: 'We would need a lamp on the bell for that.',
   short_press: 'Not without a lantern on the boat, Captain.',
+  vigilDark: 'They keep their lamps lit in these waters, Captain. Maybe light ours.',
   find_lagoon: 'Those steps are worn, Captain. All of it going down.',
   find_fort: 'The label said tomorrow.',
   find_press: 'Something turned over down there. Like somebody in bed.',

@@ -27,12 +27,14 @@ import { pierTalk } from './pierbook.js';
 import { wreckRumour } from './wrecks.js';
 import { havenOpen } from './foghaven.js';
 import { leviathanTalk } from './leviathans.js';
+import { vigilArrive, shunned, SHUT_SAY } from './vigil.js';
 import { mendStage, thanksAt, thanksHeard, brokenSay } from './rebuild.js';
 
 const ROLL_GREET_P = 0.35, ROLL_GREET_GAP = 3;   // E6: somebody speaks of a later throw about one time in three, and not two within three days
 
 /** tying up (interact.js): nobody speaks yet */
 export function dockQuiet(d) {
+  vigilArrive(d);   // the Lantern vigil: came in dark? (systems/vigil.js)
   rt.quay = { id: d.id, say: undefined, heard: [], thanks: {} };
   if (state.story.demoEnd === 'pending' && state.hut && state.hut.rolls && state.hut.rolls.length) rt.quay.ends = true;
 }
@@ -44,6 +46,7 @@ const face = (s) => `<div class="hbtalk${s.dark ? ' dark' : ''}">${s.speaker ? `
 /** ui/harbour.js: what is said to you as you look in at `tab`, as html (at most one voice) */
 export function talkAt(d, tab) {
   const q = rt.quay; if (!q || q.id !== d.id) return '';
+  if (shunned(d)) return face(SHUT_SAY);
   if (mendStage(tab, d) < 2) return face(brokenSay(d, tab));
   { const t = q.thanks[tab] || thanksAt(d, tab); if (t) { q.thanks[tab] = t; return face(t); } }
   if (tab === 'board' && q.heard.length) return face(q.heard[0]);

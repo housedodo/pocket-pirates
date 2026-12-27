@@ -242,3 +242,4 @@ A line that belongs in the ship's book is still written there; a small page show
 | crab_lost | the fight is lost | "It has walked off under the sea. Give it two days." |
 | crab_land | it is taken | "Up it comes! Port Galia, Captain, and gently." |
 | crab_feast | after the harbourmaster calls the feast | "They are already arguing over who gets the claws." |
+| vigilDark | first time each night that the lamp is dark in Lantern water | "They keep their lamps lit in these waters, Captain. Maybe light ours." |

@@ -3779,3 +3779,11 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   fronds, a yard, stonework). All 324 islands within 22 cells can still be landed on. About 1 ms per island built.
 - Harbour spacing measured: the closest two are 138 shore to shore (Saltwrack Point and Lorow); nothing moved.
 
+## The Lantern sea: the vigil and the watched water (2026-12-27)
+- `systems/vigil.js`: come into a Guild harbour at night with the lamp dark and only words and oil are left till 07:00. Dark for 12 s in
+  Guild water and the watch comes alongside: 15 gold, 15 more each time (what you have if you have less), lamp lit, oil to the nearest
+  harbour (more is never taken away). Not past story radius 1400, where the fog-wall ways need the dark, nor while a story goal needs
+  the harbour. Whistling and the unnamed drowned are only said (`customs.js`). Lines are drafts.
+- Fixed: Isle of Velo's rock had no sideways position, so it had no heights and drew black (the two NaN errors).
+- Checked in a browser: the watch, the shut harbour, smoke. Not judged: the grace time and the fee in play.
+

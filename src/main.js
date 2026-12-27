@@ -37,6 +37,7 @@ import { Caves } from './caves.js';
 import './cavescene.js';
 import { Threads } from './threads.js';
 import { THREAD_IDS } from './marks.js';
+import { vigilTick } from './systems/vigil.js';
 import { shippingTick } from './systems/shipping.js';
 import { Traffic } from './traffic.js';
 import { SeaFeatures } from './seafeatures.js';
@@ -1383,7 +1384,7 @@ function frame() {
   ship.calm = weather.calm;   // a dead calm shows on her: the canvas hangs and the pennant drops (ship.js place)
   if (live || params.get('autostart')) ship.update(dt, shipInput, windNow, rt.tNow);
   towTick();   // a boat on the line slows her (systems/tow.js)
-  if (live && dt > 0) { stormAndCalm(dt); tabletopTick(dt); seaGate(dt); clueTick(dt); seamTick(dt); tackTick(dt); seaTick(dt, windNow); oilTick(dt); sailTick(dt, windNow); fogLost(dt); }
+  if (live && dt > 0) { stormAndCalm(dt); tabletopTick(dt); seaGate(dt); clueTick(dt); seamTick(dt); tackTick(dt); seaTick(dt, windNow); oilTick(dt); vigilTick(dt); sailTick(dt, windNow); fogLost(dt); }
   rt.tg = getInteract();   // what E would do here: once a frame (systems/interact.js); the anchor, E and the prompt all read it
   if (live) { anchorTick(); oarTick(dt); }
   if (live && Math.floor(rt.tNow * 0.7) !== Math.floor((rt.tNow - dt) * 0.7)) flushToasts();   // a held message every 1.4 s, once the quiet is over

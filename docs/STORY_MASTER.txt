@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 2e5d400 on 2026-12-27. 2140 in-game lines carry an ID.
+into the game. Built from commit 2a27ce7 on 2026-12-27. 2144 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2140 lines.
+line says which file it goes back into. 2144 lines.
 
 
 
@@ -3728,6 +3728,11 @@ line says which file it goes back into. 2140 lines.
   CUST-0074 | Keep it burning. Never mind why. Keep it burning.
   CUST-0075 | Thank us? No. We did not do anything. We never do anything.
 
+### CUST / ADDED 2026-12-27
+  CUST-0076 | The lamps are for the ones out there. Come in with yours lit.
+  CUST-0077 | Not in here. Whistle out at sea, if you must, and not then either.
+  CUST-0078 | We say the ones out there. We do not say who.
+
 ### CUST / RETIRED (the text is no longer in the game; these IDs are never used again)
     was CUST-0023 | Salvage at low water. A grave at high. Be quick about the difference.
     was CUST-0032 | Thank us? No. Nothing was taken. It was kept.
@@ -4240,6 +4245,9 @@ line says which file it goes back into. 2140 lines.
   MARA-0125 | It has walked off under the sea. Give it two days.
   MARA-0126 | Up it comes! Port Galia, Captain, and gently.
   MARA-0127 | They are already arguing over who gets the claws.
+
+### MARA / ADDED 2026-12-27
+  MARA-0128 | They keep their lamps lit in these waters, Captain. Maybe light ours.
 
 ### MARA / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.

@@ -4,6 +4,7 @@ import { storyR } from '../layout.js';
 import { chip, coins, nope, voice, mara, written, quoted } from './tell.js';
 import { RUMMY_HARBOUR, STAKE } from '../rummy.js';
 import { talkAt } from '../systems/quaytalk.js';
+import { shunned, shutPane } from '../systems/vigil.js';
 import { bindRebuild, mendStage, rebuildRows } from '../systems/rebuild.js';
 import { seatRows, bindSeatRows, seatStepDone } from '../systems/seats.js';
 import { STRATA } from '../palette.js';
@@ -123,9 +124,11 @@ export const DAWN_FROM = 5, DAWN_TO = 8, DAWN_MUL = 1.25;
 const dawnFish = () => { const h = state.time * 24; return window.__BUILD !== 'demo' && h >= DAWN_FROM && h < DAWN_TO ? DAWN_MUL : 1; };
 export function renderHarbour() {
   if (!rt.harbourIsl || rt.hbFilling) return;
-  if (placesOn()) { rt.hbFillDraw = renderHarbourPane; renderPlaces(renderHarbourPane, () => layoutHarbour(renderHarbour), tutorialGoal); return; }   // the island is the menu (a trial at Tama: ui/harbourplaces.js)
-  placesOff(); renderHarbourPane(); layoutHarbour(renderHarbour);
+  if (placesOn()) { rt.hbFillDraw = drawPane; renderPlaces(drawPane, () => layoutHarbour(renderHarbour), tutorialGoal); return; }   // the island is the menu (a trial at Tama: ui/harbourplaces.js)
+  placesOff(); drawPane(); layoutHarbour(renderHarbour);
 }   // the pane's content (below), then how it is laid out so that nothing scrolls (ui/harbourlayout.js)
+/** the pane, and in a harbour shut to you by the Lantern vigil only its words and its oil (systems/vigil.js) */
+function drawPane() { renderHarbourPane(); if (rt.harbourIsl && shunned(rt.harbourIsl.desc)) shutPane($('hbPane'), rt.hbTab); }
 function renderHarbourPane() {
   if (!isOpen(state, 'tab', rt.hbTab) || !havenOpen(rt.harbourIsl.desc, rt.hbTab)) rt.hbTab = 'board';   // a sign that has not opened yet (or Haven Hesk before it is back): the board
   const d = rt.harbourIsl.desc, rep = repOf(state, d.id), lvl = friendLevel(rep);
@@ -322,6 +325,7 @@ function renderHarbourPane() {
     }
     if (!FL.back && SV('yard')) html += `<div class="sec">SHIPYARD</div><div class="qrow"><div><b>${pxi('paint')} Fit what you have found: paint, sails, pennants, figureheads</b></div><button id="openYard">Open</button></div>`;
     pane.innerHTML = html;
+    if (shunned(d)) shutPane(pane, rt.hbTab);
     { const bc = $('buyChain'); if (bc) bc.addEventListener('click', () => { if (state.gold < chainCost) return; state.gold -= chainCost; state.story.chain = (state.story.chain || 0) + 10; G.audio.play('buy'); renderHarbour(); }); }
     { const bs = $('buyStores'); if (bs) bs.addEventListener('click', () => { if (fillStores(storeMul, FL.stores, nw)) { G.audio.play('buy'); } renderHarbour(); }); }
     pane.querySelectorAll('[data-tbuy]').forEach((b) => b.addEventListener('click', () => { if (tradeBuy(d.region, b.dataset.tbuy, discount(rep) * (settled('trader') && d.fogHaven ? 0.9 : 1) * FL.buy, d)) G.audio.play('buy'); renderHarbour(); }));

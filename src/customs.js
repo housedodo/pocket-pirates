@@ -54,6 +54,10 @@ export const SAY = [
   { id: 'stool', r: 'reef', who: 'innkeeper', g: 'any', c: (x) => x.evening, text: 'The stool at the sea end is not for sitting. Ask anyone.' },
   // the Lantern: lights, not ships (L-19), the pressers' grace (L-20), past the last light (L-21), the bell under the water (L-29)
   { id: 'rhyme', r: 'lantern', who: 'child', g: 'any', text: 'Two long for the Point, one short for the Rock. Count them home.' },
+  // the vigil (owner, 2026-12-27): lamps for the lost, no whistling, the drowned are not named
+  { id: 'vigil', r: 'lantern', who: 'lamplighter', g: 'any', text: 'The lamps are for the ones out there. Come in with yours lit.' },
+  { id: 'whistle', r: 'lantern', who: 'innkeeper', g: 'any', text: 'Not in here. Whistle out at sea, if you must, and not then either.' },
+  { id: 'unnamed', r: 'lantern', who: 'child', g: 'any', text: 'We say the ones out there. We do not say who.' },
   { id: 'grace', r: 'lantern', who: 'innkeeper', g: 'any', c: (x) => x.evening, text: 'It comes up. We thank it. We do not go down.' },
   { id: 'last', r: 'lantern', who: 'lamplighter', g: 'any', text: 'Past the last light the water is anyone\'s. The Guild does not chart it.' },
   { id: 'under', r: 'lantern', who: 'lamplighter', g: 'full', c: (x) => x.fog, text: 'In fog you hear a bell under the water. The Guild says it is the Point\'s. The Point has no bell.' },
