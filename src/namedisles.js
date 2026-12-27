@@ -45,7 +45,7 @@ export const NAMED = {
     lines: { } },
   dagon: { id: 'dagon', ship: 'silentbarque', key: '19,-3', name: "Dagon's Rest", kind: 'harbour', type: 'harbour', x: 2083.978, z: -344.022, r: 22, H: 3.2,
     lobes: [0.05, 0.06, 0.03, 4.3, 5.7, 6.1], dockTh: 2.98, custom: 'silent', sleepy: true, region: 'drowned', bare: true,
-    lines: { dock: ['Every window faces the water.', 'Nobody on the quay looks at the sea. Nobody looks at you, either.'], water: 'A woman at the well shakes her head at your casks. She does not say why.' } },
+    lines: { dock: ['Every window faces the water.', 'Everyone on the quay has their back to the sea, and to you.'], water: 'A woman at the well shakes her head at your casks. She does not say why.' } },
   // (owner, 2026-12-20: "replace one of the small islands with this one, the drowned canopy"; then "closeby, not out in the dread zone": the rolled rock at cell 0,5, 530 from home, Reef water)
   canopy: { id: 'canopy', ship: null, key: '0,5', name: 'The Drowned Canopy', kind: 'canopy', type: 'rocky', x: -0.09584203362464905, z: 530.2861769450828, r: 12, H: 13.5,
     lobes: [0.05, 0.04, 0.03, 0.6, 2.2, 4.1], region: 'reef', bare: true, alc: -Math.PI / 2,   // alc: the way the cove and its dark alcove face (towards home)

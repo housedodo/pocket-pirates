@@ -70,7 +70,7 @@ export const livesHere = (f, env) => !f.at || !!env && (!f.at.regions || f.at.re
 /** where and when each bright species bites. Nothing in the game points at these: the player learns them by fishing and by asking the fishers. */
 export const HABITAT = {
   copperjack: { zones: ['open', 'deep', 'shallows', 'reef', 'harbour'], text: 'The copper moonjack bites only while the moon is being eaten, and anywhere.', say: 'My grandfather caught a copper moonjack once. You only get them when the moon goes red. He ate it, and he never slept well again.' },
-  noonray: { zones: ['open', 'deep', 'shallows', 'reef', 'harbour'], text: 'The black-noon ray comes up only while the sun is out at noon.', say: 'There is a ray that only rises when the sun goes black at noon. I have not seen one. Nobody I trust has.' },
+  noonray: { zones: ['open', 'deep', 'shallows', 'reef', 'harbour'], text: 'The black-noon ray comes up only while the sun is out at noon.', say: 'There is a ray that only rises when the sun goes black at noon. I have only heard of it.' },
   sardine: { zones: ['shallows', 'harbour'], text: 'Sardines run in the shallows, near any island and in the harbours, all day.', say: 'Sardines? Anywhere close to land. Right off the beach, the harbours. Any hour.' },
   snapper: { zones: ['reef'], hours: [5, 11], text: 'Red snapper keep to rocky edges and reefs, mornings mostly.', say: 'Snapper hug the rocky shores and the reefs. Early. Before the sun is high.' },
   mahi: { zones: ['open', 'deep'], hours: [5, 12], text: 'Mahi-mahi run in open water, away from land, in the morning.', say: 'Mahi-mahi like the open blue, well off the land, and the morning.' },

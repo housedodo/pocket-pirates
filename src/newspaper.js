@@ -60,14 +60,14 @@ const FACES = [
     '{N} has painted every boat in {H} at least once. "Red for luck, yellow for the fish, and blue so the sea does not notice you."',
   ],
   [ // 2: uneasy
-    '{N} has not been to sea since spring. "The fish looked up at me," {N} says, and will say no more. The boat is for sale. Nobody has asked.',
+    '{N} has not been to sea since spring. "The fish looked up at me," {N} says, and leaves it at that. The boat is still for sale.',
     '{N} sleeps by day now and walks the quay all night with a lamp. "Someone should be awake," {N} says. We thank {N} for it.',
     '{N} counts the boats in the harbour every evening, twice. The numbers do not always agree. {N} has begun to write them down.',
     '{N} the diver brought up a bell from the reef. It was dry inside. {N} has gone down every day since, "to see what else is dry."',
   ],
   [ // 3: wrong
     '{N} has stood at the end of the pier since Tuesday, facing the water. {N} is not unwell. {N} says it is nearly {N}\'s turn.',
-    '{N} came home on Monday with the nets full and nobody else aboard. {N} says there was never any crew. There were three.',
+    '{N} came home on Monday with the nets full, alone. {N} says there was never any crew. There were three.',
     '{N} is teaching the children a new counting game. It goes up to twenty. The children will not say what happens at twenty.',
     'We were to write about {N} this week. Nobody here remembers who {N} is. If you do, write to us.',
   ],
@@ -93,7 +93,7 @@ const REGION = {
 // the lore bible's paper items (2026-11-18, drafts): more of the region's own news in the light weeks; g tags kept as data
 const REGION_MORE = {
   crown: [{ g: 'any', h: 'CLERK RETIRES AFTER FORTY YEARS', t: 'He says he never once reached the bottom of a page.' },   // L-08
-    { g: 'full', h: 'RECKONING DAY AT THE FORT', t: 'The Guild\'s books and ours were compared. They did not agree. They never have.' }],   // L-11
+    { g: 'full', h: 'RECKONING DAY AT THE FORT', t: 'The Guild\'s books and ours were compared. They have never agreed.' }],   // L-11
 };
 const SEA_FULL = [['KNOT CONTEST WON BY A STRANGER', 'Nobody could name the knot. The rope is on show at the inn.']];   // L-25, light weeks, full game
 const NOTICE_MORE = {   // a region's own notice in the light weeks
@@ -123,7 +123,7 @@ const NOTICE = [
   ['LOST: a red mitten, the left one. Reward: the right one.', 'FOR SALE: a rowing boat, one careful owner, one hole.', 'WANTED: a cook who can count past twelve.'],
   ['LOST: a red mitten, the left one. Reward: the right one.', 'FOR SALE: a rowing boat, one careful owner, one hole.', 'WANTED: a cook who can count past twelve.'],
   ['QUIET HOURS on the quay from dusk. By order.', 'FOUND: a lamp, still lit. Ask at the inn.', 'WANTED: a night watchman. Again.'],
-  ['DO NOT answer a knock after midnight. It will knock again.', 'FOUND: twenty dice. One face is worn off every one.', 'WANTED: nobody. Nobody is wanted.'],
+  ['DO NOT answer a knock after midnight. It will knock again.', 'FOUND: twenty dice. One face is worn off every one.', 'WANTED: nobody.'],
   ['', '', ''],
 ];
 

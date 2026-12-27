@@ -569,7 +569,7 @@ function hutLeft() {
   const h = state.hut;
   if (!h) return;
   if (h.rolls.length && !state.story.demoEnd) state.story.demoEnd = 'pending';   // the demo ends at the next harbour, when someone speaks of the throw
-  if (h.visits === 1) objectives.mate.say('I did not like that, Captain. She never blinked. Not once.', true);
+  if (h.visits === 1) objectives.mate.say('I did not like that, Captain. She never blinked.', true);
   const last = h.rolls[h.rolls.length - 1];
   if (last && h.rolls.length === 1 && !state.story.throwTold) {   // the first throw: Mara notices, and if a bottle called the number, she noticed that too
     state.story.throwTold = true; const n = last.n;

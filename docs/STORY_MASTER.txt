@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 7e9511c on 2026-12-27. 2057 in-game lines carry an ID.
+into the game. Built from commit 18e6919 on 2026-12-27. 2051 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2057 lines.
+line says which file it goes back into. 2051 lines.
 
 
 
@@ -620,7 +620,6 @@ line says which file it goes back into. 2057 lines.
   OBJ-0052 | [intro] Word from Tama: the harbourmaster is keeping another letter for us. Perrin again, I bet.
   OBJ-0053 | [hints] Dock at Harbour Tama. A letter icon on the Board sign means something is waiting for you.
   OBJ-0054 | [text] Read Perrin's note in your log.
-  OBJ-0057 | [outro] He was right. About everything. Captain... nobody has ever charted that island. Nobody.
   OBJ-0060 | [text] Take a commission from a harbour board (fish, fruit, crates...) and hand it in.
   OBJ-0069 | [text] Find another treasure isle. Study the arch (E), then dig the shore its riddle describes.
   OBJ-0070 | [intro] Every treasure isle has an arch. Study it with E and it tells you where the chest sleeps.
@@ -644,8 +643,6 @@ line says which file it goes back into. 2057 lines.
   OBJ-0095 | Do you hear that? No? Good. Me neither.
   OBJ-0096 | Back home we never whistled on deck. I forget why. Probably nothing.
   OBJ-0097 | I counted the waves once. Got to a very big number and then I lost count. Or it did.
-  OBJ-0098 | Funny how the horizon never gets any closer, isn't it? Not funny ha-ha.
-  OBJ-0099 | The bell back home rang twice every hour. Nobody knew why. Nobody minded.
   OBJ-0100 | If anyone asks, you have always been the captain. Seems like the sort of thing people ask out here.
 
 ### OBJ / REMARKS
@@ -708,7 +705,6 @@ line says which file it goes back into. 2057 lines.
   OBJ-0185 | Another from Perrin. The ink has run.
   OBJ-0186 | Perrin writes: "The Reef counts its wrecks. Count them for me. I counted them from my chair and got one more than there are. I have not left the chair. Note: stay in the chair."
   OBJ-0188 | Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it.
-  OBJ-0189 | Perrin. No greeting this time, and no name.
   OBJ-0190 | Perrin writes: "Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it."
 
 ### OBJ / ADDED 2026-11-19
@@ -761,6 +757,12 @@ line says which file it goes back into. 2057 lines.
 ### OBJ / ADDED 2026-12-27
   OBJ-0222 | What does Perrin write about the weather, Captain?
 
+### OBJ / ADDED 2026-12-27
+  OBJ-0223 | He was right. About everything. Captain... nobody has ever charted that island.
+  OBJ-0224 | Perrin. This one opens without a greeting.
+  OBJ-0225 | Funny how the horizon never gets any closer, isn't it? The other kind of funny.
+  OBJ-0226 | The bell back home rang twice every hour. Nobody minded.
+
 ### OBJ / RETIRED (the text is no longer in the game; these IDs are never used again)
     was OBJ-0009 | [outro] Old Perrin left something for you with the harbourmaster.
     was OBJ-0012 | [text] Perrin's riddle is in your log (Journal). Find the right shore of Hollow Cay Galen and dig.
@@ -776,6 +778,7 @@ line says which file it goes back into. 2057 lines.
     was OBJ-0049 | [outro] Good. A crew is only as good as the company it keeps.
     was OBJ-0055 | [intro] It is far out, Captain. Sail close to the island and slow down to have a good look.
     was OBJ-0056 | [intro] He wants us to check something on his chart. His note is in the Journal. Far out, Captain.
+    was OBJ-0057 | [outro] He was right. About everything. Captain... nobody has ever charted that island. Nobody.
     was OBJ-0058 | [hints] Perrin's note says which island, and roughly where. It is far from Tama.
     was OBJ-0059 | [hints] Sail close to the island and slow down to have a good look.
     was OBJ-0061 | [intro] The Boards also carry little errands: fish, fruit, lost crates.
@@ -797,6 +800,8 @@ line says which file it goes back into. 2057 lines.
     was OBJ-0089 | Reef the sails (S) until you slow down, then press C to cast a line.
     was OBJ-0090 | Hail a passing ship with E. Not every ship will want to talk.
     was OBJ-0092 | Buy something at a shipyard: paint, sails, a pennant, a figurehead.
+    was OBJ-0098 | Funny how the horizon never gets any closer, isn't it? Not funny ha-ha.
+    was OBJ-0099 | The bell back home rang twice every hour. Nobody knew why. Nobody minded.
     was OBJ-0106 | [calm] Not a breath of wind. Press G for the oars, Captain. I will steer. You row.
     was OBJ-0107 | [tack] Into the wind she crawls. Zig-zag, Captain: keep the little triangle on the gold part of the wind ring, and turn across every so often.
     was OBJ-0109 | [crew] A new hand! They do not talk much. Neither do you. You will get along.
@@ -836,6 +841,7 @@ line says which file it goes back into. 2057 lines.
     was OBJ-0179 | Perrin wants us in the Free Cays. Let us tie up at a harbour there and ask around.
     was OBJ-0183 | Perrin wants us in the Lantern Guild's waters. Let us tie up at a harbour there and ask around.
     was OBJ-0187 | Perrin wants us in the Reef Brotherhood's waters. Let us tie up at a harbour there and ask around.
+    was OBJ-0189 | Perrin. No greeting this time, and no name.
     was OBJ-0191 | Perrin wants us in the Drowned waters. Let us tie up at a harbour there and ask around.
     was OBJ-0196 | The water is running white over the shoals, Captain. Not now. We wait for the sea to draw back.
     was OBJ-0209 | He read it twice and burned it, Captain. What does Perrin write about the weather?
@@ -847,7 +853,6 @@ line says which file it goes back into. 2057 lines.
 ####################################################################################################
 
 ### PAS / PEOPLE
-  PAS-0001 | I mended nets in Tama for forty years. Never once caught a fish myself. Did not like the look in their eyes.
   PAS-0002 | My wife said the sea gives back what it takes. She has been gone eleven years. I am still waiting.
   PAS-0003 | You hold the tiller like my brother did. He was terrible at it too.
   PAS-0004 | They say a man in a beard lives on one of the empty islands. I knew a man with a beard. Different man, probably.
@@ -873,7 +878,6 @@ line says which file it goes back into. 2057 lines.
   PAS-0028 | You let the tide do half the work, captain. I approve. I never did, and look at me.
   PAS-0029 | I'm going home. I'll know it when I see it. I always do. It always moves a little.
   PAS-0030 | You have kind hands, captain. Rope-burned. Mine used to be like that.
-  PAS-0031 | No, I don't need anything to eat. Thank you. I ate, before.
   PAS-0032 | I used to know a man who kept a light. He watched the sea from the edge every evening. I never asked what he was looking for.
   PAS-0033 | My mum said keep it lit till we land. She didn't say which land.
   PAS-0034 | Do boats dream? I think this one does. It keeps turning left in its sleep.
@@ -952,7 +956,6 @@ line says which file it goes back into. 2057 lines.
 ### PAS / ADDED 2026-11-28
   PAS-0137 | You again. Good. I told my sister about you. She said nobody sails that well, so I must be lying.
   PAS-0138 | My sister passed in the spring. I am going to sort her nets. Somebody should.
-  PAS-0139 | I found a net of hers I never saw before, knotted for fish that do not live here. I brought it. Nobody wants it.
   PAS-0140 | I drew your ship after last time. I got the sails wrong. Wrong in the right way, my master says.
   PAS-0141 | I may sign my own charts now. This is the first one. Your harbour is on it.
   PAS-0142 | My chart has one island too many. I have checked it four times. It is still there.
@@ -971,16 +974,21 @@ line says which file it goes back into. 2057 lines.
 
 ### PAS / ADDED 2026-12-24
   PAS-0152 | A good mate is worth more than a good ship. Yours seems... spirited.
-  PAS-0153 | Your mate keeps nodding at somebody behind me. I do not turn round. I have decided not to.
 
 ### PAS / ADDED 2026-12-27
-  PAS-0154 | Sail round the Pearl Banks, never through. Never.
+  PAS-0155 | I mended nets in Tama for forty years. Left the fishing to others. Did not like the look in their eyes.
+  PAS-0156 | Sail round the Pearl Banks, never through.
+  PAS-0157 | I am fine, thank you. I ate, before.
+  PAS-0158 | Your mate keeps nodding at somebody behind me. I have decided to keep facing forward.
+  PAS-0159 | I found a net of hers I never saw before, knotted for strange fish. I brought it. Nobody wants it.
 
 ### PAS / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was PAS-0001 | I mended nets in Tama for forty years. Never once caught a fish myself. Did not like the look in their eyes.
     was PAS-0005 | Do you hear the bell, captain? No? Good. Me neither.
     was PAS-0008 | I drew this coast three times. It came out different every time. The coast, I mean. Not my drawing.
     was PAS-0024 | Lost mine to a whirlpool off the Pearl Banks. Sail round them, never through. Never.
     was PAS-0026 | A good crew is worth more than a good ship. Yours seems... spirited.
+    was PAS-0031 | No, I don't need anything to eat. Thank you. I ate, before.
     was PAS-0043 | Contracts, captain, are like tides. They come back around.
     was PAS-0044 | Sleep is for people who do not have a captain.
     was PAS-0045 | Why is there a cat on the chart table?
@@ -1028,7 +1036,10 @@ line says which file it goes back into. 2057 lines.
     was PAS-0099 | I lost a ship to a whirlpool off the Pearl Banks. The cook went down still stirring the soup.
     was PAS-0125 | Your crew keeps nodding at somebody behind me. I do not turn round. I have decided not to.
     was PAS-0128 | The customs men in Perra stamped my papers without reading them. Then they kept stamping. I left them at it.
+    was PAS-0139 | I found a net of hers I never saw before, knotted for fish that do not live here. I brought it. Nobody wants it.
     was PAS-0150 | Lost mine on the shallows off the Pearl Banks. Sail round them, never through. Never.
+    was PAS-0153 | Your mate keeps nodding at somebody behind me. I do not turn round. I have decided not to.
+    was PAS-0154 | Sail round the Pearl Banks, never through. Never.
 
 
 ####################################################################################################
@@ -1182,7 +1193,6 @@ line says which file it goes back into. 2057 lines.
   GRT-0019 | Stay for a song? We only know the one, but we know it very well.
   GRT-0020 | Sun goes down the same way every evening. You would think that would be comforting.
   GRT-0021 | Supper is fish. Supper is always fish. Nobody here has ever complained.
-  GRT-0022 | Late to be sailing, captain. The sea does not mind. The sea never minds.
   GRT-0023 | Lanterns stay lit till dawn. It is the rule. Nobody remembers why. It is still the rule.
   GRT-0024 | Keep your voice down. The water carries sound at night. Both ways.
   GRT-0025 | Do not count the stars out here. You will only get a different number.
@@ -1228,7 +1238,6 @@ line says which file it goes back into. 2057 lines.
   GRT-0061 | [whitewash] Mind the paint, captain. It is always a little wet.
   GRT-0062 | [lanterns] The lamps stay lit all night here. The rule is older than the lamps.
   GRT-0063 | [lanterns] Bring oil if you come back. We go through a lot of oil.
-  GRT-0064 | [nochildren] Children? No, not here. Not for a long time. More tea?
   GRT-0065 | [nochildren] It is a quiet village. We like it quiet.
   GRT-0066 | [choir] Stay till dusk, captain. We sing at dusk. Everyone sings.
   GRT-0067 | [choir] You will hear us from the water tonight. We always know the words.
@@ -1261,7 +1270,6 @@ line says which file it goes back into. 2057 lines.
   GRT-0088 | A hand raised, then lowered. That seems to be all.
   GRT-0089 | They smile, point at the pier, then the sky, then their ear. Nothing else.
   GRT-0090 | Nobody speaks here. A child puts a shell in your hand and goes.
-  GRT-0091 | They look at you for a long time, kindly, and say nothing. It is not unfriendly.
 
 ### GRT / BY_WEATHER
   GRT-0092 | Come in out of the wet! Not that it helps. Everything here is a little damp forever.
@@ -1287,11 +1295,9 @@ line says which file it goes back into. 2057 lines.
   GRT-0110 | Have you been here before? I could swear I served you. Tomorrow.
   GRT-0111 | We ran out of fish. The nets come up full, but we ran out of fish.
   GRT-0112 | The gulls bring us things now. Rings, mostly. Never the same finger size.
-  GRT-0113 | Do not sleep facing the window. No reason. Just do not.
   GRT-0114 | We stopped counting the boats that come back. It was always one more than went out.
   GRT-0115 | My reflection waved first today. I waved back. It seemed polite.
   GRT-0116 | The tide came in and forgot to go out. We are waiting to see what it wants.
-  GRT-0117 | Do not look at the water after dusk. Not for long. Not at all.
   GRT-0118 | Everyone left. I stayed to keep the lamps lit. Someone has to.
   GRT-0119 | You are welcome here. You are always welcome here. You are always here.
   GRT-0120 | We remember you. We always remember you.
@@ -1307,7 +1313,6 @@ line says which file it goes back into. 2057 lines.
 
 ### GRT / ADDED 2026-11-11
   GRT-0130 | A nod. Only a nod.
-  GRT-0131 | Nobody here is angry. Nobody here is in any hurry.
   GRT-0132 | Welcome back, captain. Your chair is where you left it.
   GRT-0137 | Heard you threw {a} {w}! The whole pier slept well.
   GRT-0138 | Calm night, thanks to you. {W}, was it? Lovely number.
@@ -1323,9 +1328,23 @@ line says which file it goes back into. 2057 lines.
   GRT-0147 | The Drowned Bell, the charts say now. It was not always called that.
   GRT-0148 | A street under the water? My grandmother's chart had one much closer in. Another name.
 
+### GRT / ADDED 2026-12-27
+  GRT-0149 | Late to be sailing, captain. The sea does not mind.
+  GRT-0150 | Children? Not for a long time. More tea?
+  GRT-0151 | They look at you for a long time, kindly, in silence. It is not unfriendly.
+  GRT-0152 | Do not sleep facing the window. Just a feeling.
+  GRT-0153 | Do not look at the water after dusk.
+  GRT-0154 | Nobody here is angry. Everyone takes their time.
+
 ### GRT / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was GRT-0022 | Late to be sailing, captain. The sea does not mind. The sea never minds.
+    was GRT-0064 | [nochildren] Children? No, not here. Not for a long time. More tea?
+    was GRT-0091 | They look at you for a long time, kindly, and say nothing. It is not unfriendly.
+    was GRT-0113 | Do not sleep facing the window. No reason. Just do not.
+    was GRT-0117 | Do not look at the water after dusk. Not for long. Not at all.
     was GRT-0124 | It is not angry. That is the worst part. It is only very, very patient.
     was GRT-0125 | Welcome home, captain. We saved your seat. It was always your seat.
+    was GRT-0131 | Nobody here is angry. Nobody here is in any hurry.
     was GRT-0133 | Bad luck travels fast, captain. {A} {w}, was it?
     was GRT-0134 | Heard it came up {w}. Nobody told me. I just heard.
     was GRT-0135 | You threw {a} {w} last night, did you not? The fish knew before we did.
@@ -1365,7 +1384,6 @@ line says which file it goes back into. 2057 lines.
 ### PLC / ADDED 2026-12-24
   PLC-0073 | "Always blank. It has always been blank."
   PLC-0074 | "She answers. We have never met. Forty years. It is manners."
-  PLC-0075 | "Never sat at her table. Never will. We play instead."
   PLC-0076 | "Who began it? The violin did, long before me. I only answer."
   PLC-0077 | "He starts it. I finish it. If one of us goes quiet, the other waits."
   PLC-0078 | "Who began it? The guitar did. I only answer it."
@@ -1374,6 +1392,9 @@ line says which file it goes back into. 2057 lines.
   PLC-0081 | "From the deep. We do not go down for it. It comes up."
   PLC-0082 | "Day 31. A 1 at the hut. Nothing happened. I was relieved and ashamed."
   PLC-0083 | "Come up, if you want to see your own."
+
+### PLC / ADDED 2026-12-27
+  PLC-0084 | "Never sat at her table. We play instead."
 
 ### PLC / RETIRED (the text is no longer in the game; these IDs are never used again)
     was PLC-0001 | [again] The gannets do not look up. The list in the tin box has not changed.
@@ -1429,6 +1450,7 @@ line says which file it goes back into. 2057 lines.
     was PLC-0070 | Teo tunes up. "Who began it? The violin did, long before me. I only answer."
     was PLC-0071 | Ilse rosins her bow. "Who began it? The guitar did. I only answer it."
     was PLC-0072 | Tucked into the first shelf, a slip for the next clerk: "The black pages are in order. The small numbers beside them are not ours. I have checked every hand in the building. None of them is above nine. I tried to add one. I wrote a ten beside a bad day in the spring before last. In the morning it was a one, and the ink was dry. Do not try to add one." The name is scratched through.
+    was PLC-0075 | "Never sat at her table. Never will. We play instead."
 
 
 ####################################################################################################
@@ -1515,8 +1537,6 @@ line says which file it goes back into. 2057 lines.
   TSC-0053 | A room, and a window onto somewhere that is not the sea, and a lantern on the table. "Take it," says a voice, "for a day. Go and see what is wrong." You take it. When you turn around the house is gone, and so is the tune.
   TSC-0054 | Refuse: shut the window
   TSC-0055 | You do not answer. The music stops in the middle of a note. The fog lifts as if it had never been asked to stay. You are quieter, afterward.
-  TSC-0056 | [ok] You strike the last one a little flat. The house flinches. The tune, wherever it is kept, is not quite what it was, and neither is anything that was ever written to it.
-  TSC-0057 | [fail] You strike the wrong note, and it is not the one you meant. The door opens anyway, but not kindly.
   TSC-0058 | [door] Two ships lie side by side on the swell, the same keel, the same scar on the same plank, and neither one is looking at you. One of them is yours. Somebody on it is waving.
   TSC-0059 | Come alongside the Merry Gull
   TSC-0060 | [ok] The planks meet. You step across, and the deck remembers your feet. The other ship drifts off and is not there when you look for it.
@@ -1532,8 +1552,14 @@ line says which file it goes back into. 2057 lines.
 ### TSC / ADDED 2026-11-28
   TSC-0067 | He weighs something you cannot see. "Once more, then." Somewhere, a harbour goes a little cooler.
 
+### TSC / ADDED 2026-12-27
+  TSC-0068 | You strike the last one a little flat. The house flinches. The tune, wherever it is kept, has changed, and so has everything that was ever written to it.
+  TSC-0069 | You strike the wrong note, another than the one you meant. The door opens anyway, unkindly.
+
 ### TSC / RETIRED (the text is no longer in the game; these IDs are never used again)
     was TSC-0014 | He weighs something you cannot see. "She will let you throw again. She always does." Somewhere, a harbour goes a little cooler.
+    was TSC-0056 | [ok] You strike the last one a little flat. The house flinches. The tune, wherever it is kept, is not quite what it was, and neither is anything that was ever written to it.
+    was TSC-0057 | [fail] You strike the wrong note, and it is not the one you meant. The door opens anyway, but not kindly.
 
 
 ####################################################################################################
@@ -1796,12 +1822,17 @@ line says which file it goes back into. 2057 lines.
   CAV-0057 | It does nothing. The water burns violet for a moment, and then is only water that smells of lamps.
   CAV-0058 | [seal] One last stone, the size of a chest, from the wreck of something older than the island. It must go in all at once.
   CAV-0059 | [ok] It drops, it sits, it settles. The hum stops. The water in front of you is the plain blue of anywhere. You put a hand in it to be sure.
-  CAV-0060 | [ok] A pale stone from the spring. It has no shadow, and it is not heavy.
   CAV-0061 | [fail] It lands crooked. The colour finds the gap and comes up thinner, and wider.
   CAV-0062 | Wait for the tide to turn
   CAV-0063 | [ok] The tide turns, the stone slides in on the swell, and the hum goes out like a held breath.
-  CAV-0064 | [ok] A pale stone from the spring. It has no shadow, and it is not heavy.
   CAV-0065 | [fail] The tide does not turn. You wait until you are ashamed of waiting.
+
+### CAV / ADDED 2026-12-27
+  CAV-0066 | A pale stone from the spring. It has no shadow, and it weighs almost nothing.
+
+### CAV / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was CAV-0060 | [ok] A pale stone from the spring. It has no shadow, and it is not heavy.
+    was CAV-0064 | [ok] A pale stone from the spring. It has no shadow, and it is not heavy.
 
 
 ####################################################################################################
@@ -1822,7 +1853,6 @@ line says which file it goes back into. 2057 lines.
 
 ### ABY / MARA_LINES
   ABY-0011 | Captain, I c-c-can't remember which way is home. Can you?
-  ABY-0012 | We have always been sailing here. Haven't we? Haven't we.
   ABY-0013 | Who is steering? Who is steering? Who is st
   ABY-0018 | What was your name? I wrote it in the log and the ink moved.
   ABY-0019 | . . . . . . . . . . . .
@@ -1846,7 +1876,6 @@ line says which file it goes back into. 2057 lines.
 ### ABY / say
   ABY-0037 | It has watched you since the first harbour.
   ABY-0039 | You wake on the deck. Harbour Tama is in sight and the sea is blue.
-  ABY-0040 | Nobody remembers the way back. Nobody asks.
 
 ### ABY / ADDED 2026-11-11
   ABY-0041 | Your line brings up memories; chests hold things you already own.
@@ -1862,7 +1891,12 @@ line says which file it goes back into. 2057 lines.
   ABY-0047 | Mara is not at her post. Her coat is. Her boots are. Mara is not.
   ABY-0048 | Your name is in the log twice now. Once in your hand.
 
+### ABY / ADDED 2026-12-27
+  ABY-0049 | We have always been sailing here. Haven't we?
+  ABY-0050 | Nobody remembers the way back.
+
 ### ABY / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was ABY-0012 | We have always been sailing here. Haven't we? Haven't we.
     was ABY-0014 | The crew keeps counting to eleven. We only have nine.
     was ABY-0015 | I see you, Captain. I see you seeing me.
     was ABY-0016 | Mara is not here right now. Please leave a message after the tide.
@@ -1875,6 +1909,7 @@ line says which file it goes back into. 2057 lines.
     was ABY-0035 | You have been here before.
     was ABY-0036 | It is this exact moment again.
     was ABY-0038 | It knows your name now.
+    was ABY-0040 | Nobody remembers the way back. Nobody asks.
 
 
 ####################################################################################################
@@ -1958,7 +1993,6 @@ line says which file it goes back into. 2057 lines.
   FSH-0049 | The copper moonjack bites only while the moon is being eaten, and anywhere.
   FSH-0050 | My grandfather caught a copper moonjack once. You only get them when the moon goes red. He ate it, and he never slept well again.
   FSH-0051 | The black-noon ray comes up only while the sun is out at noon.
-  FSH-0052 | There is a ray that only rises when the sun goes black at noon. I have not seen one. Nobody I trust has.
 
 ### FSH / ADDED 2026-11-26
   FSH-0053 | Golden grouper sulk under wrecks, mornings.
@@ -1986,6 +2020,9 @@ line says which file it goes back into. 2057 lines.
   FSH-0073 | Oarfish come up from the deep water, far from land, at night.
   FSH-0074 | Saw an oarfish once. Deep water, middle of the night. Longer than the boat. It was looking straight up.
 
+### FSH / ADDED 2026-12-27
+  FSH-0075 | There is a ray that only rises when the sun goes black at noon. I have only heard of it.
+
 ### FSH / RETIRED (the text is no longer in the game; these IDs are never used again)
     was FSH-0013 | [grouper] Golden grouper sulk under wrecks, at low tide, mornings.
     was FSH-0014 | [grouper] Golden groupers? Under the wrecks. Low tide. Mornings. Tell nobody.
@@ -2001,6 +2038,7 @@ line says which file it goes back into. 2057 lines.
     was FSH-0039 | You pull the line in: the ship is moving too fast.
     was FSH-0040 | Whatever bit has lost interest.
     was FSH-0041 | The fish spat the hook.
+    was FSH-0052 | There is a ray that only rises when the sun goes black at noon. I have not seen one. Nobody I trust has.
 
 
 ####################################################################################################
@@ -2109,16 +2147,19 @@ line says which file it goes back into. 2057 lines.
 
 ### HUT / ADDED 2026-11-11
   HUT-0020 | The die is already on the table, waiting for you.${this.candles()}
-  HUT-0021 | You set the die down, and leave your hand on it a while. The chair does not move. Nothing is written.
   HUT-0022 | There are ${['', '', 'two', 'three', 'four', 'five', 'six'][c]} candles now.
 
 ### HUT / ADDED 2026-11-13
   HUT-0023 | She writes something down. She does not say anything.
   HUT-0024 | She does not look up. The candle leans toward you.
 
+### HUT / ADDED 2026-12-27
+  HUT-0025 | You set the die down, and leave your hand on it a while. The chair stays where it is.
+
 ### HUT / RETIRED (the text is no longer in the game; these IDs are never used again)
     was HUT-0004 | The lady in the hut does not say anything. She writes something down.
     was HUT-0006 | The lady does not look up. The candle leans toward you.
+    was HUT-0021 | You set the die down, and leave your hand on it a while. The chair does not move. Nothing is written.
 
 
 ####################################################################################################
@@ -2187,9 +2228,6 @@ line says which file it goes back into. 2057 lines.
   MAIN-0023 | [low] Nothing happened. Why does that feel like something happened?
   MAIN-0024 | [high] Is it me, or is the sea in a good mood all of a sudden?
   MAIN-0025 | [high] Did you hear that? Like the whole sea sighed. In a nice way. I think.
-
-### MAIN / h
-  MAIN-0026 | I did not like that, Captain. She never blinked. Not once.
 
 ### MAIN / last
   MAIN-0028 | Three times now. Captain... what is she writing down?
@@ -2491,11 +2529,8 @@ line says which file it goes back into. 2057 lines.
   MAIN-0451 | Somebody cut it with care. It still holds its shape.
   MAIN-0452 | Wrapped in sacking. A figurehead, with the fixing bolts still in it.
   MAIN-0453 | "Stone we have, from the old fort on the isle. Rope we have not, and gold for the masons."
-  MAIN-0454 | Masons from the isle lay the last stone at dusk. The quay rings under your boots.
   MAIN-0455 | "The lens is cracked through. The Guild makes glass. I never could afford it."
-  MAIN-0456 | That night the light turns once, slowly, and does not stutter. From the gallery Hesper waves the lamp at you, like a girl.
   MAIN-0457 | "Melt down Crown plate and we will cast it here. Sabe always said a harbour without a bell is only a beach."
-  MAIN-0458 | They hang it at noon. At dusk it rings the evening in, and the fog goes back a little to listen.
 
 ### MAIN / ADDED 2026-11-28
   MAIN-0461 | A clerk unrolls it without looking up. "Sign, and the Crown sells you its plate at any of its harbours. Fourteen hundred."
@@ -2545,7 +2580,6 @@ line says which file it goes back into. 2057 lines.
   MAIN-0535 | "Hands who walked down the gangplank: ${say(r.left)}."
   MAIN-0536 | "The rest of the page is clean," Mara says. "She has not written anything else."
   MAIN-0537 | "There is more," Mara says, and does not read it.
-  MAIN-0538 | A docker looks at your guns, then at you. "You are the one who runs them down after they strike." He does not say it unkindly. He does not say anything else.
   MAIN-0539 | Someone on the quay says the Patience came through, and what they said about a ship like yours. Nobody else joins in.
   MAIN-0540 | A woman with a bundle asks if you are the ferry captain. Everybody says you set people down where they ask.
   MAIN-0541 | An old salt nods at your flag. "They say you let them go when they strike. They say it in the Reef, too."
@@ -2571,7 +2605,6 @@ line says which file it goes back into. 2057 lines.
   MAIN-0570 | Nobody on the ledges calls down. They watch the water in the basin.
   MAIN-0571 | The cave is deeper than the cliff. Nobody here says by how much.
   MAIN-0579 | Every window faces the water.
-  MAIN-0580 | Nobody on the quay looks at the sea. Nobody looks at you, either.
   MAIN-0581 | A woman at the well shakes her head at your casks. She does not say why.
 
 ### MAIN / ADDED 2026-12-02
@@ -2713,7 +2746,6 @@ line says which file it goes back into. 2057 lines.
   MAIN-0752 | "The roof went in the spring blow. We heard it land, a long way out."
   MAIN-0753 | "We still open. You will want a hat."
   MAIN-0754 | "Walls, look. A man could lean on that."
-  MAIN-0755 | You do not pay full here. Not you, not ever. I have told them all.
   MAIN-0756 | We went round with a hat. Take it, Captain, or they will be offended.
   MAIN-0757 | My father buried something on ${t.d.name}, ${way(t.d)} of here. He made a rhyme of it, so I would not forget. Here.
   MAIN-0758 | There is a wreck ${way(w)} of here that we do not talk about to strangers. You are not a stranger.
@@ -2762,6 +2794,12 @@ line says which file it goes back into. 2057 lines.
 ### MAIN / ADDED 2026-12-26
   MAIN-0799 | Are you calling at ${j.toName}? We are not, and we said we would take them ${j.item}. ${j.reward} gold if you do.
 
+### MAIN / ADDED 2026-12-27
+  MAIN-0800 | I did not like that, Captain. She never blinked.
+  MAIN-0801 | A docker looks at your guns, then at you. "You are the one who runs them down after they strike." He says it kindly enough, and that is all.
+  MAIN-0802 | Everyone on the quay has their back to the sea, and to you.
+  MAIN-0803 | You never pay full here. I have told them all.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2777,6 +2815,7 @@ line says which file it goes back into. 2057 lines.
     was MAIN-0017 | [onBite] Something heavy takes the bait!
     was MAIN-0018 | has stopped saying what they want
     was MAIN-0019 | [onWin] A natural twenty. Somewhere far below, something is disappointed.
+    was MAIN-0026 | I did not like that, Captain. She never blinked. Not once.
     was MAIN-0027 | Mara does not say anything for a long time.
     was MAIN-0030 | Too dark to see the line. The lamp needs oil.
     was MAIN-0035 | You sleep like a stone. Gulls wake you at dawn.
@@ -3015,6 +3054,9 @@ line says which file it goes back into. 2057 lines.
     was MAIN-0441 | The children are fishing off the ladder. The goat is on the roof.
     was MAIN-0444 | The fire is out.
     was MAIN-0446 | They came over the rail and went back with ${took} gold${crate}.
+    was MAIN-0454 | Masons from the isle lay the last stone at dusk. The quay rings under your boots.
+    was MAIN-0456 | That night the light turns once, slowly, and does not stutter. From the gallery Hesper waves the lamp at you, like a girl.
+    was MAIN-0458 | They hang it at noon. At dusk it rings the evening in, and the fog goes back a little to listen.
     was MAIN-0459 | Hesper comes down the steps with a roll of canvas under her arm. "The old lamp-room hangings. Sails, if you want them. The light does not need them now."
     was MAIN-0460 | The masons look her over and caulk what the sea opened. Hesper will not take money for it.
     was MAIN-0465 | A man in a good coat is waiting at the foot of the gangplank with a box of papers. "Ambrose Teague. The guilds send me to keep your charters straight. I need very little room." He takes less than that, and the hold seems bigger for it.
@@ -3059,6 +3101,7 @@ line says which file it goes back into. 2057 lines.
     was MAIN-0521 | She strikes her colours and runs for it. Let her go, or run her down.
     was MAIN-0522 | She has struck, Captain. Your call.
     was MAIN-0523 | She is hull down and gone. You let her go.
+    was MAIN-0538 | A docker looks at your guns, then at you. "You are the one who runs them down after they strike." He does not say it unkindly. He does not say anything else.
     was MAIN-0543 | Half a riddle on the arch: "${state.riddles[d.id]}" The rest is on another arch, ${bearingName(p.x - d.x, p.z - d.z)} of here.
     was MAIN-0544 | The water is down and the wreck is bare. ${loot.name} (+${loot.value} gold).
     was MAIN-0545 | A fisher at the quay: "Out by ${cl.src.name} the water has gone a shade I have no word for. Nobody eats the fish there twice."
@@ -3079,6 +3122,7 @@ line says which file it goes back into. 2057 lines.
     was MAIN-0576 | A crooked crag under a ruined keep, grey mist, bare trees and wet black rocks at the foot. Nothing to land for.
     was MAIN-0577 | Water runs down the black rocks, though it has not rained.
     was MAIN-0578 | Two carved fish-heads at the harbour mouth and a quiet quay of stone. Nothing is bought here. The water is not for the casks.
+    was MAIN-0580 | Nobody on the quay looks at the sea. Nobody looks at you, either.
     was MAIN-0582 | The bell has been down once this voyage. The crew will not lower it twice.
     was MAIN-0583 | Silt, and a cold line. Nothing else comes up.
     was MAIN-0586 | The harbourmaster hands you a folded note from Old Perrin, and a second letter, sealed. (Ship's book)
@@ -3124,6 +3168,7 @@ line says which file it goes back into. 2057 lines.
     was MAIN-0739 | One sheet, with nothing on it. The fold is worn through.
     was MAIN-0741 | They fish it out with a boathook, and sheer off.
     was MAIN-0743 | They count it, grinning, and sheer off.
+    was MAIN-0755 | You do not pay full here. Not you, not ever. I have told them all.
     was MAIN-0769 | Would you mind, Captain, if I stayed on a few days?
     was MAIN-0779 | Water first, Captain. Then show me a rope.
     was MAIN-0790 | Somebody aboard her glances at you and looks away.
@@ -3184,7 +3229,6 @@ line says which file it goes back into. 2057 lines.
   HLF-0042 | The scarf smells of tar and of someone else's house.
   HLF-0043 | You fold the scarf. You are not sure what you will tell her.
   HLF-0044 | The lamp at the end of the pier is cold. Ines's door is open and the beds are made. On the table, two cups, both still warm.
-  HLF-0046 | Ines's lamp is dark. Nobody lights it, and nobody takes it down.
   HLF-0047 | A boy called Nilo is building a boat out of driftwood on the beach. It is mostly holes. "I need nails. The smith takes fruit."
   HLF-0048 | Nilo runs off with the fruit and comes back with a fistful of bent nails.
   HLF-0049 | The boat has a bottom now. "Gran says the first fish goes in the hull, for luck. I have never caught a fish."
@@ -3203,7 +3247,6 @@ line says which file it goes back into. 2057 lines.
   HLF-0064 | Lune hums the tune until you have it.
   HLF-0065 | You keep the words in your head the whole way back.
   HLF-0067 | The quay is very quiet.
-  HLF-0068 | At dusk the whole village sings Lune's song, all the way to the end. Lune does not. She says she never knew the words before, and hums something else.
   HLF-0070 | At dusk they sing Lune's song to the end. Lune hums something else.
   HLF-0071 | The ribbon is blue, with her name sewn on it.
   HLF-0072 | You keep the box somewhere very safe.
@@ -3292,6 +3335,10 @@ line says which file it goes back into. 2057 lines.
 ### HLF / ADDED 2026-12-24
   HLF-0145 | A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet, and Mara catches it.
 
+### HLF / ADDED 2026-12-27
+  HLF-0146 | Ines's lamp is dark. It stays where it is, and nobody touches it.
+  HLF-0147 | At dusk the whole village sings Lune's song, all the way to the end. Lune does not. She says she is hearing the words for the first time, and hums something else.
+
 ### HLF / RETIRED (the text is no longer in the game; these IDs are never used again)
     was HLF-0002 | [terraced] the crew set and reef the sails faster
     was HLF-0008 | [pie] Flaky, hot, far too big. The cook watches you finish it.
@@ -3304,9 +3351,11 @@ line says which file it goes back into. 2057 lines.
     was HLF-0015 | [pork] Salt enough to cure a sailor. The wreckers eat it standing up.
     was HLF-0038 | Biscuit leans against your leg like a sack of wet flour.
     was HLF-0045 | You leave the scarf on the table, next to the cups.
+    was HLF-0046 | Ines's lamp is dark. Nobody lights it, and nobody takes it down.
     was HLF-0054 | The whole pier cheers. Nilo pretends not to hear.
     was HLF-0062 | He is right about every island.
     was HLF-0066 | You give Lune the words. She sings the whole song for the first time: a table by the water, someone who keeps the count, and everyone asleep. She stops. "That is not how I remember it ending."
+    was HLF-0068 | At dusk the whole village sings Lune's song, all the way to the end. Lune does not. She says she never knew the words before, and hums something else.
     was HLF-0069 | You find you know all the words.
     was HLF-0075 | A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet, and the crew catch it.
     was HLF-0076 | You dance badly and are cheered for it.
@@ -3496,7 +3545,6 @@ line says which file it goes back into. 2057 lines.
   NEWS-0158 | A penny on every barrel. The quay is not pleased.
   NEWS-0159 | The keeper says the lamp was lit. The ships say it was not.
   NEWS-0168 | He says he never once reached the bottom of a page.
-  NEWS-0169 | The Guild's books and ours were compared. They did not agree. They never have.
   NEWS-0172 | Nobody could name the knot. The rope is on show at the inn.
   NEWS-0174 | SET AND PRINTED in the Crown. Comes in with the Friday market. Wet ink is no fault of the printer.
   NEWS-0175 | The market ran out of ice by noon.
@@ -3522,7 +3570,9 @@ line says which file it goes back into. 2057 lines.
   NEWS-0195 | WANTED: a night watchman. Again.
   NEWS-0196 | DO NOT answer a knock after midnight. It will knock again.
   NEWS-0197 | FOUND: twenty dice. One face is worn off every one.
-  NEWS-0198 | WANTED: nobody. Nobody is wanted.
+
+### NEWS / ADDED 2026-12-27
+  NEWS-0199 | The Guild's books and ours were compared. They have never agreed.
 
 ### NEWS / RETIRED (the text is no longer in the game; these IDs are never used again)
     was NEWS-0001 | News from every quay. Read it twice.
@@ -3680,9 +3730,11 @@ line says which file it goes back into. 2057 lines.
     was NEWS-0165 | The guild asks that nobody put them out. For any reason.
     was NEWS-0166 | Fishers are asked to call out their names on the way home.
     was NEWS-0167 | The fishers stopped rowing to listen. Some are still listening.
+    was NEWS-0169 | The Guild's books and ours were compared. They did not agree. They never have.
     was NEWS-0170 | Everything but the face. Nobody would.
     was NEWS-0171 | The weed line is above it again.
     was NEWS-0173 | THE GUILD COUNTS LIGHTS, NOT SHIPS. Report a dark light at any Guild quay.
+    was NEWS-0198 | WANTED: nobody. Nobody is wanted.
 
 
 ####################################################################################################
@@ -3773,13 +3825,11 @@ line says which file it goes back into. 2057 lines.
   CUST-0014 | Fog bell? Ours hangs on the Fort. You can count by it.
   CUST-0015 | Fish after dark, fruit after dark, sleep after breakfast!
   CUST-0016 | Morning, Captain! We are only just up.
-  CUST-0017 | Nobody plays, nobody sleeps. Pull up a stool.
   CUST-0018 | Hush now. Somebody is playing. Sleep while they play.
   CUST-0019 | I keep the fire. They keep the tune. Everyone keeps something.
   CUST-0020 | Past the last cay is where nobody plays. We do not fish there.
   CUST-0021 | Bells in the fog? Not here. Not while somebody plays.
   CUST-0022 | A name goes up the day a ship does not come in. Nobody sees the day it sinks.
-  CUST-0024 | Out there is the quiet water. Nothing to wreck, nothing to take.
   CUST-0025 | In fog the old wreck rings. Nobody has ever found the wreck.
   CUST-0026 | The stool at the sea end is not for sitting. Ask anyone.
   CUST-0027 | Two long for the Point, one short for the Rock. Count them home.
@@ -3821,7 +3871,6 @@ line says which file it goes back into. 2057 lines.
 
 ### CUST / ADDED 2026-11-19
   CUST-0068 | The archive was here before the Fort. We built the Fort round it.
-  CUST-0069 | A governor started the archive. Nobody can find his portrait. Nobody can find his name.
   CUST-0070 | In the Cays we do not count. So nothing is wrong with our numbers.
   CUST-0072 | Find a die at sea, scratch the seven off. So it cannot come up.
 
@@ -3830,21 +3879,31 @@ line says which file it goes back into. 2057 lines.
 
 ### CUST / ADDED 2026-11-28
   CUST-0074 | Keep it burning. Never mind why. Keep it burning.
-  CUST-0075 | Thank us? No. We did not do anything. We never do anything.
 
 ### CUST / ADDED 2026-12-27
   CUST-0076 | The lamps are for the ones out there. Come in with yours lit.
-  CUST-0077 | Not in here. Whistle out at sea, if you must, and not then either.
   CUST-0078 | We say the ones out there. We do not say who.
 
+### CUST / ADDED 2026-12-27
+  CUST-0079 | A governor started the archive. His portrait and his name are missing.
+  CUST-0080 | Somebody has to play. Pull up a stool.
+  CUST-0081 | Out there is the quiet water, with nothing on it.
+  CUST-0082 | Not in here. Out at sea, if you must.
+  CUST-0083 | Thank us? We did not do anything.
+
 ### CUST / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was CUST-0017 | Nobody plays, nobody sleeps. Pull up a stool.
     was CUST-0023 | Salvage at low water. A grave at high. Be quick about the difference.
+    was CUST-0024 | Out there is the quiet water. Nothing to wreck, nothing to take.
     was CUST-0032 | Thank us? No. Nothing was taken. It was kept.
     was CUST-0035 | Nets drying, gulls, a pie cart. Nothing else, and nobody minds.
     was CUST-0042 | At the sea end of the wreckers' table, a stool. Nobody sits on it.
     was CUST-0049 | At dusk the boats come in. Each rower calls out a name: their own.
     was CUST-0066 | A twenty is scratched on the loom of the oar. For luck, the last owner said.
+    was CUST-0069 | A governor started the archive. Nobody can find his portrait. Nobody can find his name.
     was CUST-0071 | Keep it burning. It has to have something to watch.
+    was CUST-0075 | Thank us? No. We did not do anything. We never do anything.
+    was CUST-0077 | Not in here. Whistle out at sea, if you must, and not then either.
 
 
 ####################################################################################################
@@ -3917,12 +3976,14 @@ line says which file it goes back into. 2057 lines.
   VOY-0024 | You have gone quiet, Captain. So have I. A harbour would do us good.
   VOY-0025 | I am not going aloft again today. We are under half the sail she can carry.
   VOY-0026 | You are humming, Captain. Do not stop on my account.
-  VOY-0027 | There is nothing left to eat aboard. I am not saying anything. That is worse.
   VOY-0028 | I cut up the fruit. We ate it standing, skins and all.
   VOY-0029 | My gums are bleeding, Captain. Something green. Fruit, limes, anything.
   VOY-0030 | In good spirits.
   VOY-0031 | Sick. It is hard to stand.
   VOY-0032 | Gums bleeding. Fruit is needed.
+
+### VOY / ADDED 2026-12-27
+  VOY-0033 | There is nothing left to eat aboard. I am saying nothing. That is worse.
 
 ### VOY / RETIRED (the text is no longer in the game; these IDs are never used again)
     was VOY-0001 | The crew have gone quiet, Captain. A harbour would do them good.
@@ -3938,6 +3999,7 @@ line says which file it goes back into. 2057 lines.
     was VOY-0018 | Gums bleeding. They need fruit.
     was VOY-0020 | One of the crew is too sick to stand. A fishing boat bound for Tama takes them off, wrapped in your second-best coat.
     was VOY-0023 | Nobody is singing. Nobody will go aloft, either. We are under half the sail she can carry.
+    was VOY-0027 | There is nothing left to eat aboard. I am not saying anything. That is worse.
 
 
 ####################################################################################################
@@ -3959,17 +4021,9 @@ line says which file it goes back into. 2057 lines.
 ####################################################################################################
 
 ### RAID / ADDED 2026-11-24
-  RAID-0011 | You did not stop for the toll. Her gunports open.
   RAID-0013 | Nobody aboard. Her log is open on the chart table. The last line, in Vosk's hand: "Found her. Lower in the water, as I said. She was ours all along."
-  RAID-0017 | He writes THE MERRY GULL in the ledger and blots it. "Paid. Good sailing."
-  RAID-0018 | He turns the ledger round to show you. Your ship is on every page, far ahead, every toll already paid. The hand is yours.
-  RAID-0019 | "You are paid up, Captain. All the way." He closes the ledger. He does not open it for you again.
-  RAID-0020 | He writes it down. He does not look up.
   RAID-0021 | The Toll's ledger: our ship on every page ahead, every toll paid, in my own hand.
-  RAID-0024 | He looks at you for a long moment, then closes the ledger. Her gunports open.
-  RAID-0025 | He closes the ledger without a word. Her gunports open.
   RAID-0035 | In Vosk's cabin, a page of her log: "Not the one. Lower in the water, she was. I will know her."
-  RAID-0036 | Vosk does not look at you this time. "You again. Not you. Never you."
   RAID-0037 | In the booth, the ledger. Your ship is on every page, far ahead. You do not take it.
   RAID-0038 | They had almost nothing. The children watch you take it.
 
@@ -3991,6 +4045,12 @@ line says which file it goes back into. 2057 lines.
   RAID-0054 | A woman at the tiller, three children along the rail, a goat. "We have not had water in two days. Anything, Captain. We will remember it."
   RAID-0055 | Someone at the rail in a white collar, very polite, writing as they speak. "We collect, Captain. You have something of ours."
 
+### RAID / ADDED 2026-12-27
+  RAID-0056 | You did not stop for the toll, Captain.
+  RAID-0057 | You are paid up, Captain. All the way.
+  RAID-0058 | So you say. I have you down here as somebody else.
+  RAID-0059 | Vosk does not look at you this time. "You again. Not you."
+
 ### RAID / RETIRED (the text is no longer in the game; these IDs are never used again)
     was RAID-0001 | Red sails. That is Vosk. She will not talk, Captain.
     was RAID-0002 | Grey brig, ports shut. They want paying, not fighting.
@@ -4002,12 +4062,19 @@ line says which file it goes back into. 2057 lines.
     was RAID-0008 | Someone at the rail in a white collar, very polite, writing as they speak. "We collect, Captain. You have something of ours."
     was RAID-0009 | Hask, at the guns: "${GUNNER[id]}"
     was RAID-0010 | A grey brig comes alongside, gunports shut. A man at her rail holds up a ledger.
+    was RAID-0011 | You did not stop for the toll. Her gunports open.
     was RAID-0012 | In the dark the Patience comes in fast. They are going to try to take it.
     was RAID-0014 | Vosk takes the purse without counting it. "Not the one," she says, to nobody, and her ship turns away.
     was RAID-0015 | She looks a long time at your waterline. "No. Too high." She lets you pass.
     was RAID-0016 | "They all say that." She draws.
+    was RAID-0017 | He writes THE MERRY GULL in the ledger and blots it. "Paid. Good sailing."
+    was RAID-0018 | He turns the ledger round to show you. Your ship is on every page, far ahead, every toll already paid. The hand is yours.
+    was RAID-0019 | "You are paid up, Captain. All the way." He closes the ledger. He does not open it for you again.
+    was RAID-0020 | He writes it down. He does not look up.
     was RAID-0022 | He takes the crate and writes it down as paid in full.
     was RAID-0023 | He runs his pen down a page and finds something. "So you are." He lets you go.
+    was RAID-0024 | He looks at you for a long moment, then closes the ledger. Her gunports open.
+    was RAID-0025 | He closes the ledger without a word. Her gunports open.
     was RAID-0026 | The children wave until they are out of sight. The woman does not; she nods once, and writes your ship's name on the inside of the hatch.
     was RAID-0027 | This time she has something for you: a scrap of chart, a cross on it in the shallows. "My husband found that. He did not come back from it. You might."
     was RAID-0028 | They are looking for somewhere to stop for good. She asks about the stilt hut on the Sandbar Cays. "Nobody lives there?" You do not know what to tell her.
@@ -4017,6 +4084,7 @@ line says which file it goes back into. 2057 lines.
     was RAID-0032 | They hold up a figurehead, wet, old, carved. It is your own, from the bow of the Gull. You can still see her there, at the bow, where she has always been.
     was RAID-0033 | "Of course." They do not go anywhere.
     was RAID-0034 | The ${s.name} strikes her colours. Come alongside and board her (E).
+    was RAID-0036 | Vosk does not look at you this time. "You again. Not you. Never you."
     was RAID-0039 | Coyle, at the guns: "${GUNNER[id]}"
     was RAID-0040 | They hold up a figurehead, wet and old. It is your own. She is still at your bow.
     was RAID-0042 | Her people come over your rail. They look at the waterline a long time, and take ${took}. "Too high," says Vosk. "Not her."
@@ -4134,10 +4202,8 @@ line says which file it goes back into. 2057 lines.
   HBR-0024 | The best yard on this coast, and they know your ship by name.
   HBR-0025 | The board is a dark shape by the harbourmaster's door. Nobody reads it at this hour.
   HBR-0026 | In by the kitchen door. They let you stand by the fire, and nobody says your name.
-  HBR-0027 | One man at the back of the fish shed buys what you have. He does not ask where it came from, and he does not pay much.
   HBR-0028 | The yard is locked and dark. A dog behind the gate knows you are there.
   HBR-0029 | They are glad to see you. Everyone on the quay stops to watch you tie up, and they are so glad.
-  HBR-0030 | Nobody asks where you have been. Nobody here asks anything any more.
 
 ### HBR / ADDED 2026-12-15
   HBR-0033 | Tama takes your line, as it always will. Nobody writes in the harbourmaster's book any more.
@@ -4150,6 +4216,10 @@ line says which file it goes back into. 2057 lines.
   HBR-0036 | By noon the fire is out. Somebody brings you bread and does not let you pay for it.
   HBR-0037 | Loud, warm, full. A fiddler and a drum. Somebody buys you a round.
 
+### HBR / ADDED 2026-12-27
+  HBR-0038 | One man at the back of the fish shed buys what you have. He pays little and asks nothing.
+  HBR-0039 | Nobody here asks anything any more.
+
 ### HBR / RETIRED (the text is no longer in the game; these IDs are never used again)
     was HBR-0001 | A boom of logs lies across the harbour mouth, and nobody comes out to lift it. Out past it a dark ship rides at anchor.
     was HBR-0002 | The boom at ${d.name} comes up. Boats are already putting out.
@@ -4159,6 +4229,8 @@ line says which file it goes back into. 2057 lines.
     was HBR-0007 | The clerk writes it all down in a tall book and pays you ${R.pay} gold.
     was HBR-0008 | A morning unloading salt. Your back says so. (+${PAY.lifeline} gold)
     was HBR-0022 | Loud, warm, full. A fiddler and a drum. Somebody buys your crew a round.
+    was HBR-0027 | One man at the back of the fish shed buys what you have. He does not ask where it came from, and he does not pay much.
+    was HBR-0030 | Nobody asks where you have been. Nobody here asks anything any more.
     was HBR-0031 | The harbourmaster has your name in his book. Nobody takes your line until it is settled.
     was HBR-0032 | Nobody comes down to take your line. The harbourmaster watches from a window.
 
@@ -4204,12 +4276,17 @@ line says which file it goes back into. 2057 lines.
 ### GHO / ADDED 2026-12-02
   GHO-0001 | Sailed out on a wedding day, they say. She is still sailing it.
   GHO-0002 | A grey ship that sails without wind. The fishermen do not say what is aboard.
-  GHO-0003 | Never made harbour, and never will. Everyone has a cousin who saw her.
   GHO-0004 | Found adrift once, they say, the table laid and nobody at it.
   GHO-0005 | Came in from the cold with her log still open. Nobody says what was last written.
   GHO-0006 | A great ship, built to teach. She is still overdue.
   GHO-0007 | There is room left on the page.
   GHO-0008 | Captain, I saw it too. Let us not follow it.
+
+### GHO / ADDED 2026-12-27
+  GHO-0009 | She never made harbour. Everyone has a cousin who saw her.
+
+### GHO / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was GHO-0003 | Never made harbour, and never will. Everyone has a cousin who saw her.
 
 
 ####################################################################################################
@@ -4228,7 +4305,6 @@ line says which file it goes back into. 2057 lines.
   MARA-0009 | A crate went over the side! It is floating, Captain.
   MARA-0010 | Not in this, Captain. She would be over before she touched the water.
   MARA-0011 | Not in daylight. Half the quay would see you come up.
-  MARA-0012 | No more wrecks today, Captain. They will not go.
   MARA-0013 | She is going under! They are all back, Captain. That is all they brought.
   MARA-0014 | That one was bound past the fog, Captain. I let it go.
   MARA-0016 | Those breakers would go straight through her. She would need iron on her.
@@ -4265,10 +4341,8 @@ line says which file it goes back into. 2057 lines.
   MARA-0051 | They stopped in the middle of a mark, Captain.
   MARA-0052 | Somebody ties up here. At the bottom of the sea.
   MARA-0053 | That is the Kestrel's bell. It has not stopped ringing.
-  MARA-0054 | Nobody here, Captain. Not by daylight.
   MARA-0055 | Nobody tonight, Captain. Perhaps when the sea is quieter.
   MARA-0056 | It is all under water, Captain. We would have to wait for the sea to go out.
-  MARA-0057 | There is nothing here. It is very quiet, for nothing.
   MARA-0058 | It is darker inside those stones than outside, Captain.
   MARA-0059 | Those rocks are running with water. It has not rained.
   MARA-0060 | Who lights those, Captain? In the roots?
@@ -4295,7 +4369,6 @@ line says which file it goes back into. 2057 lines.
   MARA-0081 | Those steps are worn, Captain. All of it going down.
   MARA-0082 | The label said tomorrow.
   MARA-0083 | Something turned over down there. Like somebody in bed.
-  MARA-0084 | Not with the light going, Captain. They will not go down.
   MARA-0085 | They will not go down there twice, Captain.
   MARA-0086 | Silt. Cold, too. That is all there was.
   MARA-0087 | That is our boat. That is your knot, Captain.
@@ -4357,12 +4430,25 @@ line says which file it goes back into. 2057 lines.
   MARA-0129 | We have it! Tow it in, Captain. Port Galia, and slowly.
   MARA-0130 | Up it comes! Little Fen, Captain, and gently.
 
+### MARA / ADDED 2026-12-27
+  MARA-0131 | They will not go down again today, Captain.
+  MARA-0132 | Hear the quay ring, Captain. The masons have laid the last stone.
+  MARA-0133 | Look, Captain. The light turns clean, and Hesper is waving the lamp at you like a girl.
+  MARA-0134 | There goes the bell, Captain. The fog has gone back a little to listen.
+  MARA-0135 | Nobody here by daylight, Captain.
+  MARA-0136 | It is very quiet here, for an empty place.
+  MARA-0137 | They will not go down with the light going, Captain.
+
 ### MARA / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was MARA-0012 | No more wrecks today, Captain. They will not go.
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.
     was MARA-0027 | There is a boom across the harbour mouth. It will be that dark ship, Captain.
     was MARA-0028 | One of ours is too sick to stand. I put them on a boat for Tama, in your second-best coat.
     was MARA-0029 | Somebody is counting the crew again. They keep getting one too many.
     was MARA-0030 | Somebody has scratched a twenty on this oar. For luck?
+    was MARA-0054 | Nobody here, Captain. Not by daylight.
+    was MARA-0057 | There is nothing here. It is very quiet, for nothing.
+    was MARA-0084 | Not with the light going, Captain. They will not go down.
     was MARA-0112 | We have it! Tow it in, Captain. Grander Bay, and slowly.
     was MARA-0126 | Up it comes! Port Galia, Captain, and gently.
 
@@ -4430,7 +4516,6 @@ line says which file it goes back into. 2057 lines.
   LEV-0023 | My nets come up in knots no hand could tie.
   LEV-0024 | The divers are down again. Singing as they go.
   LEV-0025 | Best thing I ever ate, and I ate it three days running.
-  LEV-0026 | Not one knot in my nets since. Not one.
   LEV-0027 | An old woman patching half a boat wants a word.
   LEV-0028 | A fin as tall as our mill door, out ${dir}. It comes in the sunshine, Captain. It likes to be seen.
   LEV-0029 | A hook will not do for that. I can make a harpoon with barrels to tire it.
@@ -4439,7 +4524,6 @@ line says which file it goes back into. 2057 lines.
   LEV-0032 | Gone deep. No fin out there.
   LEV-0033 | Roll out the casks! There is enough here to feed the whole of the Cays.
   LEV-0034 | Half my catch gone, and half the boat with it.
-  LEV-0035 | The children are not let in the water. Not even the shallows.
   LEV-0036 | I saw its fin go by. I took it for a sail.
   LEV-0037 | The children are swimming off the quay again.
   LEV-0038 | Smoked, salted, stewed. We will be eating it till the rains.
@@ -4460,7 +4544,13 @@ line says which file it goes back into. 2057 lines.
   LEV-0053 | Find me the biggest kettle in the Crown. Then find me four more.
   LEV-0054 | The cutters will not anchor out there. Anything like a rock, they run from.
 
+### LEV / ADDED 2026-12-27
+  LEV-0055 | Not one knot in my nets since.
+  LEV-0056 | The children are kept out of the water, shallows and all.
+
 ### LEV / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was LEV-0026 | Not one knot in my nets since. Not one.
+    was LEV-0035 | The children are not let in the water. Not even the shallows.
     was LEV-0046 | Find me the biggest kettle in the Guild. Then find me four more.
     was LEV-0048 | The lamp boats will not anchor out west. Anything like a rock, they run from.
 

@@ -35,7 +35,7 @@ const GRADED = new Set(['calm', 'wind', 'hud', 'ocean']);   // effects that can 
 
 const MARA_LINES = [
   'Captain, I c-c-can\'t remember which way is home. Can you?',
-  'We have always been sailing here. Haven\'t we? Haven\'t we.',
+  'We have always been sailing here. Haven\'t we?',
   'Who is steering? Who is steering? Who is st',
   'Eleven answered at roll call this morning. I did not call it.',
   'Are you looking at me, Captain? Somebody is.',
@@ -475,7 +475,7 @@ export class Abyss {
       e.final = false; e.t = 16; this.dome.visible = false; this.eye.visible = false; this.riftMesh.scale.setScalar(1);
       this.overlay.className = 'show'; this.overlay.innerHTML = ''; if (this.d.onRise) this.d.onRise();
     }
-    if (e.step === 4 && e.t > 16 && !e.final) { e.step = 5; this.d.fade.classList.remove('on'); this.overlay.innerHTML = ''; this.d.onEnding(e.from); say('You wake on the deck. Harbour Tama is in sight and the sea is blue.'); say('Nobody remembers the way back. Nobody asks.'); }
+    if (e.step === 4 && e.t > 16 && !e.final) { e.step = 5; this.d.fade.classList.remove('on'); this.overlay.innerHTML = ''; this.d.onEnding(e.from); say('You wake on the deck. Harbour Tama is in sight and the sea is blue.'); say('Nobody remembers the way back.'); }
     if (e.step === 5 && e.t > 23) { e.step = 6; this.overlay.className = ''; this.overlay.innerHTML = ''; document.body.classList.remove('awakening'); this.ending = null; this.fullTime = 0; this.solo = null; this.cyc = { id: null, phase: 'rest', t: 30 + Math.random() * 60, len: 1, w: 0, last: 'leviathan' }; }
   }
 }

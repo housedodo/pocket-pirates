@@ -143,7 +143,7 @@ export const MAIN_GOALS = [
     where: "The harbour in Perrin's note (Ship's book)",   // the slip's second line when the goal has no single place
     text: (c) => { const k = c.state.story.check; return !k ? 'Read Perrin\'s note in your log.' : k.letter ? `Carry Perrin's sealed letter to the harbourmaster at ${k.name}, ${k.dir} of Tama.` : `Perrin wants to know if ${k.name}, ${k.dir} of Tama, has ${k.detail}. Go and look.`; },
     intro: (c) => (c.state.story.noteLine === 'done' ? ['A sealed letter, Captain. Dock at the harbour he names and it goes ashore.'] : ['He wants a letter carried. His note is in the Ship\'s book.']),
-    outro: (c) => (c.state.story.check && c.state.story.check.letter ? ['What does Perrin write about the weather, Captain?'] : ['He was right. About everything. Captain... nobody has ever charted that island. Nobody.']),
+    outro: (c) => (c.state.story.check && c.state.story.check.letter ? ['What does Perrin write about the weather, Captain?'] : ['He was right. About everything. Captain... nobody has ever charted that island.']),
     hints: ['Perrin\'s note in the Ship\'s book says where, and roughly which way from Tama. Dock there and the letter goes ashore.'],
     check: (c) => { const k = c.state.story.check; if (!k) return false; if (k.letter) return !!k.handed; return Math.hypot(c.ship.pos.x - k.x, c.ship.pos.z - k.z) < k.r + 40 && c.ship.speed < 3; },   // (an old save may still be checking the island)
   },
@@ -235,7 +235,7 @@ export const MAIN_GOALS = [
     id: 'perrin_drowned', ch: 5, title: 'Perrin: the Drowned waters', reward: 25, region: 'drowned', full: true,
     where: "The Drowned waters",
     text: 'Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it.',
-    intro: ['Perrin. No greeting this time, and no name.', 'Perrin writes: "Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it."'],
+    intro: ['Perrin. This one opens without a greeting.', 'Perrin writes: "Drowned waters. Streets. Doors. Go at low water and count them. I keep drawing that street, and I have never been. If a door is open, leave it."'],
     outro: [],
     hints: ['The Drowned waters. I do not want to go. I am telling you so that it is written down somewhere.', 'The chart shows whose waters we are in.', 'Whatever it is, it is under the water. The shipwrights sell diving bells.'],
     check: (c) => regionSeen(c.state, 'drowned'),
@@ -302,8 +302,8 @@ export const MUSINGS = [
   'Do you hear that? No? Good. Me neither.',
   'Back home we never whistled on deck. I forget why. Probably nothing.',
   'I counted the waves once. Got to a very big number and then I lost count. Or it did.',
-  'Funny how the horizon never gets any closer, isn\'t it? Not funny ha-ha.',
-  'The bell back home rang twice every hour. Nobody knew why. Nobody minded.',
+  'Funny how the horizon never gets any closer, isn\'t it? The other kind of funny.',
+  'The bell back home rang twice every hour. Nobody minded.',
   'If anyone asks, you have always been the captain. Seems like the sort of thing people ask out here.',
   'The water is the right colour today. I checked.',
   'Somebody has been coiling the ropes while we sleep. Nicely, too.',

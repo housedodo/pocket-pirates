@@ -28,7 +28,7 @@ export const SAY = [
   { id: 'clean', r: 'crown', who: 'harbourmaster', g: 'any', text: 'Clean lines, calm water. My father said it, and his.' },
   // lore connections (2026-11-19, docs/proposals/LORE_CONNECTIONS.md; drafts): A, every ledger is a copy, told two ways that disagree
   { id: 'archold', r: 'crown', who: 'harbourmaster', g: 'full', text: 'The archive was here before the Fort. We built the Fort round it.' },
-  { id: 'archgov', r: 'crown', who: 'oldsalt', g: 'full', text: 'A governor started the archive. Nobody can find his portrait. Nobody can find his name.' },
+  { id: 'archgov', r: 'crown', who: 'oldsalt', g: 'full', text: 'A governor started the archive. His portrait and his name are missing.' },
   { id: 'nocount', r: 'free', who: 'harbourmaster', g: 'full', text: 'In the Cays we do not count. So nothing is wrong with our numbers.' },
   // B, the lights give something to look at
   { id: 'watch', r: 'lantern', who: 'lamplighter', g: 'full', text: 'Keep it burning. Never mind why. Keep it burning.' },
@@ -41,7 +41,7 @@ export const SAY = [
   // the Free Cays: night hours (L-13), fires for the players (L-14), storm nights (L-15), "where nobody plays" (L-06), no fog bell (L-29)
   { id: 'crier', r: 'free', who: 'market', g: 'any', c: (x) => x.night, text: 'Fish after dark, fruit after dark, sleep after breakfast!' },
   { id: 'dusk', r: 'free', who: 'fisher', g: 'any', c: (x) => x.dusk, text: 'Morning, Captain! We are only just up.' },
-  { id: 'storm', r: 'free', who: 'oldsalt', g: 'any', c: (x) => x.storm, text: 'Nobody plays, nobody sleeps. Pull up a stool.' },
+  { id: 'storm', r: 'free', who: 'oldsalt', g: 'any', c: (x) => x.storm, text: 'Somebody has to play. Pull up a stool.' },
   { id: 'hush', r: 'free', who: 'netmender', g: 'full', c: (x) => x.night && x.still, text: 'Hush now. Somebody is playing. Sleep while they play.' },
   { id: 'fire', r: 'free', who: 'fisher', g: 'full', c: (x) => x.night && x.still, text: 'I keep the fire. They keep the tune. Everyone keeps something.' },
   { id: 'nobody', r: 'free', who: 'fisher', g: 'any', text: 'Past the last cay is where nobody plays. We do not fish there.' },
@@ -49,21 +49,21 @@ export const SAY = [
   // the Reef: the naming right (L-16), the tide rule (L-18), "the quiet water" (L-06), the wreck that rings (L-29), the stool (L-26)
   { id: 'paint', r: 'reef', who: 'docker', g: 'full', text: 'A name goes up the day a ship does not come in. Nobody sees the day it sinks.' },
   { id: 'tide', r: 'reef', who: 'docker', g: 'any', text: 'The sea goes out a long way under a new moon, and a full one. Salvage then. Be back before it remembers.' },
-  { id: 'quiet', r: 'reef', who: 'fisher', g: 'any', text: 'Out there is the quiet water. Nothing to wreck, nothing to take.' },
+  { id: 'quiet', r: 'reef', who: 'fisher', g: 'any', text: 'Out there is the quiet water, with nothing on it.' },
   { id: 'rings', r: 'reef', who: 'fisher', g: 'any', c: (x) => x.fog, text: 'In fog the old wreck rings. Nobody has ever found the wreck.' },
   { id: 'stool', r: 'reef', who: 'innkeeper', g: 'any', c: (x) => x.evening, text: 'The stool at the sea end is not for sitting. Ask anyone.' },
   // the Lantern: lights, not ships (L-19), the pressers' grace (L-20), past the last light (L-21), the bell under the water (L-29)
   { id: 'rhyme', r: 'lantern', who: 'child', g: 'any', text: 'Two long for the Point, one short for the Rock. Count them home.' },
   // the vigil (owner, 2026-12-27): lamps for the lost, no whistling, the drowned are not named
   { id: 'vigil', r: 'lantern', who: 'lamplighter', g: 'any', text: 'The lamps are for the ones out there. Come in with yours lit.' },
-  { id: 'whistle', r: 'lantern', who: 'innkeeper', g: 'any', text: 'Not in here. Whistle out at sea, if you must, and not then either.' },
+  { id: 'whistle', r: 'lantern', who: 'innkeeper', g: 'any', text: 'Not in here. Out at sea, if you must.' },
   { id: 'unnamed', r: 'lantern', who: 'child', g: 'any', text: 'We say the ones out there. We do not say who.' },
   { id: 'grace', r: 'lantern', who: 'innkeeper', g: 'any', c: (x) => x.evening, text: 'It comes up. We thank it. We do not go down.' },
   { id: 'last', r: 'lantern', who: 'lamplighter', g: 'any', text: 'Past the last light the water is anyone\'s. The Guild does not chart it.' },
   { id: 'under', r: 'lantern', who: 'lamplighter', g: 'full', c: (x) => x.fog, text: 'In fog you hear a bell under the water. The Guild says it is the Point\'s. The Point has no bell.' },
   // the Drowned (full game only): names called home (L-22), kept, not taken (L-24), the far water (L-06), they stop to listen (L-29)
   { id: 'names', r: 'drowned', who: 'fisher', g: 'full', text: 'We call our names on the way in. So the harbour knows who it is getting.' },
-  { id: 'kept', r: 'drowned', who: 'innkeeper', g: 'full', text: 'Thank us? No. We did not do anything. We never do anything.' },
+  { id: 'kept', r: 'drowned', who: 'innkeeper', g: 'full', text: 'Thank us? We did not do anything.' },
   { id: 'down', r: 'drowned', who: 'harbourmaster', g: 'full', text: 'The harbourmaster follows your look out to sea, then points down at the pier. Politely.' },
   { id: 'listen', r: 'drowned', who: 'fisher', g: 'full', c: (x) => x.fog, text: 'On fog nights we stop rowing and listen. Then we row on.' },
 ];

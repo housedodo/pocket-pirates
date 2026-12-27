@@ -32,7 +32,7 @@ const CURIOS = {
 // things nobody will buy (only in deep dread)
 const ODDITIES = {
   dig_jar: { name: 'A sealed jar', text: 'Sealed with wax and string. Something in it turns when you turn the jar away.', value: 0, refuse: 'Not in my shop, Captain. Put it back.' },
-  dig_teeth: { name: 'A string of teeth', text: 'Every one of them is worn flat on the same side.', value: 0, refuse: 'No. Please, no.' },
+  dig_teeth: { name: 'A string of teeth', text: 'Every one of them is worn flat on the same side.', value: 0, refuse: 'Please, no.' },
   dig_map: { name: 'A map of this beach', text: 'Drawn in a careful hand. There is a hole on it for every one you dug, and one more.', value: 0, refuse: 'I will not look at that, Captain.' },
 };
 for (const [id, c] of Object.entries(CURIOS)) CHEST[id] = { kind: 'remnant', ...c };

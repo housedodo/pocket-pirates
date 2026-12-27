@@ -39,6 +39,9 @@ The rule: if somebody is there, only they speak. If nobody is there and it matte
 | When | Mara says | Name |
 |---|---|---|
 | A galleon dips her colours | She is dipping her colours to us, Captain. | `salute` |
+| Haven Hesk work paid for | Hear the quay ring, Captain. | `work_quay` |
+| Haven Hesk work paid for | The light turns clean. | `work_glass` |
+| Haven Hesk work paid for | There goes the bell, Captain. | `work_bell` |
 | A raider gives up | She has struck her colours! Bring us alongside and we can board her (E). | `struck` |
 | A raider runs away | She is running. We could let her, Captain. | `runs` |
 | You refuse a raider and will fight | All right. Guns are ready, Captain (Space). | `guns` |

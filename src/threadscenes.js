@@ -100,8 +100,8 @@ CAVES.musichouse = {
       { label: 'Answer: step in', go: { text: 'A room, and a window onto somewhere that is not the sea, and a lantern on the table. "Take it," says a voice, "for a day. Go and see what is wrong." You take it. When you turn around the house is gone, and so is the tune.', fx: { event: 'music:answer' }, end: 'win' } },
       { label: 'Refuse: shut the window', go: { text: 'You do not answer. The music stops in the middle of a note. The fog lifts as if it had never been asked to stay. You are quieter, afterward.', fx: { event: 'music:refuse' }, end: 'win' } },
       { label: 'Change one note', check: { label: 'Luck', kind: 'luck', dc: 13 },
-        ok: { text: 'You strike the last one a little flat. The house flinches. The tune, wherever it is kept, is not quite what it was, and neither is anything that was ever written to it.', fx: { event: 'music:change' }, end: 'win' },
-        fail: { text: 'You strike the wrong note, and it is not the one you meant. The door opens anyway, but not kindly.', fx: { event: 'music:answer', arg: 'owed' }, end: 'win' } }] },
+        ok: { text: 'You strike the last one a little flat. The house flinches. The tune, wherever it is kept, has changed, and so has everything that was ever written to it.', fx: { event: 'music:change' }, end: 'win' },
+        fail: { text: 'You strike the wrong note, another than the one you meant. The door opens anyway, unkindly.', fx: { event: 'music:answer', arg: 'owed' }, end: 'win' } }] },
   },
 };
 

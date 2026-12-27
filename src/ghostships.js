@@ -31,7 +31,7 @@ export const GHOSTS = {
   caleuche: { id: 'caleuche', hull: 'lanternbound', place: 'gloomhaven', name: 'The Caleuche', mode: 'outsail', bright: true, tint: '#9ca5b4', rim: '#c8cfdc', alpha: 0.36, rig: 2,
     line: 'A grey ship that sails without wind. The fishermen do not say what is aboard.' },
   dutchman: { id: 'dutchman', hull: 'bathyal', place: 'depths', name: 'The Flying Dutchman', mode: 'outsail', bright: false, daylight: true, tint: '#7aa89c', rim: '#a8d0c4', alpha: 0.35, rig: 3,
-    line: 'Never made harbour, and never will. Everyone has a cousin who saw her.' },
+    line: 'She never made harbour. Everyone has a cousin who saw her.' },
   celeste: { id: 'celeste', hull: 'sunketch', place: 'caravan', name: 'The Mary Celeste', mode: 'drift', bright: true, tint: '#e0d6bc', rim: '#f3ecd6', alpha: 0.42, rig: 2,
     line: 'Found adrift once, they say, the table laid and nobody at it.' },
   octavius: { id: 'octavius', hull: 'gallows', place: 'corpse', name: 'The Octavius', mode: 'drift', bright: false, tint: '#a3a68f', rim: '#c4c7ae', alpha: 0.40, rig: 3,

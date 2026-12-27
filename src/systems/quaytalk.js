@@ -49,10 +49,23 @@ export function talkAt(d, tab) {
   if (shunned(d)) return face(SHUT_SAY);
   if (mendStage(tab, d) < 2) return face(brokenSay(d, tab));
   { const t = q.thanks[tab] || thanksAt(d, tab); if (t) { q.thanks[tab] = t; return face(t); } }
-  if (tab === 'board' && q.heard.length) return face(q.heard[0]);
+  if (tab === 'board' && q.heard.length) { turn(q); return face(q.heard[q.i || 0]).replace('class="hbtalk', 'data-turn class="hbtalk'); }
   if (tab !== seat(d)) return '';
   if (q.say === undefined) q.say = rt.backDoor === d.id ? placeRumour(state, d, state.time * 24, true) || tradeRumour(d) : voice(d);
   return q.say ? face(q.say) : '';
+}
+/** more than one thing to tell: each is said long enough to be read, then the next (the last stays); a click hurries it */
+function turn(q) {
+  const next = () => {
+    clearTimeout(q.timer); q.timer = 0;
+    if (rt.quay !== q || rt.modal !== 'harbour' || (q.i || 0) >= q.heard.length - 1) return;
+    const el = document.querySelector('.hbtalk[data-turn]');
+    if (el && el.offsetParent) { q.i = (q.i || 0) + 1; el.outerHTML = face(q.heard[q.i]).replace('class="hbtalk', 'data-turn class="hbtalk'); }
+    turn(q);
+  };
+  const el = () => document.querySelector('.hbtalk[data-turn]');
+  setTimeout(() => { const e = el(); if (e) e.onclick = next; }, 0);
+  if (!q.timer && (q.i || 0) < q.heard.length - 1) q.timer = setTimeout(next, 2500 + String(q.heard[q.i || 0].text).length * 55);
 }
 /** has the harbour been left? (main.js, once a frame) */
 export function quayTick() {

@@ -3823,3 +3823,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 
 ## 2026-12-27: less text
 - After a five-part audit of the dialogue: unused and repeated lines removed (about 30 files). Kept: the bugs where a line should be heard and is not, outdated wording, the phone-only "This week" / "On the quay" rows, story text in the raider narration and the two bell clappers. Switching reefs or blockades back on needs their lines written again (git has the old ones).
+
+## 2026-12-27: silent lines heard, one negation
+- Fixed: the desk says every overheard thing in turn (click to hurry); a ship with a dry lamp asks aloud; Mara answers Haven Hesk's works; the fruit row is found at the market stall; named ships speak their refusals and payments.
+- About 55 lines reworded to one negation.

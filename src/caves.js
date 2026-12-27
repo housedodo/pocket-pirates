@@ -108,10 +108,10 @@ CAVES.colourspring = {
       { label: 'Pour lamp oil on it', go: { text: 'It does nothing. The water burns violet for a moment, and then is only water that smells of lamps.', next: 'seal', fx: { gold: -10 } } }] },
     seal: { text: 'One last stone, the size of a chest, from the wreck of something older than the island. It must go in all at once.', choices: [
       { label: 'Roll it in', check: { label: 'Seamanship', kind: 'sea', dc: 13 },
-        ok: { text: 'It drops, it sits, it settles. The hum stops. The water in front of you is the plain blue of anywhere. You put a hand in it to be sure.', end: 'win', fx: { colour: 'seal', gold: 30, note: 'A pale stone from the spring. It has no shadow, and it is not heavy.' } },
+        ok: { text: 'It drops, it sits, it settles. The hum stops. The water in front of you is the plain blue of anywhere. You put a hand in it to be sure.', end: 'win', fx: { colour: 'seal', gold: 30, note: 'A pale stone from the spring. It has no shadow, and it weighs almost nothing.' } },
         fail: { text: 'It lands crooked. The colour finds the gap and comes up thinner, and wider.', end: 'lose' } },
       { label: 'Wait for the tide to turn', check: { label: 'Luck', kind: 'luck', dc: 12 },
-        ok: { text: 'The tide turns, the stone slides in on the swell, and the hum goes out like a held breath.', end: 'win', fx: { colour: 'seal', gold: 30, note: 'A pale stone from the spring. It has no shadow, and it is not heavy.' } },
+        ok: { text: 'The tide turns, the stone slides in on the swell, and the hum goes out like a held breath.', end: 'win', fx: { colour: 'seal', gold: 30, note: 'A pale stone from the spring. It has no shadow, and it weighs almost nothing.' } },
         fail: { text: 'The tide does not turn. You wait until you are ashamed of waiting.', end: 'lose' } }] },
   },
 };

@@ -61,7 +61,7 @@ export const CALLS = {
     return { what: 'Buy half a chart', do: 'Buy', cost: 25, act: () => { state.rumoured[r.d.id] = { name: r.d.name, x: Math.round(r.d.x), z: Math.round(r.d.z), source: `the ${c.s.name}`, found: false }; chip('pin', r.d.name); } }; } },
   rum: { when: (c) => (['schooner', 'merchant'].includes(c.k) && (c.r === 'reef' || c.r === 'free') ? 2 : 0), make: (c) => ({ what: 'Buy a bottle', do: 'Drink', cost: 8, act: () => { state.buffs.dig = 180; cheer(0.08); speak(c.s, 'To somebody! Whoever they are!'); } }) },
   // ---- any of them
-  light: { when: (c) => (c.night > 0.6 && oilOn() && state.oil > 30 && c.k !== 'canoe' ? 7 : 0), dark: true, make: (c) => ({ say: 'Hold off, Captain, hold off! We are here! Our lamp is dry. Could you spare a little oil?', do: 'Give oil', act: () => { state.oil -= 10; c.s.dark = false; mark(c.r, 2); cheer(0.05); speak(c.s, 'There. There we all are. Thank you, Captain.'); } }) },
+  light: { when: (c) => (c.night > 0.6 && oilOn() && state.oil > 30 && c.k !== 'canoe' ? 7 : 0), dark: true, make: (c) => ({ plea: true, say: 'Hold off, Captain, hold off! We are here! Our lamp is dry. Could you spare a little oil?', do: 'Give oil', act: () => { state.oil -= 10; c.s.dark = false; mark(c.r, 2); cheer(0.05); speak(c.s, 'There. There we all are. Thank you, Captain.'); } }) },
   letter: { when: (c) => (!state.job && c.near.length ? 2 : 0), make: (c) => { const from = c.near[0].d, j = makeJob(G.world, from, (state.serial[from.id] || 0) + 100 + c.s.id); if (!j) return null; j.fromName = `the ${c.s.name}`; j.reward = Math.round(j.reward * 0.8);
     return { say: j.dark ? `Are you calling at ${j.toName}? We are not, and we said we would take them ${j.item}. ${j.reward} gold if you do.` : '', what: `Carry a parcel to ${j.toName} · pays ${j.reward}g`, do: 'Carry', ok: () => !state.job, dark: j.dark, act: () => { state.job = j; chip('letter', j.toName); } }; } },
   // ---- towards the dark, once in a game each: nothing is asked, and nothing is explained
@@ -86,7 +86,7 @@ export function alongside(s, w, dt) {   // w: what keeps her state (the call, or
 }
 const plain = (s) => s.mode === 'live' && !s.crew && !s.sinking && s.special == null;
 /** only these speak: the hostile, and the few dark meetings */
-const aloud = (s, c) => s.hostile || !!c.dark;
+const aloud = (s, c) => s.hostile || !!c.dark || !!c.plea;
 export function pickCall(s, only) {
   const st = state.story, seen = st.calls || (st.calls = []), once = st.callOnce || (st.callOnce = {}), rng = mulberry32(s.seed + 11);
   const c = { s, k: s.kind, r: isleSea(s.x, s.z), rng, near: nearby(G.world, s.x, s.z, 90, 700, 'harbour').sort((a, b) => a.dist - b.dist), dread: rt.dread || 0, night: tod.night };

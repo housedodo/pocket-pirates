@@ -5,7 +5,7 @@
 // before it is well, and one day she is not there: a note under the lamp, the fog for good, a quay nobody comes down to.
 // Before it is back, only Hesper is there: nothing is bought, no passengers, no errands (havenOpen). Nothing here is shown as a number: the fog, the light, the houses and Mara say how it is going (RULES: the HUD stays wordless).
 import { HAVEN_AT } from '../landmarks.js';
-import { nope, voice, written } from '../ui/tell.js';
+import { nope, voice, written, mara } from '../ui/tell.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { pxi } from '../pixelui.js';
@@ -235,9 +235,9 @@ export function havenAct(d, k) {
 //   all     home port: the Gull is brought here when she goes under nearby, and Hesper gives the captain something of the light's
 //           (a sail of the lamp-room's old canvas, into the sea chest).
 export const WORKS = {
-  quay:  { name: 'A stone quay', cost: 600, good: 'coir', n: 3, ask: '"Stone we have, from the old fort on the isle. Rope we have not, and gold for the masons."', done: 'Masons from the isle lay the last stone at dusk. The quay rings under your boots.' },
-  glass: { name: 'New glass for the light', cost: 350, good: 'glass', n: 4, ask: '"The lens is cracked through. The Guild makes glass. I never could afford it."', done: 'That night the light turns once, slowly, and does not stutter. From the gallery Hesper waves the lamp at you, like a girl.' },
-  bell:  { name: 'A bell for the chapel', cost: 800, good: 'silver', n: 2, ask: '"Melt down Crown plate and we will cast it here. Sabe always said a harbour without a bell is only a beach."', done: 'They hang it at noon. At dusk it rings the evening in, and the fog goes back a little to listen.' },
+  quay:  { name: 'A stone quay', cost: 600, good: 'coir', n: 3, ask: '"Stone we have, from the old fort on the isle. Rope we have not, and gold for the masons."' },
+  glass: { name: 'New glass for the light', cost: 350, good: 'glass', n: 4, ask: '"The lens is cracked through. The Guild makes glass. I never could afford it."' },
+  bell:  { name: 'A bell for the chapel', cost: 800, good: 'silver', n: 2, ask: '"Melt down Crown plate and we will cast it here. Sabe always said a harbour without a bell is only a beach."' },
 };
 const W = () => { const f = S(); return f.works || (f.works = {}); };
 export const workDone = (id) => W()[id] != null;   // (the day it was done; day 0 counts)
@@ -256,6 +256,7 @@ function worksAct(id) {
   state.gold -= w.cost; c[w.good] -= w.n; if (c[w.good] <= 0) delete c[w.good];
   W()[id] = state.dayN || 0; worksBuilt = false;
   if (G.audio) G.audio.play('treasure');
+  mara(`work_${id}`);
   if (havenHome()) setTimeout(() => { voice('Hesper', 'The old lamp-room hangings. Sails, if you want them.'); chestAdd('heskcanvas', 'lantern'); }, 8500);
   return true;
 }

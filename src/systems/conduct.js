@@ -62,7 +62,7 @@ export function pierWord(d) {
   const heard = state.story.pierWord || (state.story.pierWord = {}); if (heard[d.id]) return null;
   const { mercy, harm, r } = scores();
   let t = null;
-  if (r.hunted >= 2) t = 'A docker looks at your guns, then at you. "You are the one who runs them down after they strike." He does not say it unkindly. He does not say anything else.';
+  if (r.hunted >= 2) t = 'A docker looks at your guns, then at you. "You are the one who runs them down after they strike." He says it kindly enough, and that is all.';
   else if (r.robbed) t = 'Someone on the quay says the Patience came through, and what they said about a ship like yours. Nobody else joins in.';
   else if (r.carried >= 6) t = 'A woman with a bundle asks if you are the ferry captain. Everybody says you set people down where they ask.';
   else if (r.spared >= 2) t = 'An old salt nods at your flag. "They say you let them go when they strike. They say it in the Reef, too."';

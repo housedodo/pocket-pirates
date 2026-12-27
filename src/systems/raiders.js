@@ -208,7 +208,7 @@ export function crewTick(dt) {
     if (!s.asked) { if ((rt.darkSight ?? 1) < 0.7 && d > 60) steer(s.heading, 5); else if (d > 22) steer(toYou, Math.max(7, S.speed + 3), 1.0); else { s.asked = true; s.speed = 2; } }
     else if (s.state !== 'paid') {   // she keeps station exactly one length off your beam, matching you, ledger up
       const tx = S.pos.x + rx * 14, tz = S.pos.z + rz * 14, td = Math.hypot(tx - s.x, tz - s.z);
-      if (td > 4) steer(toward(tx, tz), clamp(S.speed + td * 0.5, 1, Math.max(11, S.speed + 4)), 1.2); else { s.heading += clamp(angleDiff(s.heading, S.heading), -dt, dt); s.speed = S.speed; } if (d > 140 && !s.warned) { s.warned = true; mark('crown', -2); refuse(s, 'You did not stop for the toll. Her gunports open.'); } }
+      if (td > 4) steer(toward(tx, tz), clamp(S.speed + td * 0.5, 1, Math.max(11, S.speed + 4)), 1.2); else { s.heading += clamp(angleDiff(s.heading, S.heading), -dt, dt); s.speed = S.speed; } if (d > 140 && !s.warned) { s.warned = true; mark('crown', -2); refuse(s, 'You did not stop for the toll, Captain.'); } }
     else steer(s.heading, 6);
   } else if (s.crew === 'beggars' && !s.hostile) {
     if (s.state === 'none' && d > 26) steer(toYou, 4);
@@ -234,6 +234,7 @@ function rig(s, t) {
 }
 function refuse(s, line) {
   s.hostile = true; s.engaged = true; s.fireCd = 1.2; s.state = 'none';
+  shipSays(s, line);
 }
 
 // ---- the ship screen (ui/shiptrade.js asks): what each one wants, and what comes of it
@@ -306,10 +307,8 @@ export function crewOffer(s, o) {
     case 'cw_fight': s.fireCd = 0.3; shipSays(s, 'So.'); break;
     case 'cw_toll': {
       c.paidN = (c.paidN || 0) + 1; c.paid = state.dayN; c.crossed = false; leave();
-      const L = c.paidN === 1 ? 'He writes THE MERRY GULL in the ledger and blots it. "Paid. Good sailing."'
-        : c.paidN === 3 ? 'He turns the ledger round to show you. Your ship is on every page, far ahead, every toll already paid. The hand is yours.'
-        : c.paidN >= 5 ? '"You are paid up, Captain. All the way." He closes the ledger. He does not open it for you again.' : 'He writes it down. He does not look up.';
-      (c.paidN === 1 || c.paidN >= 5 ? shipSays(s, quoted(L)) : c.paidN === 3 ? shipSays(s, 'You have paid these already, Captain. Every page of them. It is your hand.', true) : 0); if (c.paidN === 3) state.notes.push({ text: 'The Toll\'s ledger: our ship on every page ahead, every toll paid, in my own hand.', dark: true });
+      shipSays(s, c.paidN === 1 ? 'Paid. Good sailing.' : c.paidN === 3 ? 'You have paid these already, Captain. Every page of them. It is your hand.' : c.paidN >= 5 ? 'You are paid up, Captain. All the way.' : 'Noted.', c.paidN === 3);
+      if (c.paidN === 3) state.notes.push({ text: 'The Toll\'s ledger: our ship on every page ahead, every toll paid, in my own hand.', dark: true });
       if (c.paidN >= 5) c.paid = state.dayN + 1e5;   // never again
       break;
     }
@@ -317,10 +316,10 @@ export function crewOffer(s, o) {
     case 'cw_tbluff': {
       let lv = 0; for (const r of Object.values(state.rep || {})) lv = Math.max(lv, Math.min(3, Math.floor((r.visits + 2 * r.deliveries) / 3)));
       if (Math.random() < 0.2 + 0.18 * lv) { c.paid = state.dayN; leave(); shipSays(s, 'So you are.'); }
-      else { if (!c.crossed) mark('crown', -2); c.crossed = true; refuse(s, 'He looks at you for a long moment, then closes the ledger. Her gunports open.'); }   // the Crown hears of it (systems/standing.js)
+      else { if (!c.crossed) mark('crown', -2); c.crossed = true; refuse(s, 'So you say. I have you down here as somebody else.'); }   // the Crown hears of it (systems/standing.js)
       break;
     }
-    case 'cw_refuse': if (!c.crossed) mark('crown', -2); c.crossed = true; refuse(s, 'He closes the ledger without a word. Her gunports open.'); break;
+    case 'cw_refuse': if (!c.crossed) mark('crown', -2); c.crossed = true; refuse(s, 'Then it is owed, Captain.'); break;
     case 'cw_water': case 'cw_kit': case 'cw_coin': {
       if (o.id === 'cw_water') { const S = state.story.stores; S.food -= 1; S.water -= 1; }
       if (o.id === 'cw_kit') state.patchKits--;
@@ -349,7 +348,7 @@ export function crewStruck(s) {
 export function crewBoarded(s) {
   if (!s.crew) return null;
   const c = C(s.crew);
-  if (s.crew === 'wolves') { c.beat = Math.min(2, c.beat + 1); return c.beat === 1 ? 'In Vosk\'s cabin, a page of her log: "Not the one. Lower in the water, she was. I will know her."' : 'Vosk does not look at you this time. "You again. Not you. Never you."'; }
+  if (s.crew === 'wolves') { c.beat = Math.min(2, c.beat + 1); return c.beat === 1 ? 'In Vosk\'s cabin, a page of her log: "Not the one. Lower in the water, she was. I will know her."' : 'Vosk does not look at you this time. "You again. Not you."'; }
   if (s.crew === 'tollmen') return 'In the booth, the ledger. Your ship is on every page, far ahead. You do not take it.';
   if (s.crew === 'beggars') { c.refused = (c.refused || 0) + 1; mark('free', -4); return 'They had almost nothing. The children watch you take it.'; }
   return null;

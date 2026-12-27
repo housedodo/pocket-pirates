@@ -9,7 +9,7 @@ import { WEEK } from './systems/calendar.js';
 // (only the captain sees and hears her, CANON 2026-11-12; never said, barely hinted). The captain never says a word.
 const PEOPLE = [
   { name: 'Old Wendel', who: 'a retired net-mender', lines: [
-    'I mended nets in Tama for forty years. Never once caught a fish myself. Did not like the look in their eyes.',
+    'I mended nets in Tama for forty years. Left the fishing to others. Did not like the look in their eyes.',
     'My wife said the sea gives back what it takes. She has been gone eleven years. I am still waiting.',
     'You hold the tiller like my brother did. He was terrible at it too.', 'They say a man in a beard lives on one of the empty islands. I knew a man with a beard. Different man, probably.', 'There is a bell somewhere ahead. A church, I suppose. Out here. Funny.'] },
   { name: 'Pippa Fairweather', who: 'a travelling cartographer\'s apprentice', lines: [
@@ -24,13 +24,13 @@ const PEOPLE = [
     'We are visiting our cousin. She owes us a goat. It is a long story. The goat is longer.',
     'Best fish soup in the islands is at the far harbour. Worst too. Same pot.', 'Mags says you are handsome. Tully says you are tired. They are both right.', 'We have brought fish to sell. Yes, on a boat. Yes, at sea. Do not look at us like that.'] },
   { name: 'Captain Ruy', who: 'a captain without a ship', lines: [
-    'Sail round the Pearl Banks, never through. Never.',
+    'Sail round the Pearl Banks, never through.',
     'Raiders fly black flags but sail red hulls. If you see red at dusk, put out your lanterns.',
     'A good mate is worth more than a good ship. Yours seems... spirited.', 'I had a ship once. Bigger than this. Slower. Sank on a calm day, which is the worst kind of day to sink.', 'You let the tide do half the work, captain. I approve. I never did, and look at me.'] },
   { name: 'A quiet woman in grey', who: 'going home', lines: [
     'I\'m going home. I\'ll know it when I see it. I always do. It always moves a little.',
     'You have kind hands, captain. Rope-burned. Mine used to be like that.',
-    'No, I don\'t need anything to eat. Thank you. I ate, before.', '...', 'I used to know a man who kept a light. He watched the sea from the edge every evening. I never asked what he was looking for.'] },
+    'I am fine, thank you. I ate, before.', '...', 'I used to know a man who kept a light. He watched the sea from the edge every evening. I never asked what he was looking for.'] },
   { name: 'Pim', who: 'a boy with a lantern', lines: [
     'My mum said keep it lit till we land. She didn\'t say which land.',
     'Do boats dream? I think this one does. It keeps turning left in its sleep.',
@@ -68,7 +68,7 @@ const DARK_LINES = [
   'I keep hearing my name from under the hull. Probably just the planks. Probably.',
   'Please do not stop the ship out here.',
   'I counted the stars to fall asleep. I got the same number three nights running. That is not how stars work.',
-  'Your mate keeps nodding at somebody behind me. I do not turn round. I have decided not to.',
+  'Your mate keeps nodding at somebody behind me. I have decided to keep facing forward.',
   'I packed for one week. I have been aboard for one week every morning.',
 ];
 // and by the water you are in (owner, 2026-11-28, the story review: "only 3 dark lines for the whole deep game")
@@ -83,7 +83,7 @@ const DARK_BY = {
 // coming back (owner, 2026-11-28: "improve the story"; the review: "passengers have no arc"): four of them remember you. The first thing
 // they say on a second, third and fourth voyage carries their own small story on, a step a time; the last step goes a little wrong.
 const ARC = {
-  'Old Wendel': ['You again. Good. I told my sister about you. She said nobody sails that well, so I must be lying.', 'My sister passed in the spring. I am going to sort her nets. Somebody should.', 'I found a net of hers I never saw before, knotted for fish that do not live here. I brought it. Nobody wants it.'],
+  'Old Wendel': ['You again. Good. I told my sister about you. She said nobody sails that well, so I must be lying.', 'My sister passed in the spring. I am going to sort her nets. Somebody should.', 'I found a net of hers I never saw before, knotted for strange fish. I brought it. Nobody wants it.'],
   'Pippa Fairweather': ['I drew your ship after last time. I got the sails wrong. Wrong in the right way, my master says.', 'I may sign my own charts now. This is the first one. Your harbour is on it.', 'My chart has one island too many. I have checked it four times. It is still there.'],
   'A quiet woman in grey': ['Home again. It is always a little further than it was.', 'Do you remember where you took me last time? I do not. I only remember the boat.', 'This is the last time, I think. You need not wait at the pier.'],
   'Pim': ['I have a new wick! Mum says I can keep it lit all the way.', 'Mum lives at the other harbour now. I go between them. I am good at it.', 'My lantern went out at sea last time and I was not scared. Something held it up for me until it caught.'],

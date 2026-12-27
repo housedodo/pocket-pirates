@@ -68,7 +68,7 @@ function give(d, id, k) {
 function thank(d, r) {
   const secret = (hash2(d.seed, 47, 3) & 1) === 1;
   for (const way of r.thanks || secret ? ['secret', 'prices'] : ['prices', 'secret']) {
-    if (way === 'prices' && !r.thanks) { r.thanks = 1; return { speaker: 'market', text: 'You do not pay full here. Not you, not ever. I have told them all.' }; }
+    if (way === 'prices' && !r.thanks) { r.thanks = 1; return { speaker: 'market', text: 'You never pay full here. I have told them all.' }; }
     if (way === 'secret') { const s = tell(d); if (s) return s; }
   }
   state.gold += 120; return { speaker: 'harbourmaster', text: 'We went round with a hat. Take it, Captain, or they will be offended.' };

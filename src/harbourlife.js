@@ -84,7 +84,7 @@ export const ARCS = {
     { at: 'home', say: 'Ines gives you Tomas\'s blue scarf. "Show it in {P}. Someone may have seen the Wren."', btn: 'Take the scarf', done: 'The scarf smells of tar and of someone else\'s house.' },
     { at: 'partner', say: 'An old salt in {P} knows the scarf. "The Wren? Came in a month back. Tomas sold her on this quay and walked inland. Said he was getting away from a lamp." He hands the scarf back.', btn: 'Take it back', done: 'You fold the scarf. You are not sure what you will tell her.' },
     { at: 'home', say: 'The lamp at the end of the pier is cold. Ines\'s door is open and the beds are made. On the table, two cups, both still warm.', btn: 'Leave the scarf', end: true, dark: true },
-  ], after: 'Ines\'s lamp is dark. Nobody lights it, and nobody takes it down.' },
+  ], after: 'Ines\'s lamp is dark. It stays where it is, and nobody touches it.' },
   boat: { who: 'Nilo the boatbuilder', prop: 'boat', steps: [
     { at: 'home', say: 'A boy called Nilo is building a boat out of driftwood on the beach. It is mostly holes. "I need nails. The smith takes fruit."', need: 'fruit', btn: 'Give him fruit', done: 'Nilo runs off with the fruit and comes back with a fistful of bent nails.' },
     { at: 'home', say: 'The boat has a bottom now. "Gran says the first fish goes in the hull, for luck. I have never caught a fish."', need: 'fish', btn: 'Give him a fish', done: 'Nilo nails the fish to the inside of the hull, very seriously.' },
@@ -101,7 +101,7 @@ export const ARCS = {
     { at: 'home', say: 'Lune sings on the quay every evening, but one song always stops halfway. "My mother never taught me the end. Someone in {P} might know it."', btn: 'Ask for her', done: 'Lune hums the tune until you have it.' },
     { at: 'partner', say: 'An old woman in {P} knows the tune. She sings the last verse very quietly, and makes you say it back twice.', btn: 'Learn it', done: 'You keep the words in your head the whole way back.' },
     { at: 'home', say: 'You give Lune the words. She sings the whole song for the first time: a table by the water, a candle, and a number nobody says. She stops. "That is not how I remember it ending."', btn: 'Listen', done: 'The quay is very quiet.', gold: 8, dark: true },
-    { at: 'home', say: 'At dusk the whole village sings Lune\'s song, all the way to the end. Lune does not. She says she never knew the words before, and hums something else.', btn: 'Listen', end: true, dark: true },
+    { at: 'home', say: 'At dusk the whole village sings Lune\'s song, all the way to the end. Lune does not. She says she is hearing the words for the first time, and hums something else.', btn: 'Listen', end: true, dark: true },
   ], after: 'At dusk they sing Lune\'s song to the end. Lune hums something else.' },
   bride: { who: 'Marisol the bride', prop: 'arch', steps: [
     { at: 'home', say: 'Marisol is getting married on {H}\'s festival day, to Anselm from {P}. "He has not sent the ring. Take him this ribbon and ask him why not."', btn: 'Take the ribbon', done: 'The ribbon is blue, with her name sewn on it.' },

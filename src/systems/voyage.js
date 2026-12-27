@@ -44,7 +44,7 @@ const SAY = {   // Mara (drafts)
   glad: 'You are humming, Captain. Do not stop on my account.',
   food: 'We are down to the last of the biscuit, Captain.',
   water: 'The water casks are nearly dry, Captain.',
-  foodOut: 'There is nothing left to eat aboard. I am not saying anything. That is worse.',
+  foodOut: 'There is nothing left to eat aboard. I am saying nothing. That is worse.',
   waterOut: 'The casks are dry. Any land with a spring, Captain. Any at all.',
   ate: 'I cut up the fruit. We ate it standing, skins and all.',
   sick: 'My gums are bleeding, Captain. Something green. Fruit, limes, anything.',

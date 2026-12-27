@@ -121,7 +121,7 @@ export class Hut {
     if (this.anim || h.lastDay === this.d.state.dayN || st.setdownUsed) return;
     h.lastDay = this.d.state.dayN; st.setdownUsed = true; st.kept = true;   // a day goes by; nothing is written
     this.btn.disabled = true; this.setBtn.style.display = 'none';
-    this.txt.textContent = 'You set the die down, and leave your hand on it a while. The chair does not move. Nothing is written.';
+    this.txt.textContent = 'You set the die down, and leave your hand on it a while. The chair stays where it is.';
   }
 
   /** one more candle for every entry in her book; never more than that is said */

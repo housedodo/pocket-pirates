@@ -55,7 +55,7 @@ const VISITS = {
   teo: {
     clue: 'CL-F1-a', when: 'night', need: (c) => c.night && c.still,
     once: { text: '"She answers. We have never met. Forty years. It is manners."', note: 'Teo and Ilse: two players on two islands, forty years, never met.' },
-    again: '"Never sat at her table. Never will. We play instead."',
+    again: '"Never sat at her table. We play instead."',
     second: '"Who began it? The violin did, long before me. I only answer."',   // L-38 C: each says the other began (a draft)
   },
   ilse: {

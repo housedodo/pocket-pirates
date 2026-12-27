@@ -55,7 +55,7 @@ const BY_TIME = {
     'Supper is fish. Supper is always fish. Nobody here has ever complained.',
   ],
   night: [
-    'Late to be sailing, captain. The sea does not mind. The sea never minds.',
+    'Late to be sailing, captain. The sea does not mind.',
     'Lanterns stay lit till dawn. It is the rule. Nobody remembers why. It is still the rule.',
     'Keep your voice down. The water carries sound at night. Both ways.',
     'Do not count the stars out here. You will only get a different number.',
@@ -80,7 +80,7 @@ const BY_SPEAKER = {
 const BY_CUSTOM = {
   whitewash: ['We paint the houses every spring. White walls, blue roofs. Always have.', 'Mind the paint, captain. It is always a little wet.'],
   lanterns: ['The lamps stay lit all night here. The rule is older than the lamps.', 'Bring oil if you come back. We go through a lot of oil.'],
-  nochildren: ['Children? No, not here. Not for a long time. More tea?', 'It is a quiet village. We like it quiet.'],
+  nochildren: ['Children? Not for a long time. More tea?', 'It is a quiet village. We like it quiet.'],
   choir: ['Stay till dusk, captain. We sing at dusk. Everyone sings.', 'You will hear us from the water tonight. We always know the words.'],
   nightboats: ['We fish at night here. The fish are braver in the dark. So are we.', 'Look for our lanterns on the water after sundown. Wave if you like.'],
   kites: ['Kites up every afternoon! The wind likes us here.', 'My kite is the red one. No, the other red one.'],
@@ -98,7 +98,7 @@ const BY_BOAT = {
   stayed: ['The boat did not go out today. Old Marta says the sea looked at her wrong.', 'Boat is still tied up. First time in months. Nobody wanted to be the one to untie her.'],
   lost: ['Our boat did not come back last night. It is back now. Nobody was aboard. Nobody has looked in the hold.', 'The boat came home by itself before dawn. The nets were dry. The lamp was lit.'],
 };
-const SILENT = ['A nod. Only a nod.', 'A hand raised, then lowered. That seems to be all.', 'They smile, point at the pier, then the sky, then their ear. Nothing else.', 'Nobody speaks here. A child puts a shell in your hand and goes.', 'They look at you for a long time, kindly, and say nothing. It is not unfriendly.'];
+const SILENT = ['A nod. Only a nod.', 'A hand raised, then lowered. That seems to be all.', 'They smile, point at the pier, then the sky, then their ear. Nothing else.', 'Nobody speaks here. A child puts a shell in your hand and goes.', 'They look at you for a long time, kindly, in silence. It is not unfriendly.'];
 const BY_WEATHER = {
   Rain: [
     'Come in out of the wet! Not that it helps. Everything here is a little damp forever.',
@@ -137,13 +137,13 @@ const BY_DREAD = [
     'Have you been here before? I could swear I served you. Tomorrow.',
     'We ran out of fish. The nets come up full, but we ran out of fish.',
     'The gulls bring us things now. Rings, mostly. Never the same finger size.',
-    'Do not sleep facing the window. No reason. Just do not.',
+    'Do not sleep facing the window. Just a feeling.',
     'We stopped counting the boats that come back. It was always one more than went out.',
     'My reflection waved first today. I waved back. It seemed polite.',
     'The tide came in and forgot to go out. We are waiting to see what it wants.',
   ],
   [ // eerie
-    'Do not look at the water after dusk. Not for long. Not at all.',
+    'Do not look at the water after dusk.',
     'Everyone left. I stayed to keep the lamps lit. Someone has to.',
     'You are welcome here. You are always welcome here. You are always here.',
     'We remember you. We always remember you.',
@@ -152,7 +152,7 @@ const BY_DREAD = [
   ],
   [ // cosmic
     '...you can hear it too, can you not? Under the keel. Humming.',
-    'Nobody here is angry. Nobody here is in any hurry.',
+    'Nobody here is angry. Everyone takes their time.',
     'Welcome back, captain. Your chair is where you left it.',
   ],
 ];

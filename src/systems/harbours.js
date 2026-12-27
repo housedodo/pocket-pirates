@@ -154,7 +154,7 @@ export const FEEL = {
 export const NIGHT = { buy: 1, sell: 0.8, music: 0, hire: false, dice: false, game: false, yardTop: false, yardShut: true, stores: 0, ammo: false, made: false, luxury: false, jobs: 0, noBuy: true, back: true,
   board: 'The board is a dark shape by the harbourmaster\'s door. Nobody reads it at this hour.',
   tavern: 'In by the kitchen door. They let you stand by the fire, and nobody says your name.',
-  market: 'One man at the back of the fish shed buys what you have. He does not ask where it came from, and he does not pay much.',
+  market: 'One man at the back of the fish shed buys what you have. He pays little and asks nothing.',
   wright: 'The yard is locked and dark. A dog behind the gate knows you are there.' };
 /** what this harbour is like ashore today (harbours before the story reach them: as ordinary) */
 export const feelOf = (d) => (!d ? FEEL[0] : rt.backDoor && rt.backDoor === d.id ? NIGHT : namedFeel(d, FEEL[plentyLevel(d)] || FEEL[0]));   // Gloomhaven's prices follow the moon (systems/namedplaces.js)
@@ -174,7 +174,7 @@ export function noQuestions(d, rep) {
   if (d.id === '0,-1') return (d.dread || 0) >= 0.55 ? 'Tama takes your line, as it always will. Nobody writes in the harbourmaster\'s book any more.'
     : 'Tama takes your line, as it always will. The harbourmaster has his book under his arm and does not open it.';   // home where any other harbour would refuse you (owner, 2026-12-15)
   return (d.dread || 0) >= 0.55 ? 'They are glad to see you. Everyone on the quay stops to watch you tie up, and they are so glad.'
-    : 'Nobody asks where you have been. Nobody here asks anything any more.';
+    : 'Nobody here asks anything any more.';
 }
 export const isNight = () => { const h = (state.time || 0) * 24; return h >= 20 || h < 5; };
 /** the back stair (idea 1): its foot, in world space, or null */

@@ -24,7 +24,7 @@ export const CHEST = {
   tomorrowkey: { kind: 'remnant', name: 'A ledger key', text: 'On a string from the boat-shed under the fort. The label on the string says tomorrow. It says tomorrow every day.', value: 8, sell: 'A Crown key. I will give you a little for it and not ask.' },
   ringstone: { kind: 'remnant', name: 'A carved stone', text: 'Out of the silt inside the ring of stones. Palm-sized, and warm on its far face.', value: 0, refuse: 'Put it back where it came from, Captain.' },
   ringchain: { kind: 'remnant', name: 'A length of chain', text: 'Black links, none of them rusted. Each link is cut from the link before it.', value: 15, sell: 'Good chain. I will not ask where it was made.' },
-  ringbowl: { kind: 'remnant', name: 'A bronze bowl', text: 'Shallow, and green with age. Water stands in it a day after it has been emptied.', value: 0, refuse: 'No. Not in my shop, Captain.' },
+  ringbowl: { kind: 'remnant', name: 'A bronze bowl', text: 'Shallow, and green with age. Water stands in it a day after it has been emptied.', value: 0, refuse: 'Not in my shop, Captain.' },
   // from the pontoon in the tower (systems/deepuse.js, owner 2026-12-24; drafts)
   towerlamp: { kind: 'keep', name: 'The lamp from the pontoon', text: 'It takes no oil. With the ship\'s own lamp dry, it is enough to steer by.' },
   seabottle: { kind: 'remnant', name: 'A bottle of rain', text: 'Stoppered, and full to the neck. On wet days it is empty.', value: 25, sell: 'Water, is it? Well. It is a good bottle.' },

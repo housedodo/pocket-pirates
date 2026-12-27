@@ -110,7 +110,7 @@ export const BEASTS = {
     out: (dir) => `Out ${dir}, far past the last isles. Day or night, it does not care.`, gone: 'It has gone down. Flat water out there.',
     feastSay: 'Light the fires. It will take every pot we own, and our neighbours\' pots too.',
     before: ['Something plucked the steering oar out of my hands. On a flat sea.', 'The pearl boats stay in. Ask them why and they look at the water.', 'My nets come up in knots no hand could tie.'],
-    after: ['The divers are down again. Singing as they go.', 'Best thing I ever ate, and I ate it three days running.', 'Not one knot in my nets since. Not one.'],
+    after: ['The divers are down again. Singing as they go.', 'Best thing I ever ate, and I ate it three days running.', 'Not one knot in my nets since.'],
     make: makeKraken,
     roam(L, { t, S, lx, lz, d }) {   // its arms stand about on the water; now and then they rear
       if (d >= this.see) return false;
@@ -137,7 +137,7 @@ export const BEASTS = {
     made: 'Hardwood shaft, iron head, casks on the line. Throw ahead of the fin.',
     out: (dir) => `Out ${dir}, on the open water. It hunts by daylight.`, gone: 'Gone deep. No fin out there.',
     feastSay: 'Roll out the casks! There is enough here to feed the whole of the Cays.',
-    before: ['Half my catch gone, and half the boat with it.', 'The children are not let in the water. Not even the shallows.', 'I saw its fin go by. I took it for a sail.'],
+    before: ['Half my catch gone, and half the boat with it.', 'The children are kept out of the water, shallows and all.', 'I saw its fin go by. I took it for a sail.'],
     after: ['The children are swimming off the quay again.', 'Smoked, salted, stewed. We will be eating it till the rains.', 'We fish the far banks now. Full boats.'],
     make: makeShark,
     roam(L, { dt, t, S, lx, lz, d }) {   // only its fin and the tip of its tail; near, it goes round the ship instead
