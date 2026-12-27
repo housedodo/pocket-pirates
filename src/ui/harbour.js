@@ -41,6 +41,7 @@ import { FISH, HABITAT } from '../fishing.js';
 import { oilCap } from '../oil.js';
 import * as life from '../harbourlife.js';
 import * as paper from '../newspaper.js';
+import { skinPaper } from './paperskin.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { markSeen } from '../clues.js';
@@ -259,6 +260,7 @@ function renderHarbourPane() {
     });
   } else if (rt.hbTab === 'market' && rt.hbPaper && paper.thisWeeks(state)) {   // the paper, open
     pane.innerHTML = paper.paperHTML(paper.thisWeeks(state)) + '<div class="qrow"><div></div><button id="foldPaper">Fold it away</button></div>';
+    skinPaper(pane);
     $('foldPaper').addEventListener('click', () => { rt.hbPaper = false; G.audio.play('ui', { vol: 0.3 }); renderHarbour(); });
     pane.scrollTop = 0;
   } else if (rt.hbTab === 'market' && d.region === 'drowned') {   // the Drowned take no coin: they give what you lack, and keep one thing (regions.js)

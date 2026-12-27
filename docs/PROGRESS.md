@@ -3795,3 +3795,12 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   Routes and bounties on the Reef sheet are lore only. Lines are drafts. The open paper scrolls now (it was cut off).
 - Checked in a browser (pictures), smoke, story check, workshop report (no collision faults). Not judged: how it reads in play.
 
+## Reef netting, the docks, the papers' paper (2026-12-27)
+- Reef quays: reed matting behind the places and nets on tall poles (`quaykit.js`).
+- Piers by sea, two builds each, picked by the harbour's seed (`quaykit.js pierDeck`): Crown causeway or flagged columns; Free Cays
+  painted planks or bamboo; Reef gapped planks or log raft; Lantern white stone or white boardwalk; Drowned slabs or paved way. Tama and
+  Port Monay keep their own. Deck height and width unchanged.
+- `ui/paperskin.js`: each sheet's paper drawn in code (tooth, yellowing, foxing, creases, browned edges), and a thin second layer over the
+  print so the ink takes it too. No image files.
+- Checked: pictures, smoke, story check, workshop report (look only).
+

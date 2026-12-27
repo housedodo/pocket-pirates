@@ -510,7 +510,6 @@
     /* the Friday paper (newspaper.js): newsprint with a blackletter masthead (Pirata One, the title face), ink rules, a lead story, boxed weather and notices;
        it yellows, stains and the ink runs as the dread rises. The pixel text font stays; only headlines use the title face (hence !important over the global font rule) */
     #hbPane .paper { --pp: var(--paper-2); --pi: var(--ink-brown); position: relative; background: var(--pp); color: var(--pi); margin: 4px 2px 10px; padding: 12px 14px 14px; box-shadow: 4px 4px 0 #0008; font-size: 16px; line-height: 1.3; }
-    #hbPane .paper::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-conic-gradient(var(--ink-brown)0d 0 25%, transparent 0 50%) 0 0 / 4px 4px; }   /* newsprint grain */
     #hbPane .paper .pmast { font-family: var(--pxdisp, "Pirata One", serif) !important; font-size: var(--dL, 48px) !important; line-height: 1; letter-spacing: 0 !important; text-align: center; padding: 2px 0 6px; }
     #hbPane .paper .ptag { display: flex; align-items: center; gap: 8px; border-top: 4px double var(--pi); padding-top: 4px; text-transform: uppercase; letter-spacing: .12em; text-align: center; }
     #hbPane .paper .ptag::before, #hbPane .paper .ptag::after { content: ""; flex: 1; border-top: 2px solid var(--pi); }
@@ -529,12 +528,13 @@
     #hbPane .paper .pbox, #hbPane .paper .pnote { border: 2px solid var(--pi); padding: 0 6px 6px; margin-bottom: 8px; } #hbPane .paper .pnews + .pbox { margin-top: 10px; } #hbPane .paper .pnote { border-style: dashed; margin-bottom: 0; }
     #hbPane .paper .plabel { background: var(--pi); color: var(--pp); margin: 0 -6px 6px; padding: 0 0 1px; text-align: center; text-transform: uppercase; letter-spacing: .15em; }
     #hbPane .paper .pwx { padding-bottom: 5px; margin-bottom: 5px; border-bottom: 2px dotted var(--ink-brown)55; } #hbPane .paper .pwx:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
-    #hbPane .paper .pday { text-transform: uppercase; letter-spacing: .1em; border-bottom: 2px solid var(--pi); } #hbPane .paper .pwind { display: block; opacity: .8; }
+    #hbPane .paper .pday { text-transform: uppercase; letter-spacing: .1em; border-bottom: 2px solid var(--pi); } #hbPane .paper .pwind { display: block; }
     #hbPane .paper.d2 { --pp: #e2d6b4; }
-    #hbPane .paper.d3 { --pp: #cfcaa8; --pi: #1c2420; background: radial-gradient(circle at 78% 30%, #8a907044 0 14%, transparent 15%), radial-gradient(circle at 18% 82%, #6a705844 0 9%, transparent 10%), var(--pp); }
+    #hbPane .paper.d3 { --pp: #cfcaa8; --pi: #1c2420; background: var(--pp); }
     #hbPane .paper.d3 .pmast { letter-spacing: 1px !important; text-shadow: 2px 0 #1c242066; }   /* the plate is a little out of register */
-    #hbPane .paper.d4 { --pp: #a9a68c; --pi: #10140f; background: radial-gradient(circle at 70% 60%, #10140f55 0 22%, transparent 23%), radial-gradient(circle at 25% 20%, #3a2a3a55 0 12%, transparent 13%), var(--pp); }
+    #hbPane .paper.d4 { --pp: #a9a68c; --pi: #10140f; background: var(--pp); }
     #hbPane .paper.d4 .pmast { letter-spacing: 3px !important; text-shadow: 0 3px 0 #10140f99, 0 7px 0 #10140f44; }   /* the ink runs */
+    #hbPane .paper .pover { position: absolute; inset: 0; pointer-events: none; background-size: 100% 100%; image-rendering: pixelated; }   /* the paper over the print (ui/paperskin.js) */
     /* each sea's own sheet (regionpaper.js) */
     #hbPane .paper.reg .pblks { column-count: 2; column-gap: 14px; column-rule: 2px solid var(--pi); }
     #hbPane .paper.reg .pblk { break-inside: avoid; margin: 8px 0 0; padding: 0 6px 4px; border: 2px solid var(--pi); }
@@ -559,7 +559,7 @@
     /* the Reef: no newspaper, a torn parchment */
     #hbPane .paper.reef { padding: 20px 18px 24px; box-shadow: none; filter: drop-shadow(4px 4px 0 #0008);
       clip-path: polygon(0 2%, 6% 0, 13% 3%, 22% 1%, 31% 2.5%, 42% 0, 55% 2%, 63% 0.5%, 74% 3%, 86% 0, 93% 2%, 100% 0.5%, 98% 12%, 100% 24%, 97% 31%, 100% 47%, 98.5% 63%, 100% 70%, 97.5% 84%, 100% 97%, 91% 99%, 83% 97%, 71% 100%, 60% 98%, 49% 100%, 38% 97.5%, 27% 100%, 14% 98%, 5% 100%, 0 97%, 2% 82%, 0 74%, 2.5% 58%, 0 41%, 1.5% 33%, 0 18%); }
-    #hbPane .paper.reef.d0, #hbPane .paper.reef.d1 { --pp: #cfb582; --pi: #3a2410; background: radial-gradient(circle at 82% 18%, #8a6a3a55 0 9%, transparent 10%), radial-gradient(circle at 12% 74%, #7a5a2a44 0 13%, transparent 14%), var(--pp); }
+    #hbPane .paper.reef.d0, #hbPane .paper.reef.d1 { --pp: #cfb582; --pi: #3a2410; background: var(--pp); }
     #hbPane .paper.reef .pblks { column-count: 1; }
     #hbPane .paper.reef .pblk { border-width: 2px 0 0; border-style: dashed; padding: 0 0 2px; }
     #hbPane .paper.reef .plabel { background: none; color: var(--pi); text-align: left; margin: 2px 0 4px; }

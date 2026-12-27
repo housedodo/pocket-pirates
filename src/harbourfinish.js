@@ -1,6 +1,7 @@
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mulberry32, angleDiff } from './util.js';
+import { quayOf } from './quaykit.js';
 import { fishRack, flowers, barrel, crateBox, ropeCoil } from './worldprops.js';
 
 // The harbour finish every painted harbour gets (owner, 2026-12-22: all the islands to Tama's standard), each water in its own
@@ -54,12 +55,14 @@ export function finishHarbour(S, houses) {
   const st = HARBOUR_STYLE[d.region] || HARBOUR_STYLE.home, r = mulberry32((d.seed * 13 + 4243) >>> 0);
   if (d.fogHaven) return;   // Haven Hesk is rebuilt by the captain: it stays bare
   const ax = Math.cos(dockTh), az = Math.sin(dockTh), at = (s, o) => [ax * s - az * o, az * s + ax * o];
-  // the pier: dark stringers, bollards, posts and a rail
+  // the pier: dark stringers, bollards, posts and a rail (the seas with their own pier finish it themselves: quaykit.js)
+  if (!quayOf(d) || d.fine || d.id === '0,-1') {
   A.push(0, 0, 0, Math.PI / 2 - dockTh);
   for (const sx of [-1.45, 1.45]) A.box(sx, 0.4, (R * 0.85 + z1) / 2, 0.2, 0.3, z1 - R * 0.85, st.under, TILE.bark);
   for (let z = R * 0.95 + 2, i = 0; z < z1 - 1; z += 4.4, i++) { const sx = i % 2 ? 1.2 : -1.2; A.cyl(sx, 0.84, z, 0.17, 0.14, 0.42, 6, '#2e2e34', TILE.stone, true); A.cyl(sx, 1.26, z, 0.23, 0.23, 0.09, 6, '#2e2e34', TILE.stone, true); }
   for (const sx of [-1.38, 1.38]) for (let z = R * 1.02; z < z1 - 1; z += 2.6) { A.box(sx, 0.84, z, 0.14, 1.0, 0.14, st.post, TILE.bark); if (z + 2.6 < z1 - 1) A.box(sx, 1.66, z + 1.3, 0.09, 0.09, 2.6, st.rail, st.rt); }
   A.pop();
+  }
   if (d.nm || d.handLaid) return;   // a named place or a hand-laid harbour is hand-made (namedisles.js): only its pier is finished
 
   const H = d.H, g = (x, z) => Math.min(H, terrainHeight(d, x || 0.001, z));

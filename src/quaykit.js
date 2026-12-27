@@ -27,12 +27,104 @@ export function shedRoof(b, k) {
   return true;
 }
 
+// ---------------------------------------------------------------- the pier itself: each sea builds its own, two ways
+/** which of its sea's two piers this harbour has */
+export const pierKind = (d) => Math.abs(hash2(d.seed, 29, 11)) % 2;
+/** the pier in the pier's frame, deck top at 0.84 and never wider than 2.9 (the pier's own solid). false: the caller builds its plain one */
+export function pierDeck(A, d, z0, z1) {
+  if (!quayOf(d) || d.fine) return false;
+  const v = pierKind(d), r = mulberry32((d.seed || 1) ^ 0x517), L = z1 - z0, zc = (z0 + z1) / 2, W = 2.8;
+  const each = (step, fn) => { for (let z = z0, i = 0; z < z1 - 0.05; z += step, i++) fn(z, Math.min(step, z1 - z), i); };
+  const piles = (col, tile, rad, step = 3.6, lean = 0) => { for (let z = z0 + 3; z < z1; z += step) for (const sx of [-1.25, 1.25]) { A.push(sx, -1.8, z, 0, 1, 1, 1, lean * (r() - 0.5), lean * (r() - 0.5)); A.cyl(0, 0, 0, rad, rad * 0.85, 2.45, 6, col, tile); A.pop(); } };
+  const rail = (s, col, tile, h, step, post = 0.14) => { for (let z = z0 + 2; z < z1 - 0.5; z += step) { A.box(s * 1.36, 0.84, z, post, h, post, col, tile); if (z + step < z1 - 0.5) A.box(s * 1.36, 0.84 + h - 0.1, z + step / 2, 0.08, 0.08, step, col, tile); } };
+  if (d.region === 'crown') {
+    if (v === 0) {   // a stone causeway on piers and arches, coped
+      A.box(0, 0.5, zc, W, 0.34, L, '#cfc8b8', TILE.stone);
+      each(1.4, (z, l, i) => { for (const s of [-1, 1]) A.box(s * 1.33, 0.84, z + l / 2, 0.24, 0.16, l - 0.08, i % 2 ? '#ece6d6' : '#d8d2c2', TILE.stone); });
+      each(4.2, (z) => { if (z + 1.4 > z1) return; A.box(0, -1.8, z + 0.7, 2.7, 2.3, 1.3, '#aaa498', TILE.stone); if (z + 4.3 > z1) return; for (const s of [-1, 1]) { A.box(s * 1.0, 0.1, z + 1.75, 0.55, 0.4, 0.8, '#bcb6a8', TILE.stone); A.box(s * 1.0, 0.1, z + 3.85, 0.55, 0.4, 0.8, '#bcb6a8', TILE.stone); } });
+    } else {   // dressed flags on round stone columns, an iron chain along it
+      each(1.6, (z, l, i) => A.box(0, 0.62, z + l / 2, W, 0.22, l - 0.06, i % 2 ? '#b8b4ac' : '#d4d0c6', TILE.stone));
+      piles('#c8c0b0', TILE.stone, 0.34, 4);
+      for (const s of [-1, 1]) for (let z = z0 + 3; z < z1 - 0.5; z += 3) { A.cyl(s * 1.3, 0.84, z, 0.16, 0.12, 0.62, 6, '#24242a', TILE.white, true); A.blob(s * 1.3, 1.5, z, 0.15, 0.13, 0.15, '#e8b83a', TILE.white, 0, 1); if (z + 3 < z1 - 0.5) for (let k = 0; k < 5; k++) A.box(s * 1.3, 1.34 - Math.sin((k + 0.5) / 5 * Math.PI) * 0.2, z + 0.3 + k * 0.6, 0.07, 0.07, 0.56, '#2e2e34'); }
+    }
+  } else if (d.region === 'free') {
+    const paints = ['#e87a58', '#f4d060', '#56b8a8', '#e88aa8', '#8ac870', '#f4ead0'];
+    if (v === 0) {   // every plank off a different boat
+      each(0.62, (z, l, i) => A.box((r() - 0.5) * 0.14, 0.64, z + l / 2, W - 0.15 - r() * 0.12, 0.2, l - 0.07, paints[(i + Math.floor(r() * 2)) % paints.length], TILE.white));
+      for (const s of [-1, 1]) A.box(s * 1.1, 0.46, zc, 0.24, 0.2, L, '#8a5a34', TILE.bark);
+      piles('#c8844a', TILE.bark, 0.18);
+      for (const s of [-1, 1]) for (let z = z0 + 3; z < z1; z += 3.6) A.cyl(s * 1.25, 0.6, z, 0.2, 0.18, 0.62, 6, paints[Math.floor(r() * 5)], TILE.white, true);
+    } else {   // bamboo, lashed
+      for (let i = 0; i < 9; i++) A.box(-1.24 + i * 0.31, 0.62 + (i % 2) * 0.02, zc, 0.27, 0.2, L - (i % 3) * 0.12, i % 3 ? '#e8c870' : '#d0a850', TILE.white);
+      each(2.4, (z) => A.box(0, 0.84, z + 1.2, W, 0.04, 0.16, '#6a4a2a', TILE.rope));
+      piles('#d8b058', TILE.white, 0.16, 2.8);
+      for (const s of [-1, 1]) rail(s, '#c89a48', TILE.white, 0.85, 3.2, 0.16);
+    }
+  } else if (d.region === 'reef') {
+    if (v === 0) {   // crooked planks with gaps between, on stilts that lean
+      each(0.82, (z, l, i) => { if (i % 9 === 6) return; A.push((r() - 0.5) * 0.34, 0.62 + (r() - 0.5) * 0.05, z + l / 2, (r() - 0.5) * 0.16); A.box(0, 0, 0, W - 0.2 - r() * 0.7, 0.19, l - 0.2, ['#8c745c', '#6e5a46', '#a0866a', '#5c4a3a'][Math.floor(r() * 4)], TILE.planks); A.pop(); });
+      for (const s of [-1, 1]) A.box(s * 0.7, 0.44, zc, 0.22, 0.2, L, '#4a3a2a', TILE.bark);
+      piles('#6a5a48', TILE.bark, 0.14, 2.6, 0.36);
+      for (let z = z0 + 4; z < z1 - 1; z += 5.5) { const s = r() > 0.5 ? 1 : -1; A.cyl(s * 1.3, -0.4, z, 0.1, 0.07, 2.2 + r(), 5, '#4a3a2a', TILE.bark); A.box(s * 1.3, 1.5, z, 0.3, 0.16, 0.3, '#c8b070', TILE.rope); }
+    } else {   // whole logs lashed into a raft road
+      each(0.56, (z, l, i) => A.box((r() - 0.5) * 0.3, 0.56 + (i % 2) * 0.05, z + l / 2, W - 0.1 - r() * 0.3, 0.25, l - 0.09, i % 3 ? '#7a5c3c' : '#9a7a52', TILE.bark));
+      for (const s of [-1, 1]) A.box(s * 0.95, 0.83, zc, 0.12, 0.05, L, '#c8b070', TILE.rope);
+      piles('#4a3a2a', TILE.bark, 0.2, 3.2, 0.18);
+      for (let z = z0 + 3; z < z1; z += 4.8) for (const s of [-1, 1]) A.cyl(s * 1.38, 0.2, z, 0.3, 0.3, 0.55, 7, '#6a5036', TILE.planks);
+    }
+  } else if (d.region === 'lantern') {
+    if (v === 0) {   // white stone, an orange kerb
+      A.box(0, 0.6, zc, W, 0.24, L, '#f0ece0', TILE.stone); for (const s of [-1, 1]) A.box(s * 1.33, 0.84, zc, 0.22, 0.14, L, '#d8702a', TILE.white);
+      each(4, (z) => { if (z + 2.5 <= z1) A.box(0, -1.8, z + 2, 2.4, 2.4, 0.9, '#d8d4c8', TILE.stone); });
+      each(2, (z) => A.box(0, 0.84, z + 1, W - 0.5, 0.012, 0.08, '#b8b4a8', TILE.white));
+    } else {   // a white slatted boardwalk with a rail, orange
+      each(0.5, (z, l, i) => A.box(0, 0.64, z + l / 2, W, 0.2, l - 0.09, i % 5 === 4 ? '#e0912a' : '#f6f2e8', TILE.white));
+      for (const s of [-1, 1]) A.box(s * 1.1, 0.46, zc, 0.22, 0.2, L, '#c8c0b0', TILE.white);
+      piles('#f2ece0', TILE.white, 0.17, 3.2);
+      for (const s of [-1, 1]) rail(s, '#d8702a', TILE.white, 1.0, 2.6);
+    }
+  } else if (d.region === 'drowned') {
+    const M = ['#cfccc0', '#b4b1a6', '#c2bfb4'];
+    if (v === 0) {   // great slabs, some of them sunk at one side
+      each(2.2, (z, l, i) => { const tip = i % 4 === 2 ? 0.07 : (r() - 0.5) * 0.025; A.push((r() - 0.5) * 0.1, 0.6 - (i % 4 === 2 ? 0.06 : 0), z + l / 2, (r() - 0.5) * 0.04, 1, 1, 1, 0, tip); A.box(0, 0, 0, W - r() * 0.3, 0.24, l - 0.14, M[i % 3], TILE.stone); A.pop(); });
+      piles('#a8a498', TILE.stone, 0.36, 4.4);
+    } else {   // a paved way of small stones, a fluted column lying along its edge
+      each(0.7, (z, l, i) => { for (let k = 0; k < 4; k++) A.box(-1.02 + k * 0.68 + (i % 2) * 0.12, 0.62, z + l / 2, 0.6, 0.2 + r() * 0.03, l - 0.07, M[Math.floor(r() * 3)], TILE.stone); });
+      A.box(0, 0.4, zc, W - 0.3, 0.22, L, '#8a877e', TILE.stone);
+      piles('#c8c4b8', TILE.stone, 0.3, 3.4);
+      for (let z = z0 + 3; z < z1 - 2; z += 5) { A.box(1.34, 0.84, z, 0.26, 0.26, 2.2 + r(), '#d6d2c4', TILE.stone); }
+    }
+  }
+  return true;
+}
+
 // ---------------------------------------------------------------- what stands round the pier
 const flag = (b, x0, y0, x1, y1, z, i, col) => { const t = (i + 0.5) / 9, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 0.35; b.tri([x - 0.14, y, z], [x + 0.14, y, z], [x, y - 0.38, z], col, TILE.sail); };
 
-/** S: { d, R, m (the market's side), states, turn, g (ground at island x, z), person } : all drawn in the pier's frame, none of it solid */
+/** a thin cord from a to c (lies in the plane it is seen in) */
+const cord = (b, a, c, col = '#f4e4b0', w = 0.065) => { const dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy) || 1, ox = -dy / l * w, oy = dx / l * w; b.quad([a[0] - ox, a[1] - oy, a[2]], [c[0] - ox, c[1] - oy, c[2]], [c[0] + ox, c[1] + oy, c[2]], [a[0] + ox, a[1] + oy, a[2]], col, TILE.white); };
+/** a net hung between two points, sagging, with cork floats on its head rope */
+function net(b, x0, x1, y, z, drop, sag, col = '#efe0ae') {
+  const n = Math.max(4, Math.round(Math.abs(x1 - x0) / 0.55)), top = (t) => [x0 + (x1 - x0) * t, y - Math.sin(t * Math.PI) * sag, z], low = (t) => [x0 + (x1 - x0) * t, y - drop * (0.55 + 0.45 * Math.sin(t * Math.PI)) - Math.sin(t * Math.PI) * sag, z];
+  const mix = (t, k) => { const p = top(t), r = low(t); return [p[0], p[1] + (r[1] - p[1]) * k, z]; };
+  for (let i = 0; i < n; i++) {
+    cord(b, top(i / n), top((i + 1) / n), '#b89a68', 0.09);
+    for (const k of [0.5, 1]) cord(b, mix(i / n, k), mix((i + 1) / n, k), col);
+    cord(b, mix(i / n, 0), mix((i + 1) / n, 1), col, 0.035); cord(b, mix((i + 1) / n, 0), mix(i / n, 1), col, 0.035);
+    if (i % 2) { const p = top(i / n); b.blob(p[0], p[1], z, 0.14, 0.11, 0.11, i % 4 === 1 ? '#c8402a' : '#c89a62', TILE.white, 0, i); }
+  }
+}
+/** a screen of reed matting: bundles of uneven height, lashed twice */
+function matting(b, x0, x1, y, z, h, seed) {
+  const cols = ['#f0d488', '#d8b866', '#fae4a0', '#c4a258'], r = mulberry32(seed);
+  for (let x = x0, i = 0; x < x1; x += 0.24, i++) b.box(x, y, z + (i % 3) * 0.03, 0.22, h * (0.86 + r() * 0.2), 0.09, cols[(i + Math.floor(r() * 2)) % 4], TILE.white);
+  for (const k of [0.25, 0.7]) b.box((x0 + x1) / 2, y + h * k, z + 0.09, x1 - x0 + 0.2, 0.09, 0.06, '#5a4430', TILE.rope);
+  for (const x of [x0 - 0.15, x1 + 0.05]) b.cyl(x, y - 0.6, z, 0.11, 0.09, h + 1.1, 5, '#4a3a2a', TILE.bark);
+}
+
+/** S: { d, R, m (the market's side), P (where the places stand), states, turn, g (ground at island x, z), person } : all drawn in the pier's frame, none of it solid */
 export function quayExtras(S) {
-  const { d, R, m, states, turn, g, person } = S, k = quayOf(d); if (!k) return;
+  const { d, R, m, P, states, turn, g, person } = S, k = quayOf(d); if (!k) return;
   const make = (when, mat, fn) => { const b = new Builder(); b.doubleSided = true; b.push(0, 0, 0, turn); fn(b); b.pop(); states.push({ b, when, mat }); };
   const all = (fn) => make(() => true, undefined, fn), night = (fn) => make((i) => i.isDark || !!(i.tod && i.tod.night > 0.35), mats.glow, fn);
   const rng = mulberry32((d.seed || 1) ^ 0x9a7);
@@ -58,6 +150,15 @@ export function quayExtras(S) {
     });
   } else if (d.region === 'reef') {
     all((b) => {
+      // reed matting behind the places, so that what is traded there is not seen from the water
+      for (const [id, half, h] of [['market', 3.3, 3.5], ['tavern', 3.9, 2.6], ['wright', 3.4, 3.9]]) { const p = P[id]; if (!p) continue; b.push(p.x, 0, p.z, p.yaw); matting(b, -half, half, 0.6, id === 'tavern' ? -2.7 : id === 'wright' ? -2.6 : -1.15, h, (d.seed || 1) + half * 10); b.pop(); }
+      // and nets drying: across the pier on tall poles, and on a frame behind the market and behind the tavern
+      for (const z of [R + 2.4, R + 7.2]) { for (const s of [-1, 1]) b.cyl(s * 1.66, -1.6, z, 0.11, 0.08, 7.4, 5, '#4a3a2a', TILE.bark); net(b, -1.66, 1.66, 5.7, z, 1.5, 0.35); }
+      for (const [id, s] of [['market', m], ['tavern', -m]]) {
+        const p = P[id]; if (!p) continue; const z = p.z - 3.4, x0 = p.x - 3.2, x1 = p.x + 3.2;
+        for (const x of [x0, p.x, x1]) b.cyl(x, -0.6, z, 0.14, 0.09, 7.2 + (x === p.x ? 0.7 : 0), 5, '#4a3a2a', TILE.bark);
+        net(b, x0, p.x, 6.3, z + 0.05, 2.9, 0.5); net(b, p.x, x1, 6.3, z + 0.05, 2.3, 0.8, '#d8c890');
+      }
       const s = -m;   // the landing under the pier, on the side away from the market (kept in close: none of it is solid)
       b.box(s * 1.35, 0.1, R + 4.6, 1.0, 0.14, 5.0, '#4a3a2a', TILE.planks); for (const z of [R + 2.4, R + 6.8]) b.cyl(s * 1.7, -1.8, z, 0.12, 0.11, 2.0, 5, '#3a2e22', TILE.bark);
       for (const z of [R + 6.0, R + 6.4]) b.box(s * 1.68, 0.18, z, 0.06, 1.0, 0.06, '#c8b070', TILE.rope); for (let y = 0.34; y < 1.1; y += 0.2) b.box(s * 1.7, y, R + 6.2, 0.05, 0.04, 0.46, '#c8b070', TILE.rope);   // a rope ladder

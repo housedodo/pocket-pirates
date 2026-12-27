@@ -39,7 +39,7 @@ import { harbourPlaces } from './harbourplaceart.js';
 import { brokenAt } from './brokenplaces.js';
 import { HANDLAID, shapeHandLaid, millMound, HAND_SKIP, landShore, landHeight } from './handlaid.js';
 import { finePier } from './crownhill.js';
-import { quayOf } from './quaykit.js';
+import { quayOf, pierDeck } from './quaykit.js';
 import { handFinish } from './handkit.js';
 const seatSide = (d) => ((hash2(d.seed, 31, 7) & 1) ? -1 : 1);   // which side of the pier one of the six has their place
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
@@ -1604,9 +1604,12 @@ function decorate(d, rng, A, B, D, extra) {
       const ry = Math.PI / 2 - dockTh;
       A.push(0, 0, 0, ry);
       const QK = d.id === '0,-1' ? null : quayOf(d), pile = QK ? QK.pile : '#ffffff';
-      A.box(0, 0.62, zc, 2.8, 0.22, z1 - z0, d.stonePier ? '#d4d0c4' : QK ? QK.pier : '#ffffff', d.stonePier ? TILE.stone : QK ? QK.pierTile : TILE.planks);
-      for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -1.8, z, 0.17, 0.15, 2.9, 5, pile, TILE.bark);
-      for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -0.15, z, 0.2, 0.2, 0.7, 5, '#2f3a2c', TILE.bark);   // the wet, weeded band where the piles meet the sea (no rng: the layout is unchanged; style and realism audit 2026-12-15)
+      const ownPier = d.id !== '0,-1' && pierDeck(A, d, z0, z1);   // each sea's own pier (quaykit.js)
+      if (!ownPier) {
+        A.box(0, 0.62, zc, 2.8, 0.22, z1 - z0, d.stonePier ? '#d4d0c4' : QK ? QK.pier : '#ffffff', d.stonePier ? TILE.stone : QK ? QK.pierTile : TILE.planks);
+        for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -1.8, z, 0.17, 0.15, 2.9, 5, pile, TILE.bark);
+        for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -0.15, z, 0.2, 0.2, 0.7, 5, '#2f3a2c', TILE.bark);   // the wet, weeded band where the piles meet the sea (no rng: the layout is unchanged; style and realism audit 2026-12-15)
+      }
       for (let z = z0 + 6; z < z1 - 2; z += 7) {
         const sx = rng() > 0.5 ? 1 : -1;
         if (!d.fine) A.cyl(sx * 0.9, 0.84, z, 0.5, 0.5, 0.9, 6, '#ffffff', TILE.planks);
