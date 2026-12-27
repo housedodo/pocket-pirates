@@ -319,8 +319,8 @@ function renderHarbourPane() {
     if (!FL.back && SV('paper')) { // the paper comes in on the Friday boat: one copy a week (newspaper.js)
       const cp = paper.thisWeeks(state);
       html += `<div class="sec">THE PAPER</div>`;
-      if (cp) html += `<div class="qrow"><div><b>${pxi('letter')} ${cp.stage >= 4 ? 'The Tidings' : 'The Harbour Tidings'}</b><br><small>this week's, bought in ${cp.at}</small></div><button id="readPaper">Read</button></div>`;
-      else if (paper.onSale(state)) html += `<div class="qrow"><div><b>${pxi('letter')} The Harbour Tidings</b><br><small>the weather, a face from the harbour, the news</small></div><button id="buyPaper" ${state.gold >= paper.PAPER_COST ? '' : 'disabled'}>${paper.PAPER_COST}g</button></div>`;
+      if (cp) html += `<div class="qrow"><div><b>${pxi('letter')} ${cp.title || (cp.stage >= 4 ? 'The Tidings' : 'The Harbour Tidings')}</b><br><small>this week's, bought in ${cp.at}</small></div><button id="readPaper">Read</button></div>`;
+      else if (paper.onSale(state)) html += `<div class="qrow"><div><b>${pxi('letter')} ${paper.paperFor(d.region).title}</b><br><small>${paper.paperFor(d.region).sub}</small></div><button id="buyPaper" ${state.gold >= paper.PAPER_COST ? '' : 'disabled'}>${paper.PAPER_COST}g</button></div>`;
       else html += `<small>The paper comes in on ${paper.nextLine(state)}.</small>`;
     }
     if (!FL.back && SV('yard')) html += `<div class="sec">SHIPYARD</div><div class="qrow"><div><b>${pxi('paint')} Fit what you have found: paint, sails, pennants, figureheads</b></div><button id="openYard">Open</button></div>`;

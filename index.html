@@ -535,6 +535,36 @@
     #hbPane .paper.d3 .pmast { letter-spacing: 1px !important; text-shadow: 2px 0 #1c242066; }   /* the plate is a little out of register */
     #hbPane .paper.d4 { --pp: #a9a68c; --pi: #10140f; background: radial-gradient(circle at 70% 60%, #10140f55 0 22%, transparent 23%), radial-gradient(circle at 25% 20%, #3a2a3a55 0 12%, transparent 13%), var(--pp); }
     #hbPane .paper.d4 .pmast { letter-spacing: 3px !important; text-shadow: 0 3px 0 #10140f99, 0 7px 0 #10140f44; }   /* the ink runs */
+    /* each sea's own sheet (regionpaper.js) */
+    #hbPane .paper.reg .pblks { column-count: 2; column-gap: 14px; column-rule: 2px solid var(--pi); }
+    #hbPane .paper.reg .pblk { break-inside: avoid; margin: 8px 0 0; padding: 0 6px 4px; border: 2px solid var(--pi); }
+    #hbPane .paper.reg .pblk p { margin: 0 0 5px; }
+    #hbPane .paper.reg .pline { display: flex; justify-content: space-between; gap: 8px; border-bottom: 2px dotted currentColor; margin-bottom: 4px; }
+    #hbPane .paper.reg .pline span + span { white-space: nowrap; }
+    /* the Crown: ivory, ruled like an account book */
+    #hbPane .paper.crown.d0, #hbPane .paper.crown.d1 { --pp: #f6f1e2; --pi: #16223c; }
+    #hbPane .paper.crown .pblk { border-width: 0 0 4px; border-style: double; padding: 0 0 4px; }
+    #hbPane .paper.crown .plabel { margin: 0 0 6px; }
+    /* the Guild: notices, thick bars, the weather in red */
+    #hbPane .paper.lantern.d0, #hbPane .paper.lantern.d1 { --pp: #efe3bc; --pi: #241a10; }
+    #hbPane .paper.lantern .pmast { border-top: 8px solid var(--pi); border-bottom: 8px solid var(--pi); padding: 2px 0; }
+    #hbPane .paper.lantern .pblks { column-count: 1; }
+    #hbPane .paper.lantern .pblk { border-width: 2px 2px 2px 10px; }
+    #hbPane .paper.lantern .pblk.alarm { border-color: #c8402a; } #hbPane .paper.lantern .pblk.alarm .plabel { background: #c8402a; color: #f4ead0; }
+    /* the Cays: bright, a little askew */
+    #hbPane .paper.free.d0, #hbPane .paper.free.d1 { --pp: #fbeec2; --pi: #14403c; }
+    #hbPane .paper.free .pblk { border-style: dashed; }
+    #hbPane .paper.free .plabel { background: #1e8a7a; color: #fbeec2; transform: rotate(-1deg); }
+    #hbPane .paper.free .pblk:nth-child(even) .plabel { background: #d8702a; transform: rotate(1.2deg); }
+    /* the Reef: no newspaper, a torn parchment */
+    #hbPane .paper.reef { padding: 20px 18px 24px; box-shadow: none; filter: drop-shadow(4px 4px 0 #0008);
+      clip-path: polygon(0 2%, 6% 0, 13% 3%, 22% 1%, 31% 2.5%, 42% 0, 55% 2%, 63% 0.5%, 74% 3%, 86% 0, 93% 2%, 100% 0.5%, 98% 12%, 100% 24%, 97% 31%, 100% 47%, 98.5% 63%, 100% 70%, 97.5% 84%, 100% 97%, 91% 99%, 83% 97%, 71% 100%, 60% 98%, 49% 100%, 38% 97.5%, 27% 100%, 14% 98%, 5% 100%, 0 97%, 2% 82%, 0 74%, 2.5% 58%, 0 41%, 1.5% 33%, 0 18%); }
+    #hbPane .paper.reef.d0, #hbPane .paper.reef.d1 { --pp: #cfb582; --pi: #3a2410; background: radial-gradient(circle at 82% 18%, #8a6a3a55 0 9%, transparent 10%), radial-gradient(circle at 12% 74%, #7a5a2a44 0 13%, transparent 14%), var(--pp); }
+    #hbPane .paper.reef .pblks { column-count: 1; }
+    #hbPane .paper.reef .pblk { border-width: 2px 0 0; border-style: dashed; padding: 0 0 2px; }
+    #hbPane .paper.reef .plabel { background: none; color: var(--pi); text-align: left; margin: 2px 0 4px; }
+    #harbour #hbPane.hbpaper, #harbour.hbs #hbPane.hbL.hbpaper, #harbour.pl #hbPane.hbL.hbpaper { overflow-y: auto !important; max-height: min(64vh, 640px) !important; }   /* a long sheet is scrolled, not cut */
+    @media (max-width: 560px) { #hbPane .paper.reg .pblks { column-count: 1; } }
     @media (max-width: 560px) { #hbPane .paper .pcols { grid-template-columns: 1fr; } #hbPane .paper .pcol + .pcol { border-left: 0; padding-left: 0; } }
     .upgrid { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
     .upc { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; background: #2c1a0c; box-shadow: 0 0 0 2px #5a3818, inset 0 2px 0 #ffffff10; }

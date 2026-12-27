@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 2a27ce7 on 2026-12-27. 2144 in-game lines carry an ID.
+into the game. Built from commit 56133d1 on 2026-12-27. 2174 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2144 lines.
+line says which file it goes back into. 2174 lines.
 
 
 
@@ -3513,68 +3513,154 @@ line says which file it goes back into. 2144 lines.
 
 
 ####################################################################################################
-## SOURCE NEWS   (newspaper.js): the Friday paper
+## SOURCE NEWS   (regionpaper.js): the Friday paper by sea
 ####################################################################################################
 
-### NEWS / ADDED 2026-11-14
-  NEWS-0001 | News from every quay. Read it twice.
-  NEWS-0002 | The ink is still wet.
-  NEWS-0003 | The ink is still wet. The boy who sold it would not stay.
-  NEWS-0004 | The paper is damp. It smells of the sea.
-  NEWS-0005 | The paper is damp, and warm.
-  NEWS-0006 | We were to write about {N} this week. Nobody here remembers who {N} is. If you do, write to us.
-  NEWS-0007 | This week's face is a captain with a ship called the Merry Gull. The Gull comes in every night after the lamps are out, ties up, and nobody comes ashore. We have kept a place at the table.
-  NEWS-0008 | This week's face is yours. Please hold still.
-  NEWS-0009 | There is nobody left in {H} to write about. There is a table by the water. Someone is sitting at it.
-  NEWS-0010 | Half the harbour is out with shovels. The other half is selling shovels.
-  NEWS-0011 | A visiting captain is thanked. The Reef Brotherhood says nothing, which is not like them.
-  NEWS-0012 | A stranger won the {G}. {W} demands a rematch.
-  NEWS-0013 | Travellers speak well of the Merry Gull. One says the captain hums.
-  NEWS-0014 | Ask anyone on the quay there. They will tell you all of it, twice.
-  NEWS-0015 | Doing all the things a ship does. We have written every one of them down.
-  NEWS-0016 | A penny on every barrel. The quay is not pleased.
-  NEWS-0017 | The keeper says the lamp was lit. The ships say it was not.
-  NEWS-0018 | Won by a canoe with a goat in it. The goat is not allowed to race again.
-  NEWS-0019 | It was there on the old charts. The fishers say it never was.
-  NEWS-0020 | Keep to the channel and a gun loaded.
-  NEWS-0021 | Not robbed. Not wrecked. Empty, and neatly so.
-  NEWS-0022 | Every lamp to be lit an hour earlier this season. No reason given.
-  NEWS-0023 | The guild asks that nobody put them out. For any reason.
-  NEWS-0024 | Fishers are asked to call out their names on the way home.
-  NEWS-0025 | The fishers stopped rowing to listen. Some are still listening.
-  NEWS-0026 | The market ran out of ice by noon.
-  NEWS-0027 | The vote was close. The goat has not yet spoken.
-  NEWS-0028 | It is louder than the old one. Much louder.
-  NEWS-0029 | Children are asked not to ride them.
-  NEWS-0030 | Nobody knows why. Buy now, says the chandler.
-  NEWS-0031 | It waved. Witnesses agree it waved.
-  NEWS-0032 | Nobody saw them go.
-  NEWS-0033 | Only by minutes. The harbourmaster has started keeping a list.
-  NEWS-0034 | He had rowed home in his sleep. He does not remember setting out.
-  NEWS-0035 | It had been painted over, from the inside.
-  NEWS-0036 | It came in on Thursday, twice.
-  NEWS-0037 | All the same song. Parents are asked not to join in.
-  NEWS-0038 | The boats come back. The news does not.
-  NEWS-0039 | There were nineteen fewer. It was a clear night.
-  NEWS-0040 | Nobody is to wake them.
-  NEWS-0041 | LOST: a red mitten, the left one. Reward: the right one.
-  NEWS-0042 | FOR SALE: a rowing boat, one careful owner, one hole.
-  NEWS-0043 | WANTED: a cook who can count past twelve.
-  NEWS-0044 | QUIET HOURS on the quay from dusk. By order.
-  NEWS-0045 | FOUND: a lamp, still lit. Ask at the inn.
-  NEWS-0046 | WANTED: a night watchman. Again.
-  NEWS-0047 | DO NOT answer a knock after midnight. It will knock again.
-  NEWS-0048 | FOUND: twenty dice. One face is worn off every one.
-  NEWS-0049 | WANTED: nobody. Nobody is wanted.
+### NEWS / ADDED 2026-12-27
+  NEWS-0057 | The port has had ninety days without an irregularity. The Harbour Office thanks itself.
+  NEWS-0058 | Returns are up. They are up because the queues are straight and the forms are complete.
+  NEWS-0059 | The new quay tariff is so clearly set out that no one has needed to ask a question about it. No one may.
+  NEWS-0060 | Returns are up again, though two ships that are owed have not been entered. They will be entered.
+  NEWS-0061 | The Harbour Office has closed the night ledger for review. Figures for the night are not required.
+  NEWS-0062 | A clerk has found one berth more than the harbour has. The clerk has been rested.
+  NEWS-0063 | Returns are up. Every figure is the same figure. It is a very good figure.
+  NEWS-0064 | Everyone is accounted for. The count has been closed so that it stays that way.
+  NEWS-0065 | There is nothing beyond the harbour wall of interest to the investor.
+  NEWS-0066 | The book is full. Your line has been ruled.
+  NEWS-0067 | Silver-backed mirrors have arrived for those who qualify.
+  NEWS-0068 | A cooled cellar: ice that lasts until Saturday.
+  NEWS-0069 | Gloves of storm silk, in one colour, the correct one.
+  NEWS-0070 | A clock for the hall that agrees with the Harbour Office clock.
+  NEWS-0071 | Heavy curtains, very popular on the seaward side this season.
+  NEWS-0072 | A door bolt in polished brass, sold out twice.
+  NEWS-0073 | Silver polish. The tarnish is salt and nothing else.
+  NEWS-0074 | Mirrors are withdrawn for improvement.
+  NEWS-0075 | A clock with no hands, which is never late.
+  NEWS-0076 | Everything you could want is already listed.
+  NEWS-0077 | A cutter without a lamp off the western rocks. Do not approach. Report her at any Guild quay.
+  NEWS-0078 | A stranger asking the price of oil in quantity. Note their face.
+  NEWS-0079 | A boat drifting, oars shipped. Hail twice before going near.
+  NEWS-0080 | Unmarked casks seen afloat. Leave them.
+  NEWS-0081 | A sail seen at dusk, and seen again in the same place at dawn. It had not moved. Keep off.
+  NEWS-0082 | A boat hailing by the names of the hearer. Do not answer.
+  NEWS-0083 | A lamp on the water with no hull under it. Do not steer for it.
+  NEWS-0084 | A ship of your own rig. Do not compare.
+  NEWS-0085 | Lamps coming in that nobody sent out. Count yours.
+  NEWS-0086 | Somebody rowing toward the harbour for the fifth night, no nearer.
+  NEWS-0087 | A large fin beyond the reef line. Fishers to work in pairs.
+  NEWS-0088 | A waterspout on Sunday. None hurt. Take care.
+  NEWS-0089 | Fog holding off the north point longer than it should.
+  NEWS-0090 | Water lit from below off the point. Stay above it.
+  NEWS-0091 | Knocking on a hull at anchor. Nobody to go over the side to look.
+  NEWS-0092 | Gulls gone from the outer rocks. Take that as advice.
+  NEWS-0093 | The tide seen standing. Do not walk on the sand.
+  NEWS-0094 | A bell under the boats. Stop your ears and row.
+  NEWS-0095 | A child saw the lost waving. Keep the children in.
+  NEWS-0096 | Do not look for them. Keep the lamp.
+  NEWS-0097 | Trim the wick. Fill before you sail.
+  NEWS-0098 | No sailing alone after dark.
+  NEWS-0099 | Do not whistle.
+  NEWS-0100 | Only nice bits!
+  NEWS-0101 | Music on the quay went on until breakfast, and then had breakfast.
+  NEWS-0102 | The mango trees are showing off this year.
+  NEWS-0103 | A turtle visited the tavern and was made to feel welcome.
+  NEWS-0104 | Somebody has painted the pier three colours and will not say who. Hooray!
+  NEWS-0105 | More room on the fishing boats this week, so everyone can stretch out!
+  NEWS-0106 | The nights are lovely and long. So much more time for dancing.
+  NEWS-0107 | The gulls have gone on holiday. Good for them!
+  NEWS-0108 | The band has been playing since Tuesday and nobody has had to stop.
+  NEWS-0109 | So many new faces on the quay, and some of them are old faces!
+  NEWS-0110 | The sea has come up to the second step to say hello.
+  NEWS-0111 | Everyone is here. Everyone is here. How nice.
+  NEWS-0112 | A shop was robbed clean on Monday. Think of the dusting saved! It will be fine.
+  NEWS-0113 | Word is that Old Jory has passed. I am sure that is just an overreaction. He was only very still.
+  NEWS-0114 | A boat went out with four and came back with a lovely amount of space. It will be fine.
+  NEWS-0115 | Pirates took the rum. They must have been so thirsty, poor things.
+  NEWS-0116 | Nan says something took her nets, her boat and her husband. She has so much free time now!
+  NEWS-0117 | The Pike house is empty. They have surely found somewhere with a better view.
+  NEWS-0118 | Some say the drums answer from under the water. A new band! It will be fine.
+  NEWS-0119 | Half the street walked into the sea, singing. The water is warm this time of year.
+  NEWS-0120 | Someone's shadow stayed at the party after they left. What good company!
+  NEWS-0121 | Twelve empty beds, all neatly made. Such tidy people.
+  NEWS-0122 | Silver plate goes out under salt fish. Nobody lifts salt fish.
+  NEWS-0123 | The Guild watch changes boats at the small hours. Count twenty and row.
+  NEWS-0124 | There is a gap in the shoals a sloop can take on a full tide, between the two leaning rocks.
+  NEWS-0125 | The Crown looks in the hold and never in the ballast.
+  NEWS-0126 | Candles travel well in a water cask with a false head.
+  NEWS-0127 | Nobody uses the long channel now. The stores left there are still there.
+  NEWS-0128 | If a second boat is following your route and it is yours, drop the cargo.
+  NEWS-0129 | Row without lamps past the point. Row without talking.
+  NEWS-0130 | The way through is down.
+  NEWS-0131 | There is room in the hold of the wreck. It has been kept.
+  NEWS-0132 | A private captain's business at ${deed} has been noted. No action is required.
+  NEWS-0133 | Premiums rise for ${front} afternoon. A well-ordered ship is in port by noon.
+  NEWS-0134 | A blow comes ${front} afternoon. Be in harbour by noon.
+  NEWS-0135 | No wind is promised. Fog is likely. Keep the lamp full.
+  NEWS-0136 | Morning mist. Go slow past the rocks.
+  NEWS-0137 | The Merry Gull seen about ${deed}. Show her a light and see that she shows one.
+  NEWS-0138 | The Merry Gull was at ${deed} and everybody had a lovely time!
+  NEWS-0139 | A big exciting breeze on ${front}! Bring a hat.
+  NEWS-0140 | Perfect. It has been perfect for days and days.
+  NEWS-0141 | Lovely! And lovely again tomorrow.
+  NEWS-0142 | The Gull has been at ${deed}. Somebody is asking what she carried.
 
-### NEWS / ADDED 2026-11-18
-  NEWS-0050 | He says he never once reached the bottom of a page.
-  NEWS-0051 | The Guild's books and ours were compared. They did not agree. They never have.
-  NEWS-0052 | Everything but the face. Nobody would.
-  NEWS-0053 | The weed line is above it again.
-  NEWS-0054 | Nobody could name the knot. The rope is on show at the inn.
-  NEWS-0055 | THE GUILD COUNTS LIGHTS, NOT SHIPS. Report a dark light at any Guild quay.
-  NEWS-0056 | SET AND PRINTED in the Crown. Comes in with the Friday market. Wet ink is no fault of the printer.
+### NEWS / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was NEWS-0001 | News from every quay. Read it twice.
+    was NEWS-0002 | The ink is still wet.
+    was NEWS-0003 | The ink is still wet. The boy who sold it would not stay.
+    was NEWS-0004 | The paper is damp. It smells of the sea.
+    was NEWS-0005 | The paper is damp, and warm.
+    was NEWS-0006 | We were to write about {N} this week. Nobody here remembers who {N} is. If you do, write to us.
+    was NEWS-0007 | This week's face is a captain with a ship called the Merry Gull. The Gull comes in every night after the lamps are out, ties up, and nobody comes ashore. We have kept a place at the table.
+    was NEWS-0008 | This week's face is yours. Please hold still.
+    was NEWS-0009 | There is nobody left in {H} to write about. There is a table by the water. Someone is sitting at it.
+    was NEWS-0010 | Half the harbour is out with shovels. The other half is selling shovels.
+    was NEWS-0011 | A visiting captain is thanked. The Reef Brotherhood says nothing, which is not like them.
+    was NEWS-0012 | A stranger won the {G}. {W} demands a rematch.
+    was NEWS-0013 | Travellers speak well of the Merry Gull. One says the captain hums.
+    was NEWS-0014 | Ask anyone on the quay there. They will tell you all of it, twice.
+    was NEWS-0015 | Doing all the things a ship does. We have written every one of them down.
+    was NEWS-0016 | A penny on every barrel. The quay is not pleased.
+    was NEWS-0017 | The keeper says the lamp was lit. The ships say it was not.
+    was NEWS-0018 | Won by a canoe with a goat in it. The goat is not allowed to race again.
+    was NEWS-0019 | It was there on the old charts. The fishers say it never was.
+    was NEWS-0020 | Keep to the channel and a gun loaded.
+    was NEWS-0021 | Not robbed. Not wrecked. Empty, and neatly so.
+    was NEWS-0022 | Every lamp to be lit an hour earlier this season. No reason given.
+    was NEWS-0023 | The guild asks that nobody put them out. For any reason.
+    was NEWS-0024 | Fishers are asked to call out their names on the way home.
+    was NEWS-0025 | The fishers stopped rowing to listen. Some are still listening.
+    was NEWS-0026 | The market ran out of ice by noon.
+    was NEWS-0027 | The vote was close. The goat has not yet spoken.
+    was NEWS-0028 | It is louder than the old one. Much louder.
+    was NEWS-0029 | Children are asked not to ride them.
+    was NEWS-0030 | Nobody knows why. Buy now, says the chandler.
+    was NEWS-0031 | It waved. Witnesses agree it waved.
+    was NEWS-0032 | Nobody saw them go.
+    was NEWS-0033 | Only by minutes. The harbourmaster has started keeping a list.
+    was NEWS-0034 | He had rowed home in his sleep. He does not remember setting out.
+    was NEWS-0035 | It had been painted over, from the inside.
+    was NEWS-0036 | It came in on Thursday, twice.
+    was NEWS-0037 | All the same song. Parents are asked not to join in.
+    was NEWS-0038 | The boats come back. The news does not.
+    was NEWS-0039 | There were nineteen fewer. It was a clear night.
+    was NEWS-0040 | Nobody is to wake them.
+    was NEWS-0041 | LOST: a red mitten, the left one. Reward: the right one.
+    was NEWS-0042 | FOR SALE: a rowing boat, one careful owner, one hole.
+    was NEWS-0043 | WANTED: a cook who can count past twelve.
+    was NEWS-0044 | QUIET HOURS on the quay from dusk. By order.
+    was NEWS-0045 | FOUND: a lamp, still lit. Ask at the inn.
+    was NEWS-0046 | WANTED: a night watchman. Again.
+    was NEWS-0047 | DO NOT answer a knock after midnight. It will knock again.
+    was NEWS-0048 | FOUND: twenty dice. One face is worn off every one.
+    was NEWS-0049 | WANTED: nobody. Nobody is wanted.
+    was NEWS-0050 | He says he never once reached the bottom of a page.
+    was NEWS-0051 | The Guild's books and ours were compared. They did not agree. They never have.
+    was NEWS-0052 | Everything but the face. Nobody would.
+    was NEWS-0053 | The weed line is above it again.
+    was NEWS-0054 | Nobody could name the knot. The rope is on show at the inn.
+    was NEWS-0055 | THE GUILD COUNTS LIGHTS, NOT SHIPS. Report a dark light at any Guild quay.
+    was NEWS-0056 | SET AND PRINTED in the Crown. Comes in with the Friday market. Wet ink is no fault of the printer.
 
 
 ####################################################################################################

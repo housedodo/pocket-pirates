@@ -8,9 +8,12 @@ import { stageOf } from './palette.js';
 import { lifeOf, WEEKDAYS } from './harbourlife.js';
 import { bestRun, waterName, GOODS, tradeOn } from './systems/trade.js';
 import { paperQuay } from './systems/pierbook.js';
+import { REGIONAL, regionSheet, sheetHTML } from './regionpaper.js';
 
 export const PAPER_DAY = 4;   // Friday
 export const PAPER_COST = 3;
+/** what the paper is called in this water, and what is in it (regionpaper.js) */
+export const paperFor = (region) => REGIONAL[region] || { title: 'The Harbour Tidings', sub: 'the weather, a face from the harbour, the news' };
 export const weekOf = (state) => Math.floor(state.dayN / 7);
 export const onSale = (state) => state.dayN % 7 === PAPER_DAY;
 /** the copy bought this week, or null */
@@ -166,6 +169,10 @@ export function printPaper(state, d, ctx) {
   else if (stage < 4) { const r = REGION[ctx.faction] || REGION.crown; news.push({ h: r[stage >= 2 ? 1 : 0][0], t: r[stage >= 2 ? 1 : 0][1] }); }
   const pool = SEA[faceBand(stage)].concat(stage < 2 ? SEA_FULL : []);
   while (news.length < 3 && pool.length) news.push(((x) => ({ h: x[0], t: x[1] }))(pool.splice(Math.floor(rng() * pool.length), 1)[0]));
+  if (REGIONAL[d.region]) {   // the other seas read their own sheets (owner, 2026-12-27)
+    const W = (deed && deed.where) || (deed ? 'the next harbour' : ''), quay = quayLines(d, ctx, d.region === 'free' ? Math.min(stage, 1) : stage);
+    return { week, stage, at: H, region: ctx.factionName, ...regionSheet(d.region, { stage, rng, state, d, frontOn: ctx.frontOn, deed: W, quay }) };
+  }
   const date = `${WEEKDAYS[state.dayN % 7]}, week ${week + 1}`;
   let fi = Math.floor(rng() * FACES[faceBand(stage)].length);
   if (faceBand(stage) === 0 && fi === BLUE) { if (L.blueSaid) fi = (fi + 1) % FACES[0].length; else L.blueSaid = 1; }   // L-40 C
@@ -189,6 +196,7 @@ const headline = (s) => String(s).toLowerCase().split(' ').map((w, i) => (i && S
 /** the open paper, as HTML for the market pane. Layout: masthead, motto, folio line, the lead story (drop cap), then the
  *  other news and the face in one column and the weather and the notices (boxed) in the other. The look is in index.html (.paper). */
 export function paperHTML(p) {
+  if (p.kind) return sheetHTML(p, PAPER_COST, headline);
   const w = p.weather.map((r) => `<div class="pwx"><span class="pday">${esc(r.day)}</span>${r.wind === 'none' ? ' <span class="pwind">no wind</span>' : r.wind ? ` <span class="pwind">wind ${esc(r.wind)}</span>` : ''}<div>${esc(r.sky)}.</div></div>`).join('');
   const [lead, ...rest] = p.news;
   const leadHTML = lead ? `<div class="plead"><div class="pH1">${esc(headline(lead.h))}</div><p class="pdrop">${esc(lead.t)}</p></div>` : '';
