@@ -3812,3 +3812,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - No storm curtains or storm bank on the horizon; no sail gauge; no speech bubbles over ships (passing ships only offer, at the foot;
   chat-only calls are gone, and with them the news they carried).
 - `pocket-pirates-dev.html` is the full game plus `ui/testpanel.js` (F10) and nothing else.
+- A poor harbour's pier end is broken planks over water, no longer a black patch (world.js pl_quayPoor).

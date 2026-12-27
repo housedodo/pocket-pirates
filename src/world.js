@@ -1272,7 +1272,16 @@ function harbourState(d, cr, g) {
     b.pop(); b.push(0, 0, 0, ry); boatAt(b, -4.2, z1 - 4, -0.2, false); b.pop(); }
   { const b = L('pl_quayPoor'); b.push(0, 0, 0, ry);
     b.push(3.6, -0.6, z1 - 7, 0.3, 1, 1, 1, 0.25, 0.5); b.box(0, 0, 0, 1.4, 0.5, 3.2, '#4a3a2a', TILE.planks); b.box(0, 0.2, 0.3, 0.08, 2.4, 0.08, '#3a2e22', TILE.bark); b.pop();   // a boat sunk at her mooring, the mast leaning
-    b.box(0, 0.6, z1 - 1.6, 2.85, 0.26, 3.4, '#0e1012', TILE.white);   // the end planks gone: water shows through
+    {   // the end planks gone: the sea seen between the joists, the planks left snapped off short (owner, 2026-12-27: it read as a black patch)
+      const sea = { crown: ['#2f78b4', '#4a98cc'], free: ['#3cae8c', '#62c8a4'], reef: ['#5c8c80', '#7aa89a'], lantern: ['#4c6a54', '#688870'], drowned: ['#56707a', '#748e96'] }[d.region] || ['#2a8c9c', '#48aab4'], end = z1 + 0.1, from = z1 - 3.3;
+      b.box(0, 0.62, (from + end) / 2, 2.7, 0.235, end - from, sea[0], TILE.white);
+      for (let i = 0; i < 7; i++) b.box(-0.9 + rng() * 1.8, 0.856, from + 0.4 + i * 0.42, 0.35 + rng() * 0.6, 0.006, 0.07, sea[1], TILE.white);   // light on the water
+      for (const x of [-1.32, 1.32]) b.box(x, 0.8, (from + end) / 2, 0.2, 0.12, end - from, '#7a5c3e', TILE.planks);   // the stringers still stand
+      for (const z of [from + 1.15, from + 2.35]) b.box(0, 0.84, z, 2.7, 0.07, 0.16, '#6a4e34', TILE.planks);
+      for (let i = 0; i < 6; i++) { const x = -1.1 + i * 0.44, l = 0.2 + rng() * 0.85; b.box(x, 0.86, from + l / 2 - 0.1, 0.38, 0.07, l, i % 2 ? '#a88660' : '#8c6c4a', TILE.planks); b.box(x + (rng() - 0.5) * 0.14, 0.86, from + l - 0.02, 0.1, 0.06, 0.24, '#8c6c4a', TILE.planks); }   // snapped ends, splintered
+      b.box(-0.3, 0.86, end - 0.18, 2.0, 0.08, 0.3, '#8c6c4a', TILE.planks);
+      b.push(0.45, 0.9, from + 1.8, 0.6, 1, 1, 1, 0, 0.14); b.box(0, 0, 0, 0.36, 0.07, 1.7, '#a88660', TILE.planks); b.pop();   // one fallen across the gap
+    }
     b.push(-4.4, -0.7, z1 - 13, -0.4, 1, 1, 1, -0.3, -0.6); b.box(0, 0, 0, 1.4, 0.5, 3.2, '#3a2e22', TILE.planks); b.box(0, 0.2, -0.4, 0.09, 3.2, 0.09, '#2e2418', TILE.bark); b.pop();   // another, rotting where it lies
     for (let i = 0; i < 3; i++) b.push(-0.9 + i * 0.9, 0.86, z1 - 5 - i, i * 0.7, 1, 1, 1, 0.1 * i, 0), b.box(0, 0, 0, 0.22, 0.06, 1.6, '#6a5640', TILE.planks), b.pop();   // loose planks
     b.pop(); }
