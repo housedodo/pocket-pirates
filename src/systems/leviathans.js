@@ -1,10 +1,10 @@
 // The four leviathans (owner, 2026-12-26: "the anglerfish is one of 4 leviathan fishes that are a sidequest... a place for the other 3, all
 // in different regions far from it, and the rewards will work just like the anglerfish... a special equipment that will just be in particular
 // for this one catch"). One flow, four of them:
-//   the great anglerfish   Crown waters; told at Grander Bay (Reef)the heavy rod         a light at night       greatfish.js
+//   the great anglerfish   Lantern waters, Port Galia      the heavy rod         a light at night       greatfish.js
 //   the kraken             Reef waters, The Sai            the grapnel           arms out of the sea    leviathanfights.js (the arms)
 //   the great shark        Free Cays, Haven Calell         the barrel harpoon    a fin, by day          leviathanfights.js (the harpoon)
-//   the colossal crab      Lantern waters, Port Galia      the great pot         an isle that walks     leviathanfights.js (the pot)
+//   the colossal crab      Crown waters, Little Fen        the great pot         an isle that walks     leviathanfights.js (the pot)
 //   stage 0  it can be seen out there; neighbouring harbours speak of it
 //   stage 1  heard in its harbour's tavern: a mark on the chart; the shipwright will make the one thing that takes it
 //   stage 2  that is built (its makings left with the shipwright over as many trips as it takes, then the bench)
@@ -68,7 +68,7 @@ const sea = (t) => (x, z) => waveHeight(x, z, t, rt.seaWave);
 /** each: at its harbour, lair, gear and words, and how it lies on the water (roam: not on the line; fight; tow; beach) */
 export const BEASTS = {
   angler: {
-    at: '8,-8', lair: LAIRS.angler, near: 500, see: 220, strikePart: 1,
+    at: '-8,-2', lair: LAIRS.angler, near: 500, see: 220, strikePart: 1,
     fish: { id: 'greatangler', name: 'the light', diff: 0.9, dark: true }, game: greatFish, when: night,
     gear: { bench: 'rod', icon: 'rod', title: 'THE HEAVY ROD', name: 'The heavy rod', line: 'A rod that will hold it', recipe: { hardwood: 2, iron: 3, coir: 2, brass: 2 }, fee: 150 },
     head: 'A LIGHT OUT THERE', hail: 'A fisherman with a torn net wants a word.', prompt: '[E] Cast for the light', mark: 'A light at night',
@@ -96,7 +96,7 @@ export const BEASTS = {
       const p = lurePoint(L.obj); return { x: p[0], z: p[2] };
     },
     tow(L, { S, h, t }) { const fx = Math.sin(h), fz = -Math.cos(h); place(L, S.x - fx * 9 - fz * 15, S.z - fz * 9 + fx * 15, h, -5.6 + Math.sin(t * 1.3) * 0.3, 0.02); },
-    beach: { y: -3.4, roll: 0.55, x: 4, z: 30 },
+    beach: { y: -3.4, roll: 0.55 },
     trophy(B, y) { B.box(-4.2, y, 9, 0.22, 3.6, 0.22, '#5a3a22', TILE.bark); B.box(-3.6, y + 3.4, 9, 1.4, 0.16, 0.16, '#8a6054', TILE.bark); B.blob(-3.0, y + 2.7, 9, 0.45, 0.58, 0.45, '#ffd860', TILE.glow, 0.12, 5); },
   },
   kraken: {
@@ -157,7 +157,7 @@ export const BEASTS = {
     trophy(B, y) { TROPHY.shark(B, -4.6, y, 9); },
   },
   crab: {
-    at: '-8,-2', lair: LAIRS.crab, near: 700, see: 620, solid: 15,
+    at: '0,-15', lair: LAIRS.crab, near: 700, see: 620, solid: 15,
     fish: { id: 'greatcrab', name: 'the isle', diff: 0.9 }, game: potFight, when: () => true,
     gear: { bench: 'pot', icon: 'pot', title: 'THE GREAT POT', name: 'The great pot', line: 'A pot it can walk into', recipe: { timber: 4, iron: 4, coir: 3 }, fee: 160 },
     head: 'AN ISLE THAT WALKS', hail: 'A pot setter with a flattened pot wants a word.', prompt: '[E] Lower the pot', mark: 'A walking isle',
@@ -165,8 +165,8 @@ export const BEASTS = {
     smith: 'Then you want a pot, Captain. A very large one. Bring me the makings.',
     made: 'Iron hoops and new rope. Lower it beside the thing and let it walk in.',
     out: (dir) => `Out ${dir}, sitting there like any other rock.`, gone: 'No isle out there now.',
-    feastSay: 'Find me the biggest kettle in the Guild. Then find me four more.',
-    before: ['Every pot I set comes up flat. Flat!', 'The lamp boats will not anchor out west. Anything like a rock, they run from.', 'My brother lit a fire on an isle out there. The isle objected.'],
+    feastSay: 'Find me the biggest kettle in the Crown. Then find me four more.',
+    before: ['Every pot I set comes up flat. Flat!', 'The cutters will not anchor out there. Anything like a rock, they run from.', 'My brother lit a fire on an isle out there. The isle objected.'],
     after: ['Pots come up full. Small ones, the right size.', 'The shell is going on the net shed. It is the whole roof.', 'Crab for breakfast, crab for supper. Nobody complains yet.'],
     make: makeCrab,
     roam(L, { t, S, lx, lz, d }) {   // a low green isle; now and then it shifts, and its legs show
@@ -380,7 +380,7 @@ function feastTick(id, q, L) {
 function buildFeast(beast, d, on) {
   const B = new Builder(), turn = Math.PI / 2 - d.dockTh, y = 0.9;
   B.push(0, 0, 0, turn);
-  B.push(0, 0, beast.beach.z !== undefined ? 0 : shoreR(d, d.dockTh) - 9);   // down by the water at the pier's foot (Grander Bay's spots are its own)
+  B.push(0, 0, beast.beach.z !== undefined ? 0 : shoreR(d, d.dockTh) - 9);   // down by the water at the pier's foot (a harbour with spots of its own takes them there)
   if (on) {
     for (const [x, z] of [[-12, 4], [-5, 5.5], [8, 4.5], [13.5, 1.5]]) {   // long tables with what there is to eat, and benches
       B.box(x, y + 0.55, z, 3.4, 0.14, 1.1, '#a8743c', TILE.planks); for (const sx of [-1.4, 1.4]) B.box(x + sx, y, z, 0.18, 0.55, 0.8, '#6a4424', TILE.bark);

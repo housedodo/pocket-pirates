@@ -11,7 +11,7 @@ export const MARA_TELLS = {
   angler_light: 'A light, low on the water. No boat carries one like that.',
   angler_strike: 'Something hit us from below! Pull back, Captain!',
   angler_lost: 'It has gone down, Captain. We will not see that light for a couple of days.',
-  angler_land: 'We have it! Tow it in, Captain. Grander Bay, and slowly.',
+  angler_land: 'We have it! Tow it in, Captain. Port Galia, and slowly.',
   angler_feast: 'Every boat in these waters can go out tonight, Captain.',
   kraken_sight: 'Arms, Captain. Standing up out of the water.',
   kraken_strike: 'Something has the keel! Get us off, Captain!',
@@ -26,7 +26,7 @@ export const MARA_TELLS = {
   crab_sight: 'That isle is not on the chart, Captain. And it has just moved.',
   crab_strike: 'The island has claws! Back, Captain!',
   crab_lost: 'It has walked off under the sea. Give it two days.',
-  crab_land: 'Up it comes! Port Galia, Captain, and gently.',
+  crab_land: 'Up it comes! Little Fen, Captain, and gently.',
   crab_feast: 'They are already arguing over who gets the claws.',
   // ---- the ship
   strain: 'She is straining, Captain. Reef the sails (S).',

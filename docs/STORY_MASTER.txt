@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 6739cf7 on 2026-12-27. 2230 in-game lines carry an ID.
+into the game. Built from commit 369bf8c on 2026-12-27. 2230 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -4367,7 +4367,6 @@ line says which file it goes back into. 2230 lines.
 ### MARA / ADDED 2026-12-26
   MARA-0110 | A light, low on the water. No boat carries one like that.
   MARA-0111 | Something hit us from below! Pull back, Captain!
-  MARA-0112 | We have it! Tow it in, Captain. Grander Bay, and slowly.
   MARA-0113 | Every boat in these waters can go out tonight, Captain.
 
 ### MARA / ADDED 2026-12-26
@@ -4385,16 +4384,21 @@ line says which file it goes back into. 2230 lines.
   MARA-0123 | That isle is not on the chart, Captain. And it has just moved.
   MARA-0124 | The island has claws! Back, Captain!
   MARA-0125 | It has walked off under the sea. Give it two days.
-  MARA-0126 | Up it comes! Port Galia, Captain, and gently.
   MARA-0127 | They are already arguing over who gets the claws.
 
 ### MARA / ADDED 2026-12-27
   MARA-0128 | They keep their lamps lit in these waters, Captain. Maybe light ours.
 
+### MARA / ADDED 2026-12-27
+  MARA-0129 | We have it! Tow it in, Captain. Port Galia, and slowly.
+  MARA-0130 | Up it comes! Little Fen, Captain, and gently.
+
 ### MARA / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.
     was MARA-0028 | One of ours is too sick to stand. I put them on a boat for Tama, in your second-best coat.
     was MARA-0029 | Somebody is counting the crew again. They keep getting one too many.
+    was MARA-0112 | We have it! Tow it in, Captain. Grander Bay, and slowly.
+    was MARA-0126 | Up it comes! Port Galia, Captain, and gently.
 
 
 ####################################################################################################
@@ -4480,13 +4484,19 @@ line says which file it goes back into. 2230 lines.
   LEV-0043 | Iron hoops and new rope. Lower it beside the thing and let it walk in.
   LEV-0044 | Out ${dir}, sitting there like any other rock.
   LEV-0045 | No isle out there now.
-  LEV-0046 | Find me the biggest kettle in the Guild. Then find me four more.
   LEV-0047 | Every pot I set comes up flat. Flat!
-  LEV-0048 | The lamp boats will not anchor out west. Anything like a rock, they run from.
   LEV-0049 | My brother lit a fire on an isle out there. The isle objected.
   LEV-0050 | Pots come up full. Small ones, the right size.
   LEV-0051 | The shell is going on the net shed. It is the whole roof.
   LEV-0052 | Crab for breakfast, crab for supper. Nobody complains yet.
+
+### LEV / ADDED 2026-12-27
+  LEV-0053 | Find me the biggest kettle in the Crown. Then find me four more.
+  LEV-0054 | The cutters will not anchor out there. Anything like a rock, they run from.
+
+### LEV / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was LEV-0046 | Find me the biggest kettle in the Guild. Then find me four more.
+    was LEV-0048 | The lamp boats will not anchor out west. Anything like a rock, they run from.
 
 
 ####################################################################################################

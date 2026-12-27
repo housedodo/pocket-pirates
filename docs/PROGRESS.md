@@ -3817,3 +3817,6 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-27: two harbours change seas
 - Grander Bay to the Reef, Gloomhaven Isle to the Lantern Guild (`layout.js MOVED`; ids unchanged, so saves and errands hold). Layout and lair checks, smoke and story check pass; the 12 spacing failures are unchanged from before.
 - Open: Grander Bay is now about 3870 from the anglerfish lair (was 630). Owner to decide.
+
+## 2026-12-27: the anglerfish and the crab swap
+- Lairs, harbours and lines swapped (`lairs.js`, `leviathans.js BEASTS`, `maralines.js`): anglerfish at Port Galia (waits on its tavern being mended), crab at Little Fen. This settles the long tow noted above. A save already on either quest keeps its old chart mark.
