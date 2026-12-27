@@ -5,6 +5,7 @@ import { mats, psxMaterial } from './psx.js';
 import { waveHeight } from './ocean.js';
 import { hullWater, rideWaves, bowSea } from './float.js';
 import { clamp, lerp, smoothstep, angleDiff } from './util.js';
+import { settings } from './core/config.js';
 import { computeMods } from './upgrades.js';
 import { makeGear } from './gear.js';
 import { HULLS, SAILS, FLAGS, byId, DEFAULT_CUSTOM } from './customize.js';
@@ -59,8 +60,7 @@ const mulHex = (hex, k) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(p
 const IRON = '#2a2a30', BRASS = '#b08a3a';
 function cage(b, x, y, z, w, h, unlit) {   // an iron frame round a glowing core, a peaked cap and a ring on top; y is its base
   b.box(x, y, z, w + 0.08, 0.06, w + 0.08, IRON, TILE.stone);                       // base plate
-  if (unlit) b.box(x, y + 0.06, z, w * 0.74, h, w * 0.74, UNLIT, TILE.white);      // cold glass: the Gull's lamps are lit by their own meshes
-  else b.box(x, y + 0.06, z, w * 0.78, h, w * 0.78, '#ffffff', TILE.glow);        // the light
+  if (!unlit) b.box(x, y + 0.06, z, w * 0.78, h, w * 0.78, '#ffffff', TILE.glow);        // the light (the Gull's lamps have their own meshes: lampCore, coldGlass)
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(x + sx * w * 0.42, y + 0.06, z + sz * w * 0.42, 0.05, h, 0.05, IRON, TILE.stone);   // corner bars
   b.box(x, y + 0.06 + h, z, w + 0.06, 0.05, w + 0.06, IRON, TILE.stone);         // top plate
   b.cyl(x, y + 0.11 + h, z, w * 0.62, 0.04, w * 0.55, 4, IRON, TILE.stone, true);   // peaked cap
@@ -286,7 +286,9 @@ export function hullGeo(id) {
   return HULL_CACHE[id];
 }
 /** the lit core of one of her lamps, the size cage() gives it */
-function lampCore(x, y, z, w, h) { const b = new Builder(); b.box(x, y + 0.06, z, w * 0.8, h, w * 0.8, '#ffffff', TILE.glow); return meshOf(b, mats.hull); }
+function lampCore(x, y, z, w, h) {   // built round its own middle, so it can shrink as the oil runs out
+  const b = new Builder(); b.box(0, -h / 2, 0, w * 0.8, h, w * 0.8, '#ffffff', TILE.glow); const m = meshOf(b, mats.hull); m.position.set(x, y + 0.06 + h / 2, z); return m;
+}
 
 // dark glass over the cabin's painted windows (the glow is in the wall tile itself, textures.js): hidden once she is lit
 function buildShutters() {
@@ -295,9 +297,9 @@ function buildShutters() {
   for (const [nx, nz] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
     const at = (u, v, out) => { const k = (u / T - 0.5) * S, y = Y + (1 - v / T) * H, r = S / 2 + out; return [nx ? nx * r : k, y, nz ? CZ + nz * r : CZ + k]; };
     const pane = (u0, v0, u1, v1, col, out) => b.quad(at(u0, v1, out), at(u1, v1, out), at(u1, v0, out), at(u0, v0, out), col, TILE.white);
-    for (const wx of [9, 39]) { pane(wx - 2, 17, wx + 18, 41, glass, 0.05); pane(wx + 7, 19, wx + 9, 39, bar, 0.065); pane(wx, 28, wx + 16, 30, bar, 0.065); }
+    for (const wx of [9, 39]) { pane(wx - 4, 15, wx + 20, 43, glass, 0.06); pane(wx + 7, 19, wx + 9, 39, bar, 0.075); pane(wx, 28, wx + 16, 30, bar, 0.075); }
   }
-  return meshOf(b, mats.hull);
+  return meshOf(b, psxMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, key: 'Shut' }));   // see-through by degrees as the oil runs out
 }
 
 // battle damage, one mesh a stage (hurtStage): holes and pale splintered timber, most of it aft where the camera looks
@@ -321,6 +323,8 @@ function buildDamage(stage) {
   const m = meshOf(b, mats.hull); m.visible = false; return m;
 }
 
+/** the cold glass in an unlit lamp: hidden while it burns, so a shrinking flame still shows */
+function coldGlass(x, y, z, w, h) { const b = new Builder(); b.box(x, y + 0.06, z, w * 0.74, h, w * 0.74, UNLIT, TILE.white); return meshOf(b, mats.hull); }
 /** the cloth of the pennant, in a few shapes (the pole is separate) */
 function flagShape(b, shape) {
   const uv = [[0, 1], [0, 0], [1, 0.5]], T = TILE.flag;
@@ -382,6 +386,7 @@ export class Ship {
     this.hullMesh = new THREE.Mesh(hullGeo('oak'), mats.gullHull);
     this.sternCore = lampCore(0, 2.2, 3.14, 0.36, 0.46); this.bowCore = lampCore(0, 1.5, -3.22, 0.28, 0.34);
     this.sternCore.visible = this.bowCore.visible = false; this.litT = 0; this.root.add(this.sternCore, this.bowCore);
+    this.coldStern = coldGlass(0, 2.2, 3.14, 0.36, 0.46); this.coldBow = coldGlass(0, 1.5, -3.22, 0.28, 0.34); this.root.add(this.coldStern, this.coldBow);
     this.shutters = buildShutters(); this.damage = [1, 2, 3].map(buildDamage); this.hurt = 0; this.root.add(this.shutters, ...this.damage);
     this.smoke = Array.from({ length: 8 }, (_, i) => { const b = new Builder(); b.blob(0, 0, 0, 0.3, 0.26, 0.3, i % 2 ? '#3c3840' : '#57525a', TILE.white, 0.35, i + 3); const m = meshOf(b, mats.hull); m.visible = false; this.root.add(m); return m; });
     this.hullLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.gullGear); this.hullMesh.add(this.hullLook);
@@ -668,7 +673,15 @@ export class Ship {
     this.litT = wantLit ? this.litT + dt : 0;
     const sternLit = wantLit, bowLit = wantLit && this.litT >= BOW_LAMP_DELAY;
     this.sternCore.visible = sternLit; this.bowCore.visible = bowLit;
-    this.shutters.visible = !(wantLit && this.litT >= BOW_LAMP_DELAY + WINDOW_DELAY);
+    // running dry: the flames shrink and the pool draws in; at the very end they gutter (a short dip now and then, each lamp its own)
+    const level = this.lampLevel ?? 1, low = settings.comfort.flash !== false && level < 0.55;
+    const gutter = (ph) => (low && Math.sin(t * 7.3 + ph) + Math.sin(t * 12.7 + ph * 2.1) > 1.25 ? 0.45 : 1);
+    const stern = level * gutter(0), bow = level * gutter(2.4);
+    this.sternCore.scale.setScalar(0.25 + 0.75 * stern); this.bowCore.scale.setScalar(0.25 + 0.75 * bow);
+    const inside = wantLit && this.litT >= BOW_LAMP_DELAY + WINDOW_DELAY;
+    this.shutters.material.opacity = inside ? 0.8 * (1 - level) : 1;   // the cabin dims with the lamps
+    this.shutters.visible = !inside || level < 1;
+    this.coldStern.visible = !sternLit; this.coldBow.visible = !bowLit;
     this.damage.forEach((m, i) => { m.visible = this.hurt > i; });
     const smoking = this.hurt >= 3, dx = Math.sin(this.rel || 0), dz = -Math.cos(this.rel || 0);   // the smoke leans downwind
     this.smoke.forEach((m, i) => {
@@ -681,15 +694,15 @@ export class Ship {
     if (this.blueLamp) { this.blueLamp.visible = !!this.flame && (this.lampBlue || 0) > 0.15; this.blueLamp.scale.setScalar(0.6 + 0.6 * (this.lampBlue || 0)); }
     { const f = this.flame, m = this.flameMesh; m.visible = !!f;   // the flame: its height and lean come from oil.js flameShape; it only wavers once it leans
       if (this.tollT > 0) this.tollT = Math.max(0, this.tollT - dt);
-      if (f) { m.scale.y = f.h * (1 - 0.6 * Math.sin(Math.PI * Math.min(1, (1.2 - (this.tollT || 0)) / 1.2)) * ((this.tollT || 0) > 0 ? 1 : 0)); m.rotation.z = f.lean * (1 + 0.12 * Math.sin(t * 5)); } }   // a stroke of the stolen bell: the flame ducks and comes back
+      if (f) { m.scale.y = f.h * (0.25 + 0.75 * stern) * (1 - 0.6 * Math.sin(Math.PI * Math.min(1, (1.2 - (this.tollT || 0)) / 1.2)) * ((this.tollT || 0) > 0 ? 1 : 0)); m.rotation.z = f.lean * (1 + 0.12 * Math.sin(t * 5)); } }   // a stroke of the stolen bell: the flame ducks and comes back
     // lantern glow
     const L = this.mods.lantern;
     this.glow.position.set(p.x, 0.8, p.z);
     const lk = (this.lampK || 1) * (this.lampBoost || 1);   // lamp strength setting (daynight.js LAMPS)
     night = Math.max(night, 0.7 * (this.stormLight || 0));   // in a storm the lantern is lit and shows like at night
-    this.glow.scale.setScalar((5 + 3 * L + 4 * night) * (0.55 + 0.45 * lk));   // at night the lantern is the light you sail by: a wide warm pool on the water
+    this.glow.scale.setScalar((5 + 3 * L + 4 * night) * (0.55 + 0.45 * lk) * (0.45 + 0.55 * (this.lampLevel ?? 1)));   // at night the lantern is the light you sail by: a wide warm pool on the water
     mats.glow.opacity = Math.min(0.95, (0.12 + 0.6 * night * (0.7 + 0.15 * L)) * (L === 0 ? 0.75 : 1) * (0.6 + 0.4 * lk));   // the world's lamps keep the level they always had
-    mats.shipGlow.opacity = mats.glow.opacity * (this.lampOut ? 0.05 : Math.max(0.05, (sternLit ? 0.6 : 0) + (bowLit ? 0.4 : 0)));   // the pool grows as each lamp catches
+    mats.shipGlow.opacity = mats.glow.opacity * (this.lampOut ? 0.05 : Math.max(0.05, (sternLit ? 0.6 * stern : 0) + (bowLit ? 0.4 * bow : 0)));   // the pool grows as each lamp catches
 
     // wake
     this.puffTimer -= dt;

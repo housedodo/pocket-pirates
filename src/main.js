@@ -1329,7 +1329,7 @@ function frame() {
   if (dt > 0) { state.buffs.speed = Math.max(0, state.buffs.speed - dt); state.buffs.dig = Math.max(0, state.buffs.dig - dt); }
   ship.buff = (state.buffs.speed > 0 ? 1.15 : 1) * (life.meal(state) === 'pie' ? 1.06 : 1);
   { const m = life.meal(state); ship.trimMul = m === 'bread' ? 1.7 : 1; ship.lampBoost = m === 'tea' ? 1.6 : 1; }   // the house dish you ate (harbourlife.js)
-  ship.lampOut = rt.lampOut; ship.tuneWay = rt.tuneWay ?? null; ship.oneShadow = !!rt.shadowNight; ship.flame = rt.lampFlame || null; ship.lampBlue = rt.lampBlue || 0; ship.stormLight = weather.heavy || 0; ship.hurt = hurtStage(state.hp, ship.mods.maxHp);   // the lantern also shows in a storm
+  ship.lampOut = rt.lampOut; ship.tuneWay = rt.tuneWay ?? null; ship.oneShadow = !!rt.shadowNight; ship.flame = rt.lampFlame || null; ship.lampBlue = rt.lampBlue || 0; ship.stormLight = weather.heavy || 0; ship.lampLevel = rt.lampLevel ?? 1; ship.hurt = hurtStage(state.hp, ship.mods.maxHp);   // the lantern also shows in a storm
   const sec = sectorAt(ship.pos.x, ship.pos.z, state.seed);
   if (sec.id !== rt.curSector) {
     rt.curSector = sec.id;
@@ -1430,12 +1430,13 @@ function frame() {
   const fogK = Math.max(rt.gateFog, places.fog, rt.lostK);   // the fog wall at the edge of the chapter, or the bank round the Halved Isle
   { const L = state.upgrades.lantern || 0, dk = Math.max(tod.night, weather.fog || 0, (weather.heavy || 0) * 0.7);   // a lit lantern lets you see further in the dark and in fog: +15% a level
     const tea = life.meal(state) === 'tea' ? 0.25 : 0;
-    if ((L || tea) && !rt.lampOut && dk > 0.05) { const k = 1 + (0.15 * L + tea) * dk; stage.fogFar *= k; stage.fogNear *= k; } }
+    if ((L || tea) && !rt.lampOut && dk > 0.05) { const k = 1 + (0.15 * L + tea) * dk; stage.fogFar *= 1 + (k - 1) * (rt.lampLevel ?? 1); stage.fogNear *= 1 + (k - 1) * (rt.lampLevel ?? 1); } }
   if (farLightTick(dt, !!rt.lampOut, tod.night) && freeCaysNow() && tod.night > 0.5 && !state.story.lampLights && laterOK() && !eventQuiet() && !objectives.mate.busy) { state.story.lampLights = 1; objectives.mate.say(LIGHTS_LINE); }   // far lights come up with the lamp out (systems/farlights.js, P-FREE-3)
-  if (rt.lampOut) {   // no lamp: the dark comes in close, as close as the moon and the sky let it (owner, 2026-12-02: never pitch black by moonlight)
-    const m = moonSeen(weather), n = smoothstep(0.35, 0.8, tod.night);
+  const gone = rt.lampOut ? 1 : 1 - (rt.lampLevel ?? 1);   // a dying lamp lets the dark in little by little
+  if (gone > 0) {   // no lamp: the dark comes in close, as close as the moon and the sky let it (owner, 2026-12-02: never pitch black by moonlight)
+    const m = moonSeen(weather), n = smoothstep(0.35, 0.8, tod.night) * gone;
     stage.fogFar *= 1 - (1 - (LAMP_OUT_FAR + (0.9 - LAMP_OUT_FAR) * m)) * n; stage.fogNear *= 1 - (1 - (0.5 + 0.35 * m)) * n;
-    stage.fog.multiplyScalar(1 - (0.35 - 0.25 * m) * tod.night); stage.light *= 1 - (0.25 - 0.2 * m) * tod.night;
+    stage.fog.multiplyScalar(1 - (0.35 - 0.25 * m) * tod.night * gone); stage.light *= 1 - (0.25 - 0.2 * m) * tod.night * gone;
   }
   if (fogK > 0) { stage.fogFar = Math.max(30, stage.fogFar * (1 - 0.85 * fogK)); stage.fogNear = Math.max(4, stage.fogNear * (1 - 0.9 * fogK)); stage.fog.lerp(_tc.copy(C_FOGWALL).multiplyScalar(Math.min(1, 0.2 + stage.light * 0.9)), fogK * 0.7); }   // the fog's grey follows the daylight: dark at night, never a pale wall
   if (rt.lostK > 0) { stage.fogFar = Math.max(10, stage.fogFar * (1 - 0.7 * rt.lostK)); stage.fogNear = Math.max(1, stage.fogNear * (1 - 0.9 * rt.lostK)); stage.fog.lerp(_tc.copy(C_LOSTFOG).multiplyScalar(Math.min(1, 0.2 + stage.light * 0.9)), rt.lostK * 0.5); }   // lost: you can barely see the bow

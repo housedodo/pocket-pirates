@@ -9,6 +9,10 @@ export const OIL_PRICE = 0.42;                               // gold per unit of
 /** is the lantern lit right now? */
 export const lanternLit = (c) => c.night > 0.35;   // only after dark: by day the lamp is never needed, fog and storm included (owner, 2026-12-02)
 
+/** how strongly the lamps burn as the oil runs out (owner, 2026-12-27: like a real lantern): 1 until the last fifth, then weaker
+ *  and weaker, to nothing when dry. `fuel` is the oil as a share of a full lamp. */
+export const LAMP_FADE = 0.2;
+export const lampLevel = (fuel) => { const k = Math.min(1, Math.max(0, fuel / LAMP_FADE)); return k >= 1 ? 1 : k <= 0 ? 0 : 0.15 + 0.85 * k; };
 /** the flame, read off the same dread term the burn uses (task L6): { h: its height, 1 upright and full .. 0.45; lean: radians }.
  *  Upright and steady in home waters; shorter and leaning the further out. Never a meter, never a word. */
 export const flameShape = (dread) => { const k = Math.min(1, Math.max(0, dread || 0)); return { h: 1 - 0.55 * k, lean: 0.75 * k }; };

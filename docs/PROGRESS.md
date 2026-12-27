@@ -3744,3 +3744,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - In place of the hull gauge: holes and pale splintered timber after a hit (more with an upgraded hull), and on her last hit smoke and a
   list (`ship.js hurtStage`, `buildDamage`). The cabin windows are dark until both lamps burn (`WINDOW_DELAY`, 0.7 s after the bow).
   Checked headless in stills and order of lighting; not judged in a fight or by hand.
+
+## 2026-12-27: the lamps die like real ones
+- Over the last fifth of the oil (`oil.js LAMP_FADE`) both flames shrink, the pool draws in and weakens, the cabin windows dim and the dark
+  closes in by degrees; near the end the flames gutter (not with Flashes off); dry, everything is out. Checked headless in stills; the
+  gutter and the pace are not judged in motion.

@@ -19,7 +19,7 @@ import { seatMara } from './seats.js';
 import { gateRadius, goalReached } from '../objectives.js';
 import { tod } from '../daynight.js';
 import { LM, BARRIERS } from '../landmarks.js';
-import { OIL_FROM, oilCap, oilRate, lanternLit, OIL_PRICE, flameShape } from '../oil.js';
+import { OIL_FROM, oilCap, oilRate, lanternLit, OIL_PRICE, flameShape, lampLevel } from '../oil.js';
 import * as life from '../harbourlife.js';
 import { params, session, SAVE_KEY } from '../core/config.js';
 import { state } from '../core/state.js';
@@ -183,7 +183,7 @@ function lampBurn() {
   return lampBurnMul(reg, near);
 }
 /** the lantern's flame while it burns (ship.js draws it): its shape follows the dread */
-const flame = (needed) => { rt.lampFlame = needed && !rt.lampOut ? flameShape(rt.dread) : null; };
+const flame = (needed) => { rt.lampLevel = oilOn() && !lampNeedsNoOil() ? lampLevel(state.oil / oilCap(state.upgrades)) : 1; rt.lampFlame = needed && !rt.lampOut ? flameShape(rt.dread) : null; };
 export function oilTick(dt) {
   const cap = oilCap(state.upgrades);
   const off = !!state.story.lampOff, needed = lanternLit(oilCtx());   // L puts the lantern out by hand (saves oil, sail by moonlight)
