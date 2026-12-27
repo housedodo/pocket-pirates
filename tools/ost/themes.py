@@ -769,3 +769,133 @@ choir:hold .....o
 horn:mel/-----D .....x
 strings:pad ..ooxo
 bell:bell x....x''', form='HIEGSD')
+
+# ============================================================ The six seas (owner, 2026-12-27: "make only 5 or 6 big seas ... create small
+# variations or themes musicwise for them"). One tune a sea, three ways: open water, in one of its harbours, by night. Drafts, not in the game.
+def sea(id, name, region, idea, chords, blocks, key, day, harbour, night):
+    for suffix, title, note, parts in (('', 'open water', 'Open water by day.', day), ('_harbour', 'in harbour', 'The same tune ashore: closer, more hands.', harbour), ('_night', 'by night', 'The same tune after dark: fewer players, more room.', night)):
+        T('sea_' + id + suffix, name + ', ' + title, 'sea', 'the whole sea', region, idea + ' ' + note, chords, blocks, parts, key=key)
+
+sea('home', 'Home Sound', 'home', 'A wide, easy tune that falls home at the end of every other line.',
+  {'A': 'Ab Db Ab Eb', 'a': 'Ab Db Eb Ab', 'B': 'Db Ab Bbm Eb', 'b': 'Db Ab Eb Ab'},
+  {'A': 'e5.6 c5.2 a4.4 c5.4 | f5.6 e5.2 d5.8 | c5.4 e5.4 a5.4 e5.4 | g5.4 e5.4 b4.8',
+   'a': 'e5.6 c5.2 a4.4 c5.4 | f5.4 a5.4 f5.4 d5.4 | e5.4 g5.4 b5.4 g5.4 | a5.12 r.4',
+   'B': 'f5.8 a5.4 f5.4 | e5.8 c5.8 | d5.4 f5.4 b5.4 f5.4 | g5.4 f5.4 e5.8',
+   'b': 'f5.8 a5.4 f5.4 | e5.4 c5.4 e5.4 a5.4 | g5.4 e5.4 b4.4 e5.4 | a4.12 r.4'}, 'Ab',
+  """pluck:mel xxxxxx
+strings:pad .<xxx.
+guitar:arp@gull xxxxxx
+bass:bass@half .xxxxx
+drums:drum@gull ..xxx.""",
+  """accordion:mel xxxxxx
+whistle:mel+12 ..xx.x
+guitar:chop@b24 xxxxxx
+bass:bass@half xxxxxx
+drums:drum@tavern .xxxx.
+bell:bell x...x.""",
+  """musicbox:mel x.xx.x
+pad:pad xxxxxx
+harp:arp@sparse .xxxx.
+bass:bass@whole ..xx..""")
+
+sea('crown', 'Crown water', 'crown', 'A procession: dotted steps up to the top note, then a full stop on the Crown\'s own E natural.',
+  {'A': 'Fm Eb Db C', 'a': 'Fm Eb Db,C Fm', 'B': 'Ab Eb Fm C', 'b': 'Ab Eb C Fm'},
+  {'A': 'f5.6 g5.2 a5.4 f5.4 | g5.6 f5.2 e5.8 | f5.4 e5.4 d5.4 f5.4 | en5.4 g5.4 c5.8',
+   'a': 'f5.6 g5.2 a5.4 c6.4 | b5.6 a5.2 g5.8 | a5.4 f5.4 g5.4 en5.4 | f5.12 r.4',
+   'B': 'c5.4 e5.4 a5.8 | b4.4 e5.4 g5.8 | a4.4 c5.4 f5.8 | en5.4 c5.4 g4.8',
+   'b': 'c5.4 e5.4 a5.4 c6.4 | b5.4 g5.4 e5.8 | g5.4 en5.4 c5.4 en5.4 | f5.12 r.4'}, 'Fm',
+  """horn:mel-12 xxxxxx
+strings:pad xxxxxx
+harpsichord:arp@alb .xxxx.
+bass:bass@half xxxxxx
+drums:drum@march ..xxx.""",
+  """harpsichord:mel xxxxxx
+oboe:mel ..xx.x
+strings:pad .xxxxx
+bass:bass@walk xxxxxx
+drums:drum@gavotte .xxxx.""",
+  """oboe:mel xx.x.x
+harp:arp@up xxxxxx
+strings:pad .<xxx.
+bass:bass@whole ..xxx.""")
+
+sea('free', 'Free Cays water', 'free', 'Three, three and two, thrown up and left hanging; it never quite comes down on the beat.',
+  {'A': 'Eb Db Ab Eb', 'a': 'Eb Db Bbm Eb', 'B': 'Cm Ab Db Bbm', 'b': 'Cm Ab Db Eb'},
+  {'A': 'b4.3 e5.3 g5.2 e5.3 g5.3 b5.2 | a5.3 f5.3 d5.2 f5.8 | e5.3 c5.3 a4.2 c5.3 e5.3 a5.2 | g5.6 e5.2 b4.8',
+   'a': 'b4.3 e5.3 g5.2 e5.3 g5.3 b5.2 | a5.3 f5.3 d5.2 a5.8 | f5.3 d5.3 b4.2 d5.3 f5.3 b5.2 | g5.12 r.4',
+   'B': 'g5.6 e5.2 c5.8 | e5.6 c5.2 a4.8 | d5.6 f5.2 a5.8 | f5.6 d5.2 b4.8',
+   'b': 'g5.6 e5.2 g5.4 c6.4 | e5.6 c5.2 e5.4 a5.4 | f5.3 a5.3 f5.2 d5.8 | e5.12 r.4'}, 'Eb',
+  """steel:mel xxxxxx
+guitar:arp@tres xxxxxx
+marimba:arp@sparse .xx.x.
+bass:bass@tres .xxxxx
+drums:drum@calypso ..xxx.""",
+  """steel:mel xxxxxx
+violin:third ..xx.x
+guitar:chop@cal xxxxxx
+bass:bass@tres xxxxxx
+drums:drum@soca .xxxx.""",
+  """violin:mel x.xx.x
+guitar:arp@tres xxxxxx
+pad:pad .xxxx.
+drums:drum@shaker ..xx..""")
+
+sea('reef', 'Reef water', 'reef', 'A working song with the weight on the first beat: short, stamped, and always back down to F.',
+  {'A': 'Fm Fm Db Eb', 'a': 'Fm Db Eb Fm', 'B': 'Bbm Fm Db C', 'b': 'Bbm Fm Eb Fm'},
+  {'A': 'f4.3 f4.1 c5.4 a4.4 f4.4 | c5.3 c5.1 f5.4 c5.8 | d5.4 f5.4 d5.4 a4.4 | b4.4 g4.4 e4.8',
+   'a': 'f4.3 f4.1 c5.4 f5.4 c5.4 | d5.4 a5.4 f5.4 d5.4 | e5.4 g5.4 b4.4 e5.4 | f5.12 r.4',
+   'B': 'b4.6 d5.2 f5.8 | c5.6 a4.2 f4.8 | d5.4 f5.4 a5.4 f5.4 | g5.4 en5.4 c5.8',
+   'b': 'b4.6 d5.2 f5.4 b5.4 | c6.6 a5.2 f5.8 | g5.4 e5.4 b4.4 g4.4 | f4.12 r.4'}, 'Fm',
+  """concertina:mel xxxxxx
+strings:pad ..xxx.
+bass:bass@raid xxxxxx
+drums:drum@stomp .xxxxx""",
+  """concertina:mel xxxxxx
+fiddle:third .xxx.x
+guitar:chop@off xxxxxx
+bass:bass@raid xxxxxx
+drums:drum@stomp xxxxxx""",
+  """harmonica:mel x.xx.x
+guitar:arp@down xxxxxx
+drone:pad .xxxx.
+drums:drum@heart ..xx..""")
+
+sea('lantern', 'Lantern water', 'lantern', 'Two long and one short, like a light answering: the children\'s rhyme made wide.',
+  {'A': 'Db Ab Gb Db', 'a': 'Db Bbm Ab Db', 'B': 'Bbm Gb Db Ab', 'b': 'Bbm Gb Ab Db'},
+  {'A': 'f5.6 a5.6 f5.2 r.2 | e5.6 c5.6 e5.2 r.2 | d5.6 b4.6 gf4.2 r.2 | a4.6 f4.6 d4.2 r.2',
+   'a': 'f5.6 a5.6 f5.2 r.2 | f5.6 d5.6 b4.2 r.2 | c5.6 e5.6 a5.2 r.2 | f5.12 r.4',
+   'B': 'd5.8 f5.8 | b4.8 d5.8 | f5.8 a5.8 | e5.12 r.4',
+   'b': 'd5.8 f5.4 b5.4 | b5.8 gf5.8 | e5.8 c5.8 | d5.12 r.4'}, 'Db',
+  """flute:mel xxxxxx
+reed:pad xxxxxx
+celesta:arp@sparse .xxxx.
+bass:bass@half ..xxx.
+bell:bell x.x.x.""",
+  """clarinet:mel xxxxxx
+celesta:mel+12 ..xx.x
+reed:pad xxxxxx
+pizz:arp@alb .xxxx.
+bass:bass@half xxxxxx
+drums:drum@clock ..xxx.""",
+  """celesta:mel x.xx.x
+reed:pad xxxxxx
+drone:pad ..xxx.
+bell:bell x...x.""")
+
+sea('drowned', 'Drowned water', 'drowned', 'Half a tune with the rest of it under water: more silence than notes, and the G flat that does not belong.',
+  {'A': 'Fm Gb Fm Db', 'a': 'Fm Gb Db Fm', 'B': 'Db Gb Bbm Fm', 'b': 'Db Gb Gb Fm'},
+  {'A': 'c5.8 r.8 | d5.4 b4.4 r.8 | a4.8 r.8 | a4.4 f4.4 r.8',
+   'a': 'c5.8 r.4 f5.4 | gf5.8 r.8 | f5.4 d5.4 r.8 | c5.12 r.4',
+   'B': 'r.4 a5.12 | r.4 b5.12 | f5.8 d5.8 | c5.12 r.4',
+   'b': 'r.4 f5.12 | r.4 d5.12 | b4.8 gf4.8 | f4.12 r.4'}, 'Fm',
+  """glass:pad xxxxxx
+voice:mel x.xx.x
+drone:pad .xxxx.
+vibes:mel+12 ..xo.x""",
+  """choir:mel xxxxxx
+organ:pad .xxxx.
+bell:bell x..x..
+bass:bass@whole ..xx..""",
+  """voice:mel x..x.x
+drone:pad xxxxxx
+glass:pad ..xx..""")

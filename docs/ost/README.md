@@ -1,7 +1,7 @@
 # OST sketches: a theme for every harbour and for the places that carry the story
 
 Asked for by the owner on 2026-12-24: melodies based on the songs already in the game, to be reworked in FL Studio into the soundtrack.
-54 sketches: 33 for the harbours, 21 for places. `PIECES.md` lists each one with its idea, its chords and who plays when.
+72 sketches: 33 for the harbours, 21 for places, and 18 for the big seas (2026-12-27: numbers 55 to 72, each sea's tune by day, in harbour and by night; `docs/proposals/seas/SEAS.md`). `PIECES.md` lists each one with its idea, its chords and who plays when.
 
 **Nothing here is in the game**, and nobody has listened to it yet: the notes were checked by a program, not by ear.
 

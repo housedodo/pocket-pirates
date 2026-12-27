@@ -164,10 +164,10 @@ Washing day, every day. The marimba ducks under the blue shirt (A flat) and over
 | Bass | `.` | `x` | `x` | `x` | `x` | `.` |
 | Drums | `.` | `.` | `o` | `x` | `o` | `.` |
 
-## 11 Harbour Monia
+## 11 Harbour Anvil
 Free water, 13,7 · F minor · straight
 
-There are two harbours called Monia. This one plays Port Monia's tune, note for note, one beat late and over the wrong chords. Nobody here has heard of the other one.
+This one plays Port Monia's tune, note for note, one beat late and over the wrong chords. Nobody here has heard of the other one.
 
 | Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -853,3 +853,249 @@ One phrase for each chair, in the instrument and the tune of their own harbour: 
 | **French horn** | `.` | `.` | `.` | `.` | `.` | `x` |
 | Strings | `.` | `.` | `o` | `o` | `x` | `o` |
 | Bell | `x` | `.` | `.` | `.` | `.` | `x` |
+
+# The six seas
+
+## 55 Home Sound, open water
+Home water, the whole sea · A flat major · straight
+
+A wide, easy tune that falls home at the end of every other line. Open water by day.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Ab Db Ab Eb | Ab Db Eb Ab | Db Ab Bbm Eb | Db Ab Eb Ab | Ab Db Ab Eb | Ab Db Eb Ab |
+| Pluck | `x` | `x` | `x` | `x` | `x` | `x` |
+| Strings | `.` | `<` | `x` | `x` | `x` | `.` |
+| Guitar arp | `x` | `x` | `x` | `x` | `x` | `x` |
+| Bass | `.` | `x` | `x` | `x` | `x` | `x` |
+| Drums | `.` | `.` | `x` | `x` | `x` | `.` |
+
+## 56 Home Sound, in harbour
+Home water, the whole sea · A flat major · straight
+
+A wide, easy tune that falls home at the end of every other line. The same tune ashore: closer, more hands.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Ab Db Ab Eb | Ab Db Eb Ab | Db Ab Bbm Eb | Db Ab Eb Ab | Ab Db Ab Eb | Ab Db Eb Ab |
+| **Accordion** | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Tin whistle** | `.` | `.` | `x` | `x` | `.` | `x` |
+| Guitar arp | `x` | `x` | `x` | `x` | `x` | `x` |
+| Bass | `x` | `x` | `x` | `x` | `x` | `x` |
+| Drums | `.` | `x` | `x` | `x` | `x` | `.` |
+| Bell | `x` | `.` | `.` | `.` | `x` | `.` |
+
+## 57 Home Sound, by night
+Home water, the whole sea · A flat major · straight
+
+A wide, easy tune that falls home at the end of every other line. The same tune after dark: fewer players, more room.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Ab Db Ab Eb | Ab Db Eb Ab | Db Ab Bbm Eb | Db Ab Eb Ab | Ab Db Ab Eb | Ab Db Eb Ab |
+| **Music box** | `x` | `.` | `x` | `x` | `.` | `x` |
+| Pad | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Harp** | `.` | `x` | `x` | `x` | `x` | `.` |
+| Bass | `.` | `.` | `x` | `x` | `.` | `.` |
+
+## 58 Crown water, open water
+Crown water, the whole sea · F minor · straight
+
+A procession: dotted steps up to the top note, then a full stop on the Crown's own E natural. Open water by day.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Fm Eb Db C | Fm Eb Db,C Fm | Ab Eb Fm C | Ab Eb C Fm | Fm Eb Db C | Fm Eb Db,C Fm |
+| **French horn** | `x` | `x` | `x` | `x` | `x` | `x` |
+| Strings | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Harpsichord** | `.` | `x` | `x` | `x` | `x` | `.` |
+| Bass | `x` | `x` | `x` | `x` | `x` | `x` |
+| Drums | `.` | `.` | `x` | `x` | `x` | `.` |
+
+## 59 Crown water, in harbour
+Crown water, the whole sea · F minor · straight
+
+A procession: dotted steps up to the top note, then a full stop on the Crown's own E natural. The same tune ashore: closer, more hands.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Fm Eb Db C | Fm Eb Db,C Fm | Ab Eb Fm C | Ab Eb C Fm | Fm Eb Db C | Fm Eb Db,C Fm |
+| **Harpsichord** | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Oboe** | `.` | `.` | `x` | `x` | `.` | `x` |
+| Strings | `.` | `x` | `x` | `x` | `x` | `x` |
+| Bass | `x` | `x` | `x` | `x` | `x` | `x` |
+| Drums | `.` | `x` | `x` | `x` | `x` | `.` |
+
+## 60 Crown water, by night
+Crown water, the whole sea · F minor · straight
+
+A procession: dotted steps up to the top note, then a full stop on the Crown's own E natural. The same tune after dark: fewer players, more room.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Fm Eb Db C | Fm Eb Db,C Fm | Ab Eb Fm C | Ab Eb C Fm | Fm Eb Db C | Fm Eb Db,C Fm |
+| **Oboe** | `x` | `x` | `.` | `x` | `.` | `x` |
+| **Harp** | `x` | `x` | `x` | `x` | `x` | `x` |
+| Strings | `.` | `<` | `x` | `x` | `x` | `.` |
+| Bass | `.` | `.` | `x` | `x` | `x` | `.` |
+
+## 61 Free Cays water, open water
+Free water, the whole sea · E flat, flat seventh · straight
+
+Three, three and two, thrown up and left hanging; it never quite comes down on the beat. Open water by day.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Eb Db Ab Eb | Eb Db Bbm Eb | Cm Ab Db Bbm | Cm Ab Db Eb | Eb Db Ab Eb | Eb Db Bbm Eb |
+| **Steel drum** | `x` | `x` | `x` | `x` | `x` | `x` |
+| Guitar arp | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Marimba** | `.` | `x` | `x` | `.` | `x` | `.` |
+| Bass | `.` | `x` | `x` | `x` | `x` | `x` |
+| Drums | `.` | `.` | `x` | `x` | `x` | `.` |
+
+## 62 Free Cays water, in harbour
+Free water, the whole sea · E flat, flat seventh · straight
+
+Three, three and two, thrown up and left hanging; it never quite comes down on the beat. The same tune ashore: closer, more hands.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Eb Db Ab Eb | Eb Db Bbm Eb | Cm Ab Db Bbm | Cm Ab Db Eb | Eb Db Ab Eb | Eb Db Bbm Eb |
+| **Steel drum** | `x` | `x` | `x` | `x` | `x` | `x` |
+| Violin | `.` | `.` | `x` | `x` | `.` | `x` |
+| Guitar arp | `x` | `x` | `x` | `x` | `x` | `x` |
+| Bass | `x` | `x` | `x` | `x` | `x` | `x` |
+| Drums | `.` | `x` | `x` | `x` | `x` | `.` |
+
+## 63 Free Cays water, by night
+Free water, the whole sea · E flat, flat seventh · straight
+
+Three, three and two, thrown up and left hanging; it never quite comes down on the beat. The same tune after dark: fewer players, more room.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Eb Db Ab Eb | Eb Db Bbm Eb | Cm Ab Db Bbm | Cm Ab Db Eb | Eb Db Ab Eb | Eb Db Bbm Eb |
+| Violin | `x` | `.` | `x` | `x` | `.` | `x` |
+| Guitar arp | `x` | `x` | `x` | `x` | `x` | `x` |
+| Pad | `.` | `x` | `x` | `x` | `x` | `.` |
+| Drums | `.` | `.` | `x` | `x` | `.` | `.` |
+
+## 64 Reef water, open water
+Reef water, the whole sea · F minor · straight
+
+A working song with the weight on the first beat: short, stamped, and always back down to F. Open water by day.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Fm Fm Db Eb | Fm Db Eb Fm | Bbm Fm Db C | Bbm Fm Eb Fm | Fm Fm Db Eb | Fm Db Eb Fm |
+| **Concertina** | `x` | `x` | `x` | `x` | `x` | `x` |
+| Strings | `.` | `.` | `x` | `x` | `x` | `.` |
+| Bass | `x` | `x` | `x` | `x` | `x` | `x` |
+| Drums | `.` | `x` | `x` | `x` | `x` | `x` |
+
+## 65 Reef water, in harbour
+Reef water, the whole sea · F minor · straight
+
+A working song with the weight on the first beat: short, stamped, and always back down to F. The same tune ashore: closer, more hands.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Fm Fm Db Eb | Fm Db Eb Fm | Bbm Fm Db C | Bbm Fm Eb Fm | Fm Fm Db Eb | Fm Db Eb Fm |
+| **Concertina** | `x` | `x` | `x` | `x` | `x` | `x` |
+| Fiddle | `.` | `x` | `x` | `x` | `.` | `x` |
+| Guitar arp | `x` | `x` | `x` | `x` | `x` | `x` |
+| Bass | `x` | `x` | `x` | `x` | `x` | `x` |
+| Drums | `x` | `x` | `x` | `x` | `x` | `x` |
+
+## 66 Reef water, by night
+Reef water, the whole sea · F minor · straight
+
+A working song with the weight on the first beat: short, stamped, and always back down to F. The same tune after dark: fewer players, more room.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Fm Fm Db Eb | Fm Db Eb Fm | Bbm Fm Db C | Bbm Fm Eb Fm | Fm Fm Db Eb | Fm Db Eb Fm |
+| **Harmonica** | `x` | `.` | `x` | `x` | `.` | `x` |
+| Guitar arp | `x` | `x` | `x` | `x` | `x` | `x` |
+| Sub drone | `.` | `x` | `x` | `x` | `x` | `.` |
+| Drums | `.` | `.` | `x` | `x` | `.` | `.` |
+
+## 67 Lantern water, open water
+Lantern water, the whole sea · D flat major · straight
+
+Two long and one short, like a light answering: the children's rhyme made wide. Open water by day.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Db Ab Gb Db | Db Bbm Ab Db | Bbm Gb Db Ab | Bbm Gb Ab Db | Db Ab Gb Db | Db Bbm Ab Db |
+| **Flute** | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Reed organ** | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Celesta** | `.` | `x` | `x` | `x` | `x` | `.` |
+| Bass | `.` | `.` | `x` | `x` | `x` | `.` |
+| Bell | `x` | `.` | `x` | `.` | `x` | `.` |
+
+## 68 Lantern water, in harbour
+Lantern water, the whole sea · D flat major · straight
+
+Two long and one short, like a light answering: the children's rhyme made wide. The same tune ashore: closer, more hands.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Db Ab Gb Db | Db Bbm Ab Db | Bbm Gb Db Ab | Bbm Gb Ab Db | Db Ab Gb Db | Db Bbm Ab Db |
+| **Clarinet** | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Celesta** | `.` | `.` | `x` | `x` | `.` | `x` |
+| **Reed organ** | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Pizzicato** | `.` | `x` | `x` | `x` | `x` | `.` |
+| Bass | `x` | `x` | `x` | `x` | `x` | `x` |
+| Drums | `.` | `.` | `x` | `x` | `x` | `.` |
+
+## 69 Lantern water, by night
+Lantern water, the whole sea · D flat major · straight
+
+Two long and one short, like a light answering: the children's rhyme made wide. The same tune after dark: fewer players, more room.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Db Ab Gb Db | Db Bbm Ab Db | Bbm Gb Db Ab | Bbm Gb Ab Db | Db Ab Gb Db | Db Bbm Ab Db |
+| **Celesta** | `x` | `.` | `x` | `x` | `.` | `x` |
+| **Reed organ** | `x` | `x` | `x` | `x` | `x` | `x` |
+| Sub drone | `.` | `.` | `x` | `x` | `x` | `.` |
+| Bell | `x` | `.` | `.` | `.` | `x` | `.` |
+
+## 70 Drowned water, open water
+Drowned water, the whole sea · F minor · straight
+
+Half a tune with the rest of it under water: more silence than notes, and the G flat that does not belong. Open water by day.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Fm Gb Fm Db | Fm Gb Db Fm | Db Gb Bbm Fm | Db Gb Gb Fm | Fm Gb Fm Db | Fm Gb Db Fm |
+| **Glass pad** | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Solo voice** | `x` | `.` | `x` | `x` | `.` | `x` |
+| Sub drone | `.` | `x` | `x` | `x` | `x` | `.` |
+| **Vibraphone** | `.` | `.` | `x` | `o` | `.` | `x` |
+
+## 71 Drowned water, in harbour
+Drowned water, the whole sea · F minor · straight
+
+Half a tune with the rest of it under water: more silence than notes, and the G flat that does not belong. The same tune ashore: closer, more hands.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Fm Gb Fm Db | Fm Gb Db Fm | Db Gb Bbm Fm | Db Gb Gb Fm | Fm Gb Fm Db | Fm Gb Db Fm |
+| **Choir** | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Church organ** | `.` | `x` | `x` | `x` | `x` | `.` |
+| Bell | `x` | `.` | `.` | `x` | `.` | `.` |
+| Bass | `.` | `.` | `x` | `x` | `.` | `.` |
+
+## 72 Drowned water, by night
+Drowned water, the whole sea · F minor · straight
+
+Half a tune with the rest of it under water: more silence than notes, and the G flat that does not belong. The same tune after dark: fewer players, more room.
+
+| Phrase | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Chords | Fm Gb Fm Db | Fm Gb Db Fm | Db Gb Bbm Fm | Db Gb Gb Fm | Fm Gb Fm Db | Fm Gb Db Fm |
+| **Solo voice** | `x` | `.` | `.` | `x` | `.` | `x` |
+| Sub drone | `x` | `x` | `x` | `x` | `x` | `x` |
+| **Glass pad** | `.` | `.` | `x` | `x` | `.` | `.` |

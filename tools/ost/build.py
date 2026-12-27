@@ -15,6 +15,7 @@ def sheet(path):
     for i, P in enumerate(THEMES):
         if i == 0: o += ['# Harbours', '']
         if P['group'] == 'place' and THEMES[i - 1]['group'] != 'place': o += ['# Places', '']
+        if P['group'] == 'sea' and THEMES[i - 1]['group'] != 'sea': o += ['# The six seas', '']
         o += [f"## {i + 1:02} {P['title']}", f"{P['region'].capitalize()} water, {P['where']} · {HOME[P['key']]} · " + ('triplet feel (12/8 inside the 4/4)' if P['grid'] == 12 else 'straight'), '', P['idea'], '',
               '| Phrase | ' + ' | '.join('123456') + ' |', '|---|' + '---|' * 6, '| Chords | ' + ' | '.join(P['chords'][k] for k in P['form']) + ' |']
         rows = {}

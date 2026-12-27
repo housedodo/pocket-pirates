@@ -3743,3 +3743,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Port Monay made finer than the others and its dice table removed: `finery` and `finePier` in `crownhill.js`, `look.fine` for its quays
   and stalls (`harbourplaceart.js`). Seen in headless stills, bright and dark.
 - Long banners on Port Monay's tower; its burned market moved to Little Fen (`brokenplaces.js`, old saves carried over in `systems/rebuild.js`).
+
+## Big seas, goods and a strict Port Monay: options only (2026-12-27)
+- `docs/proposals/seas/SEAS.md` with a map of the seas as they are; nothing in the game changed.
+- 18 MIDI sketches, one tune a sea by day, in harbour and by night (`docs/ost/`, 55 to 72). Checked by program, not by ear.
