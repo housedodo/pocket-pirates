@@ -12,6 +12,7 @@
 //   apart  a dated reason why this stands alone on purpose (docs/CANON.md); without one, a storyline that leads nowhere is reported
 // Nothing here is new story. If the game changes, change it here too.
 
+import { storyR } from '../../../../src/layout.js';
 export const PARTS = [
   { id: 0, name: 'I  Sea legs' }, { id: 1, name: "II  Perrin's riddle" }, { id: 2, name: 'III  Working waters' }, { id: 3, name: 'IV  Check my chart' },
   { id: 4, name: 'V  Strange notes' }, { id: 5, name: 'VI  The hut' }, { id: 6, name: 'After the first throw' }, { id: 7, name: 'Past the fog wall' },
@@ -41,6 +42,7 @@ export const LANES = [
   { id: 'angler', name: 'The four leviathans', note: 'Each a harbour and its fishermen' }, { id: 'wrecks', name: 'The named wrecks' }, { id: 'fragments', name: 'Pieces of an old story' }, { id: 'edge', name: 'The Edge' },
   { id: 'ghosts', name: 'The ghost ships' }, { id: 'places', name: 'Strange places' }, { id: 'sea', name: 'The sea itself' }, { id: 'fair', name: 'Fair days' },
 ];
+// (radii in the story's own measure: the seas are drawn apart, src/layout.js storyR)
 const at = (r) => (r <= 430 ? 1 : r <= 820 ? 2 : r <= 1250 ? 3 : r <= 1650 ? 4 : 7);
 
 export function buildStory(F) {
@@ -95,7 +97,7 @@ export function buildStory(F) {
     if (c.gear) {
       const g = gearNeed[c.at ? c.at.gear + c.at.lv : 'bell1'];
       Object.assign(b, { lane: c.region, title: `${c.at ? c.at.name : 'Below'}, ${c.at && c.at.gear === 'boat' ? 'by the boat' : 'by the bell'}`, need: [g], what: c.region === 'home' ? 'Only the bell reaches it.' : 'Only this sign reads its water: the sea past 1950 and that letter wait for it.' });
-      const r = c.at ? Math.hypot(c.at.x, c.at.z) : 400; b.part = Math.max(at(r), { bell1: 2, boat1: 2, bell2: 3, boat2: 3, bell3: 4 }[g]); if (b.part === 7) b.need.push('wall2');
+      const r = c.at ? storyR(Math.hypot(c.at.x, c.at.z)) : 400; b.part = Math.max(at(r), { bell1: 2, boat1: 2, bell2: 3, boat2: 3, bell3: 4 }[g]); if (b.part === 7) b.need.push('wall2');
     } else if (named[c.id]) {
       const [t, p, n, s] = named[c.id];
       Object.assign(b, { lane: c.region === 'deep' ? 'lost' : 'home', title: t, part: p, need: n, what: c.region === 'deep' ? 'Met once in deep dread. It answers a small wrong thing near home.' : '' });
@@ -107,7 +109,7 @@ export function buildStory(F) {
       put({ id: 'th-' + t.id, lane: 'threads', part: 3, title: t.name, what: t.note, region: c.region, need: ['checkchart'], src: 'marks.js', proof: `id: '${t.id}'` });
       Object.assign(b, { lane: 'threads', title: `${t.name}: the sign`, part: 3, need: ['th-' + t.id], what: 'Seen the first time the captain meets it.' });
     } else if (c.id.startsWith('CL-RL-')) Object.assign(b, { lane: 'letters', title: `R.'s letter, ${WATERS[c.region]}`, part: 6, need: ['hut'], what: 'In a bottle picked up in that water. Each is signed a little less.' });
-    else { const r = c.at ? Math.hypot(c.at.x, c.at.z) : 400; Object.assign(b, { lane: c.region, part: at(r), need: [r > 1650 ? 'wall2' : r <= 430 ? 'harbour' : r <= 820 ? 'dig' : r <= 1250 ? 'chart' : 'riddle2'] }); }
+    else { const r = c.at ? storyR(Math.hypot(c.at.x, c.at.z)) : 400; Object.assign(b, { lane: c.region, part: at(r), need: [r > 1650 ? 'wall2' : r <= 430 ? 'harbour' : r <= 820 ? 'dig' : r <= 1250 ? 'chart' : 'riddle2'] }); }
     put(b);
   }
   // what a sign does besides counting
