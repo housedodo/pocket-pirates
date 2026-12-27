@@ -94,6 +94,7 @@ function fortTower(S, x, y, z) {
     A.box(0, 0, 0, w, h, w, lite('#e2ded2', 1.8), TILE.stone);
     A.box(0, h - 0.5, 0, w + 0.5, 0.35, w + 0.5, COPE, TILE.stone); A.box(0, h - 0.15, 0, w + 0.35, 0.5, w + 0.35, lite('#e2ded2', 1.8), TILE.stone);
     for (let i = -2; i <= 2; i++) for (const [mx, mz] of [[i, -2], [i, 2], [-2, i], [2, i]]) if (Math.abs(i) !== 2 || mz === -2 || mz === 2) A.box(mx * (w + 0.1) / 4.3, h + 0.35, mz * (w + 0.1) / 4.3, 0.55, 0.6, 0.55, COPE, TILE.stone);
+    for (const s of [-1, 1]) { for (const b of [A, B, D]) b.push(s * 1.32, h - 0.72, w / 2 + 0.08, 0, 1, 1.75, 1); banner(S, 0, 0, 0, 0); for (const b of [A, B, D]) b.pop(); }   // long Crown banners, seen from the water
     A.box(0, 0, w / 2 + 0.02, 1.2, 1.7, 0.1, '#6a3e24', TILE.planks); A.cyl(0, 1.55, w / 2 - 0.02, 0.6, 0.02, 0.55, 8, '#6a3e24', TILE.planks); A.box(0, 2.1, w / 2 + 0.04, 0.9, 0.12, 0.14, COPE);
     for (const [wy, L] of [[5.6, lit[0]], [3.4, null]]) { A.box(0, wy - 0.08, w / 2 + 0.01, 0.62, 1.05, 0.08, SHADE); A.box(0, wy, w / 2 + 0.06, 0.42, 0.85, 0.03, '#1e2430'); if (L) L.box(0, wy + 0.03, w / 2 + 0.085, 0.36, 0.78, 0.01, '#ffc860', TILE.glow); }
     A.box(0, h + 0.3, 0, 0.16, 3.7, 0.16, '#5a3e24', TILE.bark);

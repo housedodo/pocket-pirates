@@ -1,9 +1,11 @@
 # What the change does to play
 
-f96e516 against f96e516+ with uncommitted changes. 520 objects and places measured.
+42bee7b against 42bee7b+ with uncommitted changes. 520 objects and places measured.
 
-Changed files: src/crownhill.js, src/harbourplaceart.js, src/rummy.js, src/rummyart.js, src/ui/harbour.js, src/world.js
+Changed files: src/brokenplaces.js, src/crownhill.js, src/systems/rebuild.js
 
-Nothing measurable changed: collision, reach, sailing, sizes and looks are the same.
+## Only the look
+
+- **Look.** 2 objects look different in colour, texture or detail. (Port Monay (Crown), Little Fen (Crown))
 
 Not measured: sound, feel, story and anything that only happens over time in the running game.

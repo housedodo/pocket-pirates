@@ -16,7 +16,11 @@ import { pierOf } from '../world.js';
 import { revealWreck, fixedWrecks } from './wrecks.js';
 import { mark } from './standing.js';
 
-const book = () => state.story.rebuild || (state.story.rebuild = {});
+const book = () => {
+  const b = state.story.rebuild || (state.story.rebuild = {});
+  if (b['1,-10'] && b['1,-10'].market) { if (!b['0,-15']) b['0,-15'] = { market: b['1,-10'].market }; delete b['1,-10'].market; }   // a save from before the burned market moved (2026-12-27): what was brought goes with it
+  return b;
+};
 const entry = (d, id) => { const b = book()[d.id] || (book()[d.id] = {}); return b[id] || (b[id] = {}); };
 const peek = (d, id) => (book()[d.id] || {})[id] || {};
 /** what is still broken at d */

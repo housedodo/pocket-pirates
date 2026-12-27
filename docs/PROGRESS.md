@@ -3741,4 +3741,5 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Played in a headless browser at 1280x720 and 844x390. Not tried: a real pad, a real phone, and how it feels over many games.
 - The table redrawn to the owner's mock-up (Leave by the trader, Knock by the piles, brackets under melds), in a high-class room.
 - Port Monay made finer than the others and its dice table removed: `finery` and `finePier` in `crownhill.js`, `look.fine` for its quays
-  and stalls (`harbourplaceart.js`). Seen in headless stills, bright and dark. Its market is still a broken one (`brokenplaces.js`).
+  and stalls (`harbourplaceart.js`). Seen in headless stills, bright and dark.
+- Long banners on Port Monay's tower; its burned market moved to Little Fen (`brokenplaces.js`, old saves carried over in `systems/rebuild.js`).
