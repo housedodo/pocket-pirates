@@ -5,7 +5,7 @@
 // mark; at 15:00 it goes home and the water is empty. Within MARK_R of a mark the bite comes sooner and snapper, bream and grouper
 // bite as if in their own water at their own hour (fishing.js habitatFit, env.mark). No marker, no word: the boats, always in the
 // same three places, and the two things in line when you sit where they sat.
-import { mulberry32, lerp } from '../util.js';
+import { mulberry32, lerp, hash2 } from '../util.js';
 import { waveHeight } from '../ocean.js';
 import { LM } from '../landmarks.js';
 import { CELL, shoreR, Island } from '../world.js';
@@ -74,6 +74,7 @@ export class HomeMarks {
   constructor(scene, world, traffic, seed, kestrel) {
     this.scene = scene; this.world = world;
     this.marks = placeMarks(world, seed, kestrel);
+    this.salt = (Math.random() * 1e9) | 0;
     this.boats = this.marks.map((m) => {
       const h = world.desc(...m.home.split(',').map(Number)), th = Math.atan2(m.z - h.z, m.x - h.x), R = shoreR(h, th) + HOME_OFF;
       const parts = traffic.build('fisher', sectorAt(h.x, h.z, seed).faction, false);
@@ -84,10 +85,12 @@ export class HomeMarks {
   /** the mark the point lies on (within MARK_R), or null */
   atMark(x, z) { return this.marks.find((m) => Math.hypot(m.x - x, m.z - z) < MARK_R) || null; }
   /** each frame (world time): the boats go out at dawn, lie at anchor on their marks, go home at three */
-  update(t, { ship, hour, wave, dread }) {
+  update(t, { ship, hour, wave, dread, dayN = 0 }) {
     const k = boatK(hour), moving = k > 0.02 && k < 0.98, back = hour >= MARK_HOME;
-    for (const b of this.boats) {
-      const x = lerp(b.inAt[0], b.m.x, k), z = lerp(b.inAt[1], b.m.z, k), away = Math.atan2(b.m.x - b.inAt[0], -(b.m.z - b.inAt[1]));
+    for (const [n, b] of this.boats.entries()) {
+      // one of four ways out and home, picked anew each day: straight, or bowing off to one side (the mark and the hours do not move)
+      const bow = [0, 11, -11, 20][hash2(dayN, n, this.salt) % 4], lx = b.m.x - b.inAt[0], lz = b.m.z - b.inAt[1], ll = Math.hypot(lx, lz) || 1, sw = bow * Math.sin(Math.PI * k);
+      const x = lerp(b.inAt[0], b.m.x, k) - lz / ll * sw, z = lerp(b.inAt[1], b.m.z, k) + lx / ll * sw, away = Math.atan2(b.m.x - b.inAt[0], -(b.m.z - b.inAt[1]));
       b.x = x; b.z = z; b.hd = moving ? (back ? away + Math.PI : away) : away + 1.2 + Math.sin(t * 0.07 + b.m.x) * 0.5;   // at anchor she swings to the wind
       b.root.visible = dread < 0.4 && (k > 0.02 || Math.hypot(ship.pos.x - x, ship.pos.z - z) < HIDE_R && b.root.visible);
       if (!b.root.visible) continue;

@@ -1,7 +1,8 @@
 // Shipping (owner, 2026-12-04, "world life", ideas 2 and 8): the sea keeps its own trade and its own quarrels without the captain.
-//   merchants  a dozen named hulls sail harbour to harbour on a timetable that is a pure function of the world clock (day + hour) and the
-//              seed: at any moment each one is somewhere definite (at a quay, or on a leg of her route), and you meet the same hull again.
-//              They are drawn only when near (lazy), thin out as dread rises and are all gone by 0.7 (the derelicts and ghost ships of
+//   merchants  a dozen named hulls, each out of her own home port (by the seed) on a timetable over the world clock (day + hour): at any
+//              moment each one is somewhere definite, and you meet the same hull again. She has four round voyages (npcroutes.js) and
+//              picks one anew each time she is home, with her own pace and time at the quay; the picks are new with every load.
+//              They are drawn only when near (lazy), at most two at once, thin out as dread rises and are all gone by 0.7 (the derelicts and ghost ships of
 //              traffic.js take over). When one docks she unloads the good her last water makes and loads her new water's: a small,
 //              bounded push on that water's market (systems/trade.js nudge -> pressure), which fades with the days.
 //   raids      now and then (cap: one a day, half the days, none in the first two) a raider takes a merchant in the Cays or the Reef,
@@ -10,8 +11,9 @@
 //              reusing the sea's wreck mechanic, the six named wrecks are untouched); if the merchant is lost her harbour's goods are
 //              scarce for a while, and she is gone for four days. Nothing is said: the horizon is the message.
 //   no sound   RULES: only CUES.oneShots play. Distant gunfire is visual only until audio adds a tone (see docs/life/02_shipping_and_raids.md).
-// State: state.story.shipping = { vis: { shipIdx: arrivals counted }, salv: { wreckId: 1 } }. Everything else is derived. Full game only.
+// State: state.story.shipping = { raids: { day: the raid once decided, or 0 }, scar, salv: { wreckId: 1 } }. The timetable is not saved. Full game only.
 import { oldDist } from '../layout.js';
+import { voyageRoutes, nextVoyage, alongLeg, MERCHANTS_SHOWN, MERCHANT_GAP } from '../npcroutes.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -29,20 +31,20 @@ const DEMO = () => typeof window !== 'undefined' && window.__BUILD === 'demo';
 export const FLEET = 12, SCAN_R = 12;                 // merchants (at most), and how far from Tama (in cells) harbours are looked for
 export const DAYSEC = 690;                            // real seconds in a day (daynight.js DAY_LENGTH): a ship at 5 u/s covers 3450 a day
 export const SHOW_R = 320, DROP_R = 360;              // a hull is built within this of the captain, and put away beyond that
-export const DWELL = [0.07, 0.13];                    // days at a quay
 export const THIN_FROM = 0.15, THIN_TO = 0.7;         // dread: the fleet starts to thin, and is gone
 export const UNLOAD = -0.14, LOAD = 0.06, SCARCE = 0.18;   // market pushes (trade.js bounds them to -0.45..0.4 and fades 0.06 a day)
 export const RAID_P = 0.5, RAID_FROM_DAY = 2, FIGHT = 0.07, BURN = 0.2, LOST_DAYS = 4, WRECK_DAYS = 3, MAX_WRECKS = 4;
 export const NAMES = ['Marigold', 'Salt Dove', 'Tern', 'Quiet Anna', 'Brass Lily', 'Wren', 'Lamplighter', 'Good Intent', 'Pilchard', 'Hester', 'Corncrake', 'Little Bell'];
 
 const SEED = () => state.seed || 1337;
-const S = () => { const s = state.story.shipping || (state.story.shipping = {}); if (!s.vis) s.vis = {}; if (!s.salv) s.salv = {}; if (!s.scar) s.scar = {}; return s; };
+const S = () => { const s = state.story.shipping || (state.story.shipping = {}); if (!s.raids) s.raids = {}; if (!s.salv) s.salv = {}; if (!s.scar) s.scar = {}; return s; };
+let SALT = 0, visits = {};   // the voyages' own dice, thrown anew with every load (and seed)
 const clock = () => (state.dayN || 0) + (state.time || 0);
 
 // ---- 1. the harbours, found a row of cells a frame (lazily, once)
 const HB = { list: [], row: -SCAN_R, done: false, seed: null };
 function scanStep(world) {
-  if (HB.seed !== SEED()) { HB.list = []; HB.row = -SCAN_R; HB.done = false; HB.seed = SEED(); fleet = null; memo.clear(); }
+  if (HB.seed !== SEED()) { HB.list = []; HB.row = -SCAN_R; HB.done = false; HB.seed = SEED(); fleet = null; visits = {}; SALT = (Math.random() * 1e9) | 0; }
   if (HB.done) return;
   for (let cx = -SCAN_R; cx <= SCAN_R; cx++) {
     const d = world.desc(cx, HB.row);
@@ -52,75 +54,64 @@ function scanStep(world) {
   }
   if (++HB.row > SCAN_R) { HB.done = true; HB.list.sort((a, b) => (a.id < b.id ? -1 : 1)); }
 }
-/** is the straight way between two points open water (no island within its reach of the line) */
-function clear(world, ax, az, bx, bz) {
-  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 30);
-  for (let i = 0; i <= n; i++) {
-    const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n, cx = Math.round(x / CELL), cz = Math.round(z / CELL);
-    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { if (world.nearAll(cx + dx, cz + dz).some((d) => Math.hypot(d.x - x, d.z - z) < d.r * 1.25 + 25)) return false; }
-  }
-  return true;
-}
-
-// ---- 2. the fleet: names, hulls, routes (ping-pong over 2 to 4 harbours, every leg checked clear), phases
+// ---- 2. the fleet: names, hulls, home ports and their four voyages (npcroutes.js, every leg checked clear)
 let fleet = null;
-const memo = new Map();
-function legOf(a, b) {   // berth A -> approach A -> approach B -> berth B
-  const pts = [a.berth, a.appr, b.appr, b.berth], seg = []; let len = 0;
-  for (let i = 0; i < 3; i++) { const l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); seg.push(l); len += l; }
-  return { pts, seg, len };
-}
-/** lengthen a route from its last stop: the next harbour 200 to 950 away whose way is open water (up to four tries) */
-function extend(world, H, stops, want, rng) {
-  while (stops.length < want) {
-      const last = stops[stops.length - 1], far = (h) => oldDist({ x: h.appr[0], z: h.appr[1] }, { x: last.appr[0], z: last.appr[1] }), cand = H.filter((h) => !stops.includes(h) && far(h) > 200 && far(h) < 950);
-      let pick = null;
-      for (let t = 0; t < 4 && cand.length && !pick; t++) { const c = cand.splice(Math.floor(rng() * cand.length), 1)[0]; if (clear(world, last.appr[0], last.appr[1], c.appr[0], c.appr[1])) pick = c; }
-      if (!pick) break;
-      stops.push(pick);
-  }
-}
 function buildFleet(world) {
   const H = HB.list; fleet = [];
   if (H.length < 2) return;
-  const kinds = ['merchant', 'merchant', 'galleon', 'schooner', 'merchant', 'galleon'];
+  const kinds = ['merchant', 'merchant', 'galleon', 'schooner', 'merchant', 'galleon'];   // (all big enough for the open water between the seas)
+  const far = (a, b) => oldDist({ x: a.appr[0], z: a.appr[1] }, { x: b.appr[0], z: b.appr[1] });
+  const homes = new Set();
   for (let i = 0; i < FLEET; i++) {
-    const rng = mulberry32(hash2(i, SEED(), 4411)), want = 2 + Math.floor(rng() * 3);
-    let stops = [];
-    for (let tries = 0; tries < 8 && stops.length < 2; tries++) { stops = [H[Math.floor(rng() * H.length)]]; extend(world, H, stops, want, rng); }
-    if (stops.length < 2) continue;
-    const cyc = []; for (let j = 0; j < stops.length; j++) cyc.push(j); for (let j = stops.length - 2; j > 0; j--) cyc.push(j);   // 0 1 2 1
-    const spd = 5 + rng() * 1.2, legs = [];
-    let total = 0;
-    for (let j = 0; j < cyc.length; j++) {
-      const a = stops[cyc[j]], b = stops[cyc[(j + 1) % cyc.length]], lg = legOf(a, b);
-      lg.dwell = DWELL[0] + rng() * (DWELL[1] - DWELL[0]); lg.dur = lg.len / (spd * DAYSEC); lg.from = a; lg.to = b; lg.t0 = total; total += lg.dwell + lg.dur; legs.push(lg);
-    }
-    const kind = kinds[Math.floor(rng() * kinds.length)];
-    fleet.push({ i, name: NAMES[i % NAMES.length], kind, spd, legs, total, phase: rng() * total, faction: stops[0].region === 'home' ? 'free' : stops[0].region, rank: fleet.length });
+    const rng = mulberry32(hash2(i, SEED(), 4411));
+    let routes = [], home = 0;
+    for (let tries = 0; tries < 10 && routes.length < 2; tries++) { home = Math.floor(rng() * H.length); if (homes.has(home) && tries < 8) continue; routes = voyageRoutes(world, H, home, rng, far); }   // one home port each where it can be
+    if (!routes.length) continue;
+    homes.add(home);
+    const kind = kinds[Math.floor(rng() * kinds.length)], region = H[home].region;
+    fleet.push({ i, name: NAMES[i % NAMES.length], kind, spd: 5 + rng() * 1.2, routes, faction: region === 'home' ? 'free' : region, rank: fleet.length, voys: [], rng: null, anchor: 0 });
   }
 }
-const P = { x: 0, z: 0, h: 0, docked: false, n: 0, leg: 0 };   // scratch: where a ship is (no allocation per frame)
-/** where ship f is at clock t (into P); n is the count of arrivals so far, leg the leg index */
+/** her voyage at clock t (the timetable is written as far as it is needed, from a week before the first look at it) */
+function voyageAt(f, t) {
+  if (!f.voys.length || t < f.anchor) { f.rng = mulberry32(hash2(f.i, SALT, 5521)); f.anchor = Math.floor(t) - 8 - f.rng(); f.voys = []; delete visits[f.i]; nextVoyage(f, f.rng, DAYSEC); }
+  let v = f.voys[f.voys.length - 1];
+  while (v.t0 + v.dur <= t) v = nextVoyage(f, f.rng, DAYSEC);
+  for (let k = f.voys.length - 1; k >= 0; k--) if (f.voys[k].t0 <= t) return f.voys[k];
+  return f.voys[0];
+}
+const P = { x: 0, z: 0, h: 0, docked: false, n: 0, leg: null };   // scratch: where a ship is (no allocation per frame)
+const A = [0, 0], B = [0, 0];
+/** where ship f is at clock t (into P); n is the count of arrivals so far, leg the leg she is on */
 function posAt(f, t) {
-  const cyc = f.legs.length, u0 = t + f.phase, cycles = Math.floor(u0 / f.total), u = u0 - cycles * f.total;
-  let j = 0; while (j < cyc - 1 && f.legs[j + 1].t0 <= u) j++;
-  const lg = f.legs[j], k = u - lg.t0;
-  P.leg = j; P.n = cycles * cyc + j + (k >= lg.dwell + lg.dur ? 1 : 0);
-  if (k < lg.dwell) { P.docked = true; P.x = lg.pts[0][0]; P.z = lg.pts[0][1]; P.h = lg.from.tan; return P; }   // the previous arrival was counted in the leg before
+  const v = voyageAt(f, t), u = t - v.t0;
+  let j = 0; while (j < v.legs.length - 1 && v.legs[j + 1].t0 <= u) j++;
+  const e = v.legs[j], lg = e.lg, k = u - e.t0;
+  P.leg = lg; P.n = v.base + j + (k >= e.dwell + e.sail ? 1 : 0);
+  if (k < e.dwell) {   // at the quay; two in the same harbour do not lie on one another
+    const out = (f.i % 3) * 11, ax = Math.cos(lg.from.d.dockTh), az = Math.sin(lg.from.d.dockTh);
+    P.docked = true; P.x = lg.pts[0][0] + ax * out; P.z = lg.pts[0][1] + az * out; P.h = lg.from.tan; return P;
+  }
   P.docked = false;
-  let s = (k - lg.dwell) * f.spd * DAYSEC, i = 0;
-  while (i < 2 && s > lg.seg[i]) { s -= lg.seg[i]; i++; }
-  const a = lg.pts[i], b = lg.pts[i + 1], q = clamp(s / Math.max(1, lg.seg[i]), 0, 1);
-  P.x = a[0] + (b[0] - a[0]) * q; P.z = a[1] + (b[1] - a[1]) * q; P.h = Math.atan2(b[0] - a[0], -(b[1] - a[1]));
+  const s = clamp((k - e.dwell) / e.sail, 0, 1) * lg.len;
+  alongLeg(lg, s, e.lane, e.ph, A); alongLeg(lg, s + 3, e.lane, e.ph, B);
+  P.x = A[0]; P.z = A[1];
+  if (Math.hypot(B[0] - A[0], B[1] - A[1]) > 0.01) P.h = Math.atan2(B[0] - A[0], -(B[1] - A[1]));
   return P;
+}
+/** the leg that ended with her n-th arrival (null if it is older than the timetable) */
+function legEnding(f, n) {
+  for (let k = f.voys.length - 1; k >= 0; k--) { const v = f.voys[k]; if (v.base <= n - 1) return (v.legs[n - 1 - v.base] || {}).lg || null; }
+  return null;
 }
 
 // ---- 3. the quarrels: a pure function of the day
-/** the raid of day k, or null (memoised). { i, T, Tend, x, z, x0, z0, region, sunk } */
-function rawRaid(k) {
+/** the raid of day k, or null. Decided once and kept in the save (the voyages are not, so it could not be worked out again).
+ *  { i, T, Tend, x, z, x0, z0, region, sunk, fromR, toR } */
+function rawRaid(k, keep = true) {
   if (!fleet || !fleet.length) return null;
-  if (memo.has(k)) return memo.get(k);
+  const kept = S().raids[k];
+  if (kept !== undefined) { if (!kept) return null; const f = fleet.find((q) => q.i === kept.i); return f ? Object.assign({ f }, kept) : null; }
   const rng = mulberry32(hash2(k, SEED(), 8811)); let out = null;
   if (k >= RAID_FROM_DAY && rng() < RAID_P) {
     const T = k + 0.08 + 0.84 * rng(), i0 = Math.floor(rng() * fleet.length), sunkRoll = rng();
@@ -131,10 +122,11 @@ function rawRaid(k) {
       if (raiderChance(region, false) <= 0 || dreadAtDistance(Math.hypot(x0, z0)) >= 0.5) continue;
       posAt(f, T + FIGHT); if (P.docked) continue;
       const th = (REGION_THREAT[region] || 1) * (1 + DAY_GROWTH * Math.min(1, k / DAY_FULL)), pWin = clamp((th - 0.4) * 0.55, 0.05, 0.85);
-      out = { k, i: f.i, f, T, Tend: T + FIGHT, x: P.x, z: P.z, x0, z0, region, sunk: sunkRoll < pWin, th };
+      out = { k, i: f.i, T, Tend: T + FIGHT, x: P.x, z: P.z, x0, z0, region, sunk: sunkRoll < pWin, th, fromR: P.leg.from.region, toR: P.leg.to.region };
     }
   }
-  memo.set(k, out); return out;
+  if (keep) { const R = S().raids; R[k] = out || 0; for (const q of Object.keys(R)) if (+q < k - LOST_DAYS - 3) delete R[q]; }
+  return out ? Object.assign({ f: fleet.find((q) => q.i === out.i) }, out) : null;
 }
 let lostDay = -1; const lost = [];   // [{ i, from, to }] merchants sunk in the last LOST_DAYS days
 function refreshLost(t) {
@@ -147,23 +139,23 @@ const allowed = (f, dread) => f.rank < Math.ceil(fleet.length * clamp(1 - (dread
 // ---- 4. the market: an arrival moves the water's prices a little
 const madeIn = (region) => { for (const g of Object.keys(GOODS)) if (GOODS[g].from === region && !GOODS[g].luxury && !GOODS[g].found) return g; return null; };
 function arrive(f, n) {   // she has just tied up at the stop her n-th arrival names
-  const cyc = f.legs.length, j = ((n % cyc) + cyc) % cyc, lg = f.legs[(j - 1 + cyc) % cyc], prev = lg.from, here = lg.to;
+  const lg = legEnding(f, n); if (!lg) return;
+  const prev = lg.from, here = lg.to;
   if (prev.region !== here.region) { const g = madeIn(prev.region); if (g) nudge(here.region, g, UNLOAD); }
   const mine = madeIn(here.region); if (mine) nudge(here.region, mine, LOAD);
 }
 function marketTick(t) {
-  const s = S();
   for (const f of fleet) {
     if (isLost(f.i, t)) continue;
-    posAt(f, t); const n = P.n, last = s.vis[f.i];
-    if (last === undefined) { s.vis[f.i] = n; continue; }
-    if (n > last) { for (let m = Math.max(last + 1, n - 2); m <= n; m++) arrive(f, m); s.vis[f.i] = n; }
+    posAt(f, t); const n = P.n, last = visits[f.i];
+    if (last === undefined) { visits[f.i] = n; continue; }
+    if (n > last) { for (let m = Math.max(last + 1, n - 2); m <= n; m++) arrive(f, m); visits[f.i] = n; }
   }
 }
 /** the sunk merchant never reached her quay: the water she was bound for goes short of what she carried */
 function scarce(r) {
-  const f = r.f; posAt(f, r.Tend); const lg = f.legs[P.leg], g = madeIn(lg.from.region);
-  if (g && lg.to.region !== lg.from.region) nudge(lg.to.region, g, SCARCE);
+  const g = madeIn(r.fromR);
+  if (g && r.toR !== r.fromR) nudge(r.toR, g, SCARCE);
 }
 
 // ---- 5. what is seen: the plume (flashes while they fight, smoke while the hull burns) and the ships in range
@@ -226,7 +218,9 @@ export function shippingTick(dt, t, ctx) {
   }
   for (; slot < PLUMES.length; slot++) PLUMES[slot].g.visible = false;
 
-  // ---- merchants in range: build, steer by the clock, put away
+  // ---- merchants in range: build, steer by the clock, put away (never more than MERCHANTS_SHOWN, nor one on top of another; the one
+  // being raided is always shown)
+  const prey = (rawRaid(Math.floor(now)) || {}).i;
   for (const f of fleet) {
     posAt(f, now);
     const d = Math.hypot(P.x - ship.pos.x, P.z - ship.pos.z), s = live.get(f.i), gone = isLost(f.i, now) || !allowed(f, dread) || tr.none;
@@ -234,6 +228,7 @@ export function shippingTick(dt, t, ctx) {
     if (s && !tr.ships.includes(s)) { live.delete(f.i); continue; }   // (traffic took her away)
     if (!s) {
       if (gone || d > SHOW_R) continue;
+      if (f.i !== prey && (live.size >= MERCHANTS_SHOWN || d < MERCHANT_GAP || [...live.values()].some((q) => Math.hypot(q.x - P.x, q.z - P.z) < MERCHANT_GAP))) continue;
       const fac = FACTIONS[f.faction] ? f.faction : 'free', n = tr.spawnAt(f.kind, fac, P.x, P.z, P.h, 'live', P.docked ? 0 : f.spd);
       n.special = 'merchant'; n.name = 'the ' + f.name; n.hostile = false; n.state = 'none'; n.sched = f.i; live.set(f.i, n); continue;
     }
@@ -286,7 +281,7 @@ export function shippingTick(dt, t, ctx) {
 export function shippingDebug(t = clock()) {
   if (!fleet) return { ready: false, harbours: HB.list.length, scanned: HB.done };
   refreshLost(t);
-  const ships = fleet.map((f) => { posAt(f, t); return { i: f.i, name: f.name, kind: f.kind, x: Math.round(P.x), z: Math.round(P.z), docked: P.docked, lost: isLost(f.i, t), stops: [...new Set(f.legs.map((l) => l.from.d.name))], cycleDays: +f.total.toFixed(2) }; });
-  const raids = []; for (let k = Math.floor(t) - 6; k <= Math.floor(t) + 6; k++) { const r = rawRaid(k); if (r) raids.push({ k, ship: r.f.name, T: +r.T.toFixed(3), x: Math.round(r.x), z: Math.round(r.z), region: r.region, sunk: r.sunk, th: +r.th.toFixed(2) }); }
+  const ships = fleet.map((f) => { posAt(f, t); const v = voyageAt(f, t); return { i: f.i, name: f.name, kind: f.kind, x: Math.round(P.x), z: Math.round(P.z), docked: P.docked, lost: isLost(f.i, t), routes: f.routes.length, route: v.r, stops: [...new Set(v.legs.map((e) => e.lg.from.d.name))], cycleDays: +v.dur.toFixed(2) }; });
+  const raids = []; for (let k = Math.floor(t) - 6; k <= Math.floor(t) + 6; k++) { const r = rawRaid(k, k <= Math.floor(clock())); if (r) raids.push({ k, ship: r.f.name, T: +r.T.toFixed(3), x: Math.round(r.x), z: Math.round(r.z), region: r.region, sunk: r.sunk, th: +r.th.toFixed(2) }); }
   return { ready: true, harbours: HB.list.length, ships, raids };
 }

@@ -23,6 +23,7 @@ import { mats, psxMaterial, getAtlas } from '../psx.js';
 import { sunModel } from '../painted.js';
 import { TILE } from '../textures.js';
 import { sectorAt } from '../sectors.js';
+import { mayBe } from '../npcroutes.js';
 import { angleDiff, clamp } from '../util.js';
 import { tod } from '../daynight.js';
 import { CHEST } from '../chest.js';
@@ -179,7 +180,8 @@ export function crewTick(dt) {
     if (Math.random() > CREW_P) return;
     const r = sectorAt(S.pos.x, S.pos.z, state.seed), reg = r.sx === 0 && r.sz === 0 ? 'home' : r.faction.id, k = rt.dread || 0;
     const after = !!(state.hut && state.hut.rolls && state.hut.rolls.length);
-    const ids = Object.keys(CREWS).filter((id) => CREWS[id].where(reg, k, C(id)) && canSpawn(id) && (!CREWS[id].deep || after));
+    const ids = Object.keys(CREWS).filter((id) => CREWS[id].where(reg, k, C(id)) && canSpawn(id) && (!CREWS[id].deep || after)
+      && mayBe(CREWS[id].kind, S.pos.x, S.pos.z) && mayBe(CREWS[id].kind, S.pos.x + Math.sin(S.heading) * 200, S.pos.z - Math.cos(S.heading) * 200));   // the Patience (a small sloop) is not met out between the seas
     if (ids.length) spawnCrew(ids[Math.floor(Math.random() * ids.length)]);
     return;
   }

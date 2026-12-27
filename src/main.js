@@ -301,6 +301,7 @@ const farIsle = new FarIsle(scene, { world });   // full game, seed 1337 only (f
 const wonders = new Wonders(scene, { world });   // full game, seed 1337 only (src/wonders/)
 traffic.holdRegatta = () => holdRegatta(world, ship);   // the Sunday race in Home Sound (systems/race.js)
 const homeMarks = new HomeMarks(scene, world, traffic, state.seed, secrets.kestrel);   // three boats on their marks by day (systems/homemarks.js)
+traffic.others = () => homeMarks.boats.filter((b) => b.root.visible);   // they count against crowding too
 traffic.onCustoms = () => {   // a Crown customs cutter has looked in the hold (regions.js)
   if (customsAtSea()) { audio.play('ui', { vol: 0.5 }); return; }   // spice in the hold: she may take it (systems/customs.js)
   const j = state.job;
@@ -1564,7 +1565,7 @@ function frame() {
   harboursTick();   // a blockade lifts when her raider is gone (systems/harbours.js)
   deepTick(dt);   // green water, the boat swamped, the hull worked in the deepest storms (systems/deepseas.js)
   if (live) raceTick(dt, { world, traffic, ship, sched: lifeCtx.sched, ok: laterOK(), wind: windNow });   // the Sunday race (systems/race.js)
-  homeMarks.update(waveT, { ship, hour: state.time * 24, wave: stage.wave, dread: rt.dread });   // the fishers' marks in Home Sound (systems/homemarks.js)
+  homeMarks.update(waveT, { ship, hour: state.time * 24, wave: stage.wave, dread: rt.dread, dayN: state.dayN });   // the fishers' marks in Home Sound (systems/homemarks.js)
   if (live) reefTick(dt);   // the Reef: coral, the shoals that move at dawn, storm wrecks (systems/reef.js)
   if (live) drownedTick(dt, waveT, stage.wave);   // the Drowned: the shoal belt that opens at low water (systems/drowned.js)
   if (live) lanternTick(dt);   // the Lantern Guild: every light its rhythm, the keeper's supper (systems/lantern.js)

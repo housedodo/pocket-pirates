@@ -193,7 +193,7 @@ function tickDeck(dt) {
   const S = G.ship, k = onDeck();
   S.loadMul = 1 - DECK_SLOW * k; S.loadSink = DECK_SINK * k;
   if (!k) { sweepT = SWEEP_EVERY; return; }
-  const heavy = (rt.seaWave || 1) > 1.35 || ((G.weather && G.weather.storm) || 0) > 0.5;
+  const heavy = (rt.seaWave || 1) / (rt.openSwell || 1) > 1.35 || ((G.weather && G.weather.storm) || 0) > 0.5;
   if (!heavy || S.anchored) return;
   if ((sweepT -= dt) > 0) return;
   sweepT = SWEEP_EVERY;

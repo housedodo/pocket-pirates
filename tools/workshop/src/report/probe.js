@@ -47,7 +47,8 @@ function island(K, d, obj) {
   }
   if (d.nm === 'ribcage') return I;   // a ring with a way in: it has its own collision (src/ribcage.js)
   // drawn but not solid: pieces at hull height standing in water the ship can sail
-  const off = outside(K, d, solids), hits = new Map(), ends = solids.filter((s) => s.kind !== 'shore').flatMap((s, k) => (s.hl ? [1, -1].map((q) => ({ k, x: s.x + s.ax * s.hl * q, z: s.z + s.az * s.hl * q, off: 99 })) : [{ k, x: s.x, z: s.z, off: 99, r: s.r }]));
+  const open = outside(K, d, solids), isl = obj.island;
+  const off = isl && isl.covers ? (x, z) => { const w = open(x, z); return w < LOW || isl.covers(x, z, LOW) ? 0 : w; } : open, hits = new Map(), ends = solids.filter((s) => s.kind !== 'shore').flatMap((s, k) => (s.hl ? [1, -1].map((q) => ({ k, x: s.x + s.ax * s.hl * q, z: s.z + s.az * s.hl * q, off: 99 })) : [{ k, x: s.x, z: s.z, off: 99, r: s.r }]));
   const look = (x, y, z, o, tri) => {
     const kind = y <= HULL[1] ? 'hull' : 'rig', w = off(x, z); if (w < LOW) return;
     const parts = o.geometry.userData.parts, src = o.userData.addedIndex != null ? 'added' : (parts && partAt(parts, tri)) || '?', key = `${src}|${kind}`, h = hits.get(key);

@@ -3,6 +3,7 @@ import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats, psxMaterial } from './psx.js';
 import { waveHeight } from './ocean.js';
+import { rt } from './core/runtime.js';
 import { hullWater, rideWaves, bowSea } from './float.js';
 import { clamp, lerp, smoothstep, angleDiff } from './util.js';
 import { computeMods } from './upgrades.js';
@@ -524,7 +525,7 @@ export class Ship {
     this.eff = 1 - (1 - Math.max(this.mods.floor, this.floorMin || 0)) * smoothstep(this.wedge || 0.6 * Math.PI, this.wedgeEnd || 0.95 * Math.PI, a);   // close-hauled (45° off the wind) still sails well
     this.rel = angleDiff(this.heading, wind.dir);
     // the water pushes back: climbing a wave face costs speed, running down one gives a little (surfing)
-    const slopeK = 1 - clamp((this.slope || 0) * 2.2, -0.18, 0.28);
+    const slopeK = 1 - clamp((this.slope || 0) * 2.2 / (rt.openSwell || 1), -0.18, 0.28);   // (the higher sea between the seas costs no more speed)
     const target = MAX_SPEED * this.mods.speed * this.buff * (this.towDrag || 1) * (this.gust || 1) * (this.loadMul || 1) * (this.torn ? 0.66 : 1) * this.eff * this.trim * wind.strength * slopeK;   // gust: a caught cat's paw (seaplay.js)
     const rate = target > this.speed ? 0.5 : 0.7;
     this.speed += (target - this.speed) * Math.min(1, rate * dt);

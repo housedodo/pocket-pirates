@@ -3,6 +3,7 @@ import { lookFactionAt, oldFaction, FACTIONS, WEDGES } from './sectors.js';
 import { warp, unwarp, isleSea, oldDist } from './layout.js';
 import { styleOf, shapeOf, STYLE_DEF, SHAPES, stairs, slopeHouses, flagCloth, ruins, landingFlag, laundry } from './villagestyles.js';
 import { pushOut } from './solids.js';
+import { footprint, pushDeco } from './decosolid.js';
 import { regionDecor } from './regiondecor.js';
 import { SEA_ON } from './seawater.js';
 import { applySize } from './islesize.js';
@@ -1797,11 +1798,19 @@ export class Island {
       ground = paintGround(d, terrain, [A, B], shoreR, terrainHeight, own);   // before the gradient: it only reads the shapes
     }
     if (painted) for (const b of [A, B, D]) paintShade(b, groundAt);
+    // what stands in the water past the shore is solid (decosolid.js): each prop mesh leaves its squares. The ribcage has its own
+    // collision; the reef and the breakers round the Lagoon and the Ribs are barred by places.js and are meant to be threaded once open
+    this.deco = [];
+    const ring = d.lm === 'lagoon' ? 33 : d.lm === 'ribs' ? 35 : Infinity;
+    const past = (x, z) => { const r = Math.hypot(x, z); return r < ring && r > shoreR(d, Math.atan2(z, x)) * 1.03 + 0.5; };
     const add = (builder, mat, order = 0) => {
+      const solid = mat === mats.props && d.nm !== 'ribcage';
       if (painted && mat === mats.props) mat = paintMat();
       else if (painted && mat === mats.terrain) mat = paintTerrainMat(mat.map);
       const m = meshOf(builder, mat);
       if (m) { m.renderOrder = order; this.group.add(m); this.geos.push(m.geometry); }
+      const cells = m && solid ? footprint(m.geometry, past) : null;
+      if (cells) this.deco.push({ mesh: m, cells });
       return m;
     };
     if (ground) {
@@ -1919,13 +1928,14 @@ export class Island {
     for (const v of extra.vanes || []) {   // a windmill's sails on their hub (millcay.js): they turn in the bright mood and hang still in the dark
       if (painted) paintShade(v.b, groundAt);
       const m = add(v.b, mats.props); if (!m) continue;
+      this.deco = this.deco.filter((e) => e.mesh !== m);
       const hub = new THREE.Group(); hub.applyMatrix4(v.m); this.group.remove(m); hub.add(m); this.group.add(hub);
       let last = null;
       this.anim.push((t, isl) => { m.visible = v.when(isl); if (v.turn && last !== null) m.rotation.z -= Math.min(0.1, Math.max(0, t - last)) * 0.45; last = t; });
     }
     if (extra.bell) {   // the belfry's bell on a pivot at its crown: isl.bell.rotation.x swings it (systems/noonbell.js)
       const m = add(extra.bell.b, mats.props);
-      if (m) { const piv = new THREE.Group(); piv.applyMatrix4(extra.bell.m); this.group.remove(m); piv.add(m); this.group.add(piv); this.bell = m; }
+      if (m) { this.deco = this.deco.filter((e) => e.mesh !== m); const piv = new THREE.Group(); piv.applyMatrix4(extra.bell.m); this.group.remove(m); piv.add(m); this.group.add(piv); this.bell = m; }
     }
     if (extra.beam) {
       const g = new THREE.ConeGeometry(7, 74, 14, 1, true);   // wider and longer: it fades out on its own (psx.js mats.beam)
@@ -1954,6 +1964,8 @@ export class Island {
       });
     }
   }
+  /** is something drawn past the shore within r of this spot (island frame)? For the Workshop's report */
+  covers(x, z, r) { return pushDeco({ x, z }, r, this.deco); }
   setLit(on) {
     if (this.alwaysLit) on = true;   // the Keepers' Ledger lamp is lit at noon
     if (on && LAMP_DEAD(this.desc)) on = false;   // a Lantern Guild light gone out (main.js lampRule)
@@ -2085,7 +2097,7 @@ export class World {
       if (isl.gone) continue;   // swallowed by the Edge's hole while it runs (systems/edge.js)
       const d = isl.desc;
       const dx = pos.x - d.x, dz = pos.z - d.z, dist = Math.hypot(dx, dz);
-      if (dist > d.r * 1.8 + radius) continue;
+      if (dist > d.r * 1.8 + 90 + radius) continue;   // the decorations reach that far out
       if (d.dockGeom && dist < d.r * 1.8 + radius) {   // the pier, and the side jetty with the rowboat tied up at it, are solid
         const { z0, z1 } = d.dockGeom, th = d.dock.th, ax = Math.cos(th), az = Math.sin(th), mid = (z0 + z1) / 2;
         const sol = [{ x: d.x + ax * mid, z: d.z + az * mid, ax, az, hl: (z1 - z0) / 2, r: 1.6 }];
@@ -2100,6 +2112,10 @@ export class World {
         const k = lim / Math.max(dist, 0.001);
         pos.x = d.x + dx * k; pos.z = d.z + dz * k;
         hit = true;
+      }
+      if (isl.deco.length) {   // buoys, stilt houses, sunken roofs and whatever else is drawn past the shore
+        const p = { x: pos.x - d.x, z: pos.z - d.z };
+        if (pushDeco(p, radius, isl.deco)) { pos.x = d.x + p.x; pos.z = d.z + p.z; hit = true; }
       }
     }
     return hit;

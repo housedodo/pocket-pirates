@@ -5,6 +5,7 @@
 // regional colours fade as the dread rises, except the Drowned, whose grey is the deep's).
 import * as THREE from 'three';
 import { waterAtPos } from '../layout.js';
+import { rt } from '../core/runtime.js';
 import { smoothstep } from '../util.js';
 import { setSeaChar } from '../seawater.js';
 
@@ -19,21 +20,22 @@ const LOOKS = {
 const IDS = Object.keys(LOOKS), COLS = ['skyTop', 'skyHorizon', 'fog', 'deep', 'shallow', 'sun', 'cloud', 'tint'], NUMS = ['light', 'sat', 'fogNear', 'fogFar'];   // the waves are a multiplier on the sea's own (waveMul), so wind and weather still move them
 for (const L of Object.values(LOOKS)) for (const c of COLS) L[c] = new THREE.Color(L[c]);
 
+export const OPEN_SWELL = 0.45;   // the neutral water between the seas runs this much higher (owner, 2026-12-27: "big waves")
 const SAMPLE = 70;     // the spatial blend: the water is sampled this far apart round the ship (a gradient about 250 wide)
 const TAU = 9;         // the blend eases toward where you are with this time constant (seconds)
-const cur = { w: Object.fromEntries(IDS.map((id) => [id, 0])), at: null };
+const cur = { w: Object.fromEntries(IDS.map((id) => [id, 0])), open: 0, at: null };
 const mix = { c: Object.fromEntries(COLS.map((c) => [c, new THREE.Color()])), n: {} };
 
 /** what the sea around (x, z) looks like right now: weights per region (sum <= 1; the rest is plain sea) */
 function target(x, z, seed) {
-  const w = Object.fromEntries(IDS.map((id) => [id, 0])); let tot = 0;
+  const w = Object.fromEntries(IDS.map((id) => [id, 0])); let tot = 0, open = 0;
   // the water round the spot: home and the open water between the seas count as plain sea, so a sea's colours come in at its edge
   for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
     const k = Math.exp(-(i * i + j * j) / 4), at = waterAtPos(x + i * SAMPLE, z + j * SAMPLE);
-    tot += k; if (at in w) w[at] += k;
+    tot += k; if (at in w) w[at] += k; else if (at === 'open') open += k;
   }
   for (const id of IDS) w[id] /= tot;
-  return w;
+  return { w, open: open / tot };
 }
 
 /** lay the region's look over `stage` (palette.js sampleStage) in place. Call once a frame, before the time of day is applied. */
@@ -41,7 +43,12 @@ export function regionLook(stage, pos, dt, dread, seed) {
   const t = target(pos.x, pos.z, seed);
   const jump = !cur.at || Math.hypot(pos.x - cur.at.x, pos.z - cur.at.z) > 300;   // a new voyage, a load, a teleport: start where you are
   const a = jump ? 1 : 1 - Math.exp(-Math.min(dt, 0.5) / TAU);
-  for (const id of IDS) cur.w[id] += (t[id] - cur.w[id]) * a;
+  for (const id of IDS) cur.w[id] += (t.w[id] - cur.w[id]) * a;
+  cur.open += (t.open - cur.open) * a;
+  // the big waves between the seas: in the one wave height, so hulls ride what is drawn. rt.openSwell lets the Gull's speed and her deck
+  // cargo take them as the ordinary sea (ship.js, seacraft.js): they are to be seen, not paid for
+  rt.openSwell = 1 + OPEN_SWELL * cur.open;
+  stage.wave *= rt.openSwell;
   cur.at = { x: pos.x, z: pos.z };
   // the regions' colours give way to the dread palette in the deep (dread 0.5 to 0.85); the Drowned's grey belongs to the deep and stays
   const fade = 1 - smoothstep(0.5, 0.85, dread);   // the mid sea keeps its colours; the deep takes them

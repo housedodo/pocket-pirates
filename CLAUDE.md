@@ -30,6 +30,8 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
   ids and cells are old. Write hand-placed coordinates in old ones and convert with `placed()`/`warp()`; story distances use `storyR`/`oldDist`,
   find islands by position with `world.nearAll`, key rolls on `d.ox/oz`. Between the four archipelagos is neutral `'open'` water
   (`waterAtPos`); an island always has a sea (`d.region`). Check: `scripts/layout_checks.cjs`.
+- **Other boats** (2026-12-27, `src/npcroutes.js`): four ways each, picked anew; only brig, galleon and schooner cross the `'open'`
+  water, which runs a higher swell; crowding caps. **Decorations past the shore are solid by themselves** (`src/decosolid.js`).
 - **Reefs are off** (`core/config.js REEFS_ON = false`): no coral heads, no Reef white water, and no Drowned belt or race. Sandbanks are
   on (`SANDBANKS_ON`).
 - **The Halved Isle's fog closes in** (`fogbank.js`, `places.js`): no shape in the world; the scene haze thickens over a long ramp from 220

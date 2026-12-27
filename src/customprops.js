@@ -13,7 +13,7 @@ export function customProps(d, A, h) {
   if (d.region === 'free') {
     const p = spot(56, -34); if (!p) return;
     const [x, z] = p;
-    A.cyl(x, -0.9, z, 5.5, 4, 1.2, 9, '#e6d6a6', TILE.white, false);   // the spit, barely above the water
+    A.cyl(x, -0.9, z, 5.5, 4, 1.35, 9, '#e6d6a6', TILE.white, false);   // the spit, barely above the water
     A.box(x - 0.6, 0.45, z, 2.2, 0.35, 0.4, '#4a3020', TILE.bark); A.box(x + 0.4, 0.45, z + 0.3, 0.4, 0.35, 2.0, '#4a3020', TILE.bark);   // the laid sticks
     const F = h.mk(); F.box(x, 0.9, z, 0.9, 0.9, 0.9, '#ff9030'); F.box(x + 0.2, 1.6, z - 0.1, 0.5, 0.6, 0.5, '#ffd060');
     h.st(F, (i) => i.tod && i.tod.night > 0.45 && !!(i.gctx && i.gctx.still), mats.glow);

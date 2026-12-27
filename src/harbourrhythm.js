@@ -15,6 +15,7 @@ import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { mats } from './psx.js';
 import { rt } from './core/runtime.js';
+import { state } from './core/state.js';
 import { mulberry32, smoothstep } from './util.js';
 import { SLACK_FROM, SLACK_TO } from './regions.js';
 
@@ -77,6 +78,14 @@ export const recordSpot = (extra, x, y, z, ry, kind, fam) => { if (extra) (extra
 export function rhythmAttach(isl, extra, d, K) {
   if (demo() || d.type !== 'harbour' || d.fogHaven || !extra.spots || !extra.spots.length) return;
   isl.spots = extra.spots;   // (kept for tests: where the houses are)
+  // no two days and no two visits quite alike (owner, 2026-12-27): the lamplighter comes up to ten minutes early or late, and the
+  // strollers (world.js) get fresh dice and their own pace each time the island is built
+  const salt = Math.random() * 100, late = () => (h01(state.dayN || 0, salt, 5) - 0.5) / 3;
+  let fresh = false;
+  isl.anim.push((t, i) => {
+    if (fresh || !i.walkers) return; fresh = true;
+    for (const { w } of i.walkers) { w.r = mulberry32((Math.random() * 1e9) | 0); w.speed = 0.35 + Math.random() * 0.7; w.wait = Math.random() * 7; }
+  });
   const rng = mulberry32((d.seed * 4241 + 77) >>> 0), lively = d.lively == null ? 0.5 : d.lively;
   // ---- the lights
   const lights = [], B = new Builder();
@@ -127,7 +136,7 @@ export function rhythmAttach(isl, extra, d, K) {
       const night = Math.min(1, i.tod.night + i.tod.twilight * 0.6), k2 = Math.round(h * 6) + ':' + Math.round(dread * 20) + ':' + Math.round(night * 6) + ':' + dark;
       mesh.visible = !i.isDark;
       if (k2 === key) return; key = k2;
-      const lp = lamplighterAt(h), dim = 0.55 + 0.45 * smoothstep(0.05, 0.6, night);   // lamps in full sun burn a little paler
+      const lp = lamplighterAt(h - late()), dim = 0.55 + 0.45 * smoothstep(0.05, 0.6, night);   // lamps in full sun burn a little paler
       let any = false;
       for (const l of lights) {
         let k = l.kind === 'lamp' ? (l.f <= lp.s + 1e-6 ? 1 : 0) : windowK(l, h);
@@ -146,7 +155,7 @@ export function rhythmAttach(isl, extra, d, K) {
     const dx = -ct, dz = -st;   // inwards
     isl.anim.push((t, i) => {
       if (!i.tod) return;
-      const h = i.tod.t * 24, lp = lamplighterAt(h), on = lp.out && (rt.dread || 0) < 0.3 && !i.isDark && !i.landed && lp.s > 0.002 && lp.s < 0.998;
+      const h = i.tod.t * 24 - late(), lp = lamplighterAt(h), on = lp.out && (rt.dread || 0) < 0.3 && !i.isDark && !i.landed && lp.s > 0.002 && lp.s < 0.998;
       lm.visible = on; if (!on) return;
       const [x, y, z] = at(lp.s, 1.1), going = lp.lit ? 1 : -1;
       lm.position.set(x, y + Math.abs(Math.sin(t * 5.5)) * 0.04, z);

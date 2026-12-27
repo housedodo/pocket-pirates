@@ -3761,3 +3761,21 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   The workshop report lists new decor drawn past the solid shore on some islands. Two NaN geometry errors at Isle of Velo were there before.
 - Not judged: how long the crossings feel, errand reach, the balance of pay and stores.
 
+
+## Other boats: four ways, small craft keep in, never crowded (2026-12-27)
+- `src/npcroutes.js`: fishing boats and canoes stay out of the neutral water between the seas; brig, galleon and schooner cross it.
+- Passing sails, the named merchants, harbour fishing boats and the three boats on the marks each pick one of four ways anew, with
+  their own pace, waiting and wander. The merchants' timetable is new with every load; decided raids are kept in the save.
+- At most two named merchants round the captain, no new sail within 110 of another boat or 120 of a harbour, none while four are near.
+- The neutral water runs a higher swell (`regionlook.js OPEN_SWELL`); the Gull's speed and deck cargo take it as the ordinary sea.
+- Strollers and the lamplighter no longer repeat to the minute.
+- Checks: `node scripts/npc_checks.mjs`, build, smoke, a fast-forwarded browser run (no errors, at most 4 sails near). Not judged: how
+  it looks and feels in play, merchants at the quays, small boats turning back.
+
+## What is drawn past the shore is solid (2026-12-27)
+- `src/decosolid.js`: each island's prop meshes leave the squares they fill at hull height, and `World.collide` keeps ships out of them.
+  Passable: flat things on the water, anything above the hull, the rings round the Ribs and the Lagoon.
+- Workshop measure, 299 places: hull-height faults 253 to 29 (nearly all flat); mast-height 255 to 94 (rigging still passes through
+  fronds, a yard, stonework). All 324 islands within 22 cells can still be landed on. About 1 ms per island built.
+- Harbour spacing measured: the closest two are 138 shore to shore (Saltwrack Point and Lorow); nothing moved.
+
