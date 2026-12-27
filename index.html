@@ -31,14 +31,8 @@
     #near { color: #f4ead0; min-height: 1.2em; font-size: 16px; }
     .windbox { position: absolute; right: 8px; top: 6px; width: 150px; text-align: center; font: 16px var(--pxfont); color: #f6e6b8; text-shadow: 1px 1px 0 var(--ink-dark), -1px -1px 0 var(--ink-dark), 1px -1px 0 var(--ink-dark), -1px 1px 0 var(--ink-dark); }
     .windbox canvas { width: 144px; height: 144px; display: block; margin: 0 auto 0; image-rendering: pixelated; }
-    body.glassup #stats, body.glassup #sailbar, body.glassup #combatbox, body.glassup #mate, body.glassup #toasts { opacity: 0.25; }   /* the glass to the eye: the HUD steps back */
+    body.glassup #stats, body.glassup #combatbox, body.glassup #mate, body.glassup #toasts { opacity: 0.25; }   /* the glass to the eye: the HUD steps back */
     body.glassup #game { cursor: none; }   /* the mouse aims the glass (systems/seacraft.js glassAim): no pointer over the view */
-    #sailbar { position: absolute; right: 12px; top: 176px; width: 124px; text-align: center; }
-    #sailbar .bar { height: 10px; background: #0007; border: 2px solid var(--edge); margin-top: 3px; }
-    #sailbar .fill { height: 100%; width: 70%; background: var(--gold); }
-    #sailbar.strain .fill { background: var(--gold); animation: blink .6s steps(2) infinite; }   /* too much canvas for this wind */
-    #sailbar.torn .fill { background-color: #c8402a; }   /* torn: two thirds speed */
-    #sailbar.torn .ico.sail { animation: blink 1.2s steps(2) infinite; }
     #prompt { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); font-size: 16px; text-align: center; display: none; }
     #prompt .bar { height: 8px; margin-top: 6px; background: #0007; border: 2px solid var(--edge); display: none; }
     #prompt .bar i { display: block; height: 100%; width: 0; background: var(--gold); }
@@ -606,12 +600,13 @@
     .up .nm { font-weight: 700; } .up .pips { color: var(--gold); letter-spacing: .2em; }
     .up .ds { font-size: 16px; opacity: .85; grid-column: 1; }
     .up button { grid-column: 2; grid-row: 1 / 3; width: 118px; margin: 0; padding: 8px 6px; font-size: 16px; }
-    #combatbox { position: absolute; right: 12px; top: 244px; width: 124px; text-align: center; }
+    #combatbox { position: absolute; right: 12px; top: 176px; width: 124px; text-align: center; }
     #combatbox .bar, #ebar .bar { height: 9px; background: #0007; border: 2px solid var(--edge); margin: 3px 0; }
     #combatbox .bar.thin { height: 5px; }
     #oilrow { display: flex; align-items: center; gap: 4px; margin-top: 2px; } #oilrow .bar { flex: 1; } #oilfill { background: #ffd23a !important; } #oilrow.low #oilfill { background: #ff6a4a !important; } #oilrow.low .ico.oil { animation: blink 1s steps(2) infinite; }
     .ico.oil { width: 10px; height: 14px; background: linear-gradient(#ffe27a, #ff9a2a 60%, #c8402a); clip-path: polygon(50% 0, 85% 45%, 100% 75%, 75% 100%, 25% 100%, 0 75%, 15% 45%); }
     body.nooil #oilrow { display: none; }
+    body.nooil.nocannons #combatbox { display: none; }   /* nothing left to show: no hull or sail gauge (owner, 2026-12-27) */
     #oilrow { cursor: pointer; pointer-events: auto; } #oilrow.off .ico.oil { filter: grayscale(1) brightness(.5); } #oilrow.off #oilfill { opacity: .45; }
     body.nocannons #ammotxt, body.nocannons #combatbox .bar.thin, body.nocannons #tX, body.nocannons .cannonrow { display: none !important; }   /* cannons come later in the story */
     #combatbox .fill { height: 100%; background: #c8402a; width: 100%; } #reloadfill { background: #ecdcb0 !important; }
@@ -727,8 +722,8 @@
     .toast.dark, #mate.dark, #mate.glitch, #abyssTag, #harbour.dark .menu { --pxedge: var(--horror); }
     .menu h2, #title h1, #landho span { filter: url(#crisp); }   /* only big titles get the hard-edge filter; small text stays readable */
     .bar, #fishtrack, #fishprogwrap { border: none !important; background: #1a0e06 !important; box-shadow: 0 -3px 0 var(--pxedge), 0 3px 0 var(--pxedge), -3px 0 0 var(--pxedge), 3px 0 0 var(--pxedge); }
-    #sailbar .bar, #prompt .bar, #combatbox .bar, #ebar .bar { height: 8px; } #combatbox .bar.thin { height: 4px; }
-    #sailbar .fill, #prompt .bar i, #combatbox .fill, #ebar .fill, #fishprog { background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.25) 8px 12px) !important; }
+    #prompt .bar, #combatbox .bar, #ebar .bar { height: 8px; } #combatbox .bar.thin { height: 4px; }
+    #prompt .bar i, #combatbox .fill, #ebar .fill, #fishprog { background-image: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.25) 8px 12px) !important; }
     .ico { width: 21px; height: 21px; vertical-align: -5px; clip-path: none !important; background-color: transparent !important; background-size: 100% 100% !important; background-repeat: no-repeat !important; image-rendering: pixelated; }
     .menu { background: var(--pxmenu) 0 0 / 32px 32px; image-rendering: pixelated; border: none; margin: 12px;
       box-shadow: 0 -4px 0 var(--wood-lit), 0 4px 0 var(--wood-lit), -4px 0 0 var(--wood-lit), 4px 0 0 var(--wood-lit), 0 -8px 0 var(--pxedge), 0 8px 0 var(--pxedge), -8px 0 0 var(--pxedge), 8px 0 0 var(--pxedge), 12px 14px 0 rgba(0,0,0,.4); }
@@ -867,7 +862,7 @@
     /* readability: the pixel font is only crisp at whole sizes >= 14px and medium weight; no sizes below 14px */
     body { -webkit-font-smoothing: antialiased; }
     .menu, .qrow, .job, .up, .swatches button, .menu .tip, .menu td, .menu .quote, #tracker, #placeline, #help, #prompt, .toast, #matetxt, #fishmsg,
-    #sailbar, #combatbox, #ebar, .abrow .abtxt b, #pauseAbyss .abrow button, .qrow button, .job button, #logBody.cols, .legend, .bookbar { font-size: 16px !important; font-weight: 500 !important; letter-spacing: .03em !important; line-height: 1.35 !important; }
+    #combatbox, #ebar, .abrow .abtxt b, #pauseAbyss .abrow button, .qrow button, .job button, #logBody.cols, .legend, .bookbar { font-size: 16px !important; font-weight: 500 !important; letter-spacing: .03em !important; line-height: 1.35 !important; }
     small, .ds, .ent small, .qrow small, .menu small, .menu .tip, #tracker .thint, .abrow small, #pauseAbyss .tip, #mate b, #debug, #abyssTag { font-size: 16px !important; font-weight: 400 !important; letter-spacing: .04em !important; }
     .sec, .yardgrp { font-size: 16px !important; font-weight: 600 !important; letter-spacing: .1em !important; }
     .menu h2 { font-size: 32px !important; } #logBody h3 { font-size: 24px !important; }
@@ -888,7 +883,7 @@
     #landho { top: 32% !important; }
     .menu, .qrow, .job, .up, .swatches button, .menu td, .menu .quote, #tracker, #placeline, #prompt, .toast, #matetxt, #fishmsg, #logBody.cols, .bookbar,
     .qrow button, .job button, #pauseAbyss .abrow button, .abrow .abtxt b, .ent b, .qrow b, #hud .panel b, .menu button, .btn { font-size: 16px !important; letter-spacing: .02em !important; }
-    small, .ds, .ent small, .qrow small, .menu small, .menu .tip, #tracker .thint, .abrow small, #help, #mate b, #sailbar, #combatbox, #ebar, .legend, #debug, #abyssTag { font-size: 16px !important; letter-spacing: 0 !important; }
+    small, .ds, .ent small, .qrow small, .menu small, .menu .tip, #tracker .thint, .abrow small, #help, #mate b, #combatbox, #ebar, .legend, #debug, #abyssTag { font-size: 16px !important; letter-spacing: 0 !important; }
     small, .ds, .qrow small, .menu .tip, #tracker .thint { opacity: .78 !important; }
 
     /* legibility in the log: the map legend on a strip of clean paper, the page keys on dark wood */
@@ -1000,7 +995,7 @@
     /* CHART-LOOK END */
       /* the interface at 2x only on screens of 1440p and up (audit 2026-11-26: the HUD was drawn at 1x against a world of 4x pixels; owner 2026-12-03:
        at 1080p fullscreen it stays 1x, as in a window, so it does not take the screen): whole numbers only, so DotGothic stays on its grid; #ebar and far labels are not zoomed */
-    @media (min-width: 2400px) and (min-height: 1300px) { #stats, #compass, #sailbar, #combatbox, #oilrow, #mate, #digui, #fishui, #prompt, #toasts, #qbanner, #help, #saveship, #shipmodal #shWide, #hailbub { zoom: 2; } }   /* #tracker sits in #stats and takes its 2x: zooming it too drew it at 4x */
+    @media (min-width: 2400px) and (min-height: 1300px) { #stats, #compass, #combatbox, #oilrow, #mate, #digui, #fishui, #prompt, #toasts, #qbanner, #help, #saveship, #shipmodal #shWide, #hailbub { zoom: 2; } }   /* #tracker sits in #stats and takes its 2x: zooming it too drew it at 4x */
     /* the dev panels fold away (owner, 2026-11-26): F4 or the [-] on the bar; remembered */
     body.devmin #devbar > :not(.dvmin) { display: none !important; } body.devmin #devbar { padding: 2px; opacity: .55; } body.devmin #devtab { opacity: .25; transform: scale(.6); transform-origin: left center; }
     body.devmin #mixer, body.devmin #studio { display: none !important; }
@@ -1021,8 +1016,7 @@
       <div class="panel" id="tracker"></div>
     </div>
     <div id="compass" class="windbox" title="Wind"><canvas id="compassCv" width="36" height="36"></canvas></div>
-    <div id="sailbar" class="panel txt" title="Sails"><div><i class="ico sail"></i></div><div class="bar"><div class="fill" id="sailfill"></div></div></div>
-    <div id="combatbox" class="panel txt" title="Hull"><div><i class="ico hull"></i><span id="hptxt"></span></div><div class="bar"><div class="fill" id="hpfill"></div></div><div id="ammotxt"><i class="pxi shot"></i> <b id="ammonum"></b></div><div class="bar thin"><div class="fill" id="reloadfill"></div></div><div id="oilrow" title="Lamp oil"><i class="ico oil"></i><div class="bar"><div class="fill" id="oilfill"></div></div></div></div>
+    <div id="combatbox" class="panel txt" title="Shot and oil"><div id="ammotxt"><i class="pxi shot"></i> <b id="ammonum"></b></div><div class="bar thin"><div class="fill" id="reloadfill"></div></div><div id="oilrow" title="Lamp oil"><i class="ico oil"></i><div class="bar"><div class="fill" id="oilfill"></div></div></div></div>
     <div id="ebar" class="panel txt" style="display:none"><span id="ename"></span><div class="bar"><div class="fill" id="efill"></div></div></div>
     <div id="mate" class="panel txt" style="display:none"><span class="face" id="mateface"></span><div style="flex:1"><b id="mateName">Mara, first mate</b><div id="matetxt"></div></div><span id="matemore"><i class="pxi down"></i></span></div>
     <div id="digui" class="panel txt" style="display:none"><div id="digmsg"></div><canvas id="digcv" width="200" height="168"></canvas><div id="diglegend"></div></div>

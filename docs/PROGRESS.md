@@ -3733,3 +3733,9 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - The kraken rebuilt to the owner's picture and rig (`KrakenRoot > ArmPivot_0..7 > Seg_0..4`, their lengths and radii, the root scaled
   2.2): no head or hood. Four poses, froth riding the swell at each arm, arms flat on the water when towed and beached. The trophy (an
   arm on a drying frame) is unchanged. Seen in a headless browser; motion not judged by hand.
+
+## 2026-12-27: no sail or hull gauge; the Gull's lamps are lit one after the other
+- Owner: the sail bar and the hull hitpoint marks are gone from the HUD. Shot and lamp oil stay; the box hides when it has neither.
+  Until the ship shows her damage, nothing on screen says how many hits are left (flash, shake, sound and Mara's remark at the last one).
+- The Gull's two lamps are dark until needed; the stern one catches, the bow one 0.9 s later (`ship.js BOW_LAMP_DELAY`), and the pool on
+  the water grows with each. Other ships' lamps are unchanged. Checked headless (order, timing, stills, smoke); the feel is not judged.

@@ -57,30 +57,33 @@ const mulHex = (hex, k) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(p
 // the stern lantern (owner, 2026-11-26: picked a of three): an iron-framed lantern with a peaked cap, held out over the transom on a
 // curled bracket. It sets where its flame sits (the flame mesh, oil.js).
 const IRON = '#2a2a30', BRASS = '#b08a3a';
-function cage(b, x, y, z, w, h) {   // an iron frame round a glowing core, a peaked cap and a ring on top; y is its base
+function cage(b, x, y, z, w, h, unlit) {   // an iron frame round a glowing core, a peaked cap and a ring on top; y is its base
   b.box(x, y, z, w + 0.08, 0.06, w + 0.08, IRON, TILE.stone);                       // base plate
-  b.box(x, y + 0.06, z, w * 0.78, h, w * 0.78, '#ffffff', TILE.glow);              // the light
+  if (unlit) b.box(x, y + 0.06, z, w * 0.74, h, w * 0.74, UNLIT, TILE.white);      // cold glass: the Gull's lamps are lit by their own meshes
+  else b.box(x, y + 0.06, z, w * 0.78, h, w * 0.78, '#ffffff', TILE.glow);        // the light
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(x + sx * w * 0.42, y + 0.06, z + sz * w * 0.42, 0.05, h, 0.05, IRON, TILE.stone);   // corner bars
   b.box(x, y + 0.06 + h, z, w + 0.06, 0.05, w + 0.06, IRON, TILE.stone);         // top plate
   b.cyl(x, y + 0.11 + h, z, w * 0.62, 0.04, w * 0.55, 4, IRON, TILE.stone, true);   // peaked cap
   b.box(x, y + 0.11 + h + w * 0.55, z, 0.04, 0.1, 0.04, BRASS, TILE.white);       // ring
   return y + 0.06 + h;
 }
+const UNLIT = '#5a5648';
+export const BOW_LAMP_DELAY = 0.9;   // s from the stern lamp catching to the bow lamp (owner, 2026-12-27: it should feel lit by hand)
 export const LAMP_AT = { x: 0, y: 2.95, z: 2.9 };   // the flame's place (set by the look below)
-function sternLamp(b) {
+function sternLamp(b, unlit) {
   b.box(0, 1.9, 2.75, 0.14, 0.75, 0.14, IRON, TILE.stone);                        // the stern post
   b.box(0, 2.55, 2.75, 0.08, 0.08, 0.45, IRON, TILE.stone);                       // the bracket out over the transom
   b.box(0, 2.38, 3.12, 0.08, 0.2, 0.08, IRON, TILE.stone);                        // its curl
-  const top = cage(b, 0, 2.2, 3.14, 0.36, 0.46); Object.assign(LAMP_AT, { x: 0, y: top - 0.12, z: 3.14 });
+  const top = cage(b, 0, 2.2, 3.14, 0.36, 0.46, unlit); Object.assign(LAMP_AT, { x: 0, y: top - 0.12, z: 3.14 });
 }
 // the bow lantern (owner, 2026-11-26: "fix the front lantern as well"): the stern's iron lantern, smaller, on a short iron post at the
 // stem, leaning a little forward over the bowsprit's heel (it was a plain glowing cube)
-function bowLamp(b) {
+function bowLamp(b, unlit) {
   b.box(0, 1.2, -3.05, 0.1, 0.38, 0.1, IRON, TILE.stone);                         // the post
   b.box(0, 1.5, -3.12, 0.07, 0.07, 0.22, IRON, TILE.stone);                       // a short arm forward
-  cage(b, 0, 1.5, -3.22, 0.28, 0.34);
+  cage(b, 0, 1.5, -3.22, 0.28, 0.34, unlit);
 }
-function buildHull(colors = {}) {
+function buildHull(colors = {}, unlit = false) {
   const b = new Builder();
   b.doubleSided = true;
   const P = SECTIONS.map((s) => {
@@ -115,8 +118,8 @@ function buildHull(colors = {}) {
   b.box(0, 0.5, 1.9, 1.7, 1.25, 1.7, '#ffffff', TILE.wall, TILE.planks, '#7a4222');
   b.box(0, 1.75, 1.9, 2.0, 0.16, 2.0, '#6b3a1e', TILE.planks);
   // lanterns
-  sternLamp(b);
-  bowLamp(b);
+  sternLamp(b, unlit);
+  bowLamp(b, unlit);
   // mast, crow's nest, bowsprit, barrels
   b.cyl(0, 0.5, -0.3, 0.16, 0.1, 6.9, 5, '#ffffff', TILE.bark, false);
   b.cyl(0, 5.5, -0.3, 0.6, 0.5, 0.35, 6, '#ffffff', TILE.planks);
@@ -274,11 +277,13 @@ function buildCanoe() { // narrow dugout with an outrigger and a tiny mast
   return b;
 }
 const HULL_CACHE = {};
+/** the Gull's own hull, lamps unlit (other ships use shipGeos().hull, whose lamps always glow) */
 export function hullGeo(id) {
-  if (id === 'oak') return shipGeos().hull;
-  if (!HULL_CACHE[id]) { const h = byId(HULLS, id); HULL_CACHE[id] = buildHull({ upper: h.upper, lower: h.lower }).geometry(); }
+  if (!HULL_CACHE[id]) { const h = id === 'oak' ? {} : byId(HULLS, id); HULL_CACHE[id] = buildHull({ upper: h.upper, lower: h.lower }, true).geometry(); }
   return HULL_CACHE[id];
 }
+/** the lit core of one of her lamps, the size cage() gives it */
+function lampCore(x, y, z, w, h) { const b = new Builder(); b.box(x, y + 0.06, z, w * 0.8, h, w * 0.8, '#ffffff', TILE.glow); return meshOf(b, mats.hull); }
 
 /** the cloth of the pennant, in a few shapes (the pole is separate) */
 function flagShape(b, shape) {
@@ -338,7 +343,9 @@ export class Ship {
     this.root = new THREE.Group();
     this.root.rotation.order = 'YXZ';
     scene.add(this.root);
-    this.hullMesh = new THREE.Mesh(shipGeos().hull, mats.gullHull);
+    this.hullMesh = new THREE.Mesh(hullGeo('oak'), mats.gullHull);
+    this.sternCore = lampCore(0, 2.2, 3.14, 0.36, 0.46); this.bowCore = lampCore(0, 1.5, -3.22, 0.28, 0.34);
+    this.sternCore.visible = this.bowCore.visible = false; this.litT = 0; this.root.add(this.sternCore, this.bowCore);
     this.hullLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.gullGear); this.hullMesh.add(this.hullLook);
     this.gearLook = new THREE.Mesh(new THREE.BufferGeometry(), mats.gullGear); this.hullMesh.add(this.gearLook);   // the masthead lamp hands
     this.root.add(this.hullMesh);
@@ -618,6 +625,11 @@ export class Ship {
       arm.rotation.x = lerp(0, 0.62, ease) - lift;   // blades well down in the water for the pull (tip ~0.6 under the surface), lifted clear on the way back
     }
 
+    // the lamps are lit one after the other: the stern's first, then the bow's; they go out together
+    const wantLit = !!this.flame || ((this.stormLight || 0) > 0.3 && !this.lampOut);
+    this.litT = wantLit ? this.litT + dt : 0;
+    const sternLit = wantLit, bowLit = wantLit && this.litT >= BOW_LAMP_DELAY;
+    this.sternCore.visible = sternLit; this.bowCore.visible = bowLit;
     this.shadowMesh.visible = this.deckLight.visible = !!this.oneShadow && !!this.flame;   // only while the lamp burns (L7)
     if (this.blueLamp) { this.blueLamp.visible = !!this.flame && (this.lampBlue || 0) > 0.15; this.blueLamp.scale.setScalar(0.6 + 0.6 * (this.lampBlue || 0)); }
     { const f = this.flame, m = this.flameMesh; m.visible = !!f;   // the flame: its height and lean come from oil.js flameShape; it only wavers once it leans
@@ -630,7 +642,7 @@ export class Ship {
     night = Math.max(night, 0.7 * (this.stormLight || 0));   // in a storm the lantern is lit and shows like at night
     this.glow.scale.setScalar((5 + 3 * L + 4 * night) * (0.55 + 0.45 * lk));   // at night the lantern is the light you sail by: a wide warm pool on the water
     mats.glow.opacity = Math.min(0.95, (0.12 + 0.6 * night * (0.7 + 0.15 * L)) * (L === 0 ? 0.75 : 1) * (0.6 + 0.4 * lk));   // the world's lamps keep the level they always had
-    mats.shipGlow.opacity = mats.glow.opacity * (this.lampOut ? 0.05 : 1);   // no oil: the lantern is out
+    mats.shipGlow.opacity = mats.glow.opacity * (this.lampOut ? 0.05 : Math.max(0.05, (sternLit ? 0.6 : 0) + (bowLit ? 0.4 : 0)));   // the pool grows as each lamp catches
 
     // wake
     this.puffTimer -= dt;

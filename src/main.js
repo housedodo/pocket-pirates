@@ -585,7 +585,7 @@ rt.harbourIsl = null;
 const keys = new Set();
 // ---- a quiet start: the HUD and Mara's explanations arrive one at a time, each when the player has done the last thing.
 // (Finished tutorials, old saves and test runs show everything at once.)
-const ONB_KEYS = { clock: 'clock', place: 'placeline', wind: 'compass', sail: 'sailbar', hull: 'combatbox' };
+const ONB_KEYS = { clock: 'clock', place: 'placeline', wind: 'compass' };
 const onbAll = () => params.get('nomate') || state.story.onbAll || (state.goals.started && goalReached(state, 'upgrade'));
 const onbQuiet = () => !onbAll() && !goalReached(state, 'dig');   // no discovery toasts or "land ho" while the first goals are going
 function onbShow(k) {
@@ -596,7 +596,7 @@ function onbShow(k) {
   if (METER_NAMES[k]) nameMeter(el, METER_NAMES[k]);
 }
 // each gauge says its name once, beside itself, the first time it appears (and on hover afterwards: the title)
-const METER_NAMES = { sail: 'Sails', wind: 'Wind', hull: 'Hull' };
+const METER_NAMES = { wind: 'Wind' };
 function nameMeter(el, text) {
   if (!el) return;
   const tag = document.createElement('div'); tag.className = 'metername'; tag.textContent = text; el.appendChild(tag);
@@ -616,13 +616,12 @@ function onbTick() {
   if (step === 0 && !rt.onbNudged && rt.tNow - rt.onbT0 > 14 && ship.trim < 0.12 && !objectives.mate.busy) { rt.onbNudged = true; objectives.say('Whenever you are ready, Captain, W lets the sails out.'); }
   // step 0 -> 1: the first time the sails go out (after she has had time to speak), she says what A and D do and the gauge appears
   if (step === 0 && ship.trim > 0.12 && rt.tNow - rt.onbT0 > 6) { { const m = objectives.mate, nudge = (q) => q && q.text.startsWith('Whenever you are ready'); m.queue = m.queue.filter((q) => !nudge(q)); if (nudge(m.cur)) { m.skip(); m.skip(); } }   // the sails are out: she does not ask for them any more
-    state.story.onbStep = 1; rt.onbStepT = rt.tNow; onbShow('sail'); objectives.say(intro[1]); setHelp('A / D   steer'); }
+    state.story.onbStep = 1; rt.onbStepT = rt.tNow; objectives.say(intro[1]); setHelp('A / D   steer'); }
   // step 1 -> 2: once she has really turned or sailed a little, and a good while later, the wind ring is explained
   else if (step === 1 && (Math.abs(ship.rudder) > 0.3 || state.stats.dist > 25) && rt.tNow - rt.onbStepT > 10) { state.story.onbStep = 2; onbShow('wind'); objectives.say(intro[2]); setHelp(''); }
   // every other piece arrives with the thing it belongs to
-  if (gi >= 1) { onbShow('place'); onbShow('sail'); onbShow('wind'); if (!state.story.onbStep || state.story.onbStep < 2) { state.story.onbStep = 2; setHelp(''); } }
+  if (gi >= 1) { onbShow('place'); onbShow('wind'); if (!state.story.onbStep || state.story.onbStep < 2) { state.story.onbStep = 2; setHelp(''); } }
   if (gi >= 2) onbShow('clock');
-  if (state.hp < ship.mods.maxHp || unlocked(state, 'cannons')) onbShow('hull');
 }
 rt.helpMode = 'start';
 function setHelp(t) { helpEl.innerHTML = t ? `<span>${t}</span>` : ''; helpEl.style.opacity = t ? '1' : '0'; rt.helpMode = t ? 'tip' : 'off'; }
@@ -1649,8 +1648,6 @@ function frame() {
   if (studio) studio.update(rawDt, soundSituation());
   $('clockicon').className = `ico ${skySign()}`;   // a weather sign: sun, moon, dawn, dusk, cloud, rain, storm, fog (owner 2026-11-18)
   U.uTide.value = waterAt();   // the wet band on shores and pilings (psx.js): as it always is, lower on a low-water night
-  setWidth($('sailfill'), ship.trim * 100);
-  $('sailbar').classList.toggle('torn', state.sailsTorn); $('sailbar').classList.toggle('strain', rt.sailStrain > SAIL_LIMIT * 0.35);
   drawCompass(wind, ship.heading);
   onbTick();
   if (onbAll() && rt.tNow > 18 && rt.helpMode !== 'full') helpEl.style.opacity = '0';
@@ -1661,14 +1658,6 @@ function frame() {
   if (rt.modal === 'ship') { setText($('shGold'), state.gold); }
   if (debugEl.style.display === 'block') debugEl.textContent = `tris ${renderer.info.render.triangles} calls ${renderer.info.render.calls}  dread ${rt.dread.toFixed(2)} stage ${stage.index + 1} ${rt.forced !== null ? '(forced)' : '(auto)'}  time ${tod.clock}  pos ${ship.pos.x | 0},${ship.pos.z | 0}  spd ${ship.speed.toFixed(1)}  islands ${world.islands.size}${econLine()}`;
 
-  { // the hull is one plank to a hitpoint (three at the start)
-    const max = ship.mods.maxHp, hp = clamp(state.hp, 0, max), key = hp * 100 + max;
-    if (key !== rt.hullShown) {
-      const hit = hp < rt.hullHp; rt.hullShown = key; rt.hullHp = hp;
-      $('hptxt').innerHTML = `<span class="hp5${hit ? ' hurt' : ''}">${Array.from({ length: max }, (_, i) => `<i class="${i < Math.ceil(hp) ? 'on' : 'off'}"></i>`).join('')}</span>`;
-      $('hpfill').parentNode.style.display = 'none';
-    }
-  }
   { const ch = state.story.shot === 'chain'; setText($('ammonum'), ch ? (state.story.chain || 0) : state.ammo); const ic = $('ammotxt').querySelector('.pxi'); if (ic) ic.className = 'pxi ' + (ch ? 'chain' : 'shot'); }   // the loaded shot: round or chain (combat.js)   // the number only: the ball is a pixel glyph, and the name tag nameMeter hangs on #ammotxt survives
   document.body.classList.toggle('nooil', !oilOn());
   if (oilOn() && rt.started && !rt.modal) nameOnce('oil', $('oilrow'), 'Lamp oil');
