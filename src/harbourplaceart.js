@@ -18,11 +18,11 @@ const TAMA_PLACES = {
   wright: { x: 17.5, z: 32, yaw: -0.45, w: 6.6, h: 4, d: 6 },
 };
 
-function desk(on, lit) {
+function desk(on, lit, fine) {
   on('all', (b) => {
     b.box(0, -0.2, 0, 3.6, 0.2, 3.2, '#b08a5c', TILE.planks); for (const x of [-1.6, 1.6]) for (const z of [-1.4, 1.4]) b.cyl(x, -2.8, z, 0.16, 0.14, 2.7, 5, '#4a3524', TILE.bark);
     b.box(0, 0, -1.2, 3.2, 2.2, 0.12, '#e8dcc0', TILE.planks); for (const x of [-1.6, 1.6]) b.box(x, 0, 0.5, 0.12, 2.3, 0.12, POST, TILE.bark);
-    b.push(0, 2.35, -0.35, 0, 1, 1, 1, 0.22); b.box(0, 0, 0, 3.7, 0.1, 2.3, '#5aa0d8', TILE.sail); b.pop();
+    b.push(0, 2.35, -0.35, 0, 1, 1, 1, 0.22); b.box(0, 0, 0, 3.7, 0.1, 2.3, fine ? '#2c4c9c' : '#5aa0d8', TILE.sail); if (fine) b.box(0, -0.02, 1.17, 3.72, 0.14, 0.05, '#e8b83a'); b.pop();
     b.box(0.75, 1.0, -1.1, 1.5, 0.95, 0.06, DARK, TILE.planks);                                       // the board
     b.box(-0.2, 0.76, 0.1, 1.9, 0.09, 0.8, WOOD, TILE.planks); for (const x of [-1.0, 0.6]) b.box(x, 0, 0.1, 0.1, 0.76, 0.66, DARK);
   });
@@ -33,13 +33,13 @@ function desk(on, lit) {
   });
   lit(-1.45, 1.75, 0.55);
 }
-function market(on, lit) {
+function market(on, lit, fine) {
   const stall = (b, x, cols) => {
     for (const sx of [-1.15, 1.15]) for (const sz of [-0.6, 0.7]) b.box(x + sx, 0, sz, 0.11, sz < 0 ? 2.3 : 1.95, 0.11, POST, TILE.bark);
     b.box(x, 0, 0.5, 2.3, 0.8, 0.7, '#9a6a3a', TILE.planks);
-    b.push(x, 2.12, 0.1, 0, 1, 1, 1, 0.26); for (let i = 0; i < 6; i++) b.box(-1.1 + i * 0.44, 0, 0, 0.44, 0.08, 1.8, cols[i % 2], TILE.sail); b.pop();
+    b.push(x, 2.12, 0.1, 0, 1, 1, 1, 0.26); for (let i = 0; i < 6; i++) b.box(-1.1 + i * 0.44, 0, 0, 0.44, 0.08, 1.8, cols[i % 2], TILE.sail); if (fine) b.box(0, -0.03, 0.92, 2.66, 0.13, 0.05, '#e8b83a'); b.pop();
   };
-  on('all', (b) => { stall(b, -1.45, ['#e85a3a', '#f8f0dc']); stall(b, 1.45, ['#3a9a8a', '#f8f0dc']); });
+  on('all', (b) => { stall(b, -1.45, [fine ? '#2c4c9c' : '#e85a3a', '#f8f0dc']); stall(b, 1.45, [fine ? '#2c4c9c' : '#3a9a8a', '#f8f0dc']); });
   on('open', (b) => {
     for (let i = 0; i < 6; i++) b.blob(-2.3 + i * 0.34, 0.88, 0.45 + (i % 2) * 0.2, 0.17, 0.15, 0.17, ['#f0c030', '#e85a3a', '#5ec45a'][i % 3], TILE.white, 0.05, i);
     for (let i = 0; i < 5; i++) { b.box(0.7 + i * 0.36, 0.82, 0.5, 0.17, 0.08, 0.5, i % 2 ? '#8ab0c8' : '#c8d8e0'); b.box(0.7 + i * 0.36, 0.82, 0.2, 0.22, 0.07, 0.12, '#6a90a8'); }
@@ -48,10 +48,11 @@ function market(on, lit) {
   on('shut', (b) => { for (const x of [-1.45, 1.45]) b.box(x, 0.75, 0.9, 2.3, 1.2, 0.08, '#b8a888', TILE.sail); });
   lit(0, 1.6, 0.75);
 }
-function slip(on, lit, flat) {
+function slip(on, lit, flat, fine) {
   on('all', (b) => {
     for (const x of [-2.6, 2.6]) for (const z of [-2.2, 1.6]) b.box(x, -0.5, z, 0.22, 3.7, 0.22, POST, TILE.bark);
-    if (flat) { b.push(0, 3.3, -0.3, 0, 1, 1, 1, 0.2); for (let i = 0; i < 9; i++) b.box(-2.75 + i * 0.69, (i % 2) * 0.04, 0, 0.67, 0.12, 4.9, i % 3 ? '#8a5a30' : '#a06c38', TILE.planks); b.pop(); } else b.gable(0, 3.1, -0.3, 6.2, 1.3, 4.8, '#5a6a78', TILE.roof, '#8a6a4a'); b.box(0, 3.0, 1.75, 5.4, 0.2, 0.2, DARK, TILE.bark);
+    if (fine) { b.gable(0, 3.1, -0.3, 6.2, 1.3, 4.8, '#4a5a88', TILE.white, '#e8e4d8'); b.box(0, 4.36, -0.3, 0.16, 0.1, 4.9, '#e8b83a'); }   // slate and a gilt ridge
+    else if (flat) { b.push(0, 3.3, -0.3, 0, 1, 1, 1, 0.2); for (let i = 0; i < 9; i++) b.box(-2.75 + i * 0.69, (i % 2) * 0.04, 0, 0.67, 0.12, 4.9, i % 3 ? '#8a5a30' : '#a06c38', TILE.planks); b.pop(); } else b.gable(0, 3.1, -0.3, 6.2, 1.3, 4.8, '#5a6a78', TILE.roof, '#8a6a4a'); b.box(0, 3.0, 1.75, 5.4, 0.2, 0.2, DARK, TILE.bark);
     for (const z of [-1.2, 0.2, 1.5]) b.box(0, -0.1, z, 2.2, 0.35, 0.26, DARK, TILE.bark);                 // the stocks
     b.box(0, 0.3, 0.2, 0.2, 0.24, 4.4, WOOD, TILE.planks); b.push(0, 0.35, 2.4, 0, 1, 1, 1, -0.35); b.box(0, 0, 0, 0.2, 1.6, 0.24, WOOD, TILE.planks); b.pop();   // keel and stem
     for (let i = 0; i < 6; i++) { const z = -1.7 + i * 0.72, w = [0.75, 0.95, 1.05, 1.0, 0.8, 0.45][i]; for (const s of [-1, 1]) { b.push(s * 0.1, 0.45, z, 0, 1, 1, 1, 0, -s * 0.75); b.box(0, 0, 0, 0.13, w, 0.14, '#b8885a', TILE.planks); b.pop(); b.box(s * (0.1 + w * 0.68), 0.45 + w * 0.7, z, 0.13, 0.75, 0.14, '#b8885a', TILE.planks); } }
@@ -122,8 +123,8 @@ function quaySpots(R, m, h, who, only) {
   return P;
 }
 /** the quay itself: a deck on piles under each place, and gangways from the pier */
-function quay(b, P, R) {
-  const deck = (x, z, w, d, yaw) => { b.push(x, 0, z, yaw); b.box(0, DECK - 0.24, 0, w, 0.24, d, '#b08a5c', TILE.planks); for (let px = -w / 2 + 0.3; px <= w / 2 - 0.2; px += Math.max(1.5, (w - 0.6) / 3)) for (const pz of [-d / 2 + 0.3, d / 2 - 0.3]) b.cyl(px, -2.4, pz, 0.17, 0.15, 3.1, 5, '#4a3524', TILE.bark); b.pop(); };
+function quay(b, P, R, fine) {   // fine: white stone with a blue and gold edge (Port Monay)
+  const deck = (x, z, w, d, yaw) => { b.push(x, 0, z, yaw); b.box(0, DECK - 0.24, 0, w, 0.24, d, fine ? '#f4f0e4' : '#b08a5c', fine ? TILE.stone : TILE.planks); if (fine) for (const [ex, ez, ew, ed] of [[0, d / 2, w, 0.08], [0, -d / 2, w, 0.08], [w / 2, 0, 0.08, d], [-w / 2, 0, 0.08, d]]) { b.box(ex, DECK - 0.2, ez, ew, 0.12, ed, '#2c4c9c'); b.box(ex, DECK - 0.06, ez, ew + 0.02, 0.05, ed + 0.02, '#e8b83a'); } for (let px = -w / 2 + 0.3; px <= w / 2 - 0.2; px += Math.max(1.5, (w - 0.6) / 3)) for (const pz of [-d / 2 + 0.3, d / 2 - 0.3]) b.cyl(px, -2.4, pz, fine ? 0.24 : 0.17, fine ? 0.22 : 0.15, 3.1, fine ? 8 : 5, fine ? '#d8d4c8' : '#4a3524', fine ? TILE.stone : TILE.bark); b.pop(); };
   const plank = (x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); deck((x0 + x1) / 2, (z0 + z1) / 2, 1.7, L, Math.atan2(dx, dz)); };
   for (const id of ['tavern', 'market', 'wright']) if (P[id]) deck(P[id].x, P[id].z + (id === 'tavern' ? 0.6 : 0.3), SIZE[id][0] + 0.6, SIZE[id][2] + (id === 'tavern' ? 2.6 : 1.4), P[id].yaw);
   const front = (id) => [P[id].x, P[id].z + SIZE[id][2] / 2];
@@ -140,7 +141,7 @@ export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, onl
   if (look && look.boardX && P.board) P.board.x = look.boardX;
   if (look && look.spots) for (const [id, [sx, sz, yaw]] of Object.entries(look.spots)) if (P[id]) Object.assign(P[id], { x: sx, z: sz, yaw });   // laid by hand: [x, z, yaw] in the pier's frame
   d.places = {}; d.placeSide = home ? 1 : m; d.placeR = home ? 44.9 : R;
-  if (!home) { const b = new Builder(); b.push(0, 0, 0, turn); quay(b, P, R); b.pop(); states.push({ b, when: () => true }); }
+  if (!home) { const b = new Builder(); b.push(0, 0, 0, turn); quay(b, P, R, look && look.fine); b.pop(); states.push({ b, when: () => true }); }
   for (const [id, p] of Object.entries(P)) {
     const [x, z] = world(p.x, p.z), pier = id === 'board' || id === 'kitchen', y = pier ? 0.8 : home ? g(x, z) - 0.05 : DECK, ry = turn + p.yaw;
     d.places[id] = { x, y, z, ry, w: p.w, h: p.h, d: p.d, at: p.x };
@@ -152,9 +153,9 @@ export function harbourPlaces({ d, extra, g, R, tavern, person, who, broken, onl
     const lit = (lx, ly, lz) => { on('all', (b) => { b.box(lx, ly - 0.04, lz, 0.36, 0.05, 0.36, '#2a2622'); b.box(lx, ly + 0.35, lz, 0.38, 0.07, 0.38, '#2a2622'); }); add((b) => b.box(lx, ly - 0.05, lz, 0.32, 0.4, 0.32, '#ffb040'), (i) => !i.isDark && open(i) && !!i.tod && i.tod.night > 0.35, mats.glow, (b) => { b.ambient = 1; b.grime = 0; }); };
     if (hurt) { add(ruins[id], (i) => stage(i) === 0); add(works[id], (i) => stage(i) === 1); }
     if (id === 'tavern') { const a = hurt ? new Builder() : null, b2 = hurt ? new Builder() : null; tavern(a, b2, x, y, z, ry, rng); if (hurt) for (const b of [a, b2]) states.push({ b, when: (i) => stage(i) === 2 }); if (home) extra.tavern = { x, z, ry }; tavernFront(on, lit); }   // (elsewhere the evening crowd keeps to the village's own)
-    if (id === 'board') desk(on, lit);
-    if (id === 'market') market(on, lit);
-    if (id === 'wright') slip(on, lit, look && look.flatShed);
+    if (id === 'board') desk(on, lit, look && look.fine);
+    if (id === 'market') market(on, lit, look && look.fine);
+    if (id === 'wright') slip(on, lit, look && look.flatShed, look && look.fine);
     const work = { board: ['harbourmaster', -0.4, -0.6], market: ['market', 1.4, -0.35], wright: ['docker', 1.2, 2.6] }[id];   // whoever works there, by day
     const day = (i) => !i.isDark && !i.landed && !!i.tod && i.tod.night < 0.5;
     if (work) add((b) => person(b, work[0], work[1], 0, work[2], id === 'wright' ? 0.6 : 0, rng), (i) => day(i) && open(i));

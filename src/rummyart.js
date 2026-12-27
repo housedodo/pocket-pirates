@@ -134,7 +134,7 @@ function kraken() {
 const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 let made = null;
-/** every picture, made once: { J, Q, K, fish, palm, lamp, anchor (the four aces), trader } */
+/** every picture, made once: { J, Q, K, fish, palm, lamp, anchor (the four aces) } */
 export function rummyArt() {
   return made || (made = (async () => {
     const angler = await load(fishArt('angler')), st = studio(), art = {};
@@ -146,7 +146,6 @@ export function rummyArt() {
       art.lamp = kraken();
       art.anchor = pixel(st.shot(makeShark(), 0.8, 0.1), 21, 27);
       art.palm = pixel(st.shot(makeCrab(), 1.5, 0.6), 21, 27);
-      art.trader = pixel(st.shot(st.build((B) => villager(B, 0, 0, 0, 0, () => 0.77, 'docker')), 0.3, 0.1), 18, 26);
     } finally { st.done(); }
     return art;
   })().catch((e) => { made = null; throw e; }));

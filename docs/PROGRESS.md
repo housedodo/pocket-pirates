@@ -3739,3 +3739,6 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   run time from the game's models in `rummyart.js`). Stake 10 gold; keys, mouse, touch and pad. The other harbours have no table.
 - `node scripts/rummy_checks.mjs` (600 games each): a careful player wins about 64%, random pressing about 1%, a game about 6 turns each.
 - Played in a headless browser at 1280x720 and 844x390. Not tried: a real pad, a real phone, and how it feels over many games.
+- The table redrawn to the owner's mock-up (Leave by the trader, Knock by the piles, brackets under melds), in a high-class room.
+- Port Monay made finer than the others and its dice table removed: `finery` and `finePier` in `crownhill.js`, `look.fine` for its quays
+  and stalls (`harbourplaceart.js`). Seen in headless stills, bright and dark. Its market is still a broken one (`brokenplaces.js`).

@@ -36,6 +36,7 @@ import { seatSpot } from './seatart.js';
 import { harbourPlaces } from './harbourplaceart.js';
 import { brokenAt } from './brokenplaces.js';
 import { HANDLAID, shapeHandLaid, millMound, HAND_SKIP, landShore, landHeight } from './handlaid.js';
+import { finePier } from './crownhill.js';
 import { handFinish } from './handkit.js';
 const seatSide = (d) => ((hash2(d.seed, 31, 7) & 1) ? -1 : 1);   // which side of the pier one of the six has their place
 import { FIN, setFin, TAMA_LOOK, TAMA_FIN, TAMA_GROUND, finCol, doorFrame, awning, finishHouse, tamaPolish } from './tamapolish.js';
@@ -1603,12 +1604,13 @@ function decorate(d, rng, A, B, D, extra) {
       for (let z = z0 + 3; z < z1; z += 3.6) for (const sx of [-1.45, 1.45]) A.cyl(sx, -0.15, z, 0.2, 0.2, 0.7, 5, '#2f3a2c', TILE.bark);   // the wet, weeded band where the piles meet the sea (no rng: the layout is unchanged; style and realism audit 2026-12-15)
       for (let z = z0 + 6; z < z1 - 2; z += 7) {
         const sx = rng() > 0.5 ? 1 : -1;
-        A.cyl(sx * 0.9, 0.84, z, 0.5, 0.5, 0.9, 6, '#ffffff', TILE.planks);
-        if (rng() > 0.4) A.box(-sx * 0.8, 0.84, z + 1.4, 1, 0.9, 1, '#ffffff', TILE.planks);
+        if (!d.fine) A.cyl(sx * 0.9, 0.84, z, 0.5, 0.5, 0.9, 6, '#ffffff', TILE.planks);
+        if (rng() > 0.4 && !d.fine) A.box(-sx * 0.8, 0.84, z + 1.4, 1, 0.9, 1, '#ffffff', TILE.planks);
       }
       A.box(1.35, 0.84, z1 - 0.4, 0.14, 1.8, 0.14, '#6b4a2e', TILE.bark);
       if (!d.noLamps) A.box(1.35, 2.6, z1 - 0.4, 0.24, 0.24, 0.24, '#ffd890', TILE.glow);   // (the pier-head lamp: not at Caravan Reef)
       A.pop();
+      if (d.fine) finePier(A, B, D, ry, z0, z1);
       // a small side jetty for the harbour's own boats (owner, 2026-11-14): the rowboat and the fishing boat moor here, never at the
       // main pier, so nothing can pin the captain's ship against it. About 40 degrees round the shore from the pier, same side each time.
       { const jTh = dockTh + (d.handLaid ? 0.78 : hash2(d.seed, 31, 7) & 1 ? 0.7 : -0.7), jR = shoreR(d, jTh), j0 = jR * 0.8, j1 = jR + 7, side = Math.sign(angleDiff(jTh, dockTh)) || 1;

@@ -1,8 +1,8 @@
 # What the change does to play
 
-b956787 against b956787+ with uncommitted changes. 520 objects and places measured.
+f96e516 against f96e516+ with uncommitted changes. 520 objects and places measured.
 
-Changed files: src/leviathanmodels.js, src/systems/leviathans.js
+Changed files: src/crownhill.js, src/harbourplaceart.js, src/rummy.js, src/rummyart.js, src/ui/harbour.js, src/world.js
 
 Nothing measurable changed: collision, reach, sailing, sizes and looks are the same.
 

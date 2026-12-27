@@ -371,7 +371,7 @@ function renderHarbourPane() {
     if (unlocked(state, 'crew')) { // dice with the locals
       html += '<div class="sec">AT THE TABLES</div>';
       if (FL.dice && d.id === RUMMY_HARBOUR) html += `<div class="qrow"><div><b>${pxi('page')} Cards with a trader</b><br><small>rummy · stake ${STAKE}g</small></div><button id="playRummy" ${state.gold >= STAKE ? '' : 'disabled'}>Sit down</button></div>`;
-      if (FL.dice) html += `<div class="qrow"><div><b>${pxi('pip')} Dice with the locals</b><br><small>first to 30 · stake 10g</small></div><button id="playPig" ${state.gold >= 10 ? '' : 'disabled'}>Sit down</button></div>`;
+      if (FL.dice && d.id !== RUMMY_HARBOUR) html += `<div class="qrow"><div><b>${pxi('pip')} Dice with the locals</b><br><small>first to 30 · stake 10g</small></div><button id="playPig" ${state.gold >= 10 ? '' : 'disabled'}>Sit down</button></div>`;
     } else html += '<small>A fiddler, a fire, a lot of very old chairs. Nobody here knows you yet.</small>';
     pane.innerHTML = html;
     { const ed = $('eatDish'); if (ed) ed.addEventListener('click', () => { const dish = life.DISHES[d.style] || life.DISHES.classic, dc = Math.ceil(dish.cost * G.costMul()); if (state.gold < dc) return; state.gold -= dc; (life.eat(state, d), chip('check', dish.name)); G.audio.play('buy'); renderHarbour(); }); }

@@ -224,7 +224,8 @@ Chosen from six playable studies (after Dredge and Undertale): the bite ring for
   (6 s, the chest moves, `attempts` +1). A beach's rules are told the first two times that kind is met (`tip:beach:<kind>`), then nothing (G-21).
 
 ## Harbour rummy (`rummy.js`, 2026-12-27)
-One tavern only, Port Monay (`RUMMY_HARBOUR`), stake 10 gold. 36 cards: A, 2 to 6, J, Q, K in fish, palm, lamp and anchor. Seven in
+One tavern only, Port Monay (`RUMMY_HARBOUR`), stake 10 gold; that tavern has no dice (the harbour is the high-class one,
+`look.fine` and `d.fine`). 36 cards: A, 2 to 6, J, Q, K in fish, palm, lamp and anchor. Seven in
 hand; take the top discard or draw, then let one go. A hand wins as a four and a three, each one rank or one suit in a row: the
 captain knocks, the trader does it by themselves. A spent stock is turned over once; after that nobody wins and the stake comes back.
 Leaving in the middle loses it. Melds stand up with gold under them, so nothing is explained in a box. The trader's strength is
