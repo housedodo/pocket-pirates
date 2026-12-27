@@ -20,8 +20,21 @@ Suits: fish, palm, lamp, anchor. Melds lift and are underlined in gold, so the g
 
 **Recommended:** A's rules with B's pictures: the great ones on the ones, townsfolk on the nines.
 
+## Second round (2026-12-27): the owner chose A's rules with B's pictures
+
+36 cards: A, 2 to 6, J, Q, K in fish, palm, lamp and anchor (a run goes 5, 6, J). Seven in hand, a three and a four.
+The pictures are drawn at half the card's pixel size.
+
+- Ace: the great ones. Anglerfish (fish), the whole kraken (lamp), shark (anchor), crab (palm).
+- Jack: the diver (`glimpse.js`). Queen: a hooded woman holding a twenty-sided die (new; the game only shows her as a dark
+  shape). King: the keeper of the light, under Hesk Light.
+- The kraken is hand-placed pixels in the model's colours, eight arms: the model itself did not read at card size.
+
+![table](table.png)
+![picture cards](picture_cards.png)
+![full deck](full_deck.png)
+
 ## Open, for the owner
-- Which concept.
 - Which harbours: every Crown tavern, only thriving ones, or one (Port Monay).
 - Whether a great one's card stays a dark shape until it has been landed.
 - Whether a card ever changes far from home (gull to crow). Horror, so the owner decides.
