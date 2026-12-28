@@ -12,6 +12,7 @@ import { hullWater, rideWaves } from './float.js';
 import { Wake } from './wake.js';
 import { angleDiff, lerp, clamp, hash2 } from './util.js';
 import { sectorAt, FACTIONS } from './sectors.js';
+import { fishTick } from './boatfishing.js';
 
 // Other vessels on the sea. A handful of different designs, each sailing under the colours of
 // the sector it spawned in. Cheerful at first, drifting derelicts at mid dread, pale ghost ships at the end.
@@ -32,6 +33,19 @@ const armed = (s, hostile) => Object.assign(s, { hostile, hp: HP[s.kind], maxHp:
 export function boatStatus(d, dayN, dread, seed) {
   const kind = (n) => { const v = hash2(Math.round(d.x), Math.round(d.z), seed + n * 977) % 11; return v === 0 ? 'stayed' : dread >= 0.4 && v === 5 ? 'lost' : 'normal'; };
   return { today: kind(dayN), yesterday: kind(dayN - 1) };
+}
+/** an ordinary day of a harbour boat, 0 = at her berth, 1 = at the fishing spot (before easing): out after dawn, home by dusk, and on
+ *  two days in three she comes in once in between, lands her catch, lies a while and goes out again (owner, 2026-12-28) */
+export const LEG = 1.25;   // game hours for a visit's way in, its stay, and its way out
+export function boatDay(h, d, dayN, seed) {
+  if (h < 6.5) return 0;
+  if (h < 8) return (h - 6.5) / 1.5;
+  if (h >= 17.5) return 0;
+  if (h >= 15.5) return 1 - (h - 15.5) / 2;
+  const v = hash2(Math.round(d.x), Math.round(d.z), seed + dayN * 613 + 7);
+  if (v % 3 === 0) return 1;
+  const u = (h - 8.5 - (v % 13) * 0.25) / LEG;   // she turns for home between 8:30 and 11:30
+  return u <= 0 || u >= 3 ? 1 : u < 1 ? 1 - u : u < 2 ? 0 : u - 2;
 }
 let flagGeo = null;
 function getFlagGeo() {
@@ -244,11 +258,11 @@ export class Traffic {
     for (const [id, isl] of this.world.islands) {
       const d = isl.desc;
       if (d.type !== 'harbour' || !d.dock || this.rboats.has(id) || Math.hypot(d.x - ship.pos.x, d.z - ship.pos.z) > 380) continue;
-      const parts = this.build('fisher', sectorAt(d.x, d.z, this.seed).faction, false); this.scene.add(parts.root);
+      const faction = sectorAt(d.x, d.z, this.seed).faction, parts = this.build('fisher', faction, false); this.scene.add(parts.root);
       const th = d.dock.th, dx = Math.cos(th), dz = Math.sin(th), px = -dz, pz = dx, R = Math.hypot(d.dock.x, d.dock.z) - 10;
       const j = d.jetty, jx = j ? Math.cos(j.th) : dx, jz = j ? Math.sin(j.th) : dz, bR = j ? j.z1 - 2 : R + 10, bs = j ? j.side * 3.6 : 6;   // its berth: beside the side jetty, on the far side from the main pier (world.js)
       const berth = [d.x + jx * bR - jz * bs, d.z + jz * bR + jx * bs];
-      this.rboats.set(id, { ...parts, d, th: j ? j.th : th, berth, spot: [d.x + dx * (R + 85) - px * 28, d.z + dz * (R + 85) - pz * 28], name: `${d.name}'s fishing boat` });
+      this.rboats.set(id, { ...parts, d, faction: faction.id, th: j ? j.th : th, berth, spot: [d.x + dx * (R + 85) - px * 28, d.z + dz * (R + 85) - pz * 28], name: `${d.name}'s fishing boat` });
     }
     const h = sc.hour;
     for (const b of this.rboats.values()) {
@@ -258,17 +272,23 @@ export class Traffic {
       else if (st.yesterday === 'lost' && h < 6.5) k = 1;                     // still out where it spent the night
       else if (st.yesterday === 'lost' && h < 8) k = 1 - (h - 6.5) / 1.5;      // and home again by itself
       else if (st.today === 'lost') k = h < 6.5 ? 0 : h < 8 ? (h - 6.5) / 1.5 : 1;   // goes out and does not come back
-      else k = h < 6.5 ? 0 : h < 8 ? (h - 6.5) / 1.5 : h < 15.5 ? 1 : h < 17.5 ? 1 - (h - 15.5) / 2 : 0;
+      else k = boatDay(h, b.d, sc.dayN, this.seed);
       k = k * k * (3 - 2 * k);
       b.k = k;
       const x = lerp(b.berth[0], b.spot[0], k), z = lerp(b.berth[1], b.spot[1], k);
       const away = Math.atan2(b.spot[0] - b.berth[0], -(b.spot[1] - b.berth[1]));
-      const moving = k > 0.02 && k < 0.98, back = h >= 15.5 && st.today !== 'lost' || (st.yesterday === 'lost' && h >= 6.5 && h < 8);
+      const moving = k > 0.02 && k < 0.98, back = st.today !== 'lost' && (h >= 15.5 || (h >= 8 && boatDay(h + 0.05, b.d, sc.dayN, this.seed) < boatDay(h, b.d, sc.dayN, this.seed))) || (st.yesterday === 'lost' && h >= 6.5 && h < 8);
       let hd = moving ? (back ? away + Math.PI : away) : k >= 0.98 ? away + 1.2 + Math.sin(t * 0.07) * 0.5 : b.th + Math.PI / 2;
       const wh = waveHeight(x, z, t, wave);
       b.root.position.set(x, wh + 0.1, z);
       b.root.rotation.set(Math.sin(t * 0.9 + x) * 0.04, -hd, Math.cos(t * 0.7 + z) * 0.05);
-      const furl = moving || k >= 0.98 ? 1 : 0.22;
+      // at her spot she fishes from time to time (boatfishing.js); not when she is out there with nobody aboard
+      const able = k >= 0.98 && st.today === 'normal' && !(st.yesterday === 'lost' && h < 8);
+      const inK = fishTick(b, this.hullMats[b.faction], dt, t, able, Math.abs(b.d.x * 0.37 + b.d.z * 0.71), (p) => {
+        const near = Math.hypot(p.x - ship.pos.x, p.z - ship.pos.z);
+        if (near < 220 && this.onSplash) this.onSplash(p.x, p.z, wave, t, near);
+      });
+      const furl = moving || k >= 0.98 ? 1 - 0.78 * inK : 0.22;
       for (const sl of b.sails) { sl.pivot.rotation.y = 0.5; sl.sail.scale.x = 1; sl.pivot.scale.set(sl.s, furl * sl.s, sl.s); if (sl.jib) { sl.jib.scale.x = 1; sl.jib.scale.y = furl; } }
       b.flag.rotation.y = Math.PI + Math.sin(t * 8) * 0.2;
       b.root.visible = !(b.d.type === 'harbour' && st.today === 'lost' && false);

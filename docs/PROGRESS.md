@@ -3753,3 +3753,11 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-27: the hull damage visuals taken out
 - Owner: the planks, smoke and list are removed; the owner will decide how damage is shown. Until then nothing shows how many hits are
   left (no gauge, nothing on the hull; only the flash, shake, sound and Mara's remark at the last one).
+
+## 2026-12-28: no drift when still; the fishing boats fish and call in
+- A still ship (`ship.js isStill`) is not moved by currents, the far sea's outward current, storm shove or leeway. The drift wake, creak
+  and Mara's drift line are gone.
+- The harbour fishing boats cast a line and pull up a fish from time to time (`boatfishing.js`); on two days in three they also come in to
+  their berth once during the day (`traffic.js boatDay`). Not on the days a boat is out with nobody aboard.
+- Checked headless: no movement when still on a lane, in the far-sea current and in a full storm; still moves under sail; stills of the
+  float and the catch. The midday visit is checked as a schedule only; motion and sound not judged.

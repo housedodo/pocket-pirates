@@ -507,6 +507,9 @@ export class Ship {
     this.rowing = on;
   }
 
+  /** sails in, nobody pulling at the oars, hardly any way on: nothing moves her (no current, no storm shove, no leeway) */
+  isStill() { return this.trim < 0.15 && !this.rowIn && Math.abs(this.speed) < 1.2; }
+
   update(dt, input, wind, t) {
     if (this._px !== undefined && Math.hypot(this.pos.x - this._px, this.pos.z - this._pz) > 20) this.vel = null;   // moved by the game (moor, respawn): no leftover momentum
     this.rudder += (input.steer - this.rudder) * Math.min(1, dt * 4);
@@ -563,14 +566,16 @@ export class Ship {
     const wantYaw = this.rudder * this.mods.turn * (0.08 + 0.62 * flow) * (1 - 0.25 * clamp((this.speed - 7) / 5, 0, 1));   // very fast: a little stiffer
     this.yaw = (this.yaw || 0) + (wantYaw - (this.yaw || 0)) * Math.min(1, dt * 2.2);
     this.heading += this.yaw * dt;
+    const still = this.isStill(), atRest = still && !input.sail && this.trim < 0.01 && this.speed < 0.1;   // the last of her way: she stops dead
+    if (atRest) this.speed = 0;
     // momentum: forward the hull carries on; sideways the keel bites hard, so a turn slides only briefly; the wind on the
     // sails pushes it a touch sideways (leeway)
     const v = this.vel || (this.vel = { x: 0, z: 0 });
     const fx = Math.sin(this.heading), fz = -Math.cos(this.heading);
     const fwd = v.x * fx + v.z * fz, side = v.x * -fz + v.z * fx;
     const fwd2 = fwd + (this.speed - fwd) * Math.min(1, dt * 2.2), side2 = side * Math.exp(-dt * 5.5);
-    v.x = fx * fwd2 - fz * side2; v.z = fz * fwd2 + fx * side2;
-    const lee = Math.sin(this.rel) * this.trim * wind.strength * 0.35, rx = Math.cos(this.heading), rz = Math.sin(this.heading);
+    v.x = atRest ? 0 : fx * fwd2 - fz * side2; v.z = atRest ? 0 : fz * fwd2 + fx * side2;
+    const lee = still ? 0 : Math.sin(this.rel) * this.trim * wind.strength * 0.35, rx = Math.cos(this.heading), rz = Math.sin(this.heading);
     this.pos.x += (v.x - rx * lee) * dt;
     this.pos.z += (v.z - rz * lee) * dt;
     this._px = this.pos.x; this._pz = this.pos.z;

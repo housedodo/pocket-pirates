@@ -212,6 +212,8 @@ Nothing here is ever said to the player in these words.
 | 2026-12-26 | **The great fish is a hard fight that can be lost** (owner: "a special hard minigame for it that you can fail and then have to wait a couple days to retry"). Claude's choices, the owner's to change: its own one-button game (the line, the pull, the slack, the jaws), three mistakes, two full days from the cast before the light shows again, the rod kept, and leaving in the middle of the fight counts as losing it. |
 | 2026-12-26 | **Short action words** when a ship is met (owner: "i only want a very short Action text like trade, pay, sail away and so on"): what she wants or sells is in her own words and is not said again under them. RULES 9c. |
 | 2026-12-26 | **The harbour board is weathered** (owner): every note torn off unevenly at the foot, each its own, with small nicks and stains; the board and its frame long out in the weather; no even zigzags. |
+| 2026-12-28 | **A still ship stays put** (owner: "when you are still, you wont move"): sails in, oars not pulling and hardly any way on, no current, storm shove or leeway moves her. Replaces the drift of 2026-11-26. Currents still work on a ship under way. |
+| 2026-12-28 | **The harbour fishing boats fish and call in** (owner): at their spot they cast and haul from time to time; on most days they also come in once between dawn and dusk and go out again. |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |
