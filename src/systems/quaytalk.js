@@ -8,7 +8,7 @@ import { state } from '../core/state.js';
 import { isOpen } from '../gates.js';
 import * as life from '../harbourlife.js';
 import { pierWord } from './hutword.js';
-import { pickGreeting, rollGreeting, renamedGreeting, portrait, speakerName } from '../greetings.js';
+import { pickGreeting, rollGreeting, renamedGreeting, portrait } from '../greetings.js';
 import { letterRumour, placeRumour } from './perrin.js';
 import { friendLevel, repOf } from '../jobs.js';
 import { customLine, maraAt } from '../customs.js';
@@ -42,7 +42,7 @@ export function dockQuiet(d) {
 export function heard(text, speaker = 'harbourmaster') { if (rt.quay && text) rt.quay.heard.push({ text, speaker }); }
 /** where the voice of the day sits */
 const seat = (d) => (rt.backDoor === d.id ? 'market' : isOpen(state, 'tab', 'tavern') && havenOpen(d, 'tavern') && mendStage('tavern', d) === 2 ? 'tavern' : 'board');
-const face = (s) => `<div class="hbtalk${s.dark ? ' dark' : ''}">${s.speaker ? `<img alt="" src="${portrait(s.speaker)}">` : ''}<p>${s.speaker ? `<b>${speakerName(s.speaker)}</b>` : ''}${s.slow ? '...' : s.text}</p></div>`;
+const face = (s) => `<div class="hbtalk${s.dark ? ' dark' : ''}">${s.speaker ? `<img alt="" src="${portrait(s.speaker)}">` : ''}<p>${s.slow ? '...' : s.text}</p></div>`;
 /** ui/harbour.js: what is said to you as you look in at `tab`, as html (at most one voice) */
 export function talkAt(d, tab) {
   const q = rt.quay; if (!q || q.id !== d.id) return '';

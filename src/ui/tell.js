@@ -43,7 +43,7 @@ export function voice(who, text, dark = false) {
     if (!rt.modal || rt.modal === 'dive') { G.objectives.mate.say(text, dark, name); return; }   // (her box is out of sight behind a screen)
     const el = document.createElement('div'); el.className = 'toast saidcard' + (dark ? ' dark' : '');
     if (known) { const im = document.createElement('img'); im.alt = ''; im.src = portrait(who); el.appendChild(im); }
-    const p = document.createElement('p'), b = document.createElement('b'); b.textContent = name; p.append(b, text); el.appendChild(p);
+    const p = document.createElement('p'); p.textContent = text; el.appendChild(p);
     put(el, 3500 + text.length * 55);
   });
 }

@@ -3827,3 +3827,6 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-27: silent lines heard, one negation
 - Fixed: the desk says every overheard thing in turn (click to hurry); a ship with a dry lamp asks aloud; Mara answers Haven Hesk's works; the fruit row is found at the market stall; named ships speak their refusals and payments.
 - About 55 lines reworded to one negation.
+
+## 2026-12-28: sea name only, no speaker names
+- The top-left place line shows the sea she is in; speech boxes and harbour talk no longer print the speaker's name.

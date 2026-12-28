@@ -1,4 +1,4 @@
-import { warp, oldPos, oldDist, storyR } from './layout.js';
+import { warp, oldPos, oldDist, storyR, waterAtPos } from './layout.js';
 import { chip, coins, nope, voice, mara, written } from './ui/tell.js';
 import { harbourKit, familyHouse, familyBuilding } from './housefamilies.js';   // static: a dynamic import splits the single-file build (scripts/single.py)
 import { FLORA, FLORA_KINDS } from './flora.js';
@@ -589,6 +589,8 @@ rt.harbourIsl = null;
 const keys = new Set();
 // ---- a quiet start: the HUD and Mara's explanations arrive one at a time, each when the player has done the last thing.
 // (Finished tutorials, old saves and test runs show everything at once.)
+// the place line: the sea and its pennant
+const WATERS = { home: ['Home', '#e8d8a8'], crown: ['Crown', '#3c78c8'], free: ['Free Cays', '#e8a23a'], reef: ['Reef', '#c8402a'], lantern: ['Lantern', '#ffd060'], drowned: ['Drowned', '#8a8f98'], open: ['Open sea', '#f4ead0'] };
 const ONB_KEYS = { clock: 'clock', place: 'placeline', wind: 'compass', hull: 'combatbox' };
 const onbAll = () => params.get('nomate') || state.story.onbAll || (state.goals.started && goalReached(state, 'upgrade'));
 const onbQuiet = () => !onbAll() && !goalReached(state, 'dig');   // no discovery toasts or "land ho" while the first goals are going
@@ -1607,9 +1609,9 @@ function frame() {
     if (live) discover(nearAny);
     rt.lastNear = nearAny;
   } else rt.lastNear = null;
-  const placeTxt = rt.lastNear ? rt.lastNear.desc.name : sec.name;
+  const water = waterAtPos(ship.pos.x, ship.pos.z), [placeTxt, waterCol] = WATERS[water];   // only the sea she is in (owner, 2026-12-28)
   const placeOut = abyss.hud('place', placeTxt);
-  const placeKey = placeOut + (rt.lastNear ? '' : sec.faction.id); if (placeKey !== rt.placeShown) { rt.placeShown = placeKey; $('placeline').innerHTML = ''; const sp = document.createElement('span'); sp.textContent = placeOut; $('placeline').appendChild(sp); if (!rt.lastNear) { const f = document.createElement('i'); f.className = 'wflag'; f.style.setProperty('--fc', sec.faction.color); $('placeline').prepend(f); } }
+  if (placeOut !== rt.placeShown) { rt.placeShown = placeOut; $('placeline').innerHTML = ''; const sp = document.createElement('span'); sp.textContent = placeOut; $('placeline').appendChild(sp); const f = document.createElement('i'); f.className = 'wflag'; f.style.setProperty('--fc', waterCol); $('placeline').prepend(f); }
 
   const tgt = rt.tg;
   if (rt.dig && live) {

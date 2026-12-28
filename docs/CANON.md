@@ -230,6 +230,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-27 | **The anglerfish and the colossal crab change seas** (owner: "Swap the anglerfish with whatever is at the lanterns guild currently. A light in the lantern guild water makes more sense anyway"): the anglerfish is the Lantern Guild's, heard of at Port Galia; the crab is the Crown's, heard of at Little Fen. |
 | 2026-12-27 | **Unused and repeated lines are removed** (owner: "Remove all the unused or redundant lines, less is more"). Dead tables, lines of switched-off things (reefs, blockades, old encounter cards, hired crew), repeated advice and small print in the harbour menus. |
 | 2026-12-27 | **One negation per line** (owner: "remove all the double negation ... Correct them to one simple negation", RULES 9d). Mara now answers each of Haven Hesk's three works; named ships speak their refusals and every payment. |
+| 2026-12-28 | **The place line names only the sea** (owner: "it should only say the sea you are in"): Home, Crown, Free Cays, Reef, Lantern, Drowned, Open sea; no island names. **Speech shows the portrait, no name** (owner: "only the portraits without a name"). |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |
