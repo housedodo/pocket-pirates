@@ -1,5 +1,5 @@
 // Harbour rummy, the rules alone (owner, 2026-12-27): no three.js, no DOM, so scripts/rummy_checks.mjs can play it in Node.
-// 36 cards: A, 2 to 6, J, Q, K in four suits (a run goes 5, 6, J). Seven in hand. A hand wins as one four and one three, each a set
+// 36 cards: A, 2 to 6, J, Q, K in four suits (a run goes 5, 6, J; the ace is low before the 2 or high after the K). Seven in hand. A hand wins as one four and one three, each a set
 // (one rank) or a run (one suit, in a row). A card is a number 0..35: suit * 9 + rank.
 export const SUITS = ['fish', 'palm', 'lamp', 'anchor'];
 export const RANKS = ['A', 2, 3, 4, 5, 6, 'J', 'Q', 'K'];
@@ -15,6 +15,8 @@ export const MELDS = (() => {
     for (let skip = 0; skip < 4; skip++) out.push(four.filter((_, i) => i !== skip));
   }
   for (let s = 0; s < 4; s++) for (const n of [3, 4]) for (let r = 0; r + n <= 9; r++) out.push(Array.from({ length: n }, (_, i) => s * 9 + r + i));
+  // the ace counts high too (owner, 2026-12-28): Q K A and J Q K A; never round the corner (K A 2)
+  for (let s = 0; s < 4; s++) for (const n of [3, 4]) out.push([...Array.from({ length: n - 1 }, (_, i) => s * 9 + 9 - n + 1 + i), s * 9]);
   return out;
 })();
 /** every winning hand: a four and a three that share no card */

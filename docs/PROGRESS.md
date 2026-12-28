@@ -3830,3 +3830,8 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 
 ## 2026-12-28: sea name only, no speaker names
 - The top-left place line shows the sea she is in; speech boxes and harbour talk no longer print the speaker's name.
+
+## 2026-12-28: ace high, bite distance, test teleport
+- Rummy: Q K A and J Q K A are runs.
+- The four great ones bit at 46 from their lair; now when some part is within 10 of her (angler: over her body; kraken: also among its arms). Checked in the browser at set distances.
+- The dev file's teleport to a sea clears the remembered peak dread.

@@ -103,6 +103,7 @@ export function initTestPanel(game, { devQuest }) {
     const d = L[(turn[id] = ((turn[id] ?? -1) + 1) % L.length)], th = d.dockTh !== undefined ? d.dockTh : Math.atan2(-1 - d.z, -d.x), off = shoreR(d, th) + 24, x = d.x + Math.cos(th) * off, z = d.z + Math.sin(th) * off;
     if (storyR(Math.hypot(x, z)) > gateRadius(state, true) - 20) state.story.free = true;   // past the story's wall: it opens
     if (rt.modal) G.closeModal(true);
+    state.story.peakDread = 0;   // a jump is not a voyage: the dread of the furthest water sailed does not come with it
     game.teleport(x, z, Math.atan2(d.x - x, -(d.z - z))); game.ship.speed = 0; rt.yawT = 0; said(`Off ${d.name}.`);
   }
 

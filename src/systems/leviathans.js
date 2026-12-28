@@ -37,6 +37,22 @@ import { armsFight, harpoonFight, potFight } from '../leviathanfights.js';
 import { makeKraken, makeShark, makeCrab, TROPHY } from '../leviathanmodels.js';
 
 const PAY = 600, FEAST_DAYS = 3, CAST_R = 58, STRIKE_R = 46;
+// a bite wants touching (owner, 2026-12-28): STRIKE_R is only how close before the shark turns in; the blow lands when some part of the
+// creature above water is within BITE of her, or she is over or among it (`reach` plus BITE from its middle: the anglerfish shows nearly
+// nothing, and the kraken's arms stand in a ring she can sit inside)
+const BITE = 10;
+function gapTo(obj, S) {
+  let best = Infinity; obj.updateMatrixWorld(true);
+  obj.traverseVisible((m) => {
+    const a = m.geometry && m.geometry.attributes.position; if (!a) return; const e = m.matrixWorld.elements;
+    for (let i = 0; i < a.count; i++) {
+      const x = a.getX(i), y = a.getY(i), z = a.getZ(i); if (e[1] * x + e[5] * y + e[9] * z + e[13] < 0) continue;
+      const d = (e[0] * x + e[4] * y + e[8] * z + e[12] - S.x) ** 2 + (e[2] * x + e[6] * y + e[10] * z + e[14] - S.z) ** 2;
+      if (d < best) best = d;
+    }
+  });
+  return Math.sqrt(best);
+}
 // close in without the gear and any of them bites: one hitpoint a strike, again every STRIKE_EVERY seconds while she stays, and the
 // last one sinks her (owner, 2026-12-26). STRIKE_EVERY is under the crew's mending time, so staying is death
 const STRIKE_EVERY = 10, STRIKE_DARK = 8;
@@ -68,7 +84,7 @@ const sea = (t) => (x, z) => waveHeight(x, z, t, rt.seaWave);
 /** each: at its harbour, lair, gear and words, and how it lies on the water (roam: not on the line; fight; tow; beach) */
 export const BEASTS = {
   angler: {
-    at: '-8,-2', lair: LAIRS.angler, near: 500, see: 220, strikePart: 1,
+    at: '-8,-2', lair: LAIRS.angler, near: 500, see: 220, strikePart: 1, reach: 12,
     fish: { id: 'greatangler', name: 'the light', diff: 0.9, dark: true }, game: greatFish, when: night,
     gear: { bench: 'rod', icon: 'rod', title: 'THE HEAVY ROD', name: 'The heavy rod', line: 'A rod that will hold it', recipe: { hardwood: 2, iron: 3, coir: 2, brass: 2 }, fee: 150 },
     head: 'A LIGHT OUT THERE', hail: 'A fisherman with a torn net wants a word.', prompt: '[E] Cast for the light', mark: 'A light at night',
@@ -100,7 +116,7 @@ export const BEASTS = {
     trophy(B, y) { B.box(-4.2, y, 9, 0.22, 3.6, 0.22, '#5a3a22', TILE.bark); B.box(-3.6, y + 3.4, 9, 1.4, 0.16, 0.16, '#8a6054', TILE.bark); B.blob(-3.0, y + 2.7, 9, 0.45, 0.58, 0.45, '#ffd860', TILE.glow, 0.12, 5); },
   },
   kraken: {
-    at: '-7,12', lair: LAIRS.kraken, near: 700, see: 360,
+    at: '-7,12', lair: LAIRS.kraken, near: 700, see: 360, reach: 18,
     fish: { id: 'kraken', name: 'the arms', diff: 0.9, dark: true }, game: armsFight, when: () => true,
     gear: { bench: 'grapnel', icon: 'grapnel', title: 'THE KRAKEN GRAPNEL', name: 'The kraken grapnel', line: 'Iron that bites and will not part', recipe: { iron: 4, coir: 4, pitch: 2 }, fee: 200 },
     head: 'SOMETHING UNDER THE BOATS', hail: 'A diver with rope burns on both arms wants a word.', prompt: '[E] Drop the grapnel', mark: 'Black water',
@@ -142,7 +158,8 @@ export const BEASTS = {
     make: makeShark,
     roam(L, { dt, t, S, lx, lz, d }) {   // only its fin and the tip of its tail; near, it goes round the ship instead
       if (d >= this.see) return false;
-      const close = Math.hypot(lx - S.x, lz - S.z) < 90, cx = close ? S.x : lx, cz = close ? S.z : lz, R = close ? 24 : 34;
+      const close = Math.hypot(lx - S.x, lz - S.z) < 90, cx = close ? S.x : lx, cz = close ? S.z : lz;
+      L.r = (L.r ?? 34) + ((L.hunting ? 8 : close ? 24 : 34) - (L.r ?? 34)) * Math.min(1, dt * 0.7); const R = L.r;
       L.a = (L.a || 0) + dt * (close ? 0.55 : 0.32);
       place(L, cx + Math.cos(L.a) * R, cz + Math.sin(L.a) * R, L.a + Math.PI, -4.8 + Math.sin(t * 0.9) * 0.3, 0);
       L.obj.userData.move(t, 0.2); return true;
@@ -293,6 +310,7 @@ function tickOne(id, dt, t) {
     return;
   }
   const lx = B.lair.x + Math.sin(t * 0.05) * (B.solid ? 4 : 26), lz = B.lair.z + Math.cos(t * 0.037) * (B.solid ? 4 : 22), d = Math.hypot(lx - S.x, lz - S.z);
+  L.c = [lx, lz];
   const fishing = onLine(id), here = B.when() && !down(id);
   let up = false;
   if (fishing) {
@@ -307,7 +325,8 @@ function tickOne(id, dt, t) {
     const k = B.solid / Math.max(1, d); S.x = lx + (S.x - lx) * k; S.z = lz + (S.z - lz) * k;
   }
   // without its gear, close to, it answers
-  if (!fishing && q.stage < 2 && here && !L.dark && d < STRIKE_R && !rt.boat && t - L.hitAt > STRIKE_EVERY) {
+  L.hunting = !fishing && q.stage < 2 && here && !L.dark && d < STRIKE_R && !rt.boat;
+  if (L.hunting && t - L.hitAt > STRIKE_EVERY && (d <= (B.reach || 0) + BITE || (up && d < 80 && gapTo(L.obj, S) <= BITE))) {
     L.hitAt = t; L.dark = STRIKE_DARK; rt.shake = Math.max(rt.shake || 0, 0.6); G.audio.play('thunder'); mara(id + '_strike');
     hurtPlayer(20, { beast: true });
     if (B.strikePart !== undefined) L.show = { kind: B.strikePart, t: 0 };
@@ -398,6 +417,6 @@ function buildFeast(beast, d, on) {
 /** tests: window.__game.leviathan.stage('kraken', 2), .lair('kraken'), .cast('kraken'), .obj('kraken'); __game.angler keeps its old calls */
 export const leviathanDebug = {
   stage: (id, n) => { const q = Q(id); q.stage = n; delete q.retry; if (n === 4) q.day = state.dayN || 0; return q; },
-  lair: (id) => BEASTS[id].lair, home: (id) => home(id), q: (id) => Q(id), cast: (id) => leviathanCast(id), obj: (id) => L_(id).obj,
+  lair: (id) => BEASTS[id].lair, home: (id) => home(id), q: (id) => Q(id), cast: (id) => leviathanCast(id), obj: (id) => L_(id).obj, at: (id) => L_(id).c,
 };
 export const anglerDebug = { stage: (n) => leviathanDebug.stage('angler', n), lair: BEASTS.angler.lair, get q() { return Q('angler'); }, cast: () => leviathanCast('angler'), get mesh() { return L_('angler').obj; }, get glow() { return glow; }, surface: (k) => { L_('angler').show = { kind: k, t: PARTS[k].len / 2, hold: true }; } };
