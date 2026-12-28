@@ -9,6 +9,7 @@
 //   C4 (owner, 2026-11-18): on a dead light the keeper is on his gallery at dusk all the same, in the dark: no lantern, no wave, and
 //     he does not follow the ship. E there brings nothing (he looks at the dark lamp); relighting it (interact.js) still works.
 // Nothing here is said in words but one line of Mara's, once.
+import { PEOPLE_SEEN } from '../core/people.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
@@ -78,8 +79,8 @@ function keeperFor(isl) {
   if (k && k.isl !== isl) { k.isl.group.remove(k.g); keepers.delete(d.id); k = null; }   // the island was built again
   if (k) return k;
   const q = geos(), g = new THREE.Group(), man = new THREE.Mesh(q.man, mats.props), pivot = new THREE.Group();
-  man.position.set(0, 0, GALLERY_R); g.add(man);
-  pivot.position.set(0.32, 0.95, GALLERY_R + 0.15); pivot.add(new THREE.Mesh(q.arm, mats.props)); pivot.add(new THREE.Mesh(q.lamp, mats.glow)); g.add(pivot);
+  man.position.set(0, 0, GALLERY_R); man.visible = PEOPLE_SEEN; g.add(man);
+  pivot.position.set(0.32, 0.95, GALLERY_R + 0.15); if (PEOPLE_SEEN) pivot.add(new THREE.Mesh(q.arm, mats.props)); pivot.add(new THREE.Mesh(q.lamp, mats.glow)); g.add(pivot);
   const basket = new THREE.Group(), rope = new THREE.Mesh(q.rope, mats.props), fish = new THREE.Mesh(q.fish, mats.props), jar = new THREE.Mesh(q.jar, mats.props);
   basket.add(new THREE.Mesh(q.basket, mats.props), fish, jar); fish.visible = jar.visible = false;
   const L = d.lampAt, lx = L.x - d.x, lz = L.z - d.z, ly = (L.y || 9) - 0.45;

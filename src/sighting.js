@@ -1,3 +1,4 @@
+import { PEOPLE_SEEN } from './core/people.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -24,6 +25,7 @@ export const SIGHTS = {
 const GEO = {};
 // a figure: legs, body, arms down, head (no face), in dull clothes
 function figure(b, x, y, z, ry, col, sit = false) {
+  if (!PEOPLE_SEEN) return;
   b.push(x, y, z, ry);
   if (sit) { b.box(0, 0.45, 0.25, 0.42, 0.18, 0.55, '#2a2420', TILE.white); b.box(0, 0, 0.5, 0.4, 0.5, 0.16, '#2a2420', TILE.white); }
   else b.box(0, 0, 0, 0.42, 0.8, 0.22, '#2a2420', TILE.white);

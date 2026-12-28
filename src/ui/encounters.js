@@ -1,5 +1,6 @@
 // Encounters: sea encounter cards and their dice, the pig game, Mara's mood for the cards, one-time caves on their own screen, crew
 // who sign on for a few days and their wishes. Called from main.js (the timer in frame(), E on a sign at sea) and the harbour screens.
+import { PEOPLE_SEEN } from '../core/people.js';
 import { chip, voice, mara } from './tell.js';
 import * as THREE from 'three';
 import { CAVES } from '../caves.js';
@@ -70,7 +71,7 @@ export function openCave(site) {
     if (node.enter) G.threads.event(node.enter, null, site);   // a room can do something when it is shown (the bell tolls)
     $('caveTide').firstElementChild.style.height = `${Math.round(tide / 0.6 * 100)}%`;
     const face = $('caveFace'); face.classList.toggle('gone', look === 'passage');
-    face.innerHTML = site.kind === 'larder' && id === 'tea' ? hermitFace() : `<i class="pxi ico ${cv.icon}"></i>`;
+    face.innerHTML = PEOPLE_SEEN && site.kind === 'larder' && id === 'tea' ? hermitFace() : `<i class="pxi ico ${cv.icon}"></i>`;
     $('caveWho').textContent = site.kind === 'larder' && id === 'tea' ? 'The hermit' : '';
     const list = (typeof node.choices === 'function' ? node.choices(G.threads) : node.choices).filter((ch) => !ch.if || G.threads.flag(ch.if));
     $('caveBox').classList.remove('resolved'); $('caveSay').textContent = typeof node.text === 'function' ? node.text(G.threads) : node.text; $('caveOut').textContent = ''; done.style.display = 'none';

@@ -9,6 +9,7 @@
 //    toward one of these secrets.
 //  - BIRDS: at dusk a few gulls in open water fly home toward the nearest land (in Home Sound: Tama's harbour); at dawn they fly out from it.
 // main.js asks near() for something to interact with and visit() for what happens; nothing here shows text by itself.
+import { PEOPLE_SEEN } from './core/people.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -171,7 +172,7 @@ export class Secrets {
   buildWatcher(d) {
     const tg = this.watchTarget(d), th = Math.atan2(tg.z - d.z, tg.x - d.x), R = shoreR(d, th) * 1.0, lx = Math.cos(th) * R, lz = Math.sin(th) * R;
     const b = new Builder(); villager(b, 0, 0, 0, -th + Math.PI / 2, mulberry32(d.seed + 5), 'oldsalt');
-    b.cyl(0.45, 0.9, 0.1, 0.16, 0.14, 0.32, 6, '#ffffff', TILE.glow, true);   // a lantern in hand, so the figure reads from the pier at dusk
+    if (PEOPLE_SEEN) b.cyl(0.45, 0.9, 0.1, 0.16, 0.14, 0.32, 6, '#ffffff', TILE.glow, true);   // a lantern in hand, so the figure reads from the pier at dusk
     const group = new THREE.Group(); group.add(new THREE.Mesh(b.geometry(), mats.props));
     group.position.set(d.x + lx, clamp(terrainHeight(d, lx, lz), 0.3, 1.5), d.z + lz); group.visible = false; this.scene.add(group);
     return { group, tg };

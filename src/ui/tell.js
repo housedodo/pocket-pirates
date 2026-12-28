@@ -6,6 +6,7 @@
 //   mara(id, vars)       Mara says one of her lines (maralines.js)
 // and written(words) for writing you find and read: an arch, a bottle, a log.
 // While a scene holds its breath (ui/dom.js setToastHold) voices and writing wait; chips do not.
+import { PEOPLE_SEEN } from '../core/people.js';
 import { G, rt } from '../core/runtime.js';
 import { MARA_TELLS } from '../maralines.js';
 import { pxi } from '../pixelui.js';
@@ -42,7 +43,7 @@ export function voice(who, text, dark = false) {
   held(() => {
     if (!rt.modal || rt.modal === 'dive') { G.objectives.mate.say(text, dark, name); return; }   // (her box is out of sight behind a screen)
     const el = document.createElement('div'); el.className = 'toast saidcard' + (dark ? ' dark' : '');
-    if (known) { const im = document.createElement('img'); im.alt = ''; im.src = portrait(who); el.appendChild(im); }
+    if (known && PEOPLE_SEEN) { const im = document.createElement('img'); im.alt = ''; im.src = portrait(who); el.appendChild(im); }
     const p = document.createElement('p'), b = document.createElement('b'); b.textContent = name; p.append(b, text); el.appendChild(p);
     put(el, 3500 + text.length * 55);
   });

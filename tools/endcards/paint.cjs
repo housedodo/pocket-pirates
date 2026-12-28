@@ -6,6 +6,7 @@
 const P = require('../../.claude/skills/codixel/core/pixel.js');
 const fs = require('fs'), path = require('path');
 const REF = path.join(__dirname, 'refs'), W = 320, H = 180;
+const PEOPLE_SEEN = false;   // src/core/people.js: no people in any picture (owner, 2026-12-28)
 const hx = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const C = (h) => P.col(hx(h)), clamp = (v) => Math.max(0, Math.min(255, v | 0));
 const R = (b, c, x, y, w, h) => b.rect(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), hx(c));
@@ -114,7 +115,7 @@ function table(b, o) {
   for (const u of [0.04, 0.96]) { const p = at(u, 0.9); quad(b, [p[0] - 2 * s, p[1]], [p[0] + 2 * s, p[1]], [p[0] + 2 * s, p[1] + legH * 0.82], [p[0] - 2 * s, p[1] + legH * 0.82], (uu, v, X, Y) => worn(v, uu, X, Y, 0.45, 1, 7)); }
   const fc = at(1.04, 0.55);
   if (o.farChair !== false) slatChair(b, fc[0] - 2 * s, fc[1] + 15 * s, s * 0.9, -1);
-  if (o.figure) {   // a person seated at the table's end, after the reference: hips on the chair, the back bent to the table, an arm on the wood
+  if (PEOPLE_SEEN && o.figure) {   // a person seated at the table's end, after the reference: hips on the chair, the back bent to the table, an arm on the wood
     const hip = [fc[0] + 4 * s, fc[1] + 11 * s], sh = [fc[0] - (o.figure === 'old' ? 4 : 1) * s, fc[1] - (o.figure === 'old' ? 6 : 10) * s], hd = [sh[0] - (o.figure === 'old' ? 6 : 2) * s, sh[1] - (o.figure === 'old' ? 1 : 6) * s];
     const knee = [fc[0] - 6 * s, fc[1] + 13 * s], foot = [fc[0] - 7 * s, fc[1] + 26 * s];
     const cols = o.figure === 'old' ? ['#1e1828', '#2e2638', '#4a4256', '#7a7088'] : ['#05040a', '#08070e', '#100e18', '#1c1826'];
@@ -262,8 +263,8 @@ cards.sit = () => {   // Your Seat, after the owner's reference: inside the roun
   for (let i = 0; i < 14; i++) { const r = P.rng(i + 31); b.pset(D0 + (r() * 42 | 0), DT + (r() * 28 | 0), hx('#e8f0ff')); }
   R(b, '#2a4a6a', D0, 84, D1 - D0, 1); R(b, '#ffd070', 222, 81, 2, 2); glow(b, 223, 82, 8, '#ffd070', 0.8); for (let k2 = 0; k2 < 4; k2++) R(b, '#c8a050', 222, 86 + k2 * 3, 2, 1);   // a ship's light out there
   for (let y = 100; y < DB; y += 3) R(b, y % 2 ? '#3a2a1e' : '#2e2218', D0 + (DB - y) * 0.4, y, D1 - D0 - (DB - y) * 0.8, 2);   // the boards up to the door
-  P.solid(b, [P.cap(236, 76, 237, 102, 4, 4.5), P.ell(236, 71, 3.4, 4), P.cap(236, 101, 233, 116, 2, 2), P.cap(238, 101, 241, 115, 2, 2), P.cap(232, 80, 230, 96, 1.6, 1.4)], ['#020103', '#06050a', '#0b0a12', '#141220'].map(hx), { light: [0.4, -0.8, 0.4], ambient: 0.1 });   // someone, not yet in
-  for (let y = 70; y < 116; y++) if (P.bt(240, y) < 0.6) b.pset(241, y, hx('#3a5a88'));   // the night catches an edge of them
+  if (PEOPLE_SEEN) P.solid(b, [P.cap(236, 76, 237, 102, 4, 4.5), P.ell(236, 71, 3.4, 4), P.cap(236, 101, 233, 116, 2, 2), P.cap(238, 101, 241, 115, 2, 2), P.cap(232, 80, 230, 96, 1.6, 1.4)], ['#020103', '#06050a', '#0b0a12', '#141220'].map(hx), { light: [0.4, -0.8, 0.4], ambient: 0.1 });   // someone, not yet in
+  if (PEOPLE_SEEN) for (let y = 70; y < 116; y++) if (P.bt(240, y) < 0.6) b.pset(241, y, hx('#3a5a88'));   // the night catches an edge of them
   R(b, '#0e0907', D0 - 3, DT - 3, D1 - D0 + 6, 3); R(b, '#0e0907', D0 - 3, DT, 3, DB - DT); R(b, '#0e0907', D1, DT, 3, DB - DT);
   quad(b, [D1 + 3, DT + 2], [D1 + 22, DT + 8], [D1 + 22, DB + 6], [D1 + 3, DB], (u, v, X, Y) => hx(DARK[Math.min(6, 1 + Math.floor(lightAt(X, Y) * 5 + P.fbm(u * 3, v * 9, 2, 57)))]));   // the door itself, swung in
   // the floor: planks running to the door

@@ -3,6 +3,7 @@
 // post effects, so it looks like the boat and the islands. A thin 2D layer on top carries only the meters, the counters
 // and the pop-up words. Each game is scored 0 (nothing), 1 (a little) or 2 (well).
 // main.js opens it as the 'local' modal, forwards keys, and while it is open renders localGames.render(post) instead of the world.
+import { PEOPLE_SEEN } from './core/people.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -526,9 +527,9 @@ const GAMES = {
       }));
       root.add(mesh((B) => B.blob(0, 3.4, -1, 3.5, 2.5, 3.5, '#ffb050', TILE.glow, 0.1, 1), glowMat()));
       g.crowd = Array.from({ length: 7 }, (_, i) => { const m = mesh((B) => villager(B, 0, 0, 0, 0, mulberry32(40 + i))); m.position.set(-4.5 + i * 1.5, 0, -2.6 - (i % 2) * 0.6); root.add(m); return m; });
-      const forearm = (sleeve, skin) => mesh((B) => { B.box(0, -1.1, 0, 0.32, 1.1, 0.36, skin, TILE.white); B.box(0, -1.15, 0, 0.42, 0.42, 0.44, sleeve, TILE.white); });
+      const forearm = (sleeve, skin) => mesh((B) => { if (!PEOPLE_SEEN) return; B.box(0, -1.1, 0, 0.32, 1.1, 0.36, skin, TILE.white); B.box(0, -1.15, 0, 0.42, 0.42, 0.44, sleeve, TILE.white); });
       g.armA = forearm('#4a3a2a', '#b8784a'); g.armB = forearm('#3c78c8', '#f0c8a0'); root.add(g.armA); root.add(g.armB);
-      g.fist = mesh((B) => B.blob(0, 0, 0, 0.3, 0.26, 0.26, '#d8a070', TILE.white, 0.15, 4)); root.add(g.fist);
+      g.fist = mesh((B) => PEOPLE_SEEN && B.blob(0, 0, 0, 0.3, 0.26, 0.26, '#d8a070', TILE.white, 0.15, 4)); root.add(g.fist);
     };
     g.update = (dt) => { g.t += dt; g.hit = Math.max(0, g.hit - dt * 4); g.them = 0.17 + g.t * 0.006 + Math.sin(g.t * 1.7) * 0.05; g.p -= g.them * dt; if (g.p <= -1 || g.p >= 1 || g.t > 18) g.over = true; };
     g.key = (code, L) => { if (code !== 'Space') return; const ph = (g.t % g.beat) / g.beat, near = Math.min(ph, 1 - ph) * g.beat;

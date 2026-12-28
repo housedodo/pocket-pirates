@@ -1,6 +1,6 @@
 // The harbour fishing boats fish (owner, 2026-12-28: "the random ships that just stay around close to the harbours, can you make them fish
-// from time to time"). While a boat lies at her fishing spot (traffic.js routines) a fisher stands up now and then, casts, waits, and
-// pulls a fish aboard. Nothing on a boat that is out with nobody aboard.
+// from time to time"). While a boat lies at her fishing spot (traffic.js routines) a line goes out now and then from a rod on the rail, waits,
+// and brings a fish aboard. Nobody is drawn (core/people.js PEOPLE_SEEN). Nothing on a boat that is out with nobody aboard.
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -13,14 +13,7 @@ const ROD = 2.3, WATER = -0.12, FLOAT_X = -4.3;
 const build = (fn) => { const b = new Builder(); fn(b); return b.geometry(); };
 let GEO = null;
 const geos = () => GEO || (GEO = {
-  fisher: build((b) => {
-    for (const z of [-0.14, 0.14]) b.box(0, 0, z, 0.2, 0.55, 0.17, '#4a5a7a', TILE.white);
-    b.box(0, 0.55, 0, 0.34, 0.6, 0.52, '#d8d0bc', TILE.white);
-    for (const z of [-0.32, 0.32]) b.box(0.18, 0.8, z, 0.46, 0.13, 0.13, '#b87850', TILE.white);
-    b.blob(0, 1.38, 0, 0.21, 0.23, 0.21, '#b87850', TILE.white, 0.05, 3);
-    b.cyl(0, 1.5, 0, 0.48, 0.46, 0.06, 7, '#e8d08a', TILE.rope, true);
-    b.cyl(0, 1.56, 0, 0.22, 0.12, 0.17, 6, '#d8c078', TILE.rope, true);
-  }),
+  holder: build((b) => b.cyl(0, 0.75, 0, 0.09, 0.07, 1.0, 5, '#5a3418', TILE.bark, true)),   // the post on the rail the rod stands in
   rod: build((b) => b.cyl(0, 0, 0, 0.05, 0.025, ROD, 3, '#6b4a2e', TILE.bark, false)),
   line: build((b) => b.box(0, -1, 0, 0.025, 1, 0.025, '#e8e4d8', TILE.white)),
   float: build((b) => { b.box(0, -0.05, 0, 0.2, 0.14, 0.2, '#f0ece0', TILE.white); b.box(0, 0.09, 0, 0.16, 0.14, 0.16, '#d8462e', TILE.white); }),
@@ -29,7 +22,7 @@ const geos = () => GEO || (GEO = {
 
 function makeKit(boat, mat) {
   const g = geos(), group = new THREE.Group(), mesh = (geo) => { const m = new THREE.Mesh(geo, mat); group.add(m); return m; };
-  const fisher = mesh(g.fisher); fisher.position.set(HAND.x + 0.35, 0.72, HAND.z); fisher.rotation.y = Math.PI;
+  mesh(g.holder).position.set(HAND.x, 0, HAND.z);
   const rod = mesh(g.rod); rod.position.copy(HAND);
   const line = mesh(g.line), float = mesh(g.float), fish = mesh(g.fish);
   boat.root.add(group);
@@ -47,9 +40,8 @@ export function fishTick(boat, mat, dt, t, able, phase, splash) {
   const K = boat.kit || makeKit(boat, mat);
   K.group.visible = true;
   const cast = Math.min(1, u / CAST), haul = Math.max(0, (u - (LASTS - HAUL)) / HAUL);
-  // the rod: swung back and over for the cast, lifted high as the catch comes in
-  const lift = Math.min(1, haul * 2.2);
-  const lean = cast < 1 ? -0.6 + 1.6 * cast : 1.0 - 0.75 * lift + (haul ? Math.sin(t * 17) * 0.05 * (1 - haul) : 0);   // radians from upright, outward
+  // the rod stands in its holder (nobody is aboard to be seen): it dips at a bite and trembles while the line comes in
+  const lean = 0.95 + (haul ? Math.sin(t * 17) * 0.06 * (1 - haul) : 0);   // radians from upright, outward
   K.rod.rotation.z = lean;
   _tip.set(HAND.x - Math.sin(lean) * ROD, HAND.y + Math.cos(lean) * ROD, HAND.z);
   // the float: flies out, lies bobbing (a nibble now and then), then comes in under the catch

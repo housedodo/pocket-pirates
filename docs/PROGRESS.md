@@ -3761,3 +3761,12 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   their berth once during the day (`traffic.js boatDay`). Not on the days a boat is out with nobody aboard.
 - Checked headless: no movement when still on a lane, in the far-sea current and in a full storm; still moves under sail; stills of the
   float and the catch. The midday visit is checked as a schedule only; motion and sound not judged.
+
+## 2026-12-28: no people visible anywhere
+- One switch, `core/people.js PEOPLE_SEEN = false`: villagers, walkers, the lamplighter, harbour figures, Gull crew, the lantern keeper,
+  the lost sailors' figures, the visitors and your hands in the seat room, the arm-wrestling arms, figures in the cave pictures, speakers'
+  portraits and the figure on each fishing boat (the rod now stands in a holder on the rail). The ending cards are repainted without them
+  (`tools/endcards/paint.cjs`). Seeded island layouts are unchanged (the figure code still runs, into nothing).
+- Kept: figureheads, statues, footprints, the one shadow on the deck.
+- Checked headless: three harbours and one fishing boat, and the card sheet. Caves, the seat room, the far-sea sailors and the lantern
+  keeper are not looked at.

@@ -1,3 +1,4 @@
+import { PEOPLE_SEEN } from './core/people.js';
 import { chestModel, chestLook } from './chestmodel.js';
 import { sectorAt, lookFactionAt, WEDGES } from './sectors.js';
 import { styleOf, shapeOf, STYLE_DEF, SHAPES, stairs, slopeHouses, flagCloth, ruins, landingFlag, laundry } from './villagestyles.js';
@@ -495,6 +496,7 @@ function house(A, B, x, y, z, ry, rng) {
 export const VSCALE = 0.74;
 export const VILLAGERS = ['fisher', 'market', 'oldsalt', 'child', 'docker', 'harbourmaster'];
 export function villager(b, x, y, z, ry, rng, kind = pickCol(rng, VILLAGERS)) {
+  if (!PEOPLE_SEEN) b = new Builder();   // drawn into nothing; the random draws still happen (core/people.js)
   if (NO_CHILD && kind === 'child') kind = 'oldsalt';
   const skin = pickCol(rng, SKINS), shirt = pickCol(rng, SHIRTS);
   b.push(x, y, z, ry, (kind === 'child' ? 0.68 : 1) * VSCALE);
@@ -583,6 +585,7 @@ function hammockSleeper(b, x, y, z, ry, rng) {
 }
 function lanternMan(b, x, y, z, ry, rng) {
   villager(b, x, y, z, ry, rng, 'oldsalt');
+  if (!PEOPLE_SEEN) return;   // nor the lantern he carries: it would walk by itself
   b.push(x, y, z, ry); b.box(0.36, 0.55, 0.12, 0.05, 0.3, 0.05, '#3a3036', TILE.stone); b.box(0.36, 0.36, 0.12, 0.14, 0.17, 0.14, '#ffd890', TILE.glow); b.pop();
 }
 // ---- house kinds (all face +z local, base at y)
@@ -865,6 +868,7 @@ function mushroom(D, x, y, z, s = 1) {
 
 const SKINS = ['#e8b88a', '#c98e64', '#8a5a3a', '#f2cfa8'];
 function person(b, x, y, z, rng, col, hat = true) {
+  if (!PEOPLE_SEEN) b = new Builder();
   b.push(x, y, z, 0, VSCALE); x = 0; y = 0; z = 0;
   b.cyl(x, y, z, 0.3, 0.2, 0.95, 5, col || pickCol(rng, SHIRTS), TILE.white, true);
   b.blob(x, y + 1.15, z, 0.2, 0.22, 0.2, pickCol(rng, SKINS), TILE.white, 0.05, x + z);

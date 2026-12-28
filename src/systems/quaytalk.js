@@ -3,6 +3,7 @@
 // the pier sits in the tavern now, and speaks when you go in: one voice a day at most, as before, chosen the moment you walk in and not before, so
 // nothing is lost by sailing on. Where there is no tavern to go into, the same voice is at the harbourmaster's desk. What is said to you because of
 // something that happened (the bounty, a letter handed over, your boat washed up) waits at the desk (`heard`).
+import { PEOPLE_SEEN } from '../core/people.js';
 import { G, rt } from '../core/runtime.js';
 import { state } from '../core/state.js';
 import { isOpen } from '../gates.js';
@@ -40,7 +41,7 @@ export function dockQuiet(d) {
 export function heard(text, speaker = 'harbourmaster') { if (rt.quay && text) rt.quay.heard.push({ text, speaker }); }
 /** where the voice of the day sits */
 const seat = (d) => (rt.backDoor === d.id ? 'market' : isOpen(state, 'tab', 'tavern') && havenOpen(d, 'tavern') && mendStage('tavern', d) === 2 ? 'tavern' : 'board');
-const face = (s) => `<div class="hbtalk${s.dark ? ' dark' : ''}">${s.speaker ? `<img alt="" src="${portrait(s.speaker)}">` : ''}<p>${s.speaker ? `<b>${speakerName(s.speaker)}</b>` : ''}${s.slow ? '...' : s.text}</p></div>`;
+const face = (s) => `<div class="hbtalk${s.dark ? ' dark' : ''}">${PEOPLE_SEEN && s.speaker ? `<img alt="" src="${portrait(s.speaker)}">` : ''}<p>${s.speaker ? `<b>${speakerName(s.speaker)}</b>` : ''}${s.slow ? '...' : s.text}</p></div>`;
 /** ui/harbour.js: what is said to you as you look in at `tab`, as html (at most one voice) */
 export function talkAt(d, tab) {
   const q = rt.quay; if (!q || q.id !== d.id) return '';

@@ -7,6 +7,7 @@
 // sky, the weather and the boats seen through it are the real ones, running faster and faster while you sit. Nothing you do changes any of
 // it: the mouse tugs the view a hair and it is pulled back. No new words: the lines are the ending's own (table.js).
 // Look follows docs/STYLE.md: crooked, used, dim; at most three glowing things (the three candles); the dread colours come with the game's.
+import { PEOPLE_SEEN } from './core/people.js';
 import * as THREE from 'three';
 import { scene } from './core/engine.js';
 import { rt, G } from './core/runtime.js';
@@ -139,9 +140,10 @@ export function runSeatRoom({ lines = [], done }) {
   // your hands: dark sleeves on the table's near edge; the right holds the pen and writes without you
   const arm = (x, ry) => { const g = new THREE.Group(), B = new Builder(); bx(B, 0, 0, 0.16, 0.12, 0.09, 0.4, '#1e1a2a', TILE.white); bx(B, 0, -0.01, -0.1, 0.1, 0.06, 0.14, '#a07858', TILE.white); g.add(mesh(B)); g.position.set(x, 1.12, 0.92); g.rotation.y = ry; return g; };
   const handL = arm(-0.95, -0.25), handR = arm(0.15, 0.2); { const P = new Builder(); P.box(0, 0, 0, 0.022, 0.022, 0.24, '#e8e0c8', TILE.white); const pen = mesh(P); pen.position.set(0, 0.0, -0.28); pen.rotation.x = -0.3; handR.add(pen); handR.userData.pen = pen; }
+  if (!PEOPLE_SEEN) handL.visible = handR.visible = false;   // your own hands too
   room.add(handL, handR); const armHome = handR.position.clone();
   // the visitors: all built once, one in the far chair at a time
-  const folk = VISITORS.map((v, i) => { const m = visitorMesh(v, i + 1); m.position.set(0, 0, -1.55 + 0.05); m.visible = false; room.add(m); return m; });
+  const folk = VISITORS.map((v, i) => { const m = PEOPLE_SEEN ? visitorMesh(v, i + 1) : new THREE.Group(); m.position.set(0, 0, -1.55 + 0.05); m.visible = false; room.add(m); return m; });
   scene.add(root);
   // the blink: the lights go out for a breath and the next one is there
   let blink = $('seatBlink'); if (!blink) { blink = document.createElement('div'); blink.id = 'seatBlink'; document.body.appendChild(blink); }

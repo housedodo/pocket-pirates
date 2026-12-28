@@ -1,6 +1,7 @@
 // The inside of a cave as its own full screen: a 320x180 pixel picture, ordered-dithered like the rest of the game, scaled up.
 // Two looks (see docs/concept/cave-screen.html): 'lantern' = a black screen with one circle of lamplight (the Hermit's Larder, the Tally Niche)
 // and 'passage' = a first-person tunnel with a lit chamber and rising water (the Rising Grotto).
+import { PEOPLE_SEEN } from './core/people.js';
 export const W = 320, H = 180;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const hx = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
@@ -49,7 +50,7 @@ function shelves(ctx, jars, glint) {
   for (const y of [70, 100]) { R(ctx, '#5a3418', 62, y, 196, 3); for (let i = 0; i < 9; i++) { const x = 70 + i * 21 + (i % 2) * 3, h = 8 + (i * 7) % 6; R(ctx, ['#a07a3a', '#6a8a5a', '#8a5a3a', '#c8b878'][i % 4], x, y - h, 10, h); R(ctx, '#e8dcc0', x + 2, y - h - 2, 6, 2); } }
   if (glint) { R(ctx, '#ffd23a', 197, 86, 4, 4); R(ctx, '#fff4b0', 198, 87, 2, 2); }
 }
-function hermit(ctx, x, y) { R(ctx, '#e8e0d0', x, y, 18, 30); R(ctx, '#e8b890', x + 4, y - 6, 10, 10); R(ctx, '#7a3a2a', x - 2, y - 12, 22, 7); R(ctx, '#e8e0d0', x + 2, y + 4, 14, 14); R(ctx, '#1a1a2a', x + 6, y - 4, 2, 2); R(ctx, '#1a1a2a', x + 12, y - 4, 2, 2); }
+function hermit(ctx, x, y) { if (!PEOPLE_SEEN) return; R(ctx, '#e8e0d0', x, y, 18, 30); R(ctx, '#e8b890', x + 4, y - 6, 10, 10); R(ctx, '#7a3a2a', x - 2, y - 12, 22, 7); R(ctx, '#e8e0d0', x + 2, y + 4, 14, 14); R(ctx, '#1a1a2a', x + 6, y - 4, 2, 2); R(ctx, '#1a1a2a', x + 12, y - 4, 2, 2); }
 
 // the drawing on the Table (CANON 2026-11-18): crude, red, as if done in a hurry. A ship falling down a hole if the Edge was gone over;
 // otherwise the Edge alone
@@ -70,6 +71,7 @@ function tableDrawing(ctx, way, x, y) {   // a sheet laid on the wood, hanging o
   }
 }
 function seatedOne(ctx, lit) {   // the one in the far chair: darker than the dark, hunched over the book; the candles catch an edge of it
+  if (!PEOPLE_SEEN) return;
   R(ctx, '#05040a', 150, 70, 20, 40); R(ctx, '#05040a', 153, 62, 14, 10); R(ctx, '#05040a', 156, 58, 8, 5); R(ctx, '#0b0a12', 146, 96, 6, 14); R(ctx, '#0b0a12', 168, 96, 6, 14);
   R(ctx, '#05040a', 147, 76, 4, 20); R(ctx, '#05040a', 169, 76, 4, 20);   // shoulders, arms
   if (lit) { for (let y = 60; y < 108; y += 2) if (hash(y, 4, 80) < 0.6) R(ctx, '#4a2c16', y < 72 ? 166 : 172, y, 1, 2); R(ctx, '#6a6070', 150, 98, 4, 2); R(ctx, '#6a6070', 167, 98, 4, 2); }   // an edge, two hands on the wood
@@ -120,7 +122,7 @@ const SCENES = {
     // the far chair, and in it (not when you sit there) the shape
     R(ctx, '#1a0f08', 146, 72, 28, 36); R(ctx, '#2a1a0e', 148, 74, 24, 4);
     if (far && node !== 'sleep') seatedOne(ctx, node === 'table');   // seen at last (CANON 2026-11-18): only ever this much
-    if (node === 'sleep') { R(ctx, '#3a3040', 152, 76, 16, 32); R(ctx, '#8a8090', 155, 66, 10, 10); R(ctx, '#c8c0c8', 154, 64, 12, 4); }   // only an old woman, very tired
+    if (node === 'sleep' && PEOPLE_SEEN) { R(ctx, '#3a3040', 152, 76, 16, 32); R(ctx, '#8a8090', 155, 66, 10, 10); R(ctx, '#c8c0c8', 154, 64, 12, 4); }   // only an old woman, very tired
     // the table
     R(ctx, '#3a2210', 96, 104, 128, 10); R(ctx, '#5a3418', 92, 100, 136, 6); R(ctx, '#7a4a22', 92, 100, 136, 2);
     R(ctx, '#2a1a0e', 100, 114, 6, 34); R(ctx, '#2a1a0e', 214, 114, 6, 34);
@@ -146,7 +148,7 @@ const SCENES = {
     R(ctx, '#3a5a88', 138, 40, 44, 74); ramp(ctx, (x, y) => (x < 140 || x >= 180 || y < 42 || y >= 112 ? null : y < 86 ? 0.5 + 0.4 * (y - 42) / 44 : 0.3 + 0.1 * fbm(x / 4, y / 2, 33)), ['#05040a', '#1a1030', '#3a1a50', '#7a2a60', '#d0603a', '#ffc070']);
     R(ctx, '#2a1a0e', 136, 38, 48, 3); R(ctx, '#2a1a0e', 136, 38, 3, 78); R(ctx, '#2a1a0e', 181, 38, 3, 78);
     R(ctx, '#e8e8f0', 147, 84, 12, 1); R(ctx, '#7a4a22', 145, 86, 18, 3); R(ctx, '#2a1a0e', 153, 70, 1, 16); R(ctx, '#4a9a5a', 150, 72, 8, 10); R(ctx, '#5ab06a', 154, 74, 6, 6);   // green sails, new paint
-    R(ctx, '#0b0a12', 164, 70, 10, 42); R(ctx, '#0b0a12', 165, 62, 8, 9); R(ctx, '#0b0a12', 161, 74, 3, 18); R(ctx, '#0b0a12', 174, 74, 3, 16);   // someone in the door, not yet in
+    if (PEOPLE_SEEN) { R(ctx, '#0b0a12', 164, 70, 10, 42); R(ctx, '#0b0a12', 165, 62, 8, 9); R(ctx, '#0b0a12', 161, 74, 3, 18); R(ctx, '#0b0a12', 174, 74, 3, 16); }   // someone in the door, not yet in
     R(ctx, '#3a2210', 20, 128, 280, 52); R(ctx, '#5a3418', 16, 122, 288, 8); R(ctx, '#7a4a22', 16, 122, 288, 2);
     R(ctx, '#e8dcc0', 104, 132, 54, 30); R(ctx, '#d8ccb0', 158, 132, 54, 30); R(ctx, '#8a7a5a', 157, 132, 2, 30);   // the book, open, its pages full
     for (let i = 0; i < 13; i++) { R(ctx, '#5a4a3a', 108, 134 + i * 2, 44 - (hash(i, 1, 34) * 14 | 0), 1); R(ctx, '#5a4a3a', 162, 134 + i * 2, 44 - (hash(i, 2, 34) * 14 | 0), 1); }
@@ -182,7 +184,7 @@ const SCENES = {
     R(ctx, '#5a3418', 60, 112, 200, 8); R(ctx, '#3a2210', 70, 120, 10, 40); R(ctx, '#3a2210', 240, 120, 10, 40);
     R(ctx, '#e8dcc0', 120, 100, 44, 12); R(ctx, '#b8a880', 120, 108, 44, 4); R(ctx, '#6a3a1a', 128, 94, 28, 6);
     R(ctx, '#e8c050', 192, 98, 10, 14); R(ctx, '#ffe88a', 194, 100, 6, 4);
-    if (node !== 'door') { R(ctx, '#2a1a0e', 180, 74, 6, 24); R(ctx, '#e8e0d0', 178, 62, 10, 14); R(ctx, '#e8b890', 180, 66, 6, 6); }   // the keeper
+    if (node !== 'door' && PEOPLE_SEEN) { R(ctx, '#2a1a0e', 180, 74, 6, 24); R(ctx, '#e8e0d0', 178, 62, 10, 14); R(ctx, '#e8b890', 180, 66, 6, 6); }   // the keeper
     return { lamps: [[160, 44, 90, '#ffd070']] };
   },
   bellreef(ctx, node) {   // green water over a reef, a belfry roof, a bell
@@ -198,14 +200,14 @@ const SCENES = {
     ramp(ctx, (x, y) => (0.3 + 0.4 * (1 - y / H) + 0.2 * fbm(x / 12, y / 12, 61)) * (1 - 0.3 * Math.hypot((x - 160) / 200, (y - 90) / 110)), GREY);
     R(ctx, '#2a2a38', 40, 118, 240, 10); for (let i = 0; i < 9; i++) R(ctx, '#15151f', 50 + i * 28, 128, 6, 22);
     R(ctx, '#4a4a5a', 148, 80, 4, 40); R(ctx, '#b8b8c0', 142, 70, 16, 14); R(ctx, '#e8e8f0', 146, 74, 8, 6);
-    R(ctx, '#15151f', 200, 92, 14, 26); R(ctx, '#2a2a38', 202, 84, 10, 10);   // the passenger
+    if (PEOPLE_SEEN) R(ctx, '#15151f', 200, 92, 14, 26); if (PEOPLE_SEEN) R(ctx, '#2a2a38', 202, 84, 10, 10);   // the passenger
     return { lamps: [[150, 76, 70, '#c8c8d8']] };
   },
   hollow(ctx, node) {   // a lamp-lit pier at dusk, a figure with wet hands
     lantern(ctx, TEAL, 160, 78, 150, 100, 71);
     R(ctx, '#2a3a48', 30, 118, 260, 10); for (let i = 0; i < 10; i++) R(ctx, '#0b1020', 36 + i * 26, 128, 6, 22);
-    R(ctx, '#1a2a3a', 150, 80, 22, 40); R(ctx, '#e8e0d0', 154, 66, 14, 16); R(ctx, '#1a1a2a', 157, 71, 2, 2); R(ctx, '#1a1a2a', 163, 71, 2, 2);
-    R(ctx, '#9fe0d8', 150, 112, 6, 8); R(ctx, '#9fe0d8', 166, 112, 6, 8);
+    if (PEOPLE_SEEN) { R(ctx, '#1a2a3a', 150, 80, 22, 40); R(ctx, '#e8e0d0', 154, 66, 14, 16); R(ctx, '#1a1a2a', 157, 71, 2, 2); R(ctx, '#1a1a2a', 163, 71, 2, 2);
+    R(ctx, '#9fe0d8', 150, 112, 6, 8); R(ctx, '#9fe0d8', 166, 112, 6, 8); }
     return { lamps: [[160, 70, 90, '#9fe0d8']] };
   },
   musichouse(ctx, node) {   // a house on four legs in black water, one window, three notes drifting

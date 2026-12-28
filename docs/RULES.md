@@ -59,6 +59,7 @@ need to break one, stop and ask the owner. `docs/CANON.md` says what is true in 
     slope, and when a steep sea would bury a corner the whole hull is lifted, never let under. Other ships' decks the same, except one going down.
     Since 2026-12-15 (the owner's F2 captures) the Gull also keeps her hull's colour line and bowsprit tip clear (`ship.js hullKeep`): a dry deck
     with the water over the whole upper band still read as sunk. `node scripts/float_checks.mjs` fails if either is ever under.
+44. **No people are drawn** (owner, 2026-12-28): not ashore, aboard, at sea, in pictures or as portraits. Anything new with a person in it goes through `core/people.js PEOPLE_SEEN` or leaves them out.
 
 ## Sound
 24g. **Regions differ by their rules, never by words** (`src/regions.js` holds every number): a region's rule must be readable from

@@ -4,6 +4,7 @@
 // A sullen crew (voyage.js band) slumps, sits apart and walks slowly. At deep dread, rarely, one of them stands at the starboard rail,
 // still, facing the water, while the others turn their backs on him. Nothing says who he is or why. Full game only.
 // No saved state: everything here is looks, rebuilt each session. Nothing is said (Mara says nothing new).
+import { PEOPLE_SEEN } from '../core/people.js';
 import * as THREE from 'three';
 import { Builder } from '../builder.js';
 import { TILE } from '../textures.js';
@@ -88,7 +89,7 @@ export const crewLifeDebug = { acts: () => figs.map((f) => f.act), wrong: () => 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 function shuffled(n) { const a = []; for (let i = 0; i < n; i++) a.push(i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-export const crewCount = () => Math.min(LIFE.MAX, Math.min(4, (state.upgrades.crew || 0) * 2) + ((state.crew && state.crew.length) || 0) + handsAboard().length);
+export const crewCount = () => !PEOPLE_SEEN ? 0 : Math.min(LIFE.MAX, Math.min(4, (state.upgrades.crew || 0) * 2) + ((state.crew && state.crew.length) || 0) + handsAboard().length);
 
 export function crewLifeInit(ship) {
   if (DEMO()) return;
