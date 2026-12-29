@@ -44,9 +44,17 @@ function mesh() {
 // ---- the rock: ONE mass, after the Azure Window on Gozo (owner, 2026-12-29: "a bit smaller, not too many different stones but
 // rather more even, like this arch in Malta"). A side view traced as an outline, given a thickness, weathered by noise and cut into
 // beds, then skinned. The outline is in the reference picture's own pixels: u across as seen coming from the north, y up.
-const OUTLINE = [[120, 310], [350, 285], [550, 268], [720, 262], [900, 235], [1100, 232], [1250, 225], [1420, 215], [1600, 190], [1700, 215], [1690, 915],
+const OUTLINE = [
+  // the broken end of the slab: rounded back, drooping, a bite out of it
+  [190, 330], [260, 292], [350, 290], [550, 268], [720, 262], [900, 238], [1010, 250], [1100, 232], [1250, 225], [1420, 218],
+  // the far end has come down in steps: ledge under ledge to the sea, nothing sheared off flat
+  [1400, 225], [1425, 300], [1500, 335], [1492, 420], [1580, 452], [1570, 540], [1650, 575], [1668, 665], [1760, 700], [1772, 778], [1868, 815], [1885, 870], [1955, 915],
   [1150, 915], [1145, 820], [1150, 640], [1178, 520], [1165, 462], [1110, 405], [1048, 342], [990, 352], [885, 374], [832, 420], [780, 468], [755, 560], [718, 648], [690, 742], [662, 800], [650, 915],
-  [300, 915], [225, 815], [152, 740], [128, 640], [72, 545], [68, 512], [190, 478], [455, 470], [455, 461], [190, 456], [115, 452]].map(([px, py]) => [(px - 910) * 0.072, (830 - py) * 0.072]);
+  // the pier's own fallen side, the slot, and the slab's tip worn to a blunt nose
+  [20, 915], [45, 860], [120, 830], [105, 765], [172, 722], [128, 640], [72, 545], [84, 512], [190, 484], [455, 472], [455, 461], [230, 452], [150, 430], [128, 385], [158, 362]].map(([px, py]) => [(px - 910) * 0.072, (830 - py) * 0.072]);
+// what has fallen off both ends, lying in the sea and trailing away: [u, y, z, half u, half y, half z]
+const FALLEN = [[61, 1.5, 7, 7, 6.5, 6], [71, 0.8, -3, 5.5, 5, 5], [80, 0.3, 4, 4, 3.6, 3.8], [88, 0, -2, 2.6, 2.4, 2.4], [55, 1, 15, 4.5, 4, 4], [65, 0.5, -13, 3.6, 3, 3.4],
+  [-58, 1.5, -6, 6, 5.5, 5], [-68, 0.6, 3, 4.6, 4.2, 4], [-77, 0, -3, 3, 2.8, 2.8], [-52, 1, 13, 4.5, 3.8, 4]];
 /** how far (u, y) is outside the outline (negative inside) */
 function outline(u, y) {
   let d = 1e9, inside = false;
@@ -67,10 +75,14 @@ function noise(x, y, z) {
 /** negative inside the stone */
 function stone(x, y, z) {
   const u = -x, lintel = smoothstep(26, 34, y), cliff = smoothstep(14, 30, u);
-  const half = 11 - 4 * lintel * smoothstep(34, 16, Math.abs(u - 2)) + 4 * cliff;   // thinnest over the way through
-  const p = outline(u, y), q = Math.abs(z) - half;
-  let d = Math.min(Math.max(p, q), 0) + Math.hypot(Math.max(p, 0), Math.max(q, 0));
-  if (d > 4 || d < -4) return d;
+  const end = smoothstep(34, 58, Math.abs(u));   // toward both ends it thins and breaks up
+  const half = 11 - 4 * lintel * smoothstep(34, 16, Math.abs(u - 2)) + 4 * cliff - 6 * end;   // thinnest over the way through
+  const p = outline(u, y), q = Math.abs(z) - half, round = 2.5;   // (no sharp edge is left on it)
+  let d = Math.min(Math.max(p + round, q + round), 0) + Math.hypot(Math.max(p + round, 0), Math.max(q + round, 0)) - round;
+  for (const [fu, fy, fz, a, b, c] of FALLEN) d = Math.min(d, (Math.hypot((u - fu) / a, (y - fy) / b, (z - fz) / c) - 1) * Math.min(a, b, c));
+  if (d > 5 || d < -5) return d;
+  // worn: hollows scooped out of it, more of them and deeper toward the ends
+  d += Math.max(0, noise(x * 0.19, y * 0.26, z * 0.19) - 0.56) * (5 + 9 * end) + (noise(x * 0.24, y * 0.3, z * 0.24) - 0.5) * 3 * end;
   d += (noise(x * 0.11, y * 0.09, z * 0.11) - 0.5) * 4.2 + (noise(x * 0.33, y * 0.5, z * 0.33) - 0.5) * 1.5 + (noise(x * 0.9, y * 1.3, z * 0.9) - 0.5) * 0.55;
   const bed = y * 0.42 + noise(x * 0.05, 0, z * 0.05) * 1.6;   // the beds it was laid down in: soft ones weather back
   d += (hash(Math.floor(bed), 7, 3) - 0.5) * 1.1 * smoothstep(0, 0.12, bed - Math.floor(bed)) * smoothstep(1, 0.88, bed - Math.floor(bed));
@@ -104,11 +116,12 @@ function skin(field, lo, hi, cell) {
 }
 const HONEY = new THREE.Color('#bd9a63'), PALE = new THREE.Color('#d8c79f'), BUFF = new THREE.Color('#a58455'), FOOT = new THREE.Color('#5a4c36');
 function rockArch() {
-  const { P, I } = skin(stone, [-62, -7, -19], [68, 50, 19], 0.6);
+  const { P, I } = skin(stone, [-94, -7, -21], [86, 50, 22], 0.62);
   const col = [], c = new THREE.Color();
   for (let i = 0; i < P.length; i += 3) {
     const x = P[i], y = P[i + 1], z = P[i + 2];
     c.copy(HONEY).lerp(PALE, smoothstep(0.45, 0.7, noise(x * 0.07, y * 0.13, z * 0.07)) * smoothstep(32, 22, y));   // the pale face under the slab
+    c.lerp(PALE, 0.12);   // weathered: less yellow, nearer the sands of the islands
     c.lerp(BUFF, smoothstep(30, 38, y) * 0.7).lerp(FOOT, smoothstep(5.5, 1.5, y + (noise(x * 0.3, y, z * 0.3) - 0.5) * 3));
     col.push(c.r, c.g, c.b);
   }
@@ -247,6 +260,8 @@ const stoneMaterial = () => new THREE.ShaderMaterial({
       vec3 col = vC * (0.82 + 0.32 * h);
       col *= 0.92 + 0.16 * n3(p * 0.13);                                             // broad stains
       col = mix(col, col * vec3(1.2, 0.95, 0.7), smoothstep(0.62, 0.85, n3(p * 0.21 + 7.0)) * 0.35);   // rust
+      float turf = step(vK, 0.5) * step(5.0, p.y) * smoothstep(0.55, 0.85, N.y * 0.75 + n3(p * 0.3) * 0.55 - 0.08) * smoothstep(0.25, 0.55, n3(p * 0.14 + 3.0));
+      col = mix(col, vec3(0.23, 0.33, 0.13) * (0.65 + 0.7 * n3(p * 2.7)), turf * 0.9);
       if (masonry > 0.5) {   // courses and joints
         float course = floor(p.y / 1.3), along = (abs(vN.x) > 0.6 ? p.z : p.x) + mod(course, 2.0) * 1.2;
         float j = max(1.0 - smoothstep(0.02, 0.09, abs(fract(p.y / 1.3 + 0.5) - 0.5) * 1.3), (1.0 - smoothstep(0.02, 0.09, abs(fract(along / 2.4 + 0.5) - 0.5) * 2.4)) * step(abs(vN.y), 0.6));
@@ -337,7 +352,7 @@ function build() {
 
 /** what the ship cannot sail through: the pier and the cliff */
 export function archSolids(list) {
-  for (const [x, r] of [[27, 10], [40, 11], [-28, 11], [-40, 14], [-52, 11]]) list.push({ x: ARCH.x + x, z: ARCH.z, r });
+  for (const [x, r] of [[27, 10], [40, 11], [58, 8], [68, 6], [77, 4], [-28, 11], [-40, 14], [-52, 11], [-61, 9], [-71, 6], [-80, 4]]) list.push({ x: ARCH.x + x, z: ARCH.z, r });
 }
 
 /** main.js, before the fog and sky are set: close by, its own still evening, whatever the hour, the weather and the dread */

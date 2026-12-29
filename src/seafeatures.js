@@ -8,6 +8,7 @@ import { hash2, mulberry32, smoothstep, clamp } from './util.js';
 import { CELL } from './world.js';
 import { dreadAtDistance } from './palette.js';
 import { wreckInCell } from './systems/wrecks.js';
+import { ARCH } from './systems/arch.js';
 // made once: the frame's tints (task R6)
 // sail into it to pick it up: distance from the ship's centre (SYSTEMS_FEEL G-17; tune by hand; was barrel 4.8, crate 5.2)
 export const PICK_BARREL = 6.0, PICK_CRATE = 6.0, PICK_BOTTLE = 6.5;
@@ -154,7 +155,7 @@ export class SeaFeatures {
       }
     } else if (roll < 0.46) {   // nothing: open water (the random wrecks are gone: systems/wrecks.js puts six named ones in fixed places)
     } else if (roll < 0.54 && dread > 0.08) {   // open water too: the whirlpools that sat here are gone (2026-12-14); the roll is kept so every other cell stays as it was
-    } else if (roll < 0.66) {
+    } else if (roll < 0.66 && !(Math.abs(bx - ARCH.x) < ARCH.hx + 20 && Math.abs(bz - ARCH.z) < ARCH.hz + 20)) {   // (the Arch has water of its own: a pale patch lay on it)
       const m = new THREE.Mesh(discGeo, this.shoalMat); m.scale.setScalar(17); m.position.set(bx, 0.55, bz); m.renderOrder = 1;
       add({ type: 'shoal', id: `s:${cx},${cz}`, x: bx, z: bz, mesh: m, dread });
     }

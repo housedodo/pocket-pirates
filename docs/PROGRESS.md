@@ -3770,3 +3770,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - 2026-12-29: four lines where others noticed Mara rewritten (passengers, Hollis's cake, the wedding).
 - 2026-12-29: the man from the Drowned (`systems/returned.js`); the nodding line removed. Test: `__game.returned("meet" | "ask")`.
 - 2026-12-29: the quiet week in the Free Cays (`systems/quietcays.js`), `fcd_night`/`fcd_violin` through HOIST. Test: `__game.quiet("start" | "end" | "none")`. Not heard by anyone yet.
+- 2026-12-29: the Arch's ends worn down with fallen rock in the sea, scrub on its ledges, calmer honey (owner: "keep the current one but make it end more naturally and worn ... out of place but still fit"); the pale patch on its water (a shoal disc of `seafeatures.js`) removed.
