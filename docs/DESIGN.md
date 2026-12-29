@@ -606,7 +606,21 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
   one flat dark sheet over it (no foam, streaks or glitter), no gust patch is laid in it (`seaplay.js`), the sea's small life keeps out.
   Nothing is built there.
 - **The Arch** (-1612, 555; `systems/arch.js`, 2026-12-29; the Colonnade stood here): a limestone arch skinned from a traced outline, stairs and arches under its own water with a planar reflection; within 340 the render sharpens to full resolution. Lamp out and through it: off Tama (`deepuse.js archPass`).
-- **The flat hut** (2175, -749; `systems/picture.js`): within 165 a 2D picture covers the view; the Gull is drawn into it and the HUD turns flat with it (`#hud.flat`, index.html).
+- **The flat hut** (2175, -1049; `systems/picture.js` and `systems/picture/`, rebuilt 2026-12-29 as real 3D): within 170 the sea lies down, the sky and water turn flat (dithered in, no pop) and the eye keeps the island in the middle. The sandbar never changes. The shack turns to keep its face to you; under the water is geometry, not a mirror. Bearing = where the ship is from the island.
+
+| Side (bearing) | Shack | Under the water | Skiff | Water | Sound |
+|---|---|---|---|---|---|
+| South (135-225) | door and window | dark inverted house | on your right | plain | low hum |
+| East (45-135) | mirrored | mirrored, amber windows | on your left | plain | low hum |
+| North (315-45) | blank back, broken stair | upright stone lighthouse, lantern lowest | gone | plain | hum drops in pitch |
+| West (225-315) | front, stilts twisted 5 degrees | the house twice, offset | on your right | one straight dark line along bearing 250 | sea hiss stops 0.5 s when the line is crossed |
+
+| Lap (counted while near; leaving clears it) | What is added |
+|---|---|
+| 2 | tower 1.6 deeper; a faint amber in the windows from every side but north; the line stays faintly from all sides |
+| 3 and on | tower 3.2 deeper; no boat, the rope holds nothing; the tower doubled from every side; stilts twisted more; hum lower |
+
+Knobs: `systems/picture/params.js`.
 - The Treads and the Lintel were here; taken out 2026-12-29 (owner).
 - Since 2026-12-24 three of them and the tower (`deepforms.js`) also do one thing each: `systems/deepuse.js` (its head says what; owner's decision in CANON).
 - The places were moved from the audit doc's first sketch to open water on seed 1337 (no island within 40); the Floor shrank from 640 to 320, and lost its pavement and shaft the same day.

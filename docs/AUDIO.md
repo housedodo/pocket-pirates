@@ -405,3 +405,6 @@ long silences in Free Cays waters at night; now, near Teo's Sandbar and Ilse's R
 600), each voice is panned to where its player sits, the silences are short (12 s at most), and an episode is "he starts it, she
 finishes it" (`G>V`, or both). Where the Two Players keep the Cays quiet (`rt.lullK`), their music keeps playing past dread stage 1.
 The synth placeholder of the eight bars is gone.
+
+## The flat hut (2026-12-29, `systems/picture.js`)
+No files: `audio.hum()` makes two sines an octave apart (55 Hz, 46.2 Hz from the north), and `audio.dropSea(0.5)` shuts the sea loop when the line in the water is crossed.

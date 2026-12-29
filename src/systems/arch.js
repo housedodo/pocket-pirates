@@ -9,6 +9,7 @@ import { U } from '../psx.js';
 import { scene } from '../core/engine.js';
 import { ocean } from '../core/engine.js';
 import { smoothstep } from '../util.js';
+import { rt } from '../core/runtime.js';
 import { LONELY } from '../lairs.js';
 import { ARCH_LOOK as A } from './arch/params.js';
 import { rockGeometry, growthGeometry, SEA_ROCKS } from './arch/rock.js';
@@ -75,11 +76,11 @@ export function archFrame(renderer, camera, post, ship, t, wind) {
   const d = Math.hypot(ship.pos.x - ARCH.x, ship.pos.z - ARCH.z), show = d < SHOW;
   const hud = show && near > 0.5;
   document.getElementById('hud').classList.toggle('stone', hud);
-  if (!show && !built) { post.sharpen(0); return; }
+  rt.sharpArch = show ? near : 0;   // picture.js, called next, sets the sharpness for both places
+  if (!show && !built) return;
   if (!built) built = build();
   built.g.visible = show;
   U.uCut.value.set(ARCH.x, ARCH.z, show ? ARCH.hx : 0, ARCH.hz);
-  post.sharpen(show ? near : 0);
   if (!show) return;
   const k = near, pu = post.material.uniforms;
   if (k > 0) {   // the other picture: no dither, no wobble, no drained colour

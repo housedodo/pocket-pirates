@@ -27,6 +27,7 @@ export const U = {
   uMega: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },    // the near monumental place's calm box (x, z, half x, half z): systems/megaliths.js
   uMega2: { value: new THREE.Vector4(1, 0, 0, 0) },
   uPit: { value: new THREE.Vector4(0, 0, 0, 0) },              // the black pool of the Ribcage Atoll (x, z, radius, on): flat and black
+  uCutK: { value: 1 },   // how much of that box is cut away, as a dithered share (the flat hut comes on gradually)
   uCut: { value: new THREE.Vector4(0, 0, 0, 0) },          // where the sea is cut away (x, z, half x, half z): systems/arch.js draws its own
   uHole: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },     // the Edge's hole (x, z, radius, how far the swell lies down round its rim 0..1): systems/edge.js     // (the swell's multiplier in the box; y, z, w unused)
   uGust: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1, 0)) },   // gust patches on the water (x, z, radius, strength): seaplay.js   // where the wind blows to (foam streaks)   // the hut's island (x, z, radius): the water round it is dark and murky

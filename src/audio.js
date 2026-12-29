@@ -157,6 +157,7 @@ export class AudioBus {
     } else if (LAYERS.includes(key)) this.layers.add(key, src, gain);   // its own panner, the shared low-pass; started with the others
     else if (TAVERN.includes(key)) this.tavern.add(key, src, gain);
     else if (HUT.includes(key)) this.hut.add(key, src, gain);
+    else if (key === 'sea') { this.seaGate = this.ctx.createGain(); src.connect(gain).connect(this.seaGate).connect(this.ambBus); }   // the gate: dropSea()
     else src.connect(gain).connect(key.startsWith('music_') ? this.seaMusic : this.ambBus);
     if (!LAYERS.includes(key) && !TAVERN.includes(key) && !HUT.includes(key)) src.start();
     this.loops.set(key, gain);
@@ -230,6 +231,26 @@ export class AudioBus {
       const o = this.ctx.createOscillator(), og = this.ctx.createGain(); o.type = type; o.frequency.value = freq * m; og.gain.value = a; o.connect(og).connect(g); o.start(t); o.stop(t + dur + 0.1);
     }
     g.connect(p).connect(this.sfxBus || this.master);
+  }
+
+  /** the sea's hiss stops dead for a moment (the line in the water by the flat hut, systems/picture.js) */
+  dropSea(dur) {
+    const g = this.seaGate?.gain; if (!g) return;
+    const t = this.ctx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(1, t); g.linearRampToValueAtTime(0, t + 0.03); g.setValueAtTime(0, t + dur); g.linearRampToValueAtTime(1, t + dur + 0.12);
+  }
+
+  /** a low hum made here, two sines locked an octave apart (the flat hut). gain 0 lets it go */
+  hum(gain, hz) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (!this.humG) {
+      if (!gain) return;
+      this.humG = this.ctx.createGain(); this.humG.gain.value = 0; this.humG.connect(this.ambBus);
+      this.humOsc = [1, 2].map((m) => { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.frequency.value = hz * m; g.gain.value = m === 1 ? 1 : 0.35; o.connect(g).connect(this.humG); o.start(t); return o; });
+    }
+    this.humG.gain.setTargetAtTime(gain * (1 - this.studioDuckAmb), t, 0.6);
+    this.humOsc.forEach((o, i) => o.frequency.setTargetAtTime(hz * (i + 1), t, 1.2));
   }
 
   setLoop(key, v) {

@@ -9,8 +9,8 @@ them). What they are is never said. One unit is about 1.3 m; the Gull is 6.9 lon
 | Place | Where (x, z) | Water | What it does |
 |---|---|---|---|
 | The tower (code: the Cistern) | -250, -1975 | the Lid, north | trades with you |
-| The Arch | -1612, 555 | the Dim, Lantern | a way home |
-| The flat hut | 2175, -749 | the Lid, far end | nothing |
+| The Arch | -2752, 275 | the Dim, Lantern | a way home |
+| The flat hut | 2175, -1049 | the Lid, far end | nothing |
 | Still Water | 780, -1299 | the Slack | fish from other seas |
 
 ## 1. The tower

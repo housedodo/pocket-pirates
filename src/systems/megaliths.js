@@ -21,7 +21,7 @@ import { avertedTick } from './averted.js';   // the rare thing of the open deep
 export const MEGA = {
   floor: { x: 780, z: -1299, hx: 160, hz: 160, calm: 0 },
   arch:  { x: ARCH.x, z: ARCH.z, hx: ARCH.hx, hz: ARCH.hz, calm: 0 },   // dead flat: it draws its own water (systems/arch.js)
-  picture: { x: PICTURE.x, z: PICTURE.z, hx: 60, hz: 60, calm: 0.2 },   // the hut at the far end (systems/picture.js)
+  picture: { x: PICTURE.x, z: PICTURE.z, hx: 120, hz: 120, calm: 0 },   // the hut at the far end (systems/picture.js)
 };
 
 let built = false;

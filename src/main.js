@@ -144,7 +144,7 @@ import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
 import { seaFrame } from './seaclear.js';
 import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';
 import { archLook, archFrame } from './systems/arch.js';
-import { pictureFrame } from './systems/picture.js';
+import { pictureFrame, pictureLook } from './systems/picture.js';
 import { megaTick, megaSolids, megaNoLife, megaWind, megaHush } from './systems/megaliths.js';
 import { markTick } from './systems/markbirds.js';   // the gulls over the empty patch of sea (systems/mark.js)
 import { stareDev } from './systems/stare.js';   // dev: __game.stare('arm' | 'now' | 'reset')
@@ -1575,6 +1575,7 @@ function frame() {
   { const ni = world.nearest(ship.pos.x, ship.pos.z, 90, ['harbour']); if (ni && inLane(ni.desc, ship.pos.x, ship.pos.z, shoreR)) { rt.lane = { id: ni.desc.id, t: rt.tNow }; if (laterOK() && !eventQuiet() && !objectives.mate.busy) laneOars(ship.rowing, (l) => objectives.mate.say(l)); } }   // the Crown's buoyed lanes (regions.js); rowing up one (systems/crown.js)
   sea.update(dt, waveT, lifeCtx);
 
+  pictureLook(stage, ship);
   archLook(stage, ship);   // by the Arch, its own evening (systems/arch.js)
   // ---- global shader state
   scene.fog.color.copy(stage.fog); scene.fog.near = stage.fogNear; scene.fog.far = stage.fogFar;
@@ -1702,8 +1703,9 @@ function frame() {
   pu.uDread.value = rt.dread; pu.uWobble.value = settings.comfort.wobble ? 1 : 0; pu.uTime.value = rt.tNow; pu.uSat.value = stage.sat; pu.uVig.value = stage.vig;
   pu.uDither.value = stage.dither; pu.uTint.value.copy(stage.tint);
   archFrame(renderer, camera, post, ship, rt.animT, wind);
-  if (pictureFrame(ship, wind) > 0) rt.quietUntil = Math.max(rt.quietUntil || 0, rt.tNow + 8);   // nothing comes for her inside the picture
-  if (rt.modal === 'table') tables.tick(rawDt); else if (rt.modal === 'local' && localGames.view) localGames.render(post); else post.render(scene, camera);   // a tavern game shows its own little 3D scene; a table has its own canvas
+  const view = pictureFrame(ship, wind, camera, post, audio);   // the flat hut has its own eye
+  if (view !== camera) rt.quietUntil = Math.max(rt.quietUntil || 0, rt.tNow + 8);   // nothing comes for her inside the picture
+  if (rt.modal === 'table') tables.tick(rawDt); else if (rt.modal === 'local' && localGames.view) localGames.render(post); else post.render(scene, view);   // a tavern game shows its own little 3D scene; a table has its own canvas
   if (rt.onRendered) rt.onRendered(renderer.domElement);   // the ending cards take the picture here, before the buffer is cleared (endcards.js)
 }
 
