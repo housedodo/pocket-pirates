@@ -217,6 +217,9 @@ Nothing here is ever said to the player in these words.
 | 2026-12-29 | **The Treads and the Lintel are taken out** (owner: "Remove the treads and lintel"). The Colonnade is to be redesigned (not yet chosen). |
 | 2026-12-29 | **The Arch** (owner, with two pictures: "build a stone arch similar to this one and build the stairs in the water", "replace the colonnade", "not too many different stones but rather more even like this arch in malta"): where the Colonnade stood, one limestone arch with stairs and arches under still water. Owner: "Disregard the styling sheet for this one": sharper, detailed, lit and reflected unlike anything else, on purpose. Claude kept the Colonnade's way home (lamp out, sail through, off Tama). |
 | 2026-12-29 | **The flat hut** (owner, with a picture, and "change the hud to fit it aswell": "on the complete other side ... as far away as possible ... exactly this graphic ... flat colors, no depth and only in a small region around it"): at (2175, -749), an exception to the styling sheet; wordless. |
+| 2026-12-29 | **Nobody ever reacts to Mara** (owner: "No one ever reacts to her"): absolute. It ends the 2026-12-23 "keep it ambiguous if mara can see them or not": no line may have anyone notice, answer or serve her. **Mara seems to do things, and it turns out the captain did them** (owner): the way to write an action of hers that others could see. |
+| 2026-12-29 | **Mara's village** (owner): she thinks she is from a village and has a whole backstory; nobody has ever heard of it. She may come from far out past the Drowned, but nobody has sailed that far and come back sane, so it cannot be judged. Never settled; it stands beside the 2026-11-18 readings. |
+| 2026-12-29 | **The captain has no gender** (owner). |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |
@@ -261,12 +264,12 @@ halves a bad weight; what the captain did adds its own weight, at most 2 either 
 - 2026-12-04: owner on the world-life batch: a glutted market lowers a harbour's plenty; harbour blockades are removed for now; flotsam on shores does not break RULES 24c; no bottle to throw; island signs on a few islands only; far harbours not reacting to fronts and ships not avoiding them is fine.
 
 ## 7. People
-- **Mara**: first mate. Only the captain sees and hears her. Warm, quick, a little cheeky; one or two short lines; calls you Captain. Cheerful, then steady, then rattled, then she breaks at full dread. Never explains. Her village returns to her in four pieces.
+- **Mara**: first mate. Only the captain sees and hears her; nobody ever reacts to her. What she seems to do, the captain turns out to have done. She believes she is from a village nobody has heard of. Warm, quick, a little cheeky; one or two short lines; calls you Captain. Cheerful, then steady, then rattled, then she breaks at full dread. Never explains. Her village returns to her in four pieces.
 - **The Lady**: never speaks. She may be seen (2026-11-13: the rule that she is never seen is removed). A chair in the dark, a bone die, candles (one more for every low throw), a book.
 - **Old Perrin**: the cartographer who never left port. Letters only. Dry, precise, a little smug.
 - **The six** (2026-12-23, not built): Hollis, Ivo, Esme, Greta, Bastien, Dorin. Sailors from before, each one errand short; each finished errand fills a chair at the Table.
 - **The diver**: a rusted deep-sea diver standing upright on the water, once, after the first throw. Nothing explains him.
-- **The captain**: never speaks. People speak at the captain; Mara answers for the ship.
+- **The captain**: has no gender; never speaks. People speak at the captain; Mara answers for the ship.
 
 ## 8. Open (nobody may decide these but the owner)
 - The six ending texts in `src/table.js` are drafts awaiting the writer (what each ending *does* is decided, 2026-11-18; The Long Sleep's is still open). The credits come last.

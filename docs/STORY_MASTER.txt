@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 5ad0f77 on 2026-12-29. 2136 in-game lines carry an ID.
+into the game. Built from commit 4894568 on 2026-12-29. 2136 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -975,9 +975,9 @@ line says which file it goes back into. 2136 lines.
   PAS-0150 | Lost mine on the shallows off the Pearl Banks. Sail round them, never through. Never.
   PAS-0151 | I lost a ship on the shallows off the Pearl Banks. The cook went down still stirring the soup.
 
-### PAS / ADDED 2026-12-24
-  PAS-0152 | A good mate is worth more than a good ship. Yours seems... spirited.
-  PAS-0153 | Your mate keeps nodding at somebody behind me. I do not turn round. I have decided not to.
+### PAS / ADDED 2026-12-29
+  PAS-0154 | A good mate is worth more than a good ship. You want to find yourself one, Captain.
+  PAS-0155 | You keep nodding at somebody behind me. I do not turn round. I have decided not to.
 
 ### PAS / RETIRED (the text is no longer in the game; these IDs are never used again)
     was PAS-0005 | Do you hear the bell, captain? No? Good. Me neither.
@@ -1029,6 +1029,8 @@ line says which file it goes back into. 2136 lines.
     was PAS-0099 | I lost a ship to a whirlpool off the Pearl Banks. The cook went down still stirring the soup.
     was PAS-0125 | Your crew keeps nodding at somebody behind me. I do not turn round. I have decided not to.
     was PAS-0128 | The customs men in Perra stamped my papers without reading them. Then they kept stamping. I left them at it.
+    was PAS-0152 | A good mate is worth more than a good ship. Yours seems... spirited.
+    was PAS-0153 | Your mate keeps nodding at somebody behind me. I do not turn round. I have decided not to.
 
 
 ####################################################################################################
@@ -2644,7 +2646,6 @@ line says which file it goes back into. 2136 lines.
   MAIN-0599 | She is already gutting the first one. "Salt your fish before the water goes dark, Captain. After that you won't feel like cooking."
   MAIN-0600 | "Now that is a fish." She holds it up by the tail to show the whole kitchen.
   MAIN-0601 | The cake leans a little. "It has character," says Hollis.
-  MAIN-0602 | She cuts two small pieces to taste, and gives you both. "Is that one going spare?" says Mara.
   MAIN-0603 | "This one is for the bride. She is at {to}. I would go myself, only I have something on the stove."
   MAIN-0604 | The bride is an old woman. She looks at the tin for a while before she takes it.
   MAIN-0605 | "She said she'd be back by Sunday."
@@ -2834,6 +2835,9 @@ line says which file it goes back into. 2136 lines.
   MAIN-0797 | She is loaded to the hatches with ${GOODS[g].one} and I would like to see my feet. One crate, under the harbour price?
   MAIN-0798 | Save yourself the harbour dues, Captain. A crate of ${GOODS[g].one}, over the rail, no papers.
   MAIN-0799 | Are you calling at ${j.toName}? We are not, and we said we would take them ${j.item}. ${j.reward} gold if you do.
+
+### MAIN / ADDED 2026-12-29
+  MAIN-0800 | She cuts a small piece to taste. "I'll have that," says Mara. You are already chewing it.
 
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
@@ -3139,6 +3143,7 @@ line says which file it goes back into. 2136 lines.
     was MAIN-0593 | The water inside the ring does not move.
     was MAIN-0595 | A door stands alone on the sand. Nothing is behind it.
     was MAIN-0596 | Planks laid round a stone, and on the stone a door, with nothing behind it.
+    was MAIN-0602 | She cuts two small pieces to taste, and gives you both. "Is that one going spare?" says Mara.
     was MAIN-0696 | Into the sea chest: ${p.thing.name}.
     was MAIN-0704 | Your own boat, dry inside. The line is made fast the way you make it.
     was MAIN-0705 | Your own crates, with your own chalk on them. The sacking is dry.
@@ -3339,7 +3344,9 @@ line says which file it goes back into. 2136 lines.
 
 ### HLF / ADDED 2026-12-24
   HLF-0144 | Hot enough to make your eyes water. Mara asks for seconds.
-  HLF-0145 | A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet, and Mara catches it.
+
+### HLF / ADDED 2026-12-29
+  HLF-0146 | A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet. "Got it!" says Mara, and everyone cheers you: the flowers are in your hands.
 
 ### HLF / RETIRED (the text is no longer in the game; these IDs are never used again)
     was HLF-0002 | [terraced] the crew set and reef the sails faster
@@ -3351,6 +3358,7 @@ line says which file it goes back into. 2136 lines.
     was HLF-0097 | [terraced] Painted along the terrace wall, older than the houses: the sea drawn as a closed eye, the horizon its lid, and a tiny house sitting on the lid.
     was HLF-0099 | [thatch] Children skipping on the beach: "One for the gull and two for the bell, three for the one who keeps the sea well... nineteen, twenty, and all of us sleep." They start again at one.
     was HLF-0103 | [shrine] Carved over the shrine door: a woman at a table, a die with too many faces. Scratched underneath, later and by another hand: SHE COUNTS SO WE DO NOT HAVE TO.
+    was HLF-0145 | A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet, and Mara catches it.
 
 
 ####################################################################################################

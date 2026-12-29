@@ -18,7 +18,7 @@ export const PEOPLE = [
     remarkAt: 0, remark: 'She is already gutting the first one. "Salt your fish before the water goes dark, Captain. After that you won\'t feel like cooking."',
     steps: [
       { type: 'fish', n: 2, ask: '"My daughter marries on Sunday, and the fish this week are small and sad. Two good ones, Captain."', after: ['"Now that is a fish." She holds it up by the tail to show the whole kitchen.'] },
-      { type: 'fruit', n: 5, ask: '"Fruit for the cake now. Five, whatever is ripest."', after: ['The cake leans a little. "It has character," says Hollis.', 'She cuts two small pieces to taste, and gives you both. "Is that one going spare?" says Mara.'] },
+      { type: 'fruit', n: 5, ask: '"Fruit for the cake now. Five, whatever is ripest."', after: ['The cake leans a little. "It has character," says Hollis.', 'She cuts a small piece to taste. "I\'ll have that," says Mara. You are already chewing it.'] },
       { type: 'carry', item: 'a slice of wedding cake, in a tin,', ask: '"This one is for the bride. She is at {to}. I would go myself, only I have something on the stove."',
         after: ['The bride is an old woman. She looks at the tin for a while before she takes it.', '"She said she\'d be back by Sunday."', 'She eats all of it, standing up, and gives you back the tin.'] },
     ],

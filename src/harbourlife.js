@@ -117,7 +117,7 @@ export const ARCS = {
     { at: 'home', say: 'Marisol is getting married on {H}\'s festival day, to Anselm from {P}. "He has not sent the ring. Take him this ribbon and ask him why not."', btn: 'Take the ribbon', done: 'The ribbon is blue, with her name sewn on it.' },
     { at: 'partner', say: 'Anselm in {P} goes pale at the ribbon, runs indoors and comes back with a ring in a box. "I was polishing it. For a month. Tell her that."', btn: 'Take the ring', done: 'You keep the box somewhere very safe.' },
     { at: 'home', say: 'Marisol opens the box, laughs, cries, and puts it on the wrong finger. "Come to the wedding. It is on our festival day."', btn: 'Promise to come', done: 'Come back on the festival day.', gold: 10 },
-    { at: 'home', need: 'event', say: 'A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet, and Mara catches it.', btn: 'Dance', done: 'You dance badly and are cheered for it.', end: true },
+    { at: 'home', need: 'event', say: 'A wedding on the festival day: flowers on the pier, a cake on a cart, Anselm in a coat that is too big. Marisol throws her bouquet. "Got it!" says Mara, and everyone cheers you: the flowers are in your hands.', btn: 'Dance', done: 'You dance badly and are cheered for it.', end: true },
   ], after: 'Marisol and Anselm wave from a blue house above the pier.' },
   counter: { who: 'Corvo who counts ships', prop: 'wall', steps: [
     { at: 'home', say: 'A man called Corvo stands on the pier with a stick of chalk, writing every ship that comes in on the harbour wall. "Name?" He writes MERRY GULL, very neatly.', btn: 'Let him', done: 'Corvo nods and turns back to the sea.' },
