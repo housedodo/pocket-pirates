@@ -13,6 +13,7 @@ import { leviathanRows, leviathanBind } from '../systems/leviathans.js';
 import { hash2 } from '../util.js';
 import { portrait, speakerName } from '../greetings.js';
 import { isOpen, lockPane } from '../gates.js';
+import { returnedRows, returnedBind } from '../systems/returned.js';
 import { Companion } from '../companion.js';
 import { makeJob, findRumour, repOf, friendLevel, discount, bearingName, RUMOUR_COST, commissionsFor, questProgress, questNeed, questTitle, questIcon, FRUITS, fruitName, plural, sellable } from '../jobs.js';
 import { grownIn } from '../fruit.js';
@@ -353,6 +354,7 @@ function renderHarbourPane() {
   } else if (rt.hbTab === 'tavern') {
     html += feelLine(FL.tavern);
     html += leviathanRows(d, 'tavern');   // a leviathan's harbour (systems/leviathans.js)
+    html += returnedRows(d, pxi('talk'));   // the man you towed in (systems/returned.js)
     if (G.lifeOn()) {   // the house dish, the local game, and the old story this harbour keeps (harbourlife.js)
       const dish = life.DISHES[d.style] || life.DISHES.classic, cur = life.meal(state), dc = Math.ceil(dish.cost * G.costMul());
       html += `<div class="sec">THE HOUSE DISH</div><div class="qrow"><div><b>${pxi('fish')} ${dish.name}</b><br><small>${dish.text}, until the dawn after next${cur ? ` · you have eaten: ${Object.values(life.DISHES).find((x) => x.id === cur).name}` : ''}</small></div><button id="eatDish" ${state.gold >= dc && cur !== dish.id ? '' : 'disabled'}>${cur === dish.id ? 'Full' : `${dc}g`}</button></div>`;
@@ -389,6 +391,7 @@ function renderHarbourPane() {
           if (pr.gold) (coins(pr.gold + 5), pr.keep ? chip('star', pr.keep.name) : 0); }, 30);
       }); }); }
     leviathanBind(pane, d, renderHarbour);
+    returnedBind(pane, renderHarbour);
     { const tf = $('takeFrag'); if (tf) tf.addEventListener('click', () => { const fr = life.fragmentAt(state, d, true); if (!fr || fr.locked) return; const n = life.takeFragment(state, d, fr);
       written(fr.text, true); setTimeout(() => chip('page', `${n} / ${life.FRAG_TOTAL}`), 1500);
       if (fr.mara)   // her village, in an earlier dream; she never explains

@@ -220,6 +220,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-29 | **Nobody ever reacts to Mara** (owner: "No one ever reacts to her"): absolute. It ends the 2026-12-23 "keep it ambiguous if mara can see them or not": no line may have anyone notice, answer or serve her. **Mara seems to do things, and it turns out the captain did them** (owner): the way to write an action of hers that others could see. |
 | 2026-12-29 | **Mara's village** (owner): she thinks she is from a village and has a whole backstory; nobody has ever heard of it. She may come from far out past the Drowned, but nobody has sailed that far and come back sane, so it cannot be judged. Never settled; it stands beside the 2026-11-18 readings. |
 | 2026-12-29 | **The captain has no gender** (owner). |
+| 2026-12-29 | **The man from the Drowned** (owner): a man who came back from the Drowned asks for help; you tow his boat to the closest harbour; returning, you may ask after him at the tavern; nobody knows him, and they wonder who you came with, since you arrived alone that day. His and the innkeeper's lines are drafts. |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |

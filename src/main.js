@@ -66,6 +66,7 @@ import { eerieTick } from './pixelui.js';
 import { applyTimeOfDay, advanceTime, tod, NIGHT_SET, NIGHT_VIEWS } from './daynight.js';
 import { computeMods } from './upgrades.js';
 import { towTick } from './systems/tow.js';
+import { returnedTick, returnedDev } from './systems/returned.js';
 import { workshopsTick } from './workshops.js';
 import { customsAtSea } from './systems/customs.js';
 import { hasTrait, drawCard, renderCard, setDieWear } from './tabletop.js';
@@ -1381,6 +1382,7 @@ function frame() {
   ship.calm = weather.calm;   // a dead calm shows on her: the canvas hangs and the pennant drops (ship.js place)
   if (live || params.get('autostart')) ship.update(dt, shipInput, windNow, rt.tNow);
   towTick();   // a boat on the line slows her (systems/tow.js)
+  if (live && dt > 0) returnedTick(dt);   // the man from the Drowned (systems/returned.js)
   if (live && dt > 0) { stormAndCalm(dt); tabletopTick(dt); seaGate(dt); clueTick(dt); seamTick(dt); tackTick(dt); seaTick(dt, windNow); oilTick(dt); sailTick(dt, windNow); fogLost(dt); }
   rt.tg = getInteract();   // what E would do here: once a frame (systems/interact.js); the anchor, E and the prompt all read it
   if (live) { anchorTick(); oarTick(dt); }
@@ -1709,7 +1711,7 @@ $('oilrow').classList.toggle('off', !!state.story.lampOff);
 installGamepad(() => {});
 installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') helpEl.innerHTML = helpText(rt.helpMode === 'full'); });
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
-window.__game = { leviathan: leviathanDebug, angler: anglerDebug, crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, farIsle, wonders, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
+window.__game = { returned: returnedDev, leviathan: leviathanDebug, angler: anglerDebug, crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, farIsle, wonders, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   mend: (id, place, stage) => { const [x, z] = id.split(',').map(Number); devMend(world.desc(x, z), place, stage); },
   tables, life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),

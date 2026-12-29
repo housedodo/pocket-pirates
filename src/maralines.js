@@ -148,4 +148,5 @@ export const MARA_TELLS = {
   bundle: 'There is something on the quay for you, Captain. Nobody saw who left it.',
   blankLine: 'Captain. The blank line in the book. It is not blank.',
   drownedTake: 'They fixed everything, and nobody said a word. I would rather have paid.',
+  returnedMan: 'We had him on the line, Captain. Your hands are still raw from it.',   // the man from the Drowned (systems/returned.js)
 };

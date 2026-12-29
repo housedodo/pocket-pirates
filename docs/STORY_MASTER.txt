@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 4894568 on 2026-12-29. 2136 in-game lines carry an ID.
+into the game. Built from commit ccb0bc7 on 2026-12-29. 2142 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2136 lines.
+line says which file it goes back into. 2142 lines.
 
 
 
@@ -977,7 +977,6 @@ line says which file it goes back into. 2136 lines.
 
 ### PAS / ADDED 2026-12-29
   PAS-0154 | A good mate is worth more than a good ship. You want to find yourself one, Captain.
-  PAS-0155 | You keep nodding at somebody behind me. I do not turn round. I have decided not to.
 
 ### PAS / RETIRED (the text is no longer in the game; these IDs are never used again)
     was PAS-0005 | Do you hear the bell, captain? No? Good. Me neither.
@@ -1031,6 +1030,7 @@ line says which file it goes back into. 2136 lines.
     was PAS-0128 | The customs men in Perra stamped my papers without reading them. Then they kept stamping. I left them at it.
     was PAS-0152 | A good mate is worth more than a good ship. Yours seems... spirited.
     was PAS-0153 | Your mate keeps nodding at somebody behind me. I do not turn round. I have decided not to.
+    was PAS-0155 | You keep nodding at somebody behind me. I do not turn round. I have decided not to.
 
 
 ####################################################################################################
@@ -2839,6 +2839,14 @@ line says which file it goes back into. 2136 lines.
 ### MAIN / ADDED 2026-12-29
   MAIN-0800 | She cuts a small piece to taste. "I'll have that," says Mara. You are already chewing it.
 
+### MAIN / ADDED 2026-12-29
+  MAIN-0801 | I have been a long way out, Captain. ${h.name} is closest, ${bearingName(h.x - sh.x, h.z - sh.z)} of here. Please.
+  MAIN-0802 | I have been a long way out, Captain. A line. Please.
+  MAIN-0803 | This will do. Come and find me by the fire.
+  MAIN-0804 | A man? Nobody new has sat by that fire.
+  MAIN-0805 | You came in alone that day, Captain. I watched you tie up. One ship, nothing astern.
+  MAIN-0806 | Who did you think you came with?
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -4252,6 +4260,9 @@ line says which file it goes back into. 2136 lines.
   MARA-0125 | It has walked off under the sea. Give it two days.
   MARA-0126 | Up it comes! Port Galia, Captain, and gently.
   MARA-0127 | They are already arguing over who gets the claws.
+
+### MARA / ADDED 2026-12-29
+  MARA-0128 | We had him on the line, Captain. Your hands are still raw from it.
 
 ### MARA / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.

@@ -69,7 +69,6 @@ const DARK_LINES = [
   'I keep hearing my name from under the hull. Probably just the planks. Probably.',
   'Please do not stop the ship out here.',
   'I counted the stars to fall asleep. I got the same number three nights running. That is not how stars work.',
-  'You keep nodding at somebody behind me. I do not turn round. I have decided not to.',
   'I packed for one week. I have been aboard for one week every morning.',
 ];
 // and by the water you are in (owner, 2026-11-28, the story review: "only 3 dark lines for the whole deep game")

@@ -3768,3 +3768,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - 2026-12-29: a limestone HUD by the Arch.
 - 2026-12-29: the Arch replaces the Colonnade (`systems/arch.js`); the flat hut at the far end (`systems/picture.js`), with a flat HUD inside it. Not judged: speed on real hardware, a phone, motion, sound.
 - 2026-12-29: four lines where others noticed Mara rewritten (passengers, Hollis's cake, the wedding).
+- 2026-12-29: the man from the Drowned (`systems/returned.js`); the nodding line removed. Test: `__game.returned("meet" | "ask")`.

@@ -193,6 +193,7 @@ export function buildStory(F) {
   const canon = 'CANON 2026-12-24: each does one thing, the rest do nothing on purpose';
   put({ id: 'tower', lane: 'places', part: 4, title: 'The tower that trades', what: 'A pontoon, one lamp, nobody there. It gives back what the sea took.', need: ['riddle2'], src: 'systems/deepuse.js', proof: 'T.lost', apart: canon });
   put({ id: 'still', lane: 'places', part: 4, title: 'Still Water', what: 'Fish from other seas.', need: ['riddle2'], src: 'systems/deepuse.js', proof: '', apart: canon });
+  put({ id: 'returned', lane: 'places', part: 5, title: 'The man from the Drowned', what: 'Towed to the nearest harbour. Asked after at the tavern, nobody saw him come in.', need: ['riddle2'], src: 'systems/returned.js', proof: 'askReturned' });
   put({ id: 'flathut', lane: 'places', part: 7, title: 'The flat hut', what: 'A picture at the far end of the sea. Under it, not a hut.', need: ['wall2'], src: 'systems/picture.js', proof: '', apart: canon });
   put({ id: 'arch', lane: 'places', part: 7, title: 'The Arch', what: 'With the lamp out, through it is off Tama.', need: ['wall2'], src: 'systems/deepuse.js', proof: '', apart: canon });
   put({ id: 'stare', lane: 'sea', part: 6, title: 'The stare', what: 'Once a game at most: a long look puts the Gull off that shore.', need: ['hut'], src: 'systems/stare.js', proof: 'stared', apart: 'CANON 2026-12-11: nobody says anything, no second time' });
