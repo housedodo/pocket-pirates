@@ -605,9 +605,8 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
   across where the sea lies dead flat (`megaCalm` 0, the same on the CPU and GPU) and the wind stops (`rt.megaWind` 0); the shader lays
   one flat dark sheet over it (no foam, streaks or glitter), no gust patch is laid in it (`seaplay.js`), the sea's small life keeps out.
   Nothing is built there.
-- **The Colonnade** (-1612, 555), the Dim: 24 six-sided columns, 96 rising to 140, rows 44 closing to 14, leaning in, spaced closer towards
-  the dead end (forced perspective), each twisted 30 degrees, light baked from the end. The wind dies by the fourth pair (`rt.megaWind`),
-  the music thins away (`rt.megaHush`, `audio.js` hush), a fog sheet closes the end. Columns and the end are solids.
+- **The Arch** (-1612, 555; `systems/arch.js`, 2026-12-29; the Colonnade stood here): a limestone arch skinned from a traced outline, stairs and arches under its own water with a planar reflection; within 340 the render sharpens to full resolution. Lamp out and through it: off Tama (`deepuse.js archPass`).
+- **The flat hut** (2175, -749; `systems/picture.js`): within 165 a 2D picture covers the view; the Gull is drawn into it and the HUD turns flat with it (`#hud.flat`, index.html).
 - The Treads and the Lintel were here; taken out 2026-12-29 (owner).
 - Since 2026-12-24 three of them and the tower (`deepforms.js`) also do one thing each: `systems/deepuse.js` (its head says what; owner's decision in CANON).
 - The places were moved from the audit doc's first sketch to open water on seed 1337 (no island within 40); the Floor shrank from 640 to 320, and lost its pavement and shaft the same day.

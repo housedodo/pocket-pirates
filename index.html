@@ -1019,6 +1019,18 @@
     /* the dev panels fold away (owner, 2026-11-26): F4 or the [-] on the bar; remembered */
     body.devmin #devbar > :not(.dvmin) { display: none !important; } body.devmin #devbar { padding: 2px; opacity: .55; } body.devmin #devtab { opacity: .25; transform: scale(.6); transform-origin: left center; }
     body.devmin #mixer, body.devmin #studio { display: none !important; }
+    /* inside the flat hut's picture (systems/picture.js, owner 2026-12-29: "change the hud to fit it"): flat blocks of the picture's own
+       colours. No borders, shadows, grain or pixel type; the little icons become silhouettes; the compass is drawn in the picture */
+    #hud.flat * { color: #48352b !important; text-shadow: none !important; box-shadow: none !important; font-family: "Trebuchet MS", system-ui, sans-serif !important; font-weight: 400 !important; letter-spacing: .01em; }
+    #hud.flat .panel { background: #dec8a2 !important; border: none !important; image-rendering: auto; border-radius: 0; }
+    #hud.flat .panel::before { display: none !important; }
+    #hud.flat #compass { display: none !important; }
+    #hud.flat .pxi, #hud.flat .ico, #hud.flat #mateface { filter: brightness(0) saturate(100%) opacity(.68) !important; }
+    #hud.flat #placeline .wflag { background: #5b7771 !important; }
+    #hud.flat .bar { background: #c9b48f !important; border: none !important; }
+    #hud.flat .bar .fill, #hud.flat .bar i, #hud.flat #oilfill { background: #594236 !important; background-image: none !important; }
+    #hud.flat #mate b { color: #5b7771 !important; font-weight: 700 !important; }
+    #hud.flat #landho, #hud.flat #abyssTag { display: none !important; }
 </style>
 </head>
 <body>

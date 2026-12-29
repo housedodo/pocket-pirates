@@ -177,7 +177,7 @@ export class Ocean {
                 vWP = wp0.xyz + vec3(0.0, wh, 0.0);`,
       },
       fragmentColor: {
-        head: `varying vec3 vWP; uniform float uMoonPath; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uMurk; uniform float uOcean; uniform vec2 uWindDir; uniform vec4 uGust[4]; uniform float uRain;${FOAM_ON ? ' uniform sampler2D uFoam; uniform sampler2D uFoamShore; uniform vec4 uFoamWin;' : ''}
+        head: `varying vec3 vWP; uniform float uMoonPath; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uMurk; uniform vec4 uCut; uniform float uOcean; uniform vec2 uWindDir; uniform vec4 uGust[4]; uniform float uRain;${FOAM_ON ? ' uniform sampler2D uFoam; uniform sampler2D uFoamShore; uniform vec4 uFoamWin;' : ''}
           ${GLSL_WAVEFN}
           float bay2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
           float bay4(vec2 a) { return bay2(0.5 * a) * 0.25 + bay2(a); }   // ordered dither, so smooth light still reads as pixels
@@ -185,6 +185,7 @@ export class Ocean {
           float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rnd(i), rnd(i + vec2(1.0, 0.0)), f.x), mix(rnd(i + vec2(0.0, 1.0)), rnd(i + vec2(1.0, 1.0)), f.x), f.y); }
           ${GLSL_SEA_HEAD}`,
         body: `
+          if (uCut.z > 0.0 && abs(vWP.x - uCut.x) < uCut.z && abs(vWP.z - uCut.y) < uCut.w) discard;   // the Arch's own water (systems/arch.js)
           vec3 fn = normalize(cross(dFdx(vWP), dFdy(vWP)));
           if (fn.y < 0.0) fn = -fn;
           float crest = clamp(vWP.y / (0.9 * max(uWave, 0.5) * ${OPEN_SEA.toFixed(2)}) + 0.5, 0.0, 1.0);

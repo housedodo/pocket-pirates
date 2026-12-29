@@ -107,8 +107,7 @@ export async function buildCatalogue(K) {
   };
   const at = (M) => farSet().filter((o) => Math.hypot(o.position.x - M.x, o.position.z - M.z) < 1);
   const farItem = (M, i = null) => () => { const g = new THREE.Group(), l = at(M); for (const o0 of i == null ? l : [l[i]].filter(Boolean)) { const o = o0.clone(true); o.position.set(0, 0, 0); o.visible = true; g.add(o); } return { group: g }; };
-  const FAR = { colonnade: 'The Colonnade' };
-  for (const [k, n] of Object.entries(FAR)) add('Strange places', k, n, 'src/systems/megaliths.js', farItem(mega.MEGA[k], 0));
+  add('Strange places', 'arch', 'The Arch', 'src/systems/arch.js', farItem(mega.MEGA.arch, 0));
   add('Strange places', 'cistern', 'The tower in the water', 'src/systems/deepforms.js', farItem(deep.DEEP.cistern, 0));
   add('Strange places', 'cistern-in', 'Inside the tower', 'src/systems/deepforms.js', farItem(deep.DEEP.cistern, 1));
 

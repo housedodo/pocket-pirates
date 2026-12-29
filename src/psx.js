@@ -27,6 +27,7 @@ export const U = {
   uMega: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },    // the near monumental place's calm box (x, z, half x, half z): systems/megaliths.js
   uMega2: { value: new THREE.Vector4(1, 0, 0, 0) },
   uPit: { value: new THREE.Vector4(0, 0, 0, 0) },              // the black pool of the Ribcage Atoll (x, z, radius, on): flat and black
+  uCut: { value: new THREE.Vector4(0, 0, 0, 0) },          // where the sea is cut away (x, z, half x, half z): systems/arch.js draws its own
   uHole: { value: new THREE.Vector4(1e6, 1e6, 0, 0) },     // the Edge's hole (x, z, radius, how far the swell lies down round its rim 0..1): systems/edge.js     // (the swell's multiplier in the box; y, z, w unused)
   uGust: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1, 0)) },   // gust patches on the water (x, z, radius, strength): seaplay.js   // where the wind blows to (foam streaks)   // the hut's island (x, z, radius): the water round it is dark and murky
 };
@@ -244,11 +245,11 @@ export class PostFX {
         tDiffuse: { value: this.target.texture },
         uRes: { value: new THREE.Vector2(320, 180) },
         uDread: { value: 0 }, uTime: { value: 0 }, uSat: { value: 1 }, uVig: { value: 0.3 },
-        uDither: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, uWobble: { value: 1 }, uDrain: { value: 0 }, uGlass: { value: 0 }, uKeepRed: { value: 0 },   // uDrain: warm colours fade first with the dread; uGlass: the spyglass's round view (systems/uncanny.js, seacraft.js)   // uWobble 0: comfort, no wobble or colour split (G4)
+        uDither: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, uWobble: { value: 1 }, uDrain: { value: 0 }, uGlass: { value: 0 }, uKeepRed: { value: 0 }, uHD: { value: 0 },   // uHD: the sharpened picture (systems/arch.js)   // uDrain: warm colours fade first with the dread; uGlass: the spyglass's round view (systems/uncanny.js, seacraft.js)   // uWobble 0: comfort, no wobble or colour split (G4)
       },
       vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
       fragmentShader: /* glsl */`
-        uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uDread, uTime, uSat, uVig, uDither, uWobble, uDrain, uGlass, uKeepRed; uniform vec3 uTint;
+        uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uDread, uTime, uSat, uVig, uDither, uWobble, uDrain, uGlass, uKeepRed, uHD; uniform vec3 uTint;
         varying vec2 vUv;
         float bayer(vec2 p){
           int x = int(mod(p.x, 4.0)); int y = int(mod(p.y, 4.0));
@@ -277,7 +278,7 @@ export class PostFX {
           c *= 1.0 - uVig * dot(q, q) * 1.6;
           float d = bayer(floor(vUv * uRes));
           c += (d - 0.5) / 28.0 * uDither;
-          c = max(c, 0.0); c = floor(sqrt(c) * 31.0 + 0.5) / 31.0; c *= c;   // 15-bit colour, stepped in gamma space: the dark bands of the night keep their steps (audit)
+          c = max(c, 0.0); float lv = mix(31.0, 255.0, uHD); c = floor(sqrt(c) * lv + 0.5) / lv; c *= c;   // 15-bit colour, stepped in gamma space: the dark bands of the night keep their steps (audit)
           gl_FragColor = vec4(c, 1.0);
         }`,
       depthTest: false, depthWrite: false,
@@ -292,8 +293,21 @@ export class PostFX {
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   }
 
+  /** 0: the game's chunky pixels .. 1: one drawn pixel to one screen pixel, smoothed edges (systems/arch.js). In steps */
+  sharpen(k) {
+    const q = Math.round(k * 4) / 4;
+    this.material.uniforms.uHD.value = q;
+    if (q === (this.sharp || 0)) return;
+    this.sharp = q;
+    const samples = q > 0.5 ? 4 : 0;
+    if (this.target.samples !== samples) { this.target.samples = samples; this.target.dispose(); }
+    this.resize(this.css[0], this.css[1]);
+  }
+
   resize(cssW, cssH) {
-    const scale = Math.max(2, Math.round(cssH / 270));
+    this.css = [cssW, cssH];
+    const chunky = Math.max(2, Math.round(cssH / 270)), q = this.sharp || 0, fine = Math.max(1, cssH / 1440);
+    const scale = chunky + (fine - chunky) * q;
     const w = Math.max(160, Math.ceil(cssW / scale)), h = Math.max(120, Math.ceil(cssH / scale));
     this.target.setSize(w, h);
     this.material.uniforms.uRes.value.set(w, h);

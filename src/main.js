@@ -141,6 +141,8 @@ import { plentyLevel, eventOf, harboursTick, feelOf, fedOf } from './systems/har
 import { havenTick, havenDebug, havenOpen } from './systems/foghaven.js';
 import { seaFrame } from './seaclear.js';
 import { namedDread, namedSolids, namedTick } from './systems/namedplaces.js';
+import { archLook, archFrame } from './systems/arch.js';
+import { pictureFrame } from './systems/picture.js';
 import { megaTick, megaSolids, megaNoLife, megaWind, megaHush } from './systems/megaliths.js';
 import { markTick } from './systems/markbirds.js';   // the gulls over the empty patch of sea (systems/mark.js)
 import { stareDev } from './systems/stare.js';   // dev: __game.stare('arm' | 'now' | 'reset')
@@ -1569,6 +1571,7 @@ function frame() {
   { const ni = world.nearest(ship.pos.x, ship.pos.z, 90, ['harbour']); if (ni && inLane(ni.desc, ship.pos.x, ship.pos.z, shoreR)) { rt.lane = { id: ni.desc.id, t: rt.tNow }; if (laterOK() && !eventQuiet() && !objectives.mate.busy) laneOars(ship.rowing, (l) => objectives.mate.say(l)); } }   // the Crown's buoyed lanes (regions.js); rowing up one (systems/crown.js)
   sea.update(dt, waveT, lifeCtx);
 
+  archLook(stage, ship);   // by the Arch, its own evening (systems/arch.js)
   // ---- global shader state
   scene.fog.color.copy(stage.fog); scene.fog.near = stage.fogNear; scene.fog.far = stage.fogFar;
   edgeFog(scene.fog);   // the Edge: the water to the lip stays clear; white mist at the ends of the stretch (systems/edge.js)
@@ -1694,6 +1697,8 @@ function frame() {
   const pu = post.material.uniforms;
   pu.uDread.value = rt.dread; pu.uWobble.value = settings.comfort.wobble ? 1 : 0; pu.uTime.value = rt.tNow; pu.uSat.value = stage.sat; pu.uVig.value = stage.vig;
   pu.uDither.value = stage.dither; pu.uTint.value.copy(stage.tint);
+  archFrame(renderer, camera, post, ship, rt.animT);
+  if (pictureFrame(ship, wind) > 0) rt.quietUntil = Math.max(rt.quietUntil || 0, rt.tNow + 8);   // nothing comes for her inside the picture
   if (rt.modal === 'table') tables.tick(rawDt); else if (rt.modal === 'local' && localGames.view) localGames.render(post); else post.render(scene, camera);   // a tavern game shows its own little 3D scene; a table has its own canvas
   if (rt.onRendered) rt.onRendered(renderer.domElement);   // the ending cards take the picture here, before the buffer is cleared (endcards.js)
 }
@@ -1787,10 +1792,10 @@ window.__game = { leviathan: leviathanDebug, angler: anglerDebug, crewLife: crew
 };
 window.__game.fronts = (W) => weather.fronts.debug(W);   // the storm fronts now, or at world clock W (days): systems/fronts.js
 if (DEV) window.__game.spawnCrew = spawnCrew;
-if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.averted(), __game.goDeep('cistern' | 'colonnade' | 'still')
+if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.averted(), __game.goDeep('cistern' | 'arch' | 'picture' | 'still')
   window.__game.averted = () => avertedSpawn(true);
   window.__game.stare = stareDev;   // the once-a-game stare (systems/stare.js): 'arm' the next look, 'now', 'reset' the flag; no argument reports
-  window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], colonnade: [-1350, 555, -Math.PI / 2], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
+  window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], arch: [-1612, 420, Math.PI], picture: [2062, -710, 1.24], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
 }   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
 if (DEV) initSinkCapture({ ship, camera, renderer, weather, wind, world, ocean, toast });
 if (DEV) initDevStudio(window.__game,{ devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)

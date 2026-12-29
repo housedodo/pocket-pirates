@@ -1,13 +1,12 @@
 // What four of the strange places do (owner, 2026-12-24: "All four together, that works perfectly how you described it"). The places
-// themselves are systems/deepforms.js (the tower in the water, the "cistern") and systems/megaliths.js (Still Water, the
-// Colonnade). Each does one thing, shows it, and nothing says why. No chart mark, no goal, no line from Mara.
+// themselves are systems/deepforms.js (the tower in the water, the "cistern") and systems/megaliths.js (Still Water
+// and the Arch). Each does one thing, shows it, and nothing says why. No chart mark, no goal, no line from Mara.
 //   the tower      a pontoon with one lamp and a small boat tied to it, nobody there, her oars wet. One thing lies on it each visit. You take
 //                  it and leave something of yours: a crate, a good fish, a remnant from the chest. Never gold. What the sea took from you
 //                  (a hold that went down, the towed boat) is there before anything else. What you leave stays, the pontoon is a plank
 //                  longer and lies further in each time. After the last thing the boat is gone, and there is only the lamp to take.
 //   Still Water    a line let down there does not find the bottom, and brings up fish from other seas (fishEnv `still`, fishing.js pick)
-//   the Colonnade  with the ship's lamp out, the white at the far end is thin, and there is a small light behind it. Sail through and you
-//                  are off Tama. With the lamp lit it is a wall, as it was.
+//   the Arch       with the ship's lamp out there is a small light beyond the opening. Sail through and you are off Tama
 // The other strange things (the Edge, the gulls over the Mark, the Averted) do nothing, on purpose (owner, same day).
 import { chip, mara } from '../ui/tell.js';
 import * as THREE from 'three';
@@ -160,27 +159,26 @@ export const stillReset = () => { toldLine = false; };
 /** main.js onSplash: what is said when the line goes down there (once each time she comes in) */
 export function stillLine() { if (toldLine) return null; toldLine = true; return 'The line runs out, and out. It does not find the bottom.'; }
 
-// ---------------------------------------------------------------- the Colonnade
+// ---------------------------------------------------------------- the Arch
 export const HOME = { x: 0, z: 35 };   // off Tama, where a voyage begins
-let thin = 0, going = false, ember = null;
-/** put out by hand, or dry: the white at the end is only the ship's own light coming back */
+let thin = 0, going = false, ember = null, was = 0;
+/** put out by hand, or dry */
 const dark = () => !!state.story.lampOff || (!!rt.lampOut && state.oil <= 0);
-/** megaliths.js: depth into the rows (0 at the mouth, end at the last pair), the white sheet, and where the end is */
-export function rowsTick(dt, inside, depth, end, wall, x, z) {
-  const open = inside && dark();
+/** megaliths.js: with the lamp out there is a small light beyond the opening; sail through and you are off Tama. Lit, it is only an arch */
+export function archPass(dt, s, A) {
+  const dx = s.pos.x - A.x, dz = s.pos.z - A.z, open = dark() && Math.hypot(dx, dz) < 160;
   thin += ((open ? 1 : 0) - thin) * Math.min(1, dt * 0.7);
-  wall.material.opacity = 0.88 - 0.62 * thin;
-  if (!ember) { ember = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2, 1.6), new THREE.MeshBasicMaterial({ color: 0xffb860, fog: false, transparent: true, opacity: 0 })); scene.add(ember); }
-  ember.visible = thin > 0.05 && !going; ember.material.opacity = thin; ember.position.set(x - 60, 4, z);
-  if (open && depth > end && !going) goHome();
+  if (!ember) { ember = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1, 0.8), new THREE.MeshBasicMaterial({ color: 0xffb860, fog: false, transparent: true, opacity: 0 })); scene.add(ember); }
+  const side = Math.sign(dz) || 1;
+  ember.visible = thin > 0.05 && !going; ember.material.opacity = thin; if (Math.abs(dz) > 14) ember.position.set(A.x, 3, A.z - side * 70);
+  if (open && !going && was && side !== was && Math.abs(dx) < 22) goHome();
+  was = side;
 }
-/** is the end open to her now? (megaliths.js leaves the stone out) */
-export const rowsOpen = () => going || thin > 0.5;
 function goHome() {
   going = true; const f = $('fade'); f.style.background = '#e8eef0'; f.style.transition = 'opacity 1.2s steps(8)'; f.classList.add('on');
   setTimeout(() => {
     const s = G.ship; s.pos.set(HOME.x, 0, HOME.z); s.heading = 0; s.speed = Math.min(s.speed || 0, 3); s.vel = null; rt.camHeading = 0; rt.follow = 0; rt.dread = Math.min(rt.dread || 0, 0.3);
-    f.classList.remove('on'); going = false; thin = 0;
+    f.classList.remove('on'); going = false; thin = 0; was = 0;
     setTimeout(() => { f.style.background = ''; f.style.transition = ''; }, 1400);
   }, 1500);
 }

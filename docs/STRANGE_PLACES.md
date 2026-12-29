@@ -1,15 +1,16 @@
 # The strange places
 
-The wrong-geometry places of the open sea, as the code has them on 2026-12-29 (seed 1337). Three places: the tower, the Colonnade and Still Water. Only the tower is built as non-Euclidean (bigger inside than out); the other two
-are "monumental places", which lie in smaller ways. The Lattice, the Treads and the Lintel were taken out.
+The wrong-geometry places of the open sea, as the code has them on 2026-12-29 (seed 1337). Four places: the tower, the Arch, Still Water and the flat hut. Only the tower is built as non-Euclidean (bigger inside than out); The Lattice, the Treads, the Lintel
+and the Colonnade were taken out.
 
-Rules all three keep: no text, no chart mark, no goal, no line from Mara about what they are (RULES 24b and 24c do not hold for
+Rules they all keep: no text, no chart mark, no goal, no line from Mara about what they are (RULES 24b and 24c do not hold for
 them). What they are is never said. One unit is about 1.3 m; the Gull is 6.9 long and her masthead 7.9 above the water.
 
 | Place | Where (x, z) | Water | What it does |
 |---|---|---|---|
 | The tower (code: the Cistern) | -250, -1975 | the Lid, north | trades with you |
-| The Colonnade | -1612, 555 | the Dim, Lantern | a way home |
+| The Arch | -1612, 555 | the Dim, Lantern | a way home |
+| The flat hut | 2175, -749 | the Lid, far end | nothing |
 | Still Water | 780, -1299 | the Slack | fish from other seas |
 
 ## 1. The tower
@@ -33,16 +34,11 @@ You take it and leave something of yours: the cheapest crate, else your best fis
 - What you leave stays. The pontoon gains a plank per trade and lies further in each time.
 - After the last thing the boat is gone and only the lamp is left to take. It never needs oil.
 
-## 2. The Colonnade
-**What is there.** Two rows of twelve six-sided columns, 96 rising to 140, each twisted 30 degrees. The rows close from 44 apart to
-14 and lean in until the last pair touch. A mooring ring sits on the last column at the height of the Gull's rail.
+## 2. The Arch
+One limestone arch after the Azure Window, standing in dead still water where the Colonnade was. As you come near, the picture turns
+sharp and still, with its own pale evening. Under the water are stairs, piers and arches, with a light at the bottom and no lamp.
 
-**The lies.** The columns stand closer together towards the end, so it looks longer than it is. They are lit from the dead end, not by
-the sun. The wind dies by the fourth pair and the music drains away. A white wall closes the end. On about half of your returns from
-deep inside, there is one more column than there was, behind you.
-
-**What it does.** Put the ship's lamp out (L, or run dry). The white wall thins and a small light shows behind it. Sail through and
-you are off Tama, with the dread eased. With the lamp lit it is a wall.
+**What it does.** With the ship's lamp out, a small light shows beyond the opening. Sail through and you are off Tama.
 
 ## 3. Still Water
 **What is there.** Nothing. A patch 320 across in mid-ocean where the sea lies dead flat, with no wind, foam, glitter or small life.
@@ -52,12 +48,18 @@ you are off Tama, with the dread eased. With the lamp lit it is a wall.
 **What it does.** A line let down does not find the bottom. It brings up fish from other seas, at any hour, with new species a little
 likelier.
 
+## 4. The flat hut
+At the far end of the sea, opposite the Arch. Near it the world is one flat picture: a hut on stilts, a strip of sand, a rowing boat.
+Only the Gull moves in it, and the instruments turn flat like the rest. Under the hut the water shows a tall house going down.
+
+**What it does.** Nothing.
+
 ## Still open
 - What any of them is, and who ties up the boat at the tower.
 - Whether any of them becomes a clue.
 
 ## Visiting them (dev builds)
-- `__game.goDeep('cistern' | 'colonnade' | 'still')` puts the ship at the approach.
+- `__game.goDeep('cistern' | 'arch' | 'picture' | 'still')` puts the ship at the approach.
 - `__game.deep()` lists the rare events; for example `__game.deep('cistern-wake')`.
 - Code: `systems/deepforms.js` (tower), `systems/megaliths.js` (the other two), `systems/deepuse.js` (what they do),
   `systems/deepbeats.js` (the ring).

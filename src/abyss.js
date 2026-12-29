@@ -1,4 +1,5 @@
 import { mara } from './ui/tell.js';
+import { inPicture } from './systems/picture.js';
 import { isKnown } from './clues.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
@@ -221,7 +222,7 @@ export class Abyss {
     this.k = smoothstep(0.86, 0.97, c.dread);
     const live = c.live;
     // the Eye does not wait for its turn: after long enough in the worst water, the leviathan comes
-    this.fullTime = this.k > 0.9 && live ? this.fullTime + (rt.edge ? 0 : dt) : 0;   // the clock holds while the Edge runs (systems/edge.js)
+    this.fullTime = this.k > 0.9 && live ? this.fullTime + (rt.edge || inPicture() ? 0 : dt) : 0;   // the clock holds while the Edge runs (systems/edge.js)
     if (this.fullTime > (isKnown(this.d.state, 'lookup') ? 200 : 140) && this.cyc.id !== 'leviathan' && !this.solo && !this.ending) { this.cyc.id = 'leviathan'; this.cyc.phase = 'hold'; this.cyc.t = 9999; this.cyc.w = 1; this.begin('leviathan'); }
     this.stepCycle(dt);
 
