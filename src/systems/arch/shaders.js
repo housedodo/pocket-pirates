@@ -72,7 +72,8 @@ export const stoneMaterial = () => new THREE.ShaderMaterial({
       if (vK > 2.5 && vK < 3.5) {   // the light from below
         float fl = 0.85 + 0.15 * n3(vW * 0.3 + uT * 0.4);
         gl_FragColor = vec4(mix(uAbyss, vC * fl * 0.85, exp(-max(0.0, -vW.y) * 0.02)), 1.0); return; }
-      float rock = step(vK, 0.5), masonry = step(0.5, vK) * step(vK, 1.5), grass = step(3.5, vK);
+      float masonry = step(0.5, vK) * step(vK, 1.5), grass = step(3.5, vK) * step(vK, 4.5);
+      float rock = max(step(vK, 0.5), step(4.5, vK) * 0.6);
       vec3 p = vW, w = pow(abs(N), vec3(4.0)); w /= w.x + w.y + w.z;
       vec4 a = tile(p, w, uScale), b = tile(p + 17.3, w, uScale * 3.7);
       float grain = a.r * 0.5 + b.r * 0.5, crack = max(a.b, b.b * 0.6), ragged = n3(p * 0.45) - 0.5;

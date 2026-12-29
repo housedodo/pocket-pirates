@@ -9,12 +9,13 @@ import { U } from '../psx.js';
 import { scene } from '../core/engine.js';
 import { ocean } from '../core/engine.js';
 import { smoothstep } from '../util.js';
+import { LONELY } from '../lairs.js';
 import { ARCH_LOOK as A } from './arch/params.js';
 import { rockGeometry, growthGeometry, SEA_ROCKS } from './arch/rock.js';
 import { ruinGeometry } from './arch/ruins.js';
 import { shared, stoneMaterial, waterMaterial } from './arch/shaders.js';
 
-export const ARCH = { x: -1612, z: 555, hx: 150, hz: 170 };   // hx, hz: the box where the game's sea is cut away and ours is drawn
+export const ARCH = { ...LONELY.arch, hx: 150, hz: 170 };   // hx, hz: the box where the game's sea is cut away and ours is drawn
 const SHARP_FULL = 170, SHARP_FAR = 340, SHOW = 900;
 
 /** 0 away from it .. 1 close: how much of the other picture there is */

@@ -3,8 +3,9 @@
 import * as THREE from 'three';
 import { ARCH_LOOK as A } from './params.js';
 import { mesh, rand } from './mesh.js';
+import { stone } from './rock.js';
 
-const STONE = ['#676d5a', '#575e4e', '#747762', '#4b5348'].map((c) => new THREE.Color(c));
+const STONE = ['#73785f', '#616753', '#82836b', '#545c4f'].map((c) => new THREE.Color(c));
 const GLOW = new THREE.Color('#d8b868');
 function box(M, x, y, z, w, h, d, col = STONE[0], kind = 1) {
   M.geo(new THREE.BoxGeometry(w, h, d), new THREE.Matrix4().makeTranslation(x, y, z), col, kind);
@@ -64,30 +65,54 @@ function deeps(M, glowDim) {
 }
 
 
-/** what climbs the two piers, on both faces */
+const BASALT = new THREE.Color('#34383a');
+/** one broken stone: a box with every corner knocked out of true, set a little askew. Where the rock is close it takes the rock's
+ *  colour and shade, so there is no line between what was built and what was not; deep inside the rock it is not made at all */
+function chunk(M, R, x, y, z, w, h, d, tilt = 0.08) {
+  const rock = stone(x, y, z);
+  if (rock < -1.6) return;
+  const g = new THREE.BoxGeometry(1, 1, 1), p = g.attributes.position, moved = new Map();
+  for (let i = 0; i < p.count; i++) {
+    const k = `${p.getX(i)},${p.getY(i)},${p.getZ(i)}`;
+    if (!moved.has(k)) moved.set(k, [p.getX(i) * (1 - R() * 0.34), p.getY(i) * (1 - R() * 0.34), p.getZ(i) * (1 - R() * 0.34)]);
+    p.setXYZ(i, ...moved.get(k));
+  }
+  const near = 1 - Math.max(0, Math.min(1, (rock + 0.3) / 2.4));
+  const col = STONE[(R() * 4) | 0].clone().multiplyScalar(0.82 + R() * 0.3).lerp(BASALT, near * 0.65);
+  const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler((R() - 0.5) * tilt, (R() - 0.5) * tilt * 2, (R() - 0.5) * tilt));
+  M.geo(g, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), turn, new THREE.Vector3(w, h, d)), col, 5, near * 0.3);
+  g.dispose();
+}
+
+/** what climbs the two piers, on both faces: walls come down to stumps, stairs with steps gone, their blocks lying where they fell */
 function footings(M) {
-  const R = rand(4099), H = A.baseHeight, half = A.span / 2, zf = A.depthFoot + 4;
+  const R = rand(4099), H = A.baseHeight, half = A.span / 2, zf = A.depthFoot + 5.5;
   for (const sd of [-1, 1]) for (const f of [-1, 1]) {
     const x = (u) => sd * (half + u), z = (v) => f * (zf + v);
-    // two stepped plinths, their backs sunk in the rock
-    pillar(M, x(9), -9, H * 0.22, z(-1.5), 19, 9, STONE[1]);
-    pillar(M, x(8), H * 0.22, H * 0.46, z(-2.4), 15.5, 7.6, STONE[3]);
-    box(M, x(9), H * 0.22, z(-1.2), 19.8, 0.45, 9.6, STONE[2]);
-    // buttresses, the tallest at the mouth of the way through, each stepping back once
-    for (const [u, k] of [[1.6, 1.2], [9.5, 0.86], [16.5, 0.62]]) {
-      const top = H * k * (0.9 + R() * 0.2);
-      pillar(M, x(u), -9, top * 0.65, z(0.4), 3.6, 5.4, STONE[0]);
-      pillar(M, x(u), top * 0.65, top, z(-0.6), 3, 4, STONE[1]);
-      box(M, x(u), top * 0.65, z(0.6), 4.2, 0.5, 5.8, STONE[2]);
-      box(M, x(u), top, z(-0.6), 3.6, 0.55, 4.6, STONE[2]);
+    // how high the wall still stands along its length: two stumps of buttresses, ragged between, nothing level
+    const phase = R() * 6;
+    const top = (u) => H * Math.max(0.1, 0.42 + 0.2 * Math.sin(u * 0.9 + phase) + 0.14 * Math.sin(u * 2.3 + phase * 2)
+      + 0.8 * Math.exp(-((u - 2) ** 2) / 3) + 0.55 * Math.exp(-((u - 10) ** 2) / 4) - u * 0.012);
+    for (let c = 0, y = -3; y < H * 1.3; c++, y += 1.25) {
+      for (let u = -0.5 + (c % 2) * 1.1; u < 19;) {
+        const len = 1.5 + R() * 1.6, mid = u + len / 2, over = y - top(mid);
+        u += len;
+        if (over > 0.6 || (over > -1.4 && R() < 0.42) || (y > 1 && R() < 0.09)) continue;   // gone
+        const front = 1.6 - Math.max(0, y) * 0.34 + (R() - 0.5) * 0.9;                      // stepping back, and shifted
+        for (const back of [0, 2.3, 4.6, 6.9]) if (back === 0 || R() < 0.85) chunk(M, R, x(mid), y + (R() - 0.5) * 0.2, z(front - back - 1.2), len * 1.08, 1.36, 2.5, y > top(mid) - 2 ? 0.2 : 0.06);
+      }
     }
-    // the wall between them, its courses broken off unevenly into the basalt
-    for (let u = 3.4; u < 15; u += 1.9) if (Math.abs(u - 9.5) > 2) pillar(M, x(u), H * 0.4, H * (0.55 + R() * 0.4), z(-3.4 - R() * 0.8), 1.86, 4, STONE[(R() * 4) | 0]);
-    // fallen blocks on the plinth
-    for (let i = 0; i < 5; i++) box(M, x(2 + R() * 15), H * 0.22 + 0.5, z(1 + R() * 1.6), 1 + R() * 1.4, 0.9 + R() * 0.7, 1 + R(), STONE[(R() * 4) | 0]);
-    // a stair stub out of the water into the rock
+    // a stair out of the water into the rock, some of it missing
     const su = sd * f > 0 ? 5.6 : 13;
-    stairs(M, x(su), H * 0.62, z(-1), 0, f, Math.ceil((H * 0.62 + 4) / 0.62), 5.2, 0.62, 1.05);
+    for (let i = 0, y = H * 0.55; y > -4; i++, y -= 0.62) {
+      if (i > 2 && R() < 0.14) continue;
+      for (const side of [-1, 1]) if (R() < 0.86) chunk(M, R, x(su + side * 1.25), y - 0.75, f * (zf - 1 + i * 1.02), 2.6, 1.5, 1.3, 0.09);
+    }
+    // what has fallen: tumbled about the waterline, and a few big pieces
+    for (let i = 0; i < 26; i++) {
+      const big = i < 4, size = big ? 2.2 + R() * 1.6 : 0.6 + R() * 1.3;
+      chunk(M, R, x(R() * 20), -0.5 + R() * (big ? 1 : 1.3), z(0.5 + R() * R() * 7), size * 1.5, size * 0.8, size, 1.4);
+    }
     // and under the water the footing runs on out to the standing piers
     pillar(M, x(2), -9, -2.4, f * (zf + 31) / 2, 4, 31 - zf, STONE[3]);
   }

@@ -1799,7 +1799,7 @@ if (DEV) window.__game.spawnCrew = spawnCrew;
 if (DEV) {   // the deep places on demand (owner tests in the dev file): __game.averted(), __game.goDeep('cistern' | 'arch' | 'picture' | 'still')
   window.__game.averted = () => avertedSpawn(true);
   window.__game.stare = stareDev;   // the once-a-game stare (systems/stare.js): 'arm' the next look, 'now', 'reset' the flag; no argument reports
-  window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], arch: [-1612, 420, Math.PI], picture: [2062, -710, 1.24], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
+  window.__game.goDeep = (k) => { const P = { cistern: [-250, -1880, 0], arch: [-2752, 140, Math.PI], picture: [2062, -1010, 1.24], still: [780, -1100, 0] }[k]; if (P) window.__game.teleport(P[0], P[1], P[2]); return !!P; };
 }   // headless tests: the raider crews on demand (scripts/widow_chase.cjs)
 if (DEV) initSinkCapture({ ship, camera, renderer, weather, wind, world, ocean, toast });
 if (DEV) initDevStudio(window.__game,{ devQuest, devTime, setCalm, saveData });   // the Dev Studio (ui/devstudio.js)

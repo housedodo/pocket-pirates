@@ -2,11 +2,12 @@
 // graphic in it, flat colors, no depth and only in a small region around it"). Near it the game is no longer a world but that one
 // picture: traced shape for shape, flat colours, drawn over everything. The picture does not turn or grow; only the Gull moves in
 // it. Under the hut the water does not give back a hut. Wordless, like the other strange places.
+import { LONELY } from '../lairs.js';
 import { smoothstep, clamp } from '../util.js';
 import { canvas as game } from '../core/engine.js';
 
 /** opposite the Arch, out at the far end of the Lid */
-export const PICTURE = { x: 2175, z: -749, r: 30 };
+export const PICTURE = { ...LONELY.picture, r: 30 };
 const FULL = 110, FAR = 165;
 /** how far from the hut the picture's eye is, and its pixels to one unit there */
 const EYE = 134, PX = 10.5;

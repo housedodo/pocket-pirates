@@ -18,7 +18,7 @@ const smin = (a, b, k) => { const h = Math.max(0, Math.min(1, 0.5 + 0.5 * (b - a
 export const SEA_ROCKS = [[A.widthLeft + 9, 3, 4.2], [A.widthLeft + 17, -5, 2.4], [-(A.widthRight + 9), -4, 3.2]];
 
 /** negative inside the stone */
-function stone(x, y, z) {
+export function stone(x, y, z) {
   const h = Math.max(y, 0), great = x > 0;
   // the outer dome, spreading into the sea at its foot
   const wide = (great ? A.widthLeft : A.widthRight) + 6 * Math.exp(-h / 6), n = 2 + (1 - A.roundness) * 2.5;
@@ -33,7 +33,7 @@ function stone(x, y, z) {
   // talus: what has slid off stays against the foot it fell from
   for (const [tx, tz, tr] of [[wide - 3, 6, 7], [wide - 6, -9, 6], [wide + 1, -2, 4.5]]) d = smin(d, Math.hypot(Math.abs(x) - tx, (y + 1) * 1.3, z - tz) - tr * (great ? 1 : 0.8), 2.5);
   // basalt spurs come down over the outer ends of the masonry, and a knuckle of it breaks through the plinths: one formation
-  for (const [u, v, r] of [[18.5, 1.5, 5.5], [7, -1.5, 3]]) d = smin(d, Math.hypot(Math.abs(x) - (A.span / 2 + u), (y + 1) / 1.9, Math.abs(z) - (A.depthFoot + v)) - r, 2);
+  for (const [u, v, r] of [[19, 1, 5], [13, -1.5, 3], [5, -2.5, 2.8]]) d = smin(d, Math.hypot(Math.abs(x) - (A.span / 2 + u), (y + 1) / 1.9, Math.abs(z) - (A.depthFoot + v)) - r, 2);
   for (const [bx, bz, br] of SEA_ROCKS) d = Math.min(d, Math.hypot(x - bx, (y + 0.3) * 1.35, z - bz) - br);
   if (d > 7 || d < -7) return d;
   d += (noise(x * 0.075, y * 0.06, z * 0.075) - 0.5) * 5;                                    // the great swells
