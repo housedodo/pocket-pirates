@@ -165,11 +165,12 @@ export function renderPlaces(draw, layout, goal) {
   const d = rt.harbourIsl.desc;
   harbourEl.classList.add('pl', 'hbs'); harbourEl.classList.toggle('in', !!rt.hbAt || !!rt.hbAll); harbourEl.classList.toggle('all', !!rt.hbAll);
   const back = $('hbBack');
+  $('hbWide').classList.remove('reading');   // only the open paper takes the whole screen (layout() sets it again)
   if (rt.hbAll) { back.style.display = 'block'; draw(); layout(); foot(null); return; }
   const sup = rt.hbAt ? null : supplies(draw), id = rt.hbAt;
   foot(sup);
   if (!id) { spots(d, goal); rt.hbTab = 'board'; $('hbPane').textContent = ''; back.style.display = 'none'; return; }
-  if (rt.hbPaper && id === 'market') { rt.hbTab = 'market'; draw(); $('hbPane').className = 'hbL hbpaper'; $('hbPlace').textContent = nameOf(d, id); back.style.display = 'block'; return; }   // the Friday paper lies open: one page
+  if (rt.hbPaper && id === 'market') { rt.hbTab = 'market'; draw(); $('hbPane').className = 'hbL hbpaper'; $('hbPlace').textContent = nameOf(d, id); back.style.display = 'block'; layout(); return; }   // the Friday paper lies open: one page
   const { rows: all, quote, talk } = offersOf(d, id, draw), pane = $('hbPane'), hurt = id !== 'kitchen' && mendStage(id, d) < 2, rows = hurt ? all.filter((r) => r.node.querySelector('[data-rb]')) : all;
   rt.hbTab = TAB[id];   // (the tavern's fiddler plays by it)
   const best = rows.map((r, i) => ({ r, i, w: worth(r) })).sort((a, b) => b.w - a.w || a.i - b.i), can = best.filter((x) => x.w > 0), show = hurt ? best : (can.length ? can : best).slice(0, talk && talk.textContent.length > 95 ? MAX_OFFERS - 1 : MAX_OFFERS), rest = hurt ? 0 : rows.filter((r) => r.first && !show.some((x) => x.r === r)).length;

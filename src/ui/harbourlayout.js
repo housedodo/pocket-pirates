@@ -288,6 +288,38 @@ function buildShop(pane) {
   fitWhenShown(() => paginate($('hbWide'), jobs, items, pager, rt.hbTab === 'wright'));
 }
 
+/** the Friday paper is never cut and never scrolls: what does not fit is on the other side of the sheet ("Turn over").
+ *  The masthead and the lead are the front; each column fills by itself. */
+function pagePaper(pane) {
+  const paper = pane.querySelector('.paper'), row = pane.querySelector('.qrow'); if (!paper || !row) return;
+  const head = [...paper.querySelectorAll(':scope > :not(.pcols)')];
+  const cols = [...paper.querySelectorAll('.pcol')].map((c) => [...c.children]);
+  const show = (e, on) => { e.style.display = on ? '' : 'none'; };
+  let turn = row.querySelector('#paperTurn'); if (turn) turn.remove();
+  turn = el('button', null, 'Turn over'); turn.id = 'paperTurn'; row.firstElementChild.append(turn);   // left of "Fold it away", on the same line
+  const cs = getComputedStyle(paper), room = pane.clientHeight - row.offsetHeight - parseFloat(cs.marginTop) - parseFloat(cs.marginBottom) - 4;
+  const pages = [], at = cols.map(() => 0);
+  do {
+    const front = !pages.length, range = [];
+    head.forEach((e) => show(e, front)); cols.flat().forEach((e) => show(e, false));
+    cols.forEach((list, k) => {
+      const from = at[k];
+      while (at[k] < list.length) {
+        show(list[at[k]], true);
+        if (paper.offsetHeight > room && (at[k] > from || front)) { show(list[at[k]], false); break; }   // a later page always takes one, so it ends
+        at[k]++;
+      }
+      range.push([from, at[k]]);
+    });
+    pages.push(range);
+  } while (cols.some((list, k) => at[k] < list.length) && pages.length < 12);
+  let page = 0;
+  const lay = () => { head.forEach((e) => show(e, page === 0)); cols.forEach((list, k) => list.forEach((e, i) => show(e, i >= pages[page][k][0] && i < pages[page][k][1]))); };
+  turn.style.display = pages.length > 1 ? '' : 'none';
+  turn.onclick = () => { page = (page + 1) % pages.length; lay(); };
+  lay();
+}
+
 /** measuring needs the panel on screen; the modal may still be opening, so wait a frame or two */
 let fitGen = 0;
 function fitWhenShown(go) {
@@ -312,7 +344,9 @@ export function layoutHarbour(rerender) {
   const isl = rt.harbourIsl;
   if (isl !== ui.isl) { ui.isl = isl; ui.sub = null; }   // another harbour: the default tab
   if (key !== ui.key) { ui.key = key; ui.page = 0; }
-  if (rt.hbTab === 'market' && pane.querySelector('.paper')) { pane.className = 'hbL hbpaper'; return; }   // the Friday paper lies open: it is one page and the panel gives way to it
+  const reading = rt.hbTab === 'market' && !!pane.querySelector('.paper');
+  $('hbWide').classList.toggle('reading', reading);   // the Friday paper lies open: the panel becomes a sheet over the whole screen
+  if (reading) { pane.className = 'hbL hbpaper'; fitWhenShown(() => pagePaper(pane)); return; }
   if (rt.hbTab === 'board') buildBoard(pane); else buildShop(pane);
 }
 

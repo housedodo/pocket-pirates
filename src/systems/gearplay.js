@@ -19,12 +19,12 @@ import { scene } from '../core/engine.js';
 import { LM } from '../landmarks.js';
 import { buildBoat } from '../gear.js';
 import { Builder } from '../builder.js';
-import { mats } from '../psx.js';
+import { mats, psxMaterial } from '../psx.js';
 import { TILE } from '../textures.js';
 import { chestAdd } from '../chest.js';
 import { regionAt } from '../regions.js';
 import { hasSeen } from '../clues.js';
-import { angleDiff, smoothstep } from '../util.js';
+import { angleDiff, smoothstep, mulberry32 } from '../util.js';
 import { hullWater, rideWaves } from '../float.js';
 import { waveHeight } from '../ocean.js';
 import { tooRough } from './deepseas.js';
@@ -94,10 +94,8 @@ function buildMarks() {
   for (const s of SITES) {
     const p = siteAt(s), g = new THREE.Group(); g.position.set(p.x, 0, p.z);
     const b = new Builder();
-    if (s.gear === 'bell') {   // a ring of pale bubbles, a little slick
-      for (let i = 0; i < 9; i++) { const a = i * 0.7, r = 1.2 + (i % 3) * 0.9; b.box(Math.cos(a) * r, 0.08, Math.sin(a) * r, 0.22, 0.12, 0.22, '#e8f4f0', TILE.white); }
-      b.box(0, 0.02, 0, 3.2, 0.02, 3.2, '#5a8a8a', TILE.white, false);
-    } else {   // no sign: what is there, and a bar of rock in front of it the Gull cannot cross (owner, 2026-11-23: natural obstruction only)
+    if (s.gear === 'bell') { bellWater(g, s); g.userData.site = s; scene.add(g); marks.push(g); continue; }
+    {   // no sign: what is there, and a bar of rock in front of it the Gull cannot cross (owner, 2026-11-23: natural obstruction only)
       boatScene(b, s);
       const o = outward(s); g.rotation.y = Math.atan2(o.x, o.z);   // local +z faces the open water
       if (s.id !== 'free') siteShelf(s.id, p.x, p.z, g.rotation.y);   // the shallows in front of it (systems/shallows.js): the Gull grounds there
@@ -106,6 +104,32 @@ function buildMarks() {
     g.userData.site = s; g.userData.bob = Math.random() * 6;
     scene.add(g); marks.push(g);
   }
+}
+
+/** what shows over a bell site: something breathing below. Bubbles that come up here and there, grow and burst, over a pale ragged
+ *  slick. No ring, no square, no marker (no game signs) */
+function bellWater(g, s) {
+  const r = mulberry32(s.id.length * 977 + Math.round(LM[s.lm].x));
+  const b = new Builder(); b.grime = 0; b.box(0, 0, 0, 0.42, 0.3, 0.42, '#f4fffc', TILE.white);
+  const geo = b.geometry();
+  const bubbles = Array.from({ length: 16 }, () => {
+    const m = new THREE.Mesh(geo, mats.props), a = r() * Math.PI * 2, d = Math.sqrt(r()) * 2.6;
+    m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); g.add(m);
+    return { m, rate: 0.22 + r() * 0.4, off: r(), size: 0.5 + r() * 0.9 };
+  });
+  const rim = Array.from({ length: 13 }, (_, i) => { const a = (i + r() * 0.6) / 13 * Math.PI * 2, d = 1.6 + r() * 2.4; return [Math.cos(a) * d * 1.3, Math.sin(a) * d * 0.8]; });
+  const pos = new Float32Array(rim.length * 9), flat = new THREE.BufferGeometry(); flat.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const slick = new THREE.Mesh(flat, psxMaterial({ color: '#d8f4ee', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
+  slick.frustumCulled = false; g.add(slick);
+  g.userData.bell = { bubbles, rim, pos, attr: flat.attributes.position };
+}
+/** on the swell: every bubble and every corner of the slick rides the wave under it */
+function bellTick(g, t, wave) {
+  const { bubbles, rim, pos, attr } = g.userData.bell, high = (x, z) => waveHeight(g.position.x + x, g.position.z + z, t, wave);
+  for (const q of bubbles) { const p = (t * q.rate + q.off) % 1, k = Math.sin(p * Math.PI) * q.size; q.m.scale.setScalar(Math.max(0.01, k)); q.m.position.y = high(q.m.position.x, q.m.position.z) + 0.03; }
+  const mid = high(0, 0) + 0.07;
+  rim.forEach(([x, z], i) => { const [x2, z2] = rim[(i + 1) % rim.length]; pos.set([0, mid, 0, x2, high(x2, z2) + 0.07, z2, x, high(x, z) + 0.07, z], i * 9); });
+  attr.needsUpdate = true;
 }
 
 /** which way is open water from a boat site's landing (the lagoon's stair faces in, toward the middle of the lagoon) */
@@ -440,7 +464,10 @@ export function gearTick(dt, t, wave = 1) {
   }
   towBoat(dt, t, wave);
   shallowsTick(dt, t);   // shelves, the three island groups (systems/shallows.js)
-  for (const g of marks) { g.position.y = Math.sin(t * 0.9 + g.userData.bob) * 0.12; g.visible = Math.hypot(g.position.x - S.pos.x, g.position.z - S.pos.z) < 500; }
+  for (const g of marks) {
+    g.visible = Math.hypot(g.position.x - S.pos.x, g.position.z - S.pos.z) < 500;
+    if (g.userData.bell) { if (g.visible) bellTick(g, t, wave); } else g.position.y = Math.sin(t * 0.9 + g.userData.bob) * 0.12;
+  }
   const B = rt.boat; if (!B) return;
   S.rowing = true; S.oarOut = 1;
   if (boatMesh) {   // rowed: the same hull on its own water, leaning into the turns
