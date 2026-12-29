@@ -18,6 +18,7 @@ import { pxi } from './pixelui.js';
 import { WEEK, weekday } from './systems/calendar.js';
 import { LANES, ROUND } from './seaplay.js';
 import { renderChart, drawChart } from './chart.js';
+import { logPage } from './ui/logpage.js';
 import { CHEST, KINDS as CHEST_KINDS, chestAny, chestSell } from './chest.js';
 
 // The captain's log: an old low-poly book. Tabs are cloth bookmarks sticking out of the right side, content flows over two pages
@@ -168,6 +169,7 @@ export const WATER_NAMES = { home: 'Home Sound', crown: 'Crown water', free: 'Th
 export function stampNotes(notes, water) { for (let i = notes.length - 1; i >= 0 && notes[i].w === undefined; i--) notes[i].w = water; }
 const ent = (title, sub = '', right = '', cls = '', acts = '') => `<div class="ent ${cls}"><b>${title}</b>${right ? `<span class="r">${right}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;   // acts: its buttons, kept inside the row (2026-11-13)
 const h3 = (t) => `<h3>${t}</h3>`;
+const kind = (t) => `<div class="kind">${t}</div>`;   // a smaller head, inside Odd Jobs
 const dueClock = (d) => { const h = ((d % 1) + 1) % 1 * 24; return `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.floor((h % 1) * 60)).padStart(2, '0')}`; };   // regions.js clockAt
 const more = (arr, n) => (arr.length > n ? `<div class="ent dim"><small>+ ${arr.length - n} more</small></div>` : '');
 
@@ -194,7 +196,7 @@ export class Logbook {
   paintBook() {
     const book = this.root.querySelector('.book');
     book.style.backgroundImage = `url(${pixelCover()})`;
-    book.querySelector('.spread').style.setProperty('--page', `url(${pixelPage()})`);
+    this.pages = { map: `url(${pixelPage()})`, written: `url(${logPage()})` };
   }
 
   open(tab = this.tab) {
@@ -227,17 +229,22 @@ export class Logbook {
   /** a bookmark is only there once something is written behind it: the Ship's book appears with its first page */
   shut(tab) { return (tab === 'book' && this.sec('journal') && this.sec('ship') && this.sec('standing')) || (tab === 'chest' && !chestAny()); }
 
+  /** turn the page. On the facing pages of Orders each side turns by itself, and a side with nothing further stays where it is */
   turn(dir) {
-    const gap = 56, w = this.body.clientWidth, count = Math.max(1, Math.round((this.body.scrollWidth + gap) / (w + gap)));
+    const wide = this.body.querySelectorAll(':scope > .pg'), flows = wide.length && getComputedStyle(this.body).display === 'flex' ? [...wide] : [this.body];
+    const sizes = flows.map((el) => { const cs = getComputedStyle(el), gap = parseFloat(cs.columnGap) || 0, step = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + gap;
+      return { el, step, count: Math.max(1, Math.round((el.scrollWidth - (el.clientWidth - step)) / step)) }; });
+    const count = Math.max(...sizes.map((x) => x.count));
     this.page = Math.max(0, Math.min(count - 1, this.page + dir));
-    this.body.scrollTo({ left: this.page * (w + gap), behavior: 'smooth' });
+    for (const { el, step, count: n } of sizes) el.scrollTo({ left: Math.min(this.page, n - 1) * step, behavior: 'smooth' });
     this.num.textContent = count > 1 ? `${this.page + 1} / ${count}` : '';
   }
 
   render() {
     this.root.classList.toggle('mapmode', this.tab === 'map');
-    this.body.className = this.tab === 'map' ? 'full' : 'cols';
+    this.body.className = this.tab === 'map' ? 'full' : this.tab === 'orders' ? 'cols facing' : 'cols';
     this.body.scrollLeft = 0;
+    this.root.querySelector('.spread').style.setProperty('--page', this.pages[this.tab === 'map' ? 'map' : 'written']);
     ({ map: this.renderMap, orders: this.renderOrders, book: this.renderBook, chest: this.renderChest })[this.tab].call(this);
     requestAnimationFrame(() => this.turn(0));
   }
@@ -261,17 +268,24 @@ export class Logbook {
   /** put several parts on the page, one after the other, and bind their buttons */
   compose(parts) { this.body.innerHTML = parts.map((p) => p[0]).join(''); for (const p of parts) p[1](); }
 
-  /** Orders: what to do. The slip first (what, where, which way and how long), then what else is in hand, the riddles, and what is done */
+  /** Orders: two facing pages (owner, 2026-12-29). Left, the voyage: the main quest and what is behind it. Right, odd jobs: everything
+   *  that can be taken or left. */
   renderOrders() {
     const { state, ship } = this.d, g = state.goals, cur = MAIN_GOALS[g.i], s = this.d.slip ? this.d.slip() : null, dread = this.d.dread();
-    let html = `<div class="purse">${pxi('coin')} <b>${state.gold}</b></div>` + h3('Now');
-    if (s) html += `<div class="slip"><b>${s.what}</b>${s.where ? `<small>${s.where}</small>` : ''}${s.way ? `<small>${s.way}</small>` : ''}${s.note ? `<small class="note">${s.note}</small>` : ''}${s.place ? '<button class="mini" id="slipChart">Show on chart</button>' : ''}</div>`;
-    if (cur && s && s.goal) html += `<div class="ent"><small>${goalText(cur, { state, ship })}</small></div><button id="skipGoal" class="mini">Skip this goal</button>`;
+    let left = `<div class="lmast">Log of the Merry Gull</div><div class="lsub">${WEEK[weekday()]}, day ${state.dayN + 1} · ${pxi('coin')} <b>${state.gold}</b></div>` + h3('The Voyage');
+    const ch = cur && CHAPTERS[cur.ch]; if (ch && s && s.goal) left += kind(`Chapter ${ch.n} · ${ch.title}`);
+    if (s) left += `<div class="slip"><b>${s.what}</b>${s.where ? `<small>${s.where}</small>` : ''}${s.way ? `<small>${s.way}</small>` : ''}${s.note ? `<small class="note">${s.note}</small>` : ''}${s.place ? '<button class="mini" id="slipChart">Chart</button>' : ''}</div>`;
+    if (cur && s && s.goal) left += `<div class="goal">${goalText(cur, { state, ship })}</div>`;
     const notes = (this.d.mate && this.d.mate.history.slice(-2)) || [];
-    if (notes.length) html += notes.map((n) => `<div class="ent dim"><small>Mara: “${n}”</small></div>`).join('');
+    left += notes.map((n) => `<div class="mara">“${n}”<span>Mara</span></div>`).join('');
+    const doneMain = MAIN_GOALS.slice(0, g.i);
+    if (doneMain.length) left += h3('Behind us') + [...doneMain].reverse().map((m) => ent(m.title, m.where || '', m.reward ? `${m.reward}g` : '', 'done')).join('');   // all of them (the friend could not look back at finished ones)
+
+    let right = h3('Odd Jobs');
+    const none = right.length;
     const quests = this.sec('quests') ? ['', () => {}] : this.partQuests();
     if (!this.sec('quests')) {   // deliveries, passengers and commissions: one list
-      html += h3('Errands');
+      let html = '';
       const way = (x, z) => bearingName(x - ship.pos.x, z - ship.pos.z);   // which way only, never how far (owner, 2026-11-20: the direction was said once and then lost)
       const j = state.job, pg = state.passenger, far = (x, z) => { const dx = x - ship.pos.x, dz = z - ship.pos.z; return `${bearingName(dx, dz)} · ${this.d.eta ? this.d.eta(Math.hypot(dx, dz)) : Math.round(Math.hypot(dx, dz))}`; };
       if (j) html += ent(`${pxi('letter')} ${j.item}`, `to ${j.toName} · ${way(j.x, j.z)}${j.due != null ? ` · by ${dueClock(j.due)}` : ''}`, `${j.reward}g`, '', trackBtn(state, 'job') + '<button class="mini" data-drop="job">Give it up</button>');
@@ -282,28 +296,25 @@ export class Logbook {
         if (q.type === 'crates' && !done) where = `search ${far(q.center.x, q.center.z)}`;
         html += `<div class="ent ${done ? 'cur' : ''}"><b>${questIcon(q)} ${questTitle(q, dread)}</b><span class="r">${q.reward}g</span><small>${where}${done ? ' · ready to hand in' : ''} · ${have}/${need}</small><div class="acts">${trackBtn(state, q.id)}</div></div>`;
       }
-      if (!j && !pg && !state.quests.length) html += ent('Nothing else', 'Harbour boards post deliveries, passages and errands.', '', 'dim');
+      if (html) right += kind('Errands') + html;
     }
     { // promises: the residents' stories under way (harbourlife.js), one line each
       const P = life.promises(state), wayTo = (id) => { if (!id) return ''; const [cx, cz] = id.split(',').map(Number), d = this.d.world.desc(cx, cz); return d ? ` · ${bearingName(d.x - ship.pos.x, d.z - ship.pos.z)}` : ''; };
-      if (P.length) html += h3('Promises') + P.map((p) => ent(`${pxi('ribbon')} ${p.who}`, `to ${p.to}${p.need ? ' ' + p.need : ''}${wayTo(p.toId)}${p.soon ? ' · not before tomorrow' : ''}${p.carry ? `<br>${p.carry}` : ''}`, '', '', trackBtn(state, 'p:' + p.key))).join('');
+      if (P.length) right += kind('Promises') + P.map((p) => ent(`${pxi('ribbon')} ${p.who}`, `to ${p.to}${p.need ? ' ' + p.need : ''}${wayTo(p.toId)}${p.soon ? ' · not before tomorrow' : ''}${p.carry ? `<br>${p.carry}` : ''}`, '', '', trackBtn(state, 'p:' + p.key))).join('');
     }
-    html += partYard(h3, ent);   // the part you noted at a shipwright (ui/yardcards.js)
-    const riddles = this.sec('riddles') ? ['', () => {}] : this.partRiddles();
-    if (riddles[0]) html += riddles[0].replace('<h3>', '<h3 class="brk">');
+    right += partYard(kind, ent);   // the part you noted at a shipwright (ui/yardcards.js)
+    const rumours = this.sec('riddles') ? ['', () => {}] : this.partRumours();
+    right += rumours[0];
     const open = SIDE_GOALS.filter((x) => !g.side[x.id]);
-    if (open.length && !this.sec('quests')) html += h3('If you like') + open.map((x) => ent(`${pxi('open')} ${x.title}`, x.text, `${x.reward}g`)).join('');
-    { const rb = this.d.rebuildLog ? this.d.rebuildLog() : []; if (rb.length) html += h3('Still broken') + rb.map((x) => ent(`${pxi('crate')} ${x.name}, ${x.place}`, x.needs)).join(''); }   // the harbours you have seen (systems/rebuild.js)
-    html += h3('Done');
-    const doneMain = MAIN_GOALS.slice(0, g.i), doneSide = SIDE_GOALS.filter((x) => g.side[x.id]), hist = state.jobHistory || [];
-    html += [...doneMain].reverse().map((m) => ent(`${pxi('check')} ${m.title}`, m.where || '', m.reward ? `${m.reward}g` : '', 'done')).join('');   // all of them (the friend could not look back at finished ones)
-    html += doneSide.map((x) => ent(`${pxi('check')} ${x.title}`, '', `${x.reward}g`, 'done')).join('');
-    html += hist.slice().reverse().map((h) => ent(`${pxi('check')} ${h.item}`, `to ${h.to}`, `+${h.reward}g`, 'done')).join('');
-    if (!doneMain.length && !doneSide.length && !hist.length) html += ent('Nothing yet', '', '', 'dim');
-    this.compose([[html, () => {
-      const b = document.getElementById('skipGoal'); if (b) b.addEventListener('click', () => { this.d.skipGoal(); this.render(); });
+    if (open.length && !this.sec('quests')) right += kind('If you like') + open.map((x) => ent(x.title, x.text, `${x.reward}g`)).join('');
+    { const rb = this.d.rebuildLog ? this.d.rebuildLog() : []; if (rb.length) right += kind('Still broken') + rb.map((x) => ent(`${pxi('crate')} ${x.name}, ${x.place}`, x.needs)).join(''); }   // the harbours you have seen (systems/rebuild.js)
+    if (right.length === none) right += ent('Nothing yet', 'Harbour boards post deliveries, passages and errands.', '', 'dim');
+    const doneSide = SIDE_GOALS.filter((x) => g.side[x.id]), hist = state.jobHistory || [];
+    if (doneSide.length || hist.length) right += kind('Done') + doneSide.map((x) => ent(x.title, '', `${x.reward}g`, 'done')).join('') + hist.slice().reverse().map((h) => ent(h.item, `to ${h.to}`, `+${h.reward}g`, 'done')).join('');
+
+    this.compose([[`<div class="pg">${left}</div><div class="pg">${right}</div>`, () => {
       const c = document.getElementById('slipChart'); if (c) c.addEventListener('click', () => this.open('map'));
-    }], ['', quests[1]], ['', riddles[1]]]);
+    }], ['', quests[1]], ['', rumours[1]]]);
   }
 
   /** the Ship's book: what you have. Journal, ship and standing, each printed once the story has reached it */
@@ -348,12 +359,12 @@ export class Logbook {
     }];
   }
 
-  // ------------------------------------------------------------ rumours: the chests and places heard of and not yet found
-  partRiddles() {
+  // ------------------------------------------------------------ rumours (the section keeps its old id, 'riddles', in gates.js): the chests and places heard of and not yet found
+  partRumours() {
     const { state, ship } = this.d;
     let html = '';
     const rums = Object.values(state.rumoured).filter((r) => !r.found);
-    if (rums.length) { html += h3('Rumours'); const pins = (state.story && state.story.pins) || []; for (const [i, r] of rums.entries()) { const dx = r.x - ship.pos.x, dz = r.z - ship.pos.z, on = pins.some((q) => q.on && q.x === r.x && q.z === r.z);
+    if (rums.length) { html += kind('Heard about'); const pins = (state.story && state.story.pins) || []; for (const [i, r] of rums.entries()) { const dx = r.x - ship.pos.x, dz = r.z - ship.pos.z, on = pins.some((q) => q.on && q.x === r.x && q.z === r.z);
       html += ent(r.name, `${bearingName(dx, dz)} \u00b7 ${this.d.eta ? this.d.eta(Math.hypot(dx, dz)) : Math.round(Math.hypot(dx, dz))} \u00b7 ${r.source || ''}`, '?', '', on ? '<small class="tracked">&gt; pinned</small>' : `<button class="mini" data-rpin="${i}">Pin</button>`); } }   // item 5: a rumour pinned to the HUD
     return [html, () => {
     this.body.querySelectorAll('[data-rpin]').forEach((x) => x.addEventListener('click', () => { const r = rums[+x.dataset.rpin]; if (!r) return; const st = state.story, pins = st.pins || (st.pins = []);
