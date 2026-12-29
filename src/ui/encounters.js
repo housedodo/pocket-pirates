@@ -117,11 +117,16 @@ export function tabletopTick(dt) {
   G.ship.rowBoost = hasTrait(state, 'rower') ? 1.4 : 1;
   document.body.classList.toggle('eyes', hasTrait(state, 'eyes'));
 }
+/** somebody who has lost to you, now and then, pays with a map (the tavern dice and the four tables) */
+export function soreLoser() {
+  if (Math.random() >= 0.5) return;
+  const r = cardCtx().rumour('a sore loser at the tavern'); if (r) { chip('pin'); voice('A sore loser', 'Here. Take the map. I have not the luck for it.'); }
+}
 /** boot code that ran at this point in main.js; main.js calls it in the same place */
 export function initEncounters() {
   rt.pendingHand = null, rt.pigHome = null, rt.cardT = 900 + Math.random() * 600, rt.cardBusy = false;
   localGames = new LocalGames(G.audio);
-  pig = new Pig(G.pigEl, { onEnd: (won) => { if (won) { state.gold += 20; G.audio.play('treasure'); if (Math.random() < 0.5) { const r = cardCtx().rumour('a sore loser at the tavern'); if (r) chip('pin'); if (r) voice('A sore loser', 'Here. Take the map. I have not the luck for it.'); } } } });
+  pig = new Pig(G.pigEl, { onEnd: (won) => { if (won) { state.gold += 20; G.audio.play('treasure'); soreLoser(); } } });
   $('pigRoll').addEventListener('click', () => pig.roll());
   $('pigHold').addEventListener('click', () => pig.hold());
   $('pigLeave').addEventListener('click', () => { if (pig.busy) return; G.closeModal(); if (rt.pigHome) { rt.harbourIsl = rt.pigHome; rt.hbTab = 'tavern'; G.openModal('harbour'); } });

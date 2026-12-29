@@ -124,10 +124,10 @@ export const MAIN_GOALS = [
   {
     id: 'tavern', ch: 3, title: 'Meet the locals', reward: 18,
     where: 'Any harbour, at the Tavern sign',   // the slip's second line when the goal has no single place
-    text: 'In a harbour, open the Tavern sign and sit down for a game of dice.',
+    text: 'In a harbour, open the Tavern sign and sit down for a game.',
     intro: ['Somebody in a tavern always wants to play dice, Captain. It would do us good.'],
     outro: ['Good. Even the dice in there are friendly. Mostly.'],
-    hints: ['Dock at any harbour and open the Tavern sign (3). Dice cost 10 gold a game.'],
+    hints: ['Dock at any harbour and open the Tavern sign (3). A game costs a few gold.'],
     check: (c) => (c.state.stats.pig || 0) >= 1,
     tab: 'tavern', mark: ['playPig'],
   },

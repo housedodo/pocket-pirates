@@ -417,6 +417,21 @@ village style, and one fragment of the old story. Gossip carries what you did to
 step a day per harbour, one game a day per harbour, one dish at a time, so a round of several harbours always has
 something to do in each. See PROGRESS.md "Harbour life" for the list.
 
+## Tavern tables (2026-12-29, `src/tables/`)
+In the Crown, Free Cays, Reef and Lantern waters the tavern's "Dice with the locals" is that sea's own table (`rules.js TABLE_OF`);
+Home Sound and the Drowned keep the dice. `rules.js` (no imports: rules, stakes, the opponent), `scene.js` (the four rooms, their
+own renderer and canvas), `tables.js` (the `table` modal). Numbers by simulated hands: `node scripts/table_checks.mjs`.
+
+| Table | Stakes | Pays | Notes |
+|---|---|---|---|
+| Blackjack | 10 / 20 / 40 | win 2x, natural 2.5x | house stands on 17; Hit, Stand, Double |
+| Fruit wheel | 5 / 10 / 25 | thing 6x, colour 2x | 13 pockets; returns 92% |
+| Liar's dice | 10 / 20 / 40 | 2x | three dice each, no wilds |
+| Three cups | 8 / 16 / 32 | 2x | one shuffle in four the lamp dies and the ball ends anywhere; higher stakes shuffle faster |
+
+Each harbour's table shuts for the day once it has lost 100 gold to you (`HOUSE_PURSE`, `state.story.tables`). A stake is taken
+when the round is dealt and the screen cannot be left until it is over. A round counts for Mara's tavern goal as a game of dice did.
+
 ## The slip, the anchor and sailing time (2026-11-11)
 - **The slip** (`slipInfo` in `main.js`): what, where, which way and how long. Shown as the HUD tracker, as the first entry on Orders and in the chart's side panel. A goal with one place (`goalTarget`: landfall, the first riddle, Perrin's letters, an errand in hand) gives the place, a bearing and a time; any other goal gives its `where` line from `MAIN_GOALS`. One extra line when the course is into the wind.
 - **Sailing time** (`etaText`): distance / (8 x the sail upgrade's speed), or / 2.6 under oars; "under a minute" below 45 seconds. It is an estimate at cruising speed, not the speed at that moment.

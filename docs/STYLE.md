@@ -379,6 +379,10 @@ purple and magenta cosmic horror as dread rises.
   dusk as the sun on the horizon (gold, red), else sun or moon. It holds the time and the weekday (three letters at 0.75, always shown: owner
   2026-11-18). There is no tide clock: the tides are gone (owner, 2026-11-26).
 
+**The tavern tables** (2026-12-29, `src/tables/scene.js`) are the one place with cast shadows: hard-edged, with dark ink outlines,
+bright fold lines and the 4x4 Bayer dither at 480x270. Each sea has its own light (candle on cobalt, lanterns on teal and orange,
+one green ship's lantern, amber paper lanterns). Dread above 0.55 sinks the warm lights into violet; nothing new is on the table.
+
 ## 6. The captain's log (book)
 - The Ship's book opens with a faint centred dateline, "Sunday · day 14" (owner 2026-11-18).
 - A battered **pixel tome**: dithered, scratched and stained leather cover with missing stitches and dented

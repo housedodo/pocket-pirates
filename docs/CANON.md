@@ -212,6 +212,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-26 | **The great fish is a hard fight that can be lost** (owner: "a special hard minigame for it that you can fail and then have to wait a couple days to retry"). Claude's choices, the owner's to change: its own one-button game (the line, the pull, the slack, the jaws), three mistakes, two full days from the cast before the light shows again, the rod kept, and leaving in the middle of the fight counts as losing it. |
 | 2026-12-26 | **Short action words** when a ship is met (owner: "i only want a very short Action text like trade, pay, sail away and so on"): what she wants or sells is in her own words and is not said again under them. RULES 9c. |
 | 2026-12-26 | **The harbour board is weathered** (owner): every note torn off unevenly at the foot, each its own, with small nicks and stains; the board and its frame long out in the weather; no even zigzags. |
+| 2026-12-29 | **Each bright sea has its own tavern table** (owner: "make them playable, but replace rummy with blackjack, replacing the tavern dice in their seas"; "for the cup, make the light randomly go out once in a while to make it truly random"): blackjack in the Crown, the fruit wheel in the Free Cays, liar's dice on the Reef, three cups in the Lantern Guild's water. Home Sound and the Drowned keep the dice. |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |

@@ -20,6 +20,7 @@ import { Builder } from './builder.js';
 import { TILE } from './textures.js';
 import { Ship } from './ship.js';
 import { AudioBus } from './audio.js';
+import * as tables from './tables/tables.js';
 import { sfx } from './sfx.js';
 import './mixer.js';
 import './studio.js';
@@ -633,7 +634,7 @@ function openModal(name) {
   rt.modal = name;
   keys.clear();
   fishing.suspend(); digGame.suspend();   // a menu never ends a line, a dig or a timed action: they wait under it (G-01)
-  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, pig: pigEl, cave: caveEl, local: localGames.el, dive: diveElement(), ownyard: ownYardEl() })[name].classList.add('open');
+  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, pig: pigEl, cave: caveEl, local: localGames.el, table: tables.element(), dive: diveElement(), ownyard: ownYardEl() })[name].classList.add('open');
   if (name === 'pause') { showPauseMain(); }
   if (name === 'harbour') rt.openLetter = null;
   if (name === 'chart') { abyss.onMapOpen(ship);
@@ -655,7 +656,7 @@ function closeModal(silent = false) {
   rt.hbPaper = false; rt.tableCard = false; rt.cardAshore = false;
   if (!rt.modal) return;
   document.body.classList.remove('ashore');
-  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); ownYardEl().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish();
+  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); ownYardEl().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish(); if (rt.modal === 'table') { tables.element().classList.remove('open'); tables.closed(); }
   if (rt.modal === 'pause') audio.setPaused(false);
   if (rt.modal === 'hut') hutLeft();
   if (rt.modal === 'card') sighting.dismiss();
@@ -682,6 +683,7 @@ window.addEventListener('keydown', (e) => {
   if (!rt.started) { if (rt.titleScene) titleKey(e); else begin(); return; }
   if (rt.endLock) { e.preventDefault(); return; }   // a played ending holds the view: no key acts (systems/endscenes.js; the hum answers on its own listener)
   if (rt.modal === 'card' && rt.tableCard) { e.preventDefault(); return; }   // at the Table no key acts, not E, not Esc, not a number: only the options, by hand (owner, 2026-11-19: an accident must not end a run)
+  if (rt.modal === 'table') { e.preventDefault(); if (!e.repeat) tables.key(e); return; }   // a stake on the table: nothing else acts (tables/tables.js)
   if (e.code === 'Escape' || e.code === 'KeyP') {
     e.preventDefault();
     if (rt.modal === 'pause') { if (rt.pausePanel !== 'main') pauseBack(); else closeModal(); }
@@ -1675,7 +1677,7 @@ function frame() {
   audio.setLoop('forest', forestLevel(ashore) * 0.3);   // ashore on a forest island: very quietly under everything
   if (ashore) audio.setLoop('gulls', gullLevel(tod.night) * 0.3 * 0.9);   // moored: the colony is a background murmur, not a racket
   audio.hutUpdate(rawDt, hutMusicTarget());   // the hut's theme, first visit only
-  audio.tavernUpdate(rawDt, (rt.modal === 'pig' || (rt.modal === 'harbour' && rt.hbTab === 'tavern') ? 1 : ashore ? 0.35 : 0) * (rt.harbourIsl ? feelOf(rt.harbourIsl.desc).music : 1));   // a dying harbour's tavern is quiet, then silent; a thriving one louder (systems/harbours.js)   // tavern music through the wall
+  audio.tavernUpdate(rawDt, (rt.modal === 'pig' || rt.modal === 'table' || (rt.modal === 'harbour' && rt.hbTab === 'tavern') ? 1 : ashore ? 0.35 : 0) * (rt.harbourIsl ? feelOf(rt.harbourIsl.desc).music : 1));   // a dying harbour's tavern is quiet, then silent; a thriving one louder (systems/harbours.js)   // tavern music through the wall
   if (live) {
     audio.update(dt, { dread: rt.dread, fog: Math.max(weather.fog || 0, places.fog || 0, rt.gateFog || 0), speed: ship.speed / 11, night: tod.night, freecays: freeCaysNow(), players: playersEar(ship), lull: rt.lullK || 0, guitar: rt.guitarK, steer: tunePan(ship.heading, rt.tuneWay), wind: wind.strength, rain: weather.rain, storm: weather.storm, gulls: gullLevel(tod.night),
       quests: state.goals.i, open: openSea(), battle: inBattle(), hush: megaHush() });
@@ -1692,7 +1694,7 @@ function frame() {
   const pu = post.material.uniforms;
   pu.uDread.value = rt.dread; pu.uWobble.value = settings.comfort.wobble ? 1 : 0; pu.uTime.value = rt.tNow; pu.uSat.value = stage.sat; pu.uVig.value = stage.vig;
   pu.uDither.value = stage.dither; pu.uTint.value.copy(stage.tint);
-  if (rt.modal === 'local' && localGames.view) localGames.render(post); else post.render(scene, camera);   // a tavern game shows its own little 3D scene
+  if (rt.modal === 'table') tables.tick(rawDt); else if (rt.modal === 'local' && localGames.view) localGames.render(post); else post.render(scene, camera);   // a tavern game shows its own little 3D scene; a table has its own canvas
   if (rt.onRendered) rt.onRendered(renderer.domElement);   // the ending cards take the picture here, before the buffer is cleared (endcards.js)
 }
 
@@ -1705,7 +1707,7 @@ setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.
 window.__game = { leviathan: leviathanDebug, angler: anglerDebug, crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, farIsle, wonders, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
   readArch, partnerOf, maraMood, windfx, logbook, econ,
   mend: (id, place, stage) => { const [x, z] = id.split(',').map(Number); devMend(world.desc(x, z), place, stage); },
-  life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
+  tables, life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,
   objectives, perrinNote, gateRadius: () => gateRadius(state, true), trackTarget: () => trackTarget(), digGame,
   openCard, openTable, edge: () => startEdge(ship, $('fade')), sighting, spawnSight: (id) => { if (LOST_CARDS[id]) return sighting.spawn(LOST_CARDS[id], ship, world, 38, 0.35); return EVENTS[id] ? sighting.spawn(eventCard(id), ship, world) : false; },   // the sea's events (seaevents.js)

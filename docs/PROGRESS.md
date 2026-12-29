@@ -3754,6 +3754,9 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Owner: the planks, smoke and list are removed; the owner will decide how damage is shown. Until then nothing shows how many hits are
   left (no gauge, nothing on the hull; only the flash, shake, sound and Mara's remark at the last one).
 
-## 2026-12-29: tavern tables, one per sea (designs only)
-- `docs/proposals/tables/`: rendered designs for Crown cards, Free Cays fruit wheel, Reef dice and Lantern three cups, with suggested
-  rules, trade-offs and open questions (`TABLES.md`). Not in the game; no game code changed.
+## 2026-12-29: the four tavern tables are playable
+- Blackjack (Crown), the fruit wheel (Free Cays), liar's dice (Reef), three cups (Lantern), in place of the tavern dice in those seas
+  (`src/tables/`; DESIGN "Tavern tables"). The cups' lamp dies on one shuffle in four. The design trial folder is gone.
+- Claude's choices, the owner can change them: the stakes, the 100 gold a day each table will lose, the liar's dice rules.
+- Checked: `table_checks.mjs`, smoke, and one or more rounds of each in the headless game with screenshots. Not judged: motion,
+  feel, sound, a phone, a gamepad.

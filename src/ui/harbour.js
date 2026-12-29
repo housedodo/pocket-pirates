@@ -1,5 +1,8 @@
 // The harbour screens: the board (errands, commissions, letters, passengers), the market, the tavern (rest, harbour life, games),
 // the shipwright, greetings at the pier, the ship's companions, and the marks that tell the tutorial where to click.
+import { TABLE_OF, TABLE_NAME, STAKES } from '../tables/rules.js';
+import { sit, tableShut } from '../tables/tables.js';
+import { soreLoser } from './encounters.js';
 import { chip, coins, nope, voice, mara, written, quoted } from './tell.js';
 import { talkAt } from '../systems/quaytalk.js';
 import { bindRebuild, mendStage, rebuildRows } from '../systems/rebuild.js';
@@ -369,7 +372,9 @@ function renderHarbourPane() {
     if (G.laterOK() && !asleep) { const cl = G.threads.clueLines(); if (cl.length) html += `<div class="sec">OVERHEARD</div><small>${cl[Math.abs(hash2(d.seed, state.dayN, 5)) % cl.length]}</small>`; }
     if (unlocked(state, 'crew')) { // dice with the locals
       html += '<div class="sec">AT THE TABLES</div>';
-      if (FL.dice) html += `<div class="qrow"><div><b>${pxi('pip')} Dice with the locals</b><br><small>first to 30 · stake 10g</small></div><button id="playPig" ${state.gold >= 10 ? '' : 'disabled'}>Sit down</button></div>`;
+      const tk = TABLE_OF[d.region];   // four seas have a table of their own where the dice were (tables/)
+      if (FL.dice && tk) { const min = STAKES[tk][0], shut = tableShut(d); html += `<div class="qrow"><div><b>${pxi('pip')} ${TABLE_NAME[tk]}</b><br><small>${shut ? 'closed for today' : `stake from ${min}g`}</small></div><button id="playPig" ${!shut && state.gold >= min ? '' : 'disabled'}>Sit down</button></div>`; }
+      else if (FL.dice) html += `<div class="qrow"><div><b>${pxi('pip')} Dice with the locals</b><br><small>first to 30 · stake 10g</small></div><button id="playPig" ${state.gold >= 10 ? '' : 'disabled'}>Sit down</button></div>`;
     } else html += '<small>A fiddler, a fire, a lot of very old chairs. Nobody here knows you yet.</small>';
     pane.innerHTML = html;
     { const ed = $('eatDish'); if (ed) ed.addEventListener('click', () => { const dish = life.DISHES[d.style] || life.DISHES.classic, dc = Math.ceil(dish.cost * G.costMul()); if (state.gold < dc) return; state.gold -= dc; (life.eat(state, d), chip('check', dish.name)); G.audio.play('buy'); renderHarbour(); }); }
@@ -397,7 +402,14 @@ function renderHarbourPane() {
       state.fishHeard[f.id] = true; state.fishAsk[d.id] = state.dayN;
       voice('fisher', HABITAT[f.id].say); G.audio.play('ui'); renderHarbour();
     });
-    if ($('playPig')) $('playPig').addEventListener('click', () => { if (state.gold < 10) return; state.gold -= 10; state.stats.pig = (state.stats.pig || 0) + 1; const isl = rt.harbourIsl; G.openModal('pig'); rt.pigHome = isl; G.pig.start(G.LOCALS[Math.floor(Math.random() * G.LOCALS.length)], 10); });
+    if ($('playPig')) $('playPig').addEventListener('click', () => {
+      const isl = rt.harbourIsl;
+      if (TABLE_OF[isl.desc.region]) {
+        G.openModal('table'); rt.harbourIsl = isl;
+        sit(isl.desc, (won) => { G.closeModal(true); rt.harbourIsl = isl; rt.hbTab = 'tavern'; G.openModal('harbour'); if (won > 0) soreLoser(); });
+        return;
+      }
+      if (state.gold < 10) return; state.gold -= 10; state.stats.pig = (state.stats.pig || 0) + 1; G.openModal('pig'); rt.pigHome = isl; G.pig.start(G.LOCALS[Math.floor(Math.random() * G.LOCALS.length)], 10); });
   } else {
     if (rt.hbShipLine) html += `<p class="quote">${rt.hbShipLine}</p>`;
     html += priceNote();   // the shipwright talks here, not over the welcome
