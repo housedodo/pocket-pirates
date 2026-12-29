@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>HOIST: tavern tables (design trial)</title>
+  <style>
+    @font-face { font-family: 'DotGothic16'; src: url('/fonts/dotgothic.woff2') format('woff2'); }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #1a0e06; overflow: hidden; font-family: 'DotGothic16', monospace; }
+    #stage { position: relative; width: 1920px; height: 1080px; }
+    #stage > canvas { width: 1920px; height: 1080px; image-rendering: pixelated; display: block; }
+    .bar { position: absolute; left: 0; right: 0; bottom: 28px; display: flex; justify-content: center; align-items: center; gap: 28px; }
+    .bar span { background: #2c1a0c; color: #ffd23a; font-size: 32px; padding: 12px 24px; box-shadow: 0 0 0 4px #1a0e06, 0 0 0 8px #6a4424, 12px 12px 0 8px rgba(0,0,0,.45); }
+    .bar b { font-weight: 400; background: #6a4424; color: #f4ead0; font-size: 32px; padding: 12px 36px; box-shadow: 0 0 0 4px #8a5a2c, 12px 12px 0 4px rgba(0,0,0,.45); }
+    .bar b.on { box-shadow: 0 0 0 4px #ffd23a, 12px 12px 0 4px rgba(0,0,0,.45); }
+  </style>
+</head>
+<body>
+  <div id="stage"><div class="bar" id="bar"></div></div>
+  <script type="module" src="./tables.js"></script>
+</body>
+</html>

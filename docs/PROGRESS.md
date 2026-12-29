@@ -3753,3 +3753,7 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 ## 2026-12-27: the hull damage visuals taken out
 - Owner: the planks, smoke and list are removed; the owner will decide how damage is shown. Until then nothing shows how many hits are
   left (no gauge, nothing on the hull; only the flash, shake, sound and Mara's remark at the last one).
+
+## 2026-12-29: tavern tables, one per sea (designs only)
+- `docs/proposals/tables/`: rendered designs for Crown cards, Free Cays fruit wheel, Reef dice and Lantern three cups, with suggested
+  rules, trade-offs and open questions (`TABLES.md`). Not in the game; no game code changed.
