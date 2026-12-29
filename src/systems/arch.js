@@ -356,8 +356,10 @@ export function archLook(stage, ship) {
 
 const _t = new THREE.Vector3(), _u = new THREE.Vector3(), _f = new THREE.Vector3();
 /** main.js, just before the picture is drawn: the sharpening, and the mirror in the water */
-export function archFrame(renderer, camera, post, ship, t) {
+export function archFrame(renderer, camera, post, ship, t, wind) {
   const d = Math.hypot(ship.pos.x - ARCH.x, ship.pos.z - ARCH.z), show = d < SHOW;
+  const hud = show && near > 0.5;
+  document.getElementById('hud').classList.toggle('stone', hud);
   if (!show && !built) { post.sharpen(0); return; }
   if (!built) built = build();
   built.g.visible = show;
@@ -371,6 +373,7 @@ export function archFrame(renderer, camera, post, ship, t) {
     U.uSnap.value.multiplyScalar(1 + 24 * k * k);
   }
   shared.uT.value = t;
+  if (hud && wind) { camera.getWorldDirection(_f); compass(wind.dir - Math.atan2(_f.x, -_f.z)); }
   if (scene.fog) { shared.uFogC.value.copy(scene.fog.color); shared.uFogN.value = scene.fog.near; shared.uFogF.value = scene.fog.far; }
   const W = built.water.material.uniforms;
   W.uShip.value.set(ship.pos.x, ship.pos.z, 0.25 + Math.min(1, Math.abs(ship.speed || 0) / 8), 0);
@@ -390,3 +393,28 @@ export function archFrame(renderer, camera, post, ship, t) {
   ocean.mesh.visible = sea; built.under.visible = built.water.visible = true;
 }
 const _WHITE = new THREE.Color(1, 1, 1);
+let rose = null, grit = null;
+/** the wind by the Arch: a turned limestone disc and a bronze needle, drawn at the screen's own sharpness (index.html #hud.stone) */
+function compass(a) {
+  if (!rose) {
+    rose = document.createElement('canvas'); rose.id = 'archrose'; rose.width = rose.height = 208; document.getElementById('hud').appendChild(rose);
+    grit = Array.from({ length: 700 }, (_, i) => [((i * 97.13) % 1) * 196 - 98, ((i * 41.77 + i * i * 0.013) % 1) * 196 - 98, i % 3]);
+  }
+  const g = rose.getContext('2d'), disc = (r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); };
+  const lit = (r, hi, lo) => { const q = g.createLinearGradient(-r, -r, r, r); q.addColorStop(0, hi); q.addColorStop(1, lo); return q; };
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 208, 208); g.translate(104, 104);
+  disc(98, lit(98, '#efe0bc', '#9c8258'));
+  g.save(); g.beginPath(); g.arc(0, 0, 98, 0, Math.PI * 2); g.clip();
+  for (const [x, y, k] of grit) { g.fillStyle = k ? 'rgba(92,70,42,.22)' : 'rgba(255,244,214,.35)'; g.fillRect(x, y, 2, 1.5); }
+  g.restore();
+  disc(76, lit(76, '#a08861', '#e4d2aa'));   // the hollow cut in it
+  g.strokeStyle = 'rgba(70,50,28,.7)'; g.lineWidth = 2;
+  for (let i = 0; i < 32; i++) { const r = i % 8 ? (i % 4 ? 68 : 63) : 56; g.beginPath(); g.moveTo(Math.sin(i * Math.PI / 16) * 73, -Math.cos(i * Math.PI / 16) * 73); g.lineTo(Math.sin(i * Math.PI / 16) * r, -Math.cos(i * Math.PI / 16) * r); g.stroke(); }
+  g.rotate(a);
+  g.shadowColor = 'rgba(30,18,6,.5)'; g.shadowBlur = 6; g.shadowOffsetX = 3; g.shadowOffsetY = 5;
+  const half = (s, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, -66); g.lineTo(s * 16, 10); g.lineTo(0, -2); g.closePath(); g.fill(); };
+  half(-1, '#8a6a34'); half(1, '#4f3a1c');
+  g.fillStyle = '#4f3a1c'; g.fillRect(-2.5, -4, 5, 52);
+  disc(9, lit(9, '#d9b466', '#5c431e'));
+  g.shadowColor = 'transparent';
+}

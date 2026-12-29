@@ -1697,7 +1697,7 @@ function frame() {
   const pu = post.material.uniforms;
   pu.uDread.value = rt.dread; pu.uWobble.value = settings.comfort.wobble ? 1 : 0; pu.uTime.value = rt.tNow; pu.uSat.value = stage.sat; pu.uVig.value = stage.vig;
   pu.uDither.value = stage.dither; pu.uTint.value.copy(stage.tint);
-  archFrame(renderer, camera, post, ship, rt.animT);
+  archFrame(renderer, camera, post, ship, rt.animT, wind);
   if (pictureFrame(ship, wind) > 0) rt.quietUntil = Math.max(rt.quietUntil || 0, rt.tNow + 8);   // nothing comes for her inside the picture
   if (rt.modal === 'table') tables.tick(rawDt); else if (rt.modal === 'local' && localGames.view) localGames.render(post); else post.render(scene, camera);   // a tavern game shows its own little 3D scene; a table has its own canvas
   if (rt.onRendered) rt.onRendered(renderer.domElement);   // the ending cards take the picture here, before the buffer is cleared (endcards.js)

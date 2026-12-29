@@ -383,7 +383,7 @@ purple and magenta cosmic horror as dread rises.
 bright fold lines and the 4x4 Bayer dither at 480x270. Each sea has its own light (candle on cobalt, lanterns on teal and orange,
 one green ship's lantern, amber paper lanterns). Dread above 0.55 sinks the warm lights into violet; nothing new is on the table.
 
-**Two places break this sheet on purpose** (owner, 2026-12-29): the Arch (`systems/arch.js`: full resolution, fine-grained lit stone, true reflection, its own evening) and the flat hut (`systems/picture.js`: a flat-colour picture, no depth). Nothing else may.
+**Two places break this sheet on purpose** (owner, 2026-12-29): the Arch (`systems/arch.js`: full resolution, fine-grained lit stone, true reflection, its own evening) and the flat hut (`systems/picture.js`: a flat-colour picture, no depth). Each has its own HUD to match (`#hud.stone`, `#hud.flat` in index.html). Nothing else may.
 
 ## 6. The captain's log (book)
 - The Ship's book opens with a faint centred dateline, "Sunday · day 14" (owner 2026-11-18).

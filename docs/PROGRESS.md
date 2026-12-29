@@ -3765,4 +3765,5 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 
 - 2026-12-29: the Treads and the Lintel are out of the game (owner).
 - 2026-12-29: three Colonnade redesigns drawn for the owner to choose (`docs/proposals/colonnade/`). None is in the game.
+- 2026-12-29: a limestone HUD by the Arch.
 - 2026-12-29: the Arch replaces the Colonnade (`systems/arch.js`); the flat hut at the far end (`systems/picture.js`), with a flat HUD inside it. Not judged: speed on real hardware, a phone, motion, sound.

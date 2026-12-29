@@ -1031,6 +1031,23 @@
     #hud.flat .bar .fill, #hud.flat .bar i, #hud.flat #oilfill { background: #594236 !important; background-image: none !important; }
     #hud.flat #mate b { color: #5b7771 !important; font-weight: 700 !important; }
     #hud.flat #landho, #hud.flat #abyssTag { display: none !important; }
+    /* by the Arch (systems/arch.js, owner 2026-12-29: "make the arch HUD fit its style too"): slabs of the same limestone at the screen's own
+       sharpness, lit from above, lettering cut into them, each standing on its own faint reflection */
+    #archrose { display: none; position: absolute; top: 12px; right: 12px; width: 104px; height: 104px; border-radius: 50%; }
+    #hud.stone #archrose { display: block; }
+    #hud.stone #compass { display: none !important; }
+    #hud.stone * { color: #3a2a16 !important; font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif !important; font-weight: 400 !important; letter-spacing: .02em; text-shadow: 0 1px 0 rgba(255,246,220,.65) !important; }
+    #hud.stone .panel { image-rendering: auto; border: none !important; border-radius: 3px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .34 0 0 0 0 .25 0 0 0 0 .13 0 0 0 .55 -.08'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(168deg, #eadab2, #d3bb8a 55%, #b79c6c) !important;
+      box-shadow: inset 0 1px 0 rgba(255,248,224,.85), inset 0 -2px 0 rgba(92,68,36,.55), 0 4px 12px rgba(10,18,14,.45) !important; }
+    #hud.stone .panel, #hud.stone #archrose { -webkit-box-reflect: below 3px linear-gradient(transparent 62%, rgba(255,255,255,.28)); }
+    #hud.stone .panel::before { display: none !important; }
+    #hud.stone .pxi, #hud.stone .ico, #hud.stone #mateface { filter: brightness(0) sepia(1) saturate(2) brightness(.9) opacity(.75) !important; text-shadow: none !important; }
+    #hud.stone #placeline .wflag { background: #8a6a34 !important; }
+    #hud.stone .bar { background: rgba(70,50,28,.35) !important; border: none !important; border-radius: 3px; box-shadow: inset 0 1px 2px rgba(40,26,10,.6); }
+    #hud.stone .bar .fill, #hud.stone .bar i, #hud.stone #oilfill { background: linear-gradient(#b08a46, #6e5126) !important; border-radius: 3px; }
+    #hud.stone #mate b { color: #6e4a18 !important; font-weight: 700 !important; }
+    #hud.stone #landho, #hud.stone #abyssTag { display: none !important; }
 </style>
 </head>
 <body>
