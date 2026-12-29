@@ -1084,6 +1084,10 @@
     #chart[data-book="pixel"] #logBody.cols .slip > b { display: inline-block; font: 400 32px "Pirata One", serif !important; line-height: 1; padding: 2px 6px 10px 0; filter: url(#press);
       background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='9' preserveAspectRatio='none'%3E%3Cpath d='M3 5C60 2 140 8 197 3' fill='none' stroke='%238a2a14' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 100% 9px no-repeat; }
     #chart[data-book="pixel"] #logBody.cols .slip small { color: #43240c !important; } #chart[data-book="pixel"] #logBody.cols .slip small.note { color: #9a2410 !important; }
+    #chart[data-book="pixel"] #logBody.cols .ent + .ent { border-top: 1px solid rgba(42,22,10,.38); margin-top: 3px; padding-top: 4px; }   /* a fine rule between one quest and the next */
+    #chart[data-book="pixel"] #logBody.cols .ent + .ent::before { top: 5px; }
+    /* the one you are following is bold: DotGothic16 has one weight, so each stroke is inked again one pixel over (stays sharp) */
+    #chart[data-book="pixel"] #logBody.cols .ent.on > b, #chart[data-book="pixel"] #logBody.cols .ent.on > small:not(.tracked), #chart[data-book="pixel"] #logBody.cols .ent.on > .r { text-shadow: 1px 0 0 currentColor; }
     #logBody .goal { margin: 6px 0 8px; }
     #logBody .mara { margin: 8px 0; padding-left: 12px; border-left: 3px solid rgba(42,22,10,.45); color: #43240c; break-inside: avoid; } #chart[data-book="pixel"] #logBody .mara span { display: block; font: 400 22px "Pirata One", serif !important; line-height: 1.1; }
     #chart[data-book="pixel"] #logBody.cols button.mini { background: rgba(255,244,208,.45); color: #1e0f05; border: 2px solid #2a160a; box-shadow: none; outline: 1px solid #2a160a; outline-offset: 2px; margin: 5px 4px 4px 3px; }

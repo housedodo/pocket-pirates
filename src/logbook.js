@@ -162,6 +162,7 @@ function pixelate(c, w, h) {
   c.putImageData(img, 0, 0);
 }
 const trackBtn = (state, id) => (state.tracked === id ? '<small class="tracked">&gt; following this one</small>' : `<button class="mini" data-track="${id}">Follow</button>`);
+const onIf = (state, id) => (state.tracked === id ? 'on' : '');   // the row you are following is written heavier
 const stars = (n) => (n < 0 ? '<small>remembered badly</small>' : pxi('star').repeat(Math.min(3, n)) + pxi('nostar').repeat(3 - Math.min(3, n)));   // below zero: words, not stars (systems/standing.js)
 /** the names of the waters, for the Ship's book (item 3); a note's `w` is stamped where it was taken down (stampNotes) */
 export const WATER_NAMES = { home: 'Home Sound', crown: 'Crown water', free: 'The Free Cays', reef: 'Reef water', lantern: 'Lantern water', drowned: 'The Drowned water', '': 'Earlier' };
@@ -288,19 +289,19 @@ export class Logbook {
       let html = '';
       const way = (x, z) => bearingName(x - ship.pos.x, z - ship.pos.z);   // which way only, never how far (owner, 2026-11-20: the direction was said once and then lost)
       const j = state.job, pg = state.passenger, far = (x, z) => { const dx = x - ship.pos.x, dz = z - ship.pos.z; return `${bearingName(dx, dz)} · ${this.d.eta ? this.d.eta(Math.hypot(dx, dz)) : Math.round(Math.hypot(dx, dz))}`; };
-      if (j) html += ent(`${pxi('letter')} ${j.item}`, `to ${j.toName} · ${way(j.x, j.z)}${j.due != null ? ` · by ${dueClock(j.due)}` : ''}`, `${j.reward}g`, '', trackBtn(state, 'job') + '<button class="mini" data-drop="job">Give it up</button>');
-      if (pg) html += ent(`${pxi('talk')} ${pg.name}`, `to ${pg.toName} · ${way(pg.x, pg.z)}`, `${pg.reward}g`, '', trackBtn(state, 'passenger') + '<button class="mini" data-drop="passenger">Give it up</button>');
+      if (j) html += ent(`${pxi('letter')} ${j.item}`, `to ${j.toName} · ${way(j.x, j.z)}${j.due != null ? ` · by ${dueClock(j.due)}` : ''}`, `${j.reward}g`, onIf(state, 'job'), trackBtn(state, 'job') + '<button class="mini" data-drop="job">Give it up</button>');
+      if (pg) html += ent(`${pxi('talk')} ${pg.name}`, `to ${pg.toName} · ${way(pg.x, pg.z)}`, `${pg.reward}g`, onIf(state, 'passenger'), trackBtn(state, 'passenger') + '<button class="mini" data-drop="passenger">Give it up</button>');
       for (const q of state.quests) {
         const need = questNeed(q), have = questProgress(q, state), done = have >= need;
         let where = `for ${q.giverName}`;
         if (q.type === 'crates' && !done) where = `search ${far(q.center.x, q.center.z)}`;
-        html += `<div class="ent ${done ? 'cur' : ''}"><b>${questIcon(q)} ${questTitle(q, dread)}</b><span class="r">${q.reward}g</span><small>${where}${done ? ' · ready to hand in' : ''} · ${have}/${need}</small><div class="acts">${trackBtn(state, q.id)}</div></div>`;
+        html += `<div class="ent ${done ? 'cur' : ''} ${onIf(state, q.id)}"><b>${questIcon(q)} ${questTitle(q, dread)}</b><span class="r">${q.reward}g</span><small>${where}${done ? ' · ready to hand in' : ''} · ${have}/${need}</small><div class="acts">${trackBtn(state, q.id)}</div></div>`;
       }
       if (html) right += kind('Errands') + html;
     }
     { // promises: the residents' stories under way (harbourlife.js), one line each
       const P = life.promises(state), wayTo = (id) => { if (!id) return ''; const [cx, cz] = id.split(',').map(Number), d = this.d.world.desc(cx, cz); return d ? ` · ${bearingName(d.x - ship.pos.x, d.z - ship.pos.z)}` : ''; };
-      if (P.length) right += kind('Promises') + P.map((p) => ent(`${pxi('ribbon')} ${p.who}`, `to ${p.to}${p.need ? ' ' + p.need : ''}${wayTo(p.toId)}${p.soon ? ' · not before tomorrow' : ''}${p.carry ? `<br>${p.carry}` : ''}`, '', '', trackBtn(state, 'p:' + p.key))).join('');
+      if (P.length) right += kind('Promises') + P.map((p) => ent(`${pxi('ribbon')} ${p.who}`, `to ${p.to}${p.need ? ' ' + p.need : ''}${wayTo(p.toId)}${p.soon ? ' · not before tomorrow' : ''}${p.carry ? `<br>${p.carry}` : ''}`, '', onIf(state, 'p:' + p.key), trackBtn(state, 'p:' + p.key))).join('');
     }
     right += partYard(kind, ent);   // the part you noted at a shipwright (ui/yardcards.js)
     const rumours = this.sec('riddles') ? ['', () => {}] : this.partRumours();
@@ -365,7 +366,7 @@ export class Logbook {
     let html = '';
     const rums = Object.values(state.rumoured).filter((r) => !r.found);
     if (rums.length) { html += kind('Heard about'); const pins = (state.story && state.story.pins) || []; for (const [i, r] of rums.entries()) { const dx = r.x - ship.pos.x, dz = r.z - ship.pos.z, on = pins.some((q) => q.on && q.x === r.x && q.z === r.z);
-      html += ent(r.name, `${bearingName(dx, dz)} \u00b7 ${this.d.eta ? this.d.eta(Math.hypot(dx, dz)) : Math.round(Math.hypot(dx, dz))} \u00b7 ${r.source || ''}`, '?', '', on ? '<small class="tracked">&gt; pinned</small>' : `<button class="mini" data-rpin="${i}">Pin</button>`); } }   // item 5: a rumour pinned to the HUD
+      html += ent(r.name, `${bearingName(dx, dz)} \u00b7 ${this.d.eta ? this.d.eta(Math.hypot(dx, dz)) : Math.round(Math.hypot(dx, dz))} \u00b7 ${r.source || ''}`, '?', on ? 'on' : '', on ? '<small class="tracked">&gt; pinned</small>' : `<button class="mini" data-rpin="${i}">Pin</button>`); } }   // item 5: a rumour pinned to the HUD
     return [html, () => {
     this.body.querySelectorAll('[data-rpin]').forEach((x) => x.addEventListener('click', () => { const r = rums[+x.dataset.rpin]; if (!r) return; const st = state.story, pins = st.pins || (st.pins = []);
       for (const q of pins) q.on = false; pins.push({ x: r.x, z: r.z, on: true, label: r.name }); if (pins.length > 6) pins.shift(); this.render(); }));
