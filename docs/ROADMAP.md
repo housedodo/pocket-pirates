@@ -34,7 +34,7 @@ movement on the water, whether three hitpoints is fair (one fire sinks a new shi
 ship prompts. Not refreshed for these changes: the artbooks.
 
 ## Next, in order
-1. The owner plays one fresh voyage to the hut and notes: minutes to the hut (target under 45), which of the three small wrong things were noticed, whether the second riddle trip is a chore.
+1. The owner plays one fresh voyage to the hut and notes: minutes to the hut (target under 45), which of the three small wrong things were noticed, whether hearing of and digging a second chest is a chore.
 2. The writer works through `docs/WRITER_TODO.txt`: the ending texts, Perrin's letters, the epilogues, the thread clue lines, the credits.
 2a. A real playtest of the regional rules: are the Crown deadlines fair, (the Drowned belt and the coral are off with the reefs, 2026-11-26: nothing to judge there until they return)
 3. Make the gentle ending findable: a rumour or a Mara line that points at the music at night.
@@ -134,6 +134,9 @@ ship prompts. Not refreshed for these changes: the artbooks.
 - [ ] Shipyard turntable labels name the wrong side of the ship (`ui/camera.js`, "port" shows starboard). The fix is in the same commit.
 
 - [ ] **The village tavern games** (owner, 2026-12-29: "remove ... for now"): bells, nets, skipping stone, kite, auction, coconut shy, lanterns, arm-wrestle (`localgames.js`, `LOCAL_GAMES_ON`). The festival days stay; bringing the games back needs a redraw in the tables' style.
+
+- [ ] **The one-time island caves** (larder, grotto, niche; owner, 2026-12-29: out "for now"). Code, scenes and rooms stay (`caves.js`,
+  `tables/deeps.js`); `CAVES_ON` in `core/config.js` brings them back. Dev Studio can still open the scenes.
 
 ## Risks to watch
 - **Scope:** the story is large. Cut side stories before cutting the ending.

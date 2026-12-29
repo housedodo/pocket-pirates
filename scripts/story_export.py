@@ -18,7 +18,7 @@ OUT = ROOT / 'docs' / 'STORY_MASTER.txt'
 CODES = {  # source file -> (ID code, what it holds)
     'objectives.js': ('OBJ', 'chapters, Mara, goal text and hints'),
     'passengers.js': ('PAS', 'passenger talk and Mara banter'),
-    'lore.js': ('LORE', 'bottle notes, rumours, names, riddles'),
+    'lore.js': ('LORE', 'bottle notes, rumours, names'),
     'greetings.js': ('GRT', 'what harbour folk say in the tavern'),
     'places.js': ('PLC', 'the seven hand-made islands: what you find ashore'),
     'secrets.js': ('SEC', 'world hints: the Kestrel, camps, watchers, birds'),
@@ -353,7 +353,7 @@ THE RULES OF TELLING [BUILT]
   B2  The Lady never speaks. She may be seen (2026-11-13): a chair in the dark, a nod, a pen. The word Lady is never written in the game.
   B3  Never resolve a storyline casually. Every thread is recorded and can be picked up later.
   B4  HUD text stays minimal. Writing is short. A line is one idea.
-  B5  No handholding: nothing is marked right or wrong; riddles, rumours and notes are a memory aid.
+  B5  No handholding: nothing is marked right or wrong; rumours and notes are a memory aid.
   B6  The world remembers: what you do in one harbour is gossiped about in the next.
   B7  The bright version and the wrong version of a place share a skeleton; dread swaps the details, not the place.
   B8  Mara is cheerful (her real name is Mara). Her village comes back to her a piece at a time during the voyage; she never
@@ -388,9 +388,9 @@ C-001 MARA, first mate [BUILT]
   Lines     OBJ (goals), MAIN (remarks), PAS (banter), THR/TMOD (threads).  Your edits:  (empty)
 
 C-002 OLD PERRIN [BUILT as letters only]
-  Role      the cartographer who never left port. His letters give the first riddles; his chart is drawn as if from below the water.
+  Role      the cartographer who never left port. His letters give the first rumour; his chart is drawn as if from below the water.
   Voice     dry, precise, a little smug. Never met in person.
-  Hooks     he once visited the hut [IDEA]; his riddles describe shores he could not have seen.   Your edits:  (empty)
+  Hooks     he once visited the hut [IDEA]; he has heard of chests he could not have heard of.   Your edits:  (empty)
 
 C-003 THE LADY IN THE HUT [BUILT, never speaks; may be seen]
   Role      throws the d20 to keep the Eye asleep, writes every low roll in a ledger.
@@ -492,7 +492,6 @@ have to go there to find them. Everything marked [EMPTY] is a slot for you.
 
 F1 HOW A PLACE CAN BE FOUND (pick one for each slot)
   rumour        bought at a tavern (40g), may be false (about 1 in 3)       [BUILT]
-  riddle        carved on a treasure arch; some arches hold only half        [BUILT]
   bottle        message in a bottle that drifts near you                     [BUILT]
   chart note    a local chart bought on a board (30g)                        [BUILT]
   letter        Perrin's letters at Tama                                     [BUILT]
@@ -660,7 +659,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
   The die             one bone d20 for hut, haggling, encounter cards and dig quality; it darkens with days at sea and dread.
                       The day after a throw: dread and prices shift (20 pulls it down, 1 pushes it up). Text: HUT, TAB, GRT.
   Rumours             bought at taverns; about 1 in 3 false; some lead somewhere stranger. Text: LORE, MAIN.
-  Riddles and arches  treasure arches with sunrise/sunset/pole star/lone palm; half riddles. Text: LORE, DIG.
+                      A chest is known of by rumour only: a letter, a tavern, a passing ship.
   Letters and bottles Perrin's letters (picked up at the Tama board); bottle notes drift by; the second hut bottle names your first throw.
   Passengers          pay for passage and talk on the way; text: PAS.
   Crew                hired hands with wishes; castaways join free; they leave after 3-5 days.

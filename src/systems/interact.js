@@ -32,7 +32,7 @@ import { TREASURE_TIERS, rollCheck } from '../tabletop.js';
 import { boatStatus } from '../traffic.js';
 import { $, harbourEl, promptFill } from '../ui/dom.js';
 import { shipwrightLine } from '../upgrades.js';
-import { angleDiff, hash2, mulberry32 } from '../util.js';
+import { hash2, mulberry32 } from '../util.js';
 import { isFestival, isLanternNight, isMarketDay, nightKey, waterAt } from './calendar.js';
 import { mendSails, oilOn } from './storybeats.js';
 import { letterRumour, placeRumour } from './perrin.js';
@@ -116,7 +116,7 @@ export function getInteract() {
   const lmI = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16);
   if (lmI && lmI.desc.lm && !((lmI.desc.lm === 'teo' || lmI.desc.lm === 'ilse') && quietAt(lmI.desc))) return { kind: 'landmark', key: 'lm' + lmI.desc.id, isl: lmI };
   const isl = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16, ['treasure']);
-  if (isl) return { kind: isl.desc.type, key: isl.desc.id, isl };
+  if (isl && (isl.dug || state.rumoured[isl.desc.id])) return { kind: isl.desc.type, key: isl.desc.id, isl };   // a chest is known of by rumour, or it is just an island
   if (G.sea.nearWreck) return { kind: 'wreck', key: G.sea.nearWreck.o.id, o: G.sea.nearWreck.o };
   if (state.sailsTorn && state.patchKits > 0) return { kind: 'patch', key: 'patch' };   // anywhere at sea: patch the sail with a kit (above fruit and hails, G-13)
   { const ra = raceHere(); if (ra) return ra; }   // at the regatta's start line: E to race (race.js, owner 2026-11-19)
@@ -289,12 +289,7 @@ function doInteract(tg) {
     G.audio.play('harbour');
   } else if (tg.kind === 'treasure' && !tg.isl.dug && !rt.dig) {
     const d = tg.isl.desc;
-    if (!state.riddles[d.id]) {
-      rt.dig = { key: tg.key, t: 0, label: 'Reading the inscription...', need: 2.2, done: () => { G.readArch(d); G.objectives.remark('riddle'); } };
-      G.audio.play('dig');
-    } else if (state.halves[d.id]) {
-      mara('halfRiddle');
-    } else if (rt.digFix > rt.tNow) {
+    if (rt.digFix > rt.tNow) {
       nope();
     } else {
       // what the chest holds is settled when it is struck (the reveal shows it) and paid when the dig is done (finds.js: about two in five hold one thing besides coin)
@@ -306,12 +301,6 @@ function doInteract(tg) {
         return { first, loot, find: rollFind({ world: G.world, d, region: regionAt(G.ship.pos.x, G.ship.pos.z, state.seed), dark: loot.dark, first }) };
       })());
       rt.dig = { key: tg.key, t: 0, mini: true, label: 'Digging...', need: 1, done: () => {
-        const ang = Math.atan2(G.ship.pos.z - d.z, G.ship.pos.x - d.x);
-        if (Math.abs(angleDiff(ang, d.puzzle.angle)) > 0.85) {
-          state.attempts[d.id] = (state.attempts[d.id] || 0) + 1;
-          mara('wrongShore');
-          return;
-        }
         const { first, loot, find } = getPlan();
         const land = (tier) => {
           loot.value = Math.round(loot.value * G.ship.mods.lootMul * (tier ? tier.mult : 1));
@@ -323,28 +312,20 @@ function doInteract(tg) {
           G.audio.play('treasure');
           if (find) setTimeout(() => { const say = find.apply(); if (say) chip('star', find.name); }, 1500);   // under the coins: the one find (finds.js)
         };
-        state.dug.add(d.id); tg.isl.setDug(true);   // claimed now, so the throw cannot be started twice
+        state.dug.add(d.id); tg.isl.setDug(true); if (state.rumoured[d.id]) state.rumoured[d.id].found = true;   // claimed now, so the throw cannot be started twice
         if (first) land(null); else rollCheck(state, { label: 'The chest: how good a find?', kind: 'luck', dark: loot.dark, tiers: TREASURE_TIERS, treasure: true, attempts: state.attempts[d.id] || 0 }, (ok, n, total, tier) => land(tier));
       } };
-      { // probing the shore (digging.js), only on the right shore: a wrong shore is a short dig that finds sand, as before
-        const right = Math.abs(angleDiff(Math.atan2(G.ship.pos.z - d.z, G.ship.pos.x - d.x), d.puzzle.angle)) <= 0.85;
-        if (!right) { rt.dig.mini = false; rt.dig.need = 2.2; }
-        else {
-          const first = d.id === '1,-1', tools = (1 - G.ship.mods.digTime) * 6 + (state.buffs.dig > 0 ? 2 : 0);   // the first treasure (tutorial) is kinder; better tools, more digs before the tide
-          const beach = first ? 'sand' : ['sand', 'shingle', 'dune', 'mud'][Math.abs(hash2(d.seed, 41, 3)) % 4];   // every treasure isle has its own kind of beach (digging.js BEACHES)
-          const pa = d.puzzle.angle, ox = Math.cos(pa), oz = Math.sin(pa), rx = Math.sin(pa), rz = -Math.cos(pa);   // the beach: o out to sea, r along it
-          const sun = () => { const sx = -Math.sin(tod.sunAz), sz = Math.cos(tod.sunAz); return { elev: tod.sunElev, gx: sx * rx + sz * rz, gy: sx * ox + sz * oz, dim: 1 - 0.75 * Math.max(G.weather.cloud || 0, G.weather.rain || 0) }; };   // the arch's shadow on the sand, from where the sun is now
-          const noon = d.puzzle.shadow ? { elev: Math.max(0.3, rt.sunScale), gx: rz, gy: oz } : null;
-          const predug = !first && !state.story.predug && state.stats.treasures >= 1;   // the second chest: one hole is there already, over the chest (once)
-          if (predug) state.story.predug = 1;
-          G.digGame.start({ cols: 8, rows: 5, beach, sun, noon, predug, look: first ? 0 : chestLook(d), chestSeed: Math.abs(hash2(d.seed, 59, 11)) % 100000,
-            reveal: () => { const p = getPlan(); return { title: `${p.loot.name}.`, say: p.find ? `${p.find.name}. ${p.find.say}` : '', icon: p.find ? p.find.icon : 'gold', dark: !!(p.loot.dark || (p.find && p.find.dark)) }; }, dread: d.dread, digs: Math.round((first ? 13 : 10) + tools - (d.dread > 0.5 ? 1 : 0)), stones: first ? 2 : 3 + (d.dread > 0.4 ? 1 : 0), lie: d.dread > 0.5 ? 0.3 : 0,
-            onDone: () => { const done = rt.dig && rt.dig.done; rt.dig = null; if (done) done(); if (predug && G.digGame.preFound) markSeen(state, 'CL-H3-hole'); if (predug && G.digGame.preFound) after(3, () => G.objectives.say('Somebody dug here first, and stopped a spade short. Lucky us.')); },
-            onFail: (why) => { rt.dig = null; rt.digFix = rt.tNow + 6; rt.digFixWhy = why; state.attempts[d.id] = (state.attempts[d.id] || 0) + 1;
-              if (why === 'leave') return;   // the crew packed up (G-10): a failed dig, without a word
-              } });
-        }
-      }
+      // probing the shore (digging.js), from whichever side she lies
+      const first = d.id === '1,-1', tools = (1 - G.ship.mods.digTime) * 6 + (state.buffs.dig > 0 ? 2 : 0);   // the first treasure (tutorial) is kinder; better tools, more digs before the tide
+      const beach = first ? 'sand' : ['sand', 'shingle', 'dune', 'mud'][Math.abs(hash2(d.seed, 41, 3)) % 4];   // every treasure isle has its own kind of beach (digging.js BEACHES)
+      const predug = !first && !state.story.predug && state.stats.treasures >= 1;   // the second chest: one hole is there already, over the chest (once)
+      if (predug) state.story.predug = 1;
+      G.digGame.start({ cols: 8, rows: 5, beach, predug, look: first ? 0 : chestLook(d), chestSeed: Math.abs(hash2(d.seed, 59, 11)) % 100000,
+        reveal: () => { const p = getPlan(); return { title: `${p.loot.name}.`, say: p.find ? `${p.find.name}. ${p.find.say}` : '', icon: p.find ? p.find.icon : 'gold', dark: !!(p.loot.dark || (p.find && p.find.dark)) }; }, dread: d.dread, digs: Math.round((first ? 13 : 10) + tools - (d.dread > 0.5 ? 1 : 0)), stones: first ? 2 : 3 + (d.dread > 0.4 ? 1 : 0), lie: d.dread > 0.5 ? 0.3 : 0,
+        onDone: () => { const done = rt.dig && rt.dig.done; rt.dig = null; if (done) done(); if (predug && G.digGame.preFound) markSeen(state, 'CL-H3-hole'); if (predug && G.digGame.preFound) after(3, () => G.objectives.say('Somebody dug here first, and stopped a spade short. Lucky us.')); },
+        onFail: (why) => { rt.dig = null; rt.digFix = rt.tNow + 6; rt.digFixWhy = why; state.attempts[d.id] = (state.attempts[d.id] || 0) + 1;
+          if (why === 'leave') return;   // the crew packed up (G-10): a failed dig, without a word
+          } });
       G.audio.play('dig');
     }
   } else if (tg.kind === 'leviathan') { leviathanCast(tg.id);

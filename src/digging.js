@@ -1,4 +1,4 @@
-// Digging for treasure: probing the shore. The riddle got you to the right shore, not the right spot.
+// Digging for treasure: probing the shore. A rumour got you to the island, not to the spot.
 // The beach is a grid of squares; dig one (click it, or arrows / WASD and E / Space) and the shore tells you where the chest is.
 // Hidden stones crack the shovel, and the tide creeps up the beach with every dig. It fails when the tide floods the beach before
 // you find it, or when two stones break the shovel; the crew then digs out and you can try again (a new beach, the chest somewhere else).
@@ -9,10 +9,7 @@
 //   dune     bearing   every hole shows, in a drag mark, which way the chest lies; the wind fills your oldest hole back in, and its mark is lost
 //   mud      bearing   the same marks; no tide, a little more time, but the mud swallows a square next to your holes after each dig
 // The view is drawn as the tavern tables are (tables/digscene.js; owner, 2026-12-29): a low-poly strip of beach from above, the island at
-// the top, the sea at the bottom, ink and dither. The treasure arch stands at the top of the beach and its shadow lies across the sand:
-// from the sun's place in the sky right now (o.sun()), so it is long and slanting in the morning, short at noon, gone at night. On some
-// isles the riddle says the arch points at noon: there the chest lies under the tip of the shadow of its top at noon (o.noon), and only
-// then does the shadow say so.
+// the top, the sea at the bottom, ink and dither.
 // When the chest is struck it is not paid out at once: the eye goes down to it, the chest comes up out of the sand, its lid opens and the
 // find rises out of it (REVEAL_T seconds). A key or a click after REVEAL_FREE skips the rest.
 import { state } from './core/state.js';
@@ -22,7 +19,6 @@ import * as View from './tables/digscene.js';
 import * as Room from './tables/scene.js';
 export const BEACH_TIP_TIMES = 2;   // a beach's rules are told the first times it is met, then the beach speaks for itself (G-21)
 export const REVEAL_T = 3.3, REVEAL_FREE = 1.9;
-const ARCH_H = 6;   // the arch's height in squares (for its shadow)
 const LEAVE_HOLD = 1.2;   // seconds on the Leave button, as E held (interact.js DIG_LEAVE_HOLD)
 const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];   // eight bearings, in screen squares (y grows toward the sea)
 export const BEACHES = {
@@ -65,19 +61,6 @@ export class DigGame {
     if (this.beach === 'shingle') o = this.o = { ...o, stones: o.stones + 3 };
     if (this.beach === 'mud') o = this.o = { ...o, digs: o.digs + 3 };
     this.chest = [Math.floor(Math.random() * this.cols), Math.floor(Math.random() * this.rows)];
-    // the arch stands just above the beach; on a noon-shadow isle it is placed so the noon shadow of its top falls on the chest
-    this.arch = { x: 1.5 + Math.random() * (this.cols - 3), y: -0.8 }; this.archH = ARCH_H;
-    if (o.noon) {
-      // a low sun throws a long shadow: if the tip would run off the beach, this arch is simply shorter
-      let L = this.archH / Math.tan(o.noon.elev);
-      if (this.arch.y + o.noon.gy * L > this.rows - 0.5) { this.archH = (this.rows - 0.5 - this.arch.y) * Math.tan(o.noon.elev) / o.noon.gy; L = this.archH / Math.tan(o.noon.elev); }
-      if (Math.abs(o.noon.gx) * L > this.cols - 1.4) { this.archH = (this.cols - 1.4) / Math.abs(o.noon.gx) * Math.tan(o.noon.elev); L = this.archH / Math.tan(o.noon.elev); }   // ...and not so long sideways that the arch would leave the beach
-      const tipY = this.arch.y + o.noon.gy * L, cy = Math.max(0, Math.min(this.rows - 1, Math.floor(tipY)));
-      const dx = o.noon.gx * L, lo = Math.max(0, Math.ceil(0.1 + dx)), hi = Math.min(this.cols - 1, Math.floor(this.cols - 1.1 + dx));   // columns whose arch still stands on the beach
-      const want = lo + Math.floor(Math.random() * (hi - lo + 1));
-      this.arch.x = want + 0.5 - dx;
-      this.chest = [Math.max(0, Math.min(this.cols - 1, Math.floor(this.arch.x + o.noon.gx * L))), cy];
-    }
     this.cells = Array.from({ length: this.cols * this.rows }, () => ({ dug: false, stone: false, sunk: false, lie: Math.random() < (o.lie || 0), t: 0, dir: 0 }));
     for (let s = 0; s < o.stones;) { const i = Math.floor(Math.random() * this.cells.length); if (i !== this.chest[1] * this.cols + this.chest[0] && !this.cells[i].stone) { this.cells[i].stone = true; s++; } }
     this.pre = o.predug ? this.chest[1] * this.cols + this.chest[0] : -1; this.preFound = false;   // a hole somebody left, over the chest

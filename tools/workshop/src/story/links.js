@@ -13,7 +13,7 @@
 // Nothing here is new story. If the game changes, change it here too.
 
 export const PARTS = [
-  { id: 0, name: 'I  Sea legs' }, { id: 1, name: "II  Perrin's riddle" }, { id: 2, name: 'III  Working waters' }, { id: 3, name: 'IV  Check my chart' },
+  { id: 0, name: 'I  Sea legs' }, { id: 1, name: "II  Perrin's rumour" }, { id: 2, name: 'III  Working waters' }, { id: 3, name: 'IV  Check my chart' },
   { id: 4, name: 'V  Strange notes' }, { id: 5, name: 'VI  The hut' }, { id: 6, name: 'After the first throw' }, { id: 7, name: 'Past the fog wall' },
   { id: 8, name: 'The Table' }, { id: 9, name: 'Endings' },
 ];

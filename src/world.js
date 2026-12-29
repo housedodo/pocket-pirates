@@ -228,9 +228,7 @@ export function describeCell(cx, cz, seed, F = FORCED) {
   form(desc, cx, cz, seed); if (desc.heskLight) desc.form = null;   // its outline: dune, spit, twin peaks, low canopy, mesa, sea arch (isleforms.js)
   if (desc.form === 'twin' && desc.r > r0) { desc.H += H0 - H1; desc.r = r0; }   // two peaks on a grown jungle went past the triangle budget (isle_checks): they keep the size they rolled
   if (type === 'treasure') {
-    desc.puzzle = makePuzzle(mulberry32(hash2(cx, cz, seed + 31)), name, dread);
-    // some beaches face so that the arch's noon shadow falls across them: there the chest lies under its tip (digging.js)
-    if (key !== '1,-1' && Math.sin(desc.puzzle.angle) > 0.2) { desc.puzzle.shadow = true; desc.puzzle.text += ' At noon, the arch points.'; }
+    desc.puzzle = makePuzzle(mulberry32(hash2(cx, cz, seed + 31)));
   }
   if (seed === NAMED_SEED && Object.hasOwn(HANDLAID, key) && F === FORCED) shapeHandLaid(desc, key);   // a harbour laid by hand (handlaid.js)
   if (desc.festival == null) desc.festival = hash2(cx, cz, seed + 910) % 7;   // every place keeps a festival day, also harbours made from another kind of cell (the named places): none prints "on undefined" (2026-12-02)
@@ -1507,15 +1505,8 @@ function decorate(d, rng, A, B, D, extra) {
       palms(5 + Math.floor(rng() * 3), 0.2, 0.9, 0.7, 0.9);
       bushes(3);
       rocks(3, 0.5, 1.0);
-      // ruined arch
-      const ap = spot(d, rng, 0.0, 0.25, 1.0, 40) || [0, terrainHeight(d, 0, 0), 0, 0];
-      A.push(ap[0], ap[1] - 0.2, ap[2], rng() * 3);
-      A.box(-1.5, 0, 0, 0.9, 3.4, 0.9, '#ffffff', TILE.stone);
-      A.box(1.5, 0, 0, 0.9, 2.4, 0.9, '#ffffff', TILE.stone);
-      A.box(-0.4, 3.2, 0, 3.6, 0.7, 0.9, '#ffffff', TILE.stone);
-      A.pop();
-      if (DSTYLE === 'wrong') { D.push(ap[0], ap[1] - 0.2, ap[2], 0); D.box(0, 0, 0.1, 0.9, 1.2, 0.9, '#ffffff', TILE.void); D.pop(); }
-      // the chest's hiding place is decided by the island's riddle (see lore.makePuzzle)
+      spot(d, rng, 0.0, 0.25, 1.0, 40); rng();   // (the draws of the inscribed arch that stood here, so nothing after it moves)
+      // the shore the chest lies on (lore.makePuzzle)
       {
         const pz = d.puzzle;
         let place = null;

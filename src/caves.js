@@ -1,3 +1,4 @@
+import { CAVES_ON } from './core/config.js';
 import * as THREE from 'three';
 import { Builder } from './builder.js';
 import { TILE } from './textures.js';
@@ -162,6 +163,7 @@ export class Caves {
   done(id) { return !!(this.state.story.caves && this.state.story.caves[id]); }
   /** call every frame: keeps meshes for sites within reach, drops the rest */
   update(dt, ship, enabled) {
+    if (!CAVES_ON) return;   // no mouth on any island, so nothing to enter
     for (let i = this.sinking.length - 1; i >= 0; i--) {   // a visited cave: the tide closes over the mouth
       const s = this.sinking[i]; s.t += dt; s.m.position.y = s.y0 - s.t * 0.9; s.m.rotation.z = Math.sin(s.t * 3) * 0.01;
       if (s.t > 5) { this.scene.remove(s.m); s.m.geometry.dispose(); this.sinking.splice(i, 1); }

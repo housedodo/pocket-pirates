@@ -97,7 +97,7 @@ export function rollFind({ world, d, region, dark, first, force }) {   // force:
   }
   if (kind === 'oddity') {
     const left = notYet(Object.keys(ODDITIES)), id = pick(left.length ? left : Object.keys(ODDITIES));
-    return { kind, icon: 'jar', name: CHEST[id].name, say: 'It was not in the riddle.', dark: true, apply: () => { chestAdd(id, 'a buried chest'); return ''; } };
+    return { kind, icon: 'jar', name: CHEST[id].name, say: 'Nobody said anything about this.', dark: true, apply: () => { chestAdd(id, 'a buried chest'); return ''; } };
   }
   // cache
   if (Math.random() < 0.5) return { kind, icon: 'cache', name: 'A flask of lamp oil', say: 'Waxed shut.', apply: () => { state.oil = Math.min(oilCap(state.upgrades), state.oil + 30); return 'The lamp is topped up.'; } };

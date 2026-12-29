@@ -45,8 +45,8 @@ export function makeJob(world, from, serial, maxDist = 750) {
 }
 
 export function findRumour(world, from, state) {
-  const list = nearby(world, from.x, from.z, 30, 520, 'treasure')
-    .filter((o) => !state.discovered[o.d.id] && !state.rumoured[o.d.id] && !state.dug.has(o.d.id));
+  const list = nearby(world, from.x, from.z, 30, 900, 'treasure')   // talk carries far: it is the only way to hear of a chest
+    .filter((o) => !state.rumoured[o.d.id] && !state.dug.has(o.d.id));   // seen or not: a chest is only known of by rumour
   list.sort((a, b) => a.dist - b.dist);
   return list.length ? list[0] : null;
 }

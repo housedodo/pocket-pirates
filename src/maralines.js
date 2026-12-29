@@ -70,8 +70,6 @@ export const MARA_TELLS = {
   counting: 'I counted us again, Captain. I keep getting one too many.',
   oar: 'Somebody has scratched a twenty on this oar. For luck?',
   // ---- digging and fishing
-  wrongShore: 'Only sand and crabs. Read me the riddle again, Captain?',
-  halfRiddle: 'Half a riddle is half a beach, Captain. The rest is on another arch.',
   oldHook: 'There is a hook in it already. Bronze. The line was cut clean.',
   brightFish: 'It does not smell of anything, Captain. Fish smell of something.',
   stillLine: 'The line is still going down, Captain.',

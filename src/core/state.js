@@ -20,8 +20,6 @@ export const state = {
   collected: new Set((saved && saved.collected) || []),
   notes: (saved && saved.notes) || [],
   board: (saved && saved.board) || { pos: {}, ties: [], note: '', guess: [] },
-  halves: (saved && saved.halves) || {},   // arches that hold only half a riddle: isle id -> the isle with the other half
-  frags: (saved && saved.frags) || {},
   rumoured: (saved && saved.rumoured) || {},
   rep: (saved && saved.rep) || {},
   job: (saved && saved.job) || null,
@@ -43,7 +41,7 @@ export const state = {
   patchKits: saved && saved.patchKits != null ? saved.patchKits : 1,   // sail patch kits in the hold (one to start with)
   custom: Object.assign({}, DEFAULT_CUSTOM, (saved && saved.custom) || {}),
   owned: new Set((saved && saved.owned) || []),
-  riddles: (saved && saved.riddles) || {},
+  riddles: (saved && saved.riddles) || {},   // only read from an old save and turned into rumours (main.js); never written
   attempts: (saved && saved.attempts) || {},
   catch: (saved && saved.catch) || [],
   fishLog: (saved && saved.fishLog) || {},

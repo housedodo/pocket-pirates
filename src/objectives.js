@@ -14,7 +14,7 @@ const HOME_ISLE = '1,-1'; // Hollow Cay Galen, the starter treasure isle
 // fog wall back (GATES). Goals are nudges from Mara, never markers: no handholding.
 export const CHAPTERS = [
   { n: 'I', title: 'Sea legs', act: 'Fair winds' },
-  { n: 'II', title: "Perrin's riddle", act: 'Fair winds' },
+  { n: 'II', title: "Perrin's rumour", act: 'Fair winds' },
   { n: 'III', title: 'Working waters', act: 'Fair winds' },
   { n: 'IV', title: 'Check my chart', act: 'Loose talk' },
   { n: 'V', title: 'Strange notes', act: 'Loose talk' },
@@ -45,16 +45,16 @@ export const MAIN_GOALS = [
     outro: (c) => (c.state.story.letterP1 === 'taken' ? [] : ['Old Perrin left something for you with the harbourmaster.']),
     hints: ['Tama is the island with the lighthouse and the long wooden pier.', 'Sail right up to the end of the pier, then press E.'],
     check: (c) => c.state.stats.harbours >= 1,
-    onDone: (c) => { c.state.story.letterP1 = c.state.story.letterP1 || 'wait'; },   // Perrin's riddle waits at the Tama board as a letter; the player takes it
+    onDone: (c) => { c.state.story.letterP1 = c.state.story.letterP1 || 'wait'; },   // Perrin's rumour waits at the Tama board as a letter; the player takes it
   },
   {
-    id: 'dig', ch: 1, title: 'Follow the riddle', reward: 36,
-    text: 'Perrin\'s riddle is in your orders (M). Find the right shore of Hollow Cay Galen and dig.',
+    id: 'dig', ch: 1, title: 'Follow the rumour', reward: 36,
+    text: 'Perrin\'s rumour is marked on your chart (M). Sail to Hollow Cay Galen and dig.',
     // if the letter is already taken and read, she does not tell the player to fetch it
-    intro: (c) => (c.state.story.letterP1 === 'taken' ? ['Now to find the shore that riddle means. Press E there: we drop anchor and dig.']
-      : ['Perrin left you a letter with the harbourmaster: take it at the Board sign in Tama.', 'Then find the shore its riddle means and press E there: we drop anchor and dig.']),
+    intro: (c) => (c.state.story.letterP1 === 'taken' ? ['It is marked on your chart. Press E at its shore: we drop anchor and dig.']
+      : ['Perrin left you a letter with the harbourmaster: take it at the Board sign in Tama.', 'Then sail to where he says and press E at the shore: we drop anchor and dig.']),
     outro: ['Ha! Treasure! A captain with gold in the hold is a captain with options.'],
-    hints: ['Take Perrin\'s letter at the Tama Board sign first (the little letter icon). The riddle is then in your orders (M). Sunrise is east, sunset is west.', 'On the right shore, dig squares (click, or arrows and E): darker, wetter sand means the chest is close. The sand slides back with every dig, and two stones break the shovel.'],
+    hints: ['Take Perrin\'s letter at the Tama Board sign first (the little letter icon). The isle is then marked on your chart (M).', 'On the isle, dig squares (click, or arrows and E): darker, wetter sand means the chest is close. The sand slides back with every dig, and two stones break the shovel.'],
     check: (c) => c.state.dug.has(HOME_ISLE),
     tab: 'board', mark: ['takeLetter'],
   },
@@ -149,12 +149,12 @@ export const MAIN_GOALS = [
     check: (c) => { const k = c.state.story.check; if (!k) return false; if (k.letter) return !!k.handed; return Math.hypot(c.ship.pos.x - k.x, c.ship.pos.z - k.z) < k.r + 40 && c.ship.speed < 3; },   // (an old save may still be checking the island)
   },
   {
-    id: 'riddle2', ch: 3, title: 'Riddle me this', reward: 30,
-    where: 'Any isle with a stone arch',   // the slip's second line when the goal has no single place
-    text: 'Find another treasure isle. Study the arch (E), then dig the shore its riddle describes.',
-    intro: ['Every treasure isle has an arch. Study it with E and it tells you where the chest sleeps.'],
+    id: 'riddle2', ch: 3, title: 'Word gets round', reward: 30,
+    where: 'Ask in a tavern',   // the slip's second line when the goal has no single place
+    text: 'Hear of another chest (a tavern, a passing ship), then sail there and dig.',
+    intro: ['Where there is one chest there are others. Sailors talk, mostly in taverns.'],
     outro: ['Two chests! Perrin would be insufferable.'],
-    hints: ['Treasure isles show a stone arch on the chart. Press E at its shore to read it, then read the riddle in the log.', 'Sunrise is east, sunset is west.'],
+    hints: ['Somebody in a harbour tavern sells talk of buried treasure. What you buy is marked on your chart.', 'Press E at the shore of the marked isle to dig.'],
     check: (c) => (c.state.stats.solved || 0) >= 2,
   },
   {
@@ -344,7 +344,6 @@ export const REMARKS = {
   sight_mangrove: ['Mangroves. Mind the roots, Captain, they grab keels.'],
   sight_harbour: ['A village! Fresh bread, gossip and somewhere to sleep.'],
   rested: ['Morning, Captain! Fresh bread, fresh wind. The hull is patched, too.'],
-  riddle: ['Every treasure isle has an arch with an inscription. Study it with E and it will tell you where the chest sleeps.'],
 };
 
 export class Mate {
@@ -434,7 +433,7 @@ export class Objectives {
 
   remark(key, dread = 0) {
     // until the tutorial is well under way Mara only speaks about the quest in hand: the remarks tied to a goal's mechanic come through, the rest wait
-    const MECH = ['riddle', 'crew', 'raider', 'noammo', 'notarget', 'lowhp', 'broadside', 'stormpay', 'gate'];
+    const MECH = ['crew', 'raider', 'noammo', 'notarget', 'lowhp', 'broadside', 'stormpay', 'gate'];
     if (this.d.quiet && this.d.quiet()) return;
     if (this.mate.hush && this.mate.hush()) return;   // kept for later, not lost
     if (this.d.later && !this.d.later() && !MECH.includes(key)) return;

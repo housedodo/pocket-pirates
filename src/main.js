@@ -249,7 +249,6 @@ Object.defineProperties(G, {
   openCave: { get: () => openCave },
   openTable: { get: () => openTable },
   petOffer: { get: () => petOffer },
-  readArch: { get: () => readArch },
   secretFound: { get: () => secretFound },
   secrets: { get: () => secrets },
   taleAt: { get: () => taleAt },
@@ -261,6 +260,9 @@ Object.defineProperties(G, {
 // ---------------------------------------------------------------- renderer & scene (core/engine.js)
 setDecorDay(state.dayN); rt.decorDay = state.dayN;   // the Reef's shoals as they lie today (regiondecor.js)
 const world = new World(scene, state.seed, state.dug);
+// an old save's riddles (there are none any more): each chest it was told of is a rumour; a chest not yet dug stays marked
+for (const id of Object.keys(state.riddles)) { const [cx, cz] = id.split(',').map(Number), d = world.desc(cx, cz); if (d && d.type === 'treasure') state.rumoured[id] = state.rumoured[id] || { name: d.name, x: Math.round(d.x), z: Math.round(d.z), source: 'an old note', found: false }; }
+for (const [id, r] of Object.entries(state.rumoured)) { const [cx, cz] = id.split(',').map(Number); if (Number.isInteger(cx) && Number.isInteger(cz)) { const d = world.desc(cx, cz); if (d && d.type === 'treasure') r.found = state.dug.has(id); } }
 world.darkOf = (d, dark) => darkOf(d, dark, DARK_THRESHOLD);   // each island turns dark at its own dread (systems/uncanny.js)
 world.lampDone = (id) => !!state.story.lampsOut?.[id]; world.lampDoneSet = (id) => { (state.story.lampsOut ||= {})[id] = 1; };   // the lonely lamps go out once (world.js lonelyLamp)
 setLampRule((d) => lampDead(state, d, nightKey()));   // the Lantern Guild's dead lights (regions.js)
@@ -392,22 +394,17 @@ sea.onEvent = (e) => {
 };
 
 // ---------------------------------------------------------------- goals, fishing
-// A riddle handed over by someone. Only the tutorial riddle (reveal = true) says which island it is and marks it on the chart;
-// every later riddle is just the words: working out where it points is the player's job.
-function giveMap(id, from, reveal = false, quiet = false) {
+// A chest heard of from somebody: a mark on the chart. Nothing else gives one away (owner, 2026-12-29: no inscriptions).
+function giveMap(id, from) {
   const [cx, cz] = id.split(',').map(Number), d = world.desc(cx, cz);
   if (!d || !d.puzzle) return;
-  state.riddles[id] = d.puzzle.text;
-  if (reveal) {
-    state.rumoured[id] = state.rumoured[id] || { name: d.name, x: Math.round(d.x), z: Math.round(d.z), source: from, found: false };
-    if (!quiet) chip('pin', d.name);
-  } else chip('page');
+  state.rumoured[id] = state.rumoured[id] || { name: d.name, x: Math.round(d.x), z: Math.round(d.z), source: from, found: false };
 }
 // ---- autosave
 function saveData(raw = false) {   // the voyage as the save keeps it (also copied aside on arriving at the Table: systems/endgame.js); raw: always (the Dev Studio's snapshots)
   if (!raw && ((params.get('fresh') && !session.sandbox) || session.noSave || PINNED)) return null;   // ?seed, ?x, ?z or ?time: the stored voyage is not this one
   trimState();
-  return { seed: state.seed, gold: state.gold, dug: [...state.dug], discovered: state.discovered, loot: state.loot, upgrades: state.upgrades, collected: [...state.collected], notes: state.notes, board: state.board, halves: state.halves, frags: state.frags, rumoured: state.rumoured, rep: state.rep, job: state.job, serial: state.serial, sectorsSeen: state.sectorsSeen, jobHistory: state.jobHistory, buffs: state.buffs, stats: state.stats, quests: state.quests, fruit: state.fruit, harvest: state.harvest, dayN: state.dayN, greet: state.greet, charts: state.charts, hp: state.hp, ammo: state.ammo, oil: state.oil, sailsTorn: state.sailsTorn, patchKits: state.patchKits, custom: state.custom, owned: [...state.owned], riddles: state.riddles, attempts: state.attempts, catch: state.catch, fishLog: state.fishLog, fishHeard: state.fishHeard, fishAsk: state.fishAsk, hut: state.hut, passenger: state.passenger, story: state.story, crew: state.crew, cardsSeen: state.cardsSeen, haggle: state.haggle, tracked: state.tracked, life: state.life, goals: state.goals, hints: state.hints, time: state.time, windT: wind.t, pos: savePos() };
+  return { seed: state.seed, gold: state.gold, dug: [...state.dug], discovered: state.discovered, loot: state.loot, upgrades: state.upgrades, collected: [...state.collected], notes: state.notes, board: state.board, rumoured: state.rumoured, rep: state.rep, job: state.job, serial: state.serial, sectorsSeen: state.sectorsSeen, jobHistory: state.jobHistory, buffs: state.buffs, stats: state.stats, quests: state.quests, fruit: state.fruit, harvest: state.harvest, dayN: state.dayN, greet: state.greet, charts: state.charts, hp: state.hp, ammo: state.ammo, oil: state.oil, sailsTorn: state.sailsTorn, patchKits: state.patchKits, custom: state.custom, owned: [...state.owned], riddles: state.riddles, attempts: state.attempts, catch: state.catch, fishLog: state.fishLog, fishHeard: state.fishHeard, fishAsk: state.fishAsk, hut: state.hut, passenger: state.passenger, story: state.story, crew: state.crew, cardsSeen: state.cardsSeen, haggle: state.haggle, tracked: state.tracked, life: state.life, goals: state.goals, hints: state.hints, time: state.time, windT: wind.t, pos: savePos() };
 }
 function saveNow() {
   const data = saveData(); if (!data) return false;
@@ -1004,37 +1001,6 @@ function frameVillage(d) {
   const up = Math.max(0, d.H - 1.15);   // a village up on a hill or cliff: lift the camera over the lip
   rt.ashoreCam = { pos: new THREE.Vector3(ship.pos.x + ux * 9 - px * 3, 7.5 + up * 1.15, ship.pos.z + uz * 9 - pz * 3), look: new THREE.Vector3(d.x - ux * d.r * 0.2 + px * d.r * 0.3, 2.5 + up * 0.9, d.z - uz * d.r * 0.2 + pz * d.r * 0.3) };
 }
-// ---- half riddles: now and then an arch holds only half a riddle; the other half is written on a second arch nearby
-const halfSeed = (d) => hash2(Math.round(d.x), Math.round(d.z), state.seed + 55) % 3;
-function partnerOf(d) {   // the isle holding the other half of this isle's riddle, or null
-  if (d.id === '1,-1' || halfSeed(d) !== 0) return null;
-  const list = nearby(world, d.x, d.z, 40, 450, 'treasure').filter((o) => o.d.id !== '1,-1' && o.d.id !== d.id && halfSeed(o.d) !== 0).sort((a, b) => a.dist - b.dist);
-  return list.length ? list[0].d : null;
-}
-function backOf(d) {   // an isle whose riddle is half-written on this one
-  for (const o of nearby(world, d.x, d.z, 40, 450, 'treasure')) { const p = partnerOf(o.d); if (p && p.id === d.id) return o.d; }
-  return null;
-}
-const halvesOf = (text) => { const w = text.split(' '), k = Math.max(2, Math.round(w.length * 0.55)); return [`${w.slice(0, k).join(' ')} ...`, `... ${w.slice(k).join(' ')}`]; };
-function readArch(d) {
-  const p = partnerOf(d), dark = d.dread > 0.5;
-  if (p && !state.riddles[p.id]) {
-    state.riddles[d.id] = halvesOf(d.puzzle.text)[0]; state.halves[d.id] = p.id;
-    written(`${state.riddles[d.id]}`, dark);
-  } else {
-    state.riddles[d.id] = d.puzzle.text;
-    written(d.puzzle.text, dark);
-    if (p) delete state.frags[p.id];   // its twin's end is already known
-  }
-  const a = backOf(d);
-  if (a) { state.frags[d.id] = halvesOf(a.puzzle.text)[1]; written(state.frags[d.id]); }
-  for (const [aid, bid] of Object.entries(state.halves)) {   // a twin has been read: the two halves fit
-    if (!state.riddles[bid]) continue;
-    const [cx, cz] = aid.split(',').map(Number), ad = world.desc(cx, cz);
-    delete state.halves[aid]; delete state.frags[bid];
-    if (ad) { state.riddles[aid] = ad.puzzle.text; written(ad.puzzle.text); }
-  }
-}
 // ---- oars: a soft stroke sound while rowing
 rt.oarPhase = 0;
 function oarTick(dt) {
@@ -1067,9 +1033,9 @@ function secretFound(sc) {
     const id = sc.key, n = S[id] = (S[id] || 0) + 1;
     if (n === 1) {   // the first time he draws an island on your chart
       let best = null, bd = 900;
-      for (let dz = -7; dz <= 7; dz++) for (let dx = -7; dx <= 7; dx++) { const o = world.desc(Math.round(sc.m.x / 110) + dx, Math.round(sc.m.z / 110) + dz); if (o && o.puzzle && !state.dug.has(o.id) && !state.riddles[o.id]) { const dd = Math.hypot(o.x - sc.m.x, o.z - sc.m.z); if (dd < bd && dd < gateRadius(state, true) - 40) { bd = dd; best = o; } } }
+      for (let dz = -7; dz <= 7; dz++) for (let dx = -7; dx <= 7; dx++) { const o = world.desc(Math.round(sc.m.x / 110) + dx, Math.round(sc.m.z / 110) + dz); if (o && o.puzzle && !state.dug.has(o.id) && !state.rumoured[o.id]) { const dd = Math.hypot(o.x - sc.m.x, o.z - sc.m.z); if (dd < bd && dd < gateRadius(state, true) - 40) { bd = dd; best = o; } } }
       voice('The man by the fire', `I was here before the lighthouse at Tama.${best ? ' Give me that chart. There.' : ''}`);
-      if (best) { state.discovered[best.id] = state.discovered[best.id] || { name: best.name, type: best.type, x: Math.round(best.x), z: Math.round(best.z) }; giveMap(best.id, 'The man by the fire', true, true); }
+      if (best) { state.discovered[best.id] = state.discovered[best.id] || { name: best.name, type: best.type, x: Math.round(best.x), z: Math.round(best.z) }; giveMap(best.id, 'The man by the fire'); }
       state.notes.push({ text: `Smoke on an empty island: a man who has been there longer than the lighthouse.${best ? ' He drew an island on my chart.' : ''}`, dark: false });
     } else ((n + state.dayN) % 3 === 1 ? voice('The man by the fire', 'The gulls told me you were coming.') : 0);
     S[id + '@'] = state.dayN;   // one visit a day: after that it is just an island again until tomorrow
@@ -1221,7 +1187,7 @@ function discover(isl) {
   if (state.discovered[d.id]) return;
   state.discovered[d.id] = { name: d.name, type: d.type, x: Math.round(d.x), z: Math.round(d.z) };
   state.gold += 5;
-  const rum = state.rumoured[d.id]; if (rum) rum.found = true;
+  const rum = state.rumoured[d.id]; if (rum && d.type !== 'treasure') rum.found = true;   // a chest stays marked until it is dug
   if (d.type === 'harbour' && d.id !== '0,-1' && !rt.modal) {   // a harbour found for the first time: its name, big (owner, 2026-11-19: "bring back the land ho for the harbours")
     const el = $('landho'); el.querySelector('b').textContent = 'LAND HO'; el.querySelector('span').textContent = d.name; el.querySelector('small').textContent = '';
     el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
@@ -1629,7 +1595,7 @@ function frame() {
     else {
       promptBar.style.display = 'none';
       promptTxt.textContent = tgt.prompt ? tgt.prompt : tgt.kind === 'thread' ? tgt.th.prompt : tgt.kind === 'spring' ? '[E] Look into the water' : tgt.kind === 'cave' ? '[E] Look into the cave' : tgt.kind === 'sighting' ? `[E] ${tgt.s.label}` : tgt.kind === 'harbourfar' ? 'Sail to the pier to go ashore' : tgt.kind === 'hut' ? '[E] Knock on the dark hut' : tgt.kind === 'harbour' ? `[E] Visit ${tgt.isl.desc.name}`
-        : tgt.kind === 'treasure' ? (tgt.isl.dug ? 'Already plundered' : !state.riddles[tgt.isl.desc.id] ? '[E] Study the ancient arch inscription' : '[E] Dig on this shore')
+        : tgt.kind === 'treasure' ? (tgt.isl.dug ? 'Already plundered' : '[E] Dig on this shore')
         : tgt.kind === 'landmark' ? `[E] Go ashore on ${tgt.isl.desc.name}`
         : tgt.kind === 'secret' ? (ship.speed > 0.6 ? '' : `[E] ${tgt.sc.label}`)
         : tgt.kind === 'relight' ? `[E] Light the lamp (${RELIGHT_OIL} oil)` : tgt.kind === 'patch' ? `[E] Patch the torn sail (${state.patchKits} ${state.patchKits === 1 ? 'kit' : 'kits'})`
@@ -1708,7 +1674,7 @@ installGamepad(() => {});
 installInput(() => { if (rt.helpMode === 'full' || rt.helpMode === 'legacy') helpEl.innerHTML = helpText(rt.helpMode === 'full'); });
 setStandingMark((s, p) => standingMarkFn(sectorAt(s.x, s.z, state.seed).faction.id, p));   // mercy and hunting count in the water's name (systems/standing.js)
 window.__game = { quiet: quietDev, returned: returnedDev, leviathan: leviathanDebug, angler: anglerDebug, crewLife: crewLifeDebug, deepUse: deepUseState, calls: { pickCall, startCall }, bowSpray, shipWake, ghosts, farIsle, wonders, fogHaven: havenDebug, charter: charterDebug, fauna, leaderDesc, offLine, wallPass, ribsLull, secrets, regionWeights, lowWater: () => lowWater(), lostState: () => ({ lostK: rt.lostK, gateLost: rt.gateLost, placesLost: places.lost, heading: ship.heading, trim: ship.trim }), places, seaplay, glimpse, fishing, sails: () => ({ torn: state.sailsTorn, kits: state.patchKits, strain: rt.sailStrain }), oilState: () => ({ oil: state.oil, lampOut: rt.lampOut }),
-  readArch, partnerOf, maraMood, windfx, logbook, econ,
+  maraMood, windfx, logbook, econ,
   mend: (id, place, stage) => { const [x, z] = id.split(',').map(Number); devMend(world.desc(x, z), place, stage); },
   tables, life, localGames, openHarbour(id, tab = 'board') { const isl = [...world.islands.values()].find((i) => i.desc.id === id); if (!isl) return false; closeModal(true); rt.harbourIsl = isl; rt.hbTab = tab; frameVillage(isl.desc); openModal('harbour'); if (tab !== 'board') openPlace(tab); return true; }, renderHarbour: () => renderHarbour(),
   audio, abyss,

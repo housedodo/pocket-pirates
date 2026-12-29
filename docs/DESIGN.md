@@ -87,10 +87,10 @@ Other systems: **jobs** (delivery contracts from harbour boards, tracked on the 
 **Lighthouses** only shine when it is dark: the sun below ~7 degrees (about 17:30 to 06:30) or during a storm. By day the lamp is dark and the beam is off.
 **Sound** is synthesised in `synth.js` (every cue, music included); real files override it per cue.
 
-## Starter adventure (first mate, fishing, riddles, looks, combat)
+## Starter adventure (first mate, fishing, treasure, looks, combat)
 - **First mate and goals** (`objectives.js`): Mara talks you through the main chain of 16 goals in six chapters, then Perrin's five letters after the hut (21 in `MAIN_GOALS`) (sea legs, landfall; the riddle, the first upgrade; dead calm, tacking, a delivery, a passenger, charting; the tavern, Perrin's note, his chart, the second riddle; bottles, gossip; the hut) and reacts to events (dusk, storms, raiders, rising dread; she gets more unsettled as it goes on). Seven optional side goals complete themselves. Y (pad: hold View) or the pause menu asks for a hint; goals can be skipped in the Goals tab.
 - **Fishing** (`fishing.js`): C casts (under way the anchor goes down first and the meter starts at speed 2.5, `FISH_START_SPEED`), wait for a bite, hook it, then hold Space to keep the marker in the green zone. 11 species, harder ones later; dark species appear with dread and at night. Sell at harbours (reputation adds a bonus); fish log in the Journal.
-- **Treasure riddles** (`lore.makePuzzle`, `world.js`): the chest is no longer marked. Each treasure isle's arch carries a riddle (sunrise/sunset/pole star/lone palm) naming the shore where the chest is buried. Study the arch (E), sail to the right shore, dig. Wrong shores cost a few seconds. Riddles also come from Perrin (the starter map) and are kept in the Journal.
+- **Treasure** (owner, 2026-12-29: by rumour only): nothing is written on the isles and nothing marks them until somebody speaks of the chest (Perrin's letter, a tavern, a passing ship, a person). It is then marked on the chart until dug; press E at any of its shores and probe the beach (`digging.js`).
 - **Ship looks** (`customize.js`): hull paint, sail colour, pennant and figurehead (parrot, dolphin, mermaid, lion, skull) at harbour shipyards. Some figureheads are earned (catch fish, salvage a wreck, earn 3 stars, sink a raider).
 - **Combat** (`combat.js`, strictly optional): only some Reef Brotherhood ships are raiders. They chase when you are close, circle and fire; you can outrun them, parley (pay tribute, bluff) or fight. Space auto-aims a broadside at the nearest raider; while a raider is engaged Space only fires (Enter or a click move Mara's line on), and a Space up to 0.25 s before the reload ends fires when it ends (`FIRE_BUFFER`, G-07). Hull strength and cannon upgrades at the shipwright; cannonballs from harbours or wrecks of raiders. The Gull has 3 hitpoints, +1 per hull level, one plank each on the HUD, and every hit takes one (ball, storm wave, gale, fire tick, boarding, a great one); in peace and out of a storm one comes back every 30 s. If your hull goes, you wake at the last harbour you lay at, with a third less gold, an empty hold and few stores (no game over); in the deepest water anything but a great one founders her and you wake at Tama. A raider's shot has a tell (G-22): 0.7 s before
   she fires, a small puff at her gun side, and she holds her turn until the shot. Under half her hull she lists 6 degrees and trails a
@@ -99,7 +99,7 @@ Other systems: **jobs** (delivery contracts from harbour boards, tracked on the 
 ## Commissions, fruit and the log (second pass)
 - **Commissions** (`jobs.commissionsFor`): each harbour board posts a delivery plus two errands, up to 3 held at once: catch specific fish, bring a fruit, recover floating crates from a marked search area, sink raiders, spot dolphins/whales. Hand in at the board (Board tab); rewards also build reputation.
 - **Fruit** (`fruit.js`): jungle and sandbar islands grow one kind each (fruit is visible on the island). E picks 2-4 (once per in-game day per island). Sell at the Market or use for commissions.
-- **Captain's log** is an open book with three bookmarks: Chart, Orders (the slip, errands in hand, riddles, rumours, optional goals, what is done) and Ship's book (journal, fisherman's log, ship, standing); short entries over two pages, page turn with the arrows.
+- **Captain's log** is an open book with three bookmarks: Chart, Orders (the slip, errands in hand, rumours, optional goals, what is done) and Ship's book (journal, fisherman's log, ship, standing); short entries over two pages, page turn with the arrows.
 - **Wind** (no toast when it shifts: the ring shows it; G-32, owner 2026-11-16; and none at a region's line, where the place line names the sector) is shown as a wooden dial with a cloth streamer (gusts make it snap), a word like "Fresh breeze" instead of numbers, and faint wisps drifting across the sea. Gusts add a few degrees of wobble within the prevailing direction.
 - **Camera** orbits the boat (drag sideways, Z/X) and eases back behind it after a few seconds. Zoom by wheel, - / = or the pad's
   right stick (x1.6 a second, `ZOOM_RATE`, G-15); R / F tilt down to `PITCH_MIN`. The look point runs 0.2 x zoom ahead at rest and
@@ -172,7 +172,7 @@ inside once (`state.story.uiSeen`). Opening points (index in `MAIN_GOALS` = main
 | Opens at | What |
 |---|---|
 | 0 | Board sign, Set sail; log: Chart, Orders (the slip, Done) |
-| 2 Follow the riddle | log: the Ship's book appears (journal); Riddles are printed on Orders |
+| 2 Follow the rumour | log: the Ship's book appears (journal); Rumours are listed on Orders |
 | 3 Spend your loot | Shipwright sign; Ship's book: the ship pages |
 | 4 Dead calm | Market sign (sell fish, fruit) |
 | 6 Earn your keep | deliveries (Accept, Deliver, Drop off); Orders: Also in hand, If you like; Ship's book: standing |
@@ -278,7 +278,7 @@ Real audio files (synthesised stand-ins ship now), trading, landing on islands, 
 
 **Game ideas**
 - More upgrades: hull (collision/storm resistance), cargo, cannons later
-- Trading and selling relics; harbour NPC quests; riddle/map treasure hunts
+- Trading and selling relics; harbour NPC quests; map treasure hunts
 - Light combat later: ghost ships, sea creatures; cannons
 - Fishing, friendly dolphins/whales early (which turn wrong later)
 - Sanity/Dread meter driven by choices, not just distance; lantern/harbours restore it

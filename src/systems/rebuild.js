@@ -72,7 +72,7 @@ function thank(d, r) {
 function tell(d) {
   const pier = pierOf(d), way = (p) => bearingName(p.x - pier.x, p.z - pier.z);
   const t = findRumour(G.world, d, state);
-  if (t) { G.giveMap(t.d.id, d.name, true, true); return { speaker: 'oldsalt', text: `My father buried something on ${t.d.name}, ${way(t.d)} of here. He made a rhyme of it, so I would not forget. Here.` }; }
+  if (t) { G.giveMap(t.d.id, d.name); return { speaker: 'oldsalt', text: `My father buried something on ${t.d.name}, ${way(t.d)} of here. He told me until I could not forget it. Now you know too.` }; }
   const w = fixedWrecks(G.world).filter((x) => x.region === d.region && x.id !== 'gull' && x.id !== 'husband').find((x) => revealWreck(G.world, x.id, d.name));
   return w ? { speaker: 'fisher', text: `There is a wreck ${way(w)} of here that we do not talk about to strangers. You are not a stranger.` } : null;
 }

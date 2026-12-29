@@ -225,6 +225,8 @@ Nothing here is ever said to the player in these words.
 | 2026-12-29 | **The man from the Drowned** (owner): a man who came back from the Drowned asks for help; you tow his boat to the closest harbour; returning, you may ask after him at the tavern; nobody knows him, and they wonder who you came with, since you arrived alone that day. His and the innkeeper's lines are drafts. |
 | 2026-12-29 | **The quiet week** (owner, part of Teo and Ilse's story): no music, every harbour closed and no ship in the Free Cays, which seem abandoned; after a week all is as before, nobody comments, and the other seas never knew. Afterwards, while Teo and Ilse's tune plays at night, it goes through HOIST at dread for 10 seconds every couple of minutes. When it starts (the next arrival after both have been visited) was Claude's choice. |
 | 2026-12-29 | **The village tavern games are out for now** (owner: "remove the village tavern games for now"): the eight local games by village style are not offered (`core/config.js LOCAL_GAMES_ON = false`); the festival days stay. The tavern dice, the shipwright's bench and the hut die are drawn like the tavern tables; their rules and words are unchanged. |
+| 2026-12-29 | **Treasure is found by rumour only** (owner: "The treasure just should just be found out by rumors"): the inscribed arches on the treasure isles are gone, and with them the riddles, the half riddles and the noon shadow. A chest is known of from Perrin's letter, a tavern, a passing ship or a person; without that the isle is only an isle. With it, any shore will do. |
+| 2026-12-29 | **The island caves are out for now** (owner: "Remove the cave for now"): larder, grotto and niche have no mouth on any island (`core/config.js CAVES_ON`). |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |
@@ -243,8 +245,8 @@ A question is understood when sources from two or three different regions agree.
 ## 5. The shape of a voyage
 | Part | Where | What happens |
 |---|---|---|
-| Chapters I to III, "Fair winds" | Home Sound | Learn the ship; Perrin's riddle; work the waters. Two berths, the hook. |
-| Chapters IV to VI, "Loose talk" | out to 1650 | Perrin's sealed letter, the second riddle (the hole), bottles, gossip, the hut, the first throw, the diver. **The demo ends.** |
+| Chapters I to III, "Fair winds" | Home Sound | Learn the ship; Perrin's rumour of a chest; work the waters. Two berths, the hook. |
+| Chapters IV to VI, "Loose talk" | out to 1650 | Perrin's sealed letter, a second chest, bottles, gossip, the hut, the first throw, the diver. **The demo ends.** |
 | Gather | the Shoals, the Trade Belt | Harbours write things down: bells, ledgers, names. |
 | Compare | the Slack, the Dim | Other people's traces. Sources disagree on purpose. |
 | Decide | the Lid | The Sunken Street, the Table by the Water, an ending. |

@@ -458,7 +458,7 @@ export function tutorialMarks() {
     if (el && !el.disabled && !el.classList.contains('locked')) el.classList.add('hl');
   }
 }
-// ---- letters: Perrin's riddle and his notes wait at the Tama board as a letter. Nothing is handed over until the player takes it.
+// ---- letters: Perrin's rumour and his notes wait at the Tama board as a letter. Nothing is handed over until the player takes it.
 export function lettersAt(d) {
   const out = [];
   if (d.id === '0,-1') {
@@ -489,10 +489,11 @@ export function takeLetter(key) {
   state.story[key] = 'taken'; G.audio.play('ui');
   const mate = G.objectives.mate;
   if (key === 'letterP1') {
-    G.giveMap('1,-1', 'Old Perrin', true, true);   // no pile of text: Mara asks what you have, then sends you to the log
-    rt.openLetter = { from: 'Old Perrin', text: `“${state.riddles['1,-1'] || ''}”` };
-    mate.say('A letter? What have you got there, Captain?'); mate.say('He has sent you a riddle. Press M and open your orders to read it.'); rt.logTab = 'riddles';
-    state.story.tabMark = 'riddles'; state.story.riddleLine = 'wait';
+    G.giveMap('1,-1', 'Old Perrin');   // no pile of text: Mara asks what you have, then sends you to the log
+    const at = state.rumoured['1,-1'];
+    rt.openLetter = { from: 'Old Perrin', text: `“There is talk of a chest on ${at ? at.name : 'an isle near Tama'}. Talk is all I ever get in here. You have a ship.”` };
+    mate.say('A letter? What have you got there, Captain?'); mate.say('He has heard of a chest. Press M: it is marked, and it is in your orders.'); rt.logTab = 'orders';
+    state.story.tabMark = 'orders'; state.story.riddleLine = 'wait';
   } else if (key === 'letterP2') {
     G.perrinNote(true);
     { const n = state.notes[state.notes.length - 1]; if (n) rt.openLetter = { from: 'Old Perrin', text: n.text.replace(/^Perrin: /, '') }; }
@@ -504,7 +505,7 @@ export function takeLetter(key) {
 export function tabOpened(tab) {
   const st = state.story;
   if (st.tabMark === tab) st.tabMark = null;
-  if (tab === 'riddles' && st.riddleLine === 'wait') { st.riddleLine = 'done'; G.objectives.say('Perrin and his riddles! Find the shore it describes, then stop there and press E.'); }
+  if (tab === 'orders' && st.riddleLine === 'wait') { st.riddleLine = 'done'; G.objectives.say('Perrin and his rumours! Sail to the mark, stop by the shore and press E.'); }
   if (tab === 'journal' && st.noteLine === 'wait') { st.noteLine = 'done'; G.objectives.say('He wants a letter carried. Read the note, then take it where he says.'); }
 }
 export function postBadges(d, rep) {

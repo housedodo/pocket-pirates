@@ -41,3 +41,6 @@ export const session = {
 };
 // The harbours' own games (localgames.js: bells, nets, skip, kite, auction, shy, lanterns, arm) are out for now (owner, 2026-12-29).
 export const LOCAL_GAMES_ON = false;
+
+// The one-time island caves (larder, grotto, niche; caves.js) are off for now (owner, 2026-12-29: "Remove the cave for now").
+export const CAVES_ON = false;

@@ -348,21 +348,10 @@ export class Logbook {
     }];
   }
 
-  // ------------------------------------------------------------ riddles: only the open ones. A solved riddle moves to the Journal.
+  // ------------------------------------------------------------ rumours: the chests and places heard of and not yet found
   partRiddles() {
-    const { state, world, ship } = this.d;
-    const open = Object.keys(state.riddles).filter((id) => !state.dug.has(id));
-    let html = h3('Riddles');
-    if (!open.length) html += '<div class="riddle dim"><i>None open.</i><small>Sail up to a treasure isle and press E to study the arch: it names the shore where the chest is buried.</small></div>';
-    for (const id of open) {
-      const [cx, cz] = id.split(',').map(Number), d = world.desc(cx, cz);
-      const known = !!(d && (state.rumoured[id] || state.discovered[id])), where = known ? (() => { const dx = d.x - ship.pos.x, dz = d.z - ship.pos.z; return `${bearingName(dx, dz)} · ${this.d.eta ? this.d.eta(Math.hypot(dx, dz)) : Math.round(Math.hypot(dx, dz))}`; })() : '';
-      let half = '';
-      const pid = state.halves && state.halves[id];
-      if (pid) { const [px, pz] = pid.split(',').map(Number), pd = world.desc(px, pz); half = `<small class="half">Only half a riddle. The other half is written on another arch${pd ? `, ${bearingName(pd.x - ship.pos.x, pd.z - ship.pos.z)} of here, about ${Math.round(Math.hypot(pd.x - ship.pos.x, pd.z - ship.pos.z))} fathoms` : ''}.</small>`; }
-      const frag = state.frags && state.frags[id] ? `<small class="half">Scratched on the back: \u201c${state.frags[id]}\u201d (it belongs to another riddle)</small>` : '';
-      html += `<div class="riddle"><b>${known ? d.name : 'A riddle with no address'}</b>${pid ? ' <span class="halfmark" title="only half a riddle">1/2</span>' : ''}${state.frags && state.frags[id] ? ' <span class="halfmark" title="carries the end of another riddle">+</span>' : ''}<p>\u201c${state.riddles[id]}\u201d</p>${half}${frag}${where ? `<small>${where}</small>` : ''}<button class="mini" data-pencil="${id}">Pencil on the map</button></div>`;
-    }
+    const { state, ship } = this.d;
+    let html = '';
     const rums = Object.values(state.rumoured).filter((r) => !r.found);
     if (rums.length) { html += h3('Rumours'); const pins = (state.story && state.story.pins) || []; for (const [i, r] of rums.entries()) { const dx = r.x - ship.pos.x, dz = r.z - ship.pos.z, on = pins.some((q) => q.on && q.x === r.x && q.z === r.z);
       html += ent(r.name, `${bearingName(dx, dz)} \u00b7 ${this.d.eta ? this.d.eta(Math.hypot(dx, dz)) : Math.round(Math.hypot(dx, dz))} \u00b7 ${r.source || ''}`, '?', '', on ? '<small class="tracked">&gt; pinned</small>' : `<button class="mini" data-rpin="${i}">Pin</button>`); } }   // item 5: a rumour pinned to the HUD
@@ -400,7 +389,7 @@ export class Logbook {
 
   partJournal() {
     const { state } = this.d, dread = this.d.dread();
-    const isl = Object.entries(state.discovered).map(([id, v]) => { const [cx, cz] = id.split(',').map(Number), d = this.d.world && this.d.world.desc(cx, cz); return d ? { ...v, name: d.name, type: d.type } : v; });   // the world's own name and kind: a save made before a place was named still reads right (RULES 31)
+    const isl = Object.entries(state.discovered).map(([id, v]) => { const [cx, cz] = id.split(',').map(Number), d = this.d.world && this.d.world.desc(cx, cz); return d ? { ...v, name: d.name, type: d.type === 'treasure' && !state.dug.has(id) && !state.rumoured[id] ? 'jungle' : d.type } : v; });   // (a chest nobody has spoken of is not shown)   // the world's own name and kind: a save made before a place was named still reads right (RULES 31)
     const types = { harbour: 'Harbours', treasure: 'Treasure isles', jungle: 'Jungles', rocky: 'Rocks', sandbar: 'Sandbars', volcano: 'Volcanoes', atoll: 'Atolls', mangrove: 'Mangroves' };
     // letters and bottles first: Perrin's notes are what Mara sends you here for
     let html = h3(`Letters and bottles (${state.notes.length})`);
@@ -424,8 +413,6 @@ export class Logbook {
     html += h3('Hold') + ent('Fish', state.catch.length ? `${state.catch.length} to sell` : 'none') + ent('Fruit', fruits.length ? fruits.map(([f, n]) => `${n} ${fruitName(f, dread)}`).join(', ') : 'none');
     html += h3(`Treasures (${state.loot.length})`);
     html += state.loot.length ? state.loot.slice(-6).reverse().map((l) => ent(l.name, '', `${l.value}g`, l.dark ? 'dk' : '')).join('') + more(state.loot, 6) : ent('None yet', '', '', 'dim');
-    const solved = Object.keys(state.riddles).filter((id) => state.dug.has(id));
-    if (solved.length) { html += h3(`Solved riddles (${solved.length})`); for (const id of solved) { const [cx, cz] = id.split(',').map(Number), d = this.d.world.desc(cx, cz); html += ent(d ? d.name : 'A treasure isle', `\u201c${state.riddles[id]}\u201d`, pxi('check'), 'done'); } }
     return [html, () => {
     }];
   }

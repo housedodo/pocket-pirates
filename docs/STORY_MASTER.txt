@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit cadb0e9 on 2026-12-29. 2137 in-game lines carry an ID.
+into the game. Built from commit 92fe315 on 2026-12-29. 2113 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -82,7 +82,7 @@ THE RULES OF TELLING [BUILT]
   B2  The Lady never speaks. She may be seen (2026-11-13): a chair in the dark, a nod, a pen. The word Lady is never written in the game.
   B3  Never resolve a storyline casually. Every thread is recorded and can be picked up later.
   B4  HUD text stays minimal. Writing is short. A line is one idea.
-  B5  No handholding: nothing is marked right or wrong; riddles, rumours and notes are a memory aid.
+  B5  No handholding: nothing is marked right or wrong; rumours and notes are a memory aid.
   B6  The world remembers: what you do in one harbour is gossiped about in the next.
   B7  The bright version and the wrong version of a place share a skeleton; dread swaps the details, not the place.
   B8  Mara is cheerful (her real name is Mara). Her village comes back to her a piece at a time during the voyage; she never
@@ -116,9 +116,9 @@ C-001 MARA, first mate [BUILT]
   Lines     OBJ (goals), MAIN (remarks), PAS (banter), THR/TMOD (threads).  Your edits:  (empty)
 
 C-002 OLD PERRIN [BUILT as letters only]
-  Role      the cartographer who never left port. His letters give the first riddles; his chart is drawn as if from below the water.
+  Role      the cartographer who never left port. His letters give the first rumour; his chart is drawn as if from below the water.
   Voice     dry, precise, a little smug. Never met in person.
-  Hooks     he once visited the hut [IDEA]; his riddles describe shores he could not have seen.   Your edits:  (empty)
+  Hooks     he once visited the hut [IDEA]; he has heard of chests he could not have heard of.   Your edits:  (empty)
 
 C-003 THE LADY IN THE HUT [BUILT, never speaks; may be seen]
   Role      throws the d20 to keep the Eye asleep, writes every low roll in a ledger.
@@ -164,7 +164,7 @@ NEW PEOPLE (copy this block)
 
 D1 THE SIX CHAPTERS OF THE DEMO [BUILT] (about one hour)
   I    Sea legs             act "Fair winds"   fog radius   430   goals: sail, harbour
-  II   Perrin's riddle      act "Fair winds"   fog radius   430   goals: dig, upgrade
+  II   Perrin's rumour      act "Fair winds"   fog radius   430   goals: dig, upgrade
   III  Working waters       act "Fair winds"   fog radius   820   goals: calm, tack, job, passenger, chart
   IV   Check my chart       act "Loose talk"   fog radius  1250   goals: tavern, perrin, checkchart, riddle2
   V    Strange notes        act "Loose talk"   fog radius  1650   goals: bottles, gossip
@@ -211,8 +211,8 @@ to change what a goal asks, pays or leads to. Rewards are gold.
     Q-harbour     "Make landfall"   reward 12    [BUILT]
                   your edit: (empty)
 
-  CHAPTER II: Perrin's riddle
-    Q-dig         "Follow the riddle"   reward 36    [BUILT]
+  CHAPTER II: Perrin's rumour
+    Q-dig         "Follow the rumour"   reward 36    [BUILT]
                   your edit: (empty)
     Q-upgrade     "Make her better"   reward 18    [BUILT]
                   your edit: (empty)
@@ -236,7 +236,7 @@ to change what a goal asks, pays or leads to. Rewards are gold.
                   your edit: (empty)
     Q-checkchart  "Carry his letter"   reward 36    [BUILT]
                   your edit: (empty)
-    Q-riddle2     "Riddle me this"   reward 30    [BUILT]
+    Q-riddle2     "Word gets round"   reward 30    [BUILT]
                   your edit: (empty)
 
   CHAPTER V: Strange notes
@@ -282,7 +282,6 @@ have to go there to find them. Everything marked [EMPTY] is a slot for you.
 
 F1 HOW A PLACE CAN BE FOUND (pick one for each slot)
   rumour        bought at a tavern (40g), may be false (about 1 in 3)       [BUILT]
-  riddle        carved on a treasure arch; some arches hold only half        [BUILT]
   bottle        message in a bottle that drifts near you                     [BUILT]
   chart note    a local chart bought on a board (30g)                        [BUILT]
   letter        Perrin's letters at Tama                                     [BUILT]
@@ -548,7 +547,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
   The die             one bone d20 for hut, haggling, encounter cards and dig quality; it darkens with days at sea and dread.
                       The day after a throw: dread and prices shift (20 pulls it down, 1 pushes it up). Text: HUT, TAB, GRT.
   Rumours             bought at taverns; about 1 in 3 false; some lead somewhere stranger. Text: LORE, MAIN.
-  Riddles and arches  treasure arches with sunrise/sunset/pole star/lone palm; half riddles. Text: LORE, DIG.
+                      A chest is known of by rumour only: a letter, a tavern, a passing ship.
   Letters and bottles Perrin's letters (picked up at the Tama board); bottle notes drift by; the second hut bottle names your first throw.
   Passengers          pay for passage and talk on the way; text: PAS.
   Crew                hired hands with wishes; castaways join free; they leave after 3-5 days.
@@ -569,7 +568,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2137 lines.
+line says which file it goes back into. 2113 lines.
 
 
 
@@ -623,11 +622,7 @@ line says which file it goes back into. 2137 lines.
   OBJ-0054 | [text] Read Perrin's note in your log.
   OBJ-0057 | [outro] He was right. About everything. Captain... nobody has ever charted that island. Nobody.
   OBJ-0060 | [text] Take a commission from a harbour board (fish, fruit, crates...) and hand it in.
-  OBJ-0069 | [text] Find another treasure isle. Study the arch (E), then dig the shore its riddle describes.
-  OBJ-0070 | [intro] Every treasure isle has an arch. Study it with E and it tells you where the chest sleeps.
   OBJ-0071 | [outro] Two chests! Perrin would be insufferable.
-  OBJ-0072 | [hints] Treasure isles show a stone arch on the chart. Press E at its shore to read it, then read the riddle in the log.
-  OBJ-0073 | [hints] Sunrise is east, sunset is west.
   OBJ-0080 | [text] Bottles drift out here. Read what they say.
   OBJ-0081 | [intro] There are more bottles in the water out here than there used to be. Somebody has a lot to say.
   OBJ-0082 | [outro] They all mention the same thing. A hut. Who writes about a hut?
@@ -675,13 +670,9 @@ line says which file it goes back into. 2137 lines.
   OBJ-0125 | [sight_mangrove] Mangroves. Mind the roots, Captain, they grab keels.
   OBJ-0126 | [sight_harbour] A village! Fresh bread, gossip and somewhere to sleep.
   OBJ-0127 | [rested] Morning, Captain! Fresh bread, fresh wind. The hull is patched, too.
-  OBJ-0128 | [riddle] Every treasure isle has an arch with an inscription. Study it with E and it will tell you where the chest sleeps.
 
 ### OBJ / ADDED 2026-11-11
   OBJ-0130 | Good. Beam and downwind is fast; straight into the wind is slow.
-  OBJ-0131 | Perrin's riddle is in your orders (M). Find the right shore of Hollow Cay Galen and dig.
-  OBJ-0132 | Now to find the shore that riddle means. Press E there: we drop anchor and dig.
-  OBJ-0133 | Then find the shore its riddle means and press E there: we drop anchor and dig.
   OBJ-0134 | Stop the ship (S), press C, then C again to cast (a short cast is easier). When it bites, press C or Space; then strike (C / Space) each time the needle is on a green mark. Three misses and it is gone.
   OBJ-0139 | Find the dark hut.
   OBJ-0140 | Find a half-sunk wreck in open water and salvage it (E).
@@ -730,7 +721,6 @@ line says which file it goes back into. 2137 lines.
   OBJ-0194 | Whatever it is, it is under the water. The shipwrights sell diving bells.
 
 ### OBJ / ADDED 2026-11-26
-  OBJ-0195 | On the right shore, dig squares (click, or arrows and E): darker, wetter sand means the chest is close. The sand slides back with every dig, and two stones break the shovel.
   OBJ-0196 | The water is running white over the shoals, Captain. Not now. We wait for the sea to draw back.
   OBJ-0197 | The shipwrights say a stronger hull or better sails go further than this. Past that, nobody sells charts.
 
@@ -773,6 +763,17 @@ line says which file it goes back into. 2137 lines.
   OBJ-0222 | In a harbour, open the Tavern sign and sit down for a game.
   OBJ-0223 | Dock at any harbour and open the Tavern sign (3). A game costs a few gold.
 
+### OBJ / ADDED 2026-12-29
+  OBJ-0224 | Perrin's rumour is marked on your chart (M). Sail to Hollow Cay Galen and dig.
+  OBJ-0225 | It is marked on your chart. Press E at its shore: we drop anchor and dig.
+  OBJ-0226 | Then sail to where he says and press E at the shore: we drop anchor and dig.
+  OBJ-0227 | Take Perrin's letter at the Tama Board sign first (the little letter icon). The isle is then marked on your chart (M).
+  OBJ-0228 | On the isle, dig squares (click, or arrows and E): darker, wetter sand means the chest is close. The sand slides back with every dig, and two stones break the shovel.
+  OBJ-0229 | Hear of another chest (a tavern, a passing ship), then sail there and dig.
+  OBJ-0230 | Where there is one chest there are others. Sailors talk, mostly in taverns.
+  OBJ-0231 | Somebody in a harbour tavern sells talk of buried treasure. What you buy is marked on your chart.
+  OBJ-0232 | Press E at the shore of the marked isle to dig.
+
 ### OBJ / RETIRED (the text is no longer in the game; these IDs are never used again)
     was OBJ-0012 | [text] Perrin's riddle is in your log (Journal). Find the right shore of Hollow Cay Galen and dig.
     was OBJ-0013 | [intro] Now to find the shore that riddle means. Stop the ship there and press E to dig.
@@ -797,6 +798,10 @@ line says which file it goes back into. 2137 lines.
     was OBJ-0066 | [outro] One ship's bad day is another one's dinner.
     was OBJ-0067 | [hints] Look for broken masts and hulls in open water, away from the islands.
     was OBJ-0068 | [hints] Stop the ship completely, then press E.
+    was OBJ-0069 | [text] Find another treasure isle. Study the arch (E), then dig the shore its riddle describes.
+    was OBJ-0070 | [intro] Every treasure isle has an arch. Study it with E and it tells you where the chest sleeps.
+    was OBJ-0072 | [hints] Treasure isles show a stone arch on the chart. Press E at its shore to read it, then read the riddle in the log.
+    was OBJ-0073 | [hints] Sunrise is east, sunset is west.
     was OBJ-0074 | [id] Teach a raider a lesson
     was OBJ-0075 | [text] Raiders sail these waters. Sink one: Space fires the cannons at an attacking raider.
     was OBJ-0076 | [intro] Raiders, Captain, and one is looking for us. Space fires the cannons: keep her broadside.
@@ -810,7 +815,11 @@ line says which file it goes back into. 2137 lines.
     was OBJ-0092 | Buy something at a shipyard: paint, sails, a pennant, a figurehead.
     was OBJ-0114 | [raider] Raiders, off the bow! They are Reef Brotherhood. You can outrun them, pay tribute, or fight with Space.
     was OBJ-0117 | [notarget] No raider in range. Space only fires at raiders that are attacking us.
+    was OBJ-0128 | [riddle] Every treasure isle has an arch with an inscription. Study it with E and it will tell you where the chest sleeps.
     was OBJ-0129 | That is everything we set out to do, Captain. Sail where you like inside the fog: deliveries, errands, treasure and the side goals in your log (Goals tab) are all still there.
+    was OBJ-0131 | Perrin's riddle is in your orders (M). Find the right shore of Hollow Cay Galen and dig.
+    was OBJ-0132 | Now to find the shore that riddle means. Press E there: we drop anchor and dig.
+    was OBJ-0133 | Then find the shore its riddle means and press E there: we drop anchor and dig.
     was OBJ-0135 | Dock at any harbour and open the Tavern sign (3). A hired hand costs a few coins; dice cost 10 gold a game.
     was OBJ-0136 | The isle in Perrin's note (Ship's book)
     was OBJ-0137 | Perrin wants to know if ${c.state.story.check.name}, ${c.state.story.check.dir} of Tama, has ${c.state.story.check.detail}. Go and look.
@@ -840,6 +849,7 @@ line says which file it goes back into. 2137 lines.
     was OBJ-0183 | Perrin wants us in the Lantern Guild's waters. Let us tie up at a harbour there and ask around.
     was OBJ-0187 | Perrin wants us in the Reef Brotherhood's waters. Let us tie up at a harbour there and ask around.
     was OBJ-0191 | Perrin wants us in the Drowned waters. Let us tie up at a harbour there and ask around.
+    was OBJ-0195 | On the right shore, dig squares (click, or arrows and E): darker, wetter sand means the chest is close. The sand slides back with every dig, and two stones break the shovel.
     was OBJ-0216 | Any harbour has a shipwright. Sails want wool and coir rope: shear the sheep on a green isle, buy rope in the Cays.
     was OBJ-0217 | In a harbour, open the Tavern sign and sit down for a game of dice.
     was OBJ-0219 | Dock at any harbour and open the Tavern sign (3). Dice cost 10 gold a game.
@@ -1034,7 +1044,7 @@ line says which file it goes back into. 2137 lines.
 
 
 ####################################################################################################
-## SOURCE LORE   (lore.js): bottle notes, rumours, names, riddles
+## SOURCE LORE   (lore.js): bottle notes, rumours, names
 ####################################################################################################
 
 ### LORE / pre
@@ -1096,33 +1106,11 @@ line says which file it goes back into. 2137 lines.
 ### LORE / BARRELS_BRIGHT
   LORE-0066 | chest of silver spoons
 
-### LORE / RIDDLES
-  LORE-0067 | Where the sun is born, the chest lies sleeping.
-  LORE-0068 | Greet the morning at the shore it greets first. Dig there.
-  LORE-0069 | Where the sun is born, and bleeds.
-  LORE-0070 | The shore that watches the dawn will not blink. Dig beneath its stare.
-  LORE-0071 | Where the day goes to die, something shiny waits.
-  LORE-0072 | The shore that swallows the sun keeps my treasure.
-  LORE-0073 | Where the light is eaten each evening: dig there, and be quick.
-  LORE-0074 | The setting sun has been feeding on this place for years. Dig where it eats.
-  LORE-0075 | Seek the shore the pole star never leaves.
-  LORE-0076 | Seek the shore that the cold star watches. It watches back.
-  LORE-0077 | North, always north, where the needle leans toward something that leans back.
-  LORE-0078 | Turn your back on the pole star. There.
-  LORE-0079 | The shore opposite the needle is where I buried it.
-  LORE-0080 | The shore that faces away from every star. Dig there, and do not look up.
-  LORE-0081 | South, where the compass turns away from itself.
-  LORE-0082 | One palm bows alone to the sea. Dig at its root.
-  LORE-0083 | Where the lone palm leans out over the water, three paces inland.
-  LORE-0084 | One tree bows to the water as if listening. Dig where it listens.
-
 ### LORE / ADDED 2026-11-11
   LORE-0085 | Welcome to {name}, captain! Fair winds today!
   LORE-0088 | The Grey Tooth keeps a tin box on its top. Bring a pencil.
   LORE-0089 | Someone was standing at the end of the pier at dusk again. I did not see them leave.
   LORE-0090 | Turn back. Or do not. The water does not mind either way.
-  LORE-0091 | Look where the compass needle points; the chest lies on that side.
-  LORE-0092 | The palm that leans toward the sea is not leaning; it is being pulled.
 
 ### LORE / ADDED 2026-11-18
   LORE-0093 | The gulls followed us all morning. Cook says they carry the news. They were very loud about it.
@@ -1154,8 +1142,28 @@ line says which file it goes back into. 2137 lines.
     was LORE-0062 | y o u  a r e  n e a r l y  h e r e
     was LORE-0064 | Turn back. Or do not. It has already decided and it is not unkind about it.
     was LORE-0065 | d o n ' t  s t o p  r o w i n g
+    was LORE-0067 | Where the sun is born, the chest lies sleeping.
+    was LORE-0068 | Greet the morning at the shore it greets first. Dig there.
+    was LORE-0069 | Where the sun is born, and bleeds.
+    was LORE-0070 | The shore that watches the dawn will not blink. Dig beneath its stare.
+    was LORE-0071 | Where the day goes to die, something shiny waits.
+    was LORE-0072 | The shore that swallows the sun keeps my treasure.
+    was LORE-0073 | Where the light is eaten each evening: dig there, and be quick.
+    was LORE-0074 | The setting sun has been feeding on this place for years. Dig where it eats.
+    was LORE-0075 | Seek the shore the pole star never leaves.
+    was LORE-0076 | Seek the shore that the cold star watches. It watches back.
+    was LORE-0077 | North, always north, where the needle leans toward something that leans back.
+    was LORE-0078 | Turn your back on the pole star. There.
+    was LORE-0079 | The shore opposite the needle is where I buried it.
+    was LORE-0080 | The shore that faces away from every star. Dig there, and do not look up.
+    was LORE-0081 | South, where the compass turns away from itself.
+    was LORE-0082 | One palm bows alone to the sea. Dig at its root.
+    was LORE-0083 | Where the lone palm leans out over the water, three paces inland.
+    was LORE-0084 | One tree bows to the water as if listening. Dig where it listens.
     was LORE-0086 | Nobody here is angry. Nobody here is in any hurry.
     was LORE-0087 | Welcome back, captain. Your chair is where you left it.
+    was LORE-0091 | Look where the compass needle points; the chest lies on that side.
+    was LORE-0092 | The palm that leans toward the sea is not leaning; it is being pulled.
 
 
 ####################################################################################################
@@ -2248,9 +2256,6 @@ line says which file it goes back into. 2137 lines.
 ### MAIN / mate
   MAIN-0060 | A letter? What have you got there, Captain?
 
-### MAIN / st
-  MAIN-0063 | Perrin and his riddles! Find the shore it describes, then stop there and press E.
-
 ### MAIN / LH_LINES
   MAIN-0065 | [classic] Red and white, so the gulls can find it. And so can I on foggy mornings.
   MAIN-0066 | [classic] Two hundred and twelve steps. I count them every night, for company.
@@ -2283,9 +2288,6 @@ line says which file it goes back into. 2137 lines.
 ### MAIN / tg
   MAIN-0099 | Someone goes down on a rope...
   MAIN-0101 | Patching the mainsail...
-
-### MAIN / d
-  MAIN-0105 | Reading the inscription...
 
 ### MAIN / first
   MAIN-0110 | Perrin's chest: a bag of old doubloons
@@ -2384,7 +2386,6 @@ line says which file it goes back into. 2137 lines.
   MAIN-0244 | [E] Look into the cave
   MAIN-0245 | Sail to the pier to go ashore
   MAIN-0246 | [E] Knock on the dark hut
-  MAIN-0247 | [E] Study the ancient arch inscription
   MAIN-0249 | Picked clean for today
   MAIN-0250 | [E] Hail the pale ship
 
@@ -2400,9 +2401,6 @@ line says which file it goes back into. 2137 lines.
   MAIN-0288 | Smoke on an empty island: a man who has been there longer than the lighthouse.${best ? ' He drew an island on my chart.' : ''}
   MAIN-0296 | A map: treasure on ${r.d.name}, ${bearingName(r.d.x - ship.pos.x, r.d.z - ship.pos.z)} of here. Marked on your chart.
   MAIN-0298 | She has a book. My name is in it now. Twice. She let me throw once. It came up {fate}. It will come up {fate} for you too. - R.
-
-### MAIN / ADDED 2026-11-12
-  MAIN-0304 | He has sent you a riddle. Press M and open your orders to read it.
 
 ### MAIN / ADDED 2026-11-12
   MAIN-0306 | Mara reaches for the die. Her fingers close round it, and it does not move. She tries again. "Slippery thing," she says, and laughs, a little too quickly.
@@ -2780,7 +2778,6 @@ line says which file it goes back into. 2137 lines.
   MAIN-0754 | "Walls, look. A man could lean on that."
   MAIN-0755 | You do not pay full here. Not you, not ever. I have told them all.
   MAIN-0756 | We went round with a hat. Take it, Captain, or they will be offended.
-  MAIN-0757 | My father buried something on ${t.d.name}, ${way(t.d)} of here. He made a rhyme of it, so I would not forget. Here.
   MAIN-0758 | There is a wreck ${way(w)} of here that we do not talk about to strangers. You are not a stranger.
 
 ### MAIN / ADDED 2026-12-24
@@ -2843,6 +2840,12 @@ line says which file it goes back into. 2137 lines.
   MAIN-0805 | You came in alone that day, Captain. I watched you tie up. One ship, nothing astern.
   MAIN-0806 | Who did you think you came with?
 
+### MAIN / ADDED 2026-12-29
+  MAIN-0807 | "There is talk of a chest on ${at ? at.name : 'an isle near Tama'}. Talk is all I ever get in here. You have a ship."
+  MAIN-0808 | He has heard of a chest. Press M: it is marked, and it is in your orders.
+  MAIN-0809 | Perrin and his rumours! Sail to the mark, stop by the shore and press E.
+  MAIN-0810 | My father buried something on ${t.d.name}, ${way(t.d)} of here. He told me until I could not forget it. Now you know too.
+
 ### MAIN / RETIRED (the text is no longer in the game; these IDs are never used again)
     was MAIN-0001 | A floating market, with bunting on every line. (Friday)
     was MAIN-0002 | A regatta! Five boats, racing.
@@ -2873,6 +2876,7 @@ line says which file it goes back into. 2137 lines.
     was MAIN-0059 | [gull] The gull hops onto the rail. It has opinions about your sailing.
     was MAIN-0061 | Open your log with M and look under the Riddles tab.
     was MAIN-0062 | Another letter from Perrin? Open your log with M: it is at the top of the Journal tab.
+    was MAIN-0063 | Perrin and his riddles! Find the shore it describes, then stop there and press E.
     was MAIN-0064 | He wants us to check his chart. Read the note, then go and look.
     was MAIN-0090 | The lamp-keeper calls across the water: "${line}"
     was MAIN-0091 | an old arch on the shore
@@ -2887,6 +2891,7 @@ line says which file it goes back into. 2137 lines.
     was MAIN-0102 | The harbour crew patches up your hull for free.
     was MAIN-0103 | The sailmaker stitches your mainsail whole again.
     was MAIN-0104 | A letter waits for you at the harbourmaster's board.
+    was MAIN-0105 | Reading the inscription...
     was MAIN-0106 | Half a riddle is not enough to dig by. The other half is written on another arch.
     was MAIN-0107 | The crew is still digging out the collapsed hole.
     was MAIN-0108 | Nothing here but sand. Reread the riddle in your log (Journal) and try another shore.
@@ -2976,6 +2981,7 @@ line says which file it goes back into. 2137 lines.
     was MAIN-0240 | Stop the ship completely (S)
     was MAIN-0241 | Stop the ship completely (S) to look closer
     was MAIN-0243 | Stop the ship completely (S) to look inside
+    was MAIN-0247 | [E] Study the ancient arch inscription
     was MAIN-0248 | Stop the ship to patch the torn sail
     was MAIN-0251 | Stop the ship completely (S) to go ashore
     was MAIN-0252 | Controller connected: stick to sail, A to interact, Y for the log, Start to pause.
@@ -3019,6 +3025,7 @@ line says which file it goes back into. 2137 lines.
     was MAIN-0301 | A current: ${ev.lane.name}. Ride it and it carries you; fight it and it holds you back.
     was MAIN-0302 | Lantern out. Saving oil; you sail by the moon.
     was MAIN-0303 | The crew came back empty-handed.
+    was MAIN-0304 | He has sent you a riddle. Press M and open your orders to read it.
     was MAIN-0305 | Captain. Just yourself again? I will put you down as one.
     was MAIN-0307 | The lamp throws one shadow across the deck.
     was MAIN-0308 | The innkeeper counted heads last night, got one, and charged you for one.
@@ -3170,6 +3177,7 @@ line says which file it goes back into. 2137 lines.
     was MAIN-0739 | One sheet, with nothing on it. The fold is worn through.
     was MAIN-0741 | They fish it out with a boathook, and sheer off.
     was MAIN-0743 | They count it, grinning, and sheer off.
+    was MAIN-0757 | My father buried something on ${t.d.name}, ${way(t.d)} of here. He made a rhyme of it, so I would not forget. Here.
     was MAIN-0769 | Would you mind, Captain, if I stayed on a few days?
     was MAIN-0779 | Water first, Captain. Then show me a rope.
 
@@ -3178,8 +3186,8 @@ line says which file it goes back into. 2137 lines.
 ## SOURCE WRL   (world.js): world text
 ####################################################################################################
 
-### WRL / vr
-  WRL-0001 |  At noon, the arch points.
+### WRL / RETIRED (the text is no longer in the game; these IDs are never used again)
+    was WRL-0001 |  At noon, the arch points.
 
 
 ####################################################################################################
@@ -4147,8 +4155,6 @@ line says which file it goes back into. 2137 lines.
   MARA-0026 | That was your voice, Captain.
   MARA-0027 | There is a boom across the harbour mouth. It will be that dark ship, Captain.
   MARA-0030 | Somebody has scratched a twenty on this oar. For luck?
-  MARA-0031 | Only sand and crabs. Read me the riddle again, Captain?
-  MARA-0032 | Half a riddle is half a beach, Captain. The rest is on another arch.
   MARA-0033 | There is a hook in it already. Bronze. The line was cut clean.
   MARA-0034 | It does not smell of anything, Captain. Fish smell of something.
   MARA-0035 | The line is still going down, Captain.
@@ -4264,6 +4270,8 @@ line says which file it goes back into. 2137 lines.
     was MARA-0015 | We cannot turn sharply enough for that reef, Captain. Not with this rudder.
     was MARA-0028 | One of ours is too sick to stand. I put them on a boat for Tama, in your second-best coat.
     was MARA-0029 | Somebody is counting the crew again. They keep getting one too many.
+    was MARA-0031 | Only sand and crabs. Read me the riddle again, Captain?
+    was MARA-0032 | Half a riddle is half a beach, Captain. The rest is on another arch.
 
 
 ####################################################################################################

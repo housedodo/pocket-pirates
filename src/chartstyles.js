@@ -264,7 +264,7 @@ export function drawVariant(lb, key) {
   for (const o of isl) {
     const d = o.d, ix = o.px, iz = o.pz, rpx = Math.max(5, shoreR(d, Math.PI / 2) * k2), rl = Math.max(5, shoreR(d, Math.PI) * k2);
     if (d.type === 'harbour' && show.harbour) spr('anchor', ix - rl - 8, iz + 2, INK, groundAt(ix - rl - 8, iz + 2));
-    if (d.type === 'treasure' && !state.dug.has(d.id) && show.treasure && goalReached(state, 'dig')) spr('cross', ix + rpx + 5, iz - rpx - 3, RED, groundAt(ix + rpx + 5, iz - rpx - 3));
+    if (d.type === 'treasure' && !state.dug.has(d.id) && state.rumoured[d.id] && show.treasure) spr('cross', ix + rpx + 5, iz - rpx - 3, RED, groundAt(ix + rpx + 5, iz - rpx - 3));
     if (d.type === 'harbour' && hasLighthouse(d) && sc >= 0.55) { const lx = ix + Math.max(5, shoreR(d, 0) * k2) + 4; spr('light', lx, iz - 4, INK, groundAt(lx, iz - 4)); dot(lx - 0.5, iz - 7, GOLD === INK ? RED : GOLD); }
     if (state.story && state.story.rhythm && state.story.rhythm[d.id] && sc >= 0.55) {   // a Guild light's rhythm, once sailed close (M-LANT-1): dots and dashes in ink, no words
       let rx = ix + Math.max(5, shoreR(d, 0) * k2) + 3; const ry = Math.round(iz + 3); c.fillStyle = INK;

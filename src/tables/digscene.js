@@ -54,22 +54,6 @@ function shovel(to, x, y, z, broken) {
   }
   return g;
 }
-function arch(to, x, z) {
-  seed = 31;
-  const stone = tex(48, 96, (px, w, h) => {
-    px(0, 0, w, h, '#6e6a60');
-    for (let y = 0; y < h; y += 12) for (let i = -rnd(0, 12); i < w;) { const bw = rnd(14, 26); px(i + 1, y + 1, bw - 2, 10, shade('#a8a292', rnd(0.82, 1.12))); px(i + 2, y + 1, bw - 4, 1, '#c8c2b0'); i += bw; }
-    for (let i = 0; i < 70; i++) px(rnd(0, w), rnd(h * 0.6, h), 2, 1, '#5a7a4a');
-  });
-  const m = textured(stone), g = group(x, 0, z, 0, to);
-  for (const s of [-1, 1]) {
-    box(s * 0.56, 0, 0, 0.44, 0.14, 0.44, m, { to: g, cast: false });
-    let y = 0.14;
-    for (let i = 0; i < 4; i++) { box(s * 0.56 + rnd(-0.02, 0.02), y, rnd(-0.02, 0.02), 0.34 - i * 0.012, 0.3, 0.34, m, { to: g, cast: false, r: [0, rnd(-0.08, 0.08), 0] }); y += 0.305; }
-  }
-  box(0, 1.36, 0, 1.66, 0.26, 0.42, m, { to: g, cast: false }); box(0.05, 1.62, 0, 1.2, 0.12, 0.34, m, { to: g, cast: false, r: [0, 0.03, 0.012] });
-  box(0, 1.43, 0.215, 0.5, 0.09, 0.02, M('#4a463e'), { to: g, cast: false });
-}
 /** a gull: body, head, beak and two wings that flap */
 function gull(to) {
   const g = group(0, 0, 0, 0, to), white = M('#f8f8f4', { emissive: 0x333330 });
@@ -147,11 +131,6 @@ export function build(game) {
     key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0008; key.shadow.normalBias = 0.02;
     Object.assign(key.shadow.camera, { left: -7, right: 7, top: 5, bottom: -5, near: 0.5, far: 20 });
     sc.add(key);
-    arch(sc, X(game.arch.x), Z(game.arch.y));
-    // its shadow, as long as the sun says (flat on the sand: the clue on a noon isle)
-    const shadowGeo = new THREE.BufferGeometry();
-    shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(3 * 6 * 3), 3));
-    const shadow = unlined(mesh(shadowGeo, see('#2a1c10', 0.3), 0, 0.014, 0, { to: sc, cast: false })); shadow.frustumCulled = false;
     // the sea, creeping up
     const sea = new THREE.Group(); sc.add(sea);
     if (kind !== 'mud') {
@@ -168,7 +147,7 @@ export function build(game) {
       unlined(box(sx * CS * 0.46, 0.05, sz * CS * 0.36, 0.07, 0.05, 0.26, gold, { to: cursor }));
     }
     const tools = group(-W / 2 - 0.45, 0, -0.2, 0, sc);
-    Object.assign(room, { cells, shadow, sea, birds, cursor, tools, toolsKey: '', X, Z, base, ground, camera, rev: null });
+    Object.assign(room, { cells, sea, birds, cursor, tools, toolsKey: '', X, Z, base, ground, camera, rev: null });
   });
   return room;
 }
@@ -237,7 +216,7 @@ function reveal(v, game) {
 }
 
 export function render(v, game) {
-  const t = game.t, A = game.arch, tide = game.digs / game.o.digs, ax = v.X(A.x), az = v.Z(A.y);
+  const t = game.t, tide = game.digs / game.o.digs;
   into(v, () => {
     for (let i = 0; i < game.cells.length; i++) fillCell(v, game, i);
     const left = game.maxCracks - game.cracks, tk = `${left}|${game.cracks}`;
@@ -247,18 +226,6 @@ export function render(v, game) {
       for (let i = 0; i < game.cracks; i++) shovel(v.tools, -0.3, 0.02, 1.35 + i * 0.3, true);
     }
   });
-  // the arch's shadow
-  const sun = game.o.sun ? game.o.sun() : null, on = !!sun && sun.elev > 0.05;
-  v.shadow.visible = on;
-  if (on) {
-    const L = Math.min(9, game.archH / Math.tan(sun.elev)), sx = sun.gx * L * CS, sz = sun.gy * L * CS, p = v.shadow.geometry.attributes.position;
-    let n = 0;
-    const quad = (a, b, c, d) => { for (const q of [a, b, c, a, c, d]) p.setXYZ(n++, q[0], 0, q[1]); };
-    for (const s of [-0.56, 0.56]) quad([ax + s - 0.14, az], [ax + s + 0.14, az], [ax + s + sx + 0.14, az + sz], [ax + s + sx - 0.14, az + sz]);
-    quad([ax + sx - 0.82, az + sz - 0.14], [ax + sx + 0.82, az + sz - 0.14], [ax + sx + 0.82, az + sz + 0.14], [ax + sx - 0.82, az + sz + 0.14]);
-    p.needsUpdate = true;
-    v.shadow.material.opacity = Math.min(0.4, sun.elev * 0.9) * (sun.dim ?? 1);
-  }
   // the sea's edge
   v.sea.position.z = v.Z(game.rows) + 0.62 - tide * 1.05 + Math.sin(t * 1.6) * 0.07;
   for (const f of v.sea.children) if (f.userData.foam != null) f.position.z = (f.userData.foam % 1 ? 0.02 : 0) + Math.sin(f.userData.foam * 3 + t * 2.4) * 0.05 + (f.scale.x > 0 && f.geometry.parameters.width < 0.4 ? 0.19 : 0);
