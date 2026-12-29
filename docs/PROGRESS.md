@@ -3781,3 +3781,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - 2026-12-29: treasure by rumour only: the inscribed arches, riddles, half riddles and noon shadow removed; a chest is marked when heard of, stays marked until dug, and any shore will do; tavern talk carries to 900 (was 520). The island caves are off (`CAVES_ON`).
 - 2026-12-29: the log's written pages on torn, salt-stained paper (`ui/logpage.js`); Orders is facing pages (The Voyage / Odd Jobs), darker ink, more line space, no boxes; "Skip this goal" removed. The chart tab keeps its old paper. Looked at headless at 1280x720, 844x390 and 720x600. Not tested: gamepad, a real phone, hand play, a long late-game list.
 - 2026-12-29: the log: a fine rule between quests; the errand you follow and the rumour you pinned are written bold (owner).
+- 2026-12-29: the log: "Behind us" and "Done" show the last three only (owner).

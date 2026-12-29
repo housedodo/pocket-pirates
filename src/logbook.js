@@ -280,7 +280,7 @@ export class Logbook {
     const notes = (this.d.mate && this.d.mate.history.slice(-2)) || [];
     left += notes.map((n) => `<div class="mara">“${n}”<span>Mara</span></div>`).join('');
     const doneMain = MAIN_GOALS.slice(0, g.i);
-    if (doneMain.length) left += h3('Behind us') + [...doneMain].reverse().map((m) => ent(m.title, m.where || '', m.reward ? `${m.reward}g` : '', 'done')).join('');   // all of them (the friend could not look back at finished ones)
+    if (doneMain.length) left += h3('Behind us') + doneMain.slice(-3).reverse().map((m) => ent(m.title, m.where || '', m.reward ? `${m.reward}g` : '', 'done')).join('');   // the last three (owner, 2026-12-29)
 
     let right = h3('Odd Jobs');
     const none = right.length;
@@ -311,7 +311,9 @@ export class Logbook {
     { const rb = this.d.rebuildLog ? this.d.rebuildLog() : []; if (rb.length) right += kind('Still broken') + rb.map((x) => ent(`${pxi('crate')} ${x.name}, ${x.place}`, x.needs)).join(''); }   // the harbours you have seen (systems/rebuild.js)
     if (right.length === none) right += ent('Nothing yet', 'Harbour boards post deliveries, passages and errands.', '', 'dim');
     const doneSide = SIDE_GOALS.filter((x) => g.side[x.id]), hist = state.jobHistory || [];
-    if (doneSide.length || hist.length) right += kind('Done') + doneSide.map((x) => ent(x.title, '', `${x.reward}g`, 'done')).join('') + hist.slice().reverse().map((h) => ent(h.item, `to ${h.to}`, `+${h.reward}g`, 'done')).join('');
+    // the last three: errands carry their order, the little goals do not, so those only fill what is left
+    const done = [...hist.slice().reverse().map((h) => ent(h.item, `to ${h.to}`, `+${h.reward}g`, 'done')), ...doneSide.map((x) => ent(x.title, '', `${x.reward}g`, 'done'))].slice(0, 3);
+    if (done.length) right += kind('Done') + done.join('');
 
     this.compose([[`<div class="pg">${left}</div><div class="pg">${right}</div>`, () => {
       const c = document.getElementById('slipChart'); if (c) c.addEventListener('click', () => this.open('map'));
