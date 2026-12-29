@@ -9,6 +9,8 @@
 //   panned with left and right, the rope on the left the air. E on the glint looks closer; E otherwise, or the air out, brings it up.
 //   The boat: E near a boat site (or outside the Glass Lagoon's reef or the Ribs' breakers) puts it in the water and you row it; the Gull
 //   waits at anchor. The reef and the breakers let the boat through (passes.js barrierPass). Too far from her, it turns for home.
+import * as S from '../tables/scene.js';
+import { diveRoom } from '../tables/deeps.js';
 import { mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
@@ -241,55 +243,31 @@ function found(s) {
   G.audio.play('discover', { vol: 0.5 });
 }
 
-// ---- the dive screen (its own modal, 'dive'): 320x180 out of a 640-wide painted view
-const W = 320, H = 180, PW = 640;
+// ---- the dive screen (its own modal, 'dive'): the view out of the port, a room in the tables' style (tables/deeps.js)
+const W = 320, PW = 640;   // the view is panned across PW, W of it seen at a time
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const hx = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
 const hash = (x, y, s = 1) => { let h = Math.imul(x * 374761393 + y * 668265263 + s * 2147483647, 1274126177); h = (h ^ (h >>> 13)) >>> 0; return (Math.imul(h, 1103515245) >>> 8) / 16777216; };
-const VIEWS = {   // glint: where the thing worth a look lies in the 640-wide view
-  street: { water: ['#041418', '#0a2a30', '#14444a', '#22646a', '#3a8a88'], glint: 430, light: 0.9 },
-  hold: { water: ['#06100e', '#0e2420', '#1a3a30', '#2a5444', '#447060'], glint: 300, light: 0.7 },
-  door: { water: ['#020406', '#040a10', '#0a1620', '#142834', '#24404a'], glint: 360, light: 0.35, lamp: true },
-};
-function paintView(kind) {
-  const cv = document.createElement('canvas'); cv.width = PW; cv.height = H;
-  const ctx = cv.getContext('2d'), V = VIEWS[kind], img = ctx.createImageData(PW, H), d = img.data, ramp = V.water.map(hx), n = ramp.length - 1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < PW; x++) {   // water: light from above, falling off with depth; slow shafts
-    const shaft = 0.12 * Math.max(0, Math.sin(x * 0.03 + y * 0.012) - 0.6) * (1 - y / H);
-    let v = (1 - y / H) * 0.85 * V.light + shaft + (hash(x >> 2, y >> 2, 3) - 0.5) * 0.06;
-    if (y > 128 + Math.sin(x * 0.02) * 4) v = 0.25 + 0.2 * hash(x >> 1, y >> 1, 9) + 0.15 * (V.light);   // the bottom
-    const t = Math.max(0, Math.min(1, v)) * n, i = Math.min(n - 1, Math.floor(t)), c = ramp[t - i > BAYER[(y & 3) * 4 + (x & 3)] / 16 ? i + 1 : i], k = (y * PW + x) * 4;
-    d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
+const VIEWS = { street: { glint: 430 }, hold: { glint: 300 }, door: { glint: 360 } };   // where the thing worth a look lies
+let port = null;   // the brass rim and the dark round it, painted once
+function paintPort() {
+  const c = document.createElement('canvas'); c.width = S.W; c.height = S.H;
+  const g = c.getContext('2d'), img = g.createImageData(S.W, S.H), d = img.data;
+  const put = (k, r, gg, b) => { d[k] = r; d[k + 1] = gg; d[k + 2] = b; d[k + 3] = 255; };
+  for (let y = 0; y < S.H; y++) for (let x = 0; x < S.W; x++) {
+    const e = Math.hypot((x - S.W / 2) / (S.H * 0.7), (y - S.H / 2) / (S.H * 0.448)), k = (y * S.W + x) * 4, b = BAYER[(y & 3) * 4 + (x & 3)] / 16;
+    if (e > 1.1) put(k, 10, 8, 6);
+    else if (e > 1) { const lit = 0.55 - (y - S.H / 2) / S.H - (x - S.W / 2) / S.W * 0.5 + (b - 0.5) * 0.35; const col = lit > 0.75 ? [226, 190, 96] : lit > 0.45 ? [168, 128, 50] : [98, 70, 26]; put(k, ...col); }
+    else if (e > 0.93 && b < (e - 0.93) * 12) put(k, 6, 10, 12);
   }
-  ctx.putImageData(img, 0, 0);
-  const R = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x | 0, y | 0, w | 0, h | 0); };
-  if (kind === 'street') {
-    for (let i = 0; i < 7; i++) {   // house fronts down the street, the far ones paler
-      const x = 20 + i * 90, w = 64, h = 70 + (i % 3) * 12, y = 132 - h, c = i % 2 ? '#1a3a3c' : '#163234';
-      R(c, x, y, w, h); R('#0e2224', x - 4, y - 8, w + 8, 10);
-      R('#0a1a1a', x + 24, y + h - 30, 16, 30);   // a door
-      R('#081616', x + 22, y + h - 2, 20, 4);       // the doorstep
-      R(i === 4 ? '#c8a04a' : '#0c1e20', x + 8, y + 16, 12, 12); R(i === 4 ? '#c8a04a' : '#0c1e20', x + 44, y + 16, 12, 12);   // one window lit
-    }
-    R('#2a4a44', 300, 112, 26, 20); R('#122a28', 304, 108, 18, 6);   // the well
-  } else if (kind === 'hold') {
-    for (let i = 0; i < 12; i++) { const x = i * 56 + 10; R('#1a120a', x, 0, 12, 150); R('#241a10', x + 2, 0, 4, 150); }   // the ribs of the hull
-    R('#1a120a', 0, 0, PW, 14);
-    R('#3a2a18', 250, 118, 110, 6); R('#2a1a10', 256, 124, 6, 12); R('#2a1a10', 348, 124, 6, 12);   // the plank on two trestles
-    for (let i = 0; i < 9; i++) { R('#d8d0bc', 258 + i * 11, 110, 7, 7); R('#a89c84', 258 + i * 11, 115, 7, 2); }   // dice in a row
-  } else if (kind === 'door') {
-    for (let i = 0; i < 6; i++) {
-      const x = 40 + i * 104, c = '#0a1218';
-      R(c, x, 40, 80, 92); R('#060c10', x + 30, 84, 22, 48);
-      if (i === 3) { R('#1a3a7a', x + 30, 84, 22, 48); R('#0a1218', x + 34, 84, 6, 48); R('#3a2a10', x + 44, 106, 3, 3); }   // the blue door, ajar
-    }
-  }
-  return cv;
+  g.putImageData(img, 0, 0);
+  g.fillStyle = '#3a2a10';
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; g.fillRect(Math.round(S.W / 2 + Math.cos(a) * S.H * 0.7 * 1.05) - 2, Math.round(S.H / 2 + Math.sin(a) * S.H * 0.448 * 1.05) - 2, 4, 4); }
+  return c;
 }
-let diveEl = null, cv = null, cx = null, views = {}, D = null, keysDown = new Set();
+let diveEl = null, cv = null, cx = null, room = null, D = null, keysDown = new Set();
 export function initDive() {
   diveEl = document.getElementById('dive'); if (!diveEl) return;
-  cv = document.getElementById('diveCv'); cx = cv.getContext('2d');
+  cv = document.getElementById('diveCv'); cv.width = S.W; cv.height = S.H; cx = cv.getContext('2d');
   window.addEventListener('keydown', (e) => { if (rt.modal !== 'dive') return; keysDown.add(e.code); if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); diveE(); } });
   window.addEventListener('keyup', (e) => keysDown.delete(e.code));
   diveEl.addEventListener('pointerdown', (e) => { if (rt.modal !== 'dive') return; const r = diveEl.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width; if (fx < 0.25) D.pan -= 40; else if (fx > 0.75) D.pan += 40; else diveE(); });
@@ -301,7 +279,8 @@ export function openDive(s) {
   state.stats.dives = (state.stats.dives || 0) + 1;
   const airK = (1 + 0.5 * (lv - 1)) * (state.story.bellRefit ? 1.5 : 1);   // Teodor's refit at Hesk (systems/hands.js)
   D = { s, pan: 80 + (hash(s.id.length, 3, 7) * 140 | 0), air: AIR * airK, max: AIR * airK, looked: false, last: performance.now(), line: '' };
-  views[VIEWS[s.view] ? s.view : 'street'] = views[s.view] || paintView(s.view);
+  if (room) S.dropRoom(room);
+  room = S.buildRoom(diveRoom(s.view), rt.dread || 0); room.camera = room.parts.camera; if (!port) port = paintPort();
   document.getElementById('diveSay').textContent = '';
   G.openModal('dive');
   G.audio.play('ui', { vol: 0.4 });
@@ -326,24 +305,20 @@ function frame(now) {
   D.pan = Math.max(0, Math.min(PW - W, D.pan + turn * 60 * dt));
   D.air -= dt;
   if (D.air <= 0) { G.closeModal(); return; }
-  const V = VIEWS[D.s.view];
-  cx.drawImage(views[D.s.view], -Math.round(D.pan), 0);
-  if (V.lamp) {   // the lamp bell: one cone of light, the rest black
-    const img = cx.getImageData(0, 0, W, H), d = img.data;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const r = Math.hypot(x - W / 2, (y - H * 0.55) * 1.3) / 90, k = (y * W + x) * 4, m = r < 1 ? 1 + 0.9 * (1 - r) : (r < 1.25 && BAYER[(y & 3) * 4 + (x & 3)] / 16 > (r - 1) * 4) ? 0.6 : 0.12; d[k] = Math.min(255, d[k] * m); d[k + 1] = Math.min(255, d[k + 1] * m); d[k + 2] = Math.min(255, d[k + 2] * m); }
-    cx.putImageData(img, 0, 0);
+  const P = room.parts;
+  P.tick(now / 1000, D.pan);
+  S.draw(room, 0, (rt.dread || 0) > 0.55);
+  cx.drawImage(S.canvas(), 0, 0);
+  if (!D.looked && Math.floor(now / 380) % 3 !== 0) {   // the glint: a small pale blink
+    P.camera.updateMatrixWorld();
+    const p = P.glint.clone().project(P.camera), gx = Math.round((p.x + 1) / 2 * S.W), gy = Math.round((1 - p.y) / 2 * S.H);
+    cx.fillStyle = '#f0f4e8'; cx.fillRect(gx - 4, gy, 9, 1); cx.fillRect(gx, gy - 4, 1, 9); cx.fillRect(gx - 1, gy - 1, 3, 3);
   }
-  if (!D.looked) {   // the glint: a small pale blink
-    const gx = V.glint - D.pan, on = Math.floor(now / 380) % 3 !== 0;
-    if (gx > 4 && gx < W - 4 && on) { cx.fillStyle = '#f0f4e8'; cx.fillRect(gx - 1, 118, 3, 1); cx.fillRect(gx, 117, 1, 3); }
-  }
-  // the port's rim: brass round a circle; the rest dark
-  cx.fillStyle = '#0a0806';
-  for (let y = 0; y < H; y++) { const dy = (y - H / 2) / (H * 0.48), w = dy * dy < 1 ? Math.sqrt(1 - dy * dy) * H * 0.62 : 0; cx.fillRect(0, y, W / 2 - w, 1); cx.fillRect(W / 2 + w, y, W / 2 - w + 1, 1); cx.fillStyle = '#7a5a22'; if (w) { cx.fillRect(W / 2 - w - 3, y, 3, 1); cx.fillRect(W / 2 + w, y, 3, 1); } cx.fillStyle = '#0a0806'; }
+  cx.drawImage(port, 0, 0);
   // the air: a rope on the left, paying out from a coil; shorter as the air goes
-  const ropeH = Math.round(140 * D.air / D.max);
-  cx.fillStyle = '#5a4a2a'; cx.fillRect(20, 16, 6, 148);
-  cx.fillStyle = '#c8b890'; for (let y = 0; y < ropeH; y += 4) { cx.fillRect(21, 164 - ropeH + y, 4, 2); cx.fillRect(22, 166 - ropeH + y, 3, 1); }
+  const ropeH = Math.round(210 * D.air / D.max);
+  cx.fillStyle = '#5a4a2a'; cx.fillRect(30, 24, 8, 222);
+  cx.fillStyle = '#c8b890'; for (let y = 0; y < ropeH; y += 6) { cx.fillRect(31, 246 - ropeH + y, 6, 3); cx.fillRect(33, 249 - ropeH + y, 4, 2); }
   requestAnimationFrame(frame);
 }
 

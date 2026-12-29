@@ -1,6 +1,10 @@
 // The inside of a cave as its own full screen: a 320x180 pixel picture, ordered-dithered like the rest of the game, scaled up.
 // Two looks (see docs/concept/cave-screen.html): 'lantern' = a black screen with one circle of lamplight (the Hermit's Larder, the Tally Niche)
 // and 'passage' = a first-person tunnel with a lit chamber and rising water (the Rising Grotto).
+import * as S from './tables/scene.js';   // the four caves are rooms in the tables' style (owner, 2026-12-29)
+import { caveRoom } from './tables/deeps.js';
+import { rt } from './core/runtime.js';
+
 export const W = 320, H = 180;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const hx = (c) => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
@@ -287,12 +291,19 @@ export class CaveScene {
   constructor(canvas) { this.cv = canvas; this.ctx = canvas.getContext('2d', { willReadFrequently: true }); this.bg = document.createElement('canvas'); this.bg.width = W; this.bg.height = H; this.t = 0; this.raf = 0; this.info = null; }
   /** kind: 'larder' | 'niche' | 'grotto'; node: the room id; tide: 0..1 (the grotto's rising water) */
   show(kind, node, tide = 0.25) {
+    const build = caveRoom(kind, node, tide);
+    if (this.room) { S.dropRoom(this.room); this.room = null; }
+    const w = build ? S.W : W, hh = build ? S.H : H;
+    this.cv.parentElement?.classList.toggle('solid', !!build);
+    if (this.cv.width !== w) { this.cv.width = w; this.cv.height = hh; }
+    if (build) { this.room = S.buildRoom(build, rt.dread || 0); this.room.camera = this.room.parts.camera; this.info = null; this.kind = kind; this.frame(); return; }
     const b = this.bg.getContext('2d', { willReadFrequently: true });
     b.clearRect(0, 0, W, H); R(b, '#05040a', 0, 0, W, H);
     this.kind = kind; this.tide = tide; this.info = (SCENES[kind] || SCENES.larder)(b, node, tide);
     this.frame();
   }
   frame() {
+    if (this.room) { this.room.parts.tick(this.t); S.draw(this.room, 0, (rt.dread || 0) > 0.55); this.ctx.drawImage(S.canvas(), 0, 0); return; }
     if (!this.info) return;
     const c = this.ctx; c.drawImage(this.bg, 0, 0);
     const t = this.t, wob = (i) => 0.82 + 0.18 * Math.sin(t * 7 + i * 2) + 0.06 * Math.sin(t * 13 + i);

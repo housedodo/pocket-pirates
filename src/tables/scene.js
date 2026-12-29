@@ -441,6 +441,8 @@ export function into(r, fn) { return lit(() => { scene = r.scene; return fn(); }
 export { stack, THREE, tex, M, METAL, GLOW, mesh, box, cyl, lathe, group, textured, halo, room, seaWindow, bottle, flame, lamp, keyLight, fill, rim, planks, stonework, cloth, pipFace };
 /** the same speckle every time a room is built */
 export const reseed = (n) => { seed = n; };
+/** the room being built (deeps.js sets its water and fog) */
+export const current = () => scene;
 export function draw(r, dark = 0, deep = null) {
   const eye = r.camera || camera;   // the dig brings its own (digscene.js)
   lit(() => {

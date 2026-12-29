@@ -189,6 +189,7 @@
     /* a cave is its own full screen: a dithered picture, a title, and the same blue-and-gold box the villagers speak in */
     #cave { align-items: flex-end; background: #1a0e06; z-index: var(--z-scene); }
     #caveCv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; transform: translateY(-14%) scale(1.2); }   /* the picture sits above the text box */
+    #cave.solid #caveCv { transform: translateY(-8%) scale(1.16); }   /* the four caves' rooms (tables/deeps.js) sit a little lower, clear of the title */
     #caveTitle { position: absolute; left: 0; right: 0; top: 18px; text-align: center; color: var(--paper); text-shadow: 3px 3px 0 #000; }
     #caveTitle b { display: block; font: 400 48px 'Pirata One', serif !important; letter-spacing: 1px; } #caveTitle small { font-size: 16px; color: var(--paper); letter-spacing: 2px; }
     #caveBox { position: relative; display: flex; gap: 16px; align-items: flex-start; width: min(900px, 94vw); margin-bottom: 32px; padding: 14px 20px 18px; background: #2c1a0c; image-rendering: pixelated; box-shadow: 0 -4px 0 var(--wood-lit), 0 4px 0 var(--wood-lit), -4px 0 0 var(--wood-lit), 4px 0 0 var(--wood-lit), 8px 8px 0 4px rgba(0,0,0,.45); text-align: left; }
