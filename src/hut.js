@@ -2,6 +2,11 @@ import { isKnown } from './clues.js';
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
 import { sfx } from './sfx.js';
+import * as S from './tables/scene.js';   // the room is drawn like the tavern tables (owner, 2026-12-29)
+import * as Rooms from './tables/rooms.js';
+import { rt } from './core/runtime.js';
+
+const REST = new THREE.Vector3(0, 0.56, 0.4), SIZE = 0.56;   // where the die lies
 
 // The dark hut: an old woman who says nothing, a table, and one twenty-sided die.
 // One throw per in-game day. 11+ wins a small prize, 10 is nothing, 9 or lower she writes something
@@ -69,7 +74,7 @@ export class Hut {
   constructor(d) {
     this.d = d;
     this.el = document.getElementById('hutmodal');
-    this.cv = document.getElementById('dieCv');
+    this.cv = document.getElementById('dieCv'); this.cx = this.cv.getContext('2d');
     this.txt = document.getElementById('hutTxt');
     this.btn = document.getElementById('hutRoll');
     this.btn.addEventListener('click', () => this.roll());
@@ -78,36 +83,37 @@ export class Hut {
     this.btn.after(this.setBtn);
     this.setBtn.addEventListener('click', () => this.setDown());
     document.getElementById('hutLeave').addEventListener('click', () => d.onClose());
-    this.renderer = null;
+    this.room = null; this.die = null;
     this.t = 0; this.anim = null;
   }
   get state() { const s = this.d.state; return s.hut || (s.hut = { rolls: [], wins: 0, fails: 0, lastDay: -1, visits: 0 }); }
 
-  init() {
-    if (this.renderer) return;
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.cv, antialias: false, alpha: true });
-    this.renderer.setPixelRatio(1); this.renderer.setSize(72, 72, false);
-    this.scene = new THREE.Scene();
-    this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20); this.camera.position.set(0, 0, 4.6);
+  /** the hut as it is today (a candle for every line in her book) */
+  build() {
+    if (this.room) S.dropRoom(this.room);
     const { g, normals, ups } = dieGeometry();
     this.normals = normals; this.ups = ups;
-    this.die = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: dieTexture(), flatShading: true }));
-    this.scene.add(this.die);
-    this.scene.add(new THREE.AmbientLight(0x6a5070, 1.4));
-    const key = new THREE.DirectionalLight(0xffc890, 2.2); key.position.set(-1.5, 2, 3); this.scene.add(key); // candle light
-    this.die.quaternion.copy(this.faceQuat(20));
+    const map = dieTexture(); map.colorSpace = THREE.SRGBColorSpace;
+    this.die = new THREE.Mesh(g, S.lit(() => new THREE.MeshPhongMaterial({ map, emissiveMap: map, emissive: 0x2c2218, shininess: 30, flatShading: true })));
+    this.die.scale.setScalar(SIZE); this.die.position.copy(REST);
+    this.room = S.buildRoom(Rooms.hutRoom(this.state.fails, this.die), rt.dread || 0);
+    this.camera = this.room.parts.camera; this.room.camera = this.camera;
+    this.home = this.camera.position.clone();
   }
-  /** rotation that shows face n (1-20) to the camera, number upright */
+  /** rotation that shows face n (1-20) to the eye, number upright */
   faceQuat(n) {
     const f = n - 1, q = new THREE.Quaternion().setFromUnitVectors(this.normals[f], new THREE.Vector3(0, 0, 1));
     const up = this.ups[f].clone().applyQuaternion(q), ang = Math.atan2(up.x, up.y);
-    return new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), ang).multiply(q);
+    const eye = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(this.home, REST, new THREE.Vector3(0, 1, 0)));
+    return eye.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), ang)).multiply(q);
   }
 
   open() {
-    this.init();
     const h = this.state; h.visits++;
     const used = h.lastDay === this.d.state.dayN;
+    this.anim = null; this.build();
+    this.die.quaternion.copy(this.faceQuat(20));
+    this.die.visible = !used;   // "the die is gone from the table"
     this.txt.textContent = h.visits === 1
       ? 'A table too big for the hut, one candle, and a chair on the far side, deep in the dark. Something there breathes, slow and patient. A yellowed twenty-sided die waits on the wood.'
       : used ? 'The die is gone from the table. She is writing. Come back tomorrow.' : `The die is already on the table, waiting for you.${this.candles()}`;
@@ -136,32 +142,34 @@ export class Hut {
     const fate = this.d.state.story && this.d.state.story.fate;   // a bottle may already have said what the first throw will be
     const n = !h.rolls.length && fate ? fate : 1 + Math.floor(Math.random() * 20);
     this.anim = { t: 0, n, spin: new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), speed: 18, from: null };
-    this.btn.disabled = true; this.camera.position.z = 4.6;
+    this.btn.disabled = true; this.camera.position.copy(this.home); this.die.visible = true;
     this.txt.textContent = 'The die clatters across the table...';
     sfx.play('roll_d20', { rate: 0.8 });
   }
 
   update(dt) {
-    if (!this.renderer) return;
+    if (!this.room) return;
     this.t += dt;
-    const a = this.anim;
+    const a = this.anim, D = this.die;
+    this.room.parts.flames.forEach((l, i) => { if (l.userData.base == null) l.userData.base = l.intensity; l.intensity = l.userData.base * (0.93 + 0.07 * Math.sin(this.t * (7 + i * 1.7)) * Math.sin(this.t * 3.1 + i)); });
     if (a) {
       a.t += dt;
-      if (a.t < 1.4) { // tumbling, slowing down, with a little hop
+      if (a.t < 1.4) { // thrown across the table, tumbling, slowing down
+        const k = a.t / 1.4, left = 1 - k;
         a.speed *= Math.pow(0.35, dt);
-        this.die.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(a.spin, a.speed * dt));
-        this.die.position.y = Math.abs(Math.sin(a.t * 9)) * 0.5 * (1.4 - a.t);
-        this.die.position.x = Math.sin(a.t * 5) * 0.15 * (1.4 - a.t);
+        D.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(a.spin, a.speed * dt));
+        D.position.set(REST.x - 2.6 * left * left + Math.sin(a.t * 5) * 0.2 * left, REST.y + Math.abs(Math.sin(a.t * 9)) * 1.1 * left, REST.z + 0.7 * left);
       } else {
-        if (!a.from) a.from = this.die.quaternion.clone();
+        if (!a.from) a.from = D.quaternion.clone();
         const k = Math.min(1, (a.t - 1.4) / 0.45), e = 1 - Math.pow(1 - k, 3);
-        this.die.quaternion.slerpQuaternions(a.from, this.faceQuat(a.n), e);
-        this.die.position.set(0, 0, 0);
-        this.camera.position.z = 4.6 - 1.2 * e;   // lean in on the face that came up
+        D.quaternion.slerpQuaternions(a.from, this.faceQuat(a.n), e);
+        D.position.copy(REST);
+        this.camera.position.copy(this.home).lerp(REST, 0.28 * e);   // lean in on the face that came up
         if (k >= 1) { this.anim = null; this.settle(a.n); }
       }
-    } else this.die.position.y = Math.sin(this.t * 1.3) * 0.03;
-    this.renderer.render(this.scene, this.camera);
+    }
+    S.draw(this.room, 0, (rt.dread || 0) > 0.55);
+    this.cx.drawImage(S.canvas(), 0, 0);
   }
 
   settle(n) {

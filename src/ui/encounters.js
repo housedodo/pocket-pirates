@@ -1,4 +1,4 @@
-// Encounters: sea encounter cards and their dice, the pig game, Mara's mood for the cards, one-time caves on their own screen, crew
+// Encounters: sea encounter cards and their dice, Mara's mood for the cards, one-time caves on their own screen, crew
 // who sign on for a few days and their wishes. Called from main.js (the timer in frame(), E on a sign at sea) and the harbour screens.
 import { chip, voice, mara } from './tell.js';
 import * as THREE from 'three';
@@ -7,7 +7,7 @@ import { CaveScene, caveLook } from '../cavescene.js';
 import { findRumour, repOf, friendLevel, bearingName } from '../jobs.js';
 import { unlocked } from '../objectives.js';
 import { tod } from '../daynight.js';
-import { hasTrait, rollCheck, drawCard, renderCard, Pig, setAdvProvider } from '../tabletop.js';
+import { hasTrait, rollCheck, drawCard, renderCard, setAdvProvider } from '../tabletop.js';
 import { FISH } from '../fishing.js';
 import { SIGHTS } from '../sighting.js';
 import { LocalGames } from '../localgames.js';
@@ -18,7 +18,7 @@ import { markFromRoll } from '../systems/storyflags.js';
 import { drawEvent, eventCard } from '../systems/seaevents.js';
 
 /** the sea's choice cards are gone (owner, 2026-11-19): the same signs now come as events (systems/seaevents.js); the deck stays in tabletop.js for now */
-export let localGames, pig, caveScene, COLOUR_DEEP, COLOUR_SHALLOW;   // set by the init function(s) below, at the point in boot where main.js had them
+export let localGames, caveScene, COLOUR_DEEP, COLOUR_SHALLOW;   // set by the init function(s) below, at the point in boot where main.js had them
 
 // ---------------------------------------------------------------- tabletop: encounter cards, dice
 export const LOCALS = ['a one-eyed net-mender', 'the harbourmaster\'s aunt', 'a sunburnt docker', 'a very calm child', 'a fisherman who smells of tar'];
@@ -124,12 +124,8 @@ export function soreLoser() {
 }
 /** boot code that ran at this point in main.js; main.js calls it in the same place */
 export function initEncounters() {
-  rt.pendingHand = null, rt.pigHome = null, rt.cardT = 900 + Math.random() * 600, rt.cardBusy = false;
+  rt.pendingHand = null, rt.cardT = 900 + Math.random() * 600, rt.cardBusy = false;
   localGames = new LocalGames(G.audio);
-  pig = new Pig(G.pigEl, { onEnd: (won) => { if (won) { state.gold += 20; G.audio.play('treasure'); soreLoser(); } } });
-  $('pigRoll').addEventListener('click', () => pig.roll());
-  $('pigHold').addEventListener('click', () => pig.hold());
-  $('pigLeave').addEventListener('click', () => { if (pig.busy) return; G.closeModal(); if (rt.pigHome) { rt.harbourIsl = rt.pigHome; rt.hbTab = 'tavern'; G.openModal('harbour'); } });
   rt.cardNext = null;
   $('cardDone').addEventListener('click', () => { if (rt.cardNext) { const f = rt.cardNext; rt.cardNext = null; f(); return; } G.closeModal(); });
   // advantage and disadvantage on the d20: the die is thrown twice and the better (or worse) one stands

@@ -1,7 +1,7 @@
 HOIST (Pocket Pirates): THE MASTER STORY FILE
 ================================================================================================
 This is the main story file for the full game. Edit it, upload it again, and the next session puts every change
-into the game. Built from commit 78815b6 on 2026-12-29. 2142 in-game lines carry an ID.
+into the game. Built from commit cadb0e9 on 2026-12-29. 2137 in-game lines carry an ID.
 
 CONTENTS
   A   HOW TO USE THIS FILE (IDs, status marks, how to add and remove things)
@@ -569,7 +569,7 @@ Where the story hides in the mechanics, and where its text lives (section J).
 # J  EVERY LINE IN THE GAME
 ################################################################################################
 Pulled from the code. Edit the text after the "|" (see part A). Sources are grouped by file; the CODE in front of every
-line says which file it goes back into. 2142 lines.
+line says which file it goes back into. 2137 lines.
 
 
 
@@ -1694,15 +1694,6 @@ line says which file it goes back into. 2142 lines.
   TAB-0057 | [fail] For a second the sky is the wrong way up.
   TAB-0058 | Mara rows hard and does not look over the side.
 
-### TAB / box
-  TAB-0059 | ${opponent} slides two coins forward and grins. First to 30.
-  TAB-0060 | A one. Everything this turn is lost.
-  TAB-0061 | ${n}. This turn: ${this.turn}.
-
-### TAB / step
-  TAB-0062 | ${this.opp} rolls ${n}. (${t} this turn)
-  TAB-0063 | ${this.opp} holds at ${t}.
-
 ### TAB / ADDED 2026-12-25
   TAB-0064 | It swings against the hull on the way up, and slips the hook. The chest sinks.
 
@@ -1715,6 +1706,11 @@ line says which file it goes back into. 2142 lines.
     was TAB-0010 | wants to see the walking trees
     was TAB-0011 | wants to visit family in 
     was TAB-0015 | [fail] It swings into the hull on the way up. The chest sinks. The dent stays.
+    was TAB-0059 | ${opponent} slides two coins forward and grins. First to 30.
+    was TAB-0060 | A one. Everything this turn is lost.
+    was TAB-0061 | ${n}. This turn: ${this.turn}.
+    was TAB-0062 | ${this.opp} rolls ${n}. (${t} this turn)
+    was TAB-0063 | ${this.opp} holds at ${t}.
 
 
 ####################################################################################################

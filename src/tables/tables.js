@@ -4,6 +4,7 @@
 // walking out in the middle of one is not offered, and if something else shuts the screen the stake stays on the table.
 import * as R from './rules.js';
 import * as S from './scene.js';
+import * as Rooms from './rooms.js';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
 import { settings } from '../core/config.js';
@@ -35,8 +36,9 @@ function make() {
   });
 }
 export const element = () => { if (!el) make(); return el; };
-const stake = () => R.STAKES[kind][level];
-const can = () => state.gold >= stake() && today(desc.id).net < R.HOUSE_PURSE;
+const PIG_STAKE = 10, PIG_TO = 30;   // the dice: one stake, and no house's purse
+const stake = () => (kind === 'pig' ? PIG_STAKE : R.STAKES[kind][level]);
+const can = () => state.gold >= stake() && (kind === 'pig' || today(desc.id).net < R.HOUSE_PURSE);
 
 /** after a: run fn(k) over dur seconds (k 0..1), then done */
 function anim(dur, fn, done, delay = 0) { anims.push({ t: -delay, dur, fn, done }); }
@@ -348,15 +350,82 @@ function cupsGame(P) {
   };
 }
 
-const GAMES = { cards: cardsGame, wheel: wheelGame, dice: diceGame, cups: cupsGame };
+// ---------------------------------------------------------------- the dice of Home and the Drowned: first to thirty, a one loses the turn
+function pigGame(P) {
+  let me = 0, them = 0, turn = 0, mine = true, playing = false, who = 'the local';
+  const move = (peg, n, done) => { const x0 = peg.position.x, x1 = Rooms.PEG_X(n); if (Math.abs(x1 - x0) < 0.01) return done && done(); anim(0.35, (k) => { peg.position.x = x0 + (x1 - x0) * ease(k); peg.position.y = 0.09 + Math.sin(k * Math.PI) * 0.3; }, done); };
+  const tags = () => { tag('you', 2.95, 0.2, Rooms.PEG_Z.you, `${me}${turn && mine ? ` +${turn}` : ''}`); tag('them', 2.95, 0.2, Rooms.PEG_Z.them, `${them}`); };
+  const ghost = () => { P.ghost.visible = !!turn; P.ghost.position.z = mine ? Rooms.PEG_Z.you : Rooms.PEG_Z.them; move(P.ghost, (mine ? me : them) + turn); };
+  /** throw, then after(n) once it lies still */
+  function throwDie(after) {
+    const n = 1 + Math.floor(Math.random() * 6), order = [1, 2, 3, 4, 5, 6].filter((v) => v !== n && v !== 7 - n);
+    const faces = [order[0], order[1], n, 7 - n, order[2], order[3]], D = P.die, x0 = D.position.x, x1 = -0.9 + Math.random() * 1.8;
+    faces.forEach((v, i) => { D.material[i].map = P.faceTex[v]; D.material[i].needsUpdate = true; });
+    G.audio.play('roll_d6', { vol: 0.7 });
+    anim(0.7, (k) => {
+      const e = 1 - (1 - k) ** 3;
+      D.position.set(x0 + (x1 - x0) * e, 0.33 + Math.abs(Math.sin(k * 9)) * 0.9 * (1 - k), 0.05);
+      D.rotation.set((1 - e) * TAU * 2, 0.5 + (1 - e) * 4, (1 - e) * TAU);
+    }, () => { D.rotation.set(0, 0.5, 0); wait(0.15, () => after(n)); });
+  }
+  P.faceTex = [null]; for (let v = 1; v <= 6; v++) P.faceTex[v] = P.die.material[v - 1].map;
+  function finish(won) {
+    playing = false; turn = 0; ghost(); tags();
+    say(won ? `${who} pushes the coins over with a sigh.` : `${who} sweeps up the coins.`);
+    pay(PIG_STAKE, won ? 2 : 0);
+  }
+  function theirs() {
+    mine = false; busy = true; turn = 0; game.idle(); tags();
+    const step = () => throwDie((n) => {
+      if (n === 1) { turn = 0; ghost(); say(`${who} rolls a one and swears at the table.`); return back(); }
+      turn += n; say(`${who} rolls ${n}. (${turn} this turn)`); ghost(); tags();
+      if (them + turn >= PIG_TO) { them += turn; return move(P.them, them, () => finish(false)); }
+      if (turn >= (them > me ? 15 : 20)) { them += turn; say(`${who} holds at ${turn}.`); turn = 0; ghost(); return move(P.them, them, back); }
+      wait(0.45, step);
+    });
+    wait(0.6, step);
+  }
+  function back() { tags(); wait(0.8, () => { mine = true; busy = false; turn = 0; game.idle(); tags(); }); }
+  function roll() {
+    if (!playing || !mine || busy) return;
+    busy = true; game.idle();
+    throwDie((n) => {
+      if (n === 1) { turn = 0; ghost(); say('A one. Everything this turn is lost.'); return theirs(); }
+      turn += n; say(`${n}. This turn: ${turn}.`); ghost(); tags();
+      if (me + turn >= PIG_TO) { me += turn; return move(P.you, me, () => finish(true)); }
+      busy = false; game.idle();
+    });
+  }
+  function hold() {
+    if (!playing || !mine || busy || !turn) return;
+    me += turn; turn = 0; busy = true; say('You bank it.'); ghost(); game.idle(); move(P.you, me, theirs);
+  }
+  function start() {
+    if (!ante()) return;
+    me = them = turn = 0; mine = true; playing = true; busy = false; who = G.LOCALS[Math.floor(Math.random() * G.LOCALS.length)];
+    move(P.you, 0); move(P.them, 0); P.ghost.visible = false; coinsOn(P.pot, 4); tags();
+    say(`${who} slides two coins forward and grins. First to ${PIG_TO}.`); game.idle();
+  }
+  tags();
+  return {
+    idle() {
+      if (!playing) { buttons([{ k: 'go', html: `Play <small>${PIG_STAKE} gold</small>`, key: 'Space', on: true, off: !can(), run: start }, leaveBtn()]); return; }
+      const off = busy || !mine;
+      buttons([{ k: 'roll', html: 'Roll', key: 'Space', on: true, off, run: roll }, { k: 'hold', html: 'Hold', key: 'H', off: off || !turn, run: hold }, leaveBtn()]);
+    },
+    key(code) { if (code === 'Space' || code === 'Enter') (playing ? roll : start)(); if (code === 'KeyH') hold(); },
+  };
+}
+
+const GAMES = { cards: cardsGame, wheel: wheelGame, dice: diceGame, cups: cupsGame, pig: pigGame };
 
 // ---------------------------------------------------------------- open, run, leave
 /** sit down at the table of this harbour's sea; back() takes you to the tavern again */
 export function sit(d, back) {
   element();
-  desc = d; kind = R.TABLE_OF[d.region]; onLeave = back; level = 0; net = 0; busy = false; anims = []; dark = darkTo = 0;
+  desc = d; kind = R.TABLE_OF[d.region] || 'pig'; onLeave = back; level = 0; net = 0; busy = false; anims = []; dark = darkTo = 0;
   if (room) S.dropRoom(room);
-  room = S.buildRoom(kind, rt.dread || 0);
+  room = S.buildRoom(kind === 'pig' ? Rooms.pigRoom(d.region === 'drowned') : kind, rt.dread || 0);
   say(''); pop(''); tagsEl.textContent = ''; hud(); el.dataset.kind = kind;
   game = GAMES[kind](room.parts); game.idle();
   S.draw(room, 0);

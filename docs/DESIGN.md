@@ -414,14 +414,14 @@ passes `sun()` and `noon` to `digGame.start`; digging.js places the arch so the 
 
 ## Harbour life (why visit every harbour)
 Errands alone make every harbour the same. Each harbour adds: a resident whose four-step story ends with a lasting change
-(prop by the pier), a house dish with a one-day buff, a named weekly event that doubles its local game, a local game by
+(prop by the pier), a house dish with a one-day buff, a named weekly event that doubles its local game (the local games are off for now, `LOCAL_GAMES_ON`), a local game by
 village style, and one fragment of the old story. Gossip carries what you did to the next harbour. Pacing: one resident
 step a day per harbour, one game a day per harbour, one dish at a time, so a round of several harbours always has
 something to do in each. See PROGRESS.md "Harbour life" for the list.
 
 ## Tavern tables (2026-12-29, `src/tables/`)
 In the Crown, Free Cays, Reef and Lantern waters the tavern's "Dice with the locals" is that sea's own table (`rules.js TABLE_OF`);
-Home Sound and the Drowned keep the dice. `rules.js` (no imports: rules, stakes, the opponent), `scene.js` (the four rooms, their
+Home Sound and the Drowned keep the dice (drawn as a fifth table with a peg track, `rooms.js`, which also holds the hut's table and the shipwright's bench). `rules.js` (no imports: rules, stakes, the opponent), `scene.js` (the four rooms, their
 own renderer and canvas), `tables.js` (the `table` modal). Numbers by simulated hands: `node scripts/table_checks.mjs`.
 
 | Table | Stakes | Pays | Notes |

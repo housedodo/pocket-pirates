@@ -133,6 +133,8 @@ ship prompts. Not refreshed for these changes: the artbooks.
       Open: whether free painting cheapens the sail cloths and pennant colours found at sea.
 - [ ] Shipyard turntable labels name the wrong side of the ship (`ui/camera.js`, "port" shows starboard). The fix is in the same commit.
 
+- [ ] **The village tavern games** (owner, 2026-12-29: "remove ... for now"): bells, nets, skipping stone, kite, auction, coconut shy, lanterns, arm-wrestle (`localgames.js`, `LOCAL_GAMES_ON`). The festival days stay; bringing the games back needs a redraw in the tables' style.
+
 ## Risks to watch
 - **Scope:** the story is large. Cut side stories before cutting the ending.
 - **Information overload:** every new feature needs the quiet-start rule (`laterOK()`), one thing at a time.

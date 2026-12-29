@@ -39,3 +39,5 @@ export const session = {
   sandbox: SANDBOX,   // the Dev Studio's sandbox: SAVE_KEY is DEV_LIVE_KEY
   noSave: false,   // set by New voyage / Sunk: the save is being wiped, so nothing may write it again before the reload
 };
+// The harbours' own games (localgames.js: bells, nets, skip, kite, auction, shy, lanterns, arm) are out for now (owner, 2026-12-29).
+export const LOCAL_GAMES_ON = false;

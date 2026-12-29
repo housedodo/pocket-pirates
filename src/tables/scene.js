@@ -415,7 +415,7 @@ export function buildRoom(kind, dread = 0) {
   canvas();
   return lit(() => {
     scene = new THREE.Scene();
-    const parts = BUILD[kind]();
+    const parts = typeof kind === 'function' ? kind() : BUILD[kind]();   // (rooms.js hands its own builder in)
     const deep = dread > 0.55;
     if (deep) scene.traverse((o) => {
       if (o.isHemisphereLight) { o.color.set('#7040a0'); o.groundColor.set('#081018'); o.intensity *= 0.8; }
@@ -438,7 +438,9 @@ export function dropRoom(r) {
 }
 /** put something new into a room that is already built (cards, coins) */
 export function into(r, fn) { return lit(() => { scene = r.scene; return fn(); }); }
-export { stack, THREE, tex, M, METAL, GLOW, mesh, box, cyl, lathe, group, textured, halo };
+export { stack, THREE, tex, M, METAL, GLOW, mesh, box, cyl, lathe, group, textured, halo, room, seaWindow, bottle, flame, lamp, keyLight, fill, rim, planks, stonework, cloth, pipFace };
+/** the same speckle every time a room is built */
+export const reseed = (n) => { seed = n; };
 export function draw(r, dark = 0, deep = null) {
   const eye = r.camera || camera;   // the dig brings its own (digscene.js)
   lit(() => {

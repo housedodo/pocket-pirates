@@ -24,6 +24,7 @@ import { pxi } from '../pixelui.js';
 import { UPGRADES } from '../upgrades.js';
 import { yardCards, bindYard } from './yardcards.js';
 import { deedRows, bindDeed } from '../systems/ownyard.js';
+import { LOCAL_GAMES_ON } from '../core/config.js';
 import './bench.js';   // the building minigame (G.bench)
 import { finish, worthCalling } from '../systems/yard.js';
 import { storesNeed, fillStores, STORE_PRICE } from '../systems/voyage.js';
@@ -173,7 +174,7 @@ function renderHarbourPane() {
         else if (r.wait) html += `<div class="sec">${r.who.toUpperCase()}</div><small>${r.text}</small>`;
         else html += `<div class="sec">${r.who.toUpperCase()}</div><div class="qrow letter"><div><b>${pxi('talk')} ${r.text}</b>${r.block ? `<br><small>${r.block}</small>` : ''}</div><button class="lifeStep" data-k="${r.key}" ${r.block ? 'disabled' : ''}>${r.btn}</button></div>`;
       }
-      html += `<div class="sec">THIS WEEK</div><small class="hbweek" data-ev="${life.gameOf(d).event}" data-n="${(d.festival - (state.dayN % 7) + 7) % 7}" data-game="${life.gameOf(d).name}">${life.eventLine(d, state)}: ${life.gameOf(d).name} in the tavern pays double.</small>`;
+      html += `<div class="sec">THIS WEEK</div><small class="hbweek" data-ev="${life.gameOf(d).event}" data-n="${(d.festival - (state.dayN % 7) + 7) % 7}" data-game="${life.gameOf(d).name}">${life.eventLine(d, state)}${LOCAL_GAMES_ON ? `: ${life.gameOf(d).name} in the tavern pays double.` : ''}</small>`;
       { const sg = sightsAt(state, d, { region: regionAt(d.x, d.z, state.seed), market: isMarketDay() }); if (sg.length) html += `<div class="sec">ON THE QUAY</div>${sg.map((x) => `<small class="${x.dark ? 'darkline' : ''}">${x.text}</small>`).join('<br>')}`; }   // what the region keeps (customs.js)
     }
     const HJ = havenOpen(d, 'jobs');   // Haven Hesk before it is back: no errands, no passage, no rumours (systems/foghaven.js)
@@ -359,7 +360,7 @@ function renderHarbourPane() {
       const dish = life.DISHES[d.style] || life.DISHES.classic, cur = life.meal(state), dc = Math.ceil(dish.cost * G.costMul());
       html += `<div class="sec">THE HOUSE DISH</div><div class="qrow"><div><b>${pxi('fish')} ${dish.name}</b><br><small>${dish.text}, until the dawn after next${cur ? ` · you have eaten: ${Object.values(life.DISHES).find((x) => x.id === cur).name}` : ''}</small></div><button id="eatDish" ${state.gold >= dc && cur !== dish.id ? '' : 'disabled'}>${cur === dish.id ? 'Full' : `${dc}g`}</button></div>`;
       const gm = life.gameOf(d), played = life.playedToday(state, d), ev = life.isEvent(d, state);
-      if (FL.game) html += `<div class="sec">${ev ? gm.event.toUpperCase() + ' (TODAY)' : 'THE LOCAL GAME'}</div><div class="qrow"><div><b>${pxi('pip')} ${gm.name}</b><br><small>${played ? 'you have played here today' : `${gm.how} · stake 5g · ${ev ? 'double prizes today' : `double on ${life.WEEKDAYS[d.festival]}`}`}</small></div><button id="playLocal" ${!played && state.gold >= 5 ? '' : 'disabled'}>Play</button></div>`;
+      if (FL.game && LOCAL_GAMES_ON) html += `<div class="sec">${ev ? gm.event.toUpperCase() + ' (TODAY)' : 'THE LOCAL GAME'}</div><div class="qrow"><div><b>${pxi('pip')} ${gm.name}</b><br><small>${played ? 'you have played here today' : `${gm.how} · stake 5g · ${ev ? 'double prizes today' : `double on ${life.WEEKDAYS[d.festival]}`}`}</small></div><button id="playLocal" ${!played && state.gold >= 5 ? '' : 'disabled'}>Play</button></div>`;
       const fr = asleep ? null : life.fragmentAt(state, d, goalReached(state, 'riddle2') && !!state.story.hutKnown);   // RULES 6: nothing about her before the hut is known
       if (fr && !fr.locked) html += `<div class="sec">AN OLD STORY</div><div class="qrow letter"><div><b>${pxi('talk')} ${fr.src}</b><br><small>the locals know you now</small></div><button id="takeFrag">Listen</button></div>`;
     }
@@ -407,12 +408,8 @@ function renderHarbourPane() {
     });
     if ($('playPig')) $('playPig').addEventListener('click', () => {
       const isl = rt.harbourIsl;
-      if (TABLE_OF[isl.desc.region]) {
-        G.openModal('table'); rt.harbourIsl = isl;
-        sit(isl.desc, (won) => { G.closeModal(true); rt.harbourIsl = isl; rt.hbTab = 'tavern'; G.openModal('harbour'); if (won > 0) soreLoser(); });
-        return;
-      }
-      if (state.gold < 10) return; state.gold -= 10; state.stats.pig = (state.stats.pig || 0) + 1; G.openModal('pig'); rt.pigHome = isl; G.pig.start(G.LOCALS[Math.floor(Math.random() * G.LOCALS.length)], 10); });
+      G.openModal('table'); rt.harbourIsl = isl;   // the sea's own table, or the dice (tables/)
+      sit(isl.desc, (won) => { G.closeModal(true); rt.harbourIsl = isl; rt.hbTab = 'tavern'; G.openModal('harbour'); if (won > 0) soreLoser(); }); });
   } else {
     if (rt.hbShipLine) html += `<p class="quote">${rt.hbShipLine}</p>`;
     html += priceNote();   // the shipwright talks here, not over the welcome

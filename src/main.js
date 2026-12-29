@@ -184,7 +184,7 @@ import { LANDING, landThrow, landedAt } from './systems/landing.js';
 import { trackTarget, etaText, slipInfo, drawCompass, updateTracker, initHud, followNext } from './ui/hud.js';
 import { initDevStudio } from './ui/devstudio.js';   // F10 (dev builds only)
 import { initSinkCapture, sinkTick } from './systems/sinkcapture.js';   // F2: the sinking capture (dev builds only)
-import { LOCALS, localGames, pig, maraMood, openCard, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, openCave, tabletopTick, initEncounters } from './ui/encounters.js';
+import { LOCALS, localGames, maraMood, openCard, caveScene, COLOUR_DEEP, COLOUR_SHALLOW, openCave, tabletopTick, initEncounters } from './ui/encounters.js';
 
 // G-REGISTRY START (generated): what main.js lends the modules under it, read at call time
 Object.defineProperties(G, {
@@ -221,8 +221,6 @@ Object.defineProperties(G, {
   onbQuiet: { get: () => onbQuiet },
   openModal: { get: () => openModal },
   perrinNote: { get: () => perrinNote },
-  pig: { get: () => pig },
-  pigEl: { get: () => pigEl },
   places: { get: () => places },
   refreshMods: { get: () => refreshMods },
   revealAround: { get: () => revealAround },
@@ -585,7 +583,7 @@ function hutLeft() {
 rt.modal = null; // null | 'pause' | 'chart' | 'harbour' | 'ship'
 rt.logTab = 'map';
 rt.tradeShip = null;
-const yardEl = $('yardmodal'), hutEl = $('hutmodal'), cardEl = $('card'), pigEl = $('pig'), caveEl = $('cave');
+const yardEl = $('yardmodal'), hutEl = $('hutmodal'), cardEl = $('card'), caveEl = $('cave');
 rt.harbourIsl = null;
 const keys = new Set();
 // ---- a quiet start: the HUD and Mara's explanations arrive one at a time, each when the player has done the last thing.
@@ -638,7 +636,7 @@ function openModal(name) {
   rt.modal = name;
   keys.clear();
   fishing.suspend(); digGame.suspend();   // a menu never ends a line, a dig or a timed action: they wait under it (G-01)
-  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, pig: pigEl, cave: caveEl, local: localGames.el, table: tables.element(), dive: diveElement(), ownyard: ownYardEl() })[name].classList.add('open');
+  ({ pause: pauseEl, chart: chartEl, harbour: harbourEl, ship: shipEl, yard: yardEl, hut: hutEl, card: cardEl, cave: caveEl, local: localGames.el, table: tables.element(), dive: diveElement(), ownyard: ownYardEl() })[name].classList.add('open');
   if (name === 'pause') { showPauseMain(); }
   if (name === 'harbour') rt.openLetter = null;
   if (name === 'chart') { abyss.onMapOpen(ship);
@@ -660,7 +658,7 @@ function closeModal(silent = false) {
   rt.hbPaper = false; rt.tableCard = false; rt.cardAshore = false;
   if (!rt.modal) return;
   document.body.classList.remove('ashore');
-  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); pigEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); ownYardEl().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish(); if (rt.modal === 'table') { tables.element().classList.remove('open'); tables.closed(); }
+  pauseEl.classList.remove('open'); chartEl.classList.remove('open'); harbourEl.classList.remove('open'); shipEl.classList.remove('open'); yardEl.classList.remove('open'); hutEl.classList.remove('open'); cardEl.classList.remove('open'); caveEl.classList.remove('open'); if (diveElement()) diveElement().classList.remove('open'); ownYardEl().classList.remove('open'); if (rt.modal === 'dive') diveClosed(); if (rt.modal === 'local') localGames.finish(); if (rt.modal === 'table') { tables.element().classList.remove('open'); tables.closed(); }
   if (rt.modal === 'pause') audio.setPaused(false);
   if (rt.modal === 'hut') hutLeft();
   if (rt.modal === 'card') sighting.dismiss();
@@ -713,12 +711,6 @@ window.addEventListener('keydown', (e) => {
     if ($('roll').classList.contains('open')) return;
     if (rt.cardBusy === 'done' && (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter')) { $('cardDone').click(); return; }
     const n = parseInt(e.key, 10); if (!rt.cardBusy && n >= 1) { const b = cardEl.querySelectorAll('#cardChoices button')[n - 1]; if (b) b.click(); }
-    return;
-  }
-  if (rt.modal === 'pig') {
-    if (e.code === 'Space') { e.preventDefault(); pig.roll(); }
-    if (e.code === 'KeyH') pig.hold();
-    if (e.code === 'KeyE') $('pigLeave').click();
     return;
   }
   if (rt.modal === 'local') { e.preventDefault(); localGames.key(e.code); return; }
@@ -1685,7 +1677,7 @@ function frame() {
   audio.setLoop('forest', forestLevel(ashore) * 0.3);   // ashore on a forest island: very quietly under everything
   if (ashore) audio.setLoop('gulls', gullLevel(tod.night) * 0.3 * 0.9);   // moored: the colony is a background murmur, not a racket
   audio.hutUpdate(rawDt, hutMusicTarget());   // the hut's theme, first visit only
-  audio.tavernUpdate(rawDt, (rt.modal === 'pig' || rt.modal === 'table' || (rt.modal === 'harbour' && rt.hbTab === 'tavern') ? 1 : ashore ? 0.35 : 0) * (rt.harbourIsl ? feelOf(rt.harbourIsl.desc).music : 1));   // a dying harbour's tavern is quiet, then silent; a thriving one louder (systems/harbours.js)   // tavern music through the wall
+  audio.tavernUpdate(rawDt, (rt.modal === 'table' || (rt.modal === 'harbour' && rt.hbTab === 'tavern') ? 1 : ashore ? 0.35 : 0) * (rt.harbourIsl ? feelOf(rt.harbourIsl.desc).music : 1));   // a dying harbour's tavern is quiet, then silent; a thriving one louder (systems/harbours.js)   // tavern music through the wall
   if (live) {
     audio.update(dt, { dread: rt.dread, fog: Math.max(weather.fog || 0, places.fog || 0, rt.gateFog || 0), speed: ship.speed / 11, night: tod.night, freecays: freeCaysNow(), players: playersEar(ship), lull: rt.lullK || 0, guitar: rt.guitarK, steer: tunePan(ship.heading, rt.tuneWay), wind: wind.strength, rain: weather.rain, storm: weather.storm, gulls: gullLevel(tod.night),
       quests: state.goals.i, open: openSea(), battle: inBattle(), hush: Math.max(megaHush(), quietHush()), hoist: quietAfter() });
