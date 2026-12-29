@@ -246,7 +246,7 @@ The right-hand column names the roadmap task; every L task is **a proposal until
 | The Drowned keep what they take | Coinless harbours take one thing from the hold, and that very thing comes back once, out of the deep, as a catch or loot (L8, 2026-11-15) | Strong | Keep |
 | The tune is the way home | `hum` halves the helm loss in fog; lost in fog, the night stems pan toward the way out and the pennant points there (L9, 2026-11-14) | Strong | Keep |
 | The world is a dream, not the first | Deep sectors renamed ", again"; the loop seam; reef decor re-laid at dawn (coral off with the reefs) | Weak to medium | Leave. An idea on file: deep decor re-seeds after each trip home while the chart keeps the old drawing. Owner first. |
-| The Edge | `src/systems/edge.js`, once | Strong | Leave alone. `state.story.edge` is never read again; that is correct. |
+| The Edge | `src/systems/edge.js`; out of the game since 2026-12-29 (`EDGE_ON` false) | Not played | ROADMAP backlog; the owner decides if it returns. |
 | The Raven sails empty | The Other Captain thread | Strong | Leave alone. |
 
 ### Rules for any new lore mechanic
@@ -326,7 +326,7 @@ before building. Each task ends with the workflow in section 6. Sizes: S under a
 1. `npx vite build` must pass. (Two warnings are known: the chunk size and the dynamic import of `world.js`.) Then `npm run smoke` must pass (RULES 39; about 3 minutes; it starts its own server). When a task closes a new hazard, add its check to `scripts/smoke.cjs`.
 2. Dev server: `npx vite --port 5173 --host 127.0.0.1`. Headless Chromium at `/opt/pw-browsers/chromium` with `--use-gl=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist`.
 3. URL flags: `autostart=1&fresh=1&shot=1&nomate=1` plus `dread=`, `x=`, `z=`, `seed=`. **`time=` is a fraction of the day from 0 to 1** (0.5 is noon; 11 or 23 both wrap to midnight). `fresh=1` neither reads nor writes the save; `seed=`, `x=`, `z=` or `time=` read it but never write it (`PINNED`, R8).
-4. **Dread 0.9 or more on a fresh save starts the Edge sequence.** To look at deep dread use `dread=0.85`, or set `state.story.edge` first.
+4. **The Edge is off** (`EDGE_ON` false). If it is turned on again: dread 0.9 or more on a fresh save starts it, so look at deep dread with `dread=0.85` or set `state.story.edge` first.
 5. The dev server is the full game. Any change that touches story, clues, places, dread or the HUD is checked there.
 6. Drive and read state through `window.__game` (`state`, `ship`, `dread()`, `setDread`, `setTime`, `teleport`, `openHarbour`, `openTable`, `objectives`, ...). Wait on state, never on the clock: headless runs at about a tenth of real speed.
 7. Screenshot what changed and look at it. For a look change, also take the night and the dread 0.6 versions.

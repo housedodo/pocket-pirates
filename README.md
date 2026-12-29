@@ -16,7 +16,9 @@ npm run build      # static build in dist/
 | W / S | set / reef sails (with oars out: row forward / back water) |
 | G | oars out / in (row in a calm or to the pier) |
 | 1 / 2 | pick a choice on an encounter card |
-| Space / H | tavern dice: roll / hold (Space also throws the die at the hut) |
+| Space / H | tavern dice (Tama's water and the Drowned): roll / hold (Space also throws the die at the hut) |
+| Space, H / S / D, L, 1-3, arrows | the other seas' tavern tables: blackjack, the fruit wheel, liar's dice, three cups (the buttons show their keys) |
+| arrows or WASD, E or Space | on a dig: move and dig (or click a square); hold E to leave |
 | C (near a great one, with its gear) | take up the fight |
 | C | fish: cast, hook the bite, strike on the ring (in deep water hold C / Space on the green instead) |
 | Space / Enter | continue / close Mara's text |

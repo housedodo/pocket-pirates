@@ -379,11 +379,11 @@ purple and magenta cosmic horror as dread rises.
   dusk as the sun on the horizon (gold, red), else sun or moon. It holds the time and the weekday (three letters at 0.75, always shown: owner
   2026-11-18). There is no tide clock: the tides are gone (owner, 2026-11-26).
 
-**The tavern tables** (2026-12-29, `src/tables/scene.js`) are the one place with cast shadows: hard-edged, with dark ink outlines,
+**The tavern tables and the dig** (2026-12-29, `src/tables/scene.js`, `digscene.js`) are where shadows are cast: hard-edged, with dark ink outlines,
 bright fold lines and the 4x4 Bayer dither at 480x270. Each sea has its own light (candle on cobalt, lanterns on teal and orange,
-one green ship's lantern, amber paper lanterns). Dread above 0.55 sinks the warm lights into violet; nothing new is on the table.
+one green ship's lantern, amber paper lanterns). Dread above 0.55 sinks the warm lights into violet; nothing new is on the table. The dig is the same eye over a beach, lit by the sun or moon of that hour.
 
-**Two places break this sheet on purpose** (owner, 2026-12-29): the Arch (`systems/arch.js`: full resolution, fine-grained lit stone, true reflection, its own evening) and the flat hut (`systems/picture.js`: a flat-colour picture, no depth). Each has its own HUD to match (`#hud.stone`, `#hud.flat` in index.html). Nothing else may.
+**Two places break this sheet on purpose** (owner, 2026-12-29): the Arch (`systems/arch.js`: full resolution, fine-grained lit stone, true reflection, its own evening) and the flat hut (`systems/picture.js`: flat unlit colour, no waves). Each has its own HUD to match (`#hud.stone`, `#hud.flat` in index.html). Nothing else may.
 
 ## 6. The captain's log (book)
 - The Ship's book opens with a faint centred dateline, "Sunday · day 14" (owner 2026-11-18).

@@ -17,7 +17,11 @@ systems/interact.js     what E does where the ship is (getInteract, once a frame
 systems/storybeats.js   chapter notes, the fog wall and being lost, sea gates, seams and clues, lamp oil, torn sails, tacking, the hull, the end card
 systems/lullaby.js      the Two Players keep the Free Cays quiet; where they are, for the music
 systems/lostsailors.js  the sailors who went mad (deep dread)
-systems/edge.js         the Edge sequence
+systems/edge.js         the Edge sequence (off: `EDGE_ON` false)
+systems/arch.js         the Arch (parts in systems/arch/)
+systems/picture.js      the flat hut (scene, bearings and laps in systems/picture/)
+digging.js              the dig's rules; tables/digscene.js draws it
+tables/                 the tavern tables: rules.js, tables.js (playing), scene.js (the kit, eye and ink, shared with the dig)
 systems/regionlook.js   each region's own light, blended slowly across borders (called once a frame after sampleStage)
 systems/reef.js         the Reef: storm wrecks that go the next day, the stake with no wreck; coral and the daily re-laying are off with `REEFS_ON`
 systems/drowned.js      the Drowned: the shoal belt race (all of it off with `REEFS_ON`; the tick returns at once)

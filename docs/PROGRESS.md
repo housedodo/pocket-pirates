@@ -3775,3 +3775,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - 2026-12-29: the Arch's masonry broken into single stones the basalt grows through; the Arch moved to -2752,275 and the flat hut to 2175,-1049, each with no land within 700 (`lairs.js LONELY`).
 - 2026-12-29: the flat hut rebuilt in 3D with four sides and three laps (`systems/picture/`), replacing the 2D overlay; a synthesised hum and a half-second hole in the sea's sound at the line.
 - 2026-12-29: the dig is drawn like the tavern tables (`tables/digscene.js`): a low-poly beach full screen, gulls, sea, arch and shadow, a modelled chest; Dig and Leave (hold) buttons and a digs-left chip. The rules are unchanged.
+- 2026-12-29: docs brought up to date (strange places, design, style, areas, code map, guide, README) and the branch put on main.

@@ -212,15 +212,17 @@ Chosen from six playable studies (after Dredge and Undertale): the bite ring for
   plays all five with a good, a mashing and a holding hand.
 - **The water changes the fight** (`RING_KINDS`): wreck water (red snags), night water (fading marks), heavy swell
   (surging needle), deep water (hold, do not tap; line strain), reef water (darting marks), calm. See PROGRESS.md.
-- **Dig clues (2026-12-04):** each beach has a `clue`: sand `damp` (the old wet/dry sand), shingle `gulls` (flock circling the chest, shadows on the sand), dune and mud `bearing` (a drag mark in each hole, eight bearings). The strike plays a ~3.3 s reveal (`chestart.js`: three chest makes, worn) and then the payout; `finds.js` rolls one extra find in about two chests of five.
+- **Dig clues (2026-12-04):** each beach has a `clue`: sand `damp` (the old wet/dry sand), shingle `gulls` (flock circling the chest, shadows on the sand), dune and mud `bearing` (a drag mark in each hole, eight bearings). The strike plays a ~3.3 s reveal (a modelled chest, seven makes) and then the payout; `finds.js` rolls one extra find in about two chests of five.
 - **Beaches** (`BEACHES` in digging.js, `o.beach`): sand, shingle (stone counts), dunes (holes fill in), mud (no wet
   sand sliding back, squares sink). Chosen per treasure isle from `hash2(d.seed, 41, 3)`.
+- **How the dig looks** (owner, 2026-12-29; `tables/digscene.js`): full screen, in the tavern tables' kit and ink: a low-poly beach from
+  above, pits, gulls, the tide, the arch and its shadow, the spare shovels; Dig and Leave (held) buttons and the digs left.
 - **Digging: probing the shore** (`digging.js`, treasure only, right shore only; a wrong shore is still a short dig that finds sand):
   the beach is an 8x5 grid; dig a square (click, or arrows / WASD and E / Space; the ship stays put meanwhile) and the sand shows how
   close the chest is, darker and wetter = closer. Hidden stones crack the shovel (two break it) and the wet sand slides back with every dig
   (10 digs, 13 for Perrin's first chest, more with shipwright upgrades and the dig buff). Fails: the sand slides back into every hole, or the
   shovel breaks; the crew needs about 6 s, then a fresh try with the chest somewhere else. Dread: some squares lie about the damp.
-  Holding E 0.8 s on the beach packs the crew up (`DIG_LEAVE_HOLD`, G-10): the prompt bar fills, and it counts as a failed dig
+  Holding E or the Leave button on the beach packs the crew up (`DIG_LEAVE_HOLD`, G-10): the button fills, and it counts as a failed dig
   (6 s, the chest moves, `attempts` +1). A beach's rules are told the first two times that kind is met (`tip:beach:<kind>`), then nothing (G-21).
 
 ## Quiet start
@@ -599,13 +601,13 @@ aside of a low one, the number last if at all. The natural-twenty line is cut (E
   harbour), not at dusk or at night, a look or one of three remnants comes up (never a gear clue); the Corpse Light adds a little dread near it (`felt`); Dagon's Rest
   does not sell water to the casks. The ring's stones and the two guardians are solid (`namedSolids`). `state.story.named = { dived, seen }`.
 
-## The four monumental places (2026-12-10; `src/systems/megaliths.js`; owner: "build them and they are exceptions to the rules")
+## The open-sea places (2026-12-10, remade 2026-12-29; owner: "build them and they are exceptions to the rules")
 - Wordless scenery, not clues; full game only. One unit is about 1.3 m; the Gull is 6.9 long with her masthead 7.9 above the water.
 - **The Floor** (780, -1299), the Slack (owner, 2026-12-10: "a calm water that is unnaturally in the middle of the ocean"): a patch 320
   across where the sea lies dead flat (`megaCalm` 0, the same on the CPU and GPU) and the wind stops (`rt.megaWind` 0); the shader lays
   one flat dark sheet over it (no foam, streaks or glitter), no gust patch is laid in it (`seaplay.js`), the sea's small life keeps out.
   Nothing is built there.
-- **The Arch** (-1612, 555; `systems/arch.js`, 2026-12-29; the Colonnade stood here): a limestone arch skinned from a traced outline, stairs and arches under its own water with a planar reflection; within 340 the render sharpens to full resolution. Lamp out and through it: off Tama (`deepuse.js archPass`).
+- **The Arch** (-2752, 275; `systems/arch.js`, 2026-12-29; it replaced the Colonnade): a rounded arch of worn dark basalt over broken masonry (`systems/arch/`), stairs and arches under its own water with a planar reflection; within 340 the render sharpens to full resolution. Lamp out and through it: off Tama (`deepuse.js archPass`).
 - **The flat hut** (2175, -1049; `systems/picture.js` and `systems/picture/`, rebuilt 2026-12-29 as real 3D): within 170 the sea lies down, the sky and water turn flat (dithered in, no pop) and the eye keeps the island in the middle. The sandbar never changes. The shack turns to keep its face to you; under the water is geometry, not a mirror. Bearing = where the ship is from the island.
 
 | Side (bearing) | Shack | Under the water | Skiff | Water | Sound |
