@@ -1,9 +1,11 @@
 # What the change does to play
 
-5957d04 against c3ae8f3. 520 objects and places measured.
+358150b against d1176d0. 518 objects and places measured.
 
-Changed files: src/cavescene.js, src/core/config.js, src/landmarks.js, src/systems/edge.js, src/systems/endgame.js, src/tables/tables.js, src/ui/devstudio.js
+Changed files: src/main.js, src/systems/deepuse.js, src/systems/megaliths.js, src/ui/camera.js, src/ui/devstudio.js
 
-Nothing measurable changed: collision, reach, sailing, sizes and looks are the same.
+## Try it by hand
+
+- **Rules.** The code changed for the main loop (main.js), with no number or shape to show for it. Run the smoke test and play it. `main.js`
 
 Not measured: sound, feel, story and anything that only happens over time in the running game.
