@@ -1,8 +1,8 @@
 # What the change does to play
 
-b956787 against b956787+ with uncommitted changes. 520 objects and places measured.
+5957d04 against c3ae8f3. 520 objects and places measured.
 
-Changed files: src/leviathanmodels.js, src/systems/leviathans.js
+Changed files: src/cavescene.js, src/core/config.js, src/landmarks.js, src/systems/edge.js, src/systems/endgame.js, src/tables/tables.js, src/ui/devstudio.js
 
 Nothing measurable changed: collision, reach, sailing, sizes and looks are the same.
 
