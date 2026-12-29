@@ -338,7 +338,7 @@ function doInteract(tg) {
           const predug = !first && !state.story.predug && state.stats.treasures >= 1;   // the second chest: one hole is there already, over the chest (once)
           if (predug) state.story.predug = 1;
           G.digGame.start({ cols: 8, rows: 5, beach, sun, noon, predug, look: first ? 0 : chestLook(d), chestSeed: Math.abs(hash2(d.seed, 59, 11)) % 100000,
-            reveal: () => { const p = getPlan(); return { title: `${p.loot.name}.`, say: p.find ? `${p.find.name}. ${p.find.say}` : '', icon: p.find ? p.find.icon : 'gold', dark: !!(p.loot.dark || (p.find && p.find.dark)) }; }, digs: Math.round((first ? 13 : 10) + tools - (d.dread > 0.5 ? 1 : 0)), stones: first ? 2 : 3 + (d.dread > 0.4 ? 1 : 0), lie: d.dread > 0.5 ? 0.3 : 0,
+            reveal: () => { const p = getPlan(); return { title: `${p.loot.name}.`, say: p.find ? `${p.find.name}. ${p.find.say}` : '', icon: p.find ? p.find.icon : 'gold', dark: !!(p.loot.dark || (p.find && p.find.dark)) }; }, dread: d.dread, digs: Math.round((first ? 13 : 10) + tools - (d.dread > 0.5 ? 1 : 0)), stones: first ? 2 : 3 + (d.dread > 0.4 ? 1 : 0), lie: d.dread > 0.5 ? 0.3 : 0,
             onDone: () => { const done = rt.dig && rt.dig.done; rt.dig = null; if (done) done(); if (predug && G.digGame.preFound) markSeen(state, 'CL-H3-hole'); if (predug && G.digGame.preFound) after(3, () => G.objectives.say('Somebody dug here first, and stopped a spade short. Lucky us.')); },
             onFail: (why) => { rt.dig = null; rt.digFix = rt.tNow + 6; rt.digFixWhy = why; state.attempts[d.id] = (state.attempts[d.id] || 0) + 1;
               if (why === 'leave') return;   // the crew packed up (G-10): a failed dig, without a word

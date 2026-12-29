@@ -1630,7 +1630,7 @@ function frame() {
       if (rt.dig.t >= rt.dig.need) { const done = rt.dig.done; rt.dig = null; done(); }
     }
   }
-  if (tgt && live) {
+  if (tgt && live && !(digGame.active && rt.dig && rt.dig.mini)) {   // the beach covers the screen: it has its own buttons
     promptEl.style.display = 'block';
     if (rt.dig) { promptTxt.textContent = rt.dig.label || 'Digging...'; promptBar.style.display = rt.dig.mini && !rt.digLeave ? 'none' : 'block'; }
     else if (rt.digFix > rt.tNow && tgt.kind === 'treasure') { promptBar.style.display = 'none'; promptTxt.textContent = rt.digFixWhy === 'tide' ? 'The sand is draining. Wait a little...' : rt.digFixWhy === 'mud' || rt.digFixWhy === 'leave' ? 'Scraping the shovels clean...' : 'Fetching the spare shovel...'; }

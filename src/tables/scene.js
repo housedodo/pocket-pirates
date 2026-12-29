@@ -438,12 +438,13 @@ export function dropRoom(r) {
 }
 /** put something new into a room that is already built (cards, coins) */
 export function into(r, fn) { return lit(() => { scene = r.scene; return fn(); }); }
-export { stack, THREE };
-export function draw(r, dark = 0) {
+export { stack, THREE, tex, M, METAL, GLOW, mesh, box, cyl, lathe, group, textured, halo };
+export function draw(r, dark = 0, deep = null) {
+  const eye = r.camera || camera;   // the dig brings its own (digscene.js)
   lit(() => {
-    post.uniforms.dark.value = dark;
-    renderer.setRenderTarget(colorRT); renderer.setClearColor(0x0a0604); renderer.render(r.scene, camera);
-    camera.layers.disable(1); r.scene.overrideMaterial = normalMat; renderer.setRenderTarget(normalRT); renderer.render(r.scene, camera); r.scene.overrideMaterial = null; camera.layers.enable(1);
+    post.uniforms.dark.value = dark; if (deep !== null) post.uniforms.dread.value = deep ? 1 : 0;
+    renderer.setRenderTarget(colorRT); renderer.setClearColor(0x0a0604); renderer.render(r.scene, eye);
+    eye.layers.disable(1); r.scene.overrideMaterial = normalMat; renderer.setRenderTarget(normalRT); renderer.render(r.scene, eye); r.scene.overrideMaterial = null; eye.layers.enable(1);
     renderer.setRenderTarget(null); renderer.render(quad, flat);
   });
 }
