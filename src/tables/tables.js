@@ -100,21 +100,17 @@ function cardsGame(P) {
       anim(m === newOne ? 0.32 : 0.2, (k) => { const e = ease(k); m.position.set(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e + (m === newOne ? Math.sin(k * Math.PI) * 0.35 : 0), from.z + (to.z - from.z) * e); });
     });
   }
-  function totals() {
-    tag('you', 0, 0.1, ROW.you + 0.95, you.length ? `${R.handValue(you).total}` : '');
-    tag('house', 0, 0.1, ROW.house - 0.9, house.length ? `${hole ? R.handValue([house[0]]).total : R.handValue(house).total}` : '');
-  }
   function deal(who, down, done) {
     const c = deck.pop(), hand = who === 'you' ? you : house, list = who === 'you' ? mine : theirs;
     const m = S.into(room, () => S.makeCard(P.cards, c));
     m.scale.set(1.45, 1, 1.45); m.position.set(2.55, 0.2, 0.1); if (down) m.rotation.z = Math.PI;
     hand.push(c); list.push(m); layRow(list, who, m); G.audio.play('card', { vol: 0.5 });
-    wait(0.36, () => { totals(); done(); });
+    wait(0.36, () => { done(); });
   }
   function turnUp(done) {
     if (!hole) return done();
     const m = theirs[1]; G.audio.play('card', { vol: 0.5 });
-    anim(0.35, (k) => { m.rotation.z = Math.PI * (1 - ease(k)); m.position.y = 0.063 + Math.sin(k * Math.PI) * 0.45; }, () => { hole = false; totals(); done(); });
+    anim(0.35, (k) => { m.rotation.z = Math.PI * (1 - ease(k)); m.position.y = 0.063 + Math.sin(k * Math.PI) * 0.45; }, () => { hole = false; done(); });
   }
   function choose() {
     busy = false;
@@ -141,7 +137,7 @@ function cardsGame(P) {
   function start() {
     if (!ante()) return;
     stakeNow = stake(); playing = true; hole = true; deck = R.newDeck(); you = []; house = []; mine = []; theirs = [];
-    P.cards.clear(); totals(); coinsOn(P.pot, 3); buttons([]);
+    P.cards.clear(); coinsOn(P.pot, 3); buttons([]);
     deal('you', false, () => deal('house', false, () => deal('you', false, () => deal('house', true, () => {
       if (R.isNatural(you) || R.isNatural(house)) return end('');
       choose();

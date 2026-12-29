@@ -15,7 +15,7 @@ import { mara } from '../ui/tell.js';
 import * as THREE from 'three';
 import { state } from '../core/state.js';
 import { rt, G } from '../core/runtime.js';
-import { params, store, session, SAVE_KEY } from '../core/config.js';
+import { params, store, session, SAVE_KEY, EDGE_ON } from '../core/config.js';
 import { LM } from '../landmarks.js';
 import { hutSpot } from '../world.js';
 import { tableOpen } from '../clues.js';
@@ -57,7 +57,7 @@ export function ritualLook(stage) {
   stage.fogFar += (Math.max(stage.fogFar, 460) - stage.fogFar) * k;
 }
 /** what the Table's 3D props read (world.gctx.end): candles by k, the drawing by the way the Edge was left, the chair by the ending */
-export const tableGctx = () => ({ k: rt.tableK, edge: state.story.edgeWay === 'over' ? 'over' : 'out', sat: state.story.ending ? state.story.ending.id : null, seats: seatsNow(), gone: rt.errandGone != null ? rt.errandGone : (state.story.ending && state.story.ending.id === 'errand' ? 6 : 0) });
+export const tableGctx = () => ({ k: rt.tableK, edge: !EDGE_ON ? 'none' : state.story.edgeWay === 'over' ? 'over' : 'out', sat: state.story.ending ? state.story.ending.id : null, seats: seatsNow(), gone: rt.errandGone != null ? rt.errandGone : (state.story.ending && state.story.ending.id === 'errand' ? 6 : 0) });
 /** who is seated: nobody before the first is done, and nobody after any other ending */
 function seatsNow() { const e = state.story.ending; if (e && e.id !== 'errand') return null; const s = seated(state); return s.some(Boolean) ? s : null; }
 

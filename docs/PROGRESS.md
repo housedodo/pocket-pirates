@@ -3760,3 +3760,5 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - Claude's choices, the owner can change them: the stakes, the 100 gold a day each table will lose, the liar's dice rules.
 - Checked: `table_checks.mjs`, smoke, and one or more rounds of each in the headless game with screenshots. Not judged: motion,
   feel, sound, a phone, a gamepad.
+
+- 2026-12-29: blackjack shows no hand totals (owner). The Edge (the hole) is out of the game and on the backlog (`EDGE_ON`, ROADMAP). `docs/STRANGE_PLACES.md` written: the four monumental places and the tower.

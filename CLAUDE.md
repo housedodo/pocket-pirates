@@ -64,8 +64,7 @@ unexpectedly, into cosmic horror. Everything is procedural: no image or model fi
 - **The seven seats** (`seats.js`, `systems/seats.js`, `seatart.js`, `systems/lasterrand.js`, 2026-12-23): six harbours (`PEOPLE[].at`) each have somebody with three errands; each finished story fills a chair at the Table; all six open the ending The Last Errand. **They are never drawn**, only their places and things. Test in F10: Three / All six / Nobody seated.
   **The follower** (`danger.js followerTick`): deep dread, away from land, strikes a ship lying still or dark.
 - **Threads per save** (`threads.js pickForSave`): each new game wakes 3 of the 7, leaning to ones this browser has not had.
-- **The Edge is a hole** (`systems/edge.js`, `edgeworld.js`, 2026-12-10): round, 800 across, things in it none the right way up, red points that open and shut.
-  Test with `__game.edge()`; while it runs the islands round it are `isl.gone`.
+- **The Edge (the hole) is out of the game** (owner, 2026-12-29; `core/config.js EDGE_ON = false`, backlog in `docs/ROADMAP.md`). It never opens and the Table has no drawing of it. The code stays.
 - **The spyglass** (`seacraft.js`): K (pad: hold B); while up the mouse or right stick aims it, no button. **The stare** (`systems/stare.js`): once a game at most, a
   long look at a far island puts the Gull off its shore. Test with `__game.stare('arm' | 'now' | 'reset')`.
 - **The Gull's lanterns** (`ship.js sternLamp`, `bowLamp`): iron-framed lanterns at both ends.

@@ -124,6 +124,9 @@ ship prompts. Not refreshed for these changes: the artbooks.
 - [ ] Press kit and a launch plan
 
 ## Backlog (built or designed, not in the game)
+- [ ] **The Edge, the hole in the sea** (owner, 2026-12-29: taken out of the game). The code stays (`systems/edge.js`, `edgeworld.js`);
+      `EDGE_ON` in `core/config.js` brings it back with the Table's drawing and questions. Dev: `__game.edge()`. When it returns, restore
+      its nodes in `tools/workshop/src/story/links.js`, its button in the Dev Studio and `systems/edge.js` in `scripts/story_export.py`.
 - [ ] **Paint your sail and flag** (owner, 2026-12-24: on the backlog, not in the game yet). Built and then taken out: commit
       `df98e93` on `claude/elegant-rubin-to9z4n` (grid, 64 colours, live preview at the shipyard). To bring it back, cherry-pick it,
       or revert the commit that took it out. Smoke test passed then; never tried on a phone or a real pad, or across a reload.

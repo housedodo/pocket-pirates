@@ -464,7 +464,7 @@ export function lmDecor(d, rng, A, B, D, extra, h) {
       const Bk = mk(), Bf = mk(), Gd = mk(), Co = mk(); Bk.box(-1.38, top, 0.12, 0.3, 0.03, 0.22, '#e8dec2'); Bk.box(-1.38, top, -0.12, 0.3, 0.03, 0.22, '#dcd0b0'); Bk.box(-1.66, top, 0, 0.08, 0.26, 0.08, '#e8e0c8'); st(Bk, (i) => !!S(i) && S(i).every(Boolean));
       Bf.box(-1.66, top + 0.26, 0, 0.07, 0.12, 0.07, '#ffd060', TILE.glow); st(Bf, (i) => !!S(i) && S(i).every(Boolean) && (E(i).k > 0.9 || !!E(i).sat));   // the seventh candle, by the book
       lastDrawing(Gd, PLACES[3].tx, top, PLACES[3].tz); st(Gd, (i) => !!S(i) && (E(i).gone || 0) > 3); Co.cyl(PLACES[2].tx, top, PLACES[2].tz, 0.05, 0.05, 0.02, 8, '#e0b040'); st(Co, (i) => !!S(i) && (E(i).gone || 0) > 2);   // what Greta and Esme leave
-      st(Dw, (i) => !!i.gctx.d3 && E(i).edge !== 'over'); st(Do, (i) => !!i.gctx.d3 && E(i).edge === 'over');
+      st(Dw, (i) => !!i.gctx.d3 && E(i).edge === 'out'); st(Do, (i) => !!i.gctx.d3 && E(i).edge === 'over');
       break;
     }
     // ---- the gates read as blockers before they block, and differently once open (R1, R2)

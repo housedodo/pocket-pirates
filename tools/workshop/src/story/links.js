@@ -38,7 +38,7 @@ export const LANES = [
   { id: 'gear', name: 'Fitting out', note: 'what the ship must have to go on' }, { id: 'deeds', name: 'What you did', note: 'the page Mara reads aloud' },
   { id: 'patience', name: 'The Patience' }, { id: 'widow', name: 'The Red Widow' }, { id: 'toll', name: 'The Toll' }, { id: 'quiet', name: 'The Quiet Hand' },
   { id: 'hesk', name: 'Haven Hesk' }, { id: 'charter', name: 'The Charter' }, { id: 'hands', name: 'Hands for hire' }, { id: 'residents', name: 'Harbour residents' },
-  { id: 'angler', name: 'The four leviathans', note: 'Each a harbour and its fishermen' }, { id: 'wrecks', name: 'The named wrecks' }, { id: 'fragments', name: 'Pieces of an old story' }, { id: 'edge', name: 'The Edge' },
+  { id: 'angler', name: 'The four leviathans', note: 'Each a harbour and its fishermen' }, { id: 'wrecks', name: 'The named wrecks' }, { id: 'fragments', name: 'Pieces of an old story' },
   { id: 'ghosts', name: 'The ghost ships' }, { id: 'places', name: 'Strange places' }, { id: 'sea', name: 'The sea itself' }, { id: 'fair', name: 'Fair days' },
 ];
 const at = (r) => (r <= 430 ? 1 : r <= 820 ? 2 : r <= 1250 ? 3 : r <= 1650 ? 4 : 7);
@@ -185,14 +185,10 @@ export function buildStory(F) {
   for (const h of F.hands) put({ id: 'h-' + h.id, lane: 'hands', part: h.id === 'gunner' ? 4 : 3, title: `${h.name}, ${h.job}`, what: `${h.how} ${h.text.charAt(0).toUpperCase() + h.text.slice(1)}.`, line: h.line, need: ['tavern', ...(EARN[h.id] || []).map((e) => (Array.isArray(e) ? { any: e } : e))], feeds: [['reading', 'a hand who walks off is on the page'], ...(h.id === 'diver' ? [['g-reef', 'half again as much air']] : [])], src: 'systems/hands.js', proof: h.name });
   for (const a of F.residents) put({ id: 'a-' + a.id, lane: 'residents', part: 2, title: a.who, what: 'Four visits, one harbour, one ending.', line: a.line, need: ['job'], feeds: [['reading', 'a story seen to the end']], src: 'harbourlife.js', proof: `${a.id}: { who:` });
 
-  // ---- wrecks, pieces, the Edge, ghosts, places, the sea, fair days
+  // ---- wrecks, pieces, ghosts, places, the sea, fair days
   for (const w of F.wrecks) put({ id: 'w-' + w.id, lane: 'wrecks', part: at(w.r), region: w.region, title: w.name.charAt(0).toUpperCase() + w.name.slice(1), what: 'Heard of on a pier, then found. Gold.', line: w.line, need: [w.r > 1650 ? 'wall2' : w.r <= 430 ? 'harbour' : 'chart'], src: 'systems/wrecks.js', proof: `id: '${w.id}'` });
   put({ id: 'frag', lane: 'fragments', part: 3, title: 'One piece in each harbour', what: 'A rhyme, a carving, a page round the eggs. Kept in the book; nothing reads them.', need: ['job'], src: 'harbourlife.js', proof: 'FRAG_BY_STYLE' });
   put({ id: 'fragfar', lane: 'fragments', part: 6, title: 'Pieces of earlier dreams', what: 'Four, only in far harbours. The last is a street, a bell, a blue door.', need: ['frag', 'hut'], src: 'harbourlife.js', proof: 'FRAG_EARLIER' });
-  const E = (id, title, what, o) => put({ id, lane: 'edge', part: 7, title, what, need: ['edge1'], src: 'systems/edge.js', proof: 'edgeWay', ...o });
-  put({ id: 'edge1', lane: 'edge', part: 7, title: 'The Edge', what: 'Once, in the deepest dread on open water.', need: ['wall2'], src: 'systems/edge.js', proof: 'state.story.edge' });
-  E('edgeover', 'Go over', 'You wake off Tama.', { kind: 'choice', pick: 'edge', feeds: [['table', 'a drawing on the wood']] });
-  E('edgeout', 'Beat back out', 'It fades and is not found again.', { kind: 'choice', pick: 'edge', feeds: [['table', 'another drawing, and three questions']] });
   put({ id: 'ghost6', lane: 'ghosts', part: 3, title: 'Six ghost ships of legend', what: 'Each haunts one island. Seen once, written in the book.', need: ['chart'], src: 'ghostships.js', proof: 'state.story.ghosts' });
   const canon = 'CANON 2026-12-24: each does one thing, the rest do nothing on purpose';
   put({ id: 'tower', lane: 'places', part: 4, title: 'The tower that trades', what: 'A pontoon, one lamp, nobody there. It gives back what the sea took.', need: ['riddle2'], src: 'systems/deepuse.js', proof: 'T.lost', apart: canon });

@@ -328,7 +328,7 @@ Ten effects (the star-eye and ghost ship were cut) that only run at dread >= ~0.
   Gusts set `ship.gust` (a speed factor in `Ship.update`). `state.story.lanes` remembers currents met.
 - **Glimpse** (`glimpse.js`): `k` 0..1 over seventeen seconds (the diver is in view about eleven of them, at 0.95 scale); main.js applies it to the wind, `stage.wave`, `audio.hush`,
   `fauna` (`ctx.freeze`) and `world.stare`. Starts once (`state.story.glimpse`) after the first throw, whatever harbour came first, after `GLIMPSE_WAIT` (30) s of sailing more than 150 from the hut in open water (`openWater` in main.js: no shore within `OPEN_WATER` 90, no fog wall, bank or lost fog). In the demo `DEMO_END_AFTER` (15) s after it ends the end card shows (2026-12-02).
-- **The Edge** (`systems/edge.js`, look in `systems/edgeworld.js`; played since 2026-11-16, CANON): once a voyage (`state.story.edge`, the day),
+- **The Edge** (OUT OF THE GAME since 2026-12-29, `EDGE_ON` false, ROADMAP backlog; `systems/edge.js`, look in `systems/edgeworld.js`; played since 2026-11-16, CANON): once a voyage (`state.story.edge`, the day),
   full game only, when the dread reaches 0.9 on open water with no calm, no menu, no fog and no island on the lip or in the way
   (`clearFor`, from the cell descriptors). The lip is met `EDGE.AHEAD` ahead, square to the bow; the sea past it is clipped and
   islands out there are hidden while it runs. The helm, sail, oars, lamp and camera are the player's throughout. Each frame

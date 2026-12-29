@@ -11,6 +11,9 @@ export const REEFS_ON = false;
 // sandbanks instead (owner, 2026-11-26: "just make shallow water/sandbanks where the boat could strand, and that's where you need the
 // rowing boat"): the shelves come back as sandbanks drawn as fixed meshes (systems/shallows.js), the Gull grounds on them
 export const SANDBANKS_ON = true;
+// the Edge, the hole in the sea (owner, 2026-12-29: "remove the hole from the game, put it in the backlog"): it never opens and the
+// Table shows no drawing of it; the code stays (systems/edge.js, edgeworld.js; docs/ROADMAP.md, Backlog)
+export const EDGE_ON = false;
 export const REAL_SAVE_KEY = 'pocket-pirates-save-v1', DEV_LIVE_KEY = 'pocket-pirates-dev-live';
 /** the Dev Studio's sandbox (ui/devstudio.js; dev builds only): a snapshot was loaded in this tab, so the voyage is read from and saved
  *  to DEV_LIVE_KEY, beside the real save and never over it, until "Back to the real save" */

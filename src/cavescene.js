@@ -133,7 +133,7 @@ const SCENES = {
     // the candle (arriving: every candle on the table is lit)
     R(ctx, '#e8e0c8', 204, 90, 4, 10); R(ctx, '#ffe88a', 205, 86, 2, 4);
     const more = node === 'table' ? candles(ctx, [98, 122, 194, 218], 94) : [];
-    if (way) tableDrawing(ctx, way, 94, 101);
+    if (way && way !== 'none') tableDrawing(ctx, way, 94, 101);
     // the near chair: its back to you (or, when you sit, the far one is empty and you look across at Mara's)
     const nx = way ? 70 : 0;   // your chair has been pulled out for you (and it leaves the drawing in sight)
     R(ctx, '#2a1a0e', 140 + nx, 132, 40, 6); R(ctx, '#2a1a0e', 142 + nx, 138, 4, 30); R(ctx, '#2a1a0e', 174 + nx, 138, 4, 30); R(ctx, '#3a2210', 140 + nx, 120, 40, 4);
