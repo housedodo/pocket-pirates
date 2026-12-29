@@ -278,7 +278,7 @@ export class Logbook {
     if (s) left += `<div class="slip"><b>${s.what}</b>${s.where ? `<small>${s.where}</small>` : ''}${s.way ? `<small>${s.way}</small>` : ''}${s.note ? `<small class="note">${s.note}</small>` : ''}${s.place ? '<button class="mini" id="slipChart">Chart</button>' : ''}</div>`;
     if (cur && s && s.goal) left += `<div class="goal">${goalText(cur, { state, ship })}</div>`;
     const notes = (this.d.mate && this.d.mate.history.slice(-2)) || [];
-    left += notes.map((n) => `<div class="mara">“${n}”<span>Mara</span></div>`).join('');
+    left += notes.map((n) => `<div class="mara">“${n}”</div>`).join('');
     const doneMain = MAIN_GOALS.slice(0, g.i);
     if (doneMain.length) left += h3('Behind us') + doneMain.slice(-3).reverse().map((m) => ent(m.title, m.where || '', m.reward ? `${m.reward}g` : '', 'done')).join('');   // the last three (owner, 2026-12-29)
 

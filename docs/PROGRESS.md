@@ -3783,3 +3783,4 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
 - 2026-12-29: the log: a fine rule between quests; the errand you follow and the rumour you pinned are written bold (owner).
 - 2026-12-29: the log: "Behind us" and "Done" show the last three only (owner).
 - 2026-12-29: fixes from the design review: the Isle of Velo drew black (`oldcity.js` crag had no `cx`); the Friday paper opens as a sheet over the screen and turns over instead of being cut; fishing fights fit short screens and nothing lies across them; bell sites are a ragged slick with rising bubbles (no square, no ring). Checked headless at 1280x720 and 844x390. Not tested: phone, gamepad, hand play.
+- 2026-12-29: no names over speech (RULES 9b1): the speech box, the ashore card, the harbour talk, the ship bubble, the cave box and Mara's lines in the log.

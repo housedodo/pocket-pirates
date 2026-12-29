@@ -71,7 +71,6 @@ export function openCave(site) {
     $('caveTide').firstElementChild.style.height = `${Math.round(tide / 0.6 * 100)}%`;
     const face = $('caveFace'); face.classList.toggle('gone', look === 'passage');
     face.innerHTML = site.kind === 'larder' && id === 'tea' ? hermitFace() : `<i class="pxi ico ${cv.icon}"></i>`;
-    $('caveWho').textContent = site.kind === 'larder' && id === 'tea' ? 'The hermit' : '';
     const list = (typeof node.choices === 'function' ? node.choices(G.threads) : node.choices).filter((ch) => !ch.if || G.threads.flag(ch.if));
     $('caveBox').classList.remove('resolved'); $('caveSay').textContent = typeof node.text === 'function' ? node.text(G.threads) : node.text; $('caveOut').textContent = ''; done.style.display = 'none';
     $('caveChoices').innerHTML = list.map((ch, i) => `<button data-i="${i}">${i + 1}. ${ch.label}${ch.check ? ` <small>(${ch.check.label} ${ch.check.dc})</small>` : ''}</button>`).join('');

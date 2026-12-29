@@ -2,14 +2,14 @@
 // conversations should be shown"). Four ways, and no fifth:
 //   chip(icon, text)     a small sprite with a number or a name: what you got, paid or lost
 //   nope(icon, text)     it cannot be done: the button shakes, a dull knock, and the thing that is short, if there is one
-//   voice(who, words)    somebody speaks: at sea in the speech box with their name, ashore on a small card with their face
+//   voice(who, words)    somebody speaks: at sea in the speech box, ashore on a small card with their face (never a name)
 //   mara(id, vars)       Mara says one of her lines (maralines.js)
 // and written(words) for writing you find and read: an arch, a bottle, a log.
 // While a scene holds its breath (ui/dom.js setToastHold) voices and writing wait; chips do not.
 import { G, rt } from '../core/runtime.js';
 import { MARA_TELLS } from '../maralines.js';
 import { pxi } from '../pixelui.js';
-import { SPEAKER_IDS, portrait, speakerName } from '../greetings.js';
+import { SPEAKER_IDS, portrait } from '../greetings.js';
 import { held, toastsEl } from './dom.js';
 
 function put(el, ms) {
@@ -38,12 +38,12 @@ export const quoted = (t) => (String(t).match(/["\u201c]([^"\u201d]+)["\u201d]/g
 
 export function voice(who, text, dark = false) {
   if (!text) return;
-  const known = SPEAKER_IDS.includes(who), name = known ? speakerName(who) : who;
+  const known = SPEAKER_IDS.includes(who);
   held(() => {
-    if (!rt.modal || rt.modal === 'dive') { G.objectives.mate.say(text, dark, name); return; }   // (her box is out of sight behind a screen)
+    if (!rt.modal || rt.modal === 'dive') { G.objectives.mate.say(text, dark, who); return; }   // (her box is out of sight behind a screen)
     const el = document.createElement('div'); el.className = 'toast saidcard' + (dark ? ' dark' : '');
     if (known) { const im = document.createElement('img'); im.alt = ''; im.src = portrait(who); el.appendChild(im); }
-    const p = document.createElement('p'), b = document.createElement('b'); b.textContent = name; p.append(b, text); el.appendChild(p);
+    const p = document.createElement('p'); p.textContent = text; el.appendChild(p);   // no name over anybody's words (owner): the face says who
     put(el, 3500 + text.length * 55);
   });
 }

@@ -11,7 +11,7 @@ import { STRATA } from '../palette.js';
 import { chartered, charterSell } from '../systems/charter.js';
 import { leviathanRows, leviathanBind } from '../systems/leviathans.js';
 import { hash2 } from '../util.js';
-import { portrait, speakerName } from '../greetings.js';
+
 import { isOpen, lockPane } from '../gates.js';
 import { returnedRows, returnedBind } from '../systems/returned.js';
 import { Companion } from '../companion.js';
