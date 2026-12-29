@@ -30,7 +30,7 @@ export const TILT = { pitch: 0.17, full: 330, far: 560, rate: 0.45, HOLD: 12 };
 function megaTilt() {
   if (rt.edge || rt.modal || rt.drag || rt.tNow - (rt.lastCamInput ?? -99) < TILT.HOLD) return 0;
   const p = G.ship.pos, ch = rt.camHeading + rt.camYaw; let k = 0;
-  for (const id of ['colonnade', 'treads', 'lintel']) {
+  for (const id of ['colonnade']) {
     const M = MEGA[id], dx = M.x - p.x, dz = M.z - p.z, D = Math.hypot(dx, dz); if (D > TILT.far) continue;
     const face = D < 60 ? 1 : (dx * Math.sin(ch) - dz * Math.cos(ch)) / D;   // 1: straight ahead of the lens
     k = Math.max(k, (1 - smoothstep(TILT.full, TILT.far, D)) * smoothstep(0.25, 0.7, face));

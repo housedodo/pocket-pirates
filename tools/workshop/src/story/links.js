@@ -193,7 +193,6 @@ export function buildStory(F) {
   const canon = 'CANON 2026-12-24: each does one thing, the rest do nothing on purpose';
   put({ id: 'tower', lane: 'places', part: 4, title: 'The tower that trades', what: 'A pontoon, one lamp, nobody there. It gives back what the sea took.', need: ['riddle2'], src: 'systems/deepuse.js', proof: 'T.lost', apart: canon });
   put({ id: 'still', lane: 'places', part: 4, title: 'Still Water', what: 'Fish from other seas.', need: ['riddle2'], src: 'systems/deepuse.js', proof: '', apart: canon });
-  put({ id: 'lintel', lane: 'places', part: 7, title: 'The Lintel', what: 'Going through costs half a day.', need: ['wall2'], src: 'systems/deepuse.js', proof: '', apart: canon });
   put({ id: 'colonnade', lane: 'places', part: 7, title: 'The Colonnade', what: 'With the lamp out it ends off Tama.', need: ['wall2'], src: 'systems/deepuse.js', proof: '', apart: canon });
   put({ id: 'stare', lane: 'sea', part: 6, title: 'The stare', what: 'Once a game at most: a long look puts the Gull off that shore.', need: ['hut'], src: 'systems/stare.js', proof: 'stared', apart: 'CANON 2026-12-11: nobody says anything, no second time' });
   put({ id: 'follower', lane: 'sea', part: 7, title: 'What follows', what: 'It strikes a ship that lies still or sails dark.', need: ['wall2'], src: 'systems/danger.js', proof: 'followerTick', apart: 'CANON 2026-11-28: never seen, never named' });

@@ -214,6 +214,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-26 | **The harbour board is weathered** (owner): every note torn off unevenly at the foot, each its own, with small nicks and stains; the board and its frame long out in the weather; no even zigzags. |
 | 2026-12-29 | **Each bright sea has its own tavern table** (owner: "make them playable, but replace rummy with blackjack, replacing the tavern dice in their seas"; "for the cup, make the light randomly go out once in a while to make it truly random"): blackjack in the Crown, the fruit wheel in the Free Cays, liar's dice on the Reef, three cups in the Lantern Guild's water. Home Sound and the Drowned keep the dice. |
 | 2026-12-29 | **The Edge is taken out** (owner: "Remove the hole from the game, put it in the backlog"): it never opens, and the Table shows no drawing of it and asks none of its questions. Replaces the Edge rows above while it is out; the code stays. |
+| 2026-12-29 | **The Treads and the Lintel are taken out** (owner: "Remove the treads and lintel"). The Colonnade is to be redesigned (not yet chosen). |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |

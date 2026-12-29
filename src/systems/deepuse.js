@@ -1,12 +1,11 @@
 // What four of the strange places do (owner, 2026-12-24: "All four together, that works perfectly how you described it"). The places
-// themselves are systems/deepforms.js (the tower in the water, the "cistern") and systems/megaliths.js (Still Water, the Lintel, the
+// themselves are systems/deepforms.js (the tower in the water, the "cistern") and systems/megaliths.js (Still Water, the
 // Colonnade). Each does one thing, shows it, and nothing says why. No chart mark, no goal, no line from Mara.
 //   the tower      a pontoon with one lamp and a small boat tied to it, nobody there, her oars wet. One thing lies on it each visit. You take
 //                  it and leave something of yours: a crate, a good fish, a remnant from the chest. Never gold. What the sea took from you
 //                  (a hold that went down, the towed boat) is there before anything else. What you leave stays, the pontoon is a plank
 //                  longer and lies further in each time. After the last thing the boat is gone, and there is only the lamp to take.
 //   Still Water    a line let down there does not find the bottom, and brings up fish from other seas (fishEnv `still`, fishing.js pick)
-//   the Lintel     sail through it and it is really half a day later: the hour, the day and half a day's stores
 //   the Colonnade  with the ship's lamp out, the white at the far end is thin, and there is a small light behind it. Sail through and you
 //                  are off Tama. With the lamp lit it is a wall, as it was.
 // The other strange things (the Edge, the gulls over the Mark, the Averted) do nothing, on purpose (owner, same day).
@@ -160,19 +159,6 @@ let toldLine = false;
 export const stillReset = () => { toldLine = false; };
 /** main.js onSplash: what is said when the line goes down there (once each time she comes in) */
 export function stillLine() { if (toldLine) return null; toldLine = true; return 'The line runs out, and out. It does not find the bottom.'; }
-
-// ---------------------------------------------------------------- the Lintel
-let side = 0;
-/** megaliths.js: in the slot or not, and which side of the stones she is on (lz). Out on the far side, half a day has gone */
-export function lintelPass(slot, was, lz) {
-  if (slot && !was) side = Math.sign(lz) || 1;
-  if (slot || !was || !side) return;
-  const through = Math.sign(lz) !== side; side = 0;
-  if (!through) return;   // backed out the way she came: it was only the sky
-  rt.megaHour = (rt.megaHour || 0) - 0.5; state.time += 0.5;   // the sky is already there: nothing jumps
-  if (state.time >= 1) { state.time -= 1; if (G.noteSkip) G.noteSkip(); state.dayN++; }
-  const st = state.story.stores; if (st) { st.food = Math.max(0, st.food - 0.5); st.water = Math.max(0, st.water - 0.5); }
-}
 
 // ---------------------------------------------------------------- the Colonnade
 export const HOME = { x: 0, z: 35 };   // off Tama, where a voyage begins

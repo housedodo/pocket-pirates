@@ -3762,3 +3762,6 @@ font, bold and full-resolution canvas (`localgames.js`, large); the CANON chart-
   feel, sound, a phone, a gamepad.
 
 - 2026-12-29: blackjack shows no hand totals (owner). The Edge (the hole) is out of the game and on the backlog (`EDGE_ON`, ROADMAP). `docs/STRANGE_PLACES.md` written: the four monumental places and the tower.
+
+- 2026-12-29: the Treads and the Lintel are out of the game (owner).
+- 2026-12-29: three Colonnade redesigns drawn for the owner to choose (`docs/proposals/colonnade/`). None is in the game.
