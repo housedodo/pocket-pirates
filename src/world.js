@@ -445,7 +445,7 @@ const kitFor = (d) => (d.id === '0,-1' && HOUSE_FAMILY === 'region' ? tamaKit() 
  *  drawn only at their hour: `early` goes out at bedtime (22), `late` burns on. None in the dark mood, nor where the people are gone. */
 function litWindows(on, extra, guild = false) {   // guild: the Lantern Guild keeps every lamp burning from dusk to dawn (2026-12-23)
   const lamp = () => { const b = new Builder(); b.ambient = 1.05; b.grime = 0; return b; };   // flat and clean, so every pane counts as a light (psx.js glow)
-  const early = lamp(), late = lamp(), home = (i) => !i.isDark && !i.landed && (i.plenty ?? 0) > -2 && i.tod, ph = (i) => villagePhase(i.tod.t * 24);
+  const early = lamp(), late = lamp(), home = (i) => !i.isDark && !i.landed && !i.quiet && (i.plenty ?? 0) > -2 && i.tod, ph = (i) => villagePhase(i.tod.t * 24);
   if (guild) { const till = (i) => home(i) && i.tod.night > 0.35; (extra.states = extra.states || []).push({ b: early, when: till }); return { on, early, late: early }; }
   (extra.states = extra.states || []).push({ b: early, when: (i) => home(i) && ph(i) === 'evening' }, { b: late, when: (i) => home(i) && (ph(i) === 'evening' || ph(i) === 'night') });
   return { on, early, late };   // on: only houses built into this one are lit (not the ones that wait for a harbour's better days)
@@ -1846,7 +1846,7 @@ export class Island {
     if (extra.crowd) this.anim.push((t, isl) => {
       const phase = isl.tod ? villagePhase(isl.tod.t * 24, d.sleepy) : 'day';
       isl.phase = phase;
-      for (const [k, m] of Object.entries(isl.crowd)) { const rule = LAYER_RULES[k]; m.visible = !isl.isDark && !isl.landed && (rule ? rule(isl, phase, d) : k === phase && (isl.plenty ?? 0) > -2 && isl.event !== 'fever'); }   // nobody about in a dying harbour or one with fever (harbourState)   // landed: where a low throw landed, the quay is empty
+      for (const [k, m] of Object.entries(isl.crowd)) { const rule = LAYER_RULES[k]; m.visible = !isl.isDark && !isl.landed && !isl.quiet && (rule ? rule(isl, phase, d) : k === phase && (isl.plenty ?? 0) > -2 && isl.event !== 'fever'); }   // nobody about in a dying harbour or one with fever (harbourState)   // landed: where a low throw landed, the quay is empty
     });
     if (extra.smokeAt && this.crowd.evening) (extra.puffs = extra.puffs || []).push({ at: extra.smokeAt, n: (isl) => (isl.crowd.evening.visible ? 6 : isl.crowd.dawn?.visible ? 4 : 0) });   // the tavern's, while the evening or the dawn crowd is about
     if (extra.puffs) {   // chimney smoke (art direction 2026-12-15, "more alive"): puffs that rise, drift downwind (the wind's own direction),
@@ -1886,7 +1886,7 @@ export class Island {
         w.speed = 0.45 + w.r() * 0.5;            // units per second: a stroll
       }
       this.anim.push((t, isl) => {
-        const show = !isl.isDark && !isl.landed && (isl.phase === 'dawn' || isl.phase === 'day' || isl.phase === 'evening' || !isl.phase);
+        const show = !isl.isDark && !isl.landed && !isl.quiet && (isl.phase === 'dawn' || isl.phase === 'day' || isl.phase === 'evening' || !isl.phase);
         for (const { mesh, w } of isl.walkers) {
           mesh.visible = show;
           const dt = w.last == null ? 0 : Math.min(0.1, Math.max(0, t - w.last)); w.last = t;
@@ -2059,7 +2059,7 @@ export class World {
   }
   /** rebuild the loaded islands that match (the Reef's shoals move each dawn): they are dropped here and built again by update() */
   refresh(pred) { for (const [k, isl] of this.islands) if (pred(isl.desc)) { this.scene.remove(isl.group); isl.dispose(); this.islands.delete(k); } }
-  tick(t, tod) { for (const isl of this.islands.values()) { isl.tod = tod; isl.stare = this.stare; isl.week = this.week; isl.growth = this.growthOf ? this.growthOf(isl.desc.id) : 0; isl.plenty = this.plentyOf ? this.plentyOf(isl.desc) : 0; isl.event = this.eventOf ? this.eventOf(isl.desc) : null; isl.trade = this.tradeOf ? this.tradeOf(isl.desc) : false; isl.fed = isl.trade && this.fedOf ? this.fedOf(isl.desc) : false; isl.landed = this.landedOf ? this.landedOf(isl.desc.id) : false; isl.lifeDone = this.lifeDoneOf ? this.lifeDoneOf(isl.desc.id) : false; isl.tide = this.tide; isl.gctx = this.gctx || {}; isl.group.position.y = -this.tide * 0.32; for (const f of isl.anim) f(t, isl); } }   // the sea rises over the beach and falls back
+  tick(t, tod) { for (const isl of this.islands.values()) { isl.tod = tod; isl.quiet = !!(this.quietAt && this.quietAt(isl.desc)); isl.stare = this.stare; isl.week = this.week; isl.growth = this.growthOf ? this.growthOf(isl.desc.id) : 0; isl.plenty = this.plentyOf ? this.plentyOf(isl.desc) : 0; isl.event = this.eventOf ? this.eventOf(isl.desc) : null; isl.trade = this.tradeOf ? this.tradeOf(isl.desc) : false; isl.fed = isl.trade && this.fedOf ? this.fedOf(isl.desc) : false; isl.landed = this.landedOf ? this.landedOf(isl.desc.id) : false; isl.lifeDone = this.lifeDoneOf ? this.lifeDoneOf(isl.desc.id) : false; isl.tide = this.tide; isl.gctx = this.gctx || {}; isl.group.position.y = -this.tide * 0.32; for (const f of isl.anim) f(t, isl); } }   // the sea rises over the beach and falls back
 
   collide(pos, radius) {
     let hit = false;

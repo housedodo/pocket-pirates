@@ -14,10 +14,11 @@
 //     stage3  game_audio/stage3/*.wav   -> s3_*   between GREY SKIES and THE DEEP (replaces music_3)
 //     stage4  game_audio/stage4/*.wav   -> s4_*   THE DEEP (sub octave, ghost tails, whispers: the hut's theme)
 //     stage5  game_audio/stage5/*.wav   -> s5_*   past THE DEEP (the owner's stage_5 stems, 2026-12-04: the top of the dread on open sea)
+//     freecaysdread public/audio/fc_*.ogg (decoded) -> fcd_*  the same two with the dread on them (the quiet week's after, systems/quietcays.js)
 //     piano   game_audio/piano/*.wav    -> n3_piano  the night piano, a fourth turn of the night (calm night settings)
 //     tavern  game_audio/tavern/*.wav   -> tav_*  gentle; the game muffles it (heard through the tavern wall)
 // Usage:
-//   HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|stage5|piano|tavern|night|night2|nightdread|freecays]   -> <outdir>/<cue>.wav (24-bit, 44.1 kHz, stereo)
+//   HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|stage5|piano|tavern|night|night2|nightdread|freecays|freecaysdread]   -> <outdir>/<cue>.wav (24-bit, 44.1 kHz, stereo)
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_formats/juce_audio_formats.h>
 #include "../Source/Hoist/HoistProcessor.h"
@@ -58,6 +59,10 @@ namespace
     const Layer freecays[] = {   // the Free Cays at night: a lone guitar, calm and wide; the game plays it in slow swells with silence between
         { "Somber_guitar.wav", "fc_night", 0.20f, 0.05f, 0.60f },
         { "Somber_violin.wav", "fc_violin", 0.22f, 0.05f, 0.62f },   // its partner: a lone violin, a little more space (they play together, alone or apart)
+    };
+    const Layer freecaysdread[] = {   // Teo and Ilse after the quiet week (owner, 2026-12-29: "the hoist filter to dread"): DREAD well up, from the decoded fc_*.ogg
+        { "fc_night.wav",  "fcd_night",  0.55f, 0.85f, 0.70f },
+        { "fc_violin.wav", "fcd_violin", 0.60f, 0.85f, 0.70f },
     };
     const Layer night2[] = {   // the second night band (somber_night stems, 2026-11-15): the same calm night settings; the game rotates the two bands and lets 2 or 3 play at a time
         { "Sandbar_fiddle.wav",   "n2_fiddle",  0.18f, 0.05f, 0.58f },
@@ -142,11 +147,11 @@ namespace
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
-    if (argc < 3) { std::puts ("usage: HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|stage5|piano|tavern|night|night2|nightdread|freecays]"); return 2; }
+    if (argc < 3) { std::puts ("usage: HoistLayers <stemdir> <outdir> [stage1|stage2|stage3|stage4|stage5|piano|tavern|night|night2|nightdread|freecays|freecaysdread]"); return 2; }
     const juce::String set = argc > 3 ? juce::String (argv[3]) : "stage1";
-    const bool ndr = set == "nightdread", tav = set == "tavern", nig = set == "night", ng2 = set == "night2", fcs = set == "freecays", st3 = set == "stage3", st2 = set == "stage2", st4 = set == "stage4", st5 = set == "stage5", pno = set == "piano";
-    const Layer* first = ndr ? std::begin (nightdread) : tav ? std::begin (tavern) : nig ? std::begin (night) : ng2 ? std::begin (night2) : fcs ? std::begin (freecays) : st3 ? std::begin (stage3) : st2 ? std::begin (stage2) : st4 ? std::begin (stage4) : st5 ? std::begin (stage5) : pno ? std::begin (piano) : std::begin (stage1);
-    const Layer* last = ndr ? std::end (nightdread) : tav ? std::end (tavern) : nig ? std::end (night) : ng2 ? std::end (night2) : fcs ? std::end (freecays) : st3 ? std::end (stage3) : st2 ? std::end (stage2) : st4 ? std::end (stage4) : st5 ? std::end (stage5) : pno ? std::end (piano) : std::end (stage1);
+    const bool fcd = set == "freecaysdread", ndr = set == "nightdread", tav = set == "tavern", nig = set == "night", ng2 = set == "night2", fcs = set == "freecays", st3 = set == "stage3", st2 = set == "stage2", st4 = set == "stage4", st5 = set == "stage5", pno = set == "piano";
+    const Layer* first = fcd ? std::begin (freecaysdread) : ndr ? std::begin (nightdread) : tav ? std::begin (tavern) : nig ? std::begin (night) : ng2 ? std::begin (night2) : fcs ? std::begin (freecays) : st3 ? std::begin (stage3) : st2 ? std::begin (stage2) : st4 ? std::begin (stage4) : st5 ? std::begin (stage5) : pno ? std::begin (piano) : std::begin (stage1);
+    const Layer* last = fcd ? std::end (freecaysdread) : ndr ? std::end (nightdread) : tav ? std::end (tavern) : nig ? std::end (night) : ng2 ? std::end (night2) : fcs ? std::end (freecays) : st3 ? std::end (stage3) : st2 ? std::end (stage2) : st4 ? std::end (stage4) : st5 ? std::end (stage5) : pno ? std::end (piano) : std::end (stage1);
     const juce::File inDir (argv[1]), outDir (argv[2]);
     outDir.createDirectory();
     const int block = 512;

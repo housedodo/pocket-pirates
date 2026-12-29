@@ -57,6 +57,7 @@ import { towerInteract, towerAct } from './deepuse.js';
 import { havenDock, havenOpen, worksDock } from './foghaven.js';
 import { customsDock } from './customs.js';
 import { towDock } from './tow.js';
+import { quietAt } from './quietcays.js';
 import { crewBoarded } from './raiders.js';
 import { tradeRumour } from './trade.js';
 import { learn } from './news.js';
@@ -87,7 +88,7 @@ export function getInteract() {
   if (rt.boat) {   // in the ship's boat (systems/gearplay.js): the Gull to climb back aboard, a landing, or a hand-made place's shore
     const gb = gearInteract(true); if (gb) return gb;
     { const sp = spiceInteract(); if (sp) return sp; }   // saffron in the Mangroves, cloves on the Tide Rocks (spice.js)
-    const lb = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16); if (lb && lb.desc.lm) return { kind: 'landmark', key: 'lm' + lb.desc.id, isl: lb };
+    const lb = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16); if (lb && lb.desc.lm && !((lb.desc.lm === 'teo' || lb.desc.lm === 'ilse') && quietAt(lb.desc))) return { kind: 'landmark', key: 'lm' + lb.desc.id, isl: lb };
     return null;
   }
   { const lv = leviathanInteract(); if (lv) return lv; }   // a leviathan, with its gear (systems/leviathans.js)
@@ -102,7 +103,7 @@ export function getInteract() {
   // the hint "sail to the pier" is kept for last (G-13): it is not an action, so it never hides one
   const hb = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 38, ['harbour']);
   let far = null;
-  if (hb) {
+  if (hb && !quietAt(hb.desc)) {   // (in the quiet week nothing there answers: systems/quietcays.js)
     const d = hb.desc, dk = d.dock;
     if (dk && Math.hypot(G.ship.pos.x - (d.x + dk.x), G.ship.pos.z - (d.z + dk.z)) < 22) return (!G.onbAll() && !goalReached(state, 'harbour')) ? null : { kind: 'harbour', key: d.id, isl: hb };   // no "visit" at the very start: Mara sends you when it is time
     if (G.world.lastEdge < 16) far = { kind: 'harbourfar', key: d.id, isl: hb };
@@ -113,7 +114,7 @@ export function getInteract() {
   { const nd = towerInteract() || depthsInteract() || bentInteract(); if (nd) return nd; }   // inside the Depths' ring, the bell (systems/namedplaces.js)
   // (the bell's sites and the boat's are above; spice comes before the island's secrets)
   const lmI = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16);
-  if (lmI && lmI.desc.lm) return { kind: 'landmark', key: 'lm' + lmI.desc.id, isl: lmI };
+  if (lmI && lmI.desc.lm && !((lmI.desc.lm === 'teo' || lmI.desc.lm === 'ilse') && quietAt(lmI.desc))) return { kind: 'landmark', key: 'lm' + lmI.desc.id, isl: lmI };
   const isl = G.world.nearest(G.ship.pos.x, G.ship.pos.z, 16, ['treasure']);
   if (isl) return { kind: isl.desc.type, key: isl.desc.id, isl };
   if (G.sea.nearWreck) return { kind: 'wreck', key: G.sea.nearWreck.o.id, o: G.sea.nearWreck.o };

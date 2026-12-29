@@ -221,6 +221,7 @@ Nothing here is ever said to the player in these words.
 | 2026-12-29 | **Mara's village** (owner): she thinks she is from a village and has a whole backstory; nobody has ever heard of it. She may come from far out past the Drowned, but nobody has sailed that far and come back sane, so it cannot be judged. Never settled; it stands beside the 2026-11-18 readings. |
 | 2026-12-29 | **The captain has no gender** (owner). |
 | 2026-12-29 | **The man from the Drowned** (owner): a man who came back from the Drowned asks for help; you tow his boat to the closest harbour; returning, you may ask after him at the tavern; nobody knows him, and they wonder who you came with, since you arrived alone that day. His and the innkeeper's lines are drafts. |
+| 2026-12-29 | **The quiet week** (owner, part of Teo and Ilse's story): no music, every harbour closed and no ship in the Free Cays, which seem abandoned; after a week all is as before, nobody comments, and the other seas never knew. Afterwards, while Teo and Ilse's tune plays at night, it goes through HOIST at dread for 10 seconds every couple of minutes. When it starts (the next arrival after both have been visited) was Claude's choice. |
 
 ## 4. The seven questions (the whole mystery)
 | # | Question | The answer, never stated | Where the world shows it |

@@ -193,6 +193,7 @@ export function buildStory(F) {
   const canon = 'CANON 2026-12-24: each does one thing, the rest do nothing on purpose';
   put({ id: 'tower', lane: 'places', part: 4, title: 'The tower that trades', what: 'A pontoon, one lamp, nobody there. It gives back what the sea took.', need: ['riddle2'], src: 'systems/deepuse.js', proof: 'T.lost', apart: canon });
   put({ id: 'still', lane: 'places', part: 4, title: 'Still Water', what: 'Fish from other seas.', need: ['riddle2'], src: 'systems/deepuse.js', proof: '', apart: canon });
+  put({ id: 'quietweek', lane: 'places', part: 6, title: 'The quiet week', what: 'After Teo and Ilse: a week of no music, no harbour and no ship in the Free Cays. Nobody speaks of it.', need: ['riddle2'], src: 'systems/quietcays.js', proof: 'QUIET_DAYS' });
   put({ id: 'returned', lane: 'places', part: 5, title: 'The man from the Drowned', what: 'Towed to the nearest harbour. Asked after at the tavern, nobody saw him come in.', need: ['riddle2'], src: 'systems/returned.js', proof: 'askReturned' });
   put({ id: 'flathut', lane: 'places', part: 7, title: 'The flat hut', what: 'A picture at the far end of the sea. Under it, not a hut.', need: ['wall2'], src: 'systems/picture.js', proof: '', apart: canon });
   put({ id: 'arch', lane: 'places', part: 7, title: 'The Arch', what: 'With the lamp out, through it is off Tama.', need: ['wall2'], src: 'systems/deepuse.js', proof: '', apart: canon });

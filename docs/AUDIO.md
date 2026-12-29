@@ -372,6 +372,8 @@ The quest-complete and new-quest cards play `discover` at half volume (charting 
 in `public/audio/volumes.json` (was 0.4).
 - `buy` is at 0.3 in volumes.json; the `coast` bed drops to 30% while you are docked (was 85%).
 
+**After the quiet week** (`systems/quietcays.js`) `fcd_night` and `fcd_violin`, the same two through HOIST at DREAD 0.85 (set `freecaysdread`), take their place for 10 s every couple of minutes of the tune at night. During the week itself the Free Cays have no music.
+
 ## The Free Cays at night (`fc_night` guitar, `fc_violin` violin, in `src/layers.js`)
 `Somber_guitar.wav` and `Somber_violin.wav` (the composer's, 16 bars at 99 BPM, 38.79 s, the band's length) rendered through HOIST with calm night settings (guitar TIDE 0.20, DREAD 0.05, MIX 0.60; violin TIDE 0.22, DREAD 0.05, MIX 0.62; `HoistLayers <stemdir> <outdir> freecays`) and set to -24 LUFS (guitar) and -25 LUFS (violin). In Free Cays sectors (`freeCaysNow()` in main.js, the faction of the sector the ship is in) the night band and pad fade away over about 12 s and the two voices take the night, once the first quest has brought music.
 - **Silence first.** They never play all the time. Between episodes there is **25-65 s of silence** (only the sea); in a 40-minute simulation the night was silent 45% of the time (31-70 s at a stretch).

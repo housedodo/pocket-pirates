@@ -44,6 +44,9 @@ const NIGHT2 = ['n2_fiddle', 'n2_fiddle2', 'n2_serum', 'n2_bell'];
 // loop audibly: each swells in slowly and fades out, and between the episodes there is silence (only the sea). An episode is the guitar
 // alone, the violin alone, both together, or one joining the other (and the first leaving, sometimes); never the same twice in a row
 const FCG = 'fc_night', FCV = 'fc_violin', FC = [FCG, FCV];
+// the same two through HOIST with the dread well up (tools/hoist set freecaysdread): after the quiet week (systems/quietcays.js) the tune
+// is that for HOIST_FOR seconds, every couple of minutes of it, at night (owner, 2026-12-29). Same length, so they stay locked
+const FCD = ['fcd_night', 'fcd_violin'], HOIST_FOR = 10;
 // the pluck (the main melody) has a second take, the composer's own variation: it swaps with the original like the two arps
 const PLUCK2 = 's1_pluck2', PLUCK3 = 's1_pluck3';   // three takes of the main melody: the original, the composer's variation, off the beat
 // dread stage 2 (GREY SKIES): bass, drums, guitar arp and pluck, through HOIST with more swell and a little tape wow. Like the
@@ -57,7 +60,7 @@ const STAGE3 = ['s3_bass', 's3_bell', 's3_pluck'];
 // top of the dread (owner: "only at the very top"), after the silence that follows stage 3. Like stage 3 the drone holds; the bell and the
 // drums take turns resting, so it thins rather than adds
 const STAGE5 = ['s5_drone', 's5_bell', 's5_drums'];
-export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, PIANO, ...NIGHTD, ...NIGHT2, ...FC, ...STAGE2, ...STAGE3, ...STAGE5];
+export const LAYERS = [...BAND, ARP2, PLUCK2, PLUCK3, BATTLE, COUNTER, ...NIGHT, PAD, PIANO, ...NIGHTD, ...NIGHT2, ...FC, ...FCD, ...STAGE2, ...STAGE3, ...STAGE5];
 const FIRST = ['s1_bass', 's1_shaperbox'];   // the first quest brings these two in together
 // [home pan -1..1, how far it wanders, how fast]: bass and drums stay near the middle, the rest spread out
 const PLACE = {
@@ -67,7 +70,7 @@ const PLACE = {
   n2_fiddle: [-0.35, 0.3, 0.019], n2_fiddle2: [0.35, 0.3, 0.023], n2_serum: [0, 0.18, 0.011], n2_bell: [0.55, 0.3, 0.025],
   s3_bass: [0, 0.08, 0.023], s3_bell: [0.5, 0.35, 0.019], s3_pluck: [-0.45, 0.3, 0.027],
   s5_drone: [0, 0.08, 0.017], s5_bell: [-0.5, 0.35, 0.013], s5_drums: [0.3, 0.2, 0.019],
-  fc_night: [0.22, 0.2, 0.011], fc_violin: [-0.24, 0.2, 0.013], n1_shaperbox: [-0.35, 0.3, 0.017], n3_piano: [-0.15, 0.25, 0.009], n1_strings: [0, 0.2, 0.013], n1_bell: [0.55, 0.3, 0.025],
+  fcd_night: [0.22, 0.2, 0.011], fcd_violin: [-0.24, 0.2, 0.013], fc_night: [0.22, 0.2, 0.011], fc_violin: [-0.24, 0.2, 0.013], n1_shaperbox: [-0.35, 0.3, 0.017], n3_piano: [-0.15, 0.25, 0.009], n1_strings: [0, 0.2, 0.013], n1_bell: [0.55, 0.3, 0.025],
 };
 const FADE_IN = 30;      // seconds for a new instrument to come all the way in
 const PHRASE = 4 * 4 * 60 / 99;   // 4 bars at 99 BPM (9.7 s): scenes change on a phrase
@@ -312,6 +315,7 @@ export class SeaLayers {
           * (s3 ? 1 : this.srcs.has('nd_shaperbox') ? 1 - nk : k === 's2_drums' ? 1 - 0.7 * nk : 1);   // at night stage 2 steps aside for the night band at high dread (nd_*); without it, only its drums rest (review 15)
         continue;
       }
+      if (FCD.includes(k)) continue;   // its level is the other's, below
       if (FC.includes(k)) {   // the Free Cays night: this voice's level follows the episode (see below)
         const i = FC.indexOf(k), F = this.fc;
         const [home, wander, sp] = PLACE[k];
@@ -420,6 +424,17 @@ export class SeaLayers {
       R.k = Math.max(0, Math.min(1, R.k + (R.on ? d / 15 : -d / 12)));
       const g = smooth(R.k);
       for (const k in out) if (k !== BATTLE && !FC.includes(k)) out[k] *= g;
+    }
+    { // the tune gone wrong: only while the two of them are to be heard, at night
+      const H = this.wrong || (this.wrong = { t: 40, on: 0, k: 0 }), heard = !!s.hoist && (s.night || 0) > 0.5 && Math.max(out[FCG] || 0, out[FCV] || 0) > 0.15;
+      if (H.on > 0) H.on = heard ? H.on - d : 0;
+      else if (heard && (H.t -= d) <= 0) { H.on = HOIST_FOR; H.t = 100 + this.rnd() * 50; }
+      H.k = Math.max(0, Math.min(1, H.k + (H.on > 0 ? d / 1.2 : -d / 2)));
+      for (let i = 0; i < 2; i++) {
+        if (!this.srcs.has(FCD[i])) continue;
+        out[FCD[i]] = (out[FC[i]] || 0) * H.k; if (out[FC[i]]) out[FC[i]] *= 1 - H.k;
+        const a = this.pans.get(FC[i]), b = this.pans.get(FCD[i]); if (a && b) b.pan.value = a.pan.value;
+      }
     }
     this.levels = out;
     return out;

@@ -123,7 +123,7 @@ export function rhythmAttach(isl, extra, d, K) {
     let key = '';
     isl.anim.push((t, i) => {
       if (!i.tod) return;
-      const h = i.tod.t * 24, dread = rt.dread || 0, keep = keepAt(dread), dark = i.isDark || i.landed ? 1 : 0;
+      const h = i.tod.t * 24, dread = rt.dread || 0, keep = keepAt(dread), dark = i.isDark || i.landed || i.quiet ? 1 : 0;
       const night = Math.min(1, i.tod.night + i.tod.twilight * 0.6), k2 = Math.round(h * 6) + ':' + Math.round(dread * 20) + ':' + Math.round(night * 6) + ':' + dark;
       mesh.visible = !i.isDark;
       if (k2 === key) return; key = k2;
@@ -146,7 +146,7 @@ export function rhythmAttach(isl, extra, d, K) {
     const dx = -ct, dz = -st;   // inwards
     isl.anim.push((t, i) => {
       if (!i.tod) return;
-      const h = i.tod.t * 24, lp = lamplighterAt(h), on = lp.out && (rt.dread || 0) < 0.3 && !i.isDark && !i.landed && lp.s > 0.002 && lp.s < 0.998;
+      const h = i.tod.t * 24, lp = lamplighterAt(h), on = lp.out && (rt.dread || 0) < 0.3 && !i.isDark && !i.landed && !i.quiet && lp.s > 0.002 && lp.s < 0.998;
       lm.visible = on; if (!on) return;
       const [x, y, z] = at(lp.s, 1.1), going = lp.lit ? 1 : -1;
       lm.position.set(x, y + Math.abs(Math.sin(t * 5.5)) * 0.04, z);
@@ -162,7 +162,7 @@ export function rhythmAttach(isl, extra, d, K) {
     const mm = new THREE.Mesh(mb.geometry(), mats.props); mm.visible = false; isl.group.add(mm); isl.geos.push(mm.geometry);
     isl.anim.push((t, i) => {
       if (!i.tod) return;
-      mm.visible = !i.isDark && !i.landed && marketOpen(i.tod.t * 24, home) && (rt.dread || 0) < 0.3 && (i.plenty ?? 0) > -2 && i.event !== 'fever' && i.event !== 'fire';
+      mm.visible = !i.isDark && !i.landed && !i.quiet && marketOpen(i.tod.t * 24, home) && (rt.dread || 0) < 0.3 && (i.plenty ?? 0) > -2 && i.event !== 'fever' && i.event !== 'fire';
     });
   }
 }
